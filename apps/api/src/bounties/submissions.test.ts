@@ -18,6 +18,10 @@ describe("the worker's package body", () => {
     expect(() => submissionBody.parse(body({ report_text: null, proof_text: null, amount_at_risk_usd: null, bounty_program_id: null }))).not.toThrow();
     expect(() => submissionBody.parse(body({ bounty_program_id: "0b6c3c0e-8d7e-4c55-9d38-5f0f8f1f3a11" }))).not.toThrow();
     expect(() => submissionBody.parse(body({ report_text: "x".repeat(200_000) }))).not.toThrow();
+    // the run that made it (optional; the same key shape as the progress and results feeds)
+    expect(submissionBody.parse(body({ run_key: "sample-2026-12-09.vault" })).run_key).toBe("sample-2026-12-09.vault");
+    expect(minimal.run_key).toBeUndefined();
+    expect(submissionBody.parse(body({ run_key: null })).run_key).toBeNull();
   });
   for (const [what, over] of [
     ["practice mode", { mode: "practice" }], ["no mode", { mode: undefined }], ["an unknown field", { extra: 1 }], ["a status", { status: "paid" }], ["an outcome", { paid_usd: 5 }],
@@ -25,7 +29,7 @@ describe("the worker's package body", () => {
     ["a programme over 120", { programme: "x".repeat(121) }], ["a two-line title", { title: "a\nb" }], ["a summary over 300", { summary: "x".repeat(301) }], ["an empty summary", { summary: "  " }],
     ["a bug class with spaces", { bug_class: "access control" }], ["an upper-case bug class", { bug_class: "Rounding" }], ["a negative amount", { amount_at_risk_usd: -1 }],
     ["a fraction of a cent", { amount_at_risk_usd: 1.005 }], ["a report over 200,000", { report_text: "x".repeat(200_001) }], ["a proof with NUL", { proof_text: "a\u0000b" }],
-    ["a blank report", { report_text: "   " }], ["a bounty id that is not a uuid", { bounty_program_id: "abc" }],
+    ["a blank report", { report_text: "   " }], ["an upper-case run key", { run_key: "Run-1" }], ["a two-character run key", { run_key: "ab" }], ["a run key with a space", { run_key: "run 1" }], ["a bounty id that is not a uuid", { bounty_program_id: "abc" }],
   ] as const) it(`refuses ${what}`, () => { expect(() => submissionBody.parse(body(over as Record<string, unknown>))).toThrow(); });
   it("the route function itself refuses anyone but claude and anything but live", async () => {
     await expect(submitPackage(undefined as never, { participant: "grok", tokenId: "t" }, submissionBody.parse(body()))).rejects.toMatchObject({ code: "participant_not_allowed", status: 403 });

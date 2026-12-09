@@ -27,6 +27,7 @@ CREATE TABLE hunt_submissions (
   programme text NOT NULL CHECK (length(programme) BETWEEN 1 AND 120 AND programme !~ '[[:cntrl:]]'),
   platform text NOT NULL CHECK (length(platform) BETWEEN 1 AND 40 AND platform !~ '[[:cntrl:]]'),
   bounty_program_id uuid REFERENCES bounty_programs(id),
+  run_key text CHECK (run_key IS NULL OR run_key ~ '^[a-z0-9][a-z0-9._-]{2,119}$'),
   title text NOT NULL CHECK (length(title) BETWEEN 1 AND 200 AND title !~ '[[:cntrl:]]'),
   summary text NOT NULL CHECK (length(summary) BETWEEN 1 AND 300 AND summary !~ '[[:cntrl:]]'),
   bug_class text NOT NULL CHECK (bug_class ~ '^[a-z0-9][a-z0-9_-]{0,59}$'),
@@ -63,6 +64,7 @@ CREATE TABLE hunt_submissions (
   CONSTRAINT hunt_submissions_lesson_after_extract CHECK ((lesson_text IS NULL) = (extracted_at IS NULL))
 );
 CREATE INDEX hunt_submissions_status_idx ON hunt_submissions (status, created_at DESC);
+CREATE INDEX hunt_submissions_run_idx ON hunt_submissions (run_key) WHERE run_key IS NOT NULL;
 CREATE INDEX hunt_submissions_feed_idx ON hunt_submissions (outcome_on) WHERE extracted_at IS NULL AND status IN ('paid', 'duplicate', 'rejected', 'not_sending');
 
 -- the status history: one row per creation, replacement, status change and acknowledgement; append-only. Never holds report, proof or
@@ -99,7 +101,7 @@ BEGIN
   END IF;
   -- the package itself (what the worker wrote) changes only while it is ready, or is wiped by the reduction
   IF OLD.status <> 'ready' AND NEW.extracted_at IS NULL AND (NEW.programme IS DISTINCT FROM OLD.programme OR NEW.platform IS DISTINCT FROM OLD.platform
-     OR NEW.bounty_program_id IS DISTINCT FROM OLD.bounty_program_id OR NEW.title IS DISTINCT FROM OLD.title OR NEW.summary IS DISTINCT FROM OLD.summary
+     OR NEW.bounty_program_id IS DISTINCT FROM OLD.bounty_program_id OR NEW.run_key IS DISTINCT FROM OLD.run_key OR NEW.title IS DISTINCT FROM OLD.title OR NEW.summary IS DISTINCT FROM OLD.summary
      OR NEW.bug_class IS DISTINCT FROM OLD.bug_class OR NEW.amount_at_risk_usd IS DISTINCT FROM OLD.amount_at_risk_usd
      OR NEW.report_text IS DISTINCT FROM OLD.report_text OR NEW.proof_text IS DISTINCT FROM OLD.proof_text) THEN
     RAISE EXCEPTION 'submission %: the package can be replaced only while it is ready', OLD.package_key USING ERRCODE = 'check_violation';
@@ -122,7 +124,7 @@ BEGIN
      OR NEW.outcome_reason IS DISTINCT FROM OLD.outcome_reason OR NEW.not_sending_reason IS DISTINCT FROM OLD.not_sending_reason OR NEW.sent_on IS DISTINCT FROM OLD.sent_on
      OR NEW.platform_ref IS DISTINCT FROM OLD.platform_ref OR NEW.summary IS DISTINCT FROM OLD.summary OR NEW.title IS DISTINCT FROM OLD.title
      OR NEW.programme IS DISTINCT FROM OLD.programme OR NEW.platform IS DISTINCT FROM OLD.platform OR NEW.bounty_program_id IS DISTINCT FROM OLD.bounty_program_id
-     OR NEW.bug_class IS DISTINCT FROM OLD.bug_class OR NEW.amount_at_risk_usd IS DISTINCT FROM OLD.amount_at_risk_usd OR NEW.posts IS DISTINCT FROM OLD.posts
+     OR NEW.run_key IS DISTINCT FROM OLD.run_key OR NEW.bug_class IS DISTINCT FROM OLD.bug_class OR NEW.amount_at_risk_usd IS DISTINCT FROM OLD.amount_at_risk_usd OR NEW.posts IS DISTINCT FROM OLD.posts
      OR NEW.report_text IS NOT NULL OR NEW.proof_text IS NOT NULL) THEN
     RAISE EXCEPTION 'submission %: the acknowledgement changes no outcome, keeps the title and the one-line summary and wipes the report and the proof', OLD.package_key USING ERRCODE = 'check_violation';
   END IF;
@@ -154,6 +156,7 @@ COMMENT ON COLUMN hunt_submissions.package_key IS 'the package, chosen by the wo
 COMMENT ON COLUMN hunt_submissions.programme IS 'the bounty programme the package is for, as the worker stated it (untrusted text, one line, at most 120 characters)';
 COMMENT ON COLUMN hunt_submissions.platform IS 'where the owner sends it (Immunefi, HackerOne, Cantina ...), as the worker stated it (untrusted text, one line, at most 40 characters)';
 COMMENT ON COLUMN hunt_submissions.bounty_program_id IS 'the hub''s own bounty record (bounty_programs.id) when the worker gave one that exists; empty otherwise';
+COMMENT ON COLUMN hunt_submissions.run_key IS 'the hunt run that made the package (the same run key as hunt_progress and hunt_results: lower-case letters, digits, dot, underscore and dash, 3 to 120 characters), when the worker gives one; empty for a package posted without it. Links the package to its run so Today''s film can show, for that run only, how many packages are ready, sent or waiting and the recorded outcome (never their text). Part of the package: replaced only while ready, unchanged by the acknowledgement';
 COMMENT ON COLUMN hunt_submissions.title IS 'the report''s title (untrusted text, one line, at most 200 characters); kept after the reduction';
 COMMENT ON COLUMN hunt_submissions.summary IS 'one line saying what the bug is, in plain English (at most 300 characters); the only description kept after the reduction';
 COMMENT ON COLUMN hunt_submissions.bug_class IS 'the kind of bug as a short key (lower-case letters, digits, underscore and dash, at most 60), e.g. access-control, rounding, reentrancy; counted per class by the worker''s outcome ledger';

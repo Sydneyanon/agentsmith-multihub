@@ -24,6 +24,8 @@ export const MAX_LESSON = 20_000;
 export const MAX_ACK = 20;
 export const FEED_LIMIT = 50;
 export const PACKAGE_KEY_RE = /^[a-z0-9][a-z0-9._-]{2,119}$/;
+/** the run that made the package: the same key shape as hunt_progress and hunt_results (RUN_KEY_RE there) */
+export const RUN_KEY_RE = /^[a-z0-9][a-z0-9._-]{2,119}$/;
 export const BUG_CLASS_RE = /^[a-z0-9][a-z0-9_-]{0,59}$/;
 export const STATUSES = ["ready", "not_sending", "sent", "more_info", "paid", "duplicate", "rejected"] as const;
 export type SubmissionStatus = (typeof STATUSES)[number];
@@ -51,6 +53,7 @@ export const submissionBody = z.object({
   programme: line(120),
   platform: line(40),
   bounty_program_id: z.string().uuid().nullable().optional(),
+  run_key: z.string().regex(RUN_KEY_RE, "the run key: lower-case letters, digits, dot, underscore and dash, 3 to 120 characters").nullable().optional(),
   title: line(200),
   summary: line(300),
   bug_class: z.string().regex(BUG_CLASS_RE, "a short key: lower-case letters, digits, underscore and dash, at most 60"),
@@ -132,14 +135,14 @@ export async function submitPackage(pool: Pool, who: { participant: string; toke
     }
     const had = (await client.query<{ status: string }>("SELECT status FROM hunt_submissions WHERE package_key = $1 FOR UPDATE", [b.package_key])).rows[0];
     if (had && had.status !== "ready") throw new SubmissionError("package_not_ready", 409, `this package is ${had.status.replace("_", " ")}: it can be replaced only while it is ready; a new package needs a new key`);
-    const vals = [b.programme, b.platform, b.bounty_program_id ?? null, b.title, b.summary, b.bug_class, b.amount_at_risk_usd ?? null, b.report_text ?? null, b.proof_text ?? null, now];
+    const vals = [b.programme, b.platform, b.bounty_program_id ?? null, b.title, b.summary, b.bug_class, b.amount_at_risk_usd ?? null, b.report_text ?? null, b.proof_text ?? null, now, b.run_key ?? null];
     let row: { posts: number; updated_at: Date };
     if (had) {
       row = (await client.query<{ posts: number; updated_at: Date }>(`UPDATE hunt_submissions SET programme = $2, platform = $3, bounty_program_id = $4, title = $5, summary = $6, bug_class = $7,
-          amount_at_risk_usd = $8, report_text = $9, proof_text = $10, posts = posts + 1, updated_at = $11 WHERE package_key = $1 RETURNING posts, updated_at`, [b.package_key, ...vals])).rows[0]!;
+          amount_at_risk_usd = $8, report_text = $9, proof_text = $10, posts = posts + 1, updated_at = $11, run_key = $12 WHERE package_key = $1 RETURNING posts, updated_at`, [b.package_key, ...vals])).rows[0]!;
     } else {
       row = (await client.query<{ posts: number; updated_at: Date }>(`INSERT INTO hunt_submissions (package_key, programme, platform, bounty_program_id, title, summary, bug_class, amount_at_risk_usd,
-          report_text, proof_text, created_at, updated_at, created_by, created_token) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$12,$13) RETURNING posts, updated_at`,
+          report_text, proof_text, created_at, updated_at, run_key, created_by, created_token) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$11,$12,$13,$14) RETURNING posts, updated_at`,
         [b.package_key, ...vals, who.participant, who.tokenId])).rows[0]!;
     }
     await client.query("INSERT INTO hunt_submission_events (package_key, event, from_status, to_status, by_who, token_id, created_at) VALUES ($1,$2,$3,'ready','claude',$4,$5)",
@@ -150,7 +153,7 @@ export async function submitPackage(pool: Pool, who: { participant: string; toke
 
 // ------------------------------------------------------------------------------------------------ the owner
 export interface SubmissionRow {
-  package_key: string; programme: string; platform: string; bounty_program_id: string | null; title: string; summary: string; bug_class: string;
+  package_key: string; programme: string; platform: string; bounty_program_id: string | null; run_key: string | null; title: string; summary: string; bug_class: string;
   amount_at_risk_usd: number | null; status: SubmissionStatus; sent_on: string | null; platform_ref: string | null; outcome_on: string | null;
   paid_usd: number | null; outcome_reason: string | null; not_sending_reason: string | null; has_report: boolean; has_proof: boolean;
   extracted_at: string | null; reduced_at: string | null; posts: number; created_at: string; updated_at: string; days_waiting: number | null;
@@ -178,11 +181,11 @@ export function countsOf(rows: Array<Pick<SubmissionRow, "status" | "paid_usd">>
 }
 
 /** the list columns: NEVER report_text, proof_text or lesson_text */
-const LIST_COLUMNS = `package_key, programme, platform, bounty_program_id, title, summary, bug_class, amount_at_risk_usd, status, sent_on, platform_ref, outcome_on, paid_usd,
+const LIST_COLUMNS = `package_key, programme, platform, bounty_program_id, run_key, title, summary, bug_class, amount_at_risk_usd, status, sent_on, platform_ref, outcome_on, paid_usd,
   outcome_reason, not_sending_reason, report_text IS NOT NULL AS has_report, proof_text IS NOT NULL AS has_proof, extracted_at, reduced_at, posts, created_at, updated_at`;
 const shapeRow = (r: Record<string, unknown>, now: Date): SubmissionRow => {
   const row: SubmissionRow = {
-    package_key: String(r.package_key), programme: String(r.programme), platform: String(r.platform), bounty_program_id: (r.bounty_program_id as string | null) ?? null,
+    package_key: String(r.package_key), programme: String(r.programme), platform: String(r.platform), bounty_program_id: (r.bounty_program_id as string | null) ?? null, run_key: (r.run_key as string | null) ?? null,
     title: String(r.title), summary: String(r.summary), bug_class: String(r.bug_class), amount_at_risk_usd: toNum(r.amount_at_risk_usd), status: r.status as SubmissionStatus,
     sent_on: toDay(r.sent_on), platform_ref: (r.platform_ref as string | null) ?? null, outcome_on: toDay(r.outcome_on), paid_usd: toNum(r.paid_usd),
     outcome_reason: (r.outcome_reason as string | null) ?? null, not_sending_reason: (r.not_sending_reason as string | null) ?? null,

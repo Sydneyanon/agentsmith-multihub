@@ -226,6 +226,22 @@ describe.skipIf(skipIntegration)("submissions (0058)", () => {
     await expect(db.ownerPool.query("UPDATE hunt_submission_events SET note = 'x'")).rejects.toThrow(/append-only/);
   });
 
+  it("the run key links a package to its run: optional, stored and listed, fixed once sent, unchanged by the acknowledgement, checked by the database", async () => {
+    const r = await req(claude.token, "POST", POST, pkg("sample-run-1", { run_key: "sample-2026-12-09.vault" }));
+    expect(r.statusCode, r.body).toBe(201);
+    const items = (await owner("GET", LIST)).json().items as Array<{ package_key: string; run_key: string | null }>;
+    expect(items.find((x) => x.package_key === "sample-run-1")!.run_key).toBe("sample-2026-12-09.vault");
+    expect(items.find((x) => x.package_key === "sample-a")!.run_key).toBeNull();
+    // a replacement while ready may change it; a bad key is 400 and changes nothing
+    expect((await req(claude.token, "POST", POST, pkg("sample-run-1", { run_key: "Bad Key" }))).statusCode).toBe(400);
+    expect((await req(claude.token, "POST", POST, pkg("sample-run-1", { run_key: "sample-2026-12-09.vault-b" }))).statusCode).toBe(201);
+    expect((await row("sample-run-1")).run_key).toBe("sample-2026-12-09.vault-b");
+    await expect(db.pool.query("UPDATE hunt_submissions SET run_key = 'ab' WHERE package_key = 'sample-run-1'")).rejects.toThrow(/check/i);
+    expect((await act("sample-run-1", "sent", { sent_on: "2026-12-09" })).statusCode).toBe(200);
+    await expect(db.pool.query("UPDATE hunt_submissions SET run_key = 'sample-other-run' WHERE package_key = 'sample-run-1'")).rejects.toThrow(/only while it is ready/);
+    await expect(db.pool.query("UPDATE hunt_submissions SET run_key = 'sample-other-run' WHERE package_key = 'sample-b'")).rejects.toThrow(/never changes again/);
+  });
+
   it("nothing is public: the public feed and pages never carry a package", async () => {
     for (const url of ["/public/bounties.json", "/bounties/", "/bounties/tv", "/", "/hub/"]) {
       const r = await app.inject({ method: "GET", url });
