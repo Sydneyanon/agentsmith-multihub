@@ -45,6 +45,20 @@ and is pushed. (This version replaces the 8 Dec file; the older text is in git h
 - The code cannot be cloned or built in under 30 minutes.
 - Unrepaired `breach_check.py` lines after one repair round: seal, and the run record says "sealed with breaches".
 
+## Live progress for the hub (every night from 9 Dec 2026; TSK: "live animated data")
+At the start and end of every numbered step below, and inside the long ones every few minutes (after each reviewer,
+each batch of files, each judge), send one status line:
+
+    python3 hunt-engine/tools/hub_progress.py --run <run folder name> --target "<contest>" --platform <platform> \
+        --stage <pick|prepare|hunt|chain|prove|harm|gate|seal|grade|learn|done|stopped> --message "<one short line>" \
+        [--claims N --proven N --certain N --probable N --leads N --tokens N --files-done N --files-total N]
+
+Stage per step: 3 = pick; prep = prepare; first pass = hunt; chain and outside dependencies = chain; proofs and fuzz
+confirm = prove; 5a = harm; breach check and gate = gate; seal and 5b = seal; 2 and 6 = grade; 7 = learn. End the
+night with `--stage done` (or `stopped` with the reason) and `--next-run <tomorrow 21:23 UTC as ISO>`.
+The line is a status, never a finding: counts, step names and file names only; no bug description, no function named
+as vulnerable. The tool never fails the night: if the hub refuses or has no feed yet it prints that and exits 0.
+
 ## 0. Setup (a fresh session starts with nothing)
 Check out `claude/hunt-engine-blind3`. Note the start commit: `START=$(git rev-parse HEAD)`. Then:
 
