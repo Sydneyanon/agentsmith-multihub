@@ -37,7 +37,7 @@ export type AppOptions = {
   /** Bounty collection options (tests inject a fixture transport and disable the public-feed cache). */
   bounties?: { http?: import("./bounties/http.js").HttpGet; publicCacheMs?: number };
   /** Council (draft 0049) test seams: post rate limits. */
-  council?: { postLimits?: import("./council/store.js").PostLimits; notifyGrok?: import("./council/grok-webhook.js").GrokNotifier };
+  council?: { postLimits?: import("./council/store.js").PostLimits; notifyGrok?: import("./council/grok-webhook.js").GrokNotifier; limiter?: AuthFailureLimiter };
   /** Option D: serve the internal worker API (run-scoped worker tokens). Absent: no such route exists. */
   workerApi?: WorkerApiOptions;
 };

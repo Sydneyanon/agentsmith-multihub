@@ -9,6 +9,7 @@ import { addCorrection, CORRECTABLE, decideDuplicate, setBountySourceEnabled } f
 import { ADAPTERS } from "./adapters.js";
 import { decideSuggestion, listSuggestions, scoutRuns } from "./suggestions.js";
 import { huntReport, latestHuntReports, SLUG_RE } from "./hunt-reports.js";
+import { huntLive } from "./hunt-progress.js";
 import { hackNote, hackQuery, listHackNotes } from "./hack-notes.js";
 import { HuntSelectError, huntingList, setHuntSelection } from "./hunt-select.js";
 import { BountyError } from "./types.js";
@@ -152,6 +153,12 @@ export function registerBountyRoutes(app: FastifyInstance, pool: Pool | undefine
       reply.header("cache-control", "no-store");
       return r ?? reply.code(404).send({ error: "not_found", message: "no report for this bounty" });
     } catch (error) { return reportsFail(reply, error); }
+  });
+  // 0056 live hunt progress (the nightly hunt worker, outside the hub): owner only, behind the hub login like every /v1 route; never
+  // public. Deploy-safe: without the table it answers installed: false and no run.
+  app.get("/v1/hunts/live", async (_request, reply) => {
+    if (need(reply)) return reply;
+    try { reply.header("cache-control", "no-store"); return await huntLive(pool!); } catch (error) { return fail(reply, error); }
   });
   // 0055: the owner's hunt tick. GET lists what is selected now (the hunting loop reads it) and the last 100 changes; owner only.
   app.get("/v1/bounties/hunting", async (_request, reply) => {
