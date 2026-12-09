@@ -1,7 +1,7 @@
 """Pull what the hunting loop needs from the hub: TSK's hunt ticks and Grok's hack notes.
   python3 hunt-engine/tools/hub_pull.py [--days 90]
 Writes bounties/selected.json (exactly what TSK ticked in the hub; the loop hunts nothing else) and appends hack notes
-not yet in hunt-library/inbox/x-hacks.jsonl (same link = same note). Read-only on the hub.
+not yet in hunt-library/inbox/x-hacks.jsonl (same link and protocol = same note). Read-only on the hub.
 Needs HUB_URL and COUNCIL_TOKEN (the claude participant token) in the environment; the token is never printed.
 If the hub refuses or is unreachable nothing is changed: an old selected.json is NOT a licence to hunt, so the file
 carries the time it was pulled and the loop must not act on one older than a day."""
@@ -25,15 +25,18 @@ def to_selected(items, now):
          "trust": i.get("trust_now"), "bond_required": bool(i.get("bond_required")), "bond_acknowledged": bool(i.get("bond_acknowledged")),
          "expected_profit_usd": i.get("expected_profit_usd")} for i in items]}
 
+def slug(s): return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
+
 def new_notes(hub_notes, inbox_lines):
+    """one note per hack (link + protocol), not per link: a roundup post can cover several hacks"""
     have = set()
     for l in inbox_lines:
         n = json.loads(l); links = n.get("links") or ([n["source_url"]] if n.get("source_url") else [])
-        if links: have.add(key(links[0]))
+        if links: have.add((key(links[0]), slug(n.get("protocol"))))
     out = []
     for h in sorted(hub_notes, key=lambda h: (h.get("hack_date") or "", h.get("id") or "")):
-        k = key(h.get("primary_url"))
-        if k and k not in have: have.add(k); out.append(to_note(h))
+        k = (key(h.get("primary_url")), slug(h.get("protocol")))
+        if k[0] and k not in have: have.add(k); out.append(to_note(h))
     return out
 
 def get(path):

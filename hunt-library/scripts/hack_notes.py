@@ -1,6 +1,6 @@
 """Hack notes from the X scout (TSK, 8 Dec 2026). Two commands:
   python3 scripts/hack_notes.py fold
-      inbox/x-hacks.jsonl -> hacks/notes.jsonl. Removes duplicates (same link), matches each note to a bug-type card by
+      inbox/x-hacks.jsonl -> hacks/notes.jsonl. Removes duplicates (same link and same protocol), matches each note to a bug-type card by
       plain keyword overlap, and writes a "new shape" proposal for notes that match none. A note never becomes a library
       rule here: promotion needs a recheck on 2+ older contests (hunt-engine/AUTOPILOT.md step 4); until then it stays
       a searchable note.
@@ -30,6 +30,8 @@ def match(note, cards):
         if s > score: best, score = k, s
     return (best, score) if score >= 3 else (None, score)
 
+def slug(s): return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
+
 def load(p): return [json.loads(l) for l in open(p) if l.strip()] if p.exists() else []
 
 def fold():
@@ -37,7 +39,12 @@ def fold():
     have = {n["key"]: n for n in load(NOTES)}; new, shapes = 0, []
     for raw in load(INBOX):
         n = norm(raw)
-        if not n["key"] or n["key"] in have: continue
+        if not n["key"]: continue
+        if n["key"] in have:
+            # one note per hack, not per link: a roundup post can cover several hacks (same rule as the hub)
+            if slug(have[n["key"]]["protocol"]) == slug(n["protocol"]): continue
+            n["key"] = n["key"] + "#" + slug(n["protocol"])
+            if n["key"] in have: continue
         card, score = match(n, cards); n["card"] = card; n["card_overlap"] = score; n["folded_on"] = D.date.today().isoformat()
         have[n["key"]] = n; new += 1
         if not card: shapes.append({"kind": "new-shape-from-hack", "protocol": n["protocol"], "date": n["date"], "what_went_wrong": n["what_went_wrong"], "links": n["links"],
