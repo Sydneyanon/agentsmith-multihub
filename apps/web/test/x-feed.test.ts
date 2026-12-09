@@ -65,8 +65,8 @@ describe("the list shows each X entry in plain words", () => {
     expect(calls).toEqual([["hunt", [true, false]], ["dismiss", []], ["hunt", [false, false]]]);
   });
   it("explains a hack boost in plain words", () => {
-    const line = "hack boost +5 (5 per recent hack, at most 10): SYNTHETIC Lend was hacked on 2026-11-25 ($2M lost) in the same kind of code (rust)";
-    expect(hackBoostText(line)).toBe("Ranked higher (+5) because of a recent hack: SYNTHETIC Lend was hacked on 2026-11-25 ($2M lost) in the same kind of code (rust)");
+    const line = "hack boost +5 (5 per recent hack, at most 10): SYNTHETIC Lend was hacked on 2026-11-25 ($2M lost) in the same kind of code (lending)";
+    expect(hackBoostText(line)).toBe("Ranked higher (+5) because of a recent hack: SYNTHETIC Lend was hacked on 2026-11-25 ($2M lost) in the same kind of code (lending)");
     expect(boardBody({ total: 1, items: [item({ hack_boost: line })] }, new Set()).querySelector(".bb-hack")!.textContent).toMatch(/^Ranked higher \(\+5\)/);
   });
   it("an older API (no 0055 fields) renders the row as before, with no extras", () => {

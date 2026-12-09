@@ -37,7 +37,7 @@ describe.skipIf(skipIntegration)("X bounty feed and hack notes (0055)", () => {
   const entry = (i: string, over: Record<string, unknown> = {}) => ({ title: `SYNTHETIC ${i}`, url: null, source_url: `https://x.com/someone/status/9${i.length}${i.charCodeAt(0)}`, platform: "Example", max_reward_text: "up to $20,000",
     scope_summary: "SYNTHETIC", code_url: null, deadline: null, kind: "contract", needed_capability: "rust-anchor", ...over });
   const hack = (i: string, over: Record<string, unknown> = {}) => ({ primary_url: `https://rekt.example/${i}`, hack_date: "2026-11-25", protocol: `SYNTHETIC ${i}`, amount_lost_text: "$2M", what_went_wrong: "SYNTHETIC: a missing signer check",
-    bug_type: "access control", code_kinds: ["rust"], ...over });
+    bug_type: "access control", code_kinds: ["rust", "lending"], ...over });
   let scout: Tok; let grok: Tok; let claude: Tok; let gpt: Tok;
   const posted: Item[] = [];
 
@@ -241,8 +241,10 @@ describe.skipIf(skipIntegration)("X bounty feed and hack notes (0055)", () => {
     expect(hunting.json()).toEqual((await req(TOKEN, "GET", "/v1/bounties/hunting")).json());
   });
   it("a recent hack in the same kind of code gives a visible, explained boost; the public feed shows only its size", async () => {
-    const it = (await board()).find((i) => i.id === posted[3]!.programme.id)!; // Marginfi, rust
-    expect(it.hack_boost).toMatch(/^hack boost \+\d+.*SYNTHETIC a was hacked on 2026-11-25 \(\$2M lost\) in the same kind of code \(rust\)/);
+    const it = (await board()).find((i) => i.id === posted[3]!.programme.id)!; // Marginfi: rust and lending; only lending counts
+    expect(it.hack_boost).toMatch(/^hack boost \+\d+.*SYNTHETIC a was hacked on 2026-11-25 \(\$2M lost\) in the same kind of code \(lending\)/);
+    const squads = (await board()).find((i) => i.id === posted[4]!.programme.id)!; // rust like the hack, but a multisig: a shared language is not a match
+    expect(squads.hack_boost).toBeNull();
     const across = (await board()).find((i) => i.id === posted[2]!.programme.id)!; // solidity; hack b is older than 60 days
     expect(across.hack_boost).toBeNull();
     const pub = (await app.inject({ method: "GET", url: "/public/bounties.json" })).body;
