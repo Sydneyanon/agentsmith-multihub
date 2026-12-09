@@ -139,6 +139,19 @@ export function resolveProgramme(observations: readonly ObservationInput[], now:
     resolved[f] = { value: top.fields[f], source: top.sourceKey, authority: top.authority, observedAt: top.lastObservedAt, conflicts };
   }
 
+  // In-scope repositories. A source attaches them as otherUrls (the Immunefi feed's asset links, a Sherlock page's repositories), and
+  // repo-resolve.ts reads them from the resolved record, but otherUrls was never resolved, so no repository from an official feed ever
+  // reached the board (seen 9 Dec 2026: 115 Immunefi programmes listing GitHub repositories, none shown). Only github.com links from
+  // LISTED official-platform observations are taken, all of them together (scope is a set, not a value to pick one source for);
+  // a community or social source's links prove nothing about scope and stay out.
+  const scopeFrom = ordered.filter((o) => o.sourceKind === "official_platform" && o.listed);
+  const scopeUrls = [...new Set(scopeFrom.flatMap((o) => (Array.isArray(o.fields.otherUrls) ? o.fields.otherUrls : [])
+    .filter((u): u is string => typeof u === "string" && /^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/]+/i.test(u))))].slice(0, 50);
+  if (scopeUrls.length) {
+    const top = scopeFrom.find((o) => Array.isArray(o.fields.otherUrls) && o.fields.otherUrls.length)!;
+    resolved.otherUrls = { value: scopeUrls, source: top.sourceKey, authority: top.authority, observedAt: top.lastObservedAt, conflicts: [] };
+  }
+
   const official = observations.filter((o) => o.sourceKind === "official_platform");
   const officialListed = official.filter((o) => o.listed);
   const community = observations.filter((o) => o.sourceKind === "community_index");

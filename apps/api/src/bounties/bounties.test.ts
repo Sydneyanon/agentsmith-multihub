@@ -1,3 +1,4 @@
+import { resolveProgrammeRepositories } from "./repo-resolve.js";
 import { describe, expect, it } from "vitest";
 import { classifyTags, communityBoard, isoDate, hackenproof, immunefi, parseBoard, parseHackenproofPage, parseImmunefi, parseSherlock, sherlock, ADAPTERS } from "./adapters.js";
 import { canonicalFromUrl, nameKey, normaliseUrl } from "./canonical.js";
@@ -268,6 +269,19 @@ const obs = (o: Partial<ObservationInput> & Pick<ObservationInput, "sourceKey" |
 const NOW = new Date("2026-11-27T12:00:00.000Z");
 
 describe("verification and status", () => {
+  it("an official feed's in-scope GitHub links reach the programme record and resolve to repositories; other sources' links do not", () => {
+    const r = resolveProgramme([
+      obs({ sourceKey: "immunefi", sourceKind: "official_platform", authority: 3, fields: { projectName: "Compound", officialUrl: "https://immunefi.com/bug-bounty/compound/information",
+        otherUrls: ["https://github.com/compound-finance/compound-protocol", "https://docs.compound.finance", "https://github.com/compound-finance/comet/tree/main"] } }),
+      obs({ sourceKey: "community-board", sourceKind: "community_index", authority: 4, fields: { projectName: "Compound", otherUrls: ["https://github.com/someone-else/fork"] } }),
+      obs({ sourceKey: "x", sourceKind: "social", authority: 5, fields: { projectName: "Compound", otherUrls: ["https://github.com/random/repo"] } }),
+    ], NOW);
+    expect(r.resolved.otherUrls).toMatchObject({ source: "immunefi", value: ["https://github.com/compound-finance/compound-protocol", "https://github.com/compound-finance/comet/tree/main"] });
+    expect(resolveProgrammeRepositories(r.resolved).repositories).toEqual(["compound-finance/compound-protocol", "compound-finance/comet"]);
+    // a delisted official observation, or none at all, gives no scope
+    expect(resolveProgramme([obs({ sourceKey: "immunefi", sourceKind: "official_platform", authority: 3, listed: false, fields: { projectName: "A", otherUrls: ["https://github.com/a/b"] } })], NOW).resolved.otherUrls).toBeUndefined();
+    expect(resolveProgramme([obs({ sourceKey: "community-board", sourceKind: "community_index", authority: 4, fields: { projectName: "A", otherUrls: ["https://github.com/a/b"] } })], NOW).resolved.otherUrls).toBeUndefined();
+  });
   it("official information wins, a different community figure is kept as a conflict and blocks 'confirmed'", () => {
     const r = resolveProgramme([
       obs({ sourceKey: "community-board", sourceKind: "community_index", authority: 4, fields: { projectName: "Kamino", maxReward: 1500000, rewardCurrency: "USD" } }),
