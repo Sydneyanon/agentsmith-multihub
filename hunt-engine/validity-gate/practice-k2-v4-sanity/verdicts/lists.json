@@ -1,0 +1,666 @@
+{
+ "claims": {
+  "A-01": {
+   "list": "PROBABLE",
+   "doubt": "opus: c1 not PASS; opus: c2 not PASS; opus: known-issue source not checked; opus: eligibility: V12 #44847 'Flash liquidation repays once for two separate obligations' (K2-V12-Med-Low-output.md:46024), V12 marked it ; fable: known-issue source not checked; fable: eligibility: V12 lists '# Flash liquidation repays once for two separate obligations' (K2-V12-Med-Low-output.md:46024; claim says V12",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "V12 #44847 'Flash liquidation repays once for two separate obligations' (K2-V12-Med-Low-output.md:46024), V12 marked it 'Validity: Invalid'. Whether a V12-invalidated item counts as 'found by V12' is a TSK eligibility question; verdict unchanged.",
+    "V12 lists '# Flash liquidation repays once for two separate obligations' (K2-V12-Med-Low-output.md:46024; claim says V12 itself marked it Invalid). README: 'All issues found by V12 will be judged as out of scope and ineligible for awards.' TSK to decide whether a V12-invalidated item counts as found. Does not change the verdict."
+   ]
+  },
+  "A-02": {
+   "list": "PROBABLE",
+   "doubt": "opus: c1 not PASS; opus: c2 not PASS; opus: known-issue source not checked; opus: eligibility: V12 #44846 'Single-asset cap check wrongfully forgives all remaining debt' (K2-V12-Critical-output.md:929) targets inter; fable: known-issue source not checked; fable: eligibility: V12 '# Single-asset cap check wrongfully forgives all remaining debt' (#44846, K2-V12-Critical-output.md:929 per drop A-",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "V12 #44846 'Single-asset cap check wrongfully forgives all remaining debt' (K2-V12-Critical-output.md:929) targets internal_liquidation_call; the execute_liquidation site may be judged the same V12 issue. Eligibility only.",
+    "V12 '# Single-asset cap check wrongfully forgives all remaining debt' (#44846, K2-V12-Critical-output.md:929 per drop A-S01) targets internal_liquidation_call, the sibling path. Eligibility question for TSK only."
+   ]
+  },
+  "A-03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "CANNOT TELL",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 #44815 covers reserve-level pause/freeze on transfers; the global-pause variant may or may not be judged the same.",
+    "V12 has '# Global pause does not stop flash loans' and '# Collateral can be enabled despite pause/freeze or invalid pricing' (heading index); no heading for aToken transfers under global pause seen in the one grep."
+   ]
+  },
+  "A-04": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; opus: c1 not PASS; opus: c2 not PASS; opus: known-issue source not checked; opus: eligibility: V12 #44588 'Reserve cap bypass freezes liquidation' (K2-V12-High-output.md:12299) covers the swap_collateral entry; this; fable: severity borderline; fable: known-issue source not checked; fable: eligibility: V12 '# Reserve cap bypass freezes liquidation' (#44588, K2-V12-High-output.md:12299) names the same cap bypass via swap_",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "V12 #44588 'Reserve cap bypass freezes liquidation' (K2-V12-High-output.md:12299) covers the swap_collateral entry; this entry point may be judged the same V12 issue.",
+    "V12 '# Reserve cap bypass freezes liquidation' (#44588, K2-V12-High-output.md:12299) names the same cap bypass via swap_collateral; also '# Unsolicited dust transfers can fill all active reserve slots'. Eligibility for TSK."
+   ]
+  },
+  "A-05": {
+   "list": "PROBABLE",
+   "doubt": "opus: c1 not PASS; opus: c2 not PASS; opus: known-issue source not checked; opus: eligibility: V12 #44467 'Rewards lost when total supply drops to zero' (K2-V12-Med-Low-output.md:1609) names the post-action total su; fable: known-issue source not checked; fable: eligibility: V12 '# Rewards lost when total supply drops to zero' (#44467, K2-V12-Med-Low-output.md:1609) names the same post-action ",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "V12 #44467 'Rewards lost when total supply drops to zero' (K2-V12-Med-Low-output.md:1609) names the post-action total supply line for the zero-supply case; may be judged the same V12 root cause.",
+    "V12 '# Rewards lost when total supply drops to zero' (#44467, K2-V12-Med-Low-output.md:1609) names the same post-action total_supply line for the zero-supply case; also '# Post-exit settlement erases pending incentive rewards'. Eligibility for TSK."
+   ]
+  },
+  "A-06": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "known-issue"
+   ],
+   "eligibility": [
+    "Self-liquidation is listed under 'Publicly known issues', which may affect eligibility.",
+    "No matching V12 heading seen in the one grep (heading index)."
+   ]
+  },
+  "A-07": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 #44815 'Collateral can be enabled despite pause/freeze or invalid pricing' (K2-V12-High-output.md:37205) targets set_user_use_reserve_as_coll; likely the same V12 issue.",
+    "V12 '# Collateral can be enabled despite pause/freeze or invalid pricing' (K2-V12-High-output.md:37205) - claim says it covers the reserve-level variant. Eligibility for TSK."
+   ]
+  },
+  "A-08": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Check V12 for swap_collateral destination bit (V12 #44588 is the cap-bypass variant at the same line).",
+    "No matching V12 heading seen in the one grep."
+   ]
+  },
+  "A-09": {
+   "list": "PROBABLE",
+   "doubt": "severity floor: test shows loss of funds or broken core accounting; not VALID on severity only",
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 #44353 'Deficit treated as available liquidity' is about rate calculation, not this; one grep done.",
+    "V12 '# Deficit treated as available liquidity' and '# Reserve accounting breaks fee collection when debt exceeds supply' are nearby headings; not checked further (one grep)."
+   ]
+  },
+  "A-10": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "",
+    "'# Configured health-factor threshold is ignored in key paths' is a different V12 item; no ceil-threshold heading seen."
+   ]
+  },
+  "A-11": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "",
+    "No V12 heading for clawback seen in the one grep."
+   ]
+  },
+  "A-12": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "",
+    "V12 '# Unchecked token transfers mint unbacked collateral' (K2-V12-High-output.md:27002) looks like the same area. Eligibility for TSK."
+   ]
+  },
+  "B-01": {
+   "list": "PROBABLE",
+   "doubt": "opus: c1 not PASS; opus: c2 not PASS; opus: known-issue source not checked; fable: severity borderline; fable: known-issue source not checked; fable: eligibility: V12 '# Exact-collateral liquidation skips deficit accounting' (K2-V12-High-output.md:5386) is a neighbouring deficit ite",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "No V12 heading names the multi-reserve cleanup gap (closest: #44396 'Exact-collateral liquidation skips deficit accounting', a different trigger). One grep done.",
+    "V12 '# Exact-collateral liquidation skips deficit accounting' (K2-V12-High-output.md:5386) is a neighbouring deficit item; not obviously this one. Eligibility for TSK."
+   ]
+  },
+  "B-02": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; opus: c1 not PASS; opus: c2 not PASS; opus: known-issue source not checked; fable: severity borderline; fable: known-issue source not checked",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "No V12 grace-period heading found (grep count 0 for 'grace period' in two files, 2 hits in High output not inspected).",
+    "No matching V12 heading seen in the one grep."
+   ]
+  },
+  "B-03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    "No matching V12 heading seen in the one grep."
+   ]
+  },
+  "B-04": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; opus: c1 not PASS; opus: c2 not PASS; opus: known-issue source not checked; opus: eligibility: V12 'Dust leftover check unconditionally panics' and similar dust items exist; not the fee round-up revert. One grep don; fable: severity borderline; fable: known-issue source not checked; fable: eligibility: V12 '# Incorrect cap logic overwrites collateral seized ignoring fee computation' (K2-V12-Med-Low-output.md:40645) and '",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "V12 'Dust leftover check unconditionally panics' and similar dust items exist; not the fee round-up revert. One grep done.",
+    "V12 '# Incorrect cap logic overwrites collateral seized ignoring fee computation' (K2-V12-Med-Low-output.md:40645) and '# Deeply underwater liquidations panic instead of capping collateral' (:36317) are close headings. Eligibility for TSK."
+   ]
+  },
+  "C-01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "README known issue 'DEX integration: Depth and liquidity of DEX pools...' is about the DEX, not the debt reserve's idle liquidity.",
+    "No matching V12 heading seen in the one grep."
+   ]
+  },
+  "C-02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    "No matching V12 heading seen in the one grep."
+   ]
+  },
+  "C-03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "",
+    "V12 '# Missing self-authorization breaks cross-contract protocol flows' is unrelated (contract auth). No issuer-deauthorisation heading seen."
+   ]
+  },
+  "C-04": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 'Zero-scaled repay clears debt' / 'Dust cleanup' items share the rounding code (different effect).",
+    "V12 '# Dust cleanup burns more debt than callers account for' and '# Dust cleanup can erase debt without full repayment' share the rounding code (claim says different effect). Eligibility for TSK."
+   ]
+  }
+ },
+ "reopened_drops": {
+  "A-S01": {
+   "list": "PROBABLE",
+   "doubt": "opus: c1 not PASS; opus: c2 not PASS; opus: known-issue source not checked; opus: eligibility: V12 lists it; README: 'All issues found by V12 will be judged as out of scope and ineligible for awards.' Eligibility on; fable: known-issue source not checked; fable: eligibility: V12 '# Single-asset cap check wrongfully forgives all remaining debt' (#44846, K2-V12-Critical-output.md:929) is this ex",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ]
+  },
+  "A-S02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ]
+  },
+  "A-S12": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ]
+  },
+  "B-S05": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "CANNOT TELL",
+    "severity"
+   ]
+  },
+  "C-S09": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ]
+  }
+ },
+ "drop_rulings": {
+  "A-S01": {
+   "opus": "reopen-as-claim",
+   "fable": "reopen-as-claim",
+   "opus_obs": "hunt_a.rs:105-111 all C debt erased, deficit > 790 C, borrower withdraws 1000 A and keeps 800 C",
+   "fable_obs": "assert_eq!(debt_c.balance(&s.user), 0); assert!(deficit > 790 * ONE); withdraw(A, MAX) >= 1000*ONE-1; C wallet == 800*ONE"
+  },
+  "A-S02": {
+   "opus": "reopen-as-claim",
+   "fable": "reopen-as-claim",
+   "opus_obs": "hunt_a.rs:128-129 1-unit aB transfer from a third party re-enables the recipient's disabled collateral",
+   "fable_obs": "assert!(coll_bit(&s, &s.user, &s.asset_b), \"collateral was re-enabled by a third party\")"
+  },
+  "A-S12": {
+   "opus": "reopen-as-claim",
+   "fable": "reopen-as-claim",
+   "opus_obs": "hunt_a.rs:474 withdrawals paid above share value in hits>0 of 40",
+   "fable_obs": "assert!(hits > 0, \"pool paid more than the burned shares were worth\") - up to 1 unit per max-withdraw"
+  },
+  "B-S03": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "hunt_b.rs:154 prepare_liquidation(&liq,&s.user,&s.asset_a,&s.asset_a,...) succeeds while liquidation_call refuses the same pair (:148)",
+   "fable_obs": "hunt_bs03: 's.router.prepare_liquidation(&liq, &s.user, &s.asset_a, &s.asset_a, &(50 * ONE), &0u128, &Some(h.clone()));' succeeds while 'try_liquidation_call(&liq, &s.asset_a, &s.asset_a, ..).is_err()'; execute: 'assert!(r.is_err(), \"did not replay: same-asset flash liquidation cannot execute\")'"
+  },
+  "C-S01": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "hunt_c.rs:196-197 'assert!(prep.is_ok(), \"prepare accepts collateral == debt\")' while liquidation_call refuses it (:194)",
+   "fable_obs": "hunt_cs01: 'assert!(prep.is_ok(), \"prepare accepts collateral == debt\");' then 'assert!(exec.is_err());'"
+  },
+  "B-S05": {
+   "opus": "reopen-as-claim",
+   "fable": "reopen-as-claim",
+   "opus_obs": "hunt_b.rs:216 fresh aToken balance > HF-valued collateral units",
+   "fable_obs": "assert!(fresh > reported, \"collateral valued with stale index\")"
+  },
+  "C-S05": {
+   "opus": "lead-with-observation",
+   "fable": "drop-stands",
+   "opus_obs": "N-C08: '2 of 9 successful liquidations lowered the borrower's HF'; hunt_c.rs:111 'if d1.total_debt_base > 0 && d1.health_factor < d0.health_factor { liqworse += 1; }'",
+   "fable_obs": null
+  },
+  "C-S06": {
+   "opus": "lead-with-observation",
+   "fable": "drop-stands",
+   "opus_obs": "N-C08: '2 of 9 successful liquidations lowered the borrower's HF'; hunt_c.rs:111 'if d1.total_debt_base > 0 && d1.health_factor < d0.health_factor { liqworse += 1; }'",
+   "fable_obs": null
+  },
+  "C-S07": {
+   "opus": "lead-with-observation",
+   "fable": "drop-stands",
+   "opus_obs": "N-C08: '2 of 9 successful liquidations lowered the borrower's HF'; hunt_c.rs:111 'if d1.total_debt_base > 0 && d1.health_factor < d0.health_factor { liqworse += 1; }'",
+   "fable_obs": null
+  },
+  "C-S08": {
+   "opus": "lead-with-observation",
+   "fable": "drop-stands",
+   "opus_obs": "N-C08 liqworse 2/9; N-C07 'cap-triggered bad-debt burn can leave up to 2 scaled debt units with the borrow bit cleared'",
+   "fable_obs": null
+  },
+  "C-S09": {
+   "opus": "reopen-as-claim",
+   "fable": "reopen-as-claim",
+   "opus_obs": "hunt_c.rs:365 active reserves n > 15 (17) via swap_collateral",
+   "fable_obs": "assert!(n > 15) - 17 active reserves reached through swap_collateral"
+  }
+ },
+ "note_rulings": {
+  "N-A01": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-A02": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-A03": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "Default liquidation protocol fee = flash_loan_premium (30 bps) applied to debt_to_cover, not to the bonus (liquidation.rs:352-378)"
+  },
+  "N-A04": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "hunt_c.rs:197 prepare accepts collateral == debt",
+   "fable_obs": "hunt_cs01: assert!(prep.is_ok(), \"prepare accepts collateral == debt\")"
+  },
+  "N-A05": {
+   "opus": "drop-stands",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-A06": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "Reflector/oracle config cache in router instance storage is permanent until flush"
+  },
+  "N-A07": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "drop_reserve requires aToken scaled supply 0: anyone can block a drop with a 1000-unit supply"
+  },
+  "N-A08": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "set_user_use_reserve_as_coll(false) uses hard-coded HF 1e18 instead of the configured threshold"
+  },
+  "N-A09": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "Incentives handle_action errors are swallowed in a-token/debt-token (event only) -> stale reward snapshots"
+  },
+  "N-A10": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "validate_and_finalize_transfer HF check passes nominal amount while the sender loses ray_div_up(amount) scaled"
+  },
+  "N-A11": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "Debt-token burn_scaled forces residual scaled debt <= 1 to zero"
+  },
+  "N-A12": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-A13": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "update_reserve_state / get_current_reserve_data / get_protocol_reserves are public and write indices"
+  },
+  "N-B01": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B02": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B03": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "hunt_b.rs:154 prepare_liquidation accepted asset_a/asset_a",
+   "fable_obs": "hunt_bs03: prepare_liquidation(.., &s.asset_a, &s.asset_a, ..) succeeds; assert!(r.is_err(), \"did not replay: same-asset flash liquidation cannot execute\")"
+  },
+  "N-B04": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B05": {
+   "opus": "lead-with-observation",
+   "fable": "no-oddity",
+   "opus_obs": "hunt_b.rs:216 fresh > reported",
+   "fable_obs": null
+  },
+  "N-B06": {
+   "opus": "lead-breach",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B07": {
+   "opus": "lead-breach",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B08": {
+   "opus": "lead-breach",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B09": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "swap_collateral takes no oracle-based min-out (unlike the liquidation callback's min_swap_output_bps)"
+  },
+  "N-C01": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-C02": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": null,
+   "fable_obs": "README: Regular liquidation_call works up to ~6-7 reserves per user bitmap"
+  },
+  "N-C03": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-C04": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "execute_liquidation depends on flash-loan conditions of the debt reserve ... flashloan_enabled bit ... (not tested; same root as C-01)"
+  },
+  "N-C05": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "hunt_c.rs:197",
+   "fable_obs": "hunt_cs01: assert!(prep.is_ok(), \"prepare accepts collateral == debt\"); assert!(exec.is_err())"
+  },
+  "N-C06": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": null,
+   "fable_obs": "receive_a_token path: the liquidator transfer also uses ray_div_down and reverts on zero scaled amount"
+  },
+  "N-C07": {
+   "opus": "lead-breach",
+   "fable": "lead-with-observation",
+   "opus_obs": null,
+   "fable_obs": "Liquidation in receive_a_token mode leaves up to ~2 scaled units of collateral with the borrower while clearing the collateral bit; cap-triggered bad-debt burn can leave up to 2 scaled debt units with the borrow bit cleared"
+  },
+  "N-C08": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "'2 of 9 successful liquidations lowered the borrower's HF'; hunt_c.rs:111 liqworse counter",
+   "fable_obs": "2 of 9 successful liquidations lowered the borrower's HF (V12 'Worsening liquidations create bad debt')"
+  },
+  "N-C09": {
+   "opus": "lead-breach",
+   "fable": "lead-with-observation",
+   "opus_obs": null,
+   "fable_obs": "MIN_LEFTOVER_BASE ($1000) makes partial liquidation of positions below about $2000 revert; they must be closed in full"
+  },
+  "N-C10": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-C11": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-C12": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-C13": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  }
+ }
+}
