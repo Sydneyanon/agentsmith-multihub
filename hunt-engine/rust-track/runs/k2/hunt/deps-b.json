@@ -1,0 +1,154 @@
+[
+ {
+  "dependency": "Stellar Asset Contract (underlying tokens): transfer_from / transfer / balance",
+  "where": [
+   "contracts/kinetic-router/src/operations.rs:74-98 (supply transfer_from)",
+   "operations.rs:516-530 (repay transfer_from)",
+   "liquidation.rs:301-318",
+   "a-token/src/contract.rs:332-369 (transfer_underlying_to)",
+   "a-token/src/contract.rs:441-463",
+   "flash_loan.rs:182-187 (balance)",
+   "calculation.rs:1213-1233 (get_atoken_underlying_balance)",
+   "treasury.rs:107-125 (cover_deficit transfer)"
+  ],
+  "assumes": "transfer_from(spender=router, from, to=aToken, amount) moves exactly `amount` with spender auth + allowance; the aToken's underlying balance only changes through protocol flows; i128 amounts; no fee, no rebasing",
+  "checked_against": "soroban-env-host-23.0.1/src/builtin_contracts/stellar_asset_contract/contract.rs:295 `pub(crate) fn clawback(e: &Host, from: Address, amount: i128)` and balance.rs:124 `clawback: is_asset_clawback_enabled(e)?` (contract balances are clawback-able when the issuer flag is set); sep/sep-0041.md defines the interface only (no ban on fees)",
+  "holds": false,
+  "notes": "Exact-amount transfer holds for SAC. Two parts do not hold in general: issuer clawback / deauthorization of the aToken contract balance (A-S14, replayed), and non-SAC SEP-41 tokens with transfer fees (A-S15, replayed on a model token, mock-only)."
+ },
+ {
+  "dependency": "Soroban host: Err return from a contract fn rolls back the frame; try_invoke_contract isolates callee failures",
+  "where": [
+   "router.rs:720-735 (WP-L5 comments rely on rollback)",
+   "all try_invoke_contract call sites in kinetic-router, a-token, debt-token"
+  ],
+  "assumes": "Returning Err(contract error) from an entry point reverts all writes made in that call",
+  "checked_against": "soroban-env-host-23.0.1/src/host/frame.rs:477-511 (Ok(Error of type Contract) is escalated to Err on frame exit, and frame rollback runs at :225)",
+  "holds": true
+ },
+ {
+  "dependency": "Soroban resource limits (CPU 100M instructions, ~40 MiB memory per tx)",
+  "where": [
+   "calculation.rs:127-165 (HF loop over every set bitmap bit)",
+   "storage.rs:9 MAX_USER_RESERVES=15"
+  ],
+  "assumes": "MAX_USER_RESERVES keeps liquidation_call within tx limits",
+  "checked_against": "README 'Publicly known issues': 'Regular liquidation_call works up to ~6-7 reserves per user bitmap'; measured in hunt_as03 (unoptimised WASM): 2 reserves cpu 25.3M mem 15.9MB, 20 reserves cpu 64.7M mem 43.3MB, 42 reserves cpu 120.1M mem 78.9MB",
+  "holds": false,
+  "notes": "Limit is bypassable through set_user_use_reserve_as_coll (A-S03). Numbers are approximate (WASM not wasm-opt optimised)."
+ },
+ {
+  "dependency": "Price oracle (in-repo, outside sub-scope): get_asset_prices_vec / get_oracle_config",
+  "where": [
+   "price.rs:36-82",
+   "price.rs:85-124",
+   "price.rs:128-157",
+   "liquidation.rs:53-100"
+  ],
+  "assumes": "Returns one PriceData per requested asset in the same order, price in `price_precision` decimals (14), timestamp = observation time; oracle config cached forever in router instance storage",
+  "checked_against": "contracts/price-oracle/src/contract.rs:438-470 (results pushed per input index; manual override / cache paths)",
+  "holds": true,
+  "notes": "Order holds for the in-repo oracle. Router-side permanent ORACLE_CFG cache is V12-known ('Router uses stale oracle config after upstream changes')."
+ },
+ {
+  "dependency": "Interest rate strategy: calculate_interest_rates(asset, available_liquidity, total_debt, reserve_factor)",
+  "where": [
+   "calculation.rs:982-1037"
+  ],
+  "assumes": "available_liquidity = supply - debt so utilization = debt/supply; returns RAY rates; liquidity rate already net of reserve factor",
+  "checked_against": "contracts/interest-rate-strategy/src/contract.rs:59-69 `let total_liquidity = available_liquidity.checked_add(total_variable_debt)` / `ray_div(total_variable_debt, total_liquidity)`; :109-113 reserve factor applied",
+  "holds": true
+ },
+ {
+  "dependency": "Incentives contract handle_action(token, user, total_supply, user_balance, type)",
+  "where": [
+   "a-token/src/contract.rs:752-795 (called after the balance write at :232/:291/:415/:507-514/:669-674)",
+   "debt-token/src/contract.rs:286-328"
+  ],
+  "assumes": "Passing post-action scaled total supply and post-action user balance is what the incentives index update needs",
+  "checked_against": "contracts/incentives/src/calculation.rs:11-80 `reward_increment = (emission_per_second \u00d7 effective_time \u00d7 RAY) / total_supply` for the whole elapsed period since last update",
+  "holds": false,
+  "notes": "Elapsed-period emissions are divided by the post-action supply: a large deposit dilutes rewards already earned (A-S10, replayed)."
+ },
+ {
+  "dependency": "DEX / swap handlers (Soroswap router/factory, whitelisted swap handlers incl. Aquarius adapter)",
+  "where": [
+   "flash_loan.rs:420-460",
+   "swap.rs:144-185",
+   "shared/src/dex.rs:367-452"
+  ],
+  "assumes": "Handler pays the to-token to the recipient; output measured by balance diff; oracle-based min-out (98%) enforced only in flash liquidation",
+  "checked_against": "shared/src/dex.rs:409-452 (balance_before/after diff used, not the reported amount); Aquarius pool source not available (deps-docs/INDEX.md: 'Assumptions about the pool's internals are \"cannot check\"')",
+  "holds": "cannot check",
+  "notes": "Only reachable through admin-whitelisted handlers; Aquarius internals cannot be checked. Not a router-side lead (output is balance-diff verified)."
+ },
+ {
+  "dependency": "Flash loan receiver execute_operation(assets, amounts, premiums, initiator, params) -> bool",
+  "where": [
+   "flash_loan.rs:200-230",
+   "flash_loan.rs:232-251 (verify_repayment)"
+  ],
+  "assumes": "Receiver returns the funds by transferring to the aToken; any revert/false aborts the loan",
+  "checked_against": "flash_loan.rs:215-229 (Err/false -> FlashLoanExecutionFailed) and :238-251 (aToken balance >= initial + premium)",
+  "holds": true
+ },
+ {
+  "dependency": "Ledger timestamp / persistent & temporary storage TTL",
+  "where": [
+   "storage.rs (all persistent getters extend TTL on read)",
+   "storage.rs:1080-1095 (liquidation authorization temporary, ttl 600 ledgers)"
+  ],
+  "assumes": "Entries stay live while used; archived persistent entries are restorable",
+  "checked_against": "deps-docs/stellar-docs learn/fundamentals state-archival (persistent entries archive, temporary entries are deleted)",
+  "holds": true,
+  "notes": "Expiry-driven issues are covered at length in the V12 report (out of scope)."
+ },
+ {
+  "dependency": "Soroban host: contract re-entry prohibition",
+  "where": [
+   "router.rs:22-29 acquire_reentrancy_guard (all user entry points)",
+   "a-token contract.rs:610-660 transfer_internal -> router.get_current_liquidity_index / validate_and_finalize_transfer",
+   "flash_loan.rs:209-235 invoke_execute_operation (receiver callback)"
+  ],
+  "assumes": "A flash-loan receiver or swap handler cannot call back into the router during the callback; the aToken may call the router only when the router is not in the call stack",
+  "checked_against": "soroban-env-host-23.0.1/src/host/frame.rs:24 enum ContractReentryMode, :109/:118 default reentry_mode: ContractReentryMode::Prohibited, :840-848 re-entry distance check",
+  "holds": true,
+  "notes": "So set_user_use_reserve_as_coll / aToken transfers (no lock check) are also unreachable from a flash-loan callback; the RAII lock is belt-and-braces."
+ },
+ {
+  "dependency": "Soroban host: require_auth on the router's own address (flash_loan initiator == router)",
+  "where": [
+   "router.rs:415-423 flash_loan initiator.require_auth()",
+   "flash_loan.rs:303-343 execute_operation requires initiator == pool"
+  ],
+  "assumes": "An external caller cannot pass initiator = router and enter the internal liquidation callback",
+  "checked_against": "soroban-env-host-23.0.1/src/auth.rs:1099-1105 require_auth_internal first checks InvokerContractAuthorizationTrackers (only the direct invoker contract is auto-authorised); the router is not its own invoker, and contract addresses cannot sign auth entries",
+  "holds": true,
+  "notes": "Even if reached, execute_operation also needs zero premiums and stored callback params (flash_loan.rs:322-335)."
+ },
+ {
+  "dependency": "Soroswap pair (direct path used by execute_liquidation callback and swap_collateral via shared dex.rs swap_exact_tokens_direct)",
+  "where": [
+   "flash_loan.rs:430-440",
+   "swap.rs:154-165",
+   "shared/src/dex.rs:76-150"
+  ],
+  "assumes": "amount_out computed from pair get_reserves is what the pair pays to the router; the router does not re-measure its balance",
+  "checked_against": "deps-docs/soroswap-core/contracts (pair swap validates K on balances; output equals requested amount_out)",
+  "holds": true,
+  "notes": "Output is computed, not measured: fine for the real pair; router-held stranded balances (A-01) are not touched by this path."
+ },
+ {
+  "dependency": "Global pause semantics (emergency admin -> pool admin unpause)",
+  "where": [
+   "emergency.rs:7-19",
+   "validation.rs:64,99,126,423,463",
+   "swap.rs:60",
+   "router.rs:476,712"
+  ],
+  "assumes": "Pausing is harmless to borrowers (nothing accrues against them while they cannot act)",
+  "checked_against": "calculation.rs:443-505 update_state accrues interest for the whole paused period on the next touch; oracle prices keep moving (price-oracle out of sub-scope)",
+  "holds": false,
+  "notes": "Seen item B-S02 / claim B-02."
+ }
+]

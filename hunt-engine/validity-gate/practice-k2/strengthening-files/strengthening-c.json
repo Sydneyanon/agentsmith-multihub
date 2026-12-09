@@ -1,0 +1,29 @@
+[
+ {
+  "id": "C-01",
+  "asks_addressed": [
+   "opus: assert bad debt accrues because no liquidation path (including funded liquidation_call) can execute at full utilisation",
+   "fable: measured CPU/memory under the network limit for the built-in DEX path (no handler) at full utilisation",
+   "fable: asserted bad-debt amount that liquidation_call with receive_a_token=true could not prevent"
+  ],
+  "evidence_added": "Added a sibling test on the built-in DEX path (swap_handler=None) against the real Soroswap router/factory/pair WASMs from TARGET/external: execute_liquidation reverts at full utilisation and the same authorization executes within the network limits once idle liquidity exists. The bad-debt asks could not be produced: a second sibling test shows a funded liquidation_call closes the position in both modes at full utilisation.",
+  "tests": [
+   "hunt_c01_flash_liquidation_blocked_at_full_utilisation_s2_builtin_dex_measured",
+   "hunt_c01_flash_liquidation_blocked_at_full_utilisation_s2_funded_liquidation_call_still_works"
+  ],
+  "result": "added (measurement) / could not produce (bad debt: the tests show the opposite)",
+  "what_the_test_now_asserts": "(1) With dex_router = real Soroswap router and no handler, execute_liquidation at 0 idle B returns Err(InsufficientFlashLoanLiquidity) and the 700 B debt is unchanged; after 700 B of idle liquidity is supplied the same call succeeds, debt = 0, measured cpu 29,018,203 < 100,000,000 and memory 21,279,343 < 41,943,040 bytes (harness WASMs are not wasm-opt optimised and the user has one collateral and one debt reserve, so the numbers are approximate). (2) At full utilisation a funded liquidation_call(700 B) succeeds with receive_a_token=false and =true, debt = 0, reserve deficit = 0: C-01 alone forces no bad debt."
+ },
+ {
+  "id": "C-02",
+  "asks_addressed": [
+   "fable: a position of N tokens where every admissible debt_to_cover reverts in BOTH modes because of the zero-scaled fee"
+  ],
+  "evidence_added": "None. The revert exists only in receive_a_token=true mode (the fee is moved with transfer_on_liquidation); in receive_a_token=false mode the fee is paid with transfer_underlying_to and has no scaled-amount check, and the existing proof already asserts the same amount succeeds there. Even in aToken mode only the band where the fee equals one collateral unit reverts ($3-$5 in the test); $1-$2 (fee 0, skipped) and larger amounts pass.",
+  "tests": [
+   "hunt_c02_receive_atoken_liquidation_reverts_on_zero_scaled_fee"
+  ],
+  "result": "could not produce",
+  "what_the_test_now_asserts": "Unchanged: receive_a_token=true liquidations of $3, $4 and $5 of debt revert; the same amount with receive_a_token=false succeeds."
+ }
+]

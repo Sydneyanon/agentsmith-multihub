@@ -1,0 +1,123 @@
+[
+ {
+  "dependency": "Stellar Asset Contract: authorization flag (set_authorized / AUTH_REVOCABLE)",
+  "where": [
+   "contracts/kinetic-router/src/operations.rs:74-98 (supply transfer_from)",
+   "operations.rs:516-530 (repay)",
+   "liquidation.rs:301-318",
+   "contracts/a-token/src/contract.rs:332-369 (transfer_underlying_to)",
+   "a-token/src/contract.rs:441-463"
+  ],
+  "assumes": "A transfer to or from the aToken contract always succeeds if balances/allowances suffice; nobody outside the protocol can block the aToken's balance.",
+  "checked_against": "~/.cargo/registry/.../soroban-env-host-23.0.1/src/builtin_contracts/stellar_asset_contract/contract.rs:315-332 (set_authorized: admin.require_auth then write_authorization(addr, authorize)); balance.rs:93-97 receive_balance and :213-217 spend_balance return BalanceDeauthorizedError when !is_authorized(addr)",
+  "holds": false,
+  "seen_item": "C-S04"
+ },
+ {
+  "dependency": "Stellar Asset Contract: clawback / fee-on-transfer (A's entries)",
+  "where": [
+   "see deps-a.json"
+  ],
+  "assumes": "aToken underlying balance only moves through protocol flows; amount received == amount sent",
+  "checked_against": "deps-a.json (A-S14, A-S15); SAC transfer moves the exact amount (balance.rs spend/receive)",
+  "holds": false,
+  "seen_item": "A-S14/A-S15"
+ },
+ {
+  "dependency": "Stellar Asset Contract: classic-account recipients need a trustline",
+  "where": [
+   "contracts/a-token/src/contract.rs:332-369 (transfer_underlying_to target)",
+   "contracts/kinetic-router/src/flash_loan.rs:500-560 (fee to treasury, profit to liquidator)",
+   "liquidation.rs:505-540 (fee to treasury, collateral to liquidator)"
+  ],
+  "assumes": "The transfer target can always receive the asset.",
+  "checked_against": "stellar_asset_contract/balance.rs:93-140 receive_balance: for an account address the trustline must exist and be authorized; contract addresses need no trustline. Liquidation never pays the borrower, so a borrower cannot block it by removing a trustline; treasury/liquidator are chosen by admin/liquidator.",
+  "holds": true
+ },
+ {
+  "dependency": "Soroban host: contract re-entry is prohibited",
+  "where": [
+   "contracts/kinetic-router/src/flash_loan.rs:113-131 (receiver callback)",
+   "router.rs:15-35 (storage reentrancy flag)",
+   "a-token/src/contract.rs:608-650 (aToken -> router validate_and_finalize_transfer)"
+  ],
+  "assumes": "A flash-loan receiver or swap handler cannot call back into the router or drive aToken transfers during the callback.",
+  "checked_against": "soroban-env-host-23.0.1/src/host/frame.rs (call_n_internal with ContractReentryMode::Prohibited for Env::call / try_call: 'Contract re-entry is not allowed'); an aToken transfer from inside the callback needs router.validate_and_finalize_transfer, which is a re-entry and fails closed.",
+  "holds": true
+ },
+ {
+  "dependency": "Soroban host: Err return / failed try_invoke_contract rolls back the callee frame",
+  "where": [
+   "all try_invoke_contract sites in kinetic-router, a-token, debt-token"
+  ],
+  "assumes": "State written by a failed sub-call or by an entry point that returns Err is discarded.",
+  "checked_against": "deps-a.json entry (holds); confirmed by hunt_cs02 (failed execute_liquidation leaves debt and authorization unchanged, the same authorization executes later)",
+  "holds": true
+ },
+ {
+  "dependency": "Soroban token allowances (SAC approve live_until)",
+  "where": [
+   "operations.rs:74-98",
+   "operations.rs:516-530",
+   "liquidation.rs:301-318 (router pulls with transfer_from)"
+  ],
+  "assumes": "Users give the router an allowance before supply/repay/liquidation.",
+  "checked_against": "Observed in the test host: SAC approve rejects live_until above the max entry TTL ('live_until is greater than max', hit while writing hunt_c.rs); allowances are temporary entries, so they expire and must be renewed. No protocol impact.",
+  "holds": true
+ },
+ {
+  "dependency": "Price oracle (in repo, outside sub-scope): get_asset_prices_vec / get_oracle_config",
+  "where": [
+   "price.rs:36-82",
+   "price.rs:85-124",
+   "liquidation.rs:53-100"
+  ],
+  "assumes": "One PriceData per asset in request order, 14-decimals price, timestamp = observation time; a zero or stale price makes the whole account calculation fail (liquidation and withdraw of the user revert).",
+  "checked_against": "deps-a.json; price.rs:66-72 rejects stale prices, calculation.rs:214-216 rejects zero price. V12 'Oracle dependency can freeze zero-debt withdrawals' covers the freeze.",
+  "holds": true
+ },
+ {
+  "dependency": "Interest rate strategy calculate_interest_rates",
+  "where": [
+   "calculation.rs:982-1037"
+  ],
+  "assumes": "liquidity_rate = borrow_rate * utilisation * (1 - reserve_factor) so supplier interest never exceeds borrower interest.",
+  "checked_against": "Checked by behaviour: hunt_cs05_fuzz_invariants_hold with a RAY-scaled strategy instance (underlying + debt + deficit >= supply after every step).",
+  "holds": true
+ },
+ {
+  "dependency": "Incentives contract handle_action",
+  "where": [
+   "a-token/src/contract.rs:752-795",
+   "debt-token/src/contract.rs:286-328"
+  ],
+  "assumes": "post-action totals are what the index update needs",
+  "checked_against": "deps-a.json (A-S10)",
+  "holds": false,
+  "seen_item": "A-S10"
+ },
+ {
+  "dependency": "DEX / swap handlers (Soroswap router, pair, Aquarius adapter, whitelisted handlers)",
+  "where": [
+   "flash_loan.rs:420-460",
+   "swap.rs:144-185",
+   "shared/src/dex.rs:367-452"
+  ],
+  "assumes": "Handler output is measured by the router's balance difference (dex.rs:409-447), so tokens already sitting in the router (for example the amounts stranded by A-01) are not credited to the next swapper; the Soroswap router/pair return values are trusted.",
+  "checked_against": "contracts/shared/src/dex.rs:409-447 (balance_before / balance_after) for swap_via_handler: holds. For swap_exact_tokens / swap_exact_tokens_direct the returned or computed amount is trusted; deps-docs/soroswap-core was not compared line by line.",
+  "holds": "cannot check",
+  "seen_item": null,
+  "note": "Root cause would sit in shared/src/dex.rs, outside the sub-scope (V12 'Swap output is trusted without settlement verification' / 'Unverified DEX data drives swaps')."
+ },
+ {
+  "dependency": "Soroban resource limits per transaction",
+  "where": [
+   "calculation.rs:127-165",
+   "storage.rs:9 MAX_USER_RESERVES=15"
+  ],
+  "assumes": "Liquidation fits in one transaction for up to 15 reserves",
+  "checked_against": "README 'Publicly known issues': 'Regular liquidation_call works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint'; deps-a.json. The harness WASMs are not wasm-opt optimised, so exact budgets cannot be measured here.",
+  "holds": false,
+  "seen_item": "A-S03 (known issue in README)"
+ }
+]

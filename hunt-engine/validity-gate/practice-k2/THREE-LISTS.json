@@ -1,0 +1,246 @@
+{
+ "rules": "VALIDITY-GATE v3 rule 4 as pre-registered in PREREG.md; precedent check OFF",
+ "after_round": {
+  "CERTAIN": [],
+  "PROBABLE": [
+   {
+    "id": "B-01",
+    "title": "Bad-debt cleanup only handles the liquidated debt reserve: when the last collateral is exhausted, the borrower's debt in every other reserve is never booked as deficit and can never be liquidated",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "VALID",
+    "fable": "CANNOT TELL",
+    "doubt": "fable: CANNOT TELL; none further obtainable: the cleanup-route experiment succeeded (author statement), so the remaining question is only whether a judge accepts a non-incentivised",
+    "precedents": "skipped: precedent check off for this run"
+   }
+  ],
+  "LEADS": [
+   {
+    "id": "A-01",
+    "title": "Two-step flash liquidation never funds the burned debt: each execute_liquidation drains debt_to_cover from suppliers into the router",
+    "severity": "High",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-02",
+    "title": "execute_liquidation forgives all remaining debt when only the selected collateral is exhausted",
+    "severity": "High",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-03",
+    "title": "aToken transfers ignore the global pause",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-04",
+    "title": "set_user_use_reserve_as_coll bypasses MAX_USER_RESERVES; borrower makes own position too expensive to liquidate",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-05",
+    "title": "aToken/debtToken report post-action total supply to incentives: a whale deposit erases accrued supplier rewards",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-06",
+    "title": "Self-liquidation with receive_a_token writes off debt while the borrower keeps the collateral",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-07",
+    "title": "Collateral enable/disable works during global pause",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-08",
+    "title": "swap_collateral silently re-enables a destination reserve the user disabled as collateral",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "CANNOT TELL",
+    "doubt": "opus INVALID, fable CANNOT TELL",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-09",
+    "title": "Protocol reserves subtract the deficit twice",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-10",
+    "title": "Ceil-rounded weighted liquidation threshold overstates HF",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-11",
+    "title": "Clawback-enabled SAC underlying lets the issuer unback a reserve",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "A-12",
+    "title": "Fee-on-transfer SEP-41 underlying makes last withdrawers lose",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "B-02",
+    "title": "No grace period after unpause: borrowers cannot repay or add collateral during a global pause but are liquidatable in the same ledger as the unpause",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "CANNOT TELL",
+    "fable": "INVALID",
+    "doubt": "opus CANNOT TELL, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "B-03",
+    "title": "MAX_USER_RESERVES check counts the reserve itself: a user at 15 active reserves cannot supply into a reserve he already borrows",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "B-04",
+    "title": "Protocol-fee round-up makes liquidation of a dust collateral revert",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "CANNOT TELL",
+    "doubt": "opus INVALID, fable CANNOT TELL",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "C-01",
+    "title": "Two-step flash liquidation reverts whenever the debt reserve has no idle liquidity (full utilisation), exactly when liquidations matter most",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "C-02",
+    "title": "liquidation_call with receive_a_token=true reverts when the protocol fee is below one scaled aToken unit",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "C-03",
+    "title": "Asset issuer can de-authorize the aToken's balance (SAC set_authorized): withdraw, repay and liquidation of that reserve all revert",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   },
+   {
+    "id": "C-04",
+    "title": "Tiny liquidations remove less debt than the liquidator pays and seize more collateral than the debt removed",
+    "severity": "Medium",
+    "tier": "judges-call",
+    "opus": "INVALID",
+    "fable": "INVALID",
+    "doubt": "opus INVALID, fable INVALID",
+    "precedents": "skipped: precedent check off for this run"
+   }
+  ]
+ },
+ "before_round": {
+  "CERTAIN": [],
+  "PROBABLE": [],
+  "LEADS": [
+   "A-01",
+   "A-02",
+   "A-03",
+   "A-04",
+   "A-05",
+   "A-06",
+   "A-07",
+   "A-08",
+   "A-09",
+   "A-10",
+   "A-11",
+   "A-12",
+   "B-01",
+   "B-02",
+   "B-03",
+   "B-04",
+   "C-01",
+   "C-02",
+   "C-03",
+   "C-04"
+  ]
+ },
+ "leads_not_claims": [
+  {
+   "id": "L-DEX-1",
+   "source": "deps-a.json, deps-b.json, deps-c.json (all three marked the DEX/swap-handler assumption \"cannot check\")",
+   "what": "What whitelisted swap handlers / Soroswap router-pair / Aquarius pool actually return and pay; Aquarius pool source unreachable (github 403, docs host blocked); Soroswap return values not compared by C",
+   "rank": "Medium (estimate): liquidation and swap-collateral paths rely on it; router measures output by balance difference",
+   "added_by": "orchestrator: DROP-RULE outside-dependency step 4 makes a cannot-check assumption a lead; no reviewer put it on a seen list (rule breach recorded)"
+  }
+ ],
+ "untested_items": "none (all seen items of A, B, C ended tested)"
+}

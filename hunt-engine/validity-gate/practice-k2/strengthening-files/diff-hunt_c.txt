@@ -1,0 +1,79 @@
+407a408,485
+> 
+> // ==========================================================================================
+> // Strengthening round (C-01). Real Soroswap router/factory/pair from TARGET/external (way 1).
+> // ==========================================================================================
+> pub mod ext_soroswap_router { soroban_sdk::contractimport!(file = "../../external/soroswap_router.wasm"); }
+> pub mod ext_soroswap_factory { soroban_sdk::contractimport!(file = "../../external/soroswap_factory.wasm"); }
+> pub mod ext_soroswap_pair { soroban_sdk::contractimport!(file = "../../external/soroswap_pair.wasm"); }
+> 
+> fn c01_state(env: &Env) -> Setup<'_> {
+>     let s = Setup::new(env);
+>     s.router.supply(&s.user, &s.asset_a, &(1000 * ONE), &s.user, &0u32);
+>     s.router.borrow(&s.user, &s.asset_b, &(700 * ONE), &1u32, &0u32, &s.user);
+>     let b_tok = token::Client::new(env, &s.asset_b);
+>     let idle = b_tok.balance(&s.a_token_b) as u128;
+>     s.router.withdraw(&s.liquidity_provider, &s.asset_b, &idle, &s.liquidity_provider);
+>     assert_eq!(b_tok.balance(&s.a_token_b), 0);
+>     set_price(&s, &s.asset_a, PRICE_ONE_DOLLAR * 80 / 100);
+>     assert!(s.router.get_user_account_data(&s.user).health_factor < WAD_);
+>     s
+> }
+> 
+> /// Built-in DEX path (swap_handler = None, router's dex_router = real Soroswap router).
+> #[test]
+> fn hunt_c01_flash_liquidation_blocked_at_full_utilisation_s2_builtin_dex_measured() {
+>     let env = Env::default();
+>     let s = c01_state(&env);
+>     // real Soroswap: factory + router + A/B pair with 1,000,000 A : 800,000 B ($0.80 per A)
+>     let pair_hash = env.deployer().upload_contract_wasm(ext_soroswap_pair::WASM);
+>     let fac = env.register(ext_soroswap_factory::WASM, ());
+>     ext_soroswap_factory::Client::new(&env, &fac).initialize(&s.admin, &pair_hash);
+>     let rt = env.register(ext_soroswap_router::WASM, ());
+>     let rtc = ext_soroswap_router::Client::new(&env, &rt);
+>     rtc.initialize(&fac);
+>     let mm = Address::generate(&env);
+>     s.asset_a_mint.mint(&mm, &((1_000_000 * ONE) as i128));
+>     s.asset_b_mint.mint(&mm, &((800_000 * ONE) as i128));
+>     rtc.add_liquidity(&s.asset_a, &s.asset_b, &((1_000_000 * ONE) as i128), &((800_000 * ONE) as i128), &0i128, &0i128, &mm, &(env.ledger().timestamp() + 1000));
+>     s.router.set_dex_router(&rt);
+> 
+>     let liq = Address::generate(&env);
+>     s.router.prepare_liquidation(&liq, &s.user, &s.asset_b, &s.asset_a, &(700 * ONE), &0u128, &None);
+>     let dl = env.ledger().timestamp() + 100;
+> 
+>     // (1) full utilisation: reverts
+>     let r = s.router.try_execute_liquidation(&liq, &s.user, &s.asset_b, &s.asset_a, &dl);
+>     assert_eq!(r.err(), Some(Ok(kinetic_router::KineticRouterError::InsufficientFlashLoanLiquidity)));
+>     assert_eq!(debt_token::Client::new(&env, &s.debt_token_b).balance(&s.user), (700 * ONE) as i128);
+> 
+>     // (2) control: same authorization, same built-in DEX path, once 700 B of idle liquidity exists
+>     fund_and_supply(&s, &s.liquidity_provider, &s.asset_b, 700 * ONE);
+>     #[allow(deprecated)]
+>     env.budget().reset_unlimited();
+>     s.router.execute_liquidation(&liq, &s.user, &s.asset_b, &s.asset_a, &dl);
+>     let cpu = env.cost_estimate().budget().cpu_instruction_cost();
+>     let mem = env.cost_estimate().budget().memory_bytes_cost();
+>     std::println!("C01S2 built-in DEX execute_liquidation: cpu {} mem {}", cpu, mem);
+>     assert_eq!(debt_token::Client::new(&env, &s.debt_token_b).balance(&s.user), 0);
+>     // Soroban network limits: 100M CPU instructions, 41,943,040 bytes memory per transaction
+>     assert!(cpu < 100_000_000, "cpu {}", cpu);
+>     assert!(mem < 41_943_040, "mem {}", mem);
+> }
+> 
+> /// The opposite of what the judges asked for: at full utilisation of the DEBT reserve a FUNDED
+> /// liquidator can still close the position with liquidation_call in both modes, so no bad debt
+> /// is forced by C-01 alone.
+> #[test]
+> fn hunt_c01_flash_liquidation_blocked_at_full_utilisation_s2_funded_liquidation_call_still_works() {
+>     for receive_a_token in [false, true] {
+>         let env = Env::default();
+>         let s = c01_state(&env);
+>         let liq = Address::generate(&env);
+>         fund_and_approve(&s, &liq, &s.asset_b, 700 * ONE);
+>         let r = s.router.try_liquidation_call(&liq, &s.asset_a, &s.asset_b, &s.user, &(700 * ONE), &receive_a_token);
+>         assert!(r.is_ok(), "funded liquidation_call works at full utilisation (receive_a_token={})", receive_a_token);
+>         assert_eq!(debt_token::Client::new(&env, &s.debt_token_b).balance(&s.user), 0);
+>         assert_eq!(s.router.get_reserve_deficit(&s.asset_b), 0, "no bad debt booked");
+>     }
+> }
