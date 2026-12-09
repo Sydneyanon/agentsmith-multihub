@@ -4,7 +4,7 @@
 
 Run it twice per run: after the seal (lists without matches) and again after the grade (same run_key, the hub
 replaces the row). It builds the body from the run record (tools/run_record.py), its candidate arms
-(`candidate_arm`, `candidate_info`) and rule-proposals/QUEUE.json + RULES-CURRENT.json.
+(`candidate_arm`, `candidate_info`), its miss breakdown and coverage, and rule-proposals/QUEUE.json + RULES-CURRENT.json.
 `--claims` is a list of {id, title, list, proof_replays, harm_text?, matched?, payout_usd?, note?} for PRACTICE runs
 only: old public contests. A LIVE run never sends claims: they are unsubmitted bugs and stay in the hunt report; this
 tool drops them and says so (the hub also refuses them).
@@ -63,6 +63,13 @@ def body_from(rec, claims=None, harm_stated=None, queue=None):
          "caught_total": rec.get("matched_judged") if graded else None, "claims_total": int(rec.get("claims") or 0),
          "harm_stated": harm_stated, "lists": lists_of(rec.get("lists"), graded), "tokens": rec.get("tokens"),
          "minutes": int(rec["minutes"]) if rec.get("minutes") is not None else None}
+    mb = rec.get("miss_breakdown")
+    if graded and mb:
+        import miss_breakdown as MB
+        b["miss_breakdown"] = [{"stage": st, "label": MB.PLAIN[st], "bugs": mb["by_stage"][st]["bugs"], "highs": mb["by_stage"][st]["highs"],
+                                "payout_usd": mb["by_stage"][st]["payout_usd"]} for st in MB.STAGES if mb["by_stage"][st]["bugs"]]
+    cov = rec.get("coverage")
+    if cov: b["coverage"] = {"stones": int(cov.get("stones") or 0), "turned": int(cov.get("turned") or 0), "unturned_value": int(cov.get("unturned_value") or 0)}
     arms = []
     for key, info in (("candidate_arm", False), ("candidate_info", True)):
         a = rec.get(key)
@@ -88,7 +95,7 @@ def main(argv):
     if not argv or argv[0].startswith("--"): print(__doc__); return 0
     def val(flag): return argv[argv.index(flag) + 1] if flag in argv and argv.index(flag) + 1 < len(argv) else None
     try:
-        rec = json.loads(open(argv[0]).read())
+        with open(argv[0]) as fh: rec = json.loads(fh.read())
         claims = json.loads(open(val("--claims")).read()) if val("--claims") else None
         body, note = body_from(rec, claims, int(val("--harm-stated")) if val("--harm-stated") else None)
     except (OSError, ValueError, KeyError, TypeError) as e:

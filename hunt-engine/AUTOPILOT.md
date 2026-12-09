@@ -168,6 +168,17 @@ the prompts named in RULES-CURRENT.json, nothing older.
   nights. Count each arm's tokens separately in the run record. For RC-20261209-code-history, first run
   `tools/history_pack.py <clone> <scope commit> <run>/ai-tasks/review/history.md` on a clone that has history.
   Say in the summary which candidate ran and what each arm scored.
+- **No stone left unturned: the coverage ledger** (TSK, 9 Dec 2026; every night from 10 Dec, every arm alike; no rule
+  file changes). Before the first pass: `tools/coverage_ledger.py init <run>/workspace/<scope dir> <run>/coverage/stones.json`
+  lists every externally callable function of the in-scope code. Every reviewer and the chain pair are given the list
+  and write `<their folder>/coverage.json`: one mark per function they examined, {stone, verdict: claim | sound | out,
+  why, by, claim_id?} ("sound" needs the reason in a sentence: what was checked). After the chain step:
+  `coverage_ledger.py mark <stones.json> <every coverage.json>` then `status`. While `status` exits 1 (a function that
+  can change state has no mark), run a **sweep round**: one fresh Fable reviewer (model named explicitly) given ONLY
+  the unturned list, the scope and the money map, with the first-pass Rules and Output contract; it must end each
+  function with a claim (with a test) or a written reason. At most 3 sweep rounds; what is still unturned after them
+  is named in the summary and stays `unturned` (never marked to make the number look good). The run record gets
+  `coverage` {stones, turned, unturned_value, sweep_rounds}. Sweep claims are ordinary claims: same proof, harm, gate.
 
 ## 5. Prove, check, gate, sort, seal
 
@@ -205,6 +216,14 @@ rubric score, the gates and STOP vs report against the judged result) and **noth
 A past contest: after the seal is pushed, open its judged results (Code4rena report / Sherlock API report), grade by
 root cause and payout (rust-track/tools/payout.py formula), write the grade file and a trend row. A shadow run: its
 run record says `sealed-grade-due`; step 2 grades it on a later night.
+
+**6a. Where each bug was lost (every graded run, from 10 Dec 2026).** Write `<run>/grade/misses.json`: one row per
+judged High/Medium in the hunted scope with the FIRST step that lost it (`stone_unturned`, `examined_not_suspected`,
+`suspected_dropped`, `claimed_not_proven`, `proven_judged_out`, `caught`), read from the coverage ledger, the drop and
+notes files, the proofs and the lists, not from memory; plus one row per wrong claim in CERTAIN or PROBABLE
+(`false_in_list`). Then `python3 hunt-engine/tools/miss_breakdown.py add <record.json> <misses.json>` BEFORE
+`run_record.py add`. It refuses a file that does not account for every judged bug, writes `miss_breakdown` into the
+record and rebuilds `autopilot/weakness-ledger.json`.
 
 ## 7. Autopsy and lessons (after every grade, no human needed)
 For each judged bug we missed, lost to a drop, or put in the wrong list, and each false claim in CERTAIN/PROBABLE,
@@ -246,6 +265,25 @@ not in `tuned_on`, with both arms sealed together, the candidate is adopted iff 
 PROBABLE is higher than the current rules' AND its precision in CERTAIN + PROBABLE is not lower. Otherwise it fails,
 is recorded in `RESULT.json` and kept, and the slot is freed. No judged H/M in scope = no contest; it waits.
 Adoption is the one edit the worker makes to RULES-CURRENT.json, done by `rule_candidate.py decide`.
+
+**9a. The loop steers itself (TSK, 9 Dec 2026: "the system must be self improving").** After every grade run
+`python3 hunt-engine/tools/miss_breakdown.py steer`. It names the step that has lost the most payout (unseen runs if
+any carry a breakdown, practice runs otherwise) and then:
+- **Order.** The information arms (step 4) run in the `information_order` it prints: candidates aimed at that step
+  first. When the slot frees, register the first waiting candidate in that order that needs no word from TSK.
+- **Gap.** If it prints `propose: ...`, no candidate aims at the biggest loss: tonight's ONE rule proposal must target
+  that step (`targets_stage` in PROPOSAL.json), written from the rows in `misses.json`, and is appended to QUEUE.json.
+  A proposal that targets a step the ledger shows losing nothing is not written.
+- **Every proposal names its step** (`targets_stage`) and, after its arm has run on 3 graded nights, the summary says
+  whether that step's loss moved in its arm. A candidate whose arm is worse than the current arm on 3 graded nights in
+  a row (lower matched payout in CERTAIN+PROBABLE, or equal payout and lower precision) is moved to the END of the
+  queue with that record in its PROPOSAL folder (`INFO-RESULT.json`); it is not deleted and not failed: only an unseen
+  graded run fails or adopts a candidate.
+- **Lessons are tested too.** The no-hints arm measures whether the library helps the first pass. A lesson is cited by
+  a reviewer when used (`lesson_ids` on the claim); once a month list the lessons never cited in 20 runs in the
+  summary as candidates for removal. The worker removes none: TSK decides.
+The summary's last line before the scorecard is always: the biggest loss step, what is being tested against it, and
+whether the last three graded nights moved it.
 
 ## 10. Daily summary for TSK (at most 10 plain-English lines), then commit and push
 Mode; what the pull brought (ticks, hack notes, library loads); what was graded and the score; tonight's pick and why

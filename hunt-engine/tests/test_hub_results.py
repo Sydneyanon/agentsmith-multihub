@@ -25,6 +25,14 @@ class T(unittest.TestCase):
         self.assertIsNone(b["lists"]["LEADS"]["matched"]); self.assertIsNone(b["claims"][0]["matched"]); self.assertIsNone(b["claims"][0]["payout_usd"])
         self.assertEqual(b["arms"][0]["label"], "Repeat rounds"); self.assertTrue(b["arms"][0]["info_only"]); self.assertIsNone(b["arms"][0]["lists"]["CERTAIN"]["matched"])
 
+    def test_breakdown_and_coverage(self):
+        r = json.loads(json.dumps(REC)); z = {"bugs": 0, "highs": 0, "payout_usd": 0}
+        r["miss_breakdown"] = {"by_stage": {**{s: dict(z) for s in __import__("miss_breakdown").STAGES}, "proven_judged_out": {"bugs": 10, "highs": 5, "payout_usd": 5730}}}
+        r["coverage"] = {"stones": 80, "turned": 80, "unturned_value": 0}
+        b, _ = H.body_from(r, None, queue=[])
+        self.assertEqual(b["miss_breakdown"], [{"stage": "proven_judged_out", "label": "proven, then judged out", "bugs": 10, "highs": 5, "payout_usd": 5730}])
+        self.assertEqual(b["coverage"]["stones"], 80)
+
     def test_live_claims_never_sent(self):
         r = json.loads(json.dumps(REC)); r.update(mode="live", kind="live")
         b, note = H.body_from(r, CL, queue=[])

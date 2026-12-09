@@ -1,5 +1,5 @@
 {
- "what": "Rule candidates waiting for the single slot (RULES-CURRENT.json 'candidate'); first in, first registered when the slot frees. Not read by any tool; the nightly worker registers the head of the queue by hand with rule_candidate.py register. On practice nights every candidate in 'information_order' runs as an information arm, in that order (AUTOPILOT.md step 4).",
+ "what": "Rule candidates waiting for the single slot (RULES-CURRENT.json 'candidate'); first in, first registered when the slot frees. Not read by any tool; the nightly worker registers the head of the queue by hand with rule_candidate.py register. On practice nights every candidate in 'information_order' runs as an information arm, in that order (AUTOPILOT.md step 4). Order is by measured loss: `miss_breakdown.py steer` prints information_order with the candidates aimed at the biggest loss step first; use that order when the ledger has one.",
  "queue": [
   {
    "id": "RC-20261210-certain-evidence",
@@ -31,9 +31,16 @@
    "proposal": "hunt-engine/rule-proposals/RC-20261209-no-hints/PROPOSAL.json",
    "queued_on": "2026-12-09",
    "source": "TSK, 9 Dec 2026: 'Yes set them up' (B612 interview)"
+  },
+  {
+   "id": "RC-20261209-objection-loop",
+   "proposal": "hunt-engine/rule-proposals/RC-20261209-objection-loop/PROPOSAL.json",
+   "queued_on": "2026-12-09",
+   "source": "TSK, 9 Dec 2026: 'improve the loop'"
   }
  ],
  "information_order": [
+  "RC-20261209-objection-loop",
   "RC-20261209-code-history",
   "RC-20261209-repeat-rounds",
   "RC-20261209-no-mocks",

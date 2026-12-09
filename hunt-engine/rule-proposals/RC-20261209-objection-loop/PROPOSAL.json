@@ -1,0 +1,32 @@
+{
+ "id": "RC-20261209-objection-loop",
+ "status": "QUEUED, not registered: the candidate slot is one at a time. Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261209-objection-loop/PROPOSAL.json",
+ "weakness": "A proven claim gets ONE strengthening round, then it is sorted. In K2 every matched bug (10, 5 of them High) ended in LEADS; in Cap and Mantra the judges' reasons for six lost Highs/Mediums were evidence a test can supply (VALIDITY-GATE.md Version 3 table). A judge's second objection, raised only after the first is answered, is never answered at all. The outside source reaches valid reports by repeated follow-up on one issue, not by one shot.",
+ "source": "our own records (VALIDITY-GATE.md Version 3 table; practice-k2 verdicts before and after the round) and TSK, 9 Dec 2026: 'improve the loop'",
+ "from_run": "2026-12-09-c4-2026-04-k2",
+ "from_run_kind": "past (practice): where the candidate was tuned, never its test",
+ "tuned_on": [
+  "2026-04-k2",
+  "2025-07-cap",
+  "2024-11-mantra-dex",
+  "2026-04-monetrix"
+ ],
+ "replaces": {
+  "validity_gate": {
+   "path": "hunt-engine/rule-proposals/RC-20261209-objection-loop/VALIDITY-GATE-v5-objection-loop-candidate.md",
+   "version": "5-candidate",
+   "section": "# Validity gate, Version 5 candidate: the objection loop"
+  }
+ },
+ "changes": "Rule 2: up to three strengthening rounds instead of one, each driven by the judges' named asks; stops on agreement, an opposite result, no new ask, or three rounds. Rule 4 (v4) governs every promotion. Hunt, drop rule and judge prompt unchanged.",
+ "arms": "NESTED arms from one gate: current arm = lists after round 1 (v4); candidate arm = lists after the last round. Same claims, same judges; both lists sealed in the same commit.",
+ "cost_per_run_tokens_estimate": "about +150k-500k per run (two more rounds for the claims still open after round 1)",
+ "expected": "unknown. K2's one round promoted one claim and it was invalid; Rule 4 (v4) was written to stop that. More rounds can raise matched payout or precision can fall: the fixed condition measures both.",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring (fixed 9 Dec 2026, before any candidate); copied, not rewritten",
+ "written_on": "2026-12-09",
+ "targets_stage": [
+  "proven_judged_out"
+ ],
+ "overlaps": "RC-20261210-certain-evidence and RC-20261209-no-mocks also replace validity_gate; whichever is adopted first, the others are rewritten on top of it as new candidate versions, not edited."
+}
