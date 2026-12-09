@@ -127,6 +127,11 @@ the prompts named in RULES-CURRENT.json, nothing older.
 
 ## 5. Prove, check, gate, sort, seal
 
+**5a. Assert the harm in numbers (every night from 9 Dec 2026; `prompts/05b-assert-harm.md`).** Before the breach
+check, every surviving claim's test is extended to assert the amount lost, mis-accounted or locked (and, for a lock,
+that no public way out works), then replayed. No claim is dropped here and no rule file changes; it applies to every
+arm alike, and `run.json` gets `"assert_harm_step": true`. Count its tokens separately in the run record.
+
     python3 hunt-engine/tools/breach_check.py <run>/hunt     # repair every line, then record its output in the seal
 
 Then the validity gate named in RULES-CURRENT.json (both judges, one strengthening round), the three lists CERTAIN /
