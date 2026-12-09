@@ -1,0 +1,27 @@
+{
+ "id": "RC-20261209-no-hints",
+ "status": "QUEUED, not registered: the candidate slot is one at a time. Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261209-no-hints/PROPOSAL.json",
+ "weakness": "Every first-pass reviewer is primed with library patterns, lessons, recent hacks, a checklist and a lens. The source reports dropping checklists and any clue about which bugs to expect, giving only one asset, and finding more. Hints may narrow the search to bugs that look like past ones. This contradicts TSK's standing instruction 'every hunt reads the library first', so it is a measured comparison only: nothing changes unless it wins.",
+ "source": "written from a public interview, not from any graded run of ours: B612 Security on X, post 2130637101859553298 (read by TSK, pasted into the session 9 Dec 2026): a top Immunefi hunter's workflow",
+ "from_run": "none (outside source; no run of ours produced it)",
+ "from_run_kind": "outside source: nothing was tuned on a contest unless listed in tuned_on",
+ "tuned_on": [
+  "none: outside source, see 'source'"
+ ],
+ "replaces": {
+  "solidity_first_pass": {
+   "path": "hunt-engine/rule-proposals/RC-20261209-no-hints/01b-review-v5-no-hints-candidate.md",
+   "version": "5-candidate",
+   "section": "## Version 5 candidate: no hints"
+  }
+ },
+ "changes": "First pass only: library patterns, lessons, recent hacks, checklist, selected promises and lenses withheld; each reviewer is given one asset instead. Everything after the first pass is unchanged.",
+ "arms": "current arm: prompts/01b-review.md v4 with all inputs; candidate arm: this file. Same models, same number of reviewers, equal budget share, separate folders, each arm blind to the other; both lists sealed in the same commit.",
+ "cost_per_run_tokens_estimate": "about +0.5M-0.8M per run (a second first pass with its proofs and gate)",
+ "expected": "unknown. One person's account of what worked for him, with a human judging every lead; no measurement of ours supports it yet.",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring (fixed 9 Dec 2026, before any candidate); copied, not rewritten",
+ "written_on": "2026-12-09",
+ "conflicts_with": "TSK's instruction of 8 Dec 2026 'Every hunt reads the library first'. Adoption by the worker would change that instruction, so even on a win the worker does NOT adopt: it records the result and asks TSK.",
+ "adoption": "needs TSK's word even if the condition is met"
+}

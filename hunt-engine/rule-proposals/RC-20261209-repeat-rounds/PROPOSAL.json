@@ -1,0 +1,26 @@
+{
+ "id": "RC-20261209-repeat-rounds",
+ "status": "QUEUED, not registered: the candidate slot is one at a time. Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261209-repeat-rounds/PROPOSAL.json",
+ "weakness": "The hunt makes one pass over a target and moves on the next night. The source reruns the same asset 4-5 times as routine and needed more than 10 rounds over 4-5 days for a $250k Critical. Our own K2 practice already showed a second look changes the result (practice-k2: verdicts before and after a strengthening round).",
+ "source": "written from a public interview, not from any graded run of ours: B612 Security on X, post 2130637101859553298 (read by TSK, pasted into the session 9 Dec 2026): a top Immunefi hunter's workflow",
+ "from_run": "none (outside source; no run of ours produced it)",
+ "from_run_kind": "outside source: nothing was tuned on a contest unless listed in tuned_on",
+ "tuned_on": [
+  "2026-04-k2"
+ ],
+ "replaces": {
+  "solidity_first_pass": {
+   "path": "hunt-engine/rule-proposals/RC-20261209-repeat-rounds/01b-review-v5-rounds-candidate.md",
+   "version": "5-candidate",
+   "section": "## Version 5 candidate: repeat rounds on one asset"
+  }
+ },
+ "changes": "First pass becomes up to 4 rounds; rounds 2-4 are fresh reviewers each held on one asset (most value, largest surface, least examined), told only what earlier rounds already covered. Stop when a round adds nothing proven.",
+ "arms": "NESTED arms from one hunt: current arm = round 1 claims only; candidate arm = rounds 1-4 claims. Each arm deduped, proven and judged separately by fresh blind judges; both lists sealed in the same commit.",
+ "cost_per_run_tokens_estimate": "about +0.6M-1.5M per run (each extra round is roughly one first pass plus proofs and gate for its new claims)",
+ "expected": "unknown. One person's account of what worked for him, with a human judging every lead; no measurement of ours supports it yet.",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring (fixed 9 Dec 2026, before any candidate); copied, not rewritten",
+ "written_on": "2026-12-09",
+ "note": "More claims can lower precision: the fixed condition already guards that (precision in CERTAIN+PROBABLE must not fall)."
+}

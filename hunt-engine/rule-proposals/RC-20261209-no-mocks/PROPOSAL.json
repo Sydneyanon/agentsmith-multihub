@@ -1,0 +1,28 @@
+{
+ "id": "RC-20261209-no-mocks",
+ "status": "QUEUED, not registered: the candidate slot is one at a time. Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261209-no-mocks/PROPOSAL.json",
+ "weakness": "A test can pass because a stand-in behaves in a way the real dependency never would, or because storage was written by hand. Our judges may call that 'not-reachable' and the report writer discloses mocks, but nothing stops such a proof from reaching CERTAIN or PROBABLE on the judges' say-so. The source names 'no mocks in the PoC' as one of four rules that halved his false positives.",
+ "source": "written from a public interview, not from any graded run of ours: B612 Security on X, post 2130637101859553298 (read by TSK, pasted into the session 9 Dec 2026): a top Immunefi hunter's workflow",
+ "from_run": "none (outside source; no run of ours produced it)",
+ "from_run_kind": "outside source: nothing was tuned on a contest unless listed in tuned_on",
+ "tuned_on": [
+  "none: outside source, see 'source'"
+ ],
+ "replaces": {
+  "validity_gate": {
+   "path": "hunt-engine/rule-proposals/RC-20261209-no-mocks/VALIDITY-GATE-v5-no-mocks-candidate.md",
+   "version": "5-candidate",
+   "section": "# Validity gate, Version 5 candidate: no mocks on the harm path"
+  }
+ },
+ "changes": "One added gate rule (Rule M): a scan of each proof for stand-ins on the harm path caps the list (outside-scope stand-in: at most PROBABLE; in-scope stand-in or hand-written storage: LEADS). Sorting only: the hunt, the proofs and the judge prompt are unchanged.",
+ "arms": "current arm: VALIDITY-GATE.md v4 lists; candidate arm: the same claims and the same judges' verdicts, re-sorted with Rule M. Both lists sealed in the same commit.",
+ "cost_per_run_tokens_estimate": "about +30k-80k per run (one scan agent over the proofs; no new hunt)",
+ "expected": "unknown. One person's account of what worked for him, with a human judging every lead; no measurement of ours supports it yet.",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring (fixed 9 Dec 2026, before any candidate); copied, not rewritten",
+ "written_on": "2026-12-09",
+ "note": "This rule can only move claims DOWN, so it cannot raise matched payout: under the fixed condition it can never be 'adopted' on payout alone. It is measured for PRECISION: reported beside the condition as wrong claims removed from CERTAIN+PROBABLE vs matched claims removed. Adoption therefore needs TSK's word on that evidence.",
+ "adoption": "needs TSK's word (the fixed condition cannot be met by a rule that only removes)",
+ "overlaps": "RC-20261210-certain-evidence also replaces validity_gate; if that one is adopted first this file is rewritten on top of it as a new candidate version, not edited."
+}

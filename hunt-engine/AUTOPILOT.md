@@ -155,6 +155,17 @@ the prompts named in RULES-CURRENT.json, nothing older.
   sealed. **Both arms are sealed in the same commit** (`seal_predictions.py` once, both arms' lists inside it); the
   run record carries the current arm in `lists` and the candidate's in `candidate_arm` {candidate_id, lists}. On a
   past (practice) night the arms are graded and shown, but only an unseen graded run can decide (step 2).
+- **Information arm for queued candidates** (TSK, 9 Dec 2026, "Yes set them up"; starts on the night of 10 Dec):
+  candidates waiting in `rule-proposals/QUEUE.json` cannot be tested until the single slot frees, and an unseen graded
+  run is rare. So on a PRACTICE night (past contest), after the registered candidate's arm, run ONE queued candidate
+  as an extra arm: the first id in `information_order` whose files are on this branch; afterwards move it to the end
+  of that list and add {id, run} to `information_done`. Same blind and seal rules as the candidate arm; the run
+  record carries it in `candidate_info` {candidate_id, lists, tokens}. It is information only: it never adopts, fails
+  or registers anything, never touches RULES-CURRENT.json, and a contest used this way is added to that candidate's
+  `tuned_on` (it has been seen, so it can never be its test). Skip it on shadow, hold-out, hack-replay and live
+  nights, and on any night whose hunt has already used 3M tokens. For RC-20261209-code-history, first run
+  `tools/history_pack.py <clone> <scope commit> <run>/ai-tasks/review/history.md` on a clone that has history.
+  Say in the summary which candidate ran and what each arm scored.
 
 ## 5. Prove, check, gate, sort, seal
 

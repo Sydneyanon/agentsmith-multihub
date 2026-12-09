@@ -1,0 +1,30 @@
+{
+ "id": "RC-20261209-code-history",
+ "status": "QUEUED, not registered: the candidate slot is one at a time. Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261209-code-history/PROPOSAL.json",
+ "weakness": "The hunt reads one snapshot of the code. It never asks which change made a function unsafe, whether a mirrored function was left behind by a later change, or whether history shows the behaviour is known or intended. The source credits that one step for a $1M finding (safe code made vulnerable by a later change) and for cutting false positives; our gate judges argue 'known issue' and 'intended' without the history in front of them (K2: A-04, A-06 ruled known on a related area).",
+ "source": "written from a public interview, not from any graded run of ours: B612 Security on X, post 2130637101859553298 (read by TSK, pasted into the session 9 Dec 2026): a top Immunefi hunter's workflow",
+ "from_run": "none (outside source; no run of ours produced it)",
+ "from_run_kind": "outside source: nothing was tuned on a contest unless listed in tuned_on",
+ "tuned_on": [
+  "none: outside source, see 'source'"
+ ],
+ "replaces": {
+  "solidity_chain": {
+   "path": "hunt-engine/rule-proposals/RC-20261209-code-history/01c-chain-v5-history-candidate.md",
+   "version": "5-candidate",
+   "section": "## Version 5 candidate: code history"
+  }
+ },
+ "changes": "Chain step gets history.md (tools/history_pack.py: git log -p of in-scope source files, ancestors of the scope commit only) and three added tasks H1-H3. Claims gain a 'history' field. No drop rule, gate or judge prompt changes.",
+ "arms": "current arm: prompts/01c-chain.md v4; candidate arm: this file, same fact pool plus history.md, same models (one Opus, one Fable), equal budget share, each pair blind to the other arm. Both arms' lists sealed in the same commit.",
+ "cost_per_run_tokens_estimate": "about +200k-400k per run (history.md capped at 400 KB; one more chain pair)",
+ "expected": "unknown. One person's account of what worked for him, with a human judging every lead; no measurement of ours supports it yet.",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring (fixed 9 Dec 2026, before any candidate); copied, not rewritten",
+ "written_on": "2026-12-09",
+ "leak_guard": "history_pack.py lists only ancestors of the scope commit (git log <scope_commit>), refuses a commit that is not in the clone, never fetches, and writes patches for in-scope source paths only. practice_prep.sh already deletes .git from the workspace, so reviewers cannot reach any other ref. On a past contest the pre-contest history is what a contestant had; nothing after the scope commit can appear.",
+ "tools": [
+  "hunt-engine/tools/history_pack.py"
+ ],
+ "needs": "the clone must carry history (not --depth 1); if it does not, history.md says 'HISTORY: none' and the arm records no_history: the run is then not a test of this candidate"
+}
