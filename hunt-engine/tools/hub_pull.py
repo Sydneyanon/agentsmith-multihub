@@ -1,8 +1,8 @@
 """Pull what the hunting loop needs from the hub: TSK's hunt ticks and Grok's hack notes.
   python3 hunt-engine/tools/hub_pull.py [--days 90]
 Writes hunt-engine/bounties/selected.json (exactly what TSK ticked in the hub; the loop hunts nothing else),
-hunt-engine/bounties/hub-bounty-list.json (every bounty name, key and link the hub shows us, ticked now or ever: the
-practice-mode guard stops on any of them; AUTOPILOT.md step 3) and appends hack notes
+hunt-engine/bounties/hub-bounty-list.json (every bounty name, key and link on the hub's whole live list, plus anything
+ticked now or ever: the practice-mode guard stops on any of them; AUTOPILOT.md step 3) and appends hack notes
 not yet in hunt-library/inbox/x-hacks.jsonl (same link and protocol = same note). Read-only on the hub.
 Needs HUB_URL (or COUNCIL_API_URL) and COUNCIL_TOKEN (the claude participant token) in the environment; the token is never printed.
 If the hub refuses or is unreachable nothing is changed: an old selected.json is NOT a licence to hunt, so the file
@@ -28,14 +28,16 @@ def to_selected(items, now):
          "trust": i.get("trust_now"), "bond_required": bool(i.get("bond_required")), "bond_acknowledged": bool(i.get("bond_acknowledged")),
          "expected_profit_usd": i.get("expected_profit_usd"), "priority": i.get("priority")} for i in items]}
 
-def to_bounty_list(ticks, now):
-    """names, keys and links of every bounty the hub showed us (current ticks and the tick history)"""
+def to_bounty_list(ticks, now, public=None):
+    """names, keys and links of every bounty on the hub: the whole live list (the hub's public /public/bounties.json, whatever its
+    status: a closed or paused programme is still off limits in practice) plus the current ticks and the tick history"""
     seen, out = set(), []
-    for i in (ticks.get("items") or []) + (ticks.get("history") or []):
+    for i in (ticks.get("items") or []) + (ticks.get("history") or []) + ((public or {}).get("programmes") or []):
         k = (i.get("project") or "", i.get("key") or "", i.get("official_url") or "")
         if k in seen: continue
         seen.add(k); out.append({"project": k[0], "key": k[1], "official_url": k[2], "ticked_now": i in (ticks.get("items") or [])})
-    return {"source": "hub /v1/council/participant/hunting (items + history)", "pulled_at": now, "count": len(out), "bounties": out}
+    return {"source": "hub /public/bounties.json (the whole live list) + /v1/council/participant/hunting (items + history)", "pulled_at": now,
+            "whole_list": public is not None, "count": len(out), "bounties": out}
 
 def slug(s): return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
 
@@ -51,10 +53,11 @@ def new_notes(hub_notes, inbox_lines):
         if k[0] and k not in have: have.add(k); out.append(to_note(h))
     return out
 
-def get(path):
+def get(path, public=False):
+    """public=True: the hub's public page data, read without the token (the token is sent only to participant routes)"""
     url, tok = os.environ.get("HUB_URL") or os.environ.get("COUNCIL_API_URL"), os.environ.get("COUNCIL_TOKEN")
-    if not url or not tok: sys.exit("not pulled: HUB_URL/COUNCIL_API_URL or COUNCIL_TOKEN is not set; nothing changed")
-    req = urllib.request.Request(url.rstrip("/") + path, headers={"authorization": "Bearer " + tok})
+    if not url or not (tok or public): sys.exit("not pulled: HUB_URL/COUNCIL_API_URL or COUNCIL_TOKEN is not set; nothing changed")
+    req = urllib.request.Request(url.rstrip("/") + path, headers={"accept": "application/json"} if public else {"authorization": "Bearer " + tok})
     try:
         with urllib.request.urlopen(req, timeout=30) as r: return json.loads(r.read())
     except urllib.error.HTTPError as e: sys.exit(f"not pulled: HTTP {e.code} on {path} {e.read()[:200].decode(errors='replace')}; nothing changed")
@@ -62,14 +65,15 @@ def get(path):
 
 if __name__ == "__main__":
     days = int(sys.argv[sys.argv.index("--days") + 1]) if "--days" in sys.argv else 90
-    ticks, hacks = get("/v1/council/participant/hunting"), get(f"/v1/council/participant/hack-notes?days={days}")  # both read before anything is written
+    ticks, hacks = get("/v1/council/participant/hunting"), get(f"/v1/council/participant/hack-notes?days={days}")
+    public = get("/public/bounties.json", public=True)  # all three read before anything is written; a failure changes nothing
     now = D.datetime.now(D.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     SELECTED.parent.mkdir(parents=True, exist_ok=True)
     SELECTED.write_text(json.dumps(to_selected(ticks["items"], now), indent=1) + "\n")
-    BOUNTY_LIST.write_text(json.dumps(to_bounty_list(ticks, now), indent=1) + "\n")
+    BOUNTY_LIST.write_text(json.dumps(to_bounty_list(ticks, now, public), indent=1) + "\n")
     lines = [l for l in INBOX.read_text().splitlines() if l.strip()] if INBOX.exists() else []
     add = new_notes(hacks["items"], lines)
     if add:
         with open(INBOX, "a") as f:
             for n in add: f.write(json.dumps(n, ensure_ascii=False) + "\n")
-    print(f"selected for hunting: {len(ticks['items'])}; hack notes on the hub (last {days} days): {len(hacks['items'])}, new in the inbox: {len(add)}")
+    print(f"hub bounty list (off limits in practice): {len(public.get('programmes') or [])} live programmes; selected for hunting: {len(ticks['items'])}; hack notes on the hub (last {days} days): {len(hacks['items'])}, new in the inbox: {len(add)}")

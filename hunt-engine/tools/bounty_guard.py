@@ -9,6 +9,7 @@ sys.path.insert(0, __import__("os").path.dirname(__file__))
 import apcommon as C
 
 LIST = C.HE / "bounties/hub-bounty-list.json"
+AKA = C.HE / "bounties/also-known-as.json"     # bounty key -> other names its programme covers (a product whose name differs from the company's)
 GENERIC = {"protocol", "finance", "network", "labs", "dao", "money", "exchange", "swap", "bridge", "chain", "token", "tokens",
            "vault", "vaults", "bounty", "program", "the", "core", "smart", "contracts", "contract", "audit", "audits", "v1", "v2",
            "v3", "v4", "app", "fi", "defi", "finance", "markets", "market", "lend", "lending", "stake", "staking", "foundation",
@@ -41,8 +42,9 @@ def target_strings(name, repo):
 
 def matches(name, repo, bounty_list):
     t = target_strings(name, repo); hits = []
+    aka = {k: v for k, v in C.load_json(AKA, {}).items() if isinstance(v, list)}
     for b in (bounty_list or {}).get("bounties", []):
-        for n in names_of(b):
+        for n in names_of(b) | {C.norm(x) for x in aka.get(b.get("key") or "", []) if len(C.norm(x)) >= 4}:
             if any(n == x or (len(n) >= 5 and n in x) or (len(x) >= 5 and x in n) for x in t):
                 hits.append({"bounty": b.get("project"), "key": b.get("key"), "official_url": b.get("official_url"), "on": n}); break
     return hits

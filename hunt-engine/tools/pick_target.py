@@ -263,16 +263,16 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12)
 
     night = "shadow" if (shadow and not shadow_recent) else "past"
     pool = shadow if night == "shadow" else confirmed
-    pick = None
+    pick, skipped = None, []
     for c in pool:
         if c["platform"] == "Code4rena" and c.get("lines") is None:
             c["lines"] = src.c4_lines(c.get("repo"))
         hits = BG.matches(c["contest"], c.get("repo") or "", bounty_list)
         c["bounty_check"] = "MATCH: " + "; ".join(h["bounty"] or h["key"] for h in hits) if hits else "no match"
-        if hits:
-            return {"night": night, "pick": c, "stop": "bounty-list match", "shadow": shadow, "past": confirmed, "rejected": rejected, "probed": probed}
+        if hits:    # on the hub's bounty list: off limits in practice. Skipped and recorded, and the next candidate is tried
+            skipped.append({"contest": c["contest"], "platform": c["platform"], "matched": c["bounty_check"]}); continue   # (TSK, 9 Dec 2026: no manual step)
         pick = c; break
-    return {"night": night, "pick": pick, "stop": None if pick else "no eligible target", "shadow": shadow, "past": confirmed, "rejected": rejected, "probed": probed}
+    return {"night": night, "pick": pick, "skipped_bounty_match": skipped, "stop": None if pick else "no eligible target", "shadow": shadow, "past": confirmed, "rejected": rejected, "probed": probed}
 
 
 def brief(c):
@@ -310,7 +310,7 @@ def main(argv):
                           ("past: a shadow run was sealed in the last 7 days" if shadow_recent else "past: no eligible shadow contest"),
         "bounty_list": {"path": str(bl_path), "pulled_at": bounty_list.get("pulled_at"), "count": len(bounty_list.get("bounties", []))},
         "pick": brief(pick) if pick else None,
-        "stop": res["stop"],
+        "stop": res["stop"], "skipped_bounty_match": res.get("skipped_bounty_match") or [],
         "sub_scope_required": bool(pick and (pick.get("lines") or 0) > MAX_LINES),
         "sub_scope_note": None if not pick else ("lines unknown: read the README scope table first; if over 8,000 fix a sub-scope from metadata before opening code (runs/k2/SELECTION.json)" if not pick.get("lines")
                                                    else f"{pick['lines']} lines > {MAX_LINES}: fix a sub-scope from README metadata before opening code" if pick["lines"] > MAX_LINES else "within budget"),
@@ -323,7 +323,7 @@ def main(argv):
                             if r.get("end", "") >= "2025-06-01" or r.get("kind") == "shadow"][:60],
         "probed_for_results": res["probed"],
     }
-    print(json.dumps({k: record[k] for k in ("date", "night", "why_this_night", "pick", "stop", "sub_scope_required", "sub_scope_note", "reason", "checks", "candidates", "bounty_list")}, indent=1))
+    print(json.dumps({k: record[k] for k in ("date", "night", "why_this_night", "pick", "stop", "skipped_bounty_match", "sub_scope_required", "sub_scope_note", "reason", "checks", "candidates", "bounty_list")}, indent=1))
     if "--dry" not in argv:
         out = argv[argv.index("--out") + 1] if "--out" in argv else C.AP / "selections" / f"{today}.json"
         C.write_json(out, record); print(f"written {out}")

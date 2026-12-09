@@ -114,9 +114,10 @@ class PickTarget(unittest.TestCase):
         self.assertEqual(r["pick"]["results_url"], "https://code4rena.com/reports/2026-03-delta-long-name")
         self.assertLess(names.index("2026-03-alpha"), names.index("2025-01-beta"))
 
-    def test_bounty_match_stops(self):
+    def test_bounty_match_is_skipped_and_the_next_target_is_picked(self):
         r = PT.choose(self.src, "2026-12-09", {"bounties": [{"project": "Delta"}]}, shadow_recent=True, banned_types={})
-        self.assertEqual(r["stop"], "bounty-list match"); self.assertIn("MATCH", r["pick"]["bounty_check"])
+        self.assertIsNone(r["stop"]); self.assertEqual([s["contest"] for s in r["skipped_bounty_match"]], ["2026-03-delta"])
+        self.assertNotEqual(r["pick"]["contest"], "2026-03-delta"); self.assertEqual(r["pick"]["bounty_check"], "no match")
 
     def test_banned_type_never_picked(self):
         r = PT.choose(self.src, "2026-12-09", {"bounties": []}, shadow_recent=False, banned_types={"Code4rena|Audit": "test"})

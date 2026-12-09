@@ -95,7 +95,12 @@ the hold-out, excluded, reserved, spent or already-run lists, never a banned pla
 - **Otherwise a past contest** whose judged results exist, ordered by memory risk (low: started after the June 2026
   cutoff; medium: judging very likely published after it; high: both before it, say so), then language fit, then the
   most recent, then pool.
-The tool checks the pick against `bounties/hub-bounty-list.json` (`tools/bounty_guard.py`) and stops on a match.
+The tool checks every candidate against `bounties/hub-bounty-list.json` (`tools/bounty_guard.py`: the hub's whole live
+bounty list, read from its public page data by `hub_pull.py`, plus every tick). A match is skipped and recorded in
+`skipped_bounty_match`, and the next candidate is taken: no night is lost and nothing waits for TSK (TSK, 9 Dec 2026).
+The guard matches names. A product named differently from its programme (Fluid is Instadapp's) is caught only through
+`bounties/also-known-as.json`: when the pick's README scope table names a parent company or protocol, check that name
+against the list too, and if it is on it, add the line, commit, and pick again.
 **Commit and push the selection file before cloning anything.** If `sub_scope_required` is true, or lines are unknown,
 read only the contest README's scope table and fix the sub-scope (files, lines, why) in `<run>/SELECTION.json`,
 committed before any code is opened.
