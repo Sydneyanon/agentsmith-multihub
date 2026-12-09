@@ -132,3 +132,25 @@ and a code line. On practice 6 that combination keeps 5 claims, precision 1.00, 
 contest, applied blind and sealed before grading: surviving precision at least 0.75 by claim and at least 80% of the
 matched payout kept, no High lost. Prefer contests that ended after the model's training cutoff, so the judges cannot
 remember the answers. Until then the gate is a column in the report ("gate verdict"), and TSK still picks.
+
+## Practice 7 (Code4rena 2026-04-monetrix, fresh Solidity), 9 Dec 2026: v2 promotion condition NOT met
+Files: `validity-gate/practice-7/` (PREREG.md and compare.py committed before any claim; verdicts sealed in 11a2a02;
+claims sealed in 37281c8; grade `practice/grades/07-2026-04-monetrix.json`; `comparison.json`). No contest that ended after
+1 Jul 2026 had public code and judged results; Monetrix ended 4 May 2026 (memory risk). One judged bug only (M-01, 37 finders).
+
+| Set | Claims | Matched | Precision | Judged bugs caught | Est. payout |
+|---|---|---|---|---|---|
+| All claims | 39 | 0 | 0.00 | 0 of 1 | $0 |
+| Sure tier | 2 | 0 | 0.00 | 0 | $0 |
+| Gate v1 survivors | 0 | 0 | n/a | 0 | $0 |
+| Gate v2 survivors | 1 (A-C02) | 0 | 0.00 | 0 | $0 |
+| Opus judge alone | 1 (A-C02) | 0 | 0.00 | 0 | $0 |
+| Fable judge alone | 1 (A-C02) | 0 | 0.00 | 0 | $0 |
+
+The judges agreed on every VALID: only A-C02 (stake into an empty sUSDM right before distributeYield). It is unmatched; the
+report's own text names a V12 finding "stale-rate late staking" (F-50540), and the README makes V12 findings ineligible,
+so A-C02 is most likely a known issue that the gate could not check (the V12 list was unreachable: "not checked"). v1
+removed it as a duplicate of D-01 under check 4. Both gates kept the run from submitting 38 invalid claims; neither found
+the one paid bug, because no reviewer saw it. v2 condition: precision 0.00 < 0.75 -> NOT met; payout share not testable
+(nothing matched); no High lost. Lesson for the gate: a check-3 source that cannot be read (here the V12 list) is the
+likeliest way an invalid claim survives.

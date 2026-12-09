@@ -110,3 +110,12 @@ artifacts in `node_modules/@symbioticfi/*/out` (10 items), 4 used `vm.warp`, 1 a
 D-S11 (the M-05 item) and D-S12 (matches no judged bug). M-05's label was known before the attempt, so turning it into a
 claim is not evidence; what it does show is that "needs real Symbiotic" was a setup problem, not a wall. Six items are
 ranked as leads, not claims. Cost: 190k tokens, 8.5 minutes. Files: `validity-gate/practice-6/part2/`.
+
+### Version 3, first fresh trial (practice 7, Code4rena Monetrix, 9 Dec 2026)
+53 seen, 44 replayed, 39 claims (2 sure, 37 judge's call), 8 drops (5 did-not-replay, 3 trusted-role-only with an
+untrusted-caller revert), 4 untested items, every one with a recorded attempt (stopped: the HyperCore simulator has no
+Portfolio Margin / 0x811 model and no HYPE-gas model), ranked as leads. Way 1 (real simulator in lib/hyper-evm-lib) made
+3 items testable. The Fable reviewer first left 3 read-past items off its seen list; sent back once, it added and tested
+them. The one judged bug (M-01, PM borrow omitted from 0x811 backing) was never seen: the missing fact (0x811 carries
+borrow fields) is in Hyperliquid's docs, not in the repo. Promotion condition not testable on this run.
+Grade: `practice/grades/07-2026-04-monetrix.json`.
