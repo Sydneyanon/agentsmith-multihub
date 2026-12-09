@@ -1,0 +1,58 @@
+[
+ {
+  "id": "B-S01",
+  "file": "contracts/pool-manager/src/manager/commands.rs",
+  "function": "create_pool / compute_d / compute_next_d",
+  "oddity": "StableSwap `amp` is stored with no validation; amp=0 (and amp near u64::MAX) makes the first deposit panic, bricking the pool permanently",
+  "test_file": "contracts/pool-manager/src/tests/hunt_b.rs",
+  "test_name": "hunt_b01_stableswap_amp_zero_bricks_pool",
+  "cmd": "cargo test -p pool-manager --lib hunt_b01",
+  "result": "replayed",
+  "stop_point": "",
+  "way_used": null,
+  "outcome": "claim:B-01",
+  "evidence": ""
+ },
+ {
+  "id": "B-S02",
+  "file": "contracts/farm-manager/src/manager/commands.rs",
+  "function": "close_farm / close_farms",
+  "oddity": "Closing a live farm returns farm_asset-claimed_amount to the owner; emitted-but-unclaimed staker rewards are sent back to the owner and lost by stakers",
+  "test_file": "contracts/farm-manager/tests/hunt_b_farm.rs",
+  "test_name": "hunt_bs18b_farm_owner_reclaims_stakers_accrued_rewards",
+  "cmd": "cargo test -p farm-manager --test hunt_b_farm hunt_bs18b",
+  "result": "replayed",
+  "stop_point": "",
+  "way_used": null,
+  "outcome": "claim:B-02",
+  "evidence": ""
+ },
+ {
+  "id": "B-S03",
+  "file": "contracts/pool-manager/src/helpers.rs",
+  "function": "calculate_stableswap_d / compute_swap (3-asset stable)",
+  "oddity": "Can A-05 (3-asset stable swap ignores the 3rd balance) be turned into an actual fund drain / triangular arbitrage?",
+  "test_file": "off-chain model /tmp scratch (arb2.py): each pairwise swap modelled as the contract's 2-pool-with-n=3 curve",
+  "test_name": "n/a (math model)",
+  "cmd": "python3 arb2.py",
+  "result": "did-not-replay",
+  "stop_point": "",
+  "way_used": 3,
+  "outcome": "dropped:did-not-replay",
+  "evidence": "Triangular round-trip profit from a balanced 3-asset pool is ~2.3e-10 (zero): each pairwise curve is self-consistent, so no internal drain. The mispricing-vs-true-n=3-curve remains only a quote/slippage anomaly = A-05 (judges-call Medium, already filed by A). No larger impact proven; does not extend A-05."
+ },
+ {
+  "id": "B-S04",
+  "file": "contracts/farm-manager/src/position/commands.rs",
+  "function": "withdraw_position (emergency_unlock)",
+  "oddity": "emergency_unlock_penalty = 0% is accepted (validate_emergency_unlock_penalty allows 0); emergency unlock then returns the full position with no penalty = free early exit",
+  "test_file": "n/a (config reachable only by trusted contract owner via update_config)",
+  "test_name": "n/a",
+  "cmd": "n/a",
+  "result": "attempt-stopped",
+  "stop_point": "Only the contract owner (README fully-trusted role) can set emergency_unlock_penalty; no untrusted path reaches it. Not a bug, owner config choice.",
+  "way_used": null,
+  "outcome": "dropped:trusted-role-only",
+  "evidence": "README 'All trusted roles': 'Contract owner: The only role that can update the existing configuration of the contract.' update_config asserts cw_ownable owner (manager/commands.rs). No untrusted caller reaches it."
+ }
+]

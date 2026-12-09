@@ -1,0 +1,105 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s
+     Running unittests src/lib.rs (target/debug/deps/pool_manager-8eca3a86a3fba63d)
+
+running 14 tests
+test tests::hunt_a::hunt_a03_constant_product_3_asset_pool_third_asset_stolen ... ok
+test tests::hunt_a::hunt_a04_stableswap_lp_mint_ignores_decimals_drains_pool ... ok
+test tests::hunt_a::hunt_a05_stableswap_3_asset_swap_ignores_third_balance ... ok
+test tests::hunt_a::hunt_a06_stableswap_imbalanced_deposit_bypasses_swap_fee ... ok
+test tests::hunt_a::hunt_a07_single_side_provision_with_lock_always_fails ... ok
+test tests::hunt_a::hunt_a08_lock_position_identifier_prefix_mismatch ... ok
+test tests::hunt_a::hunt_a09_stableswap_slippage_check_inverted ... ok
+test tests::hunt_a::hunt_a10_pool_creation_tf_fee_paid_from_lp_funds ... ok
+test tests::hunt_a::hunt_as14_first_deposit_with_slippage_tolerance_reverts ... ok
+test tests::hunt_a::hunt_as15_swap_with_belief_price_overflows_for_18_decimal_amounts ... ok
+test tests::hunt_a::hunt_as16_stableswap_partial_first_deposit_bricks_deposits ... ok
+test tests::hunt_a::hunt_as17_single_side_provision_loses_value ... ok
+test tests::hunt_a::hunt_as22_stable_reverse_simulation_ignores_extra_fees ... ok
+test tests::hunt_a::hunt_as23_lock_position_identifier_squatting ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.16s
+
+   Compiling epoch-manager v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/epoch-manager)
+   Compiling farm-manager v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/farm-manager)
+   Compiling fee-collector v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/fee-collector)
+   Compiling common-testing v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/packages/common-testing)
+warning: unused import: `RewardsResponse`
+ --> contracts/farm-manager/tests/hunt_a_farm.rs:7:65
+  |
+7 | use amm::farm_manager::{FarmAction, FarmParams, PositionAction, RewardsResponse};
+  |                                                                 ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `MOCK_CONTRACT_ADDR_2` is never used
+ --> contracts/farm-manager/tests/common/mod.rs:7:18
+  |
+7 | pub(crate) const MOCK_CONTRACT_ADDR_2: &str = "mantra15f5qz2z9xpeqcvp03a547xeudg9ht4y4yw6fwj";
+  |                  ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `get_time` and `send_tokens` are never used
+  --> contracts/farm-manager/tests/common/suite.rs:56:19
+   |
+43 | impl TestingSuite {
+   | ----------------- methods in this implementation
+...
+56 |     pub(crate) fn get_time(&mut self, result: impl Fn(Timestamp)) -> &mut Self {
+   |                   ^^^^^^^^
+...
+74 |     pub(crate) fn send_tokens(
+   |                   ^^^^^^^^^^^
+
+warning: method `instantiate_err` is never used
+   --> contracts/farm-manager/tests/common/suite.rs:252:19
+    |
+ 88 | impl TestingSuite {
+    | ----------------- method in this implementation
+...
+252 |     pub(crate) fn instantiate_err(
+    |                   ^^^^^^^^^^^^^^^
+
+warning: methods `update_ownership` and `update_config` are never used
+   --> contracts/farm-manager/tests/common/suite.rs:300:19
+    |
+298 | impl TestingSuite {
+    | ----------------- methods in this implementation
+299 |     #[track_caller]
+300 |     pub(crate) fn update_ownership(
+    |                   ^^^^^^^^^^^^^^^^
+...
+320 |     pub(crate) fn update_config(
+    |                   ^^^^^^^^^^^^^
+
+warning: methods `query_ownership`, `query_config`, and `query_positions` are never used
+   --> contracts/farm-manager/tests/common/suite.rs:421:19
+    |
+420 | impl TestingSuite {
+    | ----------------- methods in this implementation
+421 |     pub(crate) fn query_ownership(
+    |                   ^^^^^^^^^^^^^^^
+...
+437 |     pub(crate) fn query_config(&mut self, result: impl Fn(StdResult<Config>)) -> &mut Self {
+    |                   ^^^^^^^^^^^^
+...
+471 |     pub(crate) fn query_positions(
+    |                   ^^^^^^^^^^^^^^^
+
+warning: `farm-manager` (test "hunt_a_farm") generated 6 warnings (run `cargo fix --test "hunt_a_farm" -p farm-manager` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.37s
+     Running tests/hunt_a_farm.rs (target/debug/deps/hunt_a_farm-eedff90235393250)
+
+running 9 tests
+test hunt_a01_claim_bricked_when_contract_earliest_weight_dropped ... ok
+test hunt_a02_claim_bricked_after_reentering_empty_lp ... ok
+test hunt_a11_attacker_farm_with_past_start_bricks_claims ... ok
+test hunt_a12_emergency_penalty_evaded_by_owning_a_farm ... ok
+test hunt_a13_emergency_unlock_impossible_for_large_positions ... ok
+test hunt_as18_non_owner_cannot_close_farm ... ok
+test hunt_as19_zero_emission_farm_expand_panics ... ok
+test hunt_as20_weight_rounding_makes_total_smaller_than_user_weight ... ok
+test hunt_as21_claim_after_many_epochs_attempt ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+

@@ -1,0 +1,284 @@
+   Compiling epoch-manager v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/epoch-manager)
+   Compiling fee-collector v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/fee-collector)
+   Compiling farm-manager v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/farm-manager)
+   Compiling pool-manager v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/pool-manager)
+   Compiling amm v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/packages/amm)
+   Compiling common-testing v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/packages/common-testing)
+warning: unused import: `FarmsBy`
+ --> contracts/farm-manager/tests/hunt_c_farm.rs:9:29
+  |
+9 |     FarmAction, FarmParams, FarmsBy, Position, PositionAction, PositionsBy, RewardsResponse,
+  |                             ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> contracts/farm-manager/tests/hunt_c_farm.rs:322:9
+    |
+322 |     let mut note = |errors: &mut HashMap<String, u32>, tag: &str, e: String| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> contracts/farm-manager/tests/hunt_c_farm.rs:523:9
+    |
+523 |     let mut measure = |suite: &mut TestingSuite, target_epoch: u64| -> (u128, u128) {
+    |         ----^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: unused import: `RewardsResponse`
+ --> contracts/farm-manager/tests/hunt_a_farm.rs:7:65
+  |
+7 | use amm::farm_manager::{FarmAction, FarmParams, PositionAction, RewardsResponse};
+  |                                                                 ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `MOCK_CONTRACT_ADDR_2` is never used
+ --> contracts/farm-manager/tests/common/mod.rs:7:18
+  |
+7 | pub(crate) const MOCK_CONTRACT_ADDR_2: &str = "mantra15f5qz2z9xpeqcvp03a547xeudg9ht4y4yw6fwj";
+  |                  ^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `get_time` and `send_tokens` are never used
+  --> contracts/farm-manager/tests/common/suite.rs:56:19
+   |
+43 | impl TestingSuite {
+   | ----------------- methods in this implementation
+...
+56 |     pub(crate) fn get_time(&mut self, result: impl Fn(Timestamp)) -> &mut Self {
+   |                   ^^^^^^^^
+...
+74 |     pub(crate) fn send_tokens(
+   |                   ^^^^^^^^^^^
+
+warning: method `instantiate_err` is never used
+   --> contracts/farm-manager/tests/common/suite.rs:252:19
+    |
+ 88 | impl TestingSuite {
+    | ----------------- method in this implementation
+...
+252 |     pub(crate) fn instantiate_err(
+    |                   ^^^^^^^^^^^^^^^
+
+warning: methods `update_ownership` and `update_config` are never used
+   --> contracts/farm-manager/tests/common/suite.rs:300:19
+    |
+298 | impl TestingSuite {
+    | ----------------- methods in this implementation
+299 |     #[track_caller]
+300 |     pub(crate) fn update_ownership(
+    |                   ^^^^^^^^^^^^^^^^
+...
+320 |     pub(crate) fn update_config(
+    |                   ^^^^^^^^^^^^^
+
+warning: methods `query_ownership`, `query_config`, and `query_positions` are never used
+   --> contracts/farm-manager/tests/common/suite.rs:421:19
+    |
+420 | impl TestingSuite {
+    | ----------------- methods in this implementation
+421 |     pub(crate) fn query_ownership(
+    |                   ^^^^^^^^^^^^^^^
+...
+437 |     pub(crate) fn query_config(&mut self, result: impl Fn(StdResult<Config>)) -> &mut Self {
+    |                   ^^^^^^^^^^^^
+...
+471 |     pub(crate) fn query_positions(
+    |                   ^^^^^^^^^^^^^^^
+
+warning: unused imports: `Coin` and `Uint128`
+ --> contracts/farm-manager/tests/hunt_b_farm.rs:8:32
+  |
+8 | use cosmwasm_std::{coin, Addr, Coin, Uint128};
+  |                                ^^^^  ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `query_ownership`, `query_config`, `query_farms`, `query_positions`, and `query_lp_weight` are never used
+   --> contracts/farm-manager/tests/common/suite.rs:421:19
+    |
+420 | impl TestingSuite {
+    | ----------------- methods in this implementation
+421 |     pub(crate) fn query_ownership(
+    |                   ^^^^^^^^^^^^^^^
+...
+437 |     pub(crate) fn query_config(&mut self, result: impl Fn(StdResult<Config>)) -> &mut Self {
+    |                   ^^^^^^^^^^^^
+...
+449 |     pub(crate) fn query_farms(
+    |                   ^^^^^^^^^^^
+...
+471 |     pub(crate) fn query_positions(
+    |                   ^^^^^^^^^^^^^^^
+...
+512 |     pub(crate) fn query_lp_weight(
+    |                   ^^^^^^^^^^^^^^^
+
+warning: `farm-manager` (test "hunt_c_farm") generated 3 warnings (run `cargo fix --test "hunt_c_farm" -p farm-manager` to apply 3 suggestions)
+warning: `farm-manager` (test "hunt_a_farm") generated 6 warnings (run `cargo fix --test "hunt_a_farm" -p farm-manager` to apply 1 suggestion)
+   Compiling stable-swap-sim v0.1.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/pool-manager/sim)
+   Compiling xtask v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/xtask)
+warning: `farm-manager` (test "hunt_b_farm") generated 6 warnings (4 duplicates) (run `cargo fix --test "hunt_b_farm" -p farm-manager` to apply 1 suggestion)
+   Compiling mantra-utils v0.1.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/packages/utils)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.23s
+     Running unittests src/lib.rs (target/debug/deps/amm-bd285247c96dcf58)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/common_testing-4289765b2a4eaae0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/epoch_manager-2772ef1cc1a2608f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/common.rs (target/debug/deps/common-de73924aeb835cbb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/config.rs (target/debug/deps/config-dd7445f4d6a6175f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/epoch.rs (target/debug/deps/epoch-03835000411c74c7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/instantiate.rs (target/debug/deps/instantiate-f63b8dcdc1a8191f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/farm_manager-d73400c2a3eb29c9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/hunt_a_farm.rs (target/debug/deps/hunt_a_farm-2f8dd4976ebd9fec)
+
+running 9 tests
+test hunt_a01_claim_bricked_when_contract_earliest_weight_dropped ... ok
+test hunt_a02_claim_bricked_after_reentering_empty_lp ... ok
+test hunt_a11_attacker_farm_with_past_start_bricks_claims ... ok
+test hunt_a12_emergency_penalty_evaded_by_owning_a_farm ... ok
+test hunt_a13_emergency_unlock_impossible_for_large_positions ... ok
+test hunt_as18_non_owner_cannot_close_farm ... ok
+test hunt_as19_zero_emission_farm_expand_panics ... ok
+test hunt_as20_weight_rounding_makes_total_smaller_than_user_weight ... ok
+test hunt_as21_claim_after_many_epochs_attempt ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/hunt_b_farm.rs (target/debug/deps/hunt_b_farm-e4ce7b729e4d6a42)
+
+running 1 test
+test hunt_bs18b_farm_owner_reclaims_stakers_accrued_rewards ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/hunt_c_farm.rs (target/debug/deps/hunt_c_farm-c03f96b68b242a25)
+
+running 7 tests
+test hunt_c03_farm_creator_closes_farm_and_takes_accrued_unclaimed_rewards ... ok
+test hunt_c04_one_farm_with_max_end_epoch_blocks_all_farm_creation_for_the_lp ... ok
+test hunt_c05_zero_emission_farm_pays_nothing_and_cannot_be_expanded ... ok
+test hunt_c10_emergency_unlock_forfeits_accrued_rewards ... ok
+test hunt_c11_claim_cost_grows_with_lp_age_even_for_users_who_claim_every_epoch ... ok
+test hunt_cs06_farm_with_unreachable_end_epoch_never_expires ... ok
+test hunt_cs08_fuzz_farm_state_machine ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.17s
+
+     Running tests/integration.rs (target/debug/deps/integration-7da96342ed8f2822)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 40 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/fee_collector-1b495a4e84b444e5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/schema.rs (target/debug/deps/schema-d32c8ca7f9545c62)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (target/debug/deps/integration-322ae6613ef9a9ee)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/mantra_utils-9017492c2de0b9b8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/pool_manager-8eca3a86a3fba63d)
+
+running 22 tests
+test tests::hunt_a::hunt_a03_constant_product_3_asset_pool_third_asset_stolen ... ok
+test tests::hunt_a::hunt_a04_stableswap_lp_mint_ignores_decimals_drains_pool ... ok
+test tests::hunt_a::hunt_a05_stableswap_3_asset_swap_ignores_third_balance ... ok
+test tests::hunt_a::hunt_a06_stableswap_imbalanced_deposit_bypasses_swap_fee ... ok
+test tests::hunt_a::hunt_a07_single_side_provision_with_lock_always_fails ... ok
+test tests::hunt_a::hunt_a08_lock_position_identifier_prefix_mismatch ... ok
+test tests::hunt_a::hunt_a09_stableswap_slippage_check_inverted ... ok
+test tests::hunt_a::hunt_a10_pool_creation_tf_fee_paid_from_lp_funds ... ok
+test tests::hunt_a::hunt_as14_first_deposit_with_slippage_tolerance_reverts ... ok
+test tests::hunt_a::hunt_as15_swap_with_belief_price_overflows_for_18_decimal_amounts ... ok
+test tests::hunt_a::hunt_as16_stableswap_partial_first_deposit_bricks_deposits ... ok
+test tests::hunt_a::hunt_as17_single_side_provision_loses_value ... ok
+test tests::hunt_a::hunt_as22_stable_reverse_simulation_ignores_extra_fees ... ok
+test tests::hunt_a::hunt_as23_lock_position_identifier_squatting ... ok
+test tests::hunt_b::hunt_b01_stableswap_amp_zero_bricks_pool ... ok
+test tests::hunt_c::hunt_c01_cp_slippage_check_compares_mismatched_asset_order ... ok
+test tests::hunt_c::hunt_c02_reverse_simulate_swap_operations_is_a_forward_swap_of_the_ask ... ok
+test tests::hunt_c::hunt_c06_stableswap_dust_swaps_return_more_than_offered ... ok
+test tests::hunt_c::hunt_c06_stableswap_dust_swaps_scaled_with_low_decimals_ask ... ok
+test tests::hunt_c::hunt_c07_stableswap_d_does_not_converge_for_imbalanced_18_decimals_pools ... ok
+test tests::hunt_c::hunt_c08_stableswap_pool_with_more_than_18_decimals_cannot_swap ... ok
+test tests::hunt_c::hunt_c09_dust_swap_panics_in_max_spread_check ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 49 filtered out; finished in 1.26s
+
+     Running unittests src/lib.rs (target/debug/deps/sim-8673c0bf14888ff1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/xtask-2ae105ff8fcf79e7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

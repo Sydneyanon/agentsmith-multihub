@@ -1,0 +1,36 @@
+[
+ {
+  "id": "B-01",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "StableSwap amplification coefficient `amp` is never validated; amp=0 (or amp near u64::MAX) permanently bricks the pool and squats its identifier",
+  "root_cause": "create_pool (contracts/pool-manager/src/manager/commands.rs:72-205) stores PoolType::StableSwap { amp } verbatim with no bounds check; the first deposit calls compute_d -> compute_next_d (contracts/pool-manager/src/helpers.rs:756-784) where ann = amp*n_coins and `ann.checked_sub(1)?` (helpers.rs:775) returns None for amp=0 and is then `.unwrap()`ed, panicking; amp near u64::MAX overflows `amp_factor.checked_mul(n_coins)` (helpers.rs:763) the same way.",
+  "attack": "From any (untrusted) account: create a StableSwap pool with an explicit pool_identifier of a pool a victim intends to launch, passing amp=0. Creation succeeds (only the creation fee is paid). The identifier is now taken (PoolExists blocks re-creation with a sane amp), and every ProvideLiquidity to it panics, so no one can ever use that pool.",
+  "impact": "Permanent denial-of-service / identifier squatting of a stableswap pool; any liquidity-provision tx to such a pool reverts (panics). Missing input validation of a parameter the protocol lets anyone set.",
+  "loss": "",
+  "doubt": "DoS/griefing; the direct monetary loss is the creation fee, and a careless creator could set its own amp (partly self-inflicted). Judge's call on whether missing bound + permissionless identifier squat rises to Medium.",
+  "mock_only": false,
+  "proof_test": "hunt_b01_stableswap_amp_zero_bricks_pool",
+  "proof_file": "contracts/pool-manager/src/tests/hunt_b.rs",
+  "proof_cmd": "cargo test -p pool-manager --lib hunt_b01",
+  "from_seen": "B-S01",
+  "notes": "Documented min amp in the proptest harness is MIN_AMP=1 (helpers.rs tests), but the contract enforces no bound. amp upper-bound overflow is the same root cause."
+ },
+ {
+  "id": "B-02",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Farm owner reclaims stakers' already-earned (emitted) but unclaimed rewards by closing a live farm; reachable by any permissionless account (builds on A-S18)",
+  "root_cause": "close_farm -> close_farms (contracts/farm-manager/src/manager/commands.rs:166-220) returns `farm_asset.amount - claimed_amount` to the farm owner; `claimed_amount` is only incremented when a staker actually claims (farm/commands.rs:60-75). Rewards emitted in past epochs that a staker has not yet pulled are counted as 'unclaimed' and sent back to the owner, and the farm is then deleted so the staker can never recover them.",
+  "attack": "Any account creates a farm (permissionless) over some LP denom. Stakers lock LP and accrue rewards over several epochs without claiming. Before they claim, the owner sends ManageFarm::Close on the still-live, non-expired farm and receives the entire farm asset back (claimed_amount was 0). The stakers' subsequent claim pays nothing.",
+  "impact": "Stakers lose rewards they have already earned (emitted). README attack idea: 'Can people be locked from claiming pending rewards?'. The owner bears no net cost while having attracted liquidity.",
+  "loss": "",
+  "doubt": "README 'All trusted roles' lists Farm owner with the power to 'at any point close the farm' with 'unclaimed funds sent back to the farm owner', so a judge may treat this as intended trusted-role behaviour. However it is NOT in the known-issues list (which only covers losing rewards if you don't claim before a farm EXPIRES), and farm ownership is permissionlessly attainable by any untrusted account, so it is not cleanly trusted-role-only. Kept as judge's call per the drop rule (documented != known-issue).",
+  "mock_only": false,
+  "proof_test": "hunt_bs18b_farm_owner_reclaims_stakers_accrued_rewards",
+  "proof_file": "contracts/farm-manager/tests/hunt_b_farm.rs",
+  "proof_cmd": "cargo test -p farm-manager --test hunt_b_farm hunt_bs18b",
+  "from_seen": "B-S02",
+  "notes": "Builds on A-S18 (which A dropped as trusted-role-only). Test shows owner reclaims the full 80,000 uusdy incl. alice's >=30,000 earned, and alice gets 0."
+ }
+]

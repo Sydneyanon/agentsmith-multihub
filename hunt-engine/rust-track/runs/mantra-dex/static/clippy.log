@@ -1,0 +1,281 @@
+    Checking getrandom v0.2.15
+   Compiling num-traits v0.2.19
+    Checking ppv-lite86 v0.2.20
+    Checking once_cell v1.19.0
+    Checking ahash v0.8.11
+    Checking rand_core v0.6.4
+    Checking ff v0.13.0
+    Checking signature v2.2.0
+    Checking rand_chacha v0.3.1
+    Checking crypto-bigint v0.5.5
+    Checking group v0.13.0
+    Checking hashbrown v0.13.2
+    Checking rand v0.8.5
+    Checking num-integer v0.1.46
+    Checking hashbrown v0.14.5
+    Checking ark-std v0.4.0
+    Checking num-bigint v0.4.6
+    Checking ed25519 v2.2.3
+    Checking chrono v0.4.38
+    Checking elliptic-curve v0.13.8
+    Checking ed25519-zebra v4.0.3
+    Checking ecdsa v0.16.9
+    Checking primeorder v0.13.6
+    Checking stable-swap-sim v0.1.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/pool-manager/sim)
+    Checking ark-serialize v0.4.2
+warning: unneeded `return` statement
+  --> contracts/pool-manager/sim/src/lib.rs:82:9
+   |
+82 | /         return self
+83 | |             .call0(gil.python(), "D")
+84 | |             .unwrap()
+85 | |             .extract(gil.python())
+86 | |             .unwrap();
+   | |_____________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#needless_return
+   = note: `#[warn(clippy::needless_return)]` on by default
+help: remove `return`
+   |
+82 ~         self
+83 +             .call0(gil.python(), "D")
+84 +             .unwrap()
+85 +             .extract(gil.python())
+86 ~             .unwrap()
+   |
+
+warning: unneeded `return` statement
+  --> contracts/pool-manager/sim/src/lib.rs:91:9
+   |
+91 | /         return self
+92 | |             .call1(gil.python(), "dy", (i, j, dx))
+93 | |             .unwrap()
+94 | |             .extract(gil.python())
+95 | |             .unwrap();
+   | |_____________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#needless_return
+help: remove `return`
+   |
+91 ~         self
+92 +             .call1(gil.python(), "dy", (i, j, dx))
+93 +             .unwrap()
+94 +             .extract(gil.python())
+95 ~             .unwrap()
+   |
+
+warning: unneeded `return` statement
+   --> contracts/pool-manager/sim/src/lib.rs:100:9
+    |
+100 | /         return self
+101 | |             .call1(gil.python(), "exchange", (i, j, dx))
+102 | |             .unwrap()
+103 | |             .extract(gil.python())
+104 | |             .unwrap();
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#needless_return
+help: remove `return`
+    |
+100 ~         self
+101 +             .call1(gil.python(), "exchange", (i, j, dx))
+102 +             .unwrap()
+103 +             .extract(gil.python())
+104 ~             .unwrap()
+    |
+
+warning: unneeded `return` statement
+   --> contracts/pool-manager/sim/src/lib.rs:109:9
+    |
+109 | /         return self
+110 | |             .call0(gil.python(), "xp")
+111 | |             .unwrap()
+112 | |             .extract(gil.python())
+113 | |             .unwrap();
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#needless_return
+help: remove `return`
+    |
+109 ~         self
+110 +             .call0(gil.python(), "xp")
+111 +             .unwrap()
+112 +             .extract(gil.python())
+113 ~             .unwrap()
+    |
+
+warning: unneeded `return` statement
+   --> contracts/pool-manager/sim/src/lib.rs:118:9
+    |
+118 | /         return self
+119 | |             .call1(gil.python(), "y", (i, j, x))
+120 | |             .unwrap()
+121 | |             .extract(gil.python())
+122 | |             .unwrap();
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#needless_return
+help: remove `return`
+    |
+118 ~         self
+119 +             .call1(gil.python(), "y", (i, j, x))
+120 +             .unwrap()
+121 +             .extract(gil.python())
+122 ~             .unwrap()
+    |
+
+warning: unneeded `return` statement
+   --> contracts/pool-manager/sim/src/lib.rs:127:9
+    |
+127 | /         return self
+128 | |             .call1(gil.python(), "y_D", (i, d))
+129 | |             .unwrap()
+130 | |             .extract(gil.python())
+131 | |             .unwrap();
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#needless_return
+help: remove `return`
+    |
+127 ~         self
+128 +             .call1(gil.python(), "y_D", (i, d))
+129 +             .unwrap()
+130 +             .extract(gil.python())
+131 ~             .unwrap()
+    |
+
+warning: unneeded `return` statement
+   --> contracts/pool-manager/sim/src/lib.rs:136:9
+    |
+136 | /         return self
+137 | |             .call1(
+138 | |                 gil.python(),
+139 | |                 "remove_liquidity_imbalance",
+...   |
+143 | |             .extract(gil.python())
+144 | |             .unwrap();
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#needless_return
+help: remove `return`
+    |
+136 ~         self
+137 +             .call1(
+138 +                 gil.python(),
+139 +                 "remove_liquidity_imbalance",
+140 +                 PyTuple::new(gil.python(), amounts.to_vec()),
+141 +             )
+142 +             .unwrap()
+143 +             .extract(gil.python())
+144 ~             .unwrap()
+    |
+
+warning: unneeded `return` statement
+   --> contracts/pool-manager/sim/src/lib.rs:149:9
+    |
+149 | /         return self
+150 | |             .call1(gil.python(), "calc_withdraw_one_coin", (token_amount, i))
+151 | |             .unwrap()
+152 | |             .extract(gil.python())
+153 | |             .unwrap();
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#needless_return
+help: remove `return`
+    |
+149 ~         self
+150 +             .call1(gil.python(), "calc_withdraw_one_coin", (token_amount, i))
+151 +             .unwrap()
+152 +             .extract(gil.python())
+153 ~             .unwrap()
+    |
+
+warning: `stable-swap-sim` (lib) generated 8 warnings (run `cargo clippy --fix --lib -p stable-swap-sim -- --no-deps` to apply 8 suggestions)
+    Checking ark-ff v0.4.2
+    Checking p256 v0.13.2
+    Checking k256 v0.13.3
+    Checking ark-poly v0.4.2
+    Checking ark-ec v0.4.2
+    Checking ark-bls12-381 v0.4.0
+    Checking cosmwasm-crypto v2.1.3
+    Checking cosmwasm-std v2.1.3
+    Checking cw-storage-plus v2.0.0
+    Checking cw-utils v2.0.0
+    Checking cw-address-like v2.0.0
+    Checking osmosis-std v0.26.0
+    Checking cw-ownable v2.1.0
+    Checking cw2 v2.0.0
+    Checking cw-multi-test v2.1.1
+    Checking mantra-utils v0.1.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/packages/utils)
+    Checking amm v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/packages/amm)
+warning: manual implementation of `ok`
+  --> packages/amm/src/common.rs:8:20
+   |
+ 8 |               |recv| match deps.api.addr_validate(&recv) {
+   |  ____________________^
+ 9 | |                 Ok(validated) => Some(validated),
+10 | |                 Err(_) => None,
+11 | |             },
+   | |_____________^ help: replace with: `deps.api.addr_validate(&recv).ok()`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#manual_ok_err
+   = note: `#[warn(clippy::manual_ok_err)]` on by default
+
+warning: `amm` (lib) generated 1 warning (run `cargo clippy --fix --lib -p amm -- --no-deps` to apply 1 suggestion)
+    Checking fee-collector v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/fee-collector)
+    Checking epoch-manager v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/epoch-manager)
+    Checking xtask v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/xtask)
+    Checking pool-manager v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/pool-manager)
+warning: empty line after doc comment
+ --> xtask/src/main.rs:5:1
+  |
+5 | / /// Expects to be ran at the workspace.
+6 | |
+  | |_^
+7 |   pub mod tasks {
+  |   ------------- the comment documents this module
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#empty_line_after_doc_comments
+  = note: `#[warn(clippy::empty_line_after_doc_comments)]` on by default
+  = help: if the empty line is unintentional, remove it
+
+warning: duplicated attribute
+   --> contracts/pool-manager/src/helpers.rs:156:9
+    |
+156 | #[allow(clippy::too_many_arguments)]
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+note: first defined here
+   --> contracts/pool-manager/src/helpers.rs:154:9
+    |
+154 | #[allow(clippy::too_many_arguments)]
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: remove this attribute
+   --> contracts/pool-manager/src/helpers.rs:156:9
+    |
+156 | #[allow(clippy::too_many_arguments)]
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#duplicated_attributes
+    = note: `#[warn(clippy::duplicated_attributes)]` on by default
+
+    Checking common-testing v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/packages/common-testing)
+    Checking farm-manager v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex/contracts/farm-manager)
+warning: `xtask` (bin "xtask") generated 1 warning
+warning: writing `&String` instead of `&str` involves a new object where a slice will do
+   --> contracts/farm-manager/src/state.rs:162:22
+    |
+162 |     farm_identifier: &String,
+    |                      ^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.97.0/index.html#ptr_arg
+    = note: `#[warn(clippy::ptr_arg)]` on by default
+help: change this to
+    |
+162 -     farm_identifier: &String,
+162 +     farm_identifier: &str,
+    |
+
+warning: `farm-manager` (lib) generated 1 warning
+warning: `pool-manager` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 00s
+clippy exit 0

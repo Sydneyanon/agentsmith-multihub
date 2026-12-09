@@ -1,0 +1,59 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/deps/pool_manager-8eca3a86a3fba63d)
+
+running 7 tests
+test tests::hunt_c::hunt_c01_cp_slippage_check_compares_mismatched_asset_order ... ok
+test tests::hunt_c::hunt_c02_reverse_simulate_swap_operations_is_a_forward_swap_of_the_ask ... ok
+test tests::hunt_c::hunt_c06_stableswap_dust_swaps_return_more_than_offered ... ok
+test tests::hunt_c::hunt_c06_stableswap_dust_swaps_scaled_with_low_decimals_ask ... ok
+test tests::hunt_c::hunt_c07_stableswap_d_does_not_converge_for_imbalanced_18_decimals_pools ... ok
+test tests::hunt_c::hunt_c08_stableswap_pool_with_more_than_18_decimals_cannot_swap ... ok
+test tests::hunt_c::hunt_c09_dust_swap_panics_in_max_spread_check ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 0.83s
+
+   Compiling epoch-manager v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex-C/contracts/epoch-manager)
+   Compiling fee-collector v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex-C/contracts/fee-collector)
+   Compiling farm-manager v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex-C/contracts/farm-manager)
+   Compiling common-testing v1.0.0 (/home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex-C/packages/common-testing)
+warning: unused import: `FarmsBy`
+ --> contracts/farm-manager/tests/hunt_c_farm.rs:9:29
+  |
+9 |     FarmAction, FarmParams, FarmsBy, Position, PositionAction, PositionsBy, RewardsResponse,
+  |                             ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> contracts/farm-manager/tests/hunt_c_farm.rs:322:9
+    |
+322 |     let mut note = |errors: &mut HashMap<String, u32>, tag: &str, e: String| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> contracts/farm-manager/tests/hunt_c_farm.rs:523:9
+    |
+523 |     let mut measure = |suite: &mut TestingSuite, target_epoch: u64| -> (u128, u128) {
+    |         ----^^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: `farm-manager` (test "hunt_c_farm") generated 3 warnings (run `cargo fix --test "hunt_c_farm" -p farm-manager` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.36s
+     Running tests/hunt_c_farm.rs (target/debug/deps/hunt_c_farm-2daada2e1b9ab3e9)
+
+running 7 tests
+test hunt_c03_farm_creator_closes_farm_and_takes_accrued_unclaimed_rewards ... ok
+test hunt_c04_one_farm_with_max_end_epoch_blocks_all_farm_creation_for_the_lp ... ok
+test hunt_c05_zero_emission_farm_pays_nothing_and_cannot_be_expanded ... ok
+test hunt_c10_emergency_unlock_forfeits_accrued_rewards ... ok
+test hunt_c11_claim_cost_grows_with_lp_age_even_for_users_who_claim_every_epoch ... ok
+test hunt_cs06_farm_with_unreachable_end_epoch_never_expires ... ok
+test hunt_cs08_fuzz_farm_state_machine ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.60s
+
