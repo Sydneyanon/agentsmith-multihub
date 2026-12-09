@@ -1,0 +1,250 @@
+[
+ {
+  "id": "D-01",
+  "tier": "sure",
+  "title": "Pausing a single asset in the cap vault (Vault.pauseAsset) blocks Lender.repay and Lender.liquidate for that asset once any restaker interest has accrued",
+  "contract": "BorrowLogic / VaultLogic",
+  "functions": [
+   "BorrowLogic.realizeRestakerInterest",
+   "BorrowLogic.repay",
+   "LiquidationLogic.liquidate",
+   "VaultLogic.borrow",
+   "Vault.pauseAsset"
+  ],
+  "severity": "Medium",
+  "condition": "Admin pauses an asset in the cap vault (the documented way to stop mint/borrow of one asset, e.g. during a depeg) while an agent has debt in it; at least 1 wei of restaker interest accrued (any later block)",
+  "root_cause": "realizeRestakerInterest (called first in repay, borrow and, through repay, liquidate) always calls IVault.borrow(asset, realizedInterest, delegation); VaultLogic.borrow has whenNotPaused(asset). maxRestakerRealization only handles the Lender-level reserve.paused flag, not the vault-level asset pause, so the whole call reverts AssetPaused",
+  "impact": "Agents cannot repay (not even in full) and nobody can liquidate that asset's debt, including emergency liquidations, for as long as the asset is paused; interest keeps accruing (test: debt grows over 1 day, repay/liquidate revert, liquidation works again after unpause). Agents are pushed to liquidation by interest they are not allowed to pay; unhealthy positions cannot be closed -> bad debt for cUSD holders. Burn into the paused asset stays open (F-15), so liquidity leaves and cannot be refilled by repayments.",
+  "doubt": "needs a setting: trusted admin must pause the asset (routine documented action); liquidation through another asset the agent also borrowed still works",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D01_vaultAssetPause_blocksRepayAndLiquidation",
+  "property_sketch": "For every listed asset: if agent debt > 0 then Lender.repay(asset, debt, agent) must not revert because of a vault asset pause",
+  "links": [
+   "F-15",
+   "F-31",
+   "F-13"
+  ],
+  "chain": [
+   "Admin pauses one asset in the vault to stop mint/borrow (F-15: burn stays open).",
+   "Restaker interest accrues, so realizeRestakerInterest calls Vault.borrow which reverts AssetPaused.",
+   "repay and liquidate (both start with realizeRestakerInterest) revert while debt grows."
+  ]
+ },
+ {
+  "id": "D-02",
+  "tier": "judges-call",
+  "title": "Interest on unrecoverable (zero-coverage) debt keeps being realized by anyone, draining the vault's whole available balance of the asset to the fee auction",
+  "contract": "BorrowLogic",
+  "functions": [
+   "BorrowLogic.realizeInterest",
+   "BorrowLogic.maxRealization",
+   "ViewLogic.bonus"
+  ],
+  "severity": "Medium",
+  "condition": "An agent's delegation is gone (coverage and slashable collateral 0) with debt outstanding; nobody liquidates because the liquidator receives nothing",
+  "root_cause": "The debt token keeps accruing for a debt with no backing and maxRealization = totalDebt - reserve.debt - unrealized has no notion of bad debt; realizeInterest is permissionless and borrows the 'interest' from the vault",
+  "impact": "Proven: with 9000 USDC dead debt (8000 after a liquidator repaid 1000 for 0 value) a random caller realizes interest monthly and after 11 months the vault's entire remaining 2000 USDC available balance has been sent to the fee auction (stcUSD buyers); cUSD.burn into USDC then reverts. cUSD holders lose real liquidity equal to the interest accrued on a loan that will never be repaid; stcUSD side gains it.",
+  "doubt": "documented: README design choices say vault funds are used to realize interest (A dropped the plain behaviour as known-issue); requires a prior failed liquidation / bad debt, which the protocol expects to prevent; bad-debt handling may be off-chain (insurance fund)",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D06_chain_badDebtInterestDrainsVault",
+  "property_sketch": "realizeInterest must not increase reserve.debt on behalf of agents whose slashable collateral is 0",
+  "links": [
+   "F-11",
+   "F-45",
+   "F-28",
+   "F-49",
+   "F-17"
+  ],
+  "chain": [
+   "Agent's coverage drops to 0; liquidation pays 0 so nobody liquidates (F-11).",
+   "Debt token index keeps growing on the dead debt.",
+   "Anyone calls Lender.realizeInterest repeatedly: vault lends the accrued 'interest' to the fee auction (F-28/F-49).",
+   "Available balance of the asset reaches 0: burns into it and redeem revert (F-17)."
+  ]
+ },
+ {
+  "id": "D-03",
+  "tier": "judges-call",
+  "title": "Restaker interest of a zero-coverage agent can be realized by anyone out of the vault and routed to another agent's restakers",
+  "contract": "BorrowLogic / Delegation",
+  "functions": [
+   "BorrowLogic.realizeRestakerInterest",
+   "Delegation.distributeRewards"
+  ],
+  "severity": "Medium",
+  "condition": "Agent with outstanding debt and coverage()==0; vault has available balance; caller is anyone (profit goes to stakers of whichever agent the caller names)",
+  "root_cause": "realizeRestakerInterest borrows from the vault for agents with no coverage; Delegation.distributeRewards returns early for coverage==0 leaving the tokens in Delegation, and distributeRewards(otherAgent, asset) forwards Delegation's whole balance",
+  "impact": "Proven: on 9000 USDC dead debt, 530 USDC/year leaves the cap vault (available balance drops by exactly that), is stranded in Delegation and a random caller sends all of it to agent2's network as staker rewards. cUSD holders lose the liquidity; a restaker of any other agent (possibly the caller) receives it. Repeatable until the vault asset is empty.",
+  "doubt": "extends first-pass A-C06 (rated Low there) with the vault-drain side; needs an agent left with debt and zero coverage (failed liquidation)",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D08_chain_deadAgentRestakerInterest_routedToOtherAgentsStakers",
+  "property_sketch": "Delegation token balance after realizeRestakerInterest(agent) is only ever paid to that agent's network/vault; no vault borrow for agents with zero coverage",
+  "links": [
+   "F-06",
+   "F-24",
+   "F-11"
+  ],
+  "chain": [
+   "Agent keeps debt but has zero coverage (F-11: no one liquidates).",
+   "Anyone calls realizeRestakerInterest: vault lends accrued restaker interest to Delegation, where it stays (coverage==0 early return).",
+   "Anyone calls Delegation.distributeRewards(otherAgent, asset): whole balance goes to the other agent's stakers (F-06)."
+  ]
+ },
+ {
+  "id": "D-04",
+  "tier": "judges-call",
+  "title": "One stale/failed asset price feed blocks mint and burn of every other asset of the cap token",
+  "contract": "CapTokenAdapter / MinterLogic",
+  "functions": [
+   "CapTokenAdapter.price",
+   "MinterLogic._amountOutBeforeFee",
+   "PriceOracle.getPrice"
+  ],
+  "severity": "Low",
+  "condition": "Any one listed asset's primary and backup price are stale or zero",
+  "root_cause": "The cap token price loops over all vault assets and reverts if any single getPrice reverts; mint/burn of a healthy asset needs the cap price",
+  "impact": "Proven: with the USDT feed 2h stale (staleness 1h) cUSD.mint(USDC) and cUSD.burn(USDC) revert PriceError(cUSD) although the USDC price is fine; only the proportional redeem (which forces holders to take the affected asset) works.",
+  "doubt": "needs an external condition (feed stale beyond the configured staleness and no backup); arguably a safe failure mode",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D02_oneStaleFeed_blocksMintBurnOfAllAssets",
+  "property_sketch": "mint/burn of asset X depends only on prices that are available",
+  "links": [],
+  "chain": []
+ },
+ {
+  "id": "D-05",
+  "tier": "judges-call",
+  "title": "An agent can liquidate itself and collect the liquidation bonus from its restakers' collateral",
+  "contract": "LiquidationLogic",
+  "functions": [
+   "LiquidationLogic.liquidate"
+  ],
+  "severity": "Low",
+  "condition": "Agent is unhealthy and the liquidation window is past grace (or emergency)",
+  "root_cause": "No check that the liquidator is not the agent being liquidated",
+  "impact": "Proven: the agent repays 1000 USDC of its own debt and is awarded ~1100 USD of restaker collateral (bonus 10%). Restakers lose the bonus to the party whose default caused the liquidation.",
+  "doubt": "any third-party liquidator would take the same bonus; the agent cannot make itself unhealthy at will",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D03_agentSelfLiquidation_takesBonus",
+  "property_sketch": "liquidate reverts when msg.sender == agent",
+  "links": [
+   "F-07",
+   "F-10"
+  ],
+  "chain": []
+ },
+ {
+  "id": "D-06",
+  "tier": "judges-call",
+  "title": "StakedCap share price can be inflated with a 1-wei supply (donation + notify, or rewards notified while supply is zero): later depositors lose large amounts to share rounding",
+  "contract": "StakedCap",
+  "functions": [
+   "StakedCap.notify",
+   "StakedCap.totalAssets",
+   "ERC4626 deposit"
+  ],
+  "severity": "Medium",
+  "condition": "stcUSD supply is zero or dust when tokens are notified (fee-auction proceeds arriving before the first staker, everyone having unstaked, or an attacker donating)",
+  "root_cause": "No virtual-share offset / minimum shares / zero-share check; notify() turns any balance surplus into totalAssets even with no shares outstanding",
+  "impact": "Proven: (a) attacker deposits 1 wei, donates 1000 cUSD, notifies; after vesting a victim depositing 1500 cUSD gets 2 shares worth 1250 (loses 250); attacker ends with 625 for 1000 spent (not profitable). (b) no attacker: 100 cUSD of rewards notified at zero supply; first depositor of 1000 gets 9 shares, second depositor of 200 gets 1 share worth 118 (instantly loses 41%).",
+  "doubt": "attack is unprofitable for the attacker; the no-attacker case needs rewards to arrive while nobody is staked; team may seed the vault",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D05_stakedCap_firstDepositorInflation, test_D05b_stakedCap_rewardsWithZeroSupply_depositorsLose",
+  "property_sketch": "deposit(assets) returns shares whose previewRedeem >= assets*(1-eps)",
+  "links": [
+   "F-47",
+   "F-19"
+  ],
+  "chain": []
+ },
+ {
+  "id": "D-07",
+  "tier": "judges-call",
+  "title": "A 1-wei restaker-interest accrual reverts realizeRestakerInterest (and repay/liquidate/borrow) once the debt index exceeds 2e27",
+  "contract": "ScaledToken / BorrowLogic",
+  "functions": [
+   "ScaledToken._mintScaled",
+   "BorrowLogic.realizeRestakerInterest"
+  ],
+  "severity": "Low",
+  "condition": "Debt token index > 2e27 (cumulative interest > 100%) and accrued restaker interest for the agent equals exactly 1 wei in that block",
+  "root_cause": "_mintScaled reverts InvalidMintAmount when amount.rayDiv(index) rounds to 0; realizeRestakerInterest mints whatever non-zero amount accrued",
+  "impact": "Proven: repay and realizeRestakerInterest revert InvalidMintAmount in that block. Nobody loses funds; calls succeed in a later block when 2+ wei accrued.",
+  "doubt": "needs years of accrual to get index > 2; transient (one block); dust-sized debts only on 12s blocks",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D07_oneWeiRestakerInterest_revertsAtHighIndex",
+  "property_sketch": "realizeRestakerInterest never reverts for an existing agent/asset",
+  "links": [
+   "F-02",
+   "F-23"
+  ],
+  "chain": []
+ },
+ {
+  "id": "D-08",
+  "tier": "judges-call",
+  "title": "FractionalReserve partial divest adds the reserve top-up and can withdraw more than `loaned`: burn/borrow underflow even when the strategy can fully serve the request",
+  "contract": "FractionalReserveLogic",
+  "functions": [
+   "FractionalReserveLogic.divest(asset,amount)"
+  ],
+  "severity": "Medium",
+  "condition": "reserve[asset] > 0, funds invested, strategy yield >= roughly the reserve, a burn/borrow larger than loaned + balance - reserve",
+  "root_cause": "divestAmount = withdraw + reserve - balance can exceed loaned; the withdraw branch (not the redeem-all branch shown in A-C08) then does loaned -= divestAmount",
+  "impact": "Proven: supplies 10k, reserve 1k, loaned 9k, strategy holds 11k: burning 9.5k cUSD and borrowing 9.5k USDC both revert with arithmetic underflow until someone calls Vault.realizeInterest.",
+  "doubt": "same root cause family as first-pass A-C08 (wider trigger, different branch); public workaround realizeInterest exists",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D04_partialDivest_reserveTopUp_underflow",
+  "property_sketch": "divest never reverts when strategy assets >= requested amount",
+  "links": [
+   "F-08",
+   "F-32",
+   "F-93"
+  ],
+  "chain": []
+ },
+ {
+  "id": "D-09",
+  "tier": "judges-call",
+  "title": "At exactly liquidationStart + expiry neither liquidate nor openLiquidation works; afterwards a fresh grace period is required for a still-unhealthy agent",
+  "contract": "ValidationLogic",
+  "functions": [
+   "validateLiquidation",
+   "validateOpenLiquidation"
+  ],
+  "severity": "Low",
+  "condition": "Unhealthy agent not (fully) liquidated before expiry",
+  "root_cause": "liquidate reverts for timestamp >= start+expiry while open requires timestamp > start+expiry; re-opening restarts grace",
+  "impact": "Proven: 1-second dead zone, then a new window with a full grace period for an agent that has been unhealthy the whole time. No direct loss shown.",
+  "doubt": "dust (1 second); repeated grace looks like design",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D09_expiryBoundary_neitherLiquidateNorReopen",
+  "property_sketch": "an unhealthy agent past grace is always liquidatable",
+  "links": [
+   "F-07",
+   "F-25"
+  ],
+  "chain": []
+ },
+ {
+  "id": "D-10",
+  "tier": "judges-call",
+  "title": "liquidate() on an agent with zero debt panics with division by zero instead of a clean error",
+  "contract": "LiquidationLogic",
+  "functions": [
+   "LiquidationLogic.liquidate"
+  ],
+  "severity": "Low",
+  "condition": "agent totalDebt == 0",
+  "root_cause": "totalDelegation * emergencyLiquidationThreshold / totalDebt evaluated before validation",
+  "impact": "Proven: Panic(0x12). No loss.",
+  "doubt": "self-harm-only / no one loses; the call should revert anyway",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D10_liquidateZeroDebt_divByZero",
+  "property_sketch": "liquidate on a healthy agent reverts HealthFactorNotBelowThreshold",
+  "links": [
+   "F-67"
+  ],
+  "chain": []
+ }
+]

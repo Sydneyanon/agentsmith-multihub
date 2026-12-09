@@ -1,0 +1,626 @@
+[
+ {
+  "id": "F-01",
+  "source": "proven claim",
+  "fact": "Zero-amount restaker reward distribution reverts in Symbiotic DefaultStakerRewards, blocking repay/liquidate/borrow whenever the Lender reserve is paused or the vault has no available balance (reachable by anyone via realizeInterest) | condition: Reserve paused in Lender (pauseAsset, also the default state of newly added assets) OR CapToken availableBalance(asset)==0 (full utilisation, or after anyone calls Lender.realizeInterest when accrued vault interest >= available), and agent has accrued restaker interest > 0",
+  "ref": "A-C01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-02",
+  "source": "proven claim",
+  "fact": "Permissionless realizeRestakerInterest floors accrued interest per call; calling every block loses restaker yield | condition: Anyone (typically the agent, who benefits) calls realizeRestakerInterest(agent, asset) at short intervals",
+  "ref": "A-C02",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-03",
+  "source": "proven claim",
+  "fact": "VaultAdapter multiplier update truncates `_elapsed * rate / 1e27` to an integer; frequent (permissionless) calls freeze the multiplier and keep utilization rate low | condition: VaultAdapter used as utilization adapter; calls (by anyone, or by frequent DebtToken mint/burn) spaced less than 1e27/rate seconds",
+  "ref": "A-C03",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-04",
+  "source": "proven claim",
+  "fact": "VaultAdapter multiplier starts at 0, so utilization interest rate is 0 while utilization stays above kink | condition: first call(s) happen when utilization > kink",
+  "ref": "A-C04",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-05",
+  "source": "proven claim",
+  "fact": "AgentConfiguration uses bit (id<<1): reserves with id >= 128 can never be flagged as borrowed though Lender allows ids up to 254 | condition: more than 128 reserves listed",
+  "ref": "A-C05",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-06",
+  "source": "proven claim",
+  "fact": "Restaker interest realized while the agent has zero coverage stays in Delegation and is swept to another agent's restakers by anyone | condition: agent with debt whose coverage() == 0 (delegation withdrawn/slashed)",
+  "ref": "A-C06",
+  "severity": "Low"
+ },
+ {
+  "id": "F-07",
+  "source": "proven claim",
+  "fact": "Liquidation window is not closed when health recovers; a later dip within expiry is liquidatable immediately with a ramped bonus (no grace) | condition: openLiquidation, health recovers, nobody calls closeLiquidation, health dips again before expiry",
+  "ref": "A-C07",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-08",
+  "source": "proven claim",
+  "fact": "FractionalReserve divest underflows when it must redeem all shares and the strategy has yield (loaned -= redeemed > loaned) | condition: fractional reserve vault set and invested, strategy has unrealized yield, a burn/borrow needs more than the strategy's assets",
+  "ref": "A-C08",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-09",
+  "source": "proven claim",
+  "fact": "Mint (and burn) fee is computed at the post-trade ratio for the whole amount; splitting into chunks pays less fee | condition: slope0/slope1 > 0 for the asset",
+  "ref": "A-C09",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-10",
+  "source": "proven claim",
+  "fact": "maxLiquidatable ignores the liquidation bonus, so a max liquidation leaves health below targetHealth | condition: bonus>0",
+  "ref": "A-C10",
+  "severity": "Low"
+ },
+ {
+  "id": "F-11",
+  "source": "proven claim",
+  "fact": "No liquidation bonus once coverage <= debt, removing liquidator incentive exactly when bad debt forms | condition: totalDelegation <= totalDebt",
+  "ref": "A-C11",
+  "severity": "Low"
+ },
+ {
+  "id": "F-12",
+  "source": "proven claim",
+  "fact": "Raising minBorrow above an agent's debt makes partial repay underflow | condition: minBorrow > agent debt",
+  "ref": "A-C12",
+  "severity": "Low"
+ },
+ {
+  "id": "F-13",
+  "source": "proven claim",
+  "fact": "Vault pauseProtocol blocks Lender.repay and liquidate while interest accrues | condition: cap vault paused",
+  "ref": "A-C13",
+  "severity": "Low"
+ },
+ {
+  "id": "F-14",
+  "source": "proven claim",
+  "fact": "DebtToken interest rate only refreshed on mint/burn; oracle rate changes not applied until touched | condition: rate oracle changes with no borrow/repay",
+  "ref": "A-C14",
+  "severity": "Low"
+ },
+ {
+  "id": "F-15",
+  "source": "proven claim",
+  "fact": "Burn into an asset paused in the vault still works (only mint/borrow check asset pause) | condition: vault pauseAsset(asset)",
+  "ref": "A-C15",
+  "severity": "Low"
+ },
+ {
+  "id": "F-16",
+  "source": "proven claim",
+  "fact": "Burning exactly the whole cap supply pays zero burn fee | condition: burner holds full supply",
+  "ref": "A-C16",
+  "severity": "Low"
+ },
+ {
+  "id": "F-17",
+  "source": "proven claim",
+  "fact": "Redeem is all-or-nothing; if one asset is fully lent out redeem reverts | condition: any asset availableBalance < pro-rata share",
+  "ref": "A-C17",
+  "severity": "Low"
+ },
+ {
+  "id": "F-18",
+  "source": "proven claim",
+  "fact": "PriceOracle staleness check underflows for future timestamps instead of falling back to backup | condition: primary adapter returns lastUpdated > block.timestamp",
+  "ref": "A-C18",
+  "severity": "Low"
+ },
+ {
+  "id": "F-19",
+  "source": "proven claim",
+  "fact": "StakedCap.notify griefable with 1-wei donation right after vesting ends, delaying real rewards 24h | condition: anyone donates dust and calls notify when vesting ends",
+  "ref": "A-C19",
+  "severity": "Low"
+ },
+ {
+  "id": "F-20",
+  "source": "proven claim",
+  "fact": "FeeAuction.buy resets the price cycle even when the buyer takes only a subset of assets | condition: buyer passes subset of assets",
+  "ref": "A-C20",
+  "severity": "Low"
+ },
+ {
+  "id": "F-21",
+  "source": "proven claim",
+  "fact": "_verifyVault ignores BurnerRouter operatorNetworkReceiver (which has precedence), accepting vaults whose slashed collateral goes elsewhere | condition: vault deployed with an operator-network receiver for (network, agent)",
+  "ref": "A-C21",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-22",
+  "source": "proven claim",
+  "fact": "ReserveLogic caps reserves at 255 (reservesCount+1 >= 256) while ids 0..255 exist | condition: admin adds 256th asset",
+  "ref": "A-C22",
+  "severity": "Low"
+ },
+ {
+  "id": "F-23",
+  "source": "seen, judged low",
+  "fact": "Per-call flooring of restaker interest, permissionless poke | dust per call; griefer pays gas every block (economically irrational except for the agent at small debts); needs 6-decimal asset",
+  "where": "BorrowLogic.sol:realizeRestakerInterest"
+ },
+ {
+  "id": "F-24",
+  "source": "seen, judged low",
+  "fact": "Stranded restaker rewards swept to another agent | agent with 0 coverage is being liquidated anyway; the rightful restakers have left",
+  "where": "Delegation.sol:distributeRewards"
+ },
+ {
+  "id": "F-25",
+  "source": "seen, judged low",
+  "fact": "Liquidation window stays open after recovery | anyone (incl. agent) can call closeLiquidation when healthy; may be seen as design",
+  "where": "LiquidationLogic.sol:liquidate / ViewLogic.sol:bonus"
+ },
+ {
+  "id": "F-26",
+  "source": "seen, judged low",
+  "fact": "minBorrow > debt underflow on partial repay | needs a setting (admin)",
+  "where": "BorrowLogic.sol:repay"
+ },
+ {
+  "id": "F-27",
+  "source": "seen, judged low",
+  "fact": "maxLiquidatable ignores bonus | no direct loss; more liquidation rounds",
+  "where": "ViewLogic.sol:maxLiquidatable"
+ },
+ {
+  "id": "F-28",
+  "source": "seen, judged low",
+  "fact": "Permissionless realizeInterest borrows interest out of vault, lowering burnable balance | known-issue: contest-README design choices: \"We have the ability to use funds in the vault to realize interest for both the stcUSD token and restakers. These are in two different functions, realizeRestakerInterest and realizeInterest.\" (its use as a DoS trigger is kept in A-C01)",
+  "where": "BorrowLogic.sol:realizeInterest"
+ },
+ {
+  "id": "F-29",
+  "source": "seen, judged low",
+  "fact": "Mint fee charged at post-mint ratio; splitting saves fee | needs a setting (slopes>0); gas for splitting",
+  "where": "MinterLogic.sol:amountOut/_applyFeeSlopes"
+ },
+ {
+  "id": "F-30",
+  "source": "seen, judged low",
+  "fact": "Whole-supply burn has zero fee | burning full supply into one asset only possible for single-asset vault / last holder; dust",
+  "where": "MinterLogic.sol:_amountOutBeforeFee"
+ },
+ {
+  "id": "F-31",
+  "source": "seen, judged low",
+  "fact": "Burn allowed for vault-paused asset | may be intended (exit always open)",
+  "where": "VaultLogic.sol:burn"
+ },
+ {
+  "id": "F-32",
+  "source": "seen, judged low",
+  "fact": "FractionalReserve divest underflow with yield | temporary; public workaround (realizeInterest) exists",
+  "where": "FractionalReserveLogic.sol:divest(asset,amount)"
+ },
+ {
+  "id": "F-33",
+  "source": "seen, judged low",
+  "fact": "Reserve cap 255 off-by-one | needs a setting; irrelevant given A-C05",
+  "where": "ReserveLogic.sol:addAsset"
+ },
+ {
+  "id": "F-34",
+  "source": "seen, judged low",
+  "fact": "AgentConfiguration bit lost for id>=128 | needs a setting (admin must list >128 assets)",
+  "where": "AgentConfiguration.sol:setBorrowing/isBorrowing"
+ },
+ {
+  "id": "F-35",
+  "source": "seen, judged low",
+  "fact": "VaultAdapter multiplier initialised to 0 | needs adapter deployed+config; ends once utilization falls below kink",
+  "where": "VaultAdapter.sol:_applySlopes"
+ },
+ {
+  "id": "F-36",
+  "source": "seen, judged low",
+  "fact": "VaultAdapter.rate permissionless + truncated elapsed*rate freezes multiplier | needs a setting ($.rate chosen by admin); VaultAdapter not wired by the repo deploy scripts (still in scope); attacker gas",
+  "where": "VaultAdapter.sol:rate/_applySlopes; RateOracle.sol:utilizationRate"
+ },
+ {
+  "id": "F-37",
+  "source": "seen, judged low",
+  "fact": "PriceOracle _isStale underflow on future timestamp | Chainlink never returns future timestamps",
+  "where": "PriceOracle.sol:_isStale"
+ },
+ {
+  "id": "F-38",
+  "source": "seen, judged low",
+  "fact": "StakedCap notify dust grief | delay only, no loss; design of 24h release",
+  "where": "StakedCap.sol:notify"
+ },
+ {
+  "id": "F-39",
+  "source": "seen, judged low",
+  "fact": "FeeAuction partial buy resets price | self-harm-only for the buyer; remaining assets sold next cycle",
+  "where": "FeeAuction.sol:buy"
+ },
+ {
+  "id": "F-40",
+  "source": "seen, judged low",
+  "fact": "_verifyVault ignores operatorNetworkReceiver | README: vaults added by admin with correct config from Cap's factory (trusted config)",
+  "where": "SymbioticNetworkMiddleware.sol:_verifyVault/_getVaultInfo"
+ },
+ {
+  "id": "F-41",
+  "source": "seen, judged low",
+  "fact": "Middleware.slash ignores ISlasher.slash return value and transfers requested amount from own balance | untested: needs real Symbiotic slasher/burner; amount requested equals slasher.slashableStake view so mismatch only if Symbiotic computes differently",
+  "where": "SymbioticNetworkMiddleware.sol:slash"
+ },
+ {
+  "id": "F-42",
+  "source": "seen, judged low",
+  "fact": "DebtToken rate cached until mint/burn | lazy update by design; anyone can poke via realizeRestakerInterest",
+  "where": "DebtToken.sol:_updateIndex"
+ },
+ {
+  "id": "F-43",
+  "source": "seen, judged low",
+  "fact": "Vault pauseProtocol blocks Lender repay/liquidate | needs a setting (trusted admin pause); untrusted account cannot pause (shown)",
+  "where": "Vault.sol:repay/borrow"
+ },
+ {
+  "id": "F-44",
+  "source": "seen, judged low",
+  "fact": "Redeem all-or-nothing when one asset fully lent | burn of other assets still available; design",
+  "where": "VaultLogic.sol:redeem"
+ },
+ {
+  "id": "F-45",
+  "source": "seen, judged low",
+  "fact": "No bonus when coverage <= debt | design choice to avoid over-slashing",
+  "where": "ViewLogic.sol:bonus"
+ },
+ {
+  "id": "F-46",
+  "source": "seen, judged low",
+  "fact": "Spamming realizeRestakerInterest creates many tiny DefaultStakerRewards distributions (claim gas bloat for restakers) | untested: needs real Symbiotic DefaultStakerRewards + vault",
+  "where": "BorrowLogic.sol:realizeRestakerInterest -> SymbioticNetworkMiddleware.sol:distributeRewards"
+ },
+ {
+  "id": "F-47",
+  "source": "seen, judged low",
+  "fact": "StakedCap first-depositor share inflation via donate+notify | untested: OZ ERC4626 virtual share/asset offset likely mitigates; not tested",
+  "where": "StakedCap.sol:totalAssets/notify"
+ },
+ {
+  "id": "F-48",
+  "source": "seen, judged low",
+  "fact": "middleware.distributeRewards feeAllowed: if staker-rewards adminFee raised above feeAllowed, distributeRewards reverts -> same repay/liquidate DoS as A-C01 | untested: DefaultStakerRewards: `if (maxAdminFee < adminFee_) revert HighAdminFee();` (line 194); depends on who holds ADMIN_FEE_SET_ROLE",
+  "where": "SymbioticNetworkMiddleware.sol:distributeRewards"
+ },
+ {
+  "id": "F-49",
+  "source": "suspicion dropped unproven",
+  "fact": "Permissionless realizeInterest borrows interest out of vault, lowering burnable balance | known-issue: contest-README design choices: \"We have the ability to use funds in the vault to realize interest for both the stcUSD token and restakers. These are in two different functions, realizeRestakerInterest and realizeInterest.\" (its use as a DoS trigger is kept in A-C01)",
+  "where": "BorrowLogic.sol:realizeInterest"
+ },
+ {
+  "id": "F-50",
+  "source": "fuzzer broke a property no claim explains",
+  "fact": "c_Delegation_distributeRewards",
+  "tool": "medusa",
+  "sequence": [
+   "c_Delegation_distributeRewards"
+  ]
+ },
+ {
+  "id": "F-51",
+  "source": "fuzzer broke a property no claim explains",
+  "fact": "c_VaultAdapter_rate",
+  "tool": "medusa",
+  "sequence": [
+   "c_VaultAdapter_rate"
+  ]
+ },
+ {
+  "id": "F-52",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: BorrowLogic.repay(ILender.LenderStorage,ILender.RepayParams) (contracts/lendingPool/libraries/BorrowLogic.sol#99-175) uses arbitrary from in transferFrom: IERC20(params.asset).safeTransferFrom(params.",
+  "where": "contracts/lendingPool/libraries/BorrowLogic.sol:99",
+  "tool": "slither"
+ },
+ {
+  "id": "F-53",
+  "source": "static tool lead",
+  "fact": "reentrancy-balance: Reentrancy in FractionalReserveLogic.divest(IFractionalReserve.FractionalReserveStorage,address) (contracts/vault/libraries/FractionalReserveLogic.sol#59-76):",
+  "where": "contracts/vault/libraries/FractionalReserveLogic.sol:59",
+  "tool": "slither"
+ },
+ {
+  "id": "F-54",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: MinterLogic.redeemAmountOut(IMinter.MinterStorage,IMinter.RedeemAmountOutParams) (contracts/vault/libraries/MinterLogic.sol#47-65) performs a multiplication on the result of a division:",
+  "where": "contracts/vault/libraries/MinterLogic.sol:47",
+  "tool": "slither"
+ },
+ {
+  "id": "F-55",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: VaultAdapter._applySlopes(address,address,uint256,uint256) (contracts/oracle/libraries/VaultAdapter.sol#79-106) performs a multiplication on the result of a division:",
+  "where": "contracts/oracle/libraries/VaultAdapter.sol:79",
+  "tool": "slither"
+ },
+ {
+  "id": "F-56",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: VaultAdapter._applySlopes(address,address,uint256,uint256) (contracts/oracle/libraries/VaultAdapter.sol#79-106) performs a multiplication on the result of a division:",
+  "where": "contracts/oracle/libraries/VaultAdapter.sol:79",
+  "tool": "slither"
+ },
+ {
+  "id": "F-57",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: MinterLogic._amountOutBeforeFee(address,IMinter.AmountOutParams) (contracts/vault/libraries/MinterLogic.sol#72-111) performs a multiplication on the result of a division:",
+  "where": "contracts/vault/libraries/MinterLogic.sol:72",
+  "tool": "slither"
+ },
+ {
+  "id": "F-58",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: MinterLogic._amountOutBeforeFee(address,IMinter.AmountOutParams) (contracts/vault/libraries/MinterLogic.sol#72-111) performs a multiplication on the result of a division:",
+  "where": "contracts/vault/libraries/MinterLogic.sol:72",
+  "tool": "slither"
+ },
+ {
+  "id": "F-59",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: VaultAdapter._applySlopes(address,address,uint256,uint256) (contracts/oracle/libraries/VaultAdapter.sol#79-106) performs a multiplication on the result of a division:",
+  "where": "contracts/oracle/libraries/VaultAdapter.sol:79",
+  "tool": "slither"
+ },
+ {
+  "id": "F-60",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: ChainlinkAdapter.price(address) (contracts/oracle/libraries/ChainlinkAdapter.sol#14-21) performs a multiplication on the result of a division:",
+  "where": "contracts/oracle/libraries/ChainlinkAdapter.sol:14",
+  "tool": "slither"
+ },
+ {
+  "id": "F-61",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: MinterLogic.redeemAmountOut(IMinter.MinterStorage,IMinter.RedeemAmountOutParams) (contracts/vault/libraries/MinterLogic.sol#47-65) performs a multiplication on the result of a division:",
+  "where": "contracts/vault/libraries/MinterLogic.sol:47",
+  "tool": "slither"
+ },
+ {
+  "id": "F-62",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: MinterLogic._amountOutBeforeFee(address,IMinter.AmountOutParams) (contracts/vault/libraries/MinterLogic.sol#72-111) performs a multiplication on the result of a division:",
+  "where": "contracts/vault/libraries/MinterLogic.sol:72",
+  "tool": "slither"
+ },
+ {
+  "id": "F-63",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: MinterLogic._amountOutBeforeFee(address,IMinter.AmountOutParams) (contracts/vault/libraries/MinterLogic.sol#72-111) performs a multiplication on the result of a division:",
+  "where": "contracts/vault/libraries/MinterLogic.sol:72",
+  "tool": "slither"
+ },
+ {
+  "id": "F-64",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: MathUtils.calculateCompoundedInterest(uint256,uint256,uint256) (contracts/lendingPool/libraries/math/MathUtils.sol#42-77) performs a multiplication on the result of a division:",
+  "where": "contracts/lendingPool/libraries/math/MathUtils.sol:42",
+  "tool": "slither"
+ },
+ {
+  "id": "F-65",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: MathUtils.calculateCompoundedInterest(uint256,uint256,uint256) (contracts/lendingPool/libraries/math/MathUtils.sol#42-77) performs a multiplication on the result of a division:",
+  "where": "contracts/lendingPool/libraries/math/MathUtils.sol:42",
+  "tool": "slither"
+ },
+ {
+  "id": "F-66",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: BorrowLogic.repay(ILender.LenderStorage,ILender.RepayParams) (contracts/lendingPool/libraries/BorrowLogic.sol#99-175) uses a dangerous strict equality:",
+  "where": "contracts/lendingPool/libraries/BorrowLogic.sol:99",
+  "tool": "slither"
+ },
+ {
+  "id": "F-67",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: Delegation.slash(address,address,uint256) (contracts/delegation/Delegation.sol#39-52) uses a dangerous strict equality:",
+  "where": "contracts/delegation/Delegation.sol:39",
+  "tool": "slither"
+ },
+ {
+  "id": "F-68",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: Delegation.slashTimestamp(address) (contracts/delegation/Delegation.sol#150-154) uses a dangerous strict equality:",
+  "where": "contracts/delegation/Delegation.sol:150",
+  "tool": "slither"
+ },
+ {
+  "id": "F-69",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: Delegation.distributeRewards(address,address) (contracts/delegation/Delegation.sol#55-67) uses a dangerous strict equality:",
+  "where": "contracts/delegation/Delegation.sol:55",
+  "tool": "slither"
+ },
+ {
+  "id": "F-70",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: MathUtils.calculateCompoundedInterest(uint256,uint256,uint256) (contracts/lendingPool/libraries/math/MathUtils.sol#42-77) uses a dangerous strict equality:",
+  "where": "contracts/lendingPool/libraries/math/MathUtils.sol:42",
+  "tool": "slither"
+ },
+ {
+  "id": "F-71",
+  "source": "static tool lead",
+  "fact": "mapping-deletion: ReserveLogic.removeAsset(ILender.LenderStorage,address) (contracts/lendingPool/libraries/ReserveLogic.sol#84-91) deletes ILender.ReserveData (contracts/interfaces/ILender.sol#52-64) which contains a m",
+  "where": "contracts/lendingPool/libraries/ReserveLogic.sol:84",
+  "tool": "slither"
+ },
+ {
+  "id": "F-72",
+  "source": "static tool lead",
+  "fact": "reentrancy-no-eth: Reentrancy in Vault.redeem(uint256,uint256[],address,uint256) (contracts/vault/Vault.sol#81-106):",
+  "where": "contracts/vault/Vault.sol:81",
+  "tool": "slither"
+ },
+ {
+  "id": "F-73",
+  "source": "static tool lead",
+  "fact": "reentrancy-no-eth: Reentrancy in DebtToken.burn(address,uint256) (contracts/lendingPool/tokens/DebtToken.sol#59-61):",
+  "where": "contracts/lendingPool/tokens/DebtToken.sol:59",
+  "tool": "slither"
+ },
+ {
+  "id": "F-74",
+  "source": "static tool lead",
+  "fact": "reentrancy-no-eth: Reentrancy in DebtToken.mint(address,uint256) (contracts/lendingPool/tokens/DebtToken.sol#54-56):",
+  "where": "contracts/lendingPool/tokens/DebtToken.sol:54",
+  "tool": "slither"
+ },
+ {
+  "id": "F-75",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: VaultAdapter.rate(address,address).elapsed (contracts/oracle/libraries/VaultAdapter.sol#30) is a local variable never initialized",
+  "where": "contracts/oracle/libraries/VaultAdapter.sol:30",
+  "tool": "slither"
+ },
+ {
+  "id": "F-76",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: BorrowLogic.repay(ILender.LenderStorage,ILender.RepayParams).interestRepaid (contracts/lendingPool/libraries/BorrowLogic.sol#121) is a local variable never initialized",
+  "where": "contracts/lendingPool/libraries/BorrowLogic.sol:121",
+  "tool": "slither"
+ },
+ {
+  "id": "F-77",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: ReserveLogic.addAsset(ILender.LenderStorage,ILender.AddAssetParams).id (contracts/lendingPool/libraries/ReserveLogic.sol#40) is a local variable never initialized",
+  "where": "contracts/lendingPool/libraries/ReserveLogic.sol:40",
+  "tool": "slither"
+ },
+ {
+  "id": "F-78",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: CapTokenAdapter.price(address).totalUsdValue (contracts/oracle/libraries/CapTokenAdapter.sol#23) is a local variable never initialized",
+  "where": "contracts/oracle/libraries/CapTokenAdapter.sol:23",
+  "tool": "slither"
+ },
+ {
+  "id": "F-79",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: MinterLogic._applyFeeSlopes(IMinter.FeeData,IMinter.FeeSlopeParams).rate (contracts/vault/libraries/MinterLogic.sol#124) is a local variable never initialized",
+  "where": "contracts/vault/libraries/MinterLogic.sol:124",
+  "tool": "slither"
+ },
+ {
+  "id": "F-80",
+  "source": "static tool lead",
+  "fact": "unused-return: SymbioticNetworkMiddleware._getVaultInfo(address,address,address,address) (contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol#210-231) ignores return value by (pendingReceiver,Non",
+  "where": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:210",
+  "tool": "slither"
+ },
+ {
+  "id": "F-81",
+  "source": "static tool lead",
+  "fact": "unused-return: ChainlinkAdapter.price(address) (contracts/oracle/libraries/ChainlinkAdapter.sol#14-21) ignores return value by (None,intLatestAnswer,None,lastUpdated,None) = IChainlink(_source).latestRoundData() (co",
+  "where": "contracts/oracle/libraries/ChainlinkAdapter.sol:14",
+  "tool": "slither"
+ },
+ {
+  "id": "F-82",
+  "source": "static tool lead",
+  "fact": "unused-return: LiquidationLogic.liquidate(ILender.LenderStorage,ILender.RepayParams) (contracts/lendingPool/libraries/LiquidationLogic.sol#61-96) ignores return value by (totalDelegation,totalSlashableCollateral,tot",
+  "where": "contracts/lendingPool/libraries/LiquidationLogic.sol:61",
+  "tool": "slither"
+ },
+ {
+  "id": "F-83",
+  "source": "static tool lead",
+  "fact": "unused-return: SymbioticNetworkMiddleware._getVaultInfo(address,address,address,address) (contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol#210-231) ignores return value by (collateralPrice,Non",
+  "where": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:210",
+  "tool": "slither"
+ },
+ {
+  "id": "F-84",
+  "source": "static tool lead",
+  "fact": "unused-return: AaveAdapter.rate(address,address) (contracts/oracle/libraries/AaveAdapter.sol#14-16) ignores return value by (None,None,None,None,None,None,latestAnswer,None,None,None,None,None) = IAaveDataProvider(_",
+  "where": "contracts/oracle/libraries/AaveAdapter.sol:14",
+  "tool": "slither"
+ },
+ {
+  "id": "F-85",
+  "source": "static tool lead",
+  "fact": "unused-return: FractionalReserveLogic.realizeInterest(IFractionalReserve.FractionalReserveStorage,address) (contracts/vault/libraries/FractionalReserveLogic.sol#141-145) ignores return value by IERC4626($.vault[_ass",
+  "where": "contracts/vault/libraries/FractionalReserveLogic.sol:141",
+  "tool": "slither"
+ },
+ {
+  "id": "F-86",
+  "source": "static tool lead",
+  "fact": "unused-return: SymbioticNetworkMiddleware.slash(address,address,uint256,uint48) (contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol#86-111) ignores return value by ISlasher(vault.slasher()).slas",
+  "where": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:86",
+  "tool": "slither"
+ },
+ {
+  "id": "F-87",
+  "source": "static tool lead",
+  "fact": "unused-return: OAppMessenger._buildMsgAndOptions(uint256,address) (contracts/testnetCampaign/OAppMessenger.sol#54-61) ignores return value by (message,None) = OFTMsgCodec.encode(OFTMsgCodec.addressToBytes32(_destRec",
+  "where": "contracts/testnetCampaign/OAppMessenger.sol:54",
+  "tool": "slither"
+ },
+ {
+  "id": "F-88",
+  "source": "static tool lead",
+  "fact": "unused-return: LiquidationLogic.openLiquidation(ILender.LenderStorage,address) (contracts/lendingPool/libraries/LiquidationLogic.sol#31-40) ignores return value by (None,None,None,None,None,health) = ViewLogic.agent",
+  "where": "contracts/lendingPool/libraries/LiquidationLogic.sol:31",
+  "tool": "slither"
+ },
+ {
+  "id": "F-89",
+  "source": "static tool lead",
+  "fact": "unused-return: ViewLogic.maxBorrowable(ILender.LenderStorage,address,address) (contracts/lendingPool/libraries/ViewLogic.sol#29-65) ignores return value by (assetPrice,None) = IOracle($.oracle).getPrice(_asset) (con",
+  "where": "contracts/lendingPool/libraries/ViewLogic.sol:29",
+  "tool": "slither"
+ },
+ {
+  "id": "F-90",
+  "source": "static tool lead",
+  "fact": "unused-return: SymbioticNetworkMiddleware._getVaultInfo(address,address,address,address) (contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol#210-231) ignores return value by (pendingReceiver,Non",
+  "where": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:210",
+  "tool": "slither"
+ },
+ {
+  "id": "F-91",
+  "source": "static tool lead",
+  "fact": "unused-return: LiquidationLogic.liquidate(ILender.LenderStorage,ILender.RepayParams) (contracts/lendingPool/libraries/LiquidationLogic.sol#61-96) ignores return value by (None,None,None,None,None,health) = ViewLogic",
+  "where": "contracts/lendingPool/libraries/LiquidationLogic.sol:61",
+  "tool": "slither"
+ },
+ {
+  "id": "F-92",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'FeeAuction', 'function': 'buy', 'file': 'contracts/feeAuction/FeeAuction.sol', 'line': 45, 'access_controlled': False, 'flows': ['token_out', 'token_in']}"
+ },
+ {
+  "id": "F-93",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'FractionalReserveLogic', 'function': 'divest', 'file': 'contracts/vault/libraries/FractionalReserveLogic.sol', 'line': 59, 'access_controlled': False, 'flows': ['token_out']}"
+ }
+]

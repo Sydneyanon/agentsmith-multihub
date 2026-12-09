@@ -1,0 +1,643 @@
+{
+  "harness": {
+    "mode": "generic",
+    "deployed": [
+      "AccessControl",
+      "Delegation",
+      "SymbioticNetwork",
+      "SymbioticNetworkMiddleware",
+      "ConfigureAccessControl",
+      "ConfigureDelegation",
+      "ConfigureOracle",
+      "DeployImplems",
+      "DeployInfra",
+      "DeployLibs",
+      "DeployVault",
+      "ConfigureSymbioticOptIns",
+      "DeployCapNetworkAdapter",
+      "DeploySymbioticVault",
+      "NetworkRestakeDecreaseHook",
+      "LzUtils",
+      "ProxyUtils",
+      "SymbioticUtils",
+      "WalletUtils",
+      "ZapUtils",
+      "FeeAuction",
+      "FeeReceiver",
+      "Lender",
+      "DebtToken",
+      "Oracle",
+      "VaultAdapter",
+      "CapToken",
+      "StakedCap",
+      "LimitModule",
+      "TestnetToken",
+      "OFTLockbox",
+      "L2Token",
+      "ZapOFTComposer",
+      "PreMainnetVault"
+    ],
+    "skipped": [],
+    "n_wrappers": 140,
+    "lz_mock": true,
+    "promise_missing": [
+      "A06",
+      "X02",
+      "L09",
+      "L01",
+      "O01",
+      "L06",
+      "S03",
+      "G11",
+      "A03",
+      "L02",
+      "G01",
+      "G04",
+      "G08",
+      "P01",
+      "A01",
+      "X01",
+      "L05",
+      "A02",
+      "T01",
+      "D01"
+    ],
+    "review": {
+      "proven": [
+        "A-C02",
+        "A-C03",
+        "A-C04",
+        "A-C05",
+        "A-C06",
+        "A-C07",
+        "A-C08",
+        "A-C09",
+        "A-C10",
+        "A-C11",
+        "A-C12",
+        "A-C13",
+        "A-C14",
+        "A-C15",
+        "A-C16",
+        "A-C17",
+        "A-C18",
+        "A-C19",
+        "A-C20",
+        "A-C21",
+        "A-C22",
+        "C-02",
+        "C-03",
+        "C-04",
+        "D-01",
+        "D-02",
+        "D-03",
+        "D-04",
+        "D-05",
+        "D-07",
+        "D-08",
+        "D-09",
+        "D-10"
+      ],
+      "unbound": [
+        "A-C02",
+        "A-C03",
+        "A-C04",
+        "A-C05",
+        "A-C06",
+        "A-C07",
+        "A-C08",
+        "A-C09",
+        "A-C10",
+        "A-C11",
+        "A-C12",
+        "A-C13",
+        "A-C14",
+        "A-C15",
+        "A-C16",
+        "A-C17",
+        "A-C18",
+        "A-C19",
+        "A-C20",
+        "A-C21",
+        "A-C22",
+        "C-02",
+        "C-03",
+        "C-04",
+        "D-01",
+        "D-02",
+        "D-03",
+        "D-04",
+        "D-05",
+        "D-07",
+        "D-08",
+        "D-09",
+        "D-10"
+      ]
+    },
+    "money_never_exercised": 0,
+    "properties": [
+      "property_actor_no_free_profit",
+      "property_lz_flow0_no_clean_revert",
+      "property_lz_flow1_no_clean_revert",
+      "property_lz_flow2_no_clean_revert",
+      "property_lz_flow3_no_clean_revert",
+      "property_lz_no_clean_revert",
+      "property_lz_no_natural_revert",
+      "property_supply_CapToken",
+      "property_supply_DebtToken",
+      "property_supply_L2Token",
+      "property_supply_PreMainnetVault",
+      "property_supply_StakedCap",
+      "property_supply_TestnetToken"
+    ],
+    "wrappers": [
+      "hunt_switchActor",
+      "hunt_warp",
+      "c_AccessControl_grantRole",
+      "c_AccessControl_revokeRole",
+      "c_AccessControl_renounceRole",
+      "c_AccessControl_upgradeToAndCall",
+      "c_AccessControl_initialize",
+      "c_AccessControl_grantAccess",
+      "c_AccessControl_revokeAccess",
+      "c_Delegation_upgradeToAndCall",
+      "c_Delegation_initialize",
+      "c_Delegation_slash",
+      "c_Delegation_distributeRewards",
+      "c_Delegation_setLastBorrow",
+      "c_Delegation_addAgent",
+      "c_Delegation_modifyAgent",
+      "c_Delegation_registerNetwork",
+      "c_Delegation_setLtvBuffer",
+      "c_SymbioticNetwork_upgradeToAndCall",
+      "c_SymbioticNetwork_initialize",
+      "c_SymbioticNetwork_registerMiddleware",
+      "c_SymbioticNetwork_registerVault",
+      "c_SymbioticNetworkMiddleware_upgradeToAndCall",
+      "c_SymbioticNetworkMiddleware_initialize",
+      "c_SymbioticNetworkMiddleware_registerAgent",
+      "c_SymbioticNetworkMiddleware_registerVault",
+      "c_SymbioticNetworkMiddleware_setFeeAllowed",
+      "c_SymbioticNetworkMiddleware_slash",
+      "c_SymbioticNetworkMiddleware_distributeRewards",
+      "c_NetworkRestakeDecreaseHook_onSlash",
+      "c_FeeAuction_upgradeToAndCall",
+      "c_FeeAuction_initialize",
+      "c_FeeAuction_setStartPrice",
+      "c_FeeAuction_setDuration",
+      "c_FeeAuction_setMinStartPrice",
+      "c_FeeReceiver_upgradeToAndCall",
+      "c_FeeReceiver_initialize",
+      "c_FeeReceiver_distribute",
+      "c_FeeReceiver_setProtocolFeePercentage",
+      "c_FeeReceiver_setProtocolFeeReceiver",
+      "c_Lender_upgradeToAndCall",
+      "c_Lender_initialize",
+      "c_Lender_borrow",
+      "c_Lender_repay",
+      "c_Lender_realizeInterest",
+      "c_Lender_realizeRestakerInterest",
+      "c_Lender_openLiquidation",
+      "c_Lender_closeLiquidation",
+      "c_Lender_liquidate",
+      "c_Lender_removeAsset",
+      "c_Lender_pauseAsset",
+      "c_Lender_setMinBorrow",
+      "c_Lender_setGrace",
+      "c_Lender_setExpiry",
+      "c_Lender_setBonusCap",
+      "c_DebtToken_upgradeToAndCall",
+      "c_DebtToken_initialize",
+      "c_DebtToken_mint",
+      "c_DebtToken_burn",
+      "c_Oracle_setBenchmarkRate",
+      "c_Oracle_setRestakerRate",
+      "c_Oracle_marketRate",
+      "c_Oracle_utilizationRate",
+      "c_Oracle_setStaleness",
+      "c_Oracle_upgradeToAndCall",
+      "c_Oracle_initialize",
+      "c_VaultAdapter_upgradeToAndCall",
+      "c_VaultAdapter_initialize",
+      "c_VaultAdapter_rate",
+      "c_VaultAdapter_setLimits",
+      "c_CapToken_mint",
+      "c_CapToken_burn",
+      "c_CapToken_borrow",
+      "c_CapToken_repay",
+      "c_CapToken_addAsset",
+      "c_CapToken_removeAsset",
+      "c_CapToken_pauseAsset",
+      "c_CapToken_unpauseAsset",
+      "c_CapToken_pauseProtocol",
+      "c_CapToken_unpauseProtocol",
+      "c_CapToken_setInsuranceFund",
+      "c_CapToken_rescueERC20",
+      "c_CapToken_investAll",
+      "c_CapToken_divestAll",
+      "c_CapToken_setFractionalReserveVault",
+      "c_CapToken_setReserve",
+      "c_CapToken_realizeInterest",
+      "c_CapToken_setRedeemFee",
+      "c_CapToken_setWhitelist",
+      "c_CapToken_permit",
+      "c_CapToken_transfer",
+      "c_CapToken_approve",
+      "c_CapToken_transferFrom",
+      "c_CapToken_upgradeToAndCall",
+      "c_StakedCap_permit",
+      "c_StakedCap_transfer",
+      "c_StakedCap_approve",
+      "c_StakedCap_transferFrom",
+      "c_StakedCap_deposit",
+      "c_StakedCap_mint",
+      "c_StakedCap_withdraw",
+      "c_StakedCap_redeem",
+      "c_StakedCap_upgradeToAndCall",
+      "c_StakedCap_initialize",
+      "c_StakedCap_notify",
+      "c_TestnetToken_renounceOwnership",
+      "c_TestnetToken_transferOwnership",
+      "c_TestnetToken_transfer",
+      "c_TestnetToken_approve",
+      "c_TestnetToken_transferFrom",
+      "c_TestnetToken_mint",
+      "c_TestnetToken_setMaxMintAmount",
+      "c_OFTLockbox_setMsgInspector",
+      "c_OFTLockbox_renounceOwnership",
+      "c_OFTLockbox_transferOwnership",
+      "c_OFTLockbox_setPreCrime",
+      "c_OFTLockbox_setPeer",
+      "c_OFTLockbox_setDelegate",
+      "c_L2Token_permit",
+      "c_L2Token_transfer",
+      "c_L2Token_approve",
+      "c_L2Token_transferFrom",
+      "c_L2Token_setMsgInspector",
+      "c_L2Token_renounceOwnership",
+      "c_L2Token_transferOwnership",
+      "c_L2Token_setPreCrime",
+      "c_L2Token_setPeer",
+      "c_L2Token_setDelegate",
+      "c_ZapOFTComposer_lzCompose",
+      "c_ZapOFTComposer_safeLzCompose",
+      "c_PreMainnetVault_setLzReceiveGas",
+      "c_PreMainnetVault_setPeer",
+      "c_PreMainnetVault_setDelegate",
+      "c_PreMainnetVault_renounceOwnership",
+      "c_PreMainnetVault_transferOwnership",
+      "c_PreMainnetVault_permit",
+      "c_PreMainnetVault_transfer",
+      "c_PreMainnetVault_approve",
+      "c_PreMainnetVault_transferFrom",
+      "c_PreMainnetVault_deposit",
+      "c_PreMainnetVault_withdraw",
+      "c_PreMainnetVault_enableTransfer",
+      "lz_deliver",
+      "lz_deliverNext",
+      "lz_deliverAll",
+      "lz_deliverCompose",
+      "lz_setDelay",
+      "lz_injectFailure"
+    ],
+    "money_wrappers": [
+      "c_AccessControl_upgradeToAndCall",
+      "c_Delegation_upgradeToAndCall",
+      "c_Delegation_distributeRewards",
+      "c_SymbioticNetwork_upgradeToAndCall",
+      "c_SymbioticNetworkMiddleware_upgradeToAndCall",
+      "c_SymbioticNetworkMiddleware_slash",
+      "c_FeeAuction_upgradeToAndCall",
+      "c_FeeReceiver_upgradeToAndCall",
+      "c_FeeReceiver_distribute",
+      "c_Lender_upgradeToAndCall",
+      "c_Lender_borrow",
+      "c_Lender_repay",
+      "c_Lender_realizeRestakerInterest",
+      "c_Lender_liquidate",
+      "c_DebtToken_upgradeToAndCall",
+      "c_DebtToken_mint",
+      "c_DebtToken_burn",
+      "c_Oracle_marketRate",
+      "c_Oracle_utilizationRate",
+      "c_Oracle_upgradeToAndCall",
+      "c_VaultAdapter_upgradeToAndCall",
+      "c_CapToken_mint",
+      "c_CapToken_burn",
+      "c_CapToken_borrow",
+      "c_CapToken_repay",
+      "c_CapToken_rescueERC20",
+      "c_CapToken_divestAll",
+      "c_CapToken_setFractionalReserveVault",
+      "c_CapToken_transfer",
+      "c_CapToken_transferFrom",
+      "c_CapToken_upgradeToAndCall",
+      "c_StakedCap_transfer",
+      "c_StakedCap_transferFrom",
+      "c_StakedCap_deposit",
+      "c_StakedCap_mint",
+      "c_StakedCap_withdraw",
+      "c_StakedCap_redeem",
+      "c_StakedCap_upgradeToAndCall",
+      "c_StakedCap_initialize",
+      "c_TestnetToken_transfer",
+      "c_TestnetToken_transferFrom",
+      "c_TestnetToken_mint",
+      "c_L2Token_transfer",
+      "c_L2Token_transferFrom",
+      "c_ZapOFTComposer_lzCompose",
+      "c_PreMainnetVault_transfer",
+      "c_PreMainnetVault_transferFrom",
+      "c_PreMainnetVault_deposit",
+      "c_PreMainnetVault_withdraw"
+    ],
+    "build_rc": 0,
+    "build_seconds": 61.4
+  },
+  "runs": [
+    {
+      "tool": "foundry-invariant",
+      "phase": "short",
+      "breaks": [],
+      "rc": 0,
+      "seconds": 246.2,
+      "runs": 53971,
+      "calls": 5397100,
+      "reverts": 4484399
+    },
+    {
+      "tool": "medusa",
+      "phase": "short",
+      "rc": 7,
+      "seconds": 251.8,
+      "breaks": [
+        {
+          "kind": "assertion",
+          "property": "c_Delegation_distributeRewards",
+          "sequence": [
+            {
+              "fn": "c_Delegation_distributeRewards",
+              "types": "address,address",
+              "args": [
+                "0x8",
+                "0x4"
+              ],
+              "block": 61,
+              "time": 61,
+              "sender": "0x10000"
+            }
+          ],
+          "text": "[FAILED] Assertion Test: CryticTester.c_Delegation_distributeRewards(address,address)\nTest for method \"CryticTester.c_Delegation_distributeRewards(address,address)\" resulted in an assertion failure after the following call sequence:\n[Call Sequence]\n1) CryticTester.c_Delegation_distributeRewards(address,address)(0x8, 0x4) (block=61, time=61, gas=12500000, gasprice=0, value=0, sender=0x10000)\n[Execution Trace]\n => [call] CryticTester.c_Delegation_distributeRewards(address,address)(0x8, 0x4) (addr=0x35550B14801b9Ca7641356a44AE7eC8A19CD8dFc, value=0, sender=0x10000)\n\t => [call] StdCheats.prank(address)(0x10000) (addr=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D, value=0, sender=0x35550B14801b9Ca7641356a44AE7eC8A19CD8dFc)\n\t\t => [return ()]\n\t => [call] Delegation.distributeRewards(address,address)(0x8, 0x4) (addr=0xBE86ebb6f1CDD0bEFF39Ae59A91e0E7b305cA3e6, value=0, sender=0x10000)\n\t\t => [call] (addr=0x4, value=<nil>, sender=0xBE86ebb6f1CDD0bEFF39Ae59A91e0E7b305cA3e6)\n\t\t => [panic: division by zero]\n\t => [panic: division by zero]\n\n\n\u21fe [Worker 0] Shrinking call sequence for Assertion Test: CryticTester.c_VaultAdapter_rate(address,address) with 1 call(s)\n\u21fe [Worker 0] Shrinking complete after 0 attempts (limit: 500)\n\u21fe "
+        },
+        {
+          "kind": "assertion",
+          "property": "c_VaultAdapter_rate",
+          "sequence": [
+            {
+              "fn": "c_VaultAdapter_rate",
+              "types": "address,address",
+              "args": [
+                "0xD68914F486E62a07D67f3254Bd11629e6104815c",
+                "0x85"
+              ],
+              "block": 61,
+              "time": 61,
+              "sender": "0x10000"
+            }
+          ],
+          "text": "[FAILED] Assertion Test: CryticTester.c_VaultAdapter_rate(address,address)\nTest for method \"CryticTester.c_VaultAdapter_rate(address,address)\" resulted in an assertion failure after the following call sequence:\n[Call Sequence]\n1) CryticTester.c_VaultAdapter_rate(address,address)(0xD68914F486E62a07D67f3254Bd11629e6104815c, 0x85) (block=61, time=61, gas=12500000, gasprice=0, value=0, sender=0x10000)\n[Execution Trace]\n => [call] CryticTester.c_VaultAdapter_rate(address,address)(0xD68914F486E62a07D67f3254Bd11629e6104815c, 0x85) (addr=0x35550B14801b9Ca7641356a44AE7eC8A19CD8dFc, value=0, sender=0x10000)\n\t => [call] StdCheats.prank(address)(0x10000) (addr=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D, value=0, sender=0x35550B14801b9Ca7641356a44AE7eC8A19CD8dFc)\n\t\t => [return ()]\n\t => [call] VaultAdapter.rate(address,address)(0xD68914F486E62a07D67f3254Bd11629e6104815c, 0x85) (addr=0x47DB986F2DD5CdF39a982a3Ca9CC0E521FE868F1, value=0, sender=0x10000)\n\t\t => [call] <unresolved contract>.<unresolved method>(msg_data=feee17560000000000000000000000000000000000000000000000000000000000000085) (addr=0xD68914F486E62a07D67f3254Bd11629e6104815c, value=<nil>, sender=0x47DB986F2DD5CdF39a982a3Ca9CC0E521FE868F1)\n\t\t\t => [proxy call] <unresolved proxy> -> VaultLogic.<unresolved method>(msg_data=3c054127e912a1b0cc7579bc5827e495c2ce52587bc3871751e3281fc5599b38c3bfc4000000000000000000000000000000000000000000000000000000000000000085) (addr=0xD68914F486E62a07D67f3254Bd11629e6104815c, code=0x5ab8921f4FCf62eaa779c7F04742efb855F65B0d, value=0, sender=0x47DB986F2DD5CdF39a982a3Ca9CC0E521FE868F1)\n\t\t\t\t => [return (return_data=0000000000000000000000000000000000000000000000000000000000000000)]\n\t\t\t => [return (return_data=0000000000000000000000000000000000000000000000000000000000000000)]\n\t\t => [call] <unresolved contract>.<unresolved method>(msg_data=bf20d9dc0000000000000000000000000000000000000000000000000000000000000085) (addr=0xD68914F486E62a07D67f3254Bd11629e6104815c, value=<nil>, sender=0x47DB986F2DD5CdF39a982a3Ca9CC0E521FE868F1)\n\t\t\t => [proxy call] <unresolved proxy> -> VaultLogic.<unresolved method>(msg_data=0f82ffd0e912a1b0cc7579bc5827e495c2ce52587bc3871751e3281fc5599b38c3bfc4000000000000000000000000000000000000000000000000000000000000000085) (addr=0xD68914F486E62a07D67f3254Bd11629e6104815c, code=0x5ab8921f4FCf62eaa779c7F04742efb855F65B0d, value=0, sender=0x47DB986F2DD5CdF39a982a3Ca9CC0E521FE868F1)\n\t\t\t\t => [return (return_data=0000000000000000000000000000000000000000000000000000000000000000)]\n\t\t\t => [return (return_data=0000000000000000000000000000000000000000000000000000000000000000)]\n\t\t => [panic: division by zero]\n\t => [panic: division by zero]\n\n\n\u21fe fuzz: elapsed:       3s, calls:          2 (     0/sec), seq/s:     16, branches:   1012, corpus:     2, failures: 2/51, gas/s:        39170\n\u21fe fuzz: elapsed:       6s, calls:          2 (     0/sec), seq/s:     33, branches:   1012, corpus:     2, failures: 2/153, gas/s:            0\n\u21fe fuzz: elapsed:       9s, calls:          2 (     0/sec), seq/s:     33, branches:   1012, corpus:     2, failures: 2/255, gas/s:            0\n\u21fe fuzz: elapsed:      12s, calls:        392 (   129/sec), seq/s:     16, branches:   1864, corpus:    28, failures: 2/306, gas/s:      4869407\n\u21fe fuzz: elapsed:      15s, calls:       1237 (   281/sec), seq/s:      6, branches:   2436, corpus:    48, failures: 2/326, gas/s:     10675812\n\u21fe fuzz: elapsed:      18s, calls:       2687 (   483/sec), seq/s:      6, branches:   2875, corpus:    68, failures: 2/346, gas/s:     18054847\n\u21fe fuzz: elapsed:      21s, calls:       3168 (   160/sec), seq/s:      3, branches:   3171, corpus:    80, failures: 2/358, gas/s:      5961830\n\u21fe fuzz: elapsed:      24s, calls:       4132 (   321/sec), seq/s:      6, branches:   3531, corpus:   100, failures: 2/378, gas/s:     11881656\n\u21fe fuzz: elapsed:      27s, calls:       5227 (   364/sec), seq/s:      5, branches:   3909, corpus:   118, failures: 2/396, gas/s:     13146547\n\u21fe fuzz: elapsed:      30s, calls:       5925 "
+        },
+        {
+          "kind": "assertion",
+          "property": "c_Delegation_distributeRewards",
+          "sequence": [
+            {
+              "fn": "c_Delegation_distributeRewards",
+              "types": "address,address",
+              "args": [
+                "0x8",
+                "0x4"
+              ],
+              "block": 61,
+              "time": 61,
+              "sender": "0x10000"
+            }
+          ],
+          "text": "[FAILED] Assertion Test: CryticTester.c_Delegation_distributeRewards(address,address)\nTest for method \"CryticTester.c_Delegation_distributeRewards(address,address)\" resulted in an assertion failure after the following call sequence:\n[Call Sequence]\n1) CryticTester.c_Delegation_distributeRewards(address,address)(0x8, 0x4) (block=61, time=61, gas=12500000, gasprice=0, value=0, sender=0x10000)\n[Execution Trace]\n => [call] CryticTester.c_Delegation_distributeRewards(address,address)(0x8, 0x4) (addr=0x35550B14801b9Ca7641356a44AE7eC8A19CD8dFc, value=0, sender=0x10000)\n\t => [call] StdCheats.prank(address)(0x10000) (addr=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D, value=0, sender=0x35550B14801b9Ca7641356a44AE7eC8A19CD8dFc)\n\t\t => [return ()]\n\t => [call] Delegation.distributeRewards(address,address)(0x8, 0x4) (addr=0xBE86ebb6f1CDD0bEFF39Ae59A91e0E7b305cA3e6, value=0, sender=0x10000)\n\t\t => [call] (addr=0x4, value=<nil>, sender=0xBE86ebb6f1CDD0bEFF39Ae59A91e0E7b305cA3e6)\n\t\t => [panic: division by zero]\n\t => [panic: division by zero]\n\n\n\u21fe "
+        },
+        {
+          "kind": "assertion",
+          "property": "c_VaultAdapter_rate",
+          "sequence": [
+            {
+              "fn": "c_VaultAdapter_rate",
+              "types": "address,address",
+              "args": [
+                "0xD68914F486E62a07D67f3254Bd11629e6104815c",
+                "0x85"
+              ],
+              "block": 61,
+              "time": 61,
+              "sender": "0x10000"
+            }
+          ],
+          "text": "[FAILED] Assertion Test: CryticTester.c_VaultAdapter_rate(address,address)\nTest for method \"CryticTester.c_VaultAdapter_rate(address,address)\" resulted in an assertion failure after the following call sequence:\n[Call Sequence]\n1) CryticTester.c_VaultAdapter_rate(address,address)(0xD68914F486E62a07D67f3254Bd11629e6104815c, 0x85) (block=61, time=61, gas=12500000, gasprice=0, value=0, sender=0x10000)\n[Execution Trace]\n => [call] CryticTester.c_VaultAdapter_rate(address,address)(0xD68914F486E62a07D67f3254Bd11629e6104815c, 0x85) (addr=0x35550B14801b9Ca7641356a44AE7eC8A19CD8dFc, value=0, sender=0x10000)\n\t => [call] StdCheats.prank(address)(0x10000) (addr=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D, value=0, sender=0x35550B14801b9Ca7641356a44AE7eC8A19CD8dFc)\n\t\t => [return ()]\n\t => [call] VaultAdapter.rate(address,address)(0xD68914F486E62a07D67f3254Bd11629e6104815c, 0x85) (addr=0x47DB986F2DD5CdF39a982a3Ca9CC0E521FE868F1, value=0, sender=0x10000)\n\t\t => [call] <unresolved contract>.<unresolved method>(msg_data=feee17560000000000000000000000000000000000000000000000000000000000000085) (addr=0xD68914F486E62a07D67f3254Bd11629e6104815c, value=<nil>, sender=0x47DB986F2DD5CdF39a982a3Ca9CC0E521FE868F1)\n\t\t\t => [proxy call] <unresolved proxy> -> VaultLogic.<unresolved method>(msg_data=3c054127e912a1b0cc7579bc5827e495c2ce52587bc3871751e3281fc5599b38c3bfc4000000000000000000000000000000000000000000000000000000000000000085) (addr=0xD68914F486E62a07D67f3254Bd11629e6104815c, code=0x5ab8921f4FCf62eaa779c7F04742efb855F65B0d, value=0, sender=0x47DB986F2DD5CdF39a982a3Ca9CC0E521FE868F1)\n\t\t\t\t => [return (return_data=0000000000000000000000000000000000000000000000000000000000000000)]\n\t\t\t => [return (return_data=0000000000000000000000000000000000000000000000000000000000000000)]\n\t\t => [call] <unresolved contract>.<unresolved method>(msg_data=bf20d9dc0000000000000000000000000000000000000000000000000000000000000085) (addr=0xD68914F486E62a07D67f3254Bd11629e6104815c, value=<nil>, sender=0x47DB986F2DD5CdF39a982a3Ca9CC0E521FE868F1)\n\t\t\t => [proxy call] <unresolved proxy> -> VaultLogic.<unresolved method>(msg_data=0f82ffd0e912a1b0cc7579bc5827e495c2ce52587bc3871751e3281fc5599b38c3bfc4000000000000000000000000000000000000000000000000000000000000000085) (addr=0xD68914F486E62a07D67f3254Bd11629e6104815c, code=0x5ab8921f4FCf62eaa779c7F04742efb855F65B0d, value=0, sender=0x47DB986F2DD5CdF39a982a3Ca9CC0E521FE868F1)\n\t\t\t\t => [return (return_data=0000000000000000000000000000000000000000000000000000000000000000)]\n\t\t\t => [return (return_data=0000000000000000000000000000000000000000000000000000000000000000)]\n\t\t => [panic: division by zero]\n\t => [panic: division by zero]\n\n"
+        }
+      ],
+      "calls": null
+    },
+    {
+      "tool": "echidna",
+      "phase": "short",
+      "rc": 0,
+      "seconds": 297.9,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "FAILED: Unlinked libraries detected in bytecode of contract /home/user/agentsmith-multihub/hunt-engine/runs/practice-2025-07-cap-20261209-002510/workspace/contracts/deploy/service/DeployLibs.sol:DeployLibs",
+        "deploy": [
+          [
+            "0xf01",
+            "BorrowLogic"
+          ],
+          [
+            "0xf02",
+            "LiquidationLogic"
+          ],
+          [
+            "0xf03",
+            "ReserveLogic"
+          ],
+          [
+            "0xf04",
+            "ValidationLogic"
+          ],
+          [
+            "0xf05",
+            "ViewLogic"
+          ],
+          [
+            "0xf06",
+            "AaveAdapter"
+          ],
+          [
+            "0xf07",
+            "CapTokenAdapter"
+          ],
+          [
+            "0xf08",
+            "ChainlinkAdapter"
+          ],
+          [
+            "0xf09",
+            "StakedCapAdapter"
+          ],
+          [
+            "0xf0a",
+            "FractionalReserveLogic"
+          ],
+          [
+            "0xf0b",
+            "MinterLogic"
+          ],
+          [
+            "0xf0c",
+            "VaultLogic"
+          ]
+        ],
+        "workaround": "predeployed 12 libraries via deployContracts + FOUNDRY_PROFILE=hunt_echidna libraries=[...]"
+      },
+      "echidna_foundry_reproducers": []
+    },
+    {
+      "tool": "foundry-invariant",
+      "phase": "long",
+      "breaks": [],
+      "rc": 0,
+      "seconds": 268.5,
+      "runs": 33356,
+      "calls": 6671200,
+      "reverts": 5541538
+    },
+    {
+      "tool": "medusa",
+      "phase": "long",
+      "rc": 7,
+      "seconds": 308.8,
+      "breaks": [
+        {
+          "kind": "assertion",
+          "property": "c_Delegation_distributeRewards",
+          "sequence": [
+            {
+              "fn": "c_Delegation_distributeRewards",
+              "types": "address,address",
+              "args": [
+                "0x492db98DCa3E2076cc3735a920A3cA505d382Bbc",
+                "0x3"
+              ],
+              "block": 61,
+              "time": 61,
+              "sender": "0x10000"
+            }
+          ],
+          "text": "[FAILED] Assertion Test: CryticTester.c_Delegation_distributeRewards(address,address)\nTest for method \"CryticTester.c_Delegation_distributeRewards(address,address)\" resulted in an assertion failure after the following call sequence:\n[Call Sequence]\n1) CryticTester.c_Delegation_distributeRewards(address,address)(0x492db98DCa3E2076cc3735a920A3cA505d382Bbc, 0x3) (block=61, time=61, gas=12500000, gasprice=0, value=0, sender=0x10000)\n[Execution Trace]\n => [call] CryticTester.c_Delegation_distributeRewards(address,address)(0x492db98DCa3E2076cc3735a920A3cA505d382Bbc, 0x3) (addr=0x47b05aF178cb03c05236B44231E3c1aF9672fb24, value=0, sender=0x10000)\n\t => [call] StdCheats.prank(address)(0x10000) (addr=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D, value=0, sender=0x47b05aF178cb03c05236B44231E3c1aF9672fb24)\n\t\t => [return ()]\n\t => [call] Delegation.distributeRewards(address,address)(0x492db98DCa3E2076cc3735a920A3cA505d382Bbc, 0x3) (addr=0x6FF18dF790726fde5Fc995cD9119E847D2F4d081, value=0, sender=0x10000)\n\t\t => [call] (addr=0x3, value=<nil>, sender=0x6FF18dF790726fde5Fc995cD9119E847D2F4d081)\n\t\t => [panic: division by zero]\n\t => [panic: division by zero]\n\n\n\u21fe fuzz: elapsed:      39s, calls:       3435 (   417/sec), seq/s:      4, branches:   4660, corpus:   168, failures: 1/612, gas/s:     15303586\n\u21fe fuzz: elapsed:      42s, calls:       4404 (   322/sec), seq/s:      2, branches:   4678, corpus:   173, failures: 1/621, gas/s:     11835903\n\u21fe fuzz: elapsed:      45s, calls:       6240 (   611/sec), seq/s:      6, branches:   4692, corpus:   177, failures: 1/640, gas/s:     26496307\n\u21fe fuzz: elapsed:      48s, calls:       7979 (   578/sec), seq/s:      5, branches:   4706, corpus:   181, failures: 1/657, gas/s:     24999665\n\u21fe fuzz: elapsed:      51s, calls:       8913 (   311/sec), seq/s:      2, branches:   4711, corpus:   183, failures: 1/666, gas/s:     15385231\n\u21fe fuzz: elapsed:      54s, calls:      10524 (   536/sec), seq/s:      5, branches:   4779, corpus:   187, failures: 1/682, gas/s:     23817940\n\u21fe fuzz: elapsed:      57s, calls:      12076 (   516/sec), seq/s:      5, branches:   4779, corpus:   187, failures: 1/698, gas/s:     22969983\n\u21fe fuzz: elapsed:    1m00s, calls:      13433 (   452/sec), seq/s:      4, branches:   4787, corpus:   190, failures: 1/711, gas/s:     24519380\n\u21fe fuzz: elapsed:    1m03s, calls:      14527 (   363/sec), seq/s:      3, branches:   4793, corpus:   193, failures: 1/722, gas/s:     17193297\n\u21fe fuzz: elapsed:    1m06s, calls:      16140 (   537/sec), seq/s:      5, branches:   4800, corpus:   195, failures: 1/739, gas/s:     19723358\n\u21fe fuzz: elapsed:    1m09s, calls:      17795 (   551/sec), seq/s:      5, branches:   4830, corpus:   197, failures: 1/755, gas/s:     24197673\n\u21fe fuzz: elapsed:    1m12s, calls:      18937 (   380/sec), seq/s:      3, branches:   4830, corpus:   198, failures: 1/767, gas/s:     17798918\n\u21fe fuzz: elapsed:    1m15s, calls:      20404 (   488/sec), seq/s:      4, branches:   4840, corpus:   201, failures: 1/781, gas/s:     17961260\n\u21fe fuzz: elapsed:    1m18s, calls:      22026 (   540/sec), seq/s:      5, branches:   4854, corpus:   205, failures: 1/797, gas/s:     23708673\n\u21fe fuzz: elapsed:    1m21s, calls:      23583 (   518/sec), seq/s:      5, branches:   4856, corpus:   206, failures: 1/813, gas/s:     22944619\n\u21fe fuzz: elapsed:    1m24s, calls:      24371 (   262/sec), seq/s:      2, branches:   4862, corpus:   208, failures: 1/821, gas/s:      9648304\n\u21fe fuzz: elapsed:    1m27s, calls:      25823 (   483/sec), seq/s:      4, branches:   4866, corpus:   211, failures: 1/835, gas/s:     21748066\n\u21fe fuzz: elapsed:    1m30s, calls:      26799 (   325/sec), seq/s:      3, branches:   4877, corpus:   215, failures: 1/845, gas/s:     11750702\n\u21fe fuzz: elapsed:    1m33s, calls:      28103 (   434/sec), seq/s:      4, branches:   4883, corpus:   217, failures: 1/858, gas/s:     19860962\n\u21fe fuzz: elapsed:    1m36s, calls:      28935 (   277/sec), seq/s:      2, branches:   4885, corpus:   219, f"
+        },
+        {
+          "kind": "assertion",
+          "property": "c_Delegation_distributeRewards",
+          "sequence": [
+            {
+              "fn": "c_Delegation_distributeRewards",
+              "types": "address,address",
+              "args": [
+                "0x492db98DCa3E2076cc3735a920A3cA505d382Bbc",
+                "0x3"
+              ],
+              "block": 61,
+              "time": 61,
+              "sender": "0x10000"
+            }
+          ],
+          "text": "[FAILED] Assertion Test: CryticTester.c_Delegation_distributeRewards(address,address)\nTest for method \"CryticTester.c_Delegation_distributeRewards(address,address)\" resulted in an assertion failure after the following call sequence:\n[Call Sequence]\n1) CryticTester.c_Delegation_distributeRewards(address,address)(0x492db98DCa3E2076cc3735a920A3cA505d382Bbc, 0x3) (block=61, time=61, gas=12500000, gasprice=0, value=0, sender=0x10000)\n[Execution Trace]\n => [call] CryticTester.c_Delegation_distributeRewards(address,address)(0x492db98DCa3E2076cc3735a920A3cA505d382Bbc, 0x3) (addr=0x47b05aF178cb03c05236B44231E3c1aF9672fb24, value=0, sender=0x10000)\n\t => [call] StdCheats.prank(address)(0x10000) (addr=0x7109709ECfa91a80626fF3989D68f67F5b1DD12D, value=0, sender=0x47b05aF178cb03c05236B44231E3c1aF9672fb24)\n\t\t => [return ()]\n\t => [call] Delegation.distributeRewards(address,address)(0x492db98DCa3E2076cc3735a920A3cA505d382Bbc, 0x3) (addr=0x6FF18dF790726fde5Fc995cD9119E847D2F4d081, value=0, sender=0x10000)\n\t\t => [call] (addr=0x3, value=<nil>, sender=0x6FF18dF790726fde5Fc995cD9119E847D2F4d081)\n\t\t => [panic: division by zero]\n\t => [panic: division by zero]\n\n"
+        }
+      ],
+      "calls": null
+    },
+    {
+      "tool": "echidna",
+      "phase": "long",
+      "rc": 0,
+      "seconds": 352.5,
+      "breaks": [],
+      "library_linking": {
+        "autolink": "FAILED: Unlinked libraries detected in bytecode of contract /home/user/agentsmith-multihub/hunt-engine/runs/practice-2025-07-cap-20261209-002510/workspace/contracts/deploy/service/DeployLibs.sol:DeployLibs",
+        "deploy": [
+          [
+            "0xf01",
+            "BorrowLogic"
+          ],
+          [
+            "0xf02",
+            "LiquidationLogic"
+          ],
+          [
+            "0xf03",
+            "ReserveLogic"
+          ],
+          [
+            "0xf04",
+            "ValidationLogic"
+          ],
+          [
+            "0xf05",
+            "ViewLogic"
+          ],
+          [
+            "0xf06",
+            "AaveAdapter"
+          ],
+          [
+            "0xf07",
+            "CapTokenAdapter"
+          ],
+          [
+            "0xf08",
+            "ChainlinkAdapter"
+          ],
+          [
+            "0xf09",
+            "StakedCapAdapter"
+          ],
+          [
+            "0xf0a",
+            "FractionalReserveLogic"
+          ],
+          [
+            "0xf0b",
+            "MinterLogic"
+          ],
+          [
+            "0xf0c",
+            "VaultLogic"
+          ]
+        ],
+        "workaround": "predeployed 12 libraries via deployContracts + FOUNDRY_PROFILE=hunt_echidna libraries=[...]"
+      },
+      "echidna_foundry_reproducers": []
+    },
+    {
+      "tool": "ityfuzz",
+      "phase": "invariant",
+      "rc": "off-by-default",
+      "breaks": [],
+      "note": "enable with --enable-tool ityfuzz"
+    }
+  ],
+  "long_phase_note": "long phase runs the full harness with longer sequences (depth 200 for Foundry); money-only restriction is kept as medusa signature list in stage2/money-signatures.json for manual focus runs",
+  "halmos_prebuild": {
+    "rc": 0,
+    "seconds": 67.1,
+    "library_workaround": "12 libraries linked at fixed addresses (profile hunt_halmos) and etched in HuntHalmos.setUp"
+  },
+  "seconds": 655.6
+}

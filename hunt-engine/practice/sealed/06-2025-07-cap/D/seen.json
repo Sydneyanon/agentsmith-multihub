@@ -1,0 +1,203 @@
+[
+ {
+  "seen_id": "D-S01",
+  "title": "Vault asset pause blocks repay/liquidate via realizeRestakerInterest -> Vault.borrow",
+  "where": "contracts/lendingPool/libraries/BorrowLogic.sol:realizeRestakerInterest; contracts/vault/libraries/VaultLogic.sol:borrow",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D01_vaultAssetPause_blocksRepayAndLiquidation",
+  "replayed": true,
+  "disposition": "sure",
+  "claim_id": "D-01"
+ },
+ {
+  "seen_id": "D-S02",
+  "title": "One stale asset feed blocks mint/burn of all assets (cap price reverts)",
+  "where": "contracts/oracle/libraries/CapTokenAdapter.sol:price",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D02_oneStaleFeed_blocksMintBurnOfAllAssets",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "D-04"
+ },
+ {
+  "seen_id": "D-S03",
+  "title": "Agent can liquidate itself and take the bonus",
+  "where": "contracts/lendingPool/libraries/LiquidationLogic.sol:liquidate",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D03_agentSelfLiquidation_takesBonus",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "D-05"
+ },
+ {
+  "seen_id": "D-S04",
+  "title": "Partial divest adds reserve top-up, loaned underflow (wider trigger than A-C08)",
+  "where": "contracts/vault/libraries/FractionalReserveLogic.sol:divest(asset,amount)",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D04_partialDivest_reserveTopUp_underflow",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "D-08"
+ },
+ {
+  "seen_id": "D-S05",
+  "title": "StakedCap inflation: 1 wei deposit + donate + notify",
+  "where": "contracts/token/StakedCap.sol:notify/totalAssets",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D05_stakedCap_firstDepositorInflation",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "D-06"
+ },
+ {
+  "seen_id": "D-S06",
+  "title": "StakedCap rewards notified at zero supply: later depositors lose to rounding",
+  "where": "contracts/token/StakedCap.sol:notify",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D05b_stakedCap_rewardsWithZeroSupply_depositorsLose",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "D-06"
+ },
+ {
+  "seen_id": "D-S07",
+  "title": "Chain: realizeInterest on dead debt drains vault available balance",
+  "where": "contracts/lendingPool/libraries/BorrowLogic.sol:realizeInterest/maxRealization",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D06_chain_badDebtInterestDrainsVault",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "D-02"
+ },
+ {
+  "seen_id": "D-S08",
+  "title": "Chain: restaker interest of zero-coverage agent borrowed from vault and routed to other agent's stakers",
+  "where": "contracts/lendingPool/libraries/BorrowLogic.sol:realizeRestakerInterest; contracts/delegation/Delegation.sol:distributeRewards",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D08_chain_deadAgentRestakerInterest_routedToOtherAgentsStakers",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "D-03"
+ },
+ {
+  "seen_id": "D-S09",
+  "title": "1-wei restaker interest mint reverts InvalidMintAmount at index > 2e27",
+  "where": "contracts/lendingPool/tokens/base/ScaledToken.sol:_mintScaled",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D07_oneWeiRestakerInterest_revertsAtHighIndex",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "D-07"
+ },
+ {
+  "seen_id": "D-S10",
+  "title": "Expiry boundary: neither liquidate nor open; re-open restarts grace",
+  "where": "contracts/lendingPool/libraries/ValidationLogic.sol:validateLiquidation/validateOpenLiquidation",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D09_expiryBoundary_neitherLiquidateNorReopen",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "D-09"
+ },
+ {
+  "seen_id": "D-S10b",
+  "title": "liquidate with zero debt divides by zero",
+  "where": "contracts/lendingPool/libraries/LiquidationLogic.sol:liquidate",
+  "test_file": "test/review/D/D_Chain.t.sol",
+  "test_name": "test_D10_liquidateZeroDebt_divByZero",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "D-10"
+ },
+ {
+  "seen_id": "D-S11",
+  "title": "Chain: restaker withdraws right after borrow -> coverage 0, zero bonus, collateral unslashable after ~2 delegation epochs",
+  "where": "contracts/delegation/Delegation.sol:coverage/slashTimestamp; contracts/lendingPool/libraries/ViewLogic.sol:bonus",
+  "test_file": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "needs real Symbiotic vault/delegator/slasher; mock middleware has no time model"
+ },
+ {
+  "seen_id": "D-S12",
+  "title": "Several agents on one NETWORK_RESTAKE vault each count the full stake as coverage",
+  "where": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:registerAgent/coverageByVault",
+  "test_file": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "needs real Symbiotic NetworkRestakeDelegator; registerAgent is admin-only"
+ },
+ {
+  "seen_id": "D-S13",
+  "title": "Stale collateral price makes Delegation.coverage revert -> repay (distributeRewards) and liquidation revert",
+  "where": "contracts/delegation/Delegation.sol:distributeRewards; SymbioticNetworkMiddleware.sol:_getVaultInfo",
+  "test_file": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "mock middleware does not query the oracle; needs real middleware + Symbiotic vault"
+ },
+ {
+  "seen_id": "D-S14",
+  "title": "maxLiquidatable divides by (targetHealth - liquidationThreshold): zero when both are 1e27 (both allowed by validation)",
+  "where": "contracts/lendingPool/libraries/ViewLogic.sol:maxLiquidatable",
+  "test_file": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "targetHealth is only set in Lender.initialize; needs a second full Lender deployment"
+ },
+ {
+  "seen_id": "D-S15",
+  "title": "Middleware.slash transfers requested amount regardless of ISlasher.slash return / shared middleware balance",
+  "where": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:slash",
+  "test_file": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "same as first-pass A-S21; needs real Symbiotic"
+ },
+ {
+  "seen_id": "D-S16",
+  "title": "distributeRewards uses timestamp now-1: reverts if vault had no active shares at that second",
+  "where": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:distributeRewards",
+  "test_file": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "needs real DefaultStakerRewards"
+ },
+ {
+  "seen_id": "D-S17",
+  "title": "Minter.setFeeData does not check burnKink < optimal < mintKink (underflow in _applyFeeSlopes)",
+  "where": "contracts/vault/Minter.sol:setFeeData; MinterLogic.sol:_applyFeeSlopes",
+  "test_file": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "admin-only setter; not tested for lack of time"
+ },
+ {
+  "seen_id": "D-S18",
+  "title": "Repay split uses pool-wide reserve.debt, so an agent's interest pays down vault principal first and reaches the fee auction only via realizeInterest",
+  "where": "contracts/lendingPool/libraries/BorrowLogic.sol:repay",
+  "test_file": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "traced by hand: accounting stays consistent (interest becomes realizable); no odd end state found, no test written"
+ },
+ {
+  "seen_id": "D-S19",
+  "title": "Mint/burn value kept in 8-decimal USD: truncation below 1e-8 USD per call",
+  "where": "contracts/vault/libraries/MinterLogic.sol:_amountOutBeforeFee",
+  "test_file": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "bounded at 1e-8 USD per call regardless of size; not tested"
+ },
+ {
+  "seen_id": "D-S20",
+  "title": "Chain F-01 + F-28: realizeInterest empties vault then liquidation reverts",
+  "where": "contracts/lendingPool/libraries/BorrowLogic.sol:realizeInterest",
+  "test_file": null,
+  "replayed": null,
+  "disposition": "judges-call",
+  "claim_id": "A-C01",
+  "evidence": "restates first-pass A-C01 (A test_A02b_realizeInterestThenRepayReverts); not a new claim"
+ }
+]

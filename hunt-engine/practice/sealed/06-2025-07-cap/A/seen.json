@@ -1,0 +1,283 @@
+[
+ {
+  "seen_id": "A-S01",
+  "title": "Paused Lender reserve -> repay reverts (zero reward distribution)",
+  "where": "BorrowLogic.sol:realizeRestakerInterest",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A01_pausedReserve_repayReverts",
+  "replayed": true,
+  "disposition": "sure",
+  "claim_id": "A-C01"
+ },
+ {
+  "seen_id": "A-S02",
+  "title": "Full utilisation -> repay and liquidate revert (same root cause)",
+  "where": "BorrowLogic.sol:realizeRestakerInterest / LiquidationLogic.sol:liquidate",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A02_fullUtilisation_repayAndLiquidateRevert, test_A02b_realizeInterestThenRepayReverts",
+  "replayed": true,
+  "disposition": "sure",
+  "claim_id": "A-C01"
+ },
+ {
+  "seen_id": "A-S03",
+  "title": "Per-call flooring of restaker interest, permissionless poke",
+  "where": "BorrowLogic.sol:realizeRestakerInterest",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A03_restakerInterest_pokingLosesYield",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C02"
+ },
+ {
+  "seen_id": "A-S04",
+  "title": "Stranded restaker rewards swept to another agent",
+  "where": "Delegation.sol:distributeRewards",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A04_strandedRewardsGoToOtherAgent",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C06"
+ },
+ {
+  "seen_id": "A-S05",
+  "title": "Liquidation window stays open after recovery",
+  "where": "LiquidationLogic.sol:liquidate / ViewLogic.sol:bonus",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A05_staleLiquidationWindow_noGrace",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C07"
+ },
+ {
+  "seen_id": "A-S06",
+  "title": "minBorrow > debt underflow on partial repay",
+  "where": "BorrowLogic.sol:repay",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A06_minBorrowAboveDebt_partialRepayReverts",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C12"
+ },
+ {
+  "seen_id": "A-S07",
+  "title": "maxLiquidatable ignores bonus",
+  "where": "ViewLogic.sol:maxLiquidatable",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A07_maxLiquidation_doesNotReachTarget",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C10"
+ },
+ {
+  "seen_id": "A-S08",
+  "title": "Permissionless realizeInterest borrows interest out of vault, lowering burnable balance",
+  "where": "BorrowLogic.sol:realizeInterest",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A08_realizeInterest_reducesBurnable",
+  "replayed": true,
+  "disposition": "dropped",
+  "reason_code": "known-issue",
+  "evidence": "contest-README design choices: \"We have the ability to use funds in the vault to realize interest for both the stcUSD token and restakers. These are in two different functions, realizeRestakerInterest and realizeInterest.\" (its use as a DoS trigger is kept in A-C01)"
+ },
+ {
+  "seen_id": "A-S09",
+  "title": "Mint fee charged at post-mint ratio; splitting saves fee",
+  "where": "MinterLogic.sol:amountOut/_applyFeeSlopes",
+  "test_file": "workspace/test/review/A/A_Vault.t.sol",
+  "test_name": "test_A09_mintFee_splitPaysLess",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C09"
+ },
+ {
+  "seen_id": "A-S10",
+  "title": "Whole-supply burn has zero fee",
+  "where": "MinterLogic.sol:_amountOutBeforeFee",
+  "test_file": "workspace/test/review/A/A_Vault.t.sol",
+  "test_name": "test_A10_lastBurner_zeroFee",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C16"
+ },
+ {
+  "seen_id": "A-S11",
+  "title": "Burn allowed for vault-paused asset",
+  "where": "VaultLogic.sol:burn",
+  "test_file": "workspace/test/review/A/A_Vault.t.sol",
+  "test_name": "test_A11_pausedAsset_burnStillWorks",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C15"
+ },
+ {
+  "seen_id": "A-S12",
+  "title": "FractionalReserve divest underflow with yield",
+  "where": "FractionalReserveLogic.sol:divest(asset,amount)",
+  "test_file": "workspace/test/review/A/A_Vault.t.sol",
+  "test_name": "test_A12_divestAll_underflowWithYield",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C08"
+ },
+ {
+  "seen_id": "A-S13",
+  "title": "Reserve cap 255 off-by-one",
+  "where": "ReserveLogic.sol:addAsset",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A13_reserveLimit255",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C22"
+ },
+ {
+  "seen_id": "A-S14",
+  "title": "AgentConfiguration bit lost for id>=128",
+  "where": "AgentConfiguration.sol:setBorrowing/isBorrowing",
+  "test_file": "workspace/test/review/A/A_Misc.t.sol",
+  "test_name": "test_A14_agentConfig_idAbove127_lost",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C05"
+ },
+ {
+  "seen_id": "A-S15",
+  "title": "VaultAdapter multiplier initialised to 0",
+  "where": "VaultAdapter.sol:_applySlopes",
+  "test_file": "workspace/test/review/A/A_Misc.t.sol",
+  "test_name": "test_A15_vaultAdapter_multiplierStartsZero",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C04"
+ },
+ {
+  "seen_id": "A-S16",
+  "title": "VaultAdapter.rate permissionless + truncated elapsed*rate freezes multiplier",
+  "where": "VaultAdapter.sol:rate/_applySlopes; RateOracle.sol:utilizationRate",
+  "test_file": "workspace/test/review/A/A_Misc.t.sol",
+  "test_name": "test_A16_vaultAdapter_pokingFreezesMultiplier",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C03"
+ },
+ {
+  "seen_id": "A-S17",
+  "title": "PriceOracle _isStale underflow on future timestamp",
+  "where": "PriceOracle.sol:_isStale",
+  "test_file": "workspace/test/review/A/A_Misc.t.sol",
+  "test_name": "test_A17_priceOracle_futureTimestampNoFallback",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C18"
+ },
+ {
+  "seen_id": "A-S18",
+  "title": "StakedCap notify dust grief",
+  "where": "StakedCap.sol:notify",
+  "test_file": "workspace/test/review/A/A_Misc.t.sol",
+  "test_name": "test_A18_stakedCap_dustNotifyDelaysRewards",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C19"
+ },
+ {
+  "seen_id": "A-S19",
+  "title": "FeeAuction partial buy resets price",
+  "where": "FeeAuction.sol:buy",
+  "test_file": "workspace/test/review/A/A_Misc.t.sol",
+  "test_name": "test_A19_feeAuction_partialBuyResetsPrice",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C20"
+ },
+ {
+  "seen_id": "A-S20",
+  "title": "_verifyVault ignores operatorNetworkReceiver",
+  "where": "SymbioticNetworkMiddleware.sol:_verifyVault/_getVaultInfo",
+  "test_file": "workspace/test/review/A/A_Misc.t.sol",
+  "test_name": "test_A20_middleware_verifyVaultIgnoresOperatorReceiver",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C21"
+ },
+ {
+  "seen_id": "A-S21",
+  "title": "Middleware.slash ignores ISlasher.slash return value and transfers requested amount from own balance",
+  "where": "SymbioticNetworkMiddleware.sol:slash",
+  "test_file": null,
+  "test_name": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "needs real Symbiotic slasher/burner; amount requested equals slasher.slashableStake view so mismatch only if Symbiotic computes differently"
+ },
+ {
+  "seen_id": "A-S22",
+  "title": "DebtToken rate cached until mint/burn",
+  "where": "DebtToken.sol:_updateIndex",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A22_debtTokenRateStaleUntilTouched",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C14"
+ },
+ {
+  "seen_id": "A-S23",
+  "title": "Vault pauseProtocol blocks Lender repay/liquidate",
+  "where": "Vault.sol:repay/borrow",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A23_vaultPause_blocksRepayAndLiquidation",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C13"
+ },
+ {
+  "seen_id": "A-S26",
+  "title": "Redeem all-or-nothing when one asset fully lent",
+  "where": "VaultLogic.sol:redeem",
+  "test_file": "workspace/test/review/A/A_Vault.t.sol",
+  "test_name": "test_A26_redeemRevertsIfOneAssetBorrowed",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C17"
+ },
+ {
+  "seen_id": "A-S27",
+  "title": "No bonus when coverage <= debt",
+  "where": "ViewLogic.sol:bonus",
+  "test_file": "workspace/test/review/A/A_Lender.t.sol",
+  "test_name": "test_A27_noBonusWhenUnderwater",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C11"
+ },
+ {
+  "seen_id": "A-S28",
+  "title": "Spamming realizeRestakerInterest creates many tiny DefaultStakerRewards distributions (claim gas bloat for restakers)",
+  "where": "BorrowLogic.sol:realizeRestakerInterest -> SymbioticNetworkMiddleware.sol:distributeRewards",
+  "test_file": null,
+  "test_name": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "needs real Symbiotic DefaultStakerRewards + vault"
+ },
+ {
+  "seen_id": "A-S29",
+  "title": "StakedCap first-depositor share inflation via donate+notify",
+  "where": "StakedCap.sol:totalAssets/notify",
+  "test_file": null,
+  "test_name": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "OZ ERC4626 virtual share/asset offset likely mitigates; not tested"
+ },
+ {
+  "seen_id": "A-S30",
+  "title": "middleware.distributeRewards feeAllowed: if staker-rewards adminFee raised above feeAllowed, distributeRewards reverts -> same repay/liquidate DoS as A-C01",
+  "where": "SymbioticNetworkMiddleware.sol:distributeRewards",
+  "test_file": null,
+  "test_name": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "DefaultStakerRewards: `if (maxAdminFee < adminFee_) revert HighAdminFee();` (line 194); depends on who holds ADMIN_FEE_SET_ROLE"
+ }
+]

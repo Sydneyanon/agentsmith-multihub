@@ -1,0 +1,111 @@
+[
+ {
+  "id": "C-01",
+  "tier": "judges-call",
+  "title": "liquidate() closes the liquidation window using health measured after the repay but before the slash; agent still unhealthy, honest liquidators blocked until reopen + grace, bonus reset (agent can repeat it on itself)",
+  "contract": "LiquidationLogic",
+  "functions": [
+   "LiquidationLogic.liquidate",
+   "LiquidationLogic._closeLiquidation",
+   "ValidationLogic.validateLiquidation",
+   "ViewLogic.bonus"
+  ],
+  "severity": "Medium",
+  "condition": "agent unhealthy but not in emergency (coverage*emergencyThreshold >= debt), window open and past grace; someone (any address, incl. the agent) liquidates an amount x with D - C*LT <= x and (C - x(1+b))*LT < D - x (deploy params: 5000 debt, 7000 coverage, LT 0.7 -> x in [100, ~377) USDC)",
+  "root_cause": "`(,,,,, health) = ViewLogic.agent(...); if (health >= 1e27) _closeLiquidation(...)` runs before `IDelegation.slash(...)`, so coverage still includes the collateral about to be slashed",
+  "impact": "Proven: after a 200 USDC liquidation by the agent itself, liquidationStart=0 while health = 0.9907e27; next liquidate reverts LiquidationExpired; after reopen, bonus=0 and liquidate reverts GracePeriodNotOver for 1h; repeated 6 cycles keeping the agent unhealthy and unliquidated by others. Who loses: cUSD holders bear prolonged exposure to an unhealthy agent; restakers pay the bonus to the agent's own self-liquidation; liquidators lose the ramped bonus.",
+  "doubt": "delay only: emergency path (coverage*0.9 < debt) still liquidates immediately, and each cycle repays some debt so health slowly improves; no direct fund loss shown",
+  "test_file": "workspace/test/review/C/C_Chain.t.sol",
+  "test_name": "test_C01_liquidationClosesWindowWhileUnhealthy, test_C01b_repeatedWindowResets",
+  "property_sketch": "after liquidate, liquidationStart==0 => health (after slash) >= 1e27",
+  "links": [
+   "F-91",
+   "F-10",
+   "F-07"
+  ],
+  "chain": [
+   "Price/coverage move makes agent unhealthy and someone opens the window (ordinary).",
+   "Any caller (agent included) liquidates a small amount; health is recomputed after repay but before slash (F-91) and is >= 1 so the window closes.",
+   "The slash then lowers coverage: agent unhealthy again with window closed (same family as F-10: post-liquidation math ignores the slash).",
+   "Honest liquidators revert (LiquidationExpired / GracePeriodNotOver) and the bonus ramp restarts; repeatable each cycle."
+  ]
+ },
+ {
+  "id": "C-02",
+  "tier": "judges-call",
+  "title": "repay() splits interest against the GLOBAL reserve.debt, so an agent's own vault interest is paid into the vault as principal and the interestReceiver (FeeAuction -> stcUSD) gets nothing while other agents still owe",
+  "contract": "BorrowLogic",
+  "functions": [
+   "BorrowLogic.repay"
+  ],
+  "severity": "Low",
+  "condition": "more than one agent has debt in the reserve and realizeInterest was not called before a repay",
+  "root_cause": "`if (repaid > reserve.unrealizedInterest[agent] + reserve.debt) interestRepaid = ...` compares with total reserve debt, not the agent's principal",
+  "impact": "Proven: agent pays 1348.17 USDC (1000 principal + interest) in full; interestReceiver receives 0; vault totalBorrows drops by 1348.17 (credited as principal). Yield to stcUSD is delayed until someone calls realizeInterest or the last agent repays.",
+  "doubt": "timing only: totals are conserved and permissionless realizeInterest later moves the amount to interestReceiver; loss only if combined with a later default (untested U-2)",
+  "test_file": "workspace/test/review/C/C_Chain.t.sol",
+  "test_name": "test_C02_repayInterestRoutedToVaultWhenOthersOwe",
+  "property_sketch": "full repay by an agent sends (balance - principal - restaker part) to interestReceiver",
+  "links": [
+   "F-28"
+  ],
+  "chain": [
+   "Two agents borrow; interest accrues (ordinary).",
+   "Agent 1 repays in full; split uses global reserve.debt so all goes to the vault as principal.",
+   "interestReceiver gets 0 until realizeInterest (F-28) is called by someone."
+  ]
+ },
+ {
+  "id": "C-03",
+  "tier": "judges-call",
+  "title": "StakedCap (stcUSD) first-depositor inflation: 1-wei deposit + donation + notify makes a later deposit smaller than the donation mint 0 shares",
+  "contract": "StakedCap",
+  "functions": [
+   "StakedCap.notify",
+   "StakedCap.totalAssets",
+   "ERC4626.deposit"
+  ],
+  "severity": "Medium",
+  "condition": "stcUSD supply ~0 (launch); attacker deposits 1 wei, donates X cUSD, calls notify, waits lockDuration (24h) with no other deposit; victim deposits D < X/2... (shown X=1000, D=400)",
+  "root_cause": "OZ ERC4626 with decimalsOffset 0 and permissionless notify(); deposit does not revert on 0 shares",
+  "impact": "Proven: victim deposits 400 cUSD and gets 0 shares; attacker redeems 1 share for 700 cUSD (attacker net -300, victim -400).",
+  "doubt": "griefing, not profitable for attacker; needs empty vault at launch and a 24h wait with no other depositor; deployer may seed",
+  "test_file": "workspace/test/review/C/C_Misc.t.sol",
+  "test_name": "test_C03_stakedCap_inflationVictimGetsZeroShares",
+  "property_sketch": "deposit(a>0) mints >0 shares or reverts",
+  "links": [
+   "F-47",
+   "F-19"
+  ],
+  "chain": [
+   "Attacker deposits 1 wei into empty stcUSD (F-47).",
+   "Donates and calls permissionless notify; after 24h vest totalAssets jumps (F-19 mechanism).",
+   "Victim deposit < donation mints 0 shares; value goes to attacker's share and the virtual share."
+  ]
+ },
+ {
+  "id": "C-04",
+  "tier": "judges-call",
+  "title": "Delegation.slashTimestamp underflows `(epoch() - 1)` during epoch 0, reverting coverage/slashableCollateral/borrow/liquidate",
+  "contract": "Delegation",
+  "functions": [
+   "Delegation.slashTimestamp",
+   "Delegation.coverage",
+   "Delegation.slashableCollateral"
+  ],
+  "severity": "Low",
+  "condition": "block.timestamp < epochDuration",
+  "root_cause": "unchecked assumption epoch() >= 1",
+  "impact": "Proven revert in epoch 0",
+  "doubt": "unreachable on Ethereum mainnet (timestamp ~1.7e9 >> any epoch duration); no loss",
+  "test_file": "workspace/test/review/C/C_Chain.t.sol",
+  "test_name": "test_C04_slashTimestampUnderflowEpochZero",
+  "property_sketch": "slashTimestamp never reverts",
+  "links": [
+   "F-68"
+  ],
+  "chain": [
+   "epoch()==0 -> (0-1) underflow -> revert in every coverage read."
+  ]
+ }
+]

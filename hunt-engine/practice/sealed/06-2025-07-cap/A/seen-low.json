@@ -1,0 +1,132 @@
+[
+ {
+  "title": "Per-call flooring of restaker interest, permissionless poke",
+  "where": "BorrowLogic.sol:realizeRestakerInterest",
+  "why": "dust per call; griefer pays gas every block (economically irrational except for the agent at small debts); needs 6-decimal asset"
+ },
+ {
+  "title": "Stranded restaker rewards swept to another agent",
+  "where": "Delegation.sol:distributeRewards",
+  "why": "agent with 0 coverage is being liquidated anyway; the rightful restakers have left"
+ },
+ {
+  "title": "Liquidation window stays open after recovery",
+  "where": "LiquidationLogic.sol:liquidate / ViewLogic.sol:bonus",
+  "why": "anyone (incl. agent) can call closeLiquidation when healthy; may be seen as design"
+ },
+ {
+  "title": "minBorrow > debt underflow on partial repay",
+  "where": "BorrowLogic.sol:repay",
+  "why": "needs a setting (admin)"
+ },
+ {
+  "title": "maxLiquidatable ignores bonus",
+  "where": "ViewLogic.sol:maxLiquidatable",
+  "why": "no direct loss; more liquidation rounds"
+ },
+ {
+  "title": "Permissionless realizeInterest borrows interest out of vault, lowering burnable balance",
+  "where": "BorrowLogic.sol:realizeInterest",
+  "why": "known-issue: contest-README design choices: \"We have the ability to use funds in the vault to realize interest for both the stcUSD token and restakers. These are in two different functions, realizeRestakerInterest and realizeInterest.\" (its use as a DoS trigger is kept in A-C01)"
+ },
+ {
+  "title": "Mint fee charged at post-mint ratio; splitting saves fee",
+  "where": "MinterLogic.sol:amountOut/_applyFeeSlopes",
+  "why": "needs a setting (slopes>0); gas for splitting"
+ },
+ {
+  "title": "Whole-supply burn has zero fee",
+  "where": "MinterLogic.sol:_amountOutBeforeFee",
+  "why": "burning full supply into one asset only possible for single-asset vault / last holder; dust"
+ },
+ {
+  "title": "Burn allowed for vault-paused asset",
+  "where": "VaultLogic.sol:burn",
+  "why": "may be intended (exit always open)"
+ },
+ {
+  "title": "FractionalReserve divest underflow with yield",
+  "where": "FractionalReserveLogic.sol:divest(asset,amount)",
+  "why": "temporary; public workaround (realizeInterest) exists"
+ },
+ {
+  "title": "Reserve cap 255 off-by-one",
+  "where": "ReserveLogic.sol:addAsset",
+  "why": "needs a setting; irrelevant given A-C05"
+ },
+ {
+  "title": "AgentConfiguration bit lost for id>=128",
+  "where": "AgentConfiguration.sol:setBorrowing/isBorrowing",
+  "why": "needs a setting (admin must list >128 assets)"
+ },
+ {
+  "title": "VaultAdapter multiplier initialised to 0",
+  "where": "VaultAdapter.sol:_applySlopes",
+  "why": "needs adapter deployed+config; ends once utilization falls below kink"
+ },
+ {
+  "title": "VaultAdapter.rate permissionless + truncated elapsed*rate freezes multiplier",
+  "where": "VaultAdapter.sol:rate/_applySlopes; RateOracle.sol:utilizationRate",
+  "why": "needs a setting ($.rate chosen by admin); VaultAdapter not wired by the repo deploy scripts (still in scope); attacker gas"
+ },
+ {
+  "title": "PriceOracle _isStale underflow on future timestamp",
+  "where": "PriceOracle.sol:_isStale",
+  "why": "Chainlink never returns future timestamps"
+ },
+ {
+  "title": "StakedCap notify dust grief",
+  "where": "StakedCap.sol:notify",
+  "why": "delay only, no loss; design of 24h release"
+ },
+ {
+  "title": "FeeAuction partial buy resets price",
+  "where": "FeeAuction.sol:buy",
+  "why": "self-harm-only for the buyer; remaining assets sold next cycle"
+ },
+ {
+  "title": "_verifyVault ignores operatorNetworkReceiver",
+  "where": "SymbioticNetworkMiddleware.sol:_verifyVault/_getVaultInfo",
+  "why": "README: vaults added by admin with correct config from Cap's factory (trusted config)"
+ },
+ {
+  "title": "Middleware.slash ignores ISlasher.slash return value and transfers requested amount from own balance",
+  "where": "SymbioticNetworkMiddleware.sol:slash",
+  "why": "untested: needs real Symbiotic slasher/burner; amount requested equals slasher.slashableStake view so mismatch only if Symbiotic computes differently"
+ },
+ {
+  "title": "DebtToken rate cached until mint/burn",
+  "where": "DebtToken.sol:_updateIndex",
+  "why": "lazy update by design; anyone can poke via realizeRestakerInterest"
+ },
+ {
+  "title": "Vault pauseProtocol blocks Lender repay/liquidate",
+  "where": "Vault.sol:repay/borrow",
+  "why": "needs a setting (trusted admin pause); untrusted account cannot pause (shown)"
+ },
+ {
+  "title": "Redeem all-or-nothing when one asset fully lent",
+  "where": "VaultLogic.sol:redeem",
+  "why": "burn of other assets still available; design"
+ },
+ {
+  "title": "No bonus when coverage <= debt",
+  "where": "ViewLogic.sol:bonus",
+  "why": "design choice to avoid over-slashing"
+ },
+ {
+  "title": "Spamming realizeRestakerInterest creates many tiny DefaultStakerRewards distributions (claim gas bloat for restakers)",
+  "where": "BorrowLogic.sol:realizeRestakerInterest -> SymbioticNetworkMiddleware.sol:distributeRewards",
+  "why": "untested: needs real Symbiotic DefaultStakerRewards + vault"
+ },
+ {
+  "title": "StakedCap first-depositor share inflation via donate+notify",
+  "where": "StakedCap.sol:totalAssets/notify",
+  "why": "untested: OZ ERC4626 virtual share/asset offset likely mitigates; not tested"
+ },
+ {
+  "title": "middleware.distributeRewards feeAllowed: if staker-rewards adminFee raised above feeAllowed, distributeRewards reverts -> same repay/liquidate DoS as A-C01",
+  "where": "SymbioticNetworkMiddleware.sol:distributeRewards",
+  "why": "untested: DefaultStakerRewards: `if (maxAdminFee < adminFee_) revert HighAdminFee();` (line 194); depends on who holds ADMIN_FEE_SET_ROLE"
+ }
+]
