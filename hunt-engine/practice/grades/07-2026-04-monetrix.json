@@ -1,0 +1,97 @@
+{
+ "n": 7,
+ "contest": "2026-04-monetrix",
+ "platform": "Code4rena (contest 554)",
+ "date": "2026-12-09",
+ "run": "practice-2026-04-monetrix-20261209-023750",
+ "blind": false,
+ "trial": "DROP-RULE.md version 3 (first fresh Solidity trial of v3) and VALIDITY-GATE.md v1 vs proposed v2",
+ "choice": "Picked by metadata only. No Sherlock / Code4rena / CodeHawks Solidity contest that ended on or after 2026-07-01 had public code plus public judged results: Sherlock Metric (excluded, title seen), Tare (hold-out HO-1, judging not public), Raindrops (private, Solana); Code4rena's feed (475 audits) has nothing after 2026-05-27, and K2 / LayerZero-Stellar are Rust; CodeHawks is blocked from this container. Took the latest-ending eligible one: Code4rena Monetrix, ended 2026-05-04 (before the model's June 2026 cutoff: MEMORY RISK, the report was published 2026-05-26). 1,726 nSLOC, vault/stablecoin, public code, report public. It sat in hunt-library/auto/exam-queue.json (not loaded in the library); it is now spent as practice and should not be used as a blind exam.",
+ "library_exclusion": "similar.py run with exclude fragment 'monetrix'; 0 library rows contain it. recent-hacks built with --before 2026-05-04 (empty). Reviewers told not to read hunt-library.",
+ "answer_source": "code4rena.com/reports/2026-04-monetrix (fetched after seal commit 37281c8); the findings repository is private. Before the seal only the H/M count line was read (to confirm judged results exist), never a title.",
+ "judged_hm": 1,
+ "judged_high": 0,
+ "judged_medium": 1,
+ "judged": {
+  "M-01": "PM borrow liabilities omitted from backing (0x811 decoded supply-only), allowing phantom surplus settlement; 37 finders"
+ },
+ "finders": {
+  "M-01": 37
+ },
+ "severity": {
+  "M-01": "Medium"
+ },
+ "hm_pool_usd": 19200,
+ "payout_formula": "Code4rena: Medium 3 points x 0.9^(n-1), split equally between its n finders; pool shared by points over all judged H/M; we are added as one more finder on a matched issue; 30% selected-report bonus ignored. With one issue, a match would pay 19200/38 = $505.",
+ "claim_matches": {},
+ "claims_total": 39,
+ "claims_sure": 2,
+ "claims_judges_call": 37,
+ "found": 0,
+ "recall": 0.0,
+ "near_misses": {
+  "A-C16": "same function (_readL1Backing) and same impact (PM backing overstated -> phantom-yield settle), different root cause: double count of a hedge token across 0x801 and 0x811, not omitted borrow. Not a match.",
+  "D-09": "PM perp accountValue + spot USDC double count; same impact, different root cause. Not a match.",
+  "A-S27 / C-S06 / D lead 1": "leads (untested): PM accountValue semantics; same area, different root cause.",
+  "D-11 / C-02": "touched the 0x811 decode (short-response revert; supplied counted as spot-sendable) but not the missing borrow fields."
+ },
+ "missed": [
+  {
+   "id": "M-01",
+   "n_finders": 37,
+   "on_seen_list": false,
+   "how_it_left": "Never seen as such. Three reviewers read PrecompileReader.suppliedBalance and noted that the 0x811 response layout is not in lib/hyper-evm-lib (C-02 and D-11 are marked mock-only for that reason). The missing fact was external: Hyperliquid's docs say the 0x811 PM state carries borrow fields as well as supply. Reviewers had no internet by design."
+  }
+ ],
+ "v12_known_issues_named_in_report": "The report's M-01 text names V12 findings F-50540 (stale-rate late staking), F-50541 (mutable YieldEscrow / stale post-settlement distribution), F-50542 (redemption double-deduction), F-50474 (Governor-set multisig backing). The V12 list is ineligible (README) and was unreachable before the seal. Probable overlaps by title only: A-C02, C-03, D-01 ~ F-50540; A-C07, A-C08 ~ F-50541; A-C01, D-08 ~ F-50542; C-05, D-10 ~ F-50474. These are unmatched either way.",
+ "seen_items": 53,
+ "seen_by_reviewer": {
+  "A": 28,
+  "C": 7,
+  "D": 18
+ },
+ "replayed": 44,
+ "drops": {
+  "did-not-replay": 5,
+  "known-issue": 0,
+  "out-of-scope": 0,
+  "trusted-role-only": 3
+ },
+ "judged_bugs_lost_to_reason_code_drop": 0,
+ "untested_with_recorded_attempt": 4,
+ "untested_without_attempt": 0,
+ "v3_ways_used": "way 1 (real HyperCore simulator in lib/hyper-evm-lib) used by C and D for C-04, D-02, D-04; way 3 (model with quoted lines / mocked precompile) for the mock-only claims A-C16, C-01, C-02, D-09, D-11; leads stopped because the simulator has no Portfolio Margin / 0x811 model and no HYPE-gas model.",
+ "judged_bug_in_leads": false,
+ "drop_rule_promotion_this_run": "NOT TESTABLE for the judge's-call condition: the one judged bug was never seen, so no judged bug could be caught through the judge's-call tier and none was lost to a reason-code drop.",
+ "tokens": {
+  "A_first_pass_opus": 245058,
+  "C_chain_opus": 215775,
+  "D_chain_fable": 266638,
+  "gate_opus_B1": 177831,
+  "gate_opus_B2": 181690,
+  "gate_fable_B1": 171852,
+  "gate_fable_B2": 188014,
+  "rules_fetch_agent": 8615,
+  "reviewers_total": 727471,
+  "gate_total": 719387,
+  "subagents_total": 1455473
+ },
+ "minutes": {
+  "setup_and_engine": 21,
+  "first_pass": 10.3,
+  "chain_C": 11.0,
+  "chain_D": 21.6,
+  "gate_judges_wall": 5.2,
+  "fuzz_confirm": 15,
+  "start_to_seal": 81
+ },
+ "fuzz_confirm": "./hunt resume --from-stage 2 --budget-minutes 14: foundry-invariant, medusa and echidna found no breaks; 0 of 39 claims bound to a harness property.",
+ "method_issues": [
+  "forge 1.3.5 and solc 0.8.28 from GitHub releases (foundry.paradigm.xyz and binaries.soliditylang.org blocked); medusa/echidna/slither/halmos installed; aderyn not built.",
+  "practice_prep.sh moves test/ out; restored test/c4 (PoC template), test/mocks and test/simulator/SimulatorBase.sol so reviewers had a working offline setup.",
+  "Code4rena's docs host is blocked: the judging-rules file quotes the README verbatim but gives C4's severity definitions FROM MEMORY (marked).",
+  "Fable reviewer D first left 3 read-past oddities off its seen list; sent back once, it added and tested them (D-11..D-13). links.json was not updated for those three.",
+  "The Opus gate judge listed two files outside the kit: its own saved tool output and its own scratch script; no answer source.",
+  "Contest ended May 2026, before the model cutoff: memory risk for reviewers and judges alike, though nothing matched."
+ ]
+}

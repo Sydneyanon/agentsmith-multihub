@@ -1,0 +1,79 @@
+[
+ {
+  "seen_id": "C-S01",
+  "title": "PM supplied USDC counted as spot-sendable in _sendL1Bridge",
+  "where": "src/core/MonetrixVault.sol:_sendL1Bridge",
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C01_pmSuppliedCountedAsSpotSendable",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "C-02"
+ },
+ {
+  "seen_id": "C-S02",
+  "title": "Chain: dropped principal send zeroes outstandingL1Principal -> redemptions stranded",
+  "where": "src/core/MonetrixVault.sol:bridgePrincipalFromL1",
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C02_droppedSendStrandsRedemptions",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "C-01"
+ },
+ {
+  "seen_id": "C-S03",
+  "title": "JIT sUSDM stake between settle and distributeYield",
+  "where": "src/core/MonetrixVault.sol:distributeYield",
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C03_jitStakeBetweenSettleAndDistribute",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "C-03"
+ },
+ {
+  "seen_id": "C-S04",
+  "title": "No spot<->perp USDC class transfer: HLP/perp USDC unbridgeable by Operator",
+  "where": "src/core/ActionEncoder.sol + MonetrixVault.sol:depositToHLP/withdrawFromHLP/_sendL1Bridge",
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C04_hlpProceedsStuckInPerp",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "C-04"
+ },
+ {
+  "seen_id": "C-S05",
+  "title": "keeperBridge(Multisig) booked as Vault principal",
+  "where": "src/core/MonetrixVault.sol:keeperBridge",
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C05_multisigBridgeBookedAsVaultPrincipal",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "C-05"
+ },
+ {
+  "seen_id": "C-S06",
+  "title": "Lead A-S27/F-59: PM perp accountValue may include spot/supplied USDC -> backing double count",
+  "where": "src/core/MonetrixAccountant.sol:_readL1Backing",
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C_lead_pmAccountValue_attempt",
+  "replayed": null,
+  "disposition": "untested",
+  "attempt": {
+   "test_file": "test/review/C/ReviewC.t.sol",
+   "test_name": "test_C_lead_pmAccountValue_attempt",
+   "command": "cd workspace && forge test --offline --match-path test/review/C/ReviewC.t.sol --match-test lead -vv",
+   "stopped_at": "Way 1: lib/hyper-evm-lib simulator has no Portfolio Margin and no 0x811; its 0x80F handler decodes a bare address (PrecompileSim.sol:98-100) vs the real (uint32,address) call (PrecompileLib.sol:264-270), so the Vault's accountValue reads 0 (test asserts this). Way 3: no real PM/unified-account source anywhere in the repo to quote, so any model would be an unquoted mock. Ways 2/4 do not apply.",
+   "way_tried": "1"
+  }
+ },
+ {
+  "seen_id": "C-S07",
+  "title": "Chain link: untrusted redeemer keeps settle blocked long enough to make yield lumpy (F-01 -> C-03)",
+  "where": "src/core/MonetrixAccountant.sol:distributableSurplus",
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C07_redeemGriefCannotKeepSettleBlocked_noReplay",
+  "replayed": false,
+  "disposition": "dropped",
+  "reason_code": "did-not-replay",
+  "evidence": "Test asserts settle reverts while unfunded, then one routine fundRedemptions(0) unblocks settle in the same block (totalSettledYield 20e6): the block does not persist."
+ }
+]

@@ -1,0 +1,90 @@
+Compiling 1 files with Solc 0.8.28
+Solc 0.8.28 finished in 40.82s
+Compiler run successful with warnings:
+Warning (3628): This contract has a payable fallback function, but no receive ether function. Consider adding a receive ether function.
+  --> test/review/A/ABase.sol:45:1:
+   |
+45 | contract A_MockPrecompile {
+   | ^ (Relevant source part starts here and spans across multiple lines).
+Note: The payable fallback function is defined here.
+  --> test/review/A/ABase.sol:52:5:
+   |
+52 |     fallback(bytes calldata data) external payable returns (bytes memory) {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 2 tests for test/review/C/ReviewC.t.sol:ReviewCSim
+[PASS] test_C04_hlpProceedsStuckInPerp() (gas: 1415304)
+[PASS] test_C_lead_pmAccountValue_attempt() (gas: 182296)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 7.23ms (2.70ms CPU time)
+
+Ran 13 tests for test/review/D/ReviewD.t.sol:ReviewD
+[PASS] test_D01_jitStakeCapturesPeriodYield() (gas: 947832)
+Logs:
+  attacker profit (USDM, 6dp): 566999999
+  honest staker gain (USDM, 6dp): 63000000
+
+[PASS] test_D02_droppedL1SendsExhaustPrincipalCounter_redemptionsStuck() (gas: 630042)
+[PASS] test_D03_pauseOperatorFreezesRedemptionPayout() (gas: 398558)
+[PASS] test_D05_rateDecreasesOnDeposit() (gas: 679990)
+Logs:
+  rate before: 211000000000000
+  rate after : 210999932475994
+
+[PASS] test_D07_oneWeiDonationRevertsExactShortfallCalls() (gas: 573822)
+[PASS] test_D08_usdmPauseBlocksWholeDistribution() (gas: 542872)
+[PASS] test_D09_dustRedeemRevertsFullDistributableSettle() (gas: 661741)
+[PASS] test_D12_mockOnly_pmAccountValueIncludesSpot_phantomYieldSettles() (gas: 640782)
+[PASS] test_D13_catchUpSettleExceedsInjectionCap_distributionBricked() (gas: 827533)
+[PASS] test_D14_multisigBridgedPrincipalHasNoReturnPath() (gas: 600065)
+[PASS] test_D16_mockOnly_hedgeRegistersUnactivatedSlot_backingReverts() (gas: 667438)
+[PASS] test_D17_weiDecimalsBelowPerpSzDecimals_backingReverts() (gas: 992304)
+[PASS] test_D18_freeDepositRedeemCycleHoldsTvlCap() (gas: 566589)
+Suite result: ok. 13 passed; 0 failed; 0 skipped; finished in 12.52ms (8.82ms CPU time)
+
+Ran 5 tests for test/review/C/ReviewC.t.sol:ReviewC
+[PASS] test_C01_pmSuppliedCountedAsSpotSendable() (gas: 547482)
+[PASS] test_C02_droppedSendStrandsRedemptions() (gas: 609180)
+[PASS] test_C03_jitStakeBetweenSettleAndDistribute() (gas: 947684)
+[PASS] test_C05_multisigBridgeBookedAsVaultPrincipal() (gas: 530181)
+[PASS] test_C07_redeemGriefCannotKeepSettleBlocked_noReplay() (gas: 660307)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 10.51ms (7.02ms CPU time)
+
+Ran 4 tests for test/review/D/ReviewDSim.t.sol:ReviewDSim
+[PASS] test_D04_sim_noUsdClassTransfer_hlpProceedsStuckInPerpClass() (gas: 1542125)
+[PASS] test_D06_sim_pmAccountValue_attempt() (gas: 200131)
+[PASS] test_D10_sim_bridgeWithoutHypeGas_attempt() (gas: 1100304)
+[PASS] test_D11_sim_duplicateBridgeSameBlock_counterDrift() (gas: 1475689)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 8.90ms (5.38ms CPU time)
+
+Ran 27 tests for test/review/A/ReviewA.t.sol:ReviewA
+[PASS] test_A01_pendingRedeemDoubleCountedBlocksSettle() (gas: 669282)
+[PASS] test_A02_emptySusdmFrontrunCapturesUserShare() (gas: 880440)
+[PASS] test_A03_pauseOperatorDoesNotFreezeAccountantOperatorFns() (gas: 108335)
+[PASS] test_A04_aclUpgradeNotGatedByUpgrader() (gas: 5715830)
+[PASS] test_A05_susdmDecimalsMismatch() (gas: 293513)
+[PASS] test_A06_gate4CapAccumulatesOverGap() (gas: 338560)
+[PASS] test_A07_yieldEscrowDonationBypassesGates() (gas: 535120)
+[PASS] test_A07b_yieldEscrowDonationDoSDistribute() (gas: 553823)
+[PASS] test_A08_yieldRebridgeInflatesOutstandingPrincipal() (gas: 458353)
+[PASS] test_A09_operatorHedgeNoPriceBound() (gas: 275638)
+[PASS] test_A10_setRedeemEscrowStrandsClaims() (gas: 1400651)
+[PASS] test_A11_claimNotFifo() (gas: 537740)
+[PASS] test_A12_yieldShortfallIgnoresRedemptionShortfall() (gas: 611723)
+[PASS] test_A13_maxDepositNonZeroWhenUsdmPaused() (gas: 283000)
+[PASS] test_A14_A15_encoderUnitsAndNaming() (gas: 291079)
+[PASS] test_A16_spotAndSuppliedHedgeBothCounted() (gas: 997645)
+[PASS] test_A17_removeTradeableAssetDropsBacking() (gas: 633487)
+[PASS] test_A18_multisigRegistrySurvivesVaultSwap() (gas: 233082)
+[PASS] test_A19_inv4BrokenByDonation() (gas: 212041)
+[PASS] test_A20_dustSupplyYieldLost() (gas: 874355)
+[PASS] test_A21_bridgeCheckCountsHeldUsdc() (gas: 535444)
+[PASS] test_A22_hlpLockUnit_noReplay() (gas: 107915)
+[PASS] test_A23_depositWhenUndercollateralized() (gas: 519647)
+[PASS] test_A24_escrowDepositOnlySusdm_noReplay() (gas: 11562)
+[PASS] test_A25_distributeYieldReentrancy_noReplay() (gas: 667589)
+[PASS] test_A26_perpPxNoContractMultiplier() (gas: 754794)
+[PASS] test_A27_pmAccountValuePlusSpot_attempt() (gas: 179183)
+Suite result: ok. 27 passed; 0 failed; 0 skipped; finished in 18.74ms (9.75ms CPU time)
+
+Ran 5 test suites in 19.90ms (57.90ms CPU time): 51 tests passed, 0 failed, 0 skipped (51 total tests)

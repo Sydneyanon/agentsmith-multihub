@@ -1,0 +1,391 @@
+[
+ {
+  "id": "D-01",
+  "tier": "sure",
+  "title": "Yield is injected as an instant step: a stake made one block before distributeYield and cooled down right after takes a pro-rata share of the whole period's yield (30-day catch-up settle: attacker takes 90%)",
+  "contract": "sUSDM / MonetrixVault",
+  "functions": [
+   "MonetrixVault.distributeYield",
+   "sUSDM.injectYield",
+   "sUSDM.deposit",
+   "sUSDM.cooldownShares"
+  ],
+  "severity": "Medium",
+  "condition": "Any distributeYield (Operator tx, visible/predictable). Bigger when a settle covers a long gap (F-06: Gate 4 cap accrues with elapsed time) or a large one-off surplus.",
+  "root_cause": "injectYield raises totalAssets in one step with no vesting/streaming and no minimum staking time; cooldownShares fixes the USDM amount at request time, so the entrant needs zero time staked.",
+  "impact": "Honest stakers lose the yield they earned over the period. Test: honest 100k USDM staked 30 days gets 63 USDM instead of 630; attacker who staked 900k for one block takes 567 USDM (90%) and exits via cooldown. Cost to attacker: capital idle for unstakeCooldown (3 days default, Governor may set 1 minute).",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D01_jitStakeCapturesPeriodYield",
+  "property_sketch": "yield received by a staker over [t0,t1] should be proportional to time-weighted stake, not to stake at the instant of distributeYield",
+  "links": [
+   "F-06",
+   "F-26",
+   "F-02",
+   "F-01"
+  ],
+  "chain": [
+   "F-06: no settle for 30 days, Gate 4 cap accrues, one settle declares the whole gap's yield.",
+   "New root: injectYield is a step with no vesting; attacker stakes 9x the pool one block before distributeYield.",
+   "cooldownShares right after locks principal + captured yield; claimUnstake after cooldown pays it out."
+  ],
+  "doubt": "Loss is shown, but judges often treat just-in-time staking on step-yield vaults as design (capital sits idle for the cooldown, and staying staked earns the same per distribution)."
+ },
+ {
+  "id": "D-02",
+  "tier": "judges-call",
+  "title": "outstandingL1Principal is decremented when the bridge-back is REQUESTED; a send L1 later drops is never restored, so retries/duplicates exhaust the counter and both bridgePrincipalFromL1 and emergencyBridgePrincipalFromL1 revert while principal is still on L1",
+  "contract": "MonetrixVault",
+  "functions": [
+   "bridgePrincipalFromL1",
+   "emergencyBridgePrincipalFromL1",
+   "_sendL1Bridge",
+   "claimRedeem"
+  ],
+  "severity": "Medium",
+  "condition": "An L1 send is dropped after the EVM tx succeeded: two bridge calls in the same block (retry or second Operator key; bounds use the same shortfall and the same L1 read), or USDC on hold in resting orders (F-19).",
+  "root_cause": "The counter and the bounds (shortfall, L1 spot total) do not net in-flight sends and nothing reconciles the counter with what L1 actually executed; the Governor emergency path uses the same counter.",
+  "impact": "Proven on the real lib simulator: two same-block bridgePrincipalFromL1(500) calls, L1 executes one, counter goes 1000 -> 0 with 500 principal still on L1; afterwards Operator and Governor bridge calls revert 'invalid bridge amount'. Mock variant: all USDC on hold, two routine retries, counter 0, user's matured claimRedeem reverts 'insufficient liquidity'. Redeemers wait until a Governor emergencyRawAction (24h timelock).",
+  "doubt": "Operator-driven (trusted hot wallet); known-issues line on Operator 'submitting invalid params' may be read to cover it; Governor emergencyRawAction can rescue after 24h.",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewDSim.t.sol",
+  "test_name": "test_D11_sim_duplicateBridgeSameBlock_counterDrift",
+  "extra_tests": [
+   "test/review/D/ReviewD.t.sol:test_D02_droppedL1SendsExhaustPrincipalCounter_redemptionsStuck (mock-only: hold-drop semantics)"
+  ],
+  "property_sketch": "outstandingL1Principal >= principal USDC actually still on L1; emergency bridge must not depend on a counter that can drift to 0",
+  "links": [
+   "F-19",
+   "F-39",
+   "F-11"
+  ],
+  "chain": [
+   "F-19: _sendL1Bridge guard passes although L1 will drop the send (hold, or a second send in the same block).",
+   "Counter is decremented anyway; a routine retry decrements it again until it is 0.",
+   "bridgePrincipalFromL1 and emergencyBridgePrincipalFromL1 both require amount <= outstandingL1Principal and revert.",
+   "Last in line: redeemers whose claimRedeem reverts until a 24h Governor raw action."
+  ]
+ },
+ {
+  "id": "D-03",
+  "tier": "judges-call",
+  "title": "Guardian pauseOperator freezes redemption payouts: fundRedemptions is the only path from Vault USDC to RedeemEscrow and it is operator-pause gated",
+  "contract": "MonetrixVault",
+  "functions": [
+   "pauseOperator",
+   "fundRedemptions",
+   "claimRedeem"
+  ],
+  "severity": "Low",
+  "condition": "Guardian calls pauseOperator (e.g. suspected Operator key compromise) while redemption requests are unfunded.",
+  "root_cause": "fundRedemptions has whenOperatorNotPaused and there is no permissionless/Governor funding path; NatSpec says user-facing functions are unaffected by operatorPaused.",
+  "impact": "Proven: Vault holds 1000 USDC, user's matured 1000 USDM claim reverts 'RedeemEscrow: insufficient liquidity' and fundRedemptions reverts 'operator paused' while vault.paused()==false.",
+  "doubt": "Guardian is trusted; temporary (until unpauseOperator); close to known-issue 'refusing to call fundRedemptions'.",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D03_pauseOperatorFreezesRedemptionPayout",
+  "property_sketch": "operatorPaused must not make a matured claimRedeem revert when Vault EVM USDC >= amount",
+  "links": [
+   "F-03",
+   "F-11"
+  ],
+  "chain": [
+   "F-03 family: pauseOperator scope differs from its documentation.",
+   "Ordinary event: users have matured redeem requests.",
+   "claimRedeem reverts although the Vault holds the USDC."
+  ]
+ },
+ {
+  "id": "D-04",
+  "tier": "judges-call",
+  "title": "Vault has no USD class transfer: USDC is bridged into the L1 spot class, HLP deposits/withdrawals and perp margin live in the perp class, and _sendL1Bridge only sees spot USDC - HLP proceeds cannot be bridged back by the Operator",
+  "contract": "MonetrixVault / ActionEncoder",
+  "functions": [
+   "keeperBridge",
+   "depositToHLP",
+   "withdrawFromHLP",
+   "_sendL1Bridge",
+   "bridgePrincipalFromL1"
+  ],
+  "severity": "Medium",
+  "condition": "Vault L1 account in standard (non-unified) mode, i.e. pmEnabled=false, the initial state.",
+  "root_cause": "ActionEncoder implements actions 1,2,6,13,15 but not USD_CLASS_TRANSFER (7); keeperBridge always uses SPOT_DEX; vault transfers use the perp balance (lib CoreExecution.executeVaultTransfer).",
+  "impact": "Proven on the real lib simulator: (1) depositToHLP after keeperBridge is silently dropped (equity stays 0); (2) once funds are in HLP and withdrawn, 1000 USDC sits in the perp class, bridgePrincipalFromL1 reverts 'L1 USDC insufficient' and the user's claimRedeem reverts. Only Governor emergencyRawAction (24h) can move it.",
+  "doubt": "If the Vault account runs in HL unified/portfolio-margin mode spot USDC may serve directly; today positions are meant to sit on the multisig; Governor raw action exists.",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewDSim.t.sol",
+  "test_name": "test_D04_sim_noUsdClassTransfer_hlpProceedsStuckInPerpClass",
+  "property_sketch": "every L1 balance class the Accountant counts as backing must be bridgeable by an Operator path",
+  "links": [
+   "F-19",
+   "F-11"
+  ],
+  "chain": [
+   "Operator routine: depositToHLP / withdrawFromHLP.",
+   "Proceeds land in the perp class; no encoder action moves perp->spot.",
+   "Bank run: bridgePrincipalFromL1 reverts, claims unpaid for at least the 24h timelock."
+  ]
+ },
+ {
+  "id": "D-05",
+  "tier": "judges-call",
+  "title": "README INV-2 (rate = totalAssets/totalSupply never decreases) is broken by a plain sUSDM deposit after yield",
+  "contract": "sUSDM",
+  "functions": [
+   "deposit",
+   "mint",
+   "_decimalsOffset"
+  ],
+  "severity": "Low",
+  "condition": "Any deposit after yield was injected.",
+  "root_cause": "Shares are priced with the virtual offset (totalAssets+1)/(totalSupply+1e6), not totalAssets/totalSupply.",
+  "impact": "Proven: rate 211000000000000 -> 210999932475994 after a 100 USDM deposit. No holder loses claimable assets (virtual-price is monotone).",
+  "doubt": "Stated-invariant mismatch only; dust-sized unless supply is dust.",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D05_rateDecreasesOnDeposit",
+  "property_sketch": "",
+  "links": [
+   "F-18",
+   "F-05"
+  ],
+  "chain": [
+   "F-18: virtual shares own part of injected yield.",
+   "A later deposit is priced at the virtual rate, so totalAssets/totalSupply drops."
+  ]
+ },
+ {
+  "id": "D-06",
+  "tier": "judges-call",
+  "title": "A 1-wei USDC transfer to RedeemEscrow makes the Operator's exact-shortfall calls revert (bridgePrincipalFromL1 'invalid bridge amount', fundRedemptions 'exceeds shortfall')",
+  "contract": "MonetrixVault",
+  "functions": [
+   "bridgePrincipalFromL1",
+   "fundRedemptions",
+   "RedeemEscrow.shortfall"
+  ],
+  "severity": "Low",
+  "condition": "Operator passes amount == current shortfall; anyone front-runs with 1 wei.",
+  "root_cause": "Both calls require amount <= shortfall(), and shortfall() is balance-based so anyone can lower it.",
+  "impact": "Proven: both calls revert after a 1-wei donation. Repeatable every block for 1 wei each; delays redemption funding during a bank run.",
+  "doubt": "Operator can pass amount=0 to fundRedemptions or bridge slightly less; griefing only.",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D07_oneWeiDonationRevertsExactShortfallCalls",
+  "property_sketch": "",
+  "links": [
+   "F-11",
+   "F-01"
+  ],
+  "chain": [
+   "Bank run: Operator bridges/funds exactly the shortfall.",
+   "Griefer sends 1 wei to RedeemEscrow first.",
+   "Operator tx reverts; repeat."
+  ]
+ },
+ {
+  "id": "D-07",
+  "tier": "judges-call",
+  "title": "While USDM is paused, distributeYield reverts as a whole - the USDC shares of InsuranceFund and Foundation are blocked too",
+  "contract": "MonetrixVault",
+  "functions": [
+   "distributeYield",
+   "USDM._update"
+  ],
+  "severity": "Low",
+  "condition": "Guardian paused USDM.",
+  "root_cause": "usdm.mint for the user share reverts under USDM pause; no partial distribution.",
+  "impact": "Proven: distributeYield reverts, 30 USDC stays in YieldEscrow.",
+  "doubt": "Guardian trusted; temporary.",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D08_usdmPauseBlocksWholeDistribution",
+  "property_sketch": "",
+  "links": [
+   "F-13",
+   "F-08"
+  ],
+  "chain": [
+   "Guardian pauses USDM.",
+   "distributeYield is all-or-nothing, so every share is stuck."
+  ]
+ },
+ {
+  "id": "D-08",
+  "tier": "judges-call",
+  "title": "A 1 USDM unfunded requestRedeem in front of settle reverts a settle that proposes the full distributable amount",
+  "contract": "MonetrixVault",
+  "functions": [
+   "settle",
+   "requestRedeem"
+  ],
+  "severity": "Low",
+  "condition": "Operator proposes yield equal to the Vault's available EVM USDC / distributable surplus.",
+  "root_cause": "settle reserves RedeemEscrow.shortfall() (and Gate 3 subtracts it again, A-C01).",
+  "impact": "Proven: settle(200) reverts 'insufficient EVM USDC' after a 1 USDM request; distributableSurplus 200 -> 199. Cost: 1 USDM locked for the cooldown, repeatable.",
+  "doubt": "Overlaps first-pass A-C01 (same end effect via the Vault-side check); Operator can propose less.",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D09_dustRedeemRevertsFullDistributableSettle",
+  "property_sketch": "",
+  "links": [
+   "F-01",
+   "F-22"
+  ],
+  "chain": [
+   "F-01: an unfunded request lowers what settle may declare.",
+   "Dust request front-runs an exact settle and reverts it."
+  ]
+ },
+ {
+  "id": "D-09",
+  "tier": "judges-call",
+  "title": "MOCK-ONLY: backing sums 0x80F accountValue + 0x801 spot USDC (+0x811 supplied) with no netting - if a Portfolio-Margin/unified account reports spot collateral inside accountValue, backing doubles and phantom yield passes Gate 3",
+  "contract": "MonetrixAccountant",
+  "functions": [
+   "_readL1Backing",
+   "totalBackingSigned",
+   "settleDailyPnL"
+  ],
+  "severity": "High",
+  "condition": "pmEnabled / unified account AND real HyperCore includes spot (or supplied) USDC collateral in perp accountValue. Not verifiable offline.",
+  "root_cause": "_readL1Backing assumes perp accountValue, spot balances and supplied balances are disjoint.",
+  "impact": "Proven with mocks only: 1,000,000 USDC of collateral reads as 2,000,000 backing; Operator's routine bridgeYieldFromL1 + settle(300) succeeds and USDM becomes under-backed by the declared amount every settle (up to the APR cap).",
+  "doubt": "The modelled semantic is not in lib/hyper-evm-lib (simulator accountValue is perp-only, CoreView.sol:_previewAccountMarginSummary); first-pass lead A-S27, still unverified against the real chain.",
+  "mock_only": true,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D12_mockOnly_pmAccountValueIncludesSpot_phantomYieldSettles",
+  "property_sketch": "sum of L1 components == real account equity for every account mode",
+  "links": [
+   "F-59",
+   "F-48",
+   "F-16",
+   "F-12"
+  ],
+  "chain": [
+   "F-59: under PM, accountValue may include spot collateral.",
+   "F-12: yieldShortfall uses surplus(), so the Operator can bridge the phantom 'yield' back.",
+   "settle passes Gate 3 on phantom surplus; principal leaves as yield."
+  ]
+ },
+ {
+  "id": "D-10",
+  "tier": "judges-call",
+  "title": "keeperBridge(Multisig) books the amount into outstandingL1Principal but the bridge-back paths only read/debit the Vault's own L1 account",
+  "contract": "MonetrixVault",
+  "functions": [
+   "keeperBridge",
+   "bridgePrincipalFromL1",
+   "emergencyBridgePrincipalFromL1",
+   "_sendL1Bridge"
+  ],
+  "severity": "Low",
+  "condition": "multisigVaultEnabled (Governor setting) and Operator bridges with target Multisig.",
+  "root_cause": "_sendL1Bridge uses address(this) only; no code path pulls from the multisig account.",
+  "impact": "Proven: 1000 USDC on the multisig L1 account, user redeems, both Operator and Governor bridge calls revert 'L1 USDC insufficient'. Redemptions depend on the multisig manually sending funds.",
+  "doubt": "Multisig is a trusted party and the design note says it is temporary.",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D14_multisigBridgedPrincipalHasNoReturnPath",
+  "property_sketch": "",
+  "links": [
+   "F-11",
+   "F-09"
+  ],
+  "chain": [
+   "Operator routine: keeperBridge(Multisig).",
+   "Bank run: no on-chain path back from the multisig account."
+  ]
+ },
+ {
+  "id": "D-11",
+  "tier": "judges-call",
+  "title": "MOCK-ONLY: under pmEnabled executeHedge registers the hedge token in vaultSupplied when the order is SENT; if the slot is never activated on L1 the strict 0x811 read reverts totalBackingSigned, settle and yieldShortfall/bridgeYieldFromL1",
+  "contract": "MonetrixVault / MonetrixAccountant",
+  "functions": [
+   "executeHedge",
+   "MonetrixAccountant.notifyVaultSupply",
+   "_readL1Backing",
+   "settle",
+   "yieldShortfall"
+  ],
+  "severity": "Low",
+  "condition": "pmEnabled (Governor setting); a hedge order that does not fill (e.g. IOC miss) or a token whose 0x811 slot is not yet activated; real 0x811 answers short/reverts for an unactivated slot.",
+  "root_cause": "Registration happens at order time, not on fill, and every registered slot is read strictly (res.length >= 128).",
+  "impact": "Proven with a mocked short 0x811 response: totalBackingSigned, settle and yieldShortfall revert 'PrecompileReader: supplied balance read failed' until the Operator calls removeSuppliedEntry. Yield declaration and yield bridging are blocked meanwhile.",
+  "doubt": "0x811 behaviour for an unactivated slot is not in lib/hyper-evm-lib (mock-only); the code comment says the revert is intended to force a registry fix; Operator can remove the entry at once.",
+  "mock_only": true,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D16_mockOnly_hedgeRegistersUnactivatedSlot_backingReverts",
+  "property_sketch": "a registered supplied slot is always readable",
+  "links": [
+   "F-44",
+   "F-03",
+   "F-16"
+  ],
+  "chain": [
+   "Operator routine: executeHedge under PM registers the slot.",
+   "Order does not fill, slot not activated.",
+   "Strict read reverts every backing consumer."
+  ]
+ },
+ {
+  "id": "D-12",
+  "tier": "judges-call",
+  "title": "A listed pair whose spot weiDecimals is below the perp szDecimals makes totalBackingSigned and settle revert as soon as 1 wei of the token is held",
+  "contract": "TokenMath / PrecompileReader",
+  "functions": [
+   "TokenMath.spotNotionalUsdcFromPerpPx",
+   "PrecompileReader.spotNotionalUsdcFromPerp",
+   "MonetrixAccountant._readL1Backing"
+  ],
+  "severity": "Low",
+  "condition": "Governor lists a pair with tokenInfo.weiDecimals < perpAssetInfo.szDecimals; the Vault (or multisig) L1 account holds any amount of that token - anyone can spot-send 1 wei to it on L1.",
+  "root_cause": "require(weiDecimals >= perpSzDecimals) instead of multiplying when the difference is negative.",
+  "impact": "Proven: with weiDecimals 2, szDecimals 5 and a 1-wei balance, totalBackingSigned and settle revert 'TokenMath: invalid decimals'. Yield pipeline blocked until the Governor delists (24h).",
+  "doubt": "Needs a Governor listing of such a pair; whether any real HL pair has weiDecimals < perp szDecimals is unknown offline.",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D17_weiDecimalsBelowPerpSzDecimals_backingReverts",
+  "property_sketch": "valuation never reverts for a whitelisted pair",
+  "links": [
+   "F-21",
+   "F-43"
+  ],
+  "chain": [
+   "Governor lists the pair.",
+   "Any holder sends 1 wei of the token to the Vault's L1 account.",
+   "Backing reads revert; settle blocked."
+  ]
+ },
+ {
+  "id": "D-13",
+  "tier": "judges-call",
+  "title": "Free deposit/redeem cycle: a whale fills maxTVL, requests redemption at once, and locks every other depositor out for the whole cooldown at zero cost; the capital also cannot be bridged to L1",
+  "contract": "MonetrixVault",
+  "functions": [
+   "deposit",
+   "requestRedeem",
+   "claimRedeem",
+   "netBridgeable"
+  ],
+  "severity": "Low",
+  "condition": "maxTVL > 0 (default 10M); attacker has capital up to the free cap room.",
+  "root_cause": "No deposit/redeem fee, and pending-redeem USDM stays in totalSupply (burned only at claim) so it keeps counting against maxTVL.",
+  "impact": "Proven: after the whale's 10M deposit + requestRedeem, user deposits revert 'TVL cap exceeded' through the end of the 3-day cooldown, netBridgeable is 0, and the whale gets 10,000,000 USDC back in full. Repeatable back to back; protocol earns nothing on the capital, real users are kept out.",
+  "doubt": "No one loses funds; needs capital the size of the cap room; Governor can raise maxTVL.",
+  "mock_only": false,
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D18_freeDepositRedeemCycleHoldsTvlCap",
+  "property_sketch": "capital committed to exit should not consume deposit capacity",
+  "links": [
+   "F-01",
+   "F-20"
+  ],
+  "chain": [
+   "Whale deposits to the cap.",
+   "requestRedeem immediately: supply unchanged, USDC reserved.",
+   "Others locked out for the cooldown; whale claims in full and repeats."
+  ]
+ }
+]

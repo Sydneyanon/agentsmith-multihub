@@ -120,3 +120,12 @@ M-16). Version 3: A ended with one lead (A-S21, claim gas growth) after a record
 moving epochs (way 2) and it became C-11, which matches H-04. No item ended untested without an attempt. Caveat: the
 contest ended Jan 2025 and its report predates the model's training cutoff, so recall here (16 of 31) is an upper bound.
 Grade: `practice/grades/rust-04-mantra-dex.json`.
+
+### Version 3, first fresh trial (practice 7, Code4rena Monetrix, 9 Dec 2026)
+53 seen, 44 replayed, 39 claims (2 sure, 37 judge's call), 8 drops (5 did-not-replay, 3 trusted-role-only with an
+untrusted-caller revert), 4 untested items, every one with a recorded attempt (stopped: the HyperCore simulator has no
+Portfolio Margin / 0x811 model and no HYPE-gas model), ranked as leads. Way 1 (real simulator in lib/hyper-evm-lib) made
+3 items testable. The Fable reviewer first left 3 read-past items off its seen list; sent back once, it added and tested
+them. The one judged bug (M-01, PM borrow omitted from 0x811 backing) was never seen: the missing fact (0x811 carries
+borrow fields) is in Hyperliquid's docs, not in the repo. Promotion condition not testable on this run.
+Grade: `practice/grades/07-2026-04-monetrix.json`.

@@ -1,0 +1,294 @@
+[
+ {
+  "seen_id": "A-S01",
+  "title": "distributableSurplus double-counts pending redemptions (USDM not burned at request) -> any user's requestRedeem blocks/shrinks settle",
+  "where": "src/core/MonetrixAccountant.sol:distributableSurplus",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A01_pendingRedeemDoubleCountedBlocksSettle",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C01"
+ },
+ {
+  "seen_id": "A-S02",
+  "title": "Empty-sUSDM yield reroute (L1-H1 fix) bypassed: a 1 USDM stake front-running distributeYield takes the whole user share",
+  "where": "src/core/MonetrixVault.sol:distributeYield",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A02_emptySusdmFrontrunCapturesUserShare",
+  "replayed": true,
+  "disposition": "sure",
+  "claim_id": "A-C02"
+ },
+ {
+  "seen_id": "A-S03",
+  "title": "pauseOperator does not freeze Accountant operator functions (addMultisigSupplyToken / removeSuppliedEntry)",
+  "where": "src/core/MonetrixAccountant.sol:addMultisigSupplyToken",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A03_pauseOperatorDoesNotFreezeAccountantOperatorFns",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C03"
+ },
+ {
+  "seen_id": "A-S04",
+  "title": "ACL upgrade is gated by DEFAULT_ADMIN, not UPGRADER as the README role table states",
+  "where": "src/governance/MonetrixAccessController.sol:_authorizeUpgrade",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A04_aclUpgradeNotGatedByUpgrader",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C04"
+ },
+ {
+  "seen_id": "A-S05",
+  "title": "sUSDM reports decimals()=6 while share math uses _decimalsOffset=6: 1 USDM mints 1,000,000 sUSDM",
+  "where": "src/tokens/sUSDM.sol:decimals",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A05_susdmDecimalsMismatch",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C05"
+ },
+ {
+  "seen_id": "A-S06",
+  "title": "Gate 4 annualized cap grows without bound with time since last settle (a year of APR in one settle)",
+  "where": "src/core/MonetrixAccountant.sol:settleDailyPnL",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A06_gate4CapAccumulatesOverGap",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C06"
+ },
+ {
+  "seen_id": "A-S07",
+  "title": "USDC sent directly to YieldEscrow is distributed with no settle gate (totalSettledYield unaware)",
+  "where": "src/core/MonetrixVault.sol:distributeYield",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A07_yieldEscrowDonationBypassesGates",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C07"
+ },
+ {
+  "seen_id": "A-S08",
+  "title": "Donation to YieldEscrow pushes userShare above maxYieldPerInjection -> distributeYield reverts for all yield (no partial distribution)",
+  "where": "src/core/MonetrixVault.sol:distributeYield",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A07b_yieldEscrowDonationDoSDistribute",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C08"
+ },
+ {
+  "seen_id": "A-S09",
+  "title": "Yield bridged back by bridgeYieldFromL1 and re-bridged by keeperBridge is booked into outstandingL1Principal",
+  "where": "src/core/MonetrixVault.sol:keeperBridge",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A08_yieldRebridgeInflatesOutstandingPrincipal",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C09"
+ },
+ {
+  "seen_id": "A-S10",
+  "title": "Operator hedge/close/repair orders have no price or size bounds (spot buy at uint64.max, perp short at 1)",
+  "where": "src/core/MonetrixVault.sol:executeHedge",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A09_operatorHedgeNoPriceBound",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C10"
+ },
+ {
+  "seen_id": "A-S11",
+  "title": "Redemption USDC is not earmarked: a later requester can claim USDC funded for an earlier request (no FIFO under partial funding)",
+  "where": "src/core/MonetrixVault.sol:claimRedeem",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A11_claimNotFifo",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C11"
+ },
+ {
+  "seen_id": "A-S12",
+  "title": "yieldShortfall uses surplus() not distributableSurplus() and adds bridgeRetention; allows yield bridging settle can never declare",
+  "where": "src/core/MonetrixVault.sol:yieldShortfall",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A12_yieldShortfallIgnoresRedemptionShortfall",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C12"
+ },
+ {
+  "seen_id": "A-S13",
+  "title": "sUSDM.maxDeposit/maxMint return uint256.max while USDM is paused (deposit reverts) - EIP-4626 max* rule",
+  "where": "src/tokens/sUSDM.sol:maxDeposit",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A13_maxDepositNonZeroWhenUsdmPaused",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C13"
+ },
+ {
+  "seen_id": "A-S14",
+  "title": "ActionEncoder.sendSpotSend applies the USDC x100 EVM->L1 factor to any token",
+  "where": "src/core/ActionEncoder.sol:sendSpotSend",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A14_A15_encoderUnitsAndNaming",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C14"
+ },
+ {
+  "seen_id": "A-S15",
+  "title": "ActionEncoder.sendBridgeToL1 actually bridges L1->EVM (to USDC system address); name/NatSpec reversed",
+  "where": "src/core/ActionEncoder.sol:sendBridgeToL1",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A14_A15_encoderUnitsAndNaming",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C15"
+ },
+ {
+  "seen_id": "A-S16",
+  "title": "Hedge token valued twice under PM: 0x801 spot total + 0x811 supplied for the same token (if 0x801 total includes supplied)",
+  "where": "src/core/MonetrixAccountant.sol:_readL1Backing",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A16_spotAndSuppliedHedgeBothCounted",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C16"
+ },
+ {
+  "seen_id": "A-S19",
+  "title": "INV-4 (USDM.balanceOf(sUSDMEscrow) == totalPendingClaims) broken by direct USDM transfer",
+  "where": "src/tokens/sUSDMEscrow.sol",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A19_inv4BrokenByDonation",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C17"
+ },
+ {
+  "seen_id": "A-S20",
+  "title": "Dust staker supply: ~half of injected user yield owned by virtual shares and left with no owner",
+  "where": "src/tokens/sUSDM.sol:injectYield",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A20_dustSupplyYieldLost",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C18"
+ },
+ {
+  "seen_id": "A-S21",
+  "title": "_sendL1Bridge treats spot total incl. `hold` as available USDC",
+  "where": "src/core/MonetrixVault.sol:_sendL1Bridge",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A21_bridgeCheckCountsHeldUsdc",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C19"
+ },
+ {
+  "seen_id": "A-S23",
+  "title": "deposit mints 1:1 while totalBacking < supply; early redeemers exit at par with new depositors' USDC",
+  "where": "src/core/MonetrixVault.sol:deposit",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A23_depositWhenUndercollateralized",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C20"
+ },
+ {
+  "seen_id": "A-S26",
+  "title": "Spot hedge valued with perp oracle px and no contract-size factor (k-prefixed perps quote 1000 units)",
+  "where": "src/core/PrecompileReader.sol:spotNotionalUsdcFromPerp",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A26_perpPxNoContractMultiplier",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "A-C21"
+ },
+ {
+  "seen_id": "A-S10b",
+  "title": "Governor swapping RedeemEscrow strands pending claims and old-escrow USDC",
+  "where": "src/core/MonetrixVault.sol:setRedeemEscrow",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A10_setRedeemEscrowStrandsClaims",
+  "replayed": true,
+  "disposition": "dropped",
+  "reason_code": "trusted-role-only",
+  "evidence": "README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+ },
+ {
+  "seen_id": "A-S17",
+  "title": "removeTradeableAsset while Vault holds the token drops it from backing",
+  "where": "src/core/MonetrixConfig.sol:removeTradeableAsset",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A17_removeTradeableAssetDropsBacking",
+  "replayed": true,
+  "disposition": "dropped",
+  "reason_code": "trusted-role-only",
+  "evidence": "README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+ },
+ {
+  "seen_id": "A-S18",
+  "title": "multisigSupplied registry survives setMultisigVault; strict 0x811 reads applied to new account can revert backing",
+  "where": "src/core/MonetrixVault.sol:setMultisigVault",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A18_multisigRegistrySurvivesVaultSwap",
+  "replayed": true,
+  "disposition": "dropped",
+  "reason_code": "trusted-role-only",
+  "evidence": "README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+ },
+ {
+  "seen_id": "A-S22",
+  "title": "withdrawFromHLP lock check compares s*1000 to lockedUntil (unit mismatch?)",
+  "where": "src/core/MonetrixVault.sol:withdrawFromHLP",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A22_hlpLockUnit_noReplay",
+  "replayed": false,
+  "disposition": "dropped",
+  "reason_code": "did-not-replay",
+  "evidence": "lockedUntil is ms (lib/hyper-evm-lib/test/simulation/hyper-core/CoreExecution.sol:487-488,505); withdraw during lock reverts 'HLP still locked' - check is correct."
+ },
+ {
+  "seen_id": "A-S24",
+  "title": "slither arbitrary-send-erc20: sUSDMEscrow.deposit transferFrom(sUSDM)",
+  "where": "src/tokens/sUSDMEscrow.sol:deposit",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A24_escrowDepositOnlySusdm_noReplay",
+  "replayed": false,
+  "disposition": "dropped",
+  "reason_code": "did-not-replay",
+  "evidence": "non-sUSDM caller reverts NotSUSDM."
+ },
+ {
+  "seen_id": "A-S25",
+  "title": "slither reentrancy-balance: distributeYield external calls before final balance",
+  "where": "src/core/MonetrixVault.sol:distributeYield",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A25_distributeYieldReentrancy_noReplay",
+  "replayed": false,
+  "disposition": "dropped",
+  "reason_code": "did-not-replay",
+  "evidence": "re-entrant insurance fund with OPERATOR role re-calling distributeYield reverts (nonReentrant)."
+ },
+ {
+  "seen_id": "A-S27",
+  "title": "Under Portfolio Margin, 0x80F accountValue may already include spot USDC -> spot USDC counted twice in _readL1Backing",
+  "where": "src/core/MonetrixAccountant.sol:_readL1Backing",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A27_pmAccountValuePlusSpot_attempt",
+  "replayed": null,
+  "disposition": "untested",
+  "attempt": {
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "test_name": "test_A27_pmAccountValuePlusSpot_attempt",
+   "command": "cd workspace && forge test --offline --match-path test/review/A/ReviewA.t.sol -vv --match-test A27",
+   "stopped_at": "Code-side summation shown with mocks (passes), but the double count depends on real HyperCore PM semantics: lib/hyper-evm-lib simulator accountValue is perp-only (CoreView.sol:215) and has no PM/0x811 model, so the PM state cannot be reached; no quotable real source for a faithful model.",
+   "way_tried": "1"
+  }
+ }
+]
