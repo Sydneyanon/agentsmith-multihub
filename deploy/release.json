@@ -2,8 +2,8 @@
  "schema": "agentsmith-release/1",
  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
  "candidate": {
-  "commit": "7eab0a09814fb84923a053b376fc583816cdc17f",
-  "image": "registry.fly.io/agentsmith-hub@sha256:cb57175c263ac8b31fe7624dd19a190c644aac04b8b8667512bf6a0746f4b664",
+  "commit": "c7c49a4943010815fe2c50600ba6e33cc33935db",
+  "image": "registry.fly.io/agentsmith-hub@sha256:11131f20d805c196966d1d09b2d55c393f536ce91e4d3a8fa6701e730ffc13ce",
   "smoke": "41/41",
   "built_on": "2026-12-09",
   "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -33,18 +33,18 @@
   ]
  },
  "approved": {
-  "commit": "7eab0a0",
-  "image": "registry.fly.io/agentsmith-hub@sha256:cb57175c263ac8b31fe7624dd19a190c644aac04b8b8667512bf6a0746f4b664",
+  "commit": "c7c49a4",
+  "image": "registry.fly.io/agentsmith-hub@sha256:11131f20d805c196966d1d09b2d55c393f536ce91e4d3a8fa6701e730ffc13ce",
   "approved_on": "2026-12-09",
-  "served_assets_sha256": "f473df4448cb82b5f4bb939f7306da17979d0c82294d11cb1b966c6f29f9373e",
-  "scope": "TSK's \"Do all 3\" of 9 Dec 2026 (typed in the hunting session and again in the deploying session): (1) claude/hub-small-fixes 567a7e6 fast-forwarded onto main 8800413 (council posting routes answer 400 on a refused value; claude-only read routes /v1/council/participant/hunting and /hack-notes; dotted-thousands money and true/false unverified_link in X scout entries; project-side repository lookup in enrich-main, GitHub API only; one hack note per hack), plus 7eab0a0 fleet: bounty-enrich --max 50 (was 10). (2) bounty-enrich recreated on this image (old 7812921a673928 destroyed; Fly could not update it in place). (3) --max 50, --project-max default 25. No migration (same set as d2edbe4; 0008, 0035, 0050 excluded). Checks: npm ci, typecheck 0, unit 2879 passed / 0 failed / 98 skipped (252 files), build 0, image smoke 41/41, push PASS. Integration suite not re-run in this session (hunting session: x-feed 18 passed, project-repos + enrich 21 passed). fly deploy --image; bounty-collector-3 and autopilot updated. scripts/post-deploy-check.sh 7eab0a0: served_commit 7eab0a09814f, 54 assets, mismatches 0. Autopilot switch, worker, readiness login and tokens untouched."
+  "served_assets_sha256": "084e9449805022d0fb93340a8524bea531151f93fd55ea177d4e5ea7bf74369d",
+  "scope": "TSK's deploy of 9 Dec 2026 (\"Yes deploy\" in the hunting session, \"Deploy\" in the deploying session): claude/hack-boost-tighten c7c49a4 fast-forwarded onto main 6215afb (hack boost: a shared language or chain alone is not a match; board priorities change at the next rescore). No migration, no fleet change. Checks: npm ci, typecheck 0, unit 2879 passed / 0 failed / 98 skipped (252 files), build 0, image smoke 41/41, push PASS. fly deploy --image; bounty-collector-3, autopilot and bounty-enrich updated. scripts/post-deploy-check.sh c7c49a4: served_commit c7c49a494301, 54 assets, mismatches 0. Autopilot switch, worker, readiness login and tokens untouched."
  },
  "previous": {
   "api": {
-   "commit": "d2edbe4c058db02fdcade87bab44df5b81c0a41d",
-   "image": "registry.fly.io/agentsmith-hub@sha256:82921838023150c49064bef0bbdc54cbee6960f74a2aaa14b36800ea7af4bb1d",
-   "served_assets_sha256": "158703bc4d459ea61c6a0b59d91ccdf39b64082ab3481c4b1cf7292095f6033d",
-   "note": "scripts/post-deploy-check.sh d2edbe4 (2026-12-08): 54 assets, mismatches 0. Replaced by 7eab0a0."
+   "commit": "7eab0a09814fb84923a053b376fc583816cdc17f",
+   "image": "registry.fly.io/agentsmith-hub@sha256:cb57175c263ac8b31fe7624dd19a190c644aac04b8b8667512bf6a0746f4b664",
+   "served_assets_sha256": "f473df4448cb82b5f4bb939f7306da17979d0c82294d11cb1b966c6f29f9373e",
+   "note": "scripts/post-deploy-check.sh 7eab0a0 (2026-12-09): 54 assets, mismatches 0. Replaced by c7c49a4."
   },
   "collector": {
    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",

@@ -124,17 +124,29 @@ export const HACK_BOOST_MAX = 10;
 export const tagKey = (t: string): string => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
 const dateOnly = (s: string) => s.slice(0, 10);
 
+/**
+ * Tags too broad to link a hack to a programme: a language, a chain or "smart contract" is shared by most of the board, so a
+ * match on one of these alone boosted everything and ranked nothing. A hack counts only when a narrower tag matches too
+ * (lending, bridge, multisig, oracle, ...).
+ */
+export const GENERIC_CODE_TAGS: ReadonlySet<string> = new Set([
+  "solidity", "vyper", "rust", "move", "cairo", "go", "golang", "typescript", "javascript", "python", "c", "anchor", "cosmwasm", "func", "yul", "huff",
+  "evm", "svm", "ethereum", "solana", "bsc", "bnb chain", "polygon", "arbitrum", "optimism", "base", "avalanche", "sui", "aptos", "cosmos", "ton", "near", "starknet", "tron", "bitcoin", "l1", "l2", "layer 1", "layer 2",
+  "smart contract", "smart contracts", "blockchain", "dlt", "defi", "web3", "crypto", "protocol", "dapp", "on chain", "onchain", "contract", "contracts", "program", "programs", "web", "web2", "websites and applications", "websites apps", "web applications",
+  "overall", "other", "infrastructure", "services", "core contracts", "core smart contracts", "blockchain dlt", "chain", "chain native", "l1 l2", "wasm", "token", "sdk",
+]);
+
 /** The programme's tags for hack matching: categories, technologies, asset types and the X entry's code tags. */
 export function programmeTags(r: Resolution, x?: XFacts | null): string[] {
   const v = (k: string) => arr(r.resolved[k]?.value);
   return [...new Set([...v("categories"), ...v("technologies"), ...v("assetTypes"), ...(x?.codeTags ?? [])].map(tagKey).filter(Boolean))];
 }
-/** Hacks dated in the last HACK_WINDOW_DAYS days whose kind of code matches the programme's tags, newest first. */
+/** Hacks dated in the last HACK_WINDOW_DAYS days sharing a tag narrower than a language or chain with the programme, newest first. */
 export function matchingHacks(tags: readonly string[], hacks: readonly HackFact[], now: Date): Array<HackFact & { matched: string[] }> {
   const have = new Set(tags);
   const since = now.getTime() - HACK_WINDOW_DAYS * 86_400_000;
   return hacks.filter((h) => { const t = Date.parse(`${dateOnly(h.hackDate)}T00:00:00Z`); return t >= since - 86_400_000 && t <= now.getTime(); })
-    .map((h) => ({ ...h, matched: [...new Set(h.codeKinds.map(tagKey).filter((k) => have.has(k)))] })).filter((h) => h.matched.length > 0)
+    .map((h) => ({ ...h, matched: [...new Set(h.codeKinds.map(tagKey).filter((k) => have.has(k) && !GENERIC_CODE_TAGS.has(k)))] })).filter((h) => h.matched.length > 0)
     .sort((a, b) => b.hackDate.localeCompare(a.hackDate) || a.id.localeCompare(b.id));
 }
 
@@ -144,7 +156,8 @@ export function matchingHacks(tags: readonly string[], hacks: readonly HackFact[
  *   project's own confirmed account 60, unconfirmed 40, no official link 20) instead of 20;
  * - freshness: the newest of "source last updated" and "seen on X" is the date, else first seen;
  * - profit (new, weight 0.15): expected profit (profit.ts) on a log scale, every input in the explanation; null when no dollar reward;
- * - hack boost: +5 for each hack dated in the last 60 days in the same kind of code, at most +10, after the weighted average;
+ * - hack boost: +5 for each hack dated in the last 60 days in the same kind of code (a shared tag narrower than a language or
+ *   chain: GENERIC_CODE_TAGS never count), at most +10, after the weighted average;
  * - the recovery-bounty cap (40) still applies last.
  */
 export function scoreProgramme(r: Resolution, meta: ScoreMeta): Score {

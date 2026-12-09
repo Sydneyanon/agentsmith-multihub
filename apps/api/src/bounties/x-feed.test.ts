@@ -89,8 +89,8 @@ describe("expected profit", () => {
 const obs = (o: Partial<ObservationInput> & Pick<ObservationInput, "sourceKey" | "sourceKind" | "authority">): ObservationInput => ({
   id: `${o.sourceKey}-1`, listed: true, firstObservedAt: "2026-12-01T00:00:00.000Z", lastObservedAt: "2026-12-01T00:00:00.000Z", sourceUrl: null, fields: {}, ...o,
 });
-const x = (o: Partial<XFacts> = {}): XFacts => ({ trustLevel: "official_link", trustScore: 65, trustWhy: "official link", payoutModel: "self_hosted", bondRequired: false, bondText: null, deadline: null, rewardPoolText: null, codeTags: ["rust", "anchor"], ...o });
-const hack = (o: Partial<HackFact>): HackFact => ({ id: "h1", hackDate: "2026-11-20", protocol: "Example Lend", amountLostText: "$3M", codeKinds: ["Rust"], ...o });
+const x = (o: Partial<XFacts> = {}): XFacts => ({ trustLevel: "official_link", trustScore: 65, trustWhy: "official link", payoutModel: "self_hosted", bondRequired: false, bondText: null, deadline: null, rewardPoolText: null, codeTags: ["rust", "lending"], ...o });
+const hack = (o: Partial<HackFact>): HackFact => ({ id: "h1", hackDate: "2026-11-20", protocol: "Example Lend", amountLostText: "$3M", codeKinds: ["Rust", "Lending"], ...o });
 
 describe("bounty-rank/3", () => {
   const r = resolveProgramme([obs({ sourceKey: "x-scout", sourceKind: "social", authority: 5, fields: { projectName: "SendAI Fraction", maxReward: 50000, rewardCurrency: "USD", officialUrl: "https://github.com/sendaifun/fraction", chains: ["Solana"], technologies: ["rust"], assetTypes: ["smart contract"] } })], NOW);
@@ -117,13 +117,16 @@ describe("bounty-rank/3", () => {
     const plain = scoreProgramme(r, { ...meta, x: x() });
     const boosted = scoreProgramme(r, { ...meta, x: x(), hacks: [hack({})] });
     expect(boosted.priority! - plain.priority!).toBeCloseTo(5, 1);
-    expect(boosted.explanation.find((l) => l.startsWith("hack boost"))).toMatch(/Example Lend was hacked on 2026-11-20 \(\$3M lost\) in the same kind of code \(rust\)/);
+    expect(boosted.explanation.find((l) => l.startsWith("hack boost"))).toMatch(/Example Lend was hacked on 2026-11-20 \(\$3M lost\) in the same kind of code \(lending\)/);
     const two = scoreProgramme(r, { ...meta, x: x(), hacks: [hack({}), hack({ id: "h2" }), hack({ id: "h3" })] });
     expect(two.priority! - plain.priority!).toBeCloseTo(10, 1);
-    for (const h of [hack({ hackDate: "2026-09-01" }), hack({ codeKinds: ["solidity"] }), hack({ hackDate: "2026-12-20" })]) {
+    for (const h of [hack({ hackDate: "2026-09-01" }), hack({ codeKinds: ["solidity"] }), hack({ codeKinds: ["rust"] }), hack({ hackDate: "2026-12-20" })]) {
       expect(scoreProgramme(r, { ...meta, x: x(), hacks: [h] }).priority).toBe(plain.priority);
     }
-    expect(matchingHacks(["smart contract"], [hack({ codeKinds: ["Smart-Contract"] })], NOW)).toHaveLength(1);
+    expect(matchingHacks(["liquid staking"], [hack({ codeKinds: ["Liquid-Staking"] })], NOW)).toHaveLength(1);
+    // a language, a chain or "smart contract" is shared by most of the board: never a match on its own
+    for (const t of ["smart contract", "solidity", "ethereum", "evm", "defi"]) expect(matchingHacks([t], [hack({ codeKinds: [t] })], NOW), t).toHaveLength(0);
+    expect(matchingHacks(["solidity", "amm"], [hack({ codeKinds: ["solidity", "amm"] })], NOW)[0]!.matched).toEqual(["amm"]);
   });
 });
 

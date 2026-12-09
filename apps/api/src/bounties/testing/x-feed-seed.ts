@@ -25,7 +25,7 @@ export const X_FEED_SEED = [
     platform: "self-hosted", max_reward_text: "10% of funds at risk, up to $50,000", scope_summary: `${PLACEHOLDER_NOTE}. Fraction programs on Solana.`, needed_capability: "rust-anchor",
     payout_model: "self_hosted" as const, code_tags: ["rust", "solana"], chains: ["Solana"],
   },
-  ...([["Across", "up to $1,000,000", "solidity-bridge", ["solidity"], []], ["Marginfi", "up to $500,000", "rust-anchor", ["rust"], ["Solana"]], ["Squads", "up to $300,000", "rust-anchor", ["rust"], ["Solana"]]] as const).map(([name, reward, cap, tags, chains]) => ({
+  ...([["Across", "up to $1,000,000", "solidity-bridge", ["solidity", "bridge"], []], ["Marginfi", "up to $500,000", "rust-anchor", ["rust", "lending"], ["Solana"]], ["Squads", "up to $300,000", "rust-anchor", ["rust", "multisig"], ["Solana"]]] as const).map(([name, reward, cap, tags, chains]) => ({
     ...common, title: name, url: `https://placeholder.invalid/${name.toLowerCase()}/bug-bounty`, official_link_kind: "programme_page" as const,
     source_url: "https://x.com/AZ1Z1M/status/2130343672357257498", poster_handle: "AZ1Z1M", poster_is_project: false,
     platform: name, max_reward_text: reward, scope_summary: `${PLACEHOLDER_NOTE}. One of three bounties listed in the same post.`, needed_capability: cap,
