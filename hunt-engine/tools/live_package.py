@@ -64,6 +64,16 @@ def certain_ids(lists):
     return {x if isinstance(x, str) else x.get("id") for x in c}
 
 
+def list_ids(lists, name):
+    """ids on one named list (CERTAIN / PROBABLE / LEADS), same shapes as certain_ids"""
+    if not lists: return set()
+    if isinstance(lists.get("claims"), dict):
+        return {k for k, v in lists["claims"].items() if (v or {}).get("list") == name}
+    c = lists.get(name) or []
+    if isinstance(c, dict): c = c.get("ids") or c.get("claims") or []
+    return {x if isinstance(x, str) else x.get("id") for x in c}
+
+
 def test_names(claim):
     return [n for n in (claim.get("proof_test"), claim.get("test")) if n and isinstance(n, str) and not n.endswith((".sol", ".rs"))]
 
@@ -113,9 +123,14 @@ def prepare(run, cid, slug=None, lists_path=None, platform=None, mode_code=None)
     claim = next((c for c in load_claims(run) if c.get("id") == cid), None)
     if not claim: return 1, f"claim {cid} not found in {run}/hunt/claims*.json"
     lists = C.load_json(lists_path or run / "hunt/lists.json", {})
-    if cid not in certain_ids(lists): return 1, f"REFUSED: {cid} is not on the CERTAIN list (PROBABLE and LEADS are listed for TSK, never packaged)"
+    # TSK, 9 Dec 2026: CERTAIN was empty on K2 under rules v3 and v4, so a CERTAIN-only writer would never be exercised or
+    # graded. In PRACTICE a PROBABLE claim is packaged too, marked as such, so the writer and its checks are measured
+    # every night. In LIVE only CERTAIN is packaged; PROBABLE and LEADS are listed for TSK, never written up as reports.
+    tier = "CERTAIN" if cid in certain_ids(lists) else "PROBABLE" if (not live and cid in list_ids(lists, "PROBABLE")) else None
+    if tier is None: return 1, f"REFUSED: {cid} is not on the CERTAIN list" + (" (live: PROBABLE and LEADS are listed for TSK, never packaged)" if live else " or the PROBABLE list (practice packages those two; LEADS never)")
     out = (C.HE / "bounties/packages" / slug / cid) if live else (run / "packages" / cid)
     out.mkdir(parents=True, exist_ok=True)
+    (out / "TIER.txt").write_text(tier + "\n")
     C.write_json(out / "claim.json", claim)
     names = test_names(claim) or [cid]
     logs = []

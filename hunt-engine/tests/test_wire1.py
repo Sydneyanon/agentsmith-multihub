@@ -100,8 +100,18 @@ class WriterHook(unittest.TestCase):
     def test_live_needs_slug(self):
         self.assertEqual(LP.prepare(make_run(self.tmp), CID, mode_code=10)[0], 1)
 
-    def test_only_certain(self):
-        code, msg = LP.prepare(make_run(self.tmp, certain=False), CID, mode_code=0)
+    def test_practice_packages_probable_marked_live_does_not(self):
+        # TSK, 9 Dec 2026: CERTAIN was empty on K2, so practice also writes up PROBABLE (marked); live stays CERTAIN-only
+        run = make_run(self.tmp, certain=False)
+        code, _ = LP.prepare(run, CID, mode_code=0)
+        self.assertEqual(code, 0); self.assertEqual((run / "packages" / CID / "TIER.txt").read_text().strip(), "PROBABLE")
+        code, msg = LP.prepare(run, CID, mode_code=10, slug="some-bounty")
+        self.assertEqual(code, 1); self.assertIn("not on the CERTAIN list", msg)
+
+    def test_leads_never_packaged(self):
+        run = make_run(self.tmp, certain=False)
+        (run / "hunt/lists.json").write_text(json.dumps({"claims": {CID: {"list": "LEADS"}}}))
+        code, msg = LP.prepare(run, CID, mode_code=0)
         self.assertEqual(code, 1); self.assertIn("not on the CERTAIN list", msg)
 
     def write(self, pkg, report=GOOD_REPORT, cover=GOOD_COVER, run_md=f"{TEST_NAME} -> test_flash_liquidation_leaves_debt_unfunded\nhunt_a -> liquidation\n"):

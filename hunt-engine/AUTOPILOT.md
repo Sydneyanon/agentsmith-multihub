@@ -131,7 +131,10 @@ strengthening files, the three lists, run.json, scope, README copy, prompts as s
 A run whose claims and tests are not in the sealed commit does not count in any trend or study.
 
 **5b. Report packages for CERTAIN claims (practice and live; wired 9 Dec 2026).** After the seal, for each CERTAIN
-claim of the current-rules arm:
+claim of the current-rules arm, and in PRACTICE mode also for each PROBABLE claim (TSK, 9 Dec 2026: CERTAIN was empty
+on K2 under rules v3 and v4, so a CERTAIN-only writer would never be exercised or graded; the package's `TIER.txt`
+says which list the claim was on, and a PROBABLE package is graded but is never a "ready to send" item; in LIVE mode
+only CERTAIN is packaged). If CERTAIN is empty, say so in the first lines of the daily summary:
 
     python3 hunt-engine/tools/live_package.py prepare <run> <claim id> [--lists <lists.json>]   # practice: <run>/packages/<id>/
 
