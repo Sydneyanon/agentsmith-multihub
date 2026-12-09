@@ -1,0 +1,15 @@
+# Cover note: C-01 (Sherlock 2025-07-cap, Medium)
+
+**What it is.** `liquidate()` decides whether to close the liquidation window from health measured after the repay but before the slash, so a small liquidation closes the window while the agent is still unhealthy once the slash lands. Honest liquidators then revert until the window is reopened and a new 1-hour grace passes, the bonus restarts at 0, and the agent can repeat this on itself.
+
+**Why it is valid under the rules.** README severity (rules file section 1): "Breaks core contract functionality, rendering the contract useless or leading to loss of funds that's relevant to the affected party." (Medium). The test asserts the denial (two reverts on an unhealthy agent) and the repetition (>= 2 cycles). README checks: agents are not listed as trusted ("Owner and admin is trusted" only); "We expect MEV to handle the liquidations ... in a timely manner" supports liquidation timeliness as a core property; no known issue covers the window logic; `Liquidate` is in the README focus list.
+
+**What a judge may push back on.** (JUDGE-REASONS.md does not exist yet; from rules file and README.)
+1. "Delay only, no loss shown." True: the test shows no fund loss, and each cycle repays some debt; emergency liquidation stays open when coverage × 0.9 < debt. Our answer: the agent itself can close the window at will, once per window, and is paid the bonus by its own restakers. Strength: weak-medium; Low/Invalid under rule II.8-style reasoning is a real risk. This is the weakest of the three cap packages.
+2. "Anyone can call `openLiquidation` again; grace is a design choice." Our answer: the window is closed by an error (pre-slash state), not by recovered health; the report's arithmetic shows health 0.99 after the call. Strength: medium.
+- Duplicate risk: medium-high; "health checked before slash" in `liquidate()` is likely found by others, possibly framed as a separate impact of the same line (same root cause -> grouped).
+
+**Eligibility notes.** In scope: `LiquidationLogic.sol`, `ValidationLogic.sol`, `ViewLogic.sol`. Mock: the repo's own `MockNetworkMiddleware` supplies coverage (set by the test) and its `slash` lowers coverage pro rata; the real `SymbioticNetworkMiddleware.slash` (`SymbioticNetworkMiddleware.sol:86-111`) slashes the Symbiotic vault, which lowers stake-based coverage. Parameters (LT 0.7, grace 1 h, expiry 1 day, bonus cap 0.1, emergency 0.9) are the repo's deploy values.
+Left out of the claim because the test does not back it: "health = 0.9907e27" (only logged; report shows our own 0.991 arithmetic, interest ignored), "6 cycles" (test asserts >= 2 of 6), "cUSD holders bear prolonged exposure" and "liquidators lose the ramped bonus" as losses (no balance assertions).
+
+**Rubric score: 8.25 / 10** (prose 443 words). Missed: item 3 half (no replayed output lines), item 5 half (no amount lost; affected party and conditions named). **Gates:** G1 yes (denial asserted; no loss claimed), G2 yes, G3 yes (Medium is the floor for a paid Sherlock issue; facts support no more), G4 yes.
