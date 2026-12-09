@@ -86,19 +86,24 @@ export function stageStates(p: ProjectRecordCounts): Array<StageSlot & { state: 
 }
 
 export const NAV: Array<{ id: string; label: string; hash: string; later?: string; short?: string; /** not in the phone tab bar */ desktopOnly?: boolean;
-  /** kept reachable by link (drill-downs, older views) but not listed in navigation: the redesign keeps navigation to the basics */ hidden?: boolean }> = [
-  { id: "mission", label: "Mission Control", hash: "#/mission", short: "Mission" },
+  /** kept reachable by link (from More, drill-downs, older views) but not listed in navigation: navigation is four items (TSK, 9 Dec 2026) */ hidden?: boolean }> = [
+  // the four places: what needs you and what is running (Today), the ranked list (Bounties), the hunting session's reports (Hunts), everything else (More)
+  { id: "today", label: "Today", hash: "#/today", short: "Today" },
   { id: "bounties", label: "Bounties", hash: "#/bounties", short: "Bounties" },
+  { id: "hunts", label: "Hunts", hash: "#/hunts", short: "Hunts" },
+  { id: "more", label: "More", hash: "#/more", short: "More" },
+  // reached from More (and from links on Today): full pages, unchanged
+  { id: "mission", label: "Mission Control", hash: "#/mission", short: "Mission", hidden: true },
   // what is waiting for the owner: approvals to sign, findings to confirm
-  { id: "review", label: "Review", hash: "#/review", short: "Review" },
+  { id: "review", label: "Review", hash: "#/review", short: "Review", hidden: true },
   // Sentinel: engine and AI-component evaluation from evidence (read-only; the Engine Control Room)
-  { id: "engines", label: "Sentinel", hash: "#/engines", short: "Sentinel" },
+  { id: "engines", label: "Sentinel", hash: "#/engines", short: "Sentinel", hidden: true },
   // the truth loop as the records show it: lead, challenge, reproduction, adjudication, experience (read-only)
-  { id: "brain", label: "Brain", hash: "#/brain", short: "Brain" },
+  { id: "brain", label: "Brain", hash: "#/brain", short: "Brain", hidden: true },
   // the self-improvement loop: ring, efficiency, pipeline, history (read-only, from the loop ledger)
-  { id: "loop", label: "Loop", hash: "#/loop", short: "Loop" },
+  { id: "loop", label: "Loop", hash: "#/loop", short: "Loop", hidden: true },
   // private chat with Claude, Grok and GPT (draft 0049)
-  { id: "council", label: "Council", hash: "#/council", short: "Council" },
+  { id: "council", label: "Council", hash: "#/council", short: "Council", hidden: true },
   { id: "control", label: "Engine room", hash: "#/control", short: "Engine", hidden: true },
   { id: "home", label: "Research Home", hash: "#/home", short: "Home", hidden: true },
   { id: "projects", label: "Projects", hash: "#/projects", short: "Projects", hidden: true },

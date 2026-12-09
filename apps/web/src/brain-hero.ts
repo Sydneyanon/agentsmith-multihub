@@ -223,7 +223,7 @@ function tractPath(t: HeroTract, steps = 48): P3[] {
   return out;
 }
 
-export interface BrainHeroOptions { reducedMotion?: boolean; raf?: (cb: (t: number) => void) => number; caf?: (id: number) => void; now?: () => number; timeout?: (cb: () => void, ms: number) => unknown }
+export interface BrainHeroOptions { /** the picture's height for a given width (Today's compact strip); default: the full picture */ height?: (width: number) => number; reducedMotion?: boolean; raf?: (cb: (t: number) => void) => number; caf?: (id: number) => void; now?: () => number; timeout?: (cb: () => void, ms: number) => unknown }
 export interface BrainHero { el: HTMLElement; update(b: Brain, forge: Forge | null, selected: RegionKey | null, extra?: HeroExtra): void; startReplay(): void; stopReplay(): void;
   state(): { running: boolean; still: boolean; mode: "live" | "replay"; frame: number | null; frames: number; tractPulses: Partial<Record<TractKey, number>>; flashes: Partial<Record<RegionKey, number>> } }
 
@@ -312,7 +312,7 @@ export function brainHero(opts: BrainHeroOptions = {}): BrainHero {
   function readColors(): void { readPalette(el, colors); sprites.clear(); }
   function size(): boolean {
     const w = Math.round(canvas.clientWidth || el.clientWidth || 0); if (!w) return false;
-    const hh = Math.round(Math.max(w < 560 ? 250 : 300, Math.min(600, w < 560 ? w * 0.76 : w * 0.5)));
+    const hh = Math.round(opts.height ? opts.height(w) : Math.max(w < 560 ? 250 : 300, Math.min(600, w < 560 ? w * 0.76 : w * 0.5)));
     dpr = Math.min(2, typeof devicePixelRatio === "number" ? devicePixelRatio : 1);
     if (w !== W || hh !== H) { W = w; H = hh; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); canvas.style.height = `${H}px`;
       const total = W < 560 ? 420 : W < 1000 ? 620 : 820; if (neurons.length !== total) { neurons = buildNeurons(total); edges = synapses(neurons); screen.x = new Float32Array(total); screen.y = new Float32Array(total); screen.d = new Float32Array(total); } }

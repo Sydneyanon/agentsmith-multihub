@@ -22,11 +22,14 @@ import { renderLoop } from "./view-loop.js";
 import { renderMission } from "./view-mission.js";
 import { renderInvestigation } from "./view-investigation.js";
 import { renderReview } from "./view-review.js";
+import { renderToday } from "./view-today.js";
+import { renderMore } from "./view-more.js";
+import { renderHunts } from "./view-hunt-reports.js";
 import { REFRESH_MS } from "./live.js";
 import type { EngineStatus } from "./types.js";
 import { word } from "./vocab.js";
 
-const NAV_ICON: Record<string, string> = { brain: "❋", loop: "↻", mission: "⌖", review: "✓", control: "◉", engines: "◬", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", council: "☷", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
+const NAV_ICON: Record<string, string> = { today: "◉", hunts: "⌖", more: "☰", brain: "❋", loop: "↻", mission: "⌖", review: "✓", control: "◉", engines: "◬", operations: "▥", home: "◈", projects: "▤", repository: "⌥", hypotheses: "✦", evidence: "▣", activity: "≋", investigations: "⚖", bounties: "◎", council: "☷", reviews: "◐", findings: "⚑", knowledge: "❖", system: "⚙" };
 
 function brand(): HTMLElement {
   return h("div", { class: "brand" }, h("span", { class: "brand-mark", "aria-hidden": "true" }, "A"), h("span", { class: "brand-text" }, h("strong", {}, "AgentSmith"), h("span", {}, "MultiHub")));
@@ -45,9 +48,15 @@ export function unlockScreen(onUnlock: (token: string) => void, note?: string): 
     h("button", { class: "btn btn-primary", type: "submit" }, "Unlock")));
 }
 
+/** Which of the four places a route belongs to: Bounties → Report is the Hunts tab's list; every other page is reached from More. */
+export function navSection(route: Route): "today" | "bounties" | "hunts" | "more" {
+  if (route.name === "today" || route.name === "hunts") return route.name;
+  if (route.name === "bounties") return route.id === "reports" ? "hunts" : "bounties";
+  return "more";
+}
+
 function shell(route: Route, content: HTMLElement, lock: () => void, healthChip: HTMLElement): HTMLElement {
-  // Operations is a view of the Control Room (linked from it), so the Control Room stays highlighted
-  const activeId = route.name === "later" ? route.sub : route.name === "operations" ? "control" : route.name;
+  const activeId = navSection(route);
   const item = (n: (typeof NAV)[number], compact: boolean) => n.later
     ? h("span", { class: "nav-item nav-later", title: `Built in ${n.later}` }, h("span", { class: "nav-icon", "aria-hidden": "true" }, NAV_ICON[n.id]), h("span", {}, n.label), compact ? null : h("small", {}, n.later))
     : h("a", { class: `nav-item${activeId === n.id ? " is-active" : ""}`, href: n.hash, "aria-current": activeId === n.id ? "page" : null }, h("span", { class: "nav-icon", "aria-hidden": "true" }, NAV_ICON[n.id]), h("span", {}, compact ? (n.short ?? n.label) : n.label));
@@ -67,6 +76,9 @@ function laterView(sub: string | undefined): HTMLElement {
 
 export function renderRoute(ctx: Ctx, route: Route): HTMLElement {
   switch (route.name) {
+    case "today": return renderToday(ctx);
+    case "hunts": return renderHunts(ctx, route.id);
+    case "more": return renderMore();
     case "mission": return route.id === "run" && route.sub ? renderInvestigation(ctx, { run: route.sub }) : route.id === "replay" ? renderInvestigation(ctx, { replay: true }) : renderMission(ctx);
     case "review": return renderReview(ctx);
     case "control": return renderControl(ctx);
@@ -119,6 +131,8 @@ export function boot(root: HTMLElement): void {
     void healthChip(api).then((chipEl) => {
       clear(root);
       root.append(shell(route, renderRoute(ctx, route), () => { clearToken(); unlockNote = undefined; draw(); }, chipEl));
+      // Today's header carries the engine chip itself (the mock: "Today" and the chip on one line); the top bar keeps it everywhere else
+      root.querySelector(".td-chip-slot")?.append(chipEl);
       document.title = `${route.name === "operations" ? "Operations" : NAV.find((n) => n.id === (route.name === "later" ? route.sub : route.name))?.label ?? "Hub"} · AgentSmith MultiHub`;
       window.scrollTo(0, 0);
     });

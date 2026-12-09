@@ -12,9 +12,10 @@ import { autopilotStrip, loadAutopilot, toggleAutopilot, type Autopilot } from "
 import { boardActions, boardRow, bountySheet, money, sheetOverlay, type Board, type BoardItem } from "./view-bounty-board.js";
 
 /**
- * Mission Control, the main page: the scout sweep, then every bounty in priority order. A bounty being worked on glows with its
- * current step; tapping it opens the live investigation (#/mission/run/<id>). When nothing is being investigated, the recorded
- * rehearsal is offered as a clearly labelled replay (#/mission/replay). Any other bounty opens a details sheet.
+ * Mission Control (reached from More since Today became the first page, TSK 9 Dec 2026): the scout sweep, the autopilot, and the
+ * bounties being worked on, each glowing with its current step; tapping one opens the live investigation (#/mission/run/<id>). When
+ * nothing is being investigated, the recorded rehearsal is offered as a clearly labelled replay (#/mission/replay). The ranked list
+ * itself lives on the Bounties tab (and its top three on Today), so it is not repeated here.
  * Motion follows recorded state: the radar sweeps fast only while a collection run is recorded as running, slowly while the hourly
  * schedule is healthy, and stops (with a warning) when the last collection is stale.
  */
@@ -171,9 +172,8 @@ export function missionBody(m: Mission, board: Board, onPick: (b: BoardItem) => 
     ap ? autopilotStrip(ap, onToggle, now) : null,
     h("p", { class: "mc-now" }, h("span", { class: "live-dot" }), working.length ? ` WORKING ON ${working.length} · ${working.map((w) => w.project).join(", ")}`
       : ap?.control?.enabled ? " NOTHING BEING INVESTIGATED · the autopilot checks the queue every hour" : " NOTHING BEING INVESTIGATED · turn the autopilot on, or approve a pinned commit in Review"),
-    h("ol", { class: "mc-list bb-list" }, ...(working.length ? [] : [h("li", {}, replayRow(m))]), ...board.items.map((b, i) => bountyRow(b, i + 1, top, now, onPick))),
-    board.items.length === 0 ? h("p", { class: "muted" }, "No bounties yet. Paste a URL above, or wait for the scout.") : null,
-    board.total > board.items.length ? h("p", { class: "muted small" }, `Showing the top ${board.items.length} of ${board.total}. `, h("a", { href: "#/bounties" }, "All bounties ▸")) : null);
+    h("ol", { class: "mc-list bb-list" }, ...(working.length ? [] : [h("li", {}, replayRow(m))]), ...working.map((b) => bountyRow(b, board.items.indexOf(b) + 1, top, now, onPick))),
+    h("p", { class: "muted small" }, "The ranked list of every bounty is on the Bounties tab. ", h("a", { href: "#/bounties" }, "All bounties ▸")));
 }
 
 export function renderMission(ctx: Ctx): HTMLElement {

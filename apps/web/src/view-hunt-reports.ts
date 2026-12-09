@@ -77,16 +77,26 @@ export function reportCard(ctx: Ctx, r: HuntReport): HTMLElement {
     r.version > 1 ? versionsList(ctx, r.slug) : null);
 }
 
-/** Bounties → Report */
-export function reportsTab(ctx: Ctx): HTMLElement {
+/** Bounties → Report, and the Hunts tab. `focus`: a report's slug to scroll to once the list has loaded (a tap on Today). */
+export function reportsTab(ctx: Ctx, focus?: string): HTMLElement {
   const box = h("div", {});
   const wrap = panel("Hunt reports", [
     h("p", { class: "small muted" }, "A Claude session hunts for bugs in the contests you picked and writes one report per contest here, in plain English. Nothing is sent anywhere: you read it and decide whether to submit anything yourself."),
     h("p", { class: "small muted" }, "\"Proof replayed\" means the session ran its proof again and saw the problem happen. \"Proof NOT replayed\" means it is an idea that has not been shown to work yet. Payouts are the session's own guesses, not promises."),
     box]);
-  const load = liveLoader(box, () => ctx.api.get<{ items: HuntReport[] }>("/v1/bounties/reports"), (d) => d.items.length
-    ? h("div", { class: "hr" }, reportsTable(d.items), h("div", { class: "hr-list" }, ...d.items.map((r) => reportCard(ctx, r))))
-    : empty("No reports yet", "When the hunting session finishes looking at a contest, its report appears here."), { intervalMs: 60_000 });
+  let jumped = !focus;
+  const load = liveLoader(box, () => ctx.api.get<{ items: HuntReport[] }>("/v1/bounties/reports"), (d) => {
+    if (!jumped && d.items.some((r) => r.slug === focus)) { jumped = true; setTimeout(() => document.getElementById(cardId(focus!))?.scrollIntoView({ block: "start" }), 0); }
+    return d.items.length
+      ? h("div", { class: "hr" }, reportsTable(d.items), h("div", { class: "hr-list" }, ...d.items.map((r) => reportCard(ctx, r))))
+      : empty("No reports yet", "When the hunting session finishes looking at a contest, its report appears here.");
+  }, { intervalMs: 60_000 });
   load();
   return wrap;
+}
+
+/** The Hunts tab (#/hunts, #/hunts/<slug>): the hunting session's reports, the same panel as Bounties → Report. */
+export function renderHunts(ctx: Ctx, focus?: string): HTMLElement {
+  return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Hunts"),
+    h("p", { class: "muted" }, "What the hunting session found in the contests you picked. Read a report, then decide yourself whether to submit anything.")), reportsTab(ctx, focus));
 }

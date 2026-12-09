@@ -39,16 +39,18 @@ describe("Mission Control", () => {
     expect(quiet.classList.contains("is-alive")).toBe(true); expect(quiet.textContent).toContain("2 new this week");
   });
 
-  it("lists bounties by the board's order; an active one glows with its step and opens the live investigation; otherwise a labelled replay is offered", () => {
+  it("lists only the bounties being worked on (the ranked list is on Bounties); an active one glows with its step and opens the live investigation; otherwise a labelled replay is offered", () => {
     const w = { run_id: "11111111-1111-4111-8111-111111111111", status: "running", repository: "x/y", step: "challenge_leads", step_status: "running", live: true, started_at: null };
     const picked: string[] = [];
     const el = missionBody(mission(), board([item({ project: "Top", priority: 80 }), item({ id: "00000000-0000-4000-8000-000000000002", project: "Active", working: w })]), (b) => picked.push(b.project), NOW);
     const rows = [...el.querySelectorAll("li.bb-row")];
-    expect(rows.map((r) => r.querySelector(".bb-name")!.firstChild!.textContent)).toEqual(["Top", "Active"]);
-    expect(rows[1]!.classList.contains("is-working")).toBe(true);
-    expect([...rows[1]!.querySelectorAll(".mc-ph span")].map((s) => s.className)).toEqual(["done", "done", "run", ""]);
+    expect(rows.map((r) => r.querySelector(".bb-name")!.firstChild!.textContent)).toEqual(["Active"]);
+    expect(rows[0]!.querySelector(".bb-rank")!.textContent).toBe("2"); // its rank on the board
+    expect(rows[0]!.classList.contains("is-working")).toBe(true);
+    expect([...rows[0]!.querySelectorAll(".mc-ph span")].map((s) => s.className)).toEqual(["done", "done", "run", ""]);
     expect(el.textContent).toContain("WORKING ON 1"); expect(el.querySelector(".is-replay")).toBeNull();
-    rows[0]!.querySelector("a")!.click(); expect(picked).toEqual(["Top"]);
+    expect(el.querySelector('a[href="#/bounties"]')).not.toBeNull();
+    rows[0]!.querySelector("a")!.click(); expect(picked).toEqual(["Active"]);
     const idle = missionBody(mission(), board([item({})]), () => undefined, NOW);
     expect(idle.querySelector("a.is-replay")!.getAttribute("href")).toBe("#/mission/replay");
     expect(idle.textContent).toContain("REPLAY · NOT LIVE"); expect(idle.textContent).toContain("NOTHING BEING INVESTIGATED");

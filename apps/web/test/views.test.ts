@@ -54,9 +54,9 @@ describe("empty backend: nothing is invented", () => {
     const el = (render as (c: Ctx) => HTMLElement)(ctx());
     await settled(el, pattern as RegExp);
   });
-  it("the removed placeholder sections (never built) fall back to Mission Control", () => {
+  it("the removed placeholder sections (never built) fall back to Today", () => {
     const el = renderRoute(ctx(), parseHash("#/reviews"));
-    expect(el.textContent).toContain("Mission Control");
+    expect(el.querySelector("h1")!.textContent).toBe("Today");
   });
 });
 
@@ -210,8 +210,11 @@ describe("shell and unlock", () => {
     expect(headers["authorization"]).toBe("Bearer tok");
     expect(location.href).not.toContain("tok");
     expect(root.querySelectorAll(".sidebar .nav-later")).toHaveLength(0);
-    expect([...root.querySelectorAll(".sidebar .nav-item")].map((a) => a.textContent)).toEqual(["⌖Mission Control", "◎Bounties", "✓Review", "◬Sentinel", "❋Brain", "↻Loop", "☷Council"]);
-    expect(root.querySelectorAll(".tabbar a")).toHaveLength(7);
+    expect([...root.querySelectorAll(".sidebar .nav-item")].map((a) => a.textContent)).toEqual(["◉Today", "◎Bounties", "⌖Hunts", "☰More"]);
+    expect([...root.querySelectorAll(".tabbar a")].map((a) => a.getAttribute("href"))).toEqual(["#/today", "#/bounties", "#/hunts", "#/more"]);
+    // the empty hash lands on Today, which carries the engine chip in its own header
+    expect(root.querySelector(".tabbar a.is-active")!.getAttribute("href")).toBe("#/today");
+    expect(root.querySelector(".td-head .health-chip")).not.toBeNull();
     vi.unstubAllGlobals();
   });
   it("returns to the unlock screen with a message when the backend rejects the token", async () => {

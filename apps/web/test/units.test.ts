@@ -62,25 +62,29 @@ describe("vocabulary", () => {
     expect(STAGES).toHaveLength(7);
   });
   it("lists only built sections as links in navigation", () => {
-    // the redesign keeps navigation to the basics; the other views stay reachable by link
-    expect(NAV.filter((n) => !n.later && !n.hidden).map((n) => n.id)).toEqual(["mission", "bounties", "review", "engines", "brain", "loop", "council"]);
-    expect(NAV.filter((n) => n.hidden).map((n) => n.id)).toEqual(["control", "home", "projects", "repository", "hypotheses", "evidence", "activity", "investigations"]);
+    // four places (TSK, 9 Dec 2026); every other page stays reachable from More and by link
+    expect(NAV.filter((n) => !n.later && !n.hidden).map((n) => n.id)).toEqual(["today", "bounties", "hunts", "more"]);
+    expect(NAV.filter((n) => n.hidden).map((n) => n.id)).toEqual(["mission", "review", "engines", "brain", "loop", "council", "control", "home", "projects", "repository", "hypotheses", "evidence", "activity", "investigations"]);
     expect(NAV.filter((n) => n.later).every((n) => n.later)).toBe(true);
   });
 });
 
 describe("router", () => {
   it("parses hash routes, ids, sub paths and queries", () => {
-    expect(parseHash("")).toMatchObject({ name: "mission" });
+    expect(parseHash("")).toMatchObject({ name: "today" });
+    expect(parseHash("#/today")).toMatchObject({ name: "today" });
+    expect(parseHash("#/mission")).toMatchObject({ name: "mission" });
+    expect(parseHash("#/hunts/some-contest")).toMatchObject({ name: "hunts", id: "some-contest" });
+    expect(parseHash("#/more")).toMatchObject({ name: "more" });
     expect(parseHash("#/home")).toMatchObject({ name: "home" });
     expect(parseHash("#/projects/abc")).toMatchObject({ name: "projects", id: "abc" });
     expect(parseHash("#/repository/abc?path=a%2Fb.sol&prefix=a%2F")).toMatchObject({ name: "repository", id: "abc", query: { path: "a/b.sol", prefix: "a/" } });
   });
-  it("falls back to Mission Control for unknown, removed or prototype-named routes", () => {
-    expect(parseHash("#/nope").name).toBe("mission");
-    expect(parseHash("#/reviews").name).toBe("mission");
-    expect(parseHash("#/constructor").name).toBe("mission");
-    expect(parseHash("#/__proto__").name).toBe("mission");
+  it("falls back to Today for unknown, removed or prototype-named routes", () => {
+    expect(parseHash("#/nope").name).toBe("today");
+    expect(parseHash("#/reviews").name).toBe("today");
+    expect(parseHash("#/constructor").name).toBe("today");
+    expect(parseHash("#/__proto__").name).toBe("today");
   });
   it("round-trips encoded links", () => {
     expect(parseHash(link("hypotheses", "a/b")).id).toBe("a/b");

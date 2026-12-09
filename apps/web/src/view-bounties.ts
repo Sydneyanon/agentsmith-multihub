@@ -23,7 +23,7 @@ type Source = { source_key: string; display_name: string; kind: string; enabled:
   last_check: { outcome: string; started_at: string; listings_extracted: number; programs_added: number; programs_updated: number; observations_unchanged: number; duplicates_matched: number; needs_verification: number; delisted: number; error: string | null; http_status: number | null; pages: number } | null;
   last_attempt?: { outcome: string; started_at: string; finished_at: string | null; http_status: number | null; error: string | null } | null };
 
-const TABS: Array<[string, string]> = [["priority", "By priority"], ["scout", "Scout (suggested bounties)"], ["reports", "Report"], ["hacks", "Hacks"], ["import", "Import (text, history)"], ["proposals", "Research proposals"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
+export const TABS: Array<[string, string]> = [["priority", "By priority"], ["scout", "Scout (suggested bounties)"], ["reports", "Report"], ["hacks", "Hacks"], ["import", "Import (text, history)"], ["proposals", "Research proposals"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
 
 /** Ordered ladder + side states, with labels and tones. Mirrors apps/api/src/bounties/lifecycle.ts (kept in sync by the counts test). */
 const LIFECYCLE: Array<[string, string, string]> = [
