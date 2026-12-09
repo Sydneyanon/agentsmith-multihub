@@ -59,3 +59,16 @@ the judge's-call items he picks.** The report shows the two tiers separately for
 The grade file records, per run: seen items, replayed, dropped with a reason code, judge's-call claims, and how many
 judge's-call claims matched a judged bug. Promotion needs, on the 2 fresh contests together: at least one judged bug
 caught through the judge's-call tier, and no judged bug lost to a reason-code drop.
+
+## Trial 1: Coded Estate (Rust, CosmWasm), 9 Dec 2026. Promotion condition FAILED
+As reported by the Rust session (`practice/grades/rust-03-coded-estate.json` on `claude/rust-track`): 42 seen items, 29 replayed,
+18 judge's-call claims. One judge's-call claim matched a judged bug nothing else caught (M-09). But a High (H-08, send_nft theft)
+was dropped as `self-harm-only`: the reviewer judged the wrong actor. 11 drops were free text because the chain reviewers could
+not open this file and worked from a summary.
+
+## Version 2 (after trial 1; a new trial, the result above stays as it is)
+- `self-harm-only` is no longer a drop. It is a judge's-call reason like any other doubt. A reviewer naming who can be hurt is an
+  argument, and arguments are what this rule exists to stop.
+- `trusted-role-only` drops only when the test itself is run from an untrusted account and reverts.
+- The rule text is pasted into every reviewer's instructions in full. A reviewer who cannot read it does not review.
+- A drop without one of the three remaining codes (`known-issue`, `out-of-scope`, `trusted-role-only`) plus its quoted evidence is not a drop: the item goes to judge's call.
