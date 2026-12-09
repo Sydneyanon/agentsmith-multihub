@@ -87,3 +87,48 @@ If either contest fails 1 or 2, the gate stays a report column ("gate verdict") 
 
 ## Results
 See `validity-gate/practice-6/` (sealed verdicts, then the comparison) and the section appended below after measuring.
+
+## Result on practice 6 (2025-07-cap, Sherlock), 9 Dec 2026: fitted on past data, proves nothing on its own
+Files: `validity-gate/labelled-claims-inventory.json` (what was found), `validity-gate/practice-6/verdicts/` (sealed, commit
+9155b70, before any comparison), `comparison.json` (pre-registered script `compare.py`), `posthoc.json` (variants picked
+after seeing the labels).
+
+**Labelled claims found: 82 with a per-claim grade** (practice 6: 36; Solidity runs 1-5: 22; Rust runs 1-3: 24) plus 18
+Coded Estate judge's-call claims graded only in aggregate. **Only practice 6's 36 could be gated**: no other run kept the
+claim text, the proof test and the code. The gate needs evidence, and a one-line summary is not evidence.
+
+Practice 6: 36 claims, 10 matched a judged bug (8 distinct Mediums), 26 unmatched. All matched payout: $13,114.
+
+| Check (alone) | Unmatched removed (good) | Matched removed (bad) | Judged bugs lost | Surviving precision | Payout kept |
+|---|---|---|---|---|---|
+| 1 impact measured | 22 / 26 | 7 / 10 | 5 | 3/7 = 0.43 | $3,404 |
+| 2 reachable | 11 / 26 | 5 / 10 | 3 | 5/20 = 0.25 | $7,436 |
+| 3 not intended | 10 / 26 | 2 / 10 | 0 | 8/24 = 0.33 | $13,114 |
+| 4 not a duplicate | 2 / 26 | 1 / 10 (A-C06; its bug kept via D-03) | 0 | 9/33 = 0.27 | $13,114 |
+| 5 both judges VALID | 26 / 26 | 9 / 10 | 7 | 1/1 = 1.00 | $837 |
+| **Gate as pre-registered (1-5)** | **26 / 26** | **9 / 10** | **7 of 8** | **1/1 = 1.00** | **$837 of $13,114** |
+
+**Verdict: the gate as written makes the surviving set safe and useless.** It removed every invalid claim but also 9 of
+the 10 valid ones; only A-C01 (M-03) survives. Checks 1 and 2 are wrong as written: Sherlock paid for denials with no
+asserted amount (C-01 liquidation window, M-01), for a rate rounding with no asserted balance loss (A-C03, M-02), and for
+an admin pause blocking repay (D-01, M-04), which a literal reading of Sherlock II.5.2 calls invalid. The Opus hostile
+judge applied the written rules literally and said INVALID on 7 of the 10 matched claims; the judges did not.
+
+No unmatched claim was rated VALID by either judge, so there is no sign here of a valid bug the judges missed. A-C02
+(restaker-interest flooring) and D-06 passed checks 1-4 and may be valid Lows; counted invalid for payout.
+
+**Post-hoc (picked after seeing the labels; a hypothesis, not a result):** the Fable hostile judge alone kept 6 claims,
+all 6 matched (A-C01, A-C03, A-C04, A-C09, C-01, D-03), 6 of 8 judged bugs, **$11,641 of $13,114 (89%) at precision
+1.00**. Lost: M-04 (admin pause) and M-10 (we rated it Low). Two strong reasons to distrust this: it is one contest of
+36 claims, and the contest ended July 2025, before the model's training cutoff, so the Fable judge may have recalled the
+real judging despite being told not to. The same caution applies to every number in this section.
+
+**Changes for the next trial (version 2 of the gate, not yet tested):** check 1 and check 2 become evidence fields
+shown to TSK, not removal reasons; a claim is removed only by check 3 (quoted known issue / stated design), check 4
+(merged into its root cause) and check 5, where check 5 passes if **either** independent judge says VALID with a rule
+and a code line. On practice 6 that combination keeps 5 claims, precision 1.00, $9,584.
+
+**Promotion condition (unchanged, and not met):** the gate must hold on one fresh Solidity and one fresh Rust practice
+contest, applied blind and sealed before grading: surviving precision at least 0.75 by claim and at least 80% of the
+matched payout kept, no High lost. Prefer contests that ended after the model's training cutoff, so the judges cannot
+remember the answers. Until then the gate is a column in the report ("gate verdict"), and TSK still picks.
