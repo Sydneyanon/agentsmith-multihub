@@ -26,6 +26,12 @@ def text(r): return " ".join(str(r.get(k) or "") for k in ("title", "summary", "
 def load(p): return [json.loads(l) for l in open(p)] if Path(p).exists() else []
 
 def main():
+    # The raw bulk inputs are not stored in the repo. Without them a rebuild would silently overwrite the library
+    # with only the hand-tagged v1 rows, so refuse instead.
+    missing = [n for n in ("raw-sherlock.jsonl", "raw-c4.jsonl", "raw-rejected.jsonl") if not (V2 / n).exists()]
+    if missing:
+        sys.exit(f"[build_library_v2] refusing to rebuild: raw input(s) missing in {V2}: {', '.join(missing)}. "
+                 "The existing findings-v2 files were left untouched.")
     v1 = load(LIB / "findings.jsonl")
     acc = load(V2 / "raw-sherlock.jsonl") + load(V2 / "raw-c4.jsonl")
     rej = load(V2 / "raw-rejected.jsonl")
