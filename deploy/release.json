@@ -2,8 +2,8 @@
  "schema": "agentsmith-release/1",
  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
  "candidate": {
-  "commit": "8d2729e00471e052ef6c4dd3f5cca4dfd01496f2",
-  "image": "registry.fly.io/agentsmith-hub@sha256:607a5931c5c5b05dba75e9f4c0d27299800cf241aac8a0aa0f7aa55822585f65",
+  "commit": "9a6e0f9ec855f15d16f8ae3e88a1b47ff1b75d6c",
+  "image": "registry.fly.io/agentsmith-hub@sha256:60904115267db1a636eb9eb65b9d78567b11dc962acc10cb6e229f6a394d255b",
   "smoke": "41/41",
   "built_on": "2026-12-09",
   "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
@@ -33,18 +33,18 @@
   ]
  },
  "approved": {
-  "commit": "8d2729e",
-  "image": "registry.fly.io/agentsmith-hub@sha256:607a5931c5c5b05dba75e9f4c0d27299800cf241aac8a0aa0f7aa55822585f65",
+  "commit": "9a6e0f9",
+  "image": "registry.fly.io/agentsmith-hub@sha256:60904115267db1a636eb9eb65b9d78567b11dc962acc10cb6e229f6a394d255b",
   "approved_on": "2026-12-09",
-  "served_assets_sha256": "ee48af0c363d9cacf76204e9c6087f856754736b2c7b5530c9749d166f0a739e",
-  "scope": "TSK's deploy of 9 Dec 2026 (\"deploy whatever is waiting for us\" in the hunting session, \"Deploy\" in the deploying session): claude/bounty-list-style 8d2729e fast-forwarded onto main 21fa04c (one bounty row for Mission Control and the Bounties tab; details, Hunt this and Dismiss in a sheet opened by tapping the row). Web only: no API change, no migration, no fleet change. Checks: npm ci, typecheck 0, unit 2880 passed / 0 failed / 98 skipped (252 files), build 0, image smoke 41/41, push PASS. fly deploy --image; bounty-collector-3, autopilot and bounty-enrich updated. scripts/post-deploy-check.sh 8d2729e: served_commit 8d2729e00471, 54 assets, mismatches 0. Autopilot switch, worker, readiness login and tokens untouched."
+  "served_assets_sha256": "fe8bde127a97734fb75965c1290726efa31486334066f39c0acb329478d3128d",
+  "scope": "TSK's deploy of 9 Dec 2026 (\"let's get it deployed\" in the hunting session, \"Deploy\" in the deploying session): claude/hub-today 9a6e0f9 fast-forwarded onto main 50f6594 (hub redesign: Today / Bounties / Hunts / More, Today as the default route, merged Engine page, bounty source labels and Grok's-picks filter, one-line phone top bar, Sentinel renamed Measured). Web only (apps/web and scripts/hub-layout-check.ts): no API change, no migration, no fleet change. Checks: npm ci, typecheck 0, unit 2904 passed / 0 failed / 98 skipped (254 files), build 0, image smoke 41/41, push PASS. fly deploy --image; bounty-collector-3, autopilot and bounty-enrich updated. scripts/post-deploy-check.sh 9a6e0f9: served_commit 9a6e0f9ec855, 57 assets, mismatches 0. /hub/, /bounties/ and /public/bounties.json 200; /hub/readiness and /v1/brain/readiness 401 without login; the served router maps the empty hash to today and keeps mission, brain, loop, engines and bounties. Autopilot switch, worker and tokens untouched."
  },
  "previous": {
   "api": {
-   "commit": "c7c49a4943010815fe2c50600ba6e33cc33935db",
-   "image": "registry.fly.io/agentsmith-hub@sha256:11131f20d805c196966d1d09b2d55c393f536ce91e4d3a8fa6701e730ffc13ce",
-   "served_assets_sha256": "084e9449805022d0fb93340a8524bea531151f93fd55ea177d4e5ea7bf74369d",
-   "note": "scripts/post-deploy-check.sh c7c49a4 (2026-12-09): 54 assets, mismatches 0. Replaced by 8d2729e."
+   "commit": "8d2729e00471e052ef6c4dd3f5cca4dfd01496f2",
+   "image": "registry.fly.io/agentsmith-hub@sha256:607a5931c5c5b05dba75e9f4c0d27299800cf241aac8a0aa0f7aa55822585f65",
+   "served_assets_sha256": "ee48af0c363d9cacf76204e9c6087f856754736b2c7b5530c9749d166f0a739e",
+   "note": "scripts/post-deploy-check.sh 8d2729e (2026-12-09): 54 assets, mismatches 0. Replaced by 9a6e0f9."
   },
   "collector": {
    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
