@@ -1,0 +1,137 @@
+[
+ {
+  "title": "distributableSurplus double-counts pending redemptions (USDM not burned at request) -> any user's requestRedeem blocks/shrinks settle",
+  "where": "src/core/MonetrixAccountant.sol:distributableSurplus",
+  "why": "Yield is delayed, not lost (Gate 4 cap accrues with elapsed); Operator can unblock with fundRedemptions if EVM USDC exists."
+ },
+ {
+  "title": "pauseOperator does not freeze Accountant operator functions (addMultisigSupplyToken / removeSuppliedEntry)",
+  "where": "src/core/MonetrixAccountant.sol:addMultisigSupplyToken",
+  "why": "Docs/code mismatch; Operator trusted; effect is a DoS/under-count, not theft."
+ },
+ {
+  "title": "ACL upgrade is gated by DEFAULT_ADMIN, not UPGRADER as the README role table states",
+  "where": "src/governance/MonetrixAccessController.sol:_authorizeUpgrade",
+  "why": "Spec mismatch only; both roles held by the same multisig in production."
+ },
+ {
+  "title": "sUSDM reports decimals()=6 while share math uses _decimalsOffset=6: 1 USDM mints 1,000,000 sUSDM",
+  "where": "src/tokens/sUSDM.sol:decimals",
+  "why": "No direct fund loss; display/integration only."
+ },
+ {
+  "title": "Gate 4 annualized cap grows without bound with time since last settle (a year of APR in one settle)",
+  "where": "src/core/MonetrixAccountant.sol:settleDailyPnL",
+  "why": "Gate 3 (real surplus) still binds; Operator trusted; may be intended catch-up."
+ },
+ {
+  "title": "USDC sent directly to YieldEscrow is distributed with no settle gate (totalSettledYield unaware)",
+  "where": "src/core/MonetrixVault.sol:distributeYield",
+  "why": "No one loses but the donor (self-harm-only)."
+ },
+ {
+  "title": "Donation to YieldEscrow pushes userShare above maxYieldPerInjection -> distributeYield reverts for all yield (no partial distribution)",
+  "where": "src/core/MonetrixVault.sol:distributeYield",
+  "why": "Very costly for attacker (donation goes to protocol); Governor can recover."
+ },
+ {
+  "title": "Yield bridged back by bridgeYieldFromL1 and re-bridged by keeperBridge is booked into outstandingL1Principal",
+  "where": "src/core/MonetrixVault.sol:keeperBridge",
+  "why": "Accounting drift only; Operator/Governor paths."
+ },
+ {
+  "title": "Operator hedge/close/repair orders have no price or size bounds (spot buy at uint64.max, perp short at 1)",
+  "where": "src/core/MonetrixVault.sol:executeHedge",
+  "why": "known-issue line 'Risks arising purely from Operator compromise ... mitigated off-chain' may cover it; Operator trusted."
+ },
+ {
+  "title": "Redemption USDC is not earmarked: a later requester can claim USDC funded for an earlier request (no FIFO under partial funding)",
+  "where": "src/core/MonetrixVault.sol:claimRedeem",
+  "why": "Temporary; user1 is paid after next funding."
+ },
+ {
+  "title": "yieldShortfall uses surplus() not distributableSurplus() and adds bridgeRetention; allows yield bridging settle can never declare",
+  "where": "src/core/MonetrixVault.sol:yieldShortfall",
+  "why": "Operator path; funds stay in protocol."
+ },
+ {
+  "title": "sUSDM.maxDeposit/maxMint return uint256.max while USDM is paused (deposit reverts) - EIP-4626 max* rule",
+  "where": "src/tokens/sUSDM.sol:maxDeposit",
+  "why": "Integration/spec only."
+ },
+ {
+  "title": "ActionEncoder.sendSpotSend applies the USDC x100 EVM->L1 factor to any token",
+  "where": "src/core/ActionEncoder.sol:sendSpotSend",
+  "why": "Dead code today."
+ },
+ {
+  "title": "ActionEncoder.sendBridgeToL1 actually bridges L1->EVM (to USDC system address); name/NatSpec reversed",
+  "where": "src/core/ActionEncoder.sol:sendBridgeToL1",
+  "why": "Docs only."
+ },
+ {
+  "title": "Hedge token valued twice under PM: 0x801 spot total + 0x811 supplied for the same token (if 0x801 total includes supplied)",
+  "where": "src/core/MonetrixAccountant.sol:_readL1Backing",
+  "why": "Whether real 0x801 total includes 0x811 supplied is unknown offline (0x811 not in lib/hyper-evm-lib); code comments imply spot moves into supplied (disjoint)."
+ },
+ {
+  "title": "INV-4 (USDM.balanceOf(sUSDMEscrow) == totalPendingClaims) broken by direct USDM transfer",
+  "where": "src/tokens/sUSDMEscrow.sol",
+  "why": "Donor loses own funds (self-harm-only); stated invariant only."
+ },
+ {
+  "title": "Dust staker supply: ~half of injected user yield owned by virtual shares and left with no owner",
+  "where": "src/tokens/sUSDM.sol:injectYield",
+  "why": "Needs near-empty sUSDM; same root as A-C02."
+ },
+ {
+  "title": "_sendL1Bridge treats spot total incl. `hold` as available USDC",
+  "where": "src/core/MonetrixVault.sol:_sendL1Bridge",
+  "why": "Operator path; counter drift only."
+ },
+ {
+  "title": "deposit mints 1:1 while totalBacking < supply; early redeemers exit at par with new depositors' USDC",
+  "where": "src/core/MonetrixVault.sol:deposit",
+  "why": "README invariants section documents INV-1 as soft ('deposit does not gate on backing') - not in known-issues list."
+ },
+ {
+  "title": "Spot hedge valued with perp oracle px and no contract-size factor (k-prefixed perps quote 1000 units)",
+  "where": "src/core/PrecompileReader.sol:spotNotionalUsdcFromPerp",
+  "why": "Needs a Governor configuration (trusted)."
+ },
+ {
+  "title": "Governor swapping RedeemEscrow strands pending claims and old-escrow USDC",
+  "where": "src/core/MonetrixVault.sol:setRedeemEscrow",
+  "why": "trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+ },
+ {
+  "title": "removeTradeableAsset while Vault holds the token drops it from backing",
+  "where": "src/core/MonetrixConfig.sol:removeTradeableAsset",
+  "why": "trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+ },
+ {
+  "title": "multisigSupplied registry survives setMultisigVault; strict 0x811 reads applied to new account can revert backing",
+  "where": "src/core/MonetrixVault.sol:setMultisigVault",
+  "why": "trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+ },
+ {
+  "title": "withdrawFromHLP lock check compares s*1000 to lockedUntil (unit mismatch?)",
+  "where": "src/core/MonetrixVault.sol:withdrawFromHLP",
+  "why": "did-not-replay: lockedUntil is ms (lib/hyper-evm-lib/test/simulation/hyper-core/CoreExecution.sol:487-488,505); withdraw during lock reverts 'HLP still locked' - check is correct."
+ },
+ {
+  "title": "slither arbitrary-send-erc20: sUSDMEscrow.deposit transferFrom(sUSDM)",
+  "where": "src/tokens/sUSDMEscrow.sol:deposit",
+  "why": "did-not-replay: non-sUSDM caller reverts NotSUSDM."
+ },
+ {
+  "title": "slither reentrancy-balance: distributeYield external calls before final balance",
+  "where": "src/core/MonetrixVault.sol:distributeYield",
+  "why": "did-not-replay: re-entrant insurance fund with OPERATOR role re-calling distributeYield reverts (nonReentrant)."
+ },
+ {
+  "title": "PM accountValue may include spot USDC (double count)",
+  "where": "src/core/MonetrixAccountant.sol:_readL1Backing",
+  "why": "untested lead: no PM model in lib simulator"
+ }
+]

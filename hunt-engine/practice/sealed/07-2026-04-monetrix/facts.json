@@ -1,0 +1,382 @@
+[
+ {
+  "id": "F-01",
+  "source": "proven claim",
+  "fact": "distributableSurplus double-counts pending redemptions (USDM not burned at request) -> any user's requestRedeem blocks/shrinks settle | condition: Any unfunded requestRedeem (RedeemEscrow.shortfall()>0). Reachable by any USDM holder.",
+  "ref": "A-C01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-02",
+  "source": "proven claim",
+  "fact": "Empty-sUSDM yield reroute (L1-H1 fix) bypassed: a 1 USDM stake front-running distributeYield takes the whole user share | condition: sUSDM.totalSupply()==0 during the settled period (launch, or after all stakers exit) and YieldEscrow holds yield.",
+  "ref": "A-C02",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-03",
+  "source": "proven claim",
+  "fact": "pauseOperator does not freeze Accountant operator functions (addMultisigSupplyToken / removeSuppliedEntry) | condition: Guardian has called vault.pauseOperator() (e.g. suspected Operator key compromise).",
+  "ref": "A-C03",
+  "severity": "Low"
+ },
+ {
+  "id": "F-04",
+  "source": "proven claim",
+  "fact": "ACL upgrade is gated by DEFAULT_ADMIN, not UPGRADER as the README role table states | condition: Roles split as documented (UPGRADER 48h timelock separate from DEFAULT_ADMIN).",
+  "ref": "A-C04",
+  "severity": "Low"
+ },
+ {
+  "id": "F-05",
+  "source": "proven claim",
+  "fact": "sUSDM reports decimals()=6 while share math uses _decimalsOffset=6: 1 USDM mints 1,000,000 sUSDM | condition: Always.",
+  "ref": "A-C05",
+  "severity": "Low"
+ },
+ {
+  "id": "F-06",
+  "source": "proven claim",
+  "fact": "Gate 4 annualized cap grows without bound with time since last settle (a year of APR in one settle) | condition: No settle for a long period (incl. paused time), then one large proposedYield.",
+  "ref": "A-C06",
+  "severity": "Low"
+ },
+ {
+  "id": "F-07",
+  "source": "proven claim",
+  "fact": "USDC sent directly to YieldEscrow is distributed with no settle gate (totalSettledYield unaware) | condition: Anyone transfers USDC to YieldEscrow.",
+  "ref": "A-C07",
+  "severity": "Low"
+ },
+ {
+  "id": "F-08",
+  "source": "proven claim",
+  "fact": "Donation to YieldEscrow pushes userShare above maxYieldPerInjection -> distributeYield reverts for all yield (no partial distribution) | condition: Attacker donates > maxYieldPerInjection/userBps (~1.43M USDC at defaults).",
+  "ref": "A-C08",
+  "severity": "Low"
+ },
+ {
+  "id": "F-09",
+  "source": "proven claim",
+  "fact": "Yield bridged back by bridgeYieldFromL1 and re-bridged by keeperBridge is booked into outstandingL1Principal | condition: Yield USDC sits in the Vault when keeperBridge runs.",
+  "ref": "A-C09",
+  "severity": "Low"
+ },
+ {
+  "id": "F-10",
+  "source": "proven claim",
+  "fact": "Operator hedge/close/repair orders have no price or size bounds (spot buy at uint64.max, perp short at 1) | condition: Operator key compromised/malicious.",
+  "ref": "A-C10",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-11",
+  "source": "proven claim",
+  "fact": "Redemption USDC is not earmarked: a later requester can claim USDC funded for an earlier request (no FIFO under partial funding) | condition: Bank-run with partial funding.",
+  "ref": "A-C11",
+  "severity": "Low"
+ },
+ {
+  "id": "F-12",
+  "source": "proven claim",
+  "fact": "yieldShortfall uses surplus() not distributableSurplus() and adds bridgeRetention; allows yield bridging settle can never declare | condition: Pending unfunded redemptions.",
+  "ref": "A-C12",
+  "severity": "Low"
+ },
+ {
+  "id": "F-13",
+  "source": "proven claim",
+  "fact": "sUSDM.maxDeposit/maxMint return uint256.max while USDM is paused (deposit reverts) - EIP-4626 max* rule | condition: USDM paused by Guardian.",
+  "ref": "A-C13",
+  "severity": "Low"
+ },
+ {
+  "id": "F-14",
+  "source": "proven claim",
+  "fact": "ActionEncoder.sendSpotSend applies the USDC x100 EVM->L1 factor to any token | condition: Any future caller with a non-USDC token (currently unused).",
+  "ref": "A-C14",
+  "severity": "Low"
+ },
+ {
+  "id": "F-15",
+  "source": "proven claim",
+  "fact": "ActionEncoder.sendBridgeToL1 actually bridges L1->EVM (to USDC system address); name/NatSpec reversed | condition: Always.",
+  "ref": "A-C15",
+  "severity": "Low"
+ },
+ {
+  "id": "F-16",
+  "source": "proven claim",
+  "fact": "Hedge token valued twice under PM: 0x801 spot total + 0x811 supplied for the same token (if 0x801 total includes supplied) | condition: pmEnabled; executeHedge registers the token; real HL 0x801 total includes the PM-supplied amount.",
+  "ref": "A-C16",
+  "severity": "High"
+ },
+ {
+  "id": "F-17",
+  "source": "proven claim",
+  "fact": "INV-4 (USDM.balanceOf(sUSDMEscrow) == totalPendingClaims) broken by direct USDM transfer | condition: Anyone transfers USDM to sUSDMEscrow.",
+  "ref": "A-C17",
+  "severity": "Low"
+ },
+ {
+  "id": "F-18",
+  "source": "proven claim",
+  "fact": "Dust staker supply: ~half of injected user yield owned by virtual shares and left with no owner | condition: sUSDM supply is dust (e.g. 1 wei USDM staked) at distribution.",
+  "ref": "A-C18",
+  "severity": "Low"
+ },
+ {
+  "id": "F-19",
+  "source": "proven claim",
+  "fact": "_sendL1Bridge treats spot total incl. `hold` as available USDC | condition: Vault L1 USDC on hold in open orders.",
+  "ref": "A-C19",
+  "severity": "Low"
+ },
+ {
+  "id": "F-20",
+  "source": "proven claim",
+  "fact": "deposit mints 1:1 while totalBacking < supply; early redeemers exit at par with new depositors' USDC | condition: Backing below supply (negative perp value, HLP loss).",
+  "ref": "A-C20",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-21",
+  "source": "proven claim",
+  "fact": "Spot hedge valued with perp oracle px and no contract-size factor (k-prefixed perps quote 1000 units) | condition: Governor whitelists a k-prefixed perp paired with its base spot token.",
+  "ref": "A-C21",
+  "severity": "Low"
+ },
+ {
+  "id": "F-22",
+  "source": "seen, judged low",
+  "fact": "distributableSurplus double-counts pending redemptions (USDM not burned at request) -> any user's requestRedeem blocks/shrinks settle | Yield is delayed, not lost (Gate 4 cap accrues with elapsed); Operator can unblock with fundRedemptions if EVM USDC exists.",
+  "where": "src/core/MonetrixAccountant.sol:distributableSurplus"
+ },
+ {
+  "id": "F-23",
+  "source": "seen, judged low",
+  "fact": "pauseOperator does not freeze Accountant operator functions (addMultisigSupplyToken / removeSuppliedEntry) | Docs/code mismatch; Operator trusted; effect is a DoS/under-count, not theft.",
+  "where": "src/core/MonetrixAccountant.sol:addMultisigSupplyToken"
+ },
+ {
+  "id": "F-24",
+  "source": "seen, judged low",
+  "fact": "ACL upgrade is gated by DEFAULT_ADMIN, not UPGRADER as the README role table states | Spec mismatch only; both roles held by the same multisig in production.",
+  "where": "src/governance/MonetrixAccessController.sol:_authorizeUpgrade"
+ },
+ {
+  "id": "F-25",
+  "source": "seen, judged low",
+  "fact": "sUSDM reports decimals()=6 while share math uses _decimalsOffset=6: 1 USDM mints 1,000,000 sUSDM | No direct fund loss; display/integration only.",
+  "where": "src/tokens/sUSDM.sol:decimals"
+ },
+ {
+  "id": "F-26",
+  "source": "seen, judged low",
+  "fact": "Gate 4 annualized cap grows without bound with time since last settle (a year of APR in one settle) | Gate 3 (real surplus) still binds; Operator trusted; may be intended catch-up.",
+  "where": "src/core/MonetrixAccountant.sol:settleDailyPnL"
+ },
+ {
+  "id": "F-27",
+  "source": "seen, judged low",
+  "fact": "USDC sent directly to YieldEscrow is distributed with no settle gate (totalSettledYield unaware) | No one loses but the donor (self-harm-only).",
+  "where": "src/core/MonetrixVault.sol:distributeYield"
+ },
+ {
+  "id": "F-28",
+  "source": "seen, judged low",
+  "fact": "Donation to YieldEscrow pushes userShare above maxYieldPerInjection -> distributeYield reverts for all yield (no partial distribution) | Very costly for attacker (donation goes to protocol); Governor can recover.",
+  "where": "src/core/MonetrixVault.sol:distributeYield"
+ },
+ {
+  "id": "F-29",
+  "source": "seen, judged low",
+  "fact": "Yield bridged back by bridgeYieldFromL1 and re-bridged by keeperBridge is booked into outstandingL1Principal | Accounting drift only; Operator/Governor paths.",
+  "where": "src/core/MonetrixVault.sol:keeperBridge"
+ },
+ {
+  "id": "F-30",
+  "source": "seen, judged low",
+  "fact": "Operator hedge/close/repair orders have no price or size bounds (spot buy at uint64.max, perp short at 1) | known-issue line 'Risks arising purely from Operator compromise ... mitigated off-chain' may cover it; Operator trusted.",
+  "where": "src/core/MonetrixVault.sol:executeHedge"
+ },
+ {
+  "id": "F-31",
+  "source": "seen, judged low",
+  "fact": "Redemption USDC is not earmarked: a later requester can claim USDC funded for an earlier request (no FIFO under partial funding) | Temporary; user1 is paid after next funding.",
+  "where": "src/core/MonetrixVault.sol:claimRedeem"
+ },
+ {
+  "id": "F-32",
+  "source": "seen, judged low",
+  "fact": "yieldShortfall uses surplus() not distributableSurplus() and adds bridgeRetention; allows yield bridging settle can never declare | Operator path; funds stay in protocol.",
+  "where": "src/core/MonetrixVault.sol:yieldShortfall"
+ },
+ {
+  "id": "F-33",
+  "source": "seen, judged low",
+  "fact": "sUSDM.maxDeposit/maxMint return uint256.max while USDM is paused (deposit reverts) - EIP-4626 max* rule | Integration/spec only.",
+  "where": "src/tokens/sUSDM.sol:maxDeposit"
+ },
+ {
+  "id": "F-34",
+  "source": "seen, judged low",
+  "fact": "ActionEncoder.sendSpotSend applies the USDC x100 EVM->L1 factor to any token | Dead code today.",
+  "where": "src/core/ActionEncoder.sol:sendSpotSend"
+ },
+ {
+  "id": "F-35",
+  "source": "seen, judged low",
+  "fact": "ActionEncoder.sendBridgeToL1 actually bridges L1->EVM (to USDC system address); name/NatSpec reversed | Docs only.",
+  "where": "src/core/ActionEncoder.sol:sendBridgeToL1"
+ },
+ {
+  "id": "F-36",
+  "source": "seen, judged low",
+  "fact": "Hedge token valued twice under PM: 0x801 spot total + 0x811 supplied for the same token (if 0x801 total includes supplied) | Whether real 0x801 total includes 0x811 supplied is unknown offline (0x811 not in lib/hyper-evm-lib); code comments imply spot moves into supplied (disjoint).",
+  "where": "src/core/MonetrixAccountant.sol:_readL1Backing"
+ },
+ {
+  "id": "F-37",
+  "source": "seen, judged low",
+  "fact": "INV-4 (USDM.balanceOf(sUSDMEscrow) == totalPendingClaims) broken by direct USDM transfer | Donor loses own funds (self-harm-only); stated invariant only.",
+  "where": "src/tokens/sUSDMEscrow.sol"
+ },
+ {
+  "id": "F-38",
+  "source": "seen, judged low",
+  "fact": "Dust staker supply: ~half of injected user yield owned by virtual shares and left with no owner | Needs near-empty sUSDM; same root as A-C02.",
+  "where": "src/tokens/sUSDM.sol:injectYield"
+ },
+ {
+  "id": "F-39",
+  "source": "seen, judged low",
+  "fact": "_sendL1Bridge treats spot total incl. `hold` as available USDC | Operator path; counter drift only.",
+  "where": "src/core/MonetrixVault.sol:_sendL1Bridge"
+ },
+ {
+  "id": "F-40",
+  "source": "seen, judged low",
+  "fact": "deposit mints 1:1 while totalBacking < supply; early redeemers exit at par with new depositors' USDC | README invariants section documents INV-1 as soft ('deposit does not gate on backing') - not in known-issues list.",
+  "where": "src/core/MonetrixVault.sol:deposit"
+ },
+ {
+  "id": "F-41",
+  "source": "seen, judged low",
+  "fact": "Spot hedge valued with perp oracle px and no contract-size factor (k-prefixed perps quote 1000 units) | Needs a Governor configuration (trusted).",
+  "where": "src/core/PrecompileReader.sol:spotNotionalUsdcFromPerp"
+ },
+ {
+  "id": "F-42",
+  "source": "seen, judged low",
+  "fact": "Governor swapping RedeemEscrow strands pending claims and old-escrow USDC | trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach.",
+  "where": "src/core/MonetrixVault.sol:setRedeemEscrow"
+ },
+ {
+  "id": "F-43",
+  "source": "seen, judged low",
+  "fact": "removeTradeableAsset while Vault holds the token drops it from backing | trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach.",
+  "where": "src/core/MonetrixConfig.sol:removeTradeableAsset"
+ },
+ {
+  "id": "F-44",
+  "source": "seen, judged low",
+  "fact": "multisigSupplied registry survives setMultisigVault; strict 0x811 reads applied to new account can revert backing | trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach.",
+  "where": "src/core/MonetrixVault.sol:setMultisigVault"
+ },
+ {
+  "id": "F-45",
+  "source": "seen, judged low",
+  "fact": "withdrawFromHLP lock check compares s*1000 to lockedUntil (unit mismatch?) | did-not-replay: lockedUntil is ms (lib/hyper-evm-lib/test/simulation/hyper-core/CoreExecution.sol:487-488,505); withdraw during lock reverts 'HLP still locked' - check is correct.",
+  "where": "src/core/MonetrixVault.sol:withdrawFromHLP"
+ },
+ {
+  "id": "F-46",
+  "source": "seen, judged low",
+  "fact": "slither arbitrary-send-erc20: sUSDMEscrow.deposit transferFrom(sUSDM) | did-not-replay: non-sUSDM caller reverts NotSUSDM.",
+  "where": "src/tokens/sUSDMEscrow.sol:deposit"
+ },
+ {
+  "id": "F-47",
+  "source": "seen, judged low",
+  "fact": "slither reentrancy-balance: distributeYield external calls before final balance | did-not-replay: re-entrant insurance fund with OPERATOR role re-calling distributeYield reverts (nonReentrant).",
+  "where": "src/core/MonetrixVault.sol:distributeYield"
+ },
+ {
+  "id": "F-48",
+  "source": "seen, judged low",
+  "fact": "PM accountValue may include spot USDC (double count) | untested lead: no PM model in lib simulator",
+  "where": "src/core/MonetrixAccountant.sol:_readL1Backing"
+ },
+ {
+  "id": "F-49",
+  "source": "suspicion dropped unproven",
+  "fact": "Governor swapping RedeemEscrow strands pending claims and old-escrow USDC | trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach.",
+  "where": "src/core/MonetrixVault.sol:setRedeemEscrow"
+ },
+ {
+  "id": "F-50",
+  "source": "suspicion dropped unproven",
+  "fact": "removeTradeableAsset while Vault holds the token drops it from backing | trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach.",
+  "where": "src/core/MonetrixConfig.sol:removeTradeableAsset"
+ },
+ {
+  "id": "F-51",
+  "source": "suspicion dropped unproven",
+  "fact": "multisigSupplied registry survives setMultisigVault; strict 0x811 reads applied to new account can revert backing | trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach.",
+  "where": "src/core/MonetrixVault.sol:setMultisigVault"
+ },
+ {
+  "id": "F-52",
+  "source": "suspicion dropped unproven",
+  "fact": "withdrawFromHLP lock check compares s*1000 to lockedUntil (unit mismatch?) | did-not-replay: lockedUntil is ms (lib/hyper-evm-lib/test/simulation/hyper-core/CoreExecution.sol:487-488,505); withdraw during lock reverts 'HLP still locked' - check is correct.",
+  "where": "src/core/MonetrixVault.sol:withdrawFromHLP"
+ },
+ {
+  "id": "F-53",
+  "source": "suspicion dropped unproven",
+  "fact": "slither arbitrary-send-erc20: sUSDMEscrow.deposit transferFrom(sUSDM) | did-not-replay: non-sUSDM caller reverts NotSUSDM.",
+  "where": "src/tokens/sUSDMEscrow.sol:deposit"
+ },
+ {
+  "id": "F-54",
+  "source": "suspicion dropped unproven",
+  "fact": "slither reentrancy-balance: distributeYield external calls before final balance | did-not-replay: re-entrant insurance fund with OPERATOR role re-calling distributeYield reverts (nonReentrant).",
+  "where": "src/core/MonetrixVault.sol:distributeYield"
+ },
+ {
+  "id": "F-55",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: sUSDMEscrow.deposit(uint256) (src/tokens/sUSDMEscrow.sol#33-35) uses arbitrary from in transferFrom: usdm.safeTransferFrom(sUSDM,address(this),amount) (src/tokens/sUSDMEscrow.sol#34)",
+  "where": "src/tokens/sUSDMEscrow.sol:33",
+  "tool": "slither"
+ },
+ {
+  "id": "F-56",
+  "source": "static tool lead",
+  "fact": "reentrancy-balance: Reentrancy in MonetrixVault.distributeYield() (src/core/MonetrixVault.sol#377-415):",
+  "where": "src/core/MonetrixVault.sol:377",
+  "tool": "slither"
+ },
+ {
+  "id": "F-57",
+  "source": "static tool lead",
+  "fact": "unused-return: MonetrixAccountant._readL1Backing(address,MonetrixAccountant.SuppliedAsset[]) (src/core/MonetrixAccountant.sol#138-172) ignores return value by (perpIndex,spotIndex,None) = cfg.tradeableAssets(i_scope",
+  "where": "src/core/MonetrixAccountant.sol:138",
+  "tool": "slither"
+ },
+ {
+  "id": "F-58",
+  "source": "static tool lead",
+  "fact": "unused-return: MonetrixVault.settle(uint256) (src/core/MonetrixVault.sol#364-375) ignores return value by IMonetrixAccountant(accountant).settleDailyPnL(proposedYield) (src/core/MonetrixVault.sol#372)",
+  "where": "src/core/MonetrixVault.sol:364",
+  "tool": "slither"
+ },
+ {
+  "id": "F-59",
+  "source": "lead (untested, attempt recorded)",
+  "fact": "Under Portfolio Margin, perp accountValue (0x80F) may include spot USDC/supplied collateral -> backing double counted -> over-declared yield | stopped at: No PM/0x811 model in lib/hyper-evm-lib simulator (CoreView.sol:215 perp-only accountValue); real semantics not reachable offline.",
+  "ref": "A-S27",
+  "severity": "High"
+ }
+]

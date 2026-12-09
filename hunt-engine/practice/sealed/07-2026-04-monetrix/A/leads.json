@@ -1,0 +1,16 @@
+[
+ {
+  "rank": 1,
+  "seen_id": "A-S27",
+  "title": "Under Portfolio Margin, perp accountValue (0x80F) may include spot USDC/supplied collateral -> backing double counted -> over-declared yield",
+  "est_severity": "High",
+  "who_could_lose": "USDM/sUSDM holders (yield paid from non-existent surplus)",
+  "conditions": "PM enabled on Vault L1 account; HL accountValue semantics include spot collateral",
+  "attempt": {
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "test_name": "test_A27_pmAccountValuePlusSpot_attempt",
+   "command": "cd workspace && forge test --offline --match-path test/review/A/ReviewA.t.sol -vv --match-test A27"
+  },
+  "stopped_at": "No PM/0x811 model in lib/hyper-evm-lib simulator (CoreView.sol:215 perp-only accountValue); real semantics not reachable offline."
+ }
+]

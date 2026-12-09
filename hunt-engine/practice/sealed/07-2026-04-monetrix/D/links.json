@@ -1,0 +1,524 @@
+{
+ "facts": [
+  {
+   "fact": "F-01",
+   "next": "Any USDM holder can lower distributableSurplus by the size of an unfunded request.",
+   "combines_with": "Operator settle of the full amount (D-08) / bank run; Operator can undo with fundRedemptions.",
+   "last_in_line": "Stakers: that day's yield is declared later.",
+   "repeat": "Yes, each request costs only the cooldown; one-shot per funding."
+  },
+  {
+   "fact": "F-02",
+   "next": "Take the whole user share with a 1 USDM stake when sUSDM is empty.",
+   "combines_with": "New root in D-01 (step yield): the same front-run works with a non-empty pool pro-rata.",
+   "last_in_line": "Foundation (empty pool) or long-term stakers (non-empty pool).",
+   "repeat": "Every distribution."
+  },
+  {
+   "fact": "F-03",
+   "next": "Operator edits backing registries while operator-paused.",
+   "combines_with": "D-03: the same pause also freezes redemption funding - scope of pauseOperator differs from docs in both directions.",
+   "last_in_line": "Users waiting on claims during the pause.",
+   "repeat": "For the length of the pause."
+  },
+  {
+   "fact": "F-04",
+   "next": "Nothing new for an untrusted caller.",
+   "combines_with": "None found.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-05",
+   "next": "Integrators misprice sUSDM by 1e6.",
+   "combines_with": "F-18 / D-05 (virtual offset effects).",
+   "last_in_line": "External integrators only.",
+   "repeat": "No growth."
+  },
+  {
+   "fact": "F-06",
+   "next": "One settle can declare a long gap's yield.",
+   "combines_with": "D-01: JIT staker captures the lump; D-S13: lump above maxYieldPerInjection bricks distributeYield.",
+   "last_in_line": "Long-term stakers.",
+   "repeat": "Grows with the gap."
+  },
+  {
+   "fact": "F-07",
+   "next": "Anyone can push USDC through distribution without settle.",
+   "combines_with": "F-08; nothing else.",
+   "last_in_line": "Donor only.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-08",
+   "next": "distributeYield reverts while balance*userBps > cap.",
+   "combines_with": "F-06 gap gives the same end state with no donor (D-S13, restates this claim).",
+   "last_in_line": "Stakers, insurance and foundation wait for a Governor cap change.",
+   "repeat": "Until cap raised."
+  },
+  {
+   "fact": "F-09",
+   "next": "Yield USDC left in the Vault is counted as principal when re-bridged.",
+   "combines_with": "Consistent with yield-minted USDM being a liability; D-02 shows the counter matters for the emergency path.",
+   "last_in_line": "Nobody directly.",
+   "repeat": "Drifts upward only."
+  },
+  {
+   "fact": "F-10",
+   "next": "Operator can trade at any price/size.",
+   "combines_with": "Known-issue Operator trust line.",
+   "last_in_line": "All holders if the key is compromised.",
+   "repeat": "-"
+  },
+  {
+   "fact": "F-11",
+   "next": "Later requester can take USDC funded for an earlier one.",
+   "combines_with": "D-02 / D-04 / D-06 make funding late or stuck, which is when ordering matters.",
+   "last_in_line": "The largest request (cannot be paid partially) waits longest.",
+   "repeat": "Each partial funding round."
+  },
+  {
+   "fact": "F-12",
+   "next": "Operator can bridge 'yield' that settle cannot declare.",
+   "combines_with": "D-09 (mock-only): with phantom surplus this is the path that moves principal out as yield.",
+   "last_in_line": "USDM holders if surplus is phantom.",
+   "repeat": "Each day."
+  },
+  {
+   "fact": "F-13",
+   "next": "Integrators see maxDeposit>0 while deposit reverts.",
+   "combines_with": "D-07 (USDM pause effects).",
+   "last_in_line": "Integrators.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-14",
+   "next": "Nothing today (dead code).",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-15",
+   "next": "Nothing (naming).",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-16",
+   "next": "Backing over-read if 0x801 total includes supplied.",
+   "combines_with": "D-09 same family (components not disjoint).",
+   "last_in_line": "USDM holders.",
+   "repeat": "Each settle."
+  },
+  {
+   "fact": "F-17",
+   "next": "Stated invariant INV-4 false.",
+   "combines_with": "None with loss.",
+   "last_in_line": "Donor.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-18",
+   "next": "Virtual shares own part of injected yield at dust supply.",
+   "combines_with": "D-05: later deposits lower the literal rate.",
+   "last_in_line": "Dust stakers / nobody.",
+   "repeat": "Shrinks as supply grows."
+  },
+  {
+   "fact": "F-19",
+   "next": "Bridge guard passes while L1 will drop the send; counter decremented.",
+   "combines_with": "D-02: retries exhaust the counter -> both principal bridge paths revert -> claims stuck.",
+   "last_in_line": "Redeemers.",
+   "repeat": "Each retry."
+  },
+  {
+   "fact": "F-20",
+   "next": "Deposit at par while under-backed.",
+   "combines_with": "F-11 ordering: early claimers exit whole.",
+   "last_in_line": "Last redeemers bear the whole deficit.",
+   "repeat": "Bank run."
+  },
+  {
+   "fact": "F-21",
+   "next": "Over-valued backing for k-perps.",
+   "combines_with": "Needs Governor listing.",
+   "last_in_line": "USDM holders.",
+   "repeat": "-"
+  },
+  {
+   "fact": "F-22",
+   "next": "Any USDM holder can lower distributableSurplus by the size of an unfunded request.",
+   "combines_with": "Operator settle of the full amount (D-08) / bank run; Operator can undo with fundRedemptions.",
+   "last_in_line": "Stakers: that day's yield is declared later.",
+   "repeat": "Yes, each request costs only the cooldown; one-shot per funding.",
+   "note": "same root as F-01 (first pass judged it low)"
+  },
+  {
+   "fact": "F-23",
+   "next": "Take the whole user share with a 1 USDM stake when sUSDM is empty.",
+   "combines_with": "New root in D-01 (step yield): the same front-run works with a non-empty pool pro-rata.",
+   "last_in_line": "Foundation (empty pool) or long-term stakers (non-empty pool).",
+   "repeat": "Every distribution.",
+   "note": "same root as F-02 (first pass judged it low)"
+  },
+  {
+   "fact": "F-24",
+   "next": "Operator edits backing registries while operator-paused.",
+   "combines_with": "D-03: the same pause also freezes redemption funding - scope of pauseOperator differs from docs in both directions.",
+   "last_in_line": "Users waiting on claims during the pause.",
+   "repeat": "For the length of the pause.",
+   "note": "same root as F-03 (first pass judged it low)"
+  },
+  {
+   "fact": "F-25",
+   "next": "Nothing new for an untrusted caller.",
+   "combines_with": "None found.",
+   "last_in_line": "Nobody.",
+   "repeat": "No.",
+   "note": "same root as F-04 (first pass judged it low)"
+  },
+  {
+   "fact": "F-26",
+   "next": "Integrators misprice sUSDM by 1e6.",
+   "combines_with": "F-18 / D-05 (virtual offset effects).",
+   "last_in_line": "External integrators only.",
+   "repeat": "No growth.",
+   "note": "same root as F-05 (first pass judged it low)"
+  },
+  {
+   "fact": "F-27",
+   "next": "One settle can declare a long gap's yield.",
+   "combines_with": "D-01: JIT staker captures the lump; D-S13: lump above maxYieldPerInjection bricks distributeYield.",
+   "last_in_line": "Long-term stakers.",
+   "repeat": "Grows with the gap.",
+   "note": "same root as F-06 (first pass judged it low)"
+  },
+  {
+   "fact": "F-28",
+   "next": "Anyone can push USDC through distribution without settle.",
+   "combines_with": "F-08; nothing else.",
+   "last_in_line": "Donor only.",
+   "repeat": "No.",
+   "note": "same root as F-07 (first pass judged it low)"
+  },
+  {
+   "fact": "F-29",
+   "next": "distributeYield reverts while balance*userBps > cap.",
+   "combines_with": "F-06 gap gives the same end state with no donor (D-S13, restates this claim).",
+   "last_in_line": "Stakers, insurance and foundation wait for a Governor cap change.",
+   "repeat": "Until cap raised.",
+   "note": "same root as F-08 (first pass judged it low)"
+  },
+  {
+   "fact": "F-30",
+   "next": "Yield USDC left in the Vault is counted as principal when re-bridged.",
+   "combines_with": "Consistent with yield-minted USDM being a liability; D-02 shows the counter matters for the emergency path.",
+   "last_in_line": "Nobody directly.",
+   "repeat": "Drifts upward only.",
+   "note": "same root as F-09 (first pass judged it low)"
+  },
+  {
+   "fact": "F-31",
+   "next": "Operator can trade at any price/size.",
+   "combines_with": "Known-issue Operator trust line.",
+   "last_in_line": "All holders if the key is compromised.",
+   "repeat": "-",
+   "note": "same root as F-10 (first pass judged it low)"
+  },
+  {
+   "fact": "F-32",
+   "next": "Later requester can take USDC funded for an earlier one.",
+   "combines_with": "D-02 / D-04 / D-06 make funding late or stuck, which is when ordering matters.",
+   "last_in_line": "The largest request (cannot be paid partially) waits longest.",
+   "repeat": "Each partial funding round.",
+   "note": "same root as F-11 (first pass judged it low)"
+  },
+  {
+   "fact": "F-33",
+   "next": "Operator can bridge 'yield' that settle cannot declare.",
+   "combines_with": "D-09 (mock-only): with phantom surplus this is the path that moves principal out as yield.",
+   "last_in_line": "USDM holders if surplus is phantom.",
+   "repeat": "Each day.",
+   "note": "same root as F-12 (first pass judged it low)"
+  },
+  {
+   "fact": "F-34",
+   "next": "Integrators see maxDeposit>0 while deposit reverts.",
+   "combines_with": "D-07 (USDM pause effects).",
+   "last_in_line": "Integrators.",
+   "repeat": "No.",
+   "note": "same root as F-13 (first pass judged it low)"
+  },
+  {
+   "fact": "F-35",
+   "next": "Nothing today (dead code).",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No.",
+   "note": "same root as F-14 (first pass judged it low)"
+  },
+  {
+   "fact": "F-36",
+   "next": "Nothing (naming).",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No.",
+   "note": "same root as F-15 (first pass judged it low)"
+  },
+  {
+   "fact": "F-37",
+   "next": "Backing over-read if 0x801 total includes supplied.",
+   "combines_with": "D-09 same family (components not disjoint).",
+   "last_in_line": "USDM holders.",
+   "repeat": "Each settle.",
+   "note": "same root as F-16 (first pass judged it low)"
+  },
+  {
+   "fact": "F-38",
+   "next": "Stated invariant INV-4 false.",
+   "combines_with": "None with loss.",
+   "last_in_line": "Donor.",
+   "repeat": "No.",
+   "note": "same root as F-17 (first pass judged it low)"
+  },
+  {
+   "fact": "F-39",
+   "next": "Virtual shares own part of injected yield at dust supply.",
+   "combines_with": "D-05: later deposits lower the literal rate.",
+   "last_in_line": "Dust stakers / nobody.",
+   "repeat": "Shrinks as supply grows.",
+   "note": "same root as F-18 (first pass judged it low)"
+  },
+  {
+   "fact": "F-40",
+   "next": "Bridge guard passes while L1 will drop the send; counter decremented.",
+   "combines_with": "D-02: retries exhaust the counter -> both principal bridge paths revert -> claims stuck.",
+   "last_in_line": "Redeemers.",
+   "repeat": "Each retry.",
+   "note": "same root as F-19 (first pass judged it low)"
+  },
+  {
+   "fact": "F-41",
+   "next": "Deposit at par while under-backed.",
+   "combines_with": "F-11 ordering: early claimers exit whole.",
+   "last_in_line": "Last redeemers bear the whole deficit.",
+   "repeat": "Bank run.",
+   "note": "same root as F-20 (first pass judged it low)"
+  },
+  {
+   "fact": "F-42",
+   "next": "Governor-only state change; no untrusted reach found.",
+   "combines_with": "None: I looked for an untrusted path to the same state (D-10 multisig return path is the nearest, still trusted).",
+   "last_in_line": "Pending claimants if the Governor errs.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-43",
+   "next": "Governor-only state change; no untrusted reach found.",
+   "combines_with": "None: I looked for an untrusted path to the same state (D-10 multisig return path is the nearest, still trusted).",
+   "last_in_line": "Pending claimants if the Governor errs.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-44",
+   "next": "Governor-only state change; no untrusted reach found.",
+   "combines_with": "None: I looked for an untrusted path to the same state (D-10 multisig return path is the nearest, still trusted).",
+   "last_in_line": "Pending claimants if the Governor errs.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-45",
+   "next": "Nothing: first pass showed it does not replay.",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-46",
+   "next": "Nothing: first pass showed it does not replay.",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-47",
+   "next": "Nothing: first pass showed it does not replay.",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-48",
+   "next": "If true, surplus is phantom and settle passes Gate 3.",
+   "combines_with": "F-12 (bridgeYieldFromL1 bound uses surplus) -> D-09 mock-only chain.",
+   "last_in_line": "USDM holders redeeming last.",
+   "repeat": "Every settle, capped by APR gate."
+  },
+  {
+   "fact": "F-49",
+   "next": "Governor-only state change; no untrusted reach found.",
+   "combines_with": "None: I looked for an untrusted path to the same state (D-10 multisig return path is the nearest, still trusted).",
+   "last_in_line": "Pending claimants if the Governor errs.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-50",
+   "next": "Governor-only state change; no untrusted reach found.",
+   "combines_with": "None: I looked for an untrusted path to the same state (D-10 multisig return path is the nearest, still trusted).",
+   "last_in_line": "Pending claimants if the Governor errs.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-51",
+   "next": "Governor-only state change; no untrusted reach found.",
+   "combines_with": "None: I looked for an untrusted path to the same state (D-10 multisig return path is the nearest, still trusted).",
+   "last_in_line": "Pending claimants if the Governor errs.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-52",
+   "next": "Nothing: first pass showed it does not replay.",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-53",
+   "next": "Nothing: first pass showed it does not replay.",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-54",
+   "next": "Nothing: first pass showed it does not replay.",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-55",
+   "next": "Nothing: first pass showed it does not replay.",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-56",
+   "next": "Nothing: first pass showed it does not replay.",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-57",
+   "next": "Nothing: ignored return values are unused metadata.",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-58",
+   "next": "Nothing: ignored return values are unused metadata.",
+   "combines_with": "None.",
+   "last_in_line": "Nobody.",
+   "repeat": "No."
+  },
+  {
+   "fact": "F-59",
+   "next": "If true, surplus is phantom and settle passes Gate 3.",
+   "combines_with": "F-12 (bridgeYieldFromL1 bound uses surplus) -> D-09 mock-only chain.",
+   "last_in_line": "USDM holders redeeming last.",
+   "repeat": "Every settle, capped by APR gate."
+  }
+ ],
+ "chains": [
+  {
+   "id": "D-01",
+   "links": [
+    "F-06",
+    "new: step yield",
+    "cooldown exit"
+   ],
+   "end_impact": "Medium: long-term stakers lose pro-rata share of a period's yield",
+   "proven_by": "test_D01_jitStakeCapturesPeriodYield"
+  },
+  {
+   "id": "D-02",
+   "links": [
+    "F-19",
+    "counter decremented on request",
+    "emergency path shares counter"
+   ],
+   "end_impact": "Medium: redemptions stuck until 24h Governor raw action",
+   "proven_by": "test_D11_sim_duplicateBridgeSameBlock_counterDrift, test_D02_..."
+  },
+  {
+   "id": "D-04",
+   "links": [
+    "HLP routine",
+    "no class transfer",
+    "bank run"
+   ],
+   "end_impact": "Medium: perp-class USDC cannot be bridged back",
+   "proven_by": "test_D04_sim_..."
+  },
+  {
+   "id": "D-09",
+   "links": [
+    "F-59",
+    "F-12",
+    "settle"
+   ],
+   "end_impact": "High if the PM semantic is real (mock-only)",
+   "proven_by": "test_D12_mockOnly_..."
+  },
+  {
+   "id": "restates A-C08",
+   "links": [
+    "F-06",
+    "F-08"
+   ],
+   "end_impact": "Low: distribution bricked after a long gap, no attacker needed",
+   "proven_by": "test_D13_... (not a new claim)"
+  },
+  {
+   "id": "restates A-C20",
+   "links": [
+    "F-20",
+    "F-11"
+   ],
+   "end_impact": "Medium: last redeemers bear the deficit",
+   "proven_by": "first-pass test_A23 (not re-tested)"
+  },
+  {
+   "id": "D-08 (overlaps A-C01)",
+   "links": [
+    "F-01",
+    "exact settle"
+   ],
+   "end_impact": "Low: one-shot settle revert",
+   "proven_by": "test_D09_..."
+  }
+ ],
+ "unproven_chains": [
+  {
+   "chain": "F-01 sustained settle block by an attacker for many days -> F-06 lump -> JIT capture (D-01)",
+   "failed_link": "F-01 cannot be sustained: Operator fundRedemptions clears the shortfall (first-pass test_A01); only a one-shot revert replays (test_D09).",
+   "seen_id": "D-S15"
+  },
+  {
+   "chain": "F-59 real PM semantics -> phantom surplus -> principal paid as yield",
+   "failed_link": "The real HyperCore PM accountValue semantic cannot be reached offline (simulator has no PM and mis-decodes 0x80F calldata).",
+   "seen_id": "D-S06"
+  },
+  {
+   "chain": "No HYPE on core -> bridge-back silently dropped -> D-02 counter drift",
+   "failed_link": "Simulator does not model the HYPE gas rule.",
+   "seen_id": "D-S10"
+  }
+ ],
+ "similar_patterns_checked": "All 12 pattern groups checked against the code. Apply: internal accounting drift (D-02 counter), withdrawal queues and exits (D-03, D-06, D-10), reward accounting (D-01, D-05), bridges (D-02, D-04), DoS/stuck funds (D-07, D-S13). Do not apply: missing access control (every mover is onlyVault/role gated; first pass tests A24 confirm), re-entrancy (nonReentrant, USDC/USDM have no hooks), unchecked external calls (SafeERC20 throughout), non-standard tokens (only USDC and USDM), initialisation/upgrades (initializers disabled in constructors; one-time setVault), governance/timelock (roles external to scope), decimals (TokenMath checked: 0x807 formula and x100 USDC factor are right; only the k-perp case F-21)."
+}

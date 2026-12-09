@@ -1,0 +1,92 @@
+{
+ "drops": [
+  {
+   "seen_id": "A-S10b",
+   "title": "Governor swapping RedeemEscrow strands pending claims and old-escrow USDC",
+   "where": "src/core/MonetrixVault.sol:setRedeemEscrow",
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "test_name": "test_A10_setRedeemEscrowStrandsClaims",
+   "replayed": true,
+   "disposition": "dropped",
+   "reason_code": "trusted-role-only",
+   "evidence": "README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+  },
+  {
+   "seen_id": "A-S17",
+   "title": "removeTradeableAsset while Vault holds the token drops it from backing",
+   "where": "src/core/MonetrixConfig.sol:removeTradeableAsset",
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "test_name": "test_A17_removeTradeableAssetDropsBacking",
+   "replayed": true,
+   "disposition": "dropped",
+   "reason_code": "trusted-role-only",
+   "evidence": "README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+  },
+  {
+   "seen_id": "A-S18",
+   "title": "multisigSupplied registry survives setMultisigVault; strict 0x811 reads applied to new account can revert backing",
+   "where": "src/core/MonetrixVault.sol:setMultisigVault",
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "test_name": "test_A18_multisigRegistrySurvivesVaultSwap",
+   "replayed": true,
+   "disposition": "dropped",
+   "reason_code": "trusted-role-only",
+   "evidence": "README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+  },
+  {
+   "seen_id": "A-S22",
+   "title": "withdrawFromHLP lock check compares s*1000 to lockedUntil (unit mismatch?)",
+   "where": "src/core/MonetrixVault.sol:withdrawFromHLP",
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "test_name": "test_A22_hlpLockUnit_noReplay",
+   "replayed": false,
+   "disposition": "dropped",
+   "reason_code": "did-not-replay",
+   "evidence": "lockedUntil is ms (lib/hyper-evm-lib/test/simulation/hyper-core/CoreExecution.sol:487-488,505); withdraw during lock reverts 'HLP still locked' - check is correct."
+  },
+  {
+   "seen_id": "A-S24",
+   "title": "slither arbitrary-send-erc20: sUSDMEscrow.deposit transferFrom(sUSDM)",
+   "where": "src/tokens/sUSDMEscrow.sol:deposit",
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "test_name": "test_A24_escrowDepositOnlySusdm_noReplay",
+   "replayed": false,
+   "disposition": "dropped",
+   "reason_code": "did-not-replay",
+   "evidence": "non-sUSDM caller reverts NotSUSDM."
+  },
+  {
+   "seen_id": "A-S25",
+   "title": "slither reentrancy-balance: distributeYield external calls before final balance",
+   "where": "src/core/MonetrixVault.sol:distributeYield",
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "test_name": "test_A25_distributeYieldReentrancy_noReplay",
+   "replayed": false,
+   "disposition": "dropped",
+   "reason_code": "did-not-replay",
+   "evidence": "re-entrant insurance fund with OPERATOR role re-calling distributeYield reverts (nonReentrant)."
+  },
+  {
+   "seen_id": "C-S07",
+   "title": "Chain link: untrusted redeemer keeps settle blocked long enough to make yield lumpy (F-01 -> C-03)",
+   "where": "src/core/MonetrixAccountant.sol:distributableSurplus",
+   "test_file": "test/review/C/ReviewC.t.sol",
+   "test_name": "test_C07_redeemGriefCannotKeepSettleBlocked_noReplay",
+   "replayed": false,
+   "disposition": "dropped",
+   "reason_code": "did-not-replay",
+   "evidence": "Test asserts settle reverts while unfunded, then one routine fundRedemptions(0) unblocks settle in the same block (totalSettledYield 20e6): the block does not persist."
+  },
+  {
+   "seen_id": "D-S15",
+   "title": "Unproven chain: attacker keeps settle blocked for many days with unfunded redeem requests (F-01), then JIT-stakes the catch-up distribution",
+   "where": "src/core/MonetrixAccountant.sol:distributableSurplus",
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "test_name": "test_A01_pendingRedeemDoubleCountedBlocksSettle",
+   "replayed": false,
+   "disposition": "dropped",
+   "reason_code": "did-not-replay",
+   "evidence": "The sustained block does not hold: first-pass test_A01 (passes) shows the Operator's fundRedemptions(0) restores distributableSurplus and settle succeeds; my test_D09 shows only a one-shot revert of an exact-amount settle. The JIT end of the chain is kept as claim D-01 with an ordinary 30-day gap."
+  }
+ ]
+}

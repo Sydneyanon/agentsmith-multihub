@@ -1,0 +1,478 @@
+{
+ "facts": [
+  {
+   "id": "F-01",
+   "next": "Any USDM holder can make distributableSurplus negative and revert settle until the request is funded.",
+   "combines_with": "C-S07 (fails: one fundRedemptions unblocks); bank-run with EVM USDC bridged out lengthens it; F-06 then lets the catch-up settle land at once -> C-03 JIT.",
+   "last_in_line": "sUSDM stakers wait for yield; nobody loses principal.",
+   "repeat": "Repeatable by every redeemer, but each block lasts only until the next funding."
+  },
+  {
+   "id": "F-02",
+   "next": "A 1-USDM staker can take the whole user share when sUSDM was empty.",
+   "combines_with": "C-03 (same settle->distribute gap), F-18 dust supply.",
+   "last_in_line": "Foundation loses the rerouted share.",
+   "repeat": "Every time sUSDM empties (launch, full exit)."
+  },
+  {
+   "id": "F-03",
+   "next": "Operator keeps mutating the supplied registry while operator-paused.",
+   "combines_with": "F-44 (strict 0x811 reads revert -> settle DoS), F-16 (registry drives double count).",
+   "last_in_line": "sUSDM stakers (settle DoS) during an incident.",
+   "repeat": "Once per incident."
+  },
+  {
+   "id": "F-04",
+   "next": "UPGRADER alone cannot upgrade the ACL; DEFAULT_ADMIN can.",
+   "combines_with": "none (role split only).",
+   "last_in_line": "Governance only.",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-05",
+   "next": "Integrators misprice sUSDM by 1e6.",
+   "combines_with": "none on-chain.",
+   "last_in_line": "Third-party integrators.",
+   "repeat": "Always."
+  },
+  {
+   "id": "F-06",
+   "next": "After a long gap one settle may declare a year of APR at once.",
+   "combines_with": "C-03 JIT capture of the lumpy distribution (proven in test_C03); F-16 over-reported backing.",
+   "last_in_line": "Long-term stakers diluted by JIT stakers.",
+   "repeat": "Grows with every hour without settle."
+  },
+  {
+   "id": "F-07",
+   "next": "Anyone can push USDC into YieldEscrow and have it distributed without gates.",
+   "combines_with": "F-08 (large donation DoS), F-02.",
+   "last_in_line": "Donor only.",
+   "repeat": "Repeatable."
+  },
+  {
+   "id": "F-08",
+   "next": "A donor > ~1.43M USDC freezes distributeYield until Governor raises the cap.",
+   "combines_with": "none that makes it profitable; donor funds go to stakers later.",
+   "last_in_line": "Stakers wait 24h+.",
+   "repeat": "Once per donation."
+  },
+  {
+   "id": "F-09",
+   "next": "outstandingL1Principal over-states real principal after yield re-bridging.",
+   "combines_with": "C-S05 (multisig principal also booked), emergencyBridgePrincipalFromL1 cap uses it.",
+   "last_in_line": "Nobody directly; counter drift.",
+   "repeat": "Grows with each re-bridge."
+  },
+  {
+   "id": "F-10",
+   "next": "Operator can place absurd orders.",
+   "combines_with": "known-issue (Operator compromise).",
+   "last_in_line": "USDM holders.",
+   "repeat": "Per order."
+  },
+  {
+   "id": "F-11",
+   "next": "Later requester can take USDC funded for an earlier request.",
+   "combines_with": "bank-run partial funding; C-01 (funding stuck) makes the last in line wait indefinitely.",
+   "last_in_line": "Earliest requester waits.",
+   "repeat": "Every partial funding."
+  },
+  {
+   "id": "F-12",
+   "next": "Operator may bridge yield that settle can never declare.",
+   "combines_with": "F-09 (re-bridge inflates principal).",
+   "last_in_line": "None directly.",
+   "repeat": "Per bridge."
+  },
+  {
+   "id": "F-13",
+   "next": "EIP-4626 max* lies under USDM pause.",
+   "combines_with": "none.",
+   "last_in_line": "Integrators.",
+   "repeat": "While paused."
+  },
+  {
+   "id": "F-14",
+   "next": "sendSpotSend x100 on any token.",
+   "combines_with": "dead code.",
+   "last_in_line": "n/a",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-15",
+   "next": "Naming reversed.",
+   "combines_with": "none.",
+   "last_in_line": "n/a",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-16",
+   "next": "Backing double counts a hedged token under PM.",
+   "combines_with": "settle over-declares -> F-20: USDM under-backed, last redeemers lose (restates A-C16, not a new claim).",
+   "last_in_line": "Last redeemers in a bank-run.",
+   "repeat": "Every settle while the double count persists."
+  },
+  {
+   "id": "F-17",
+   "next": "INV-4 equality broken by donation.",
+   "combines_with": "none.",
+   "last_in_line": "Donor.",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-18",
+   "next": "Dust supply leaves yield ownerless.",
+   "combines_with": "F-02.",
+   "last_in_line": "Stakers/foundation.",
+   "repeat": "Every dust-supply distribution."
+  },
+  {
+   "id": "F-19",
+   "next": "bridgePrincipalFromL1 passes the guard on USDC that is on hold and decrements outstandingL1Principal.",
+   "combines_with": "C-S01 (PM supplied, same guard); routine bridge for a bank-run -> C-01: counter hits 0, principal unbridgeable, redeemers stuck (test_C02).",
+   "last_in_line": "Pending redeemers: claim reverts until Governor emergencyRawAction (24h).",
+   "repeat": "Each dropped send erodes the counter further."
+  },
+  {
+   "id": "F-20",
+   "next": "New depositors fund early redeemers at par while under-backed.",
+   "combines_with": "F-16 / negative funding / HLP loss; bank-run.",
+   "last_in_line": "Last depositors/redeemers.",
+   "repeat": "Grows with deposits during under-backing."
+  },
+  {
+   "id": "F-21",
+   "next": "k-prefixed perps over-value spot hedge x1000.",
+   "combines_with": "Governor config; then settle over-declares (F-20).",
+   "last_in_line": "Last redeemers.",
+   "repeat": "Per settle."
+  },
+  {
+   "id": "F-22",
+   "same_as": "F-01",
+   "next": "see F-01",
+   "combines_with": "see F-01",
+   "last_in_line": "see F-01",
+   "repeat": "see F-01"
+  },
+  {
+   "id": "F-23",
+   "same_as": "F-02",
+   "next": "see F-02",
+   "combines_with": "see F-02",
+   "last_in_line": "see F-02",
+   "repeat": "see F-02"
+  },
+  {
+   "id": "F-24",
+   "same_as": "F-03",
+   "next": "see F-03",
+   "combines_with": "see F-03",
+   "last_in_line": "see F-03",
+   "repeat": "see F-03"
+  },
+  {
+   "id": "F-25",
+   "same_as": "F-04",
+   "next": "see F-04",
+   "combines_with": "see F-04",
+   "last_in_line": "see F-04",
+   "repeat": "see F-04"
+  },
+  {
+   "id": "F-26",
+   "same_as": "F-05",
+   "next": "see F-05",
+   "combines_with": "see F-05",
+   "last_in_line": "see F-05",
+   "repeat": "see F-05"
+  },
+  {
+   "id": "F-27",
+   "same_as": "F-06",
+   "next": "see F-06",
+   "combines_with": "see F-06",
+   "last_in_line": "see F-06",
+   "repeat": "see F-06"
+  },
+  {
+   "id": "F-28",
+   "same_as": "F-07",
+   "next": "see F-07",
+   "combines_with": "see F-07",
+   "last_in_line": "see F-07",
+   "repeat": "see F-07"
+  },
+  {
+   "id": "F-29",
+   "same_as": "F-08",
+   "next": "see F-08",
+   "combines_with": "see F-08",
+   "last_in_line": "see F-08",
+   "repeat": "see F-08"
+  },
+  {
+   "id": "F-30",
+   "same_as": "F-09",
+   "next": "see F-09",
+   "combines_with": "see F-09",
+   "last_in_line": "see F-09",
+   "repeat": "see F-09"
+  },
+  {
+   "id": "F-31",
+   "same_as": "F-10",
+   "next": "see F-10",
+   "combines_with": "see F-10",
+   "last_in_line": "see F-10",
+   "repeat": "see F-10"
+  },
+  {
+   "id": "F-32",
+   "same_as": "F-11",
+   "next": "see F-11",
+   "combines_with": "see F-11",
+   "last_in_line": "see F-11",
+   "repeat": "see F-11"
+  },
+  {
+   "id": "F-33",
+   "same_as": "F-12",
+   "next": "see F-12",
+   "combines_with": "see F-12",
+   "last_in_line": "see F-12",
+   "repeat": "see F-12"
+  },
+  {
+   "id": "F-34",
+   "same_as": "F-13",
+   "next": "see F-13",
+   "combines_with": "see F-13",
+   "last_in_line": "see F-13",
+   "repeat": "see F-13"
+  },
+  {
+   "id": "F-35",
+   "same_as": "F-14",
+   "next": "see F-14",
+   "combines_with": "see F-14",
+   "last_in_line": "see F-14",
+   "repeat": "see F-14"
+  },
+  {
+   "id": "F-36",
+   "same_as": "F-15",
+   "next": "see F-15",
+   "combines_with": "see F-15",
+   "last_in_line": "see F-15",
+   "repeat": "see F-15"
+  },
+  {
+   "id": "F-37",
+   "same_as": "F-16",
+   "next": "see F-16",
+   "combines_with": "see F-16",
+   "last_in_line": "see F-16",
+   "repeat": "see F-16"
+  },
+  {
+   "id": "F-38",
+   "same_as": "F-17",
+   "next": "see F-17",
+   "combines_with": "see F-17",
+   "last_in_line": "see F-17",
+   "repeat": "see F-17"
+  },
+  {
+   "id": "F-39",
+   "same_as": "F-18",
+   "next": "see F-18",
+   "combines_with": "see F-18",
+   "last_in_line": "see F-18",
+   "repeat": "see F-18"
+  },
+  {
+   "id": "F-40",
+   "same_as": "F-19",
+   "next": "see F-19",
+   "combines_with": "see F-19",
+   "last_in_line": "see F-19",
+   "repeat": "see F-19"
+  },
+  {
+   "id": "F-41",
+   "same_as": "F-20",
+   "next": "see F-20",
+   "combines_with": "see F-20",
+   "last_in_line": "see F-20",
+   "repeat": "see F-20"
+  },
+  {
+   "id": "F-42",
+   "next": "Governor escrow swap strands claims.",
+   "combines_with": "trusted Governor only.",
+   "last_in_line": "Pending redeemers.",
+   "repeat": "Once."
+  },
+  {
+   "id": "F-43",
+   "next": "Governor removal drops a held token from backing.",
+   "combines_with": "under-count only (conservative).",
+   "last_in_line": "Stakers (smaller yield).",
+   "repeat": "Once."
+  },
+  {
+   "id": "F-44",
+   "next": "Strict 0x811 reads on a new multisig can revert backing.",
+   "combines_with": "F-03 (Operator registry edits).",
+   "last_in_line": "Stakers (settle DoS).",
+   "repeat": "Once."
+  },
+  {
+   "id": "F-45",
+   "next": "None: lock check correct (did not replay).",
+   "combines_with": "none.",
+   "last_in_line": "n/a",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-46",
+   "next": "None: only sUSDM can call.",
+   "combines_with": "none.",
+   "last_in_line": "n/a",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-47",
+   "next": "None: nonReentrant.",
+   "combines_with": "none.",
+   "last_in_line": "n/a",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-48",
+   "next": "PM accountValue may include spot (lead).",
+   "combines_with": "F-59 same lead.",
+   "last_in_line": "USDM holders if real.",
+   "repeat": "Every settle."
+  },
+  {
+   "id": "F-49",
+   "same_as": "F-42",
+   "next": "see F-42",
+   "combines_with": "see F-42",
+   "last_in_line": "see F-42",
+   "repeat": "see F-42"
+  },
+  {
+   "id": "F-50",
+   "same_as": "F-43",
+   "next": "see F-43",
+   "combines_with": "see F-43",
+   "last_in_line": "see F-43",
+   "repeat": "see F-43"
+  },
+  {
+   "id": "F-51",
+   "same_as": "F-44",
+   "next": "see F-44",
+   "combines_with": "see F-44",
+   "last_in_line": "see F-44",
+   "repeat": "see F-44"
+  },
+  {
+   "id": "F-52",
+   "same_as": "F-45",
+   "next": "see F-45",
+   "combines_with": "see F-45",
+   "last_in_line": "see F-45",
+   "repeat": "see F-45"
+  },
+  {
+   "id": "F-53",
+   "same_as": "F-46",
+   "next": "see F-46",
+   "combines_with": "see F-46",
+   "last_in_line": "see F-46",
+   "repeat": "see F-46"
+  },
+  {
+   "id": "F-54",
+   "same_as": "F-47",
+   "next": "see F-47",
+   "combines_with": "see F-47",
+   "last_in_line": "see F-47",
+   "repeat": "see F-47"
+  },
+  {
+   "id": "F-55",
+   "same_as": "F-46",
+   "next": "see F-46",
+   "combines_with": "see F-46",
+   "last_in_line": "see F-46",
+   "repeat": "see F-46"
+  },
+  {
+   "id": "F-56",
+   "same_as": "F-47",
+   "next": "see F-47",
+   "combines_with": "see F-47",
+   "last_in_line": "see F-47",
+   "repeat": "see F-47"
+  },
+  {
+   "id": "F-57",
+   "next": "Unused return of spotPairAssetId in _readL1Backing: intended (spot value uses perp px).",
+   "combines_with": "F-21.",
+   "last_in_line": "n/a",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-58",
+   "next": "settle ignores the returned distributable: audit-only value, harmless.",
+   "combines_with": "none.",
+   "last_in_line": "n/a",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-59",
+   "next": "If accountValue includes spot/supplied under PM, backing double counts -> over-declared yield.",
+   "combines_with": "F-20 (under-backed USDM, last redeemers lose). Fresh attempt C-S06 stopped (no PM source).",
+   "last_in_line": "Last redeemers.",
+   "repeat": "Every settle."
+  }
+ ],
+ "chains": [
+  {
+   "claim": "C-01",
+   "links": [
+    "F-19",
+    "C-S01",
+    "F-11"
+   ],
+   "end_impact": "Redemptions frozen until Governor emergencyRawAction (24h timelock): user USDC withheld while backing still shows it. Medium.",
+   "test": "test/review/C/ReviewC.t.sol:test_C02_droppedSendStrandsRedemptions"
+  },
+  {
+   "claim": "C-03",
+   "links": [
+    "F-06",
+    "F-02"
+   ],
+   "end_impact": "JIT staker takes a pro-rata share of a 30-day lumpy distribution with a 3-day lock; honest staker loses half the user share. Medium/Low.",
+   "test": "test/review/C/ReviewC.t.sol:test_C03_jitStakeBetweenSettleAndDistribute"
+  }
+ ],
+ "unproven_chains": [
+  {
+   "chain": "F-01 grief (unfunded requestRedeem) keeps settle blocked > unstake cooldown -> lumpy yield -> C-03 JIT profit",
+   "failed_link": "F-01 persistence: one routine fundRedemptions unblocks settle in the same block (test_C07_..._noReplay)",
+   "seen_id": "C-S07"
+  }
+ ],
+ "notes": [
+  "F-16 -> settle over-declares -> F-20 last redeemers lose: restates A-C16/A-C20, not a new claim.",
+  "F-12 -> F-09: restates A-C09/A-C12.",
+  "F-22..F-41 and F-49..F-56 duplicate earlier facts; answered by reference."
+ ]
+}
