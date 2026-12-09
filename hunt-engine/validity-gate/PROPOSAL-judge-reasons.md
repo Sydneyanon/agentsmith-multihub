@@ -24,3 +24,5 @@ When real judges doubt validity, the commonest reason is "impact not shown" (11 
 On the next fresh Sherlock and Code4rena practice contests, run gate v-current and gate v-current + this proposal blind
 on the same claims, seal both, grade. Keep the proposal only if it keeps more matched claims (no High lost) and the
 surviving precision stays at or above the current gate's minus 0.05. One contest each is a minimum, not proof.
+
+**Status update (9 Dec 2026):** registered on 9 Dec 2026 as candidate `RC-20261209-judge-reasons` (`hunt-engine/rule-proposals/RC-20261209-judge-reasons/`), with the condition fixed in `tools/rule_candidate.py`; the "How to test it" paragraph above is superseded by that condition.

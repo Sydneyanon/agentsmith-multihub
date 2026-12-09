@@ -77,6 +77,9 @@ to `hunt-library/holdout/graded.json` so the library may load it. `UNSCOREABLE` 
 `--apply` has marked the record and banned that platform+type for shadow picks; say so in the summary.
 `CANNOT CHECK` (Cantina hold-outs): nothing to do; they are not gradeable from here.
 If a candidate rule is registered and a graded run is unseen: `python3 hunt-engine/tools/rule_candidate.py decide <record>`.
+**Only an unseen graded run decides** (shadow or hold-out, sealed before its judged results were public, contest not in
+the candidate's `tuned_on`). A practice run's record gets `decide --dry` only, which prints `not-a-test`; its two arms
+are kept as information and never adopt or fail the candidate.
 
 ## 3. Pick tonight's target (selection committed before anything is opened)
 
@@ -108,9 +111,14 @@ the prompts named in RULES-CURRENT.json, nothing older.
 - First pass (Opus), chain step by an independent Opus + Fable pair, outside-dependencies step, short fuzz confirm.
   Between the two chain reviewers, move the first one's files aside and delete `workspace/out*` and `workspace/cache*`.
 - Every claim needs a proof that replays. The drop rule and the notes rule are the current ones (DROP-RULE.md v4).
-- **Candidate arm** (only on a shadow night with a registered candidate, step 9): a gate, judge, drop or sorting change
-  is applied to the same claims as a second sorting; a hunt-prompt change runs as a second reviewer arm with the same
-  models and an equal share of the reviewer budget. Both arms are sealed in the same commit.
+- **Candidate arm** (every night while a candidate is registered in RULES-CURRENT.json, step 9; changed 9 Dec 2026
+  from "shadow nights only" so no unseen run is ever missed): a gate, judge, drop or sorting change is applied to the
+  same claims as a second sorting; a hunt-prompt change runs as a second reviewer arm with the same models and an equal
+  share of the reviewer budget. **Both arms are judged blind:** fresh judges per arm, each given only its own arm's
+  prompt, neither told that another arm exists or shown the other arm's verdicts, and no answer opened before both are
+  sealed. **Both arms are sealed in the same commit** (`seal_predictions.py` once, both arms' lists inside it); the
+  run record carries the current arm in `lists` and the candidate's in `candidate_arm` {candidate_id, lists}. On a
+  past (practice) night the arms are graded and shown, but only an unseen graded run can decide (step 2).
 
 ## 5. Prove, check, gate, sort, seal
 
@@ -121,6 +129,20 @@ PROBABLE / LEADS, and the seal with `tools/seal_predictions.py`: commit and push
 step 6 asked for (every reviewer's claims, seen lists, drops, leads, deps, tests, replay logs, gate verdicts,
 strengthening files, the three lists, run.json, scope, README copy, prompts as sent; no build output or vendored code).
 A run whose claims and tests are not in the sealed commit does not count in any trend or study.
+
+**5b. Report packages for CERTAIN claims (practice and live; wired 9 Dec 2026).** After the seal, for each CERTAIN
+claim of the current-rules arm:
+
+    python3 hunt-engine/tools/live_package.py prepare <run> <claim id> [--lists <lists.json>]   # practice: <run>/packages/<id>/
+
+then one writer agent (Opus, model passed explicitly) with the package's `WRITER.md` (the writer prompt
+`prompts/08-write-report.md` with its hard rules: every statement backed by the claim's own test or a code quote; stop
+with STOP.md if the test does not show the impact claimed; paste the real test output; rename internal test names;
+say plainly when a mock stands in for a real dependency), scored on `REPORT-RUBRIC.md`, with the cover note for TSK.
+Replays keep the test's own output (`forge test -vv`, `cargo test -- --nocapture`) so the writer can paste it.
+Then `live_package.py check <package>` must exit 0. In practice mode the package is part of what is graded (the
+rubric score, the gates and STOP vs report against the judged result) and **nothing is ever sent**: `SEND.json` says
+"never (practice)". Commit the packages with the grade.
 
 ## 6. Grade now if the results are public
 A past contest: after the seal is pushed, open its judged results (Code4rena report / Sherlock API report), grade by
@@ -161,19 +183,20 @@ Adoption is the one edit the worker makes to RULES-CURRENT.json, done by `rule_c
 
 ## 10. Daily summary for TSK (at most 10 plain-English lines), then commit and push
 Mode; what the pull brought (ticks, hack notes, library loads); what was graded and the score; tonight's pick and why
-(or "no hunt: <stop reason>"); the lists with counts; lessons folded or rejected; candidate rule status; scorecard
-line; tokens and minutes; anything TSK must decide.
+(or "no hunt: <stop reason>"); the lists with counts; report packages (CERTAIN claims: written / stopped, rubric
+score; practice: never sent); lessons folded or rejected; candidate rule status; scorecard line; tokens and minutes;
+anything TSK must decide.
 
 ## Live mode (built 9 Dec 2026; OFF until MODE.json carries TSK's dated word)
 - L1. `hub_pull.py` must have pulled `bounties/selected.json` within the last day; otherwise hunt nothing live.
 - L2. `pick_target.py` takes the ticked bounty with the highest priority; a bond is hunted only with
   `bond_acknowledged`. Every step of `LIVE-READINESS.md` applies before a claim is shown to TSK.
 - L3. Hunt, prove, breach check, gate and sort exactly as steps 4-5; nothing is ever sent to a live network.
-- L4. For each CERTAIN claim: `python3 hunt-engine/tools/live_package.py <run> <claim id> <bounty slug>` writes a
-  ready-to-send package in `bounties/packages/`. **HOOK(winning-reports):** the report-writer prompt is being built on
-  branch `claude/winning-reports`; when it lands at `prompts/08-report-writer.md` the package's REPORT.md is written
-  with it; until then REPORT.md is a plain draft marked WRITER PROMPT PENDING. PROBABLE claims and LEADS are listed in
-  the package's README for TSK, never packaged as reports.
+- L4. For each CERTAIN claim: `python3 hunt-engine/tools/live_package.py prepare <run> <claim id> <bounty slug>`, the
+  writer agent and `check`, exactly as step 5b, written to `bounties/packages/<slug>/<claim id>/` for TSK to send.
+  **HOOK(winning-reports), wired 9 Dec 2026:** the writer prompt landed and was renumbered `prompts/08-write-report.md`
+  (07 is the gate judge); templates in `templates/reports/`, rubric `REPORT-RUBRIC.md`. PROBABLE claims and LEADS are
+  listed for TSK in the summary, never packaged as reports.
 - L5. TSK sends (or not) and records each outcome in `hunt-engine/bounties/outcomes.jsonl`
   (`{date, bounty, claim_id, status: accepted | rejected | duplicate | paid, amount_usd, recorded_by: "TSK"}`).
   Step 2 reads that file back as the live run's grade. Live runs never go on the blind scorecard.

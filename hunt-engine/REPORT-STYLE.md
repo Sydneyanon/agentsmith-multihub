@@ -2,7 +2,7 @@
 
 TSK, 9 Dec 2026: "look at how ACTUAL winning reports are submitted and mimic these." This file is the result, in plain
 English. Every rule cites a measurement in `report-study/` (`STUDY.md` has the method, `results.json` the numbers).
-Mimic the **structure and rigour**; never copy sentences (writer prompt `prompts/07-write-report.md`, rule 3).
+Mimic the **structure and rigour**; never copy sentences (writer prompt `prompts/08-write-report.md`, rule 3).
 
 ## What was measured (sample sizes)
 - **Winners** (the report chosen for a High/Medium): 300 = 150 Code4rena + 150 Sherlock, 27 contests on Code4rena and 28 on
