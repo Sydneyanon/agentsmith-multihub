@@ -604,6 +604,14 @@ a.eval-card:hover, a.eval-card:focus-visible { border-color: var(--accent); }
 .bb-profit { color: var(--green); } .bb-hack { color: var(--amber); } .bb-unverified { color: var(--muted); }
 .bb-confirm { padding: .5rem; border: 1px dashed var(--red); border-radius: 8px; } .bb-confirm p { margin: 0 0 .4rem; }
 @media (max-width: 520px) { .bb-x { margin-left: 0; } }
+/* one row for Mission Control and the Bounties tab; the facts and controls live in the sheet a tap opens (TSK, 9 Dec 2026) */
+.bb-row > a { cursor: pointer; } .bb-row.is-fresh > a { border-color: var(--amber); }
+.bb-newb { font-family: var(--hud); font-size: .62rem; letter-spacing: .05em; padding: .1rem .4rem; border-radius: 6px; color: var(--bg); background: var(--amber); font-weight: 700; }
+.bb-open { font-family: var(--hud); font-size: .62rem; letter-spacing: .1em; color: var(--accent); }
+.bb-sheet { max-height: 88vh; overflow-y: auto; overscroll-behavior: contain; }
+.bb-sheet .bb-x { margin: .7rem 0 0; padding: 0; border: 0; background: none; gap: .45rem; } .bb-sheet .bb-actions { display: grid; gap: .45rem; } .bb-sheet .bb-actions .btn { min-height: 44px; white-space: normal; justify-content: center; text-align: center; }
+.bb-sheet .mc-sheet-actions a.btn { text-decoration: none; }
+
 
 /* HUD lettering: headings, navigation, chips, buttons and figures use the monospace HUD face; body text stays readable */
 h1, h2, h3, .view-head h1, .nav-item, .tabbar a, .badge, .btn, .health-chip, .brand-text, .mc-big, .bb-rank, .bb-name, .stat-value, .eval-m-value, label { font-family: var(--hud); }

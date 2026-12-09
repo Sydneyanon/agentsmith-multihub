@@ -9,7 +9,7 @@ import { blurb } from "./plain.js";
 import { answerBanner, rightNow } from "./headline.js";
 import { buildPipeline, loadPipelineInputs, type PipelineInputs } from "./pipeline.js";
 import { autopilotStrip, loadAutopilot, toggleAutopilot, type Autopilot } from "./view-autopilot.js";
-import { money, VERIF, workingText, type Board, type BoardItem } from "./view-bounty-board.js";
+import { boardActions, boardRow, bountySheet, money, sheetOverlay, type Board, type BoardItem } from "./view-bounty-board.js";
 
 /**
  * Mission Control, the main page: the scout sweep, then every bounty in priority order. A bounty being worked on glows with its
@@ -139,24 +139,10 @@ function phases(step: string | null, live: boolean): HTMLElement {
   return h("div", { class: "mc-ph" }, ...STEPS.map(([, label], i) => h("span", { class: i < k ? "done" : i === k ? (live ? "run" : "wait") : "" }, label)));
 }
 
+/** Mission Control's row is the Bounties tab's row (boardRow), plus NEW for a bounty first seen in the last day and the steps of a live run. */
 export function bountyRow(b: BoardItem, rank: number, top: number, now: number, onPick: (b: BoardItem) => void): HTMLElement {
-  const pct = b.priority !== null && top > 0 ? Math.max(3, Math.round((b.priority / top) * 100)) : 0;
-  const [vl, vt] = VERIF[b.verification] ?? [b.verification.replace(/_/g, " "), "grey"];
-  const fresh = isNew(b, now);
-  const li = h("li", { class: `mc-row${b.working ? " is-active" : ""}${fresh ? " is-new" : ""}`, style: `animation-delay:${Math.min(rank, 15) * 45}ms` },
-    h("span", { class: "rk" }, String(rank)),
-    h("span", { class: "nm" }, b.project, h("small", {}, money(b.reward))),
-    h("span", { class: "bar" }, h("i", { style: `width:${pct}%` })),
-    h("span", { class: "chips" }, b.working ? h("span", { class: "act" }, "● WORKING") : null, fresh ? h("span", { class: "newb" }, "NEW") : null,
-      h("span", { class: `tone-${vt}` }, vl), b.eligibility.tier === "eligible" && b.eligibility.engineSuitable ? h("span", { class: "tone-green" }, "eligible") : h("span", {}, b.eligibility.tier.replace(/_/g, " ")),
-      b.has_repository ? h("span", { class: "tone-green" }, "repo mapped") : h("span", { class: "tone-amber" }, "no repo yet"), h("span", {}, b.priority === null ? "unscored" : `priority ${b.priority.toFixed(1)}`)),
-    b.working ? phases(b.working.step, b.working.live) : null,
-    b.working ? h("span", { class: "ltxt" }, workingText(b.working)) : null,
-    b.working ? h("span", { class: "open" }, "TAP TO WATCH THE INVESTIGATION ▸") : null);
-  li.addEventListener("click", () => onPick(b));
-  li.setAttribute("role", "button"); li.setAttribute("tabindex", "0");
-  li.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Enter") onPick(b); });
-  return li;
+  return boardRow(b, rank, top, new Set(), onPick, { fresh: isNew(b, now), under: b.working
+    ? [phases(b.working.step, b.working.live), h("span", { class: "bb-open" }, "TAP TO WATCH THE INVESTIGATION ▸")] : [] });
 }
 
 function replayRow(m: Mission): HTMLElement {
@@ -167,22 +153,6 @@ function replayRow(m: Mission): HTMLElement {
     h("span", { class: "chips" }, h("span", { class: "rp" }, "REPLAY · NOT LIVE"), h("span", {}, "synthetic fixture"), h("span", {}, `${leads} leads`)),
     h("span", { class: "open" }, "TAP TO WATCH THE RECORDED INVESTIGATION ▸"));
   return a;
-}
-
-function sheet(b: BoardItem, close: () => void): HTMLElement {
-  const [vl] = VERIF[b.verification] ?? [b.verification];
-  return h("div", { class: "mc-sheet", role: "dialog", "aria-label": b.project },
-    h("h2", {}, b.project, " ", h("small", {}, money(b.reward))),
-    h("dl", {},
-      h("dt", {}, "Priority"), h("dd", {}, b.priority === null ? "not scored" : b.priority.toFixed(1)),
-      h("dt", {}, "Verification"), h("dd", {}, vl),
-      h("dt", {}, "Eligibility"), h("dd", {}, b.eligibility.tier.replace(/_/g, " ")),
-      h("dt", {}, "Repository"), h("dd", {}, b.has_repository ? "mapped" : "none known yet"),
-      h("dt", {}, "Sources"), h("dd", {}, b.sources.join(", ") || "—"),
-      h("dt", {}, "First seen"), h("dd", {}, `${relativeTime(b.first_seen_at)}`),
-      h("dt", {}, "Research"), h("dd", {}, b.working ? workingText(b.working) : "not being worked on")),
-    h("div", { class: "mc-sheet-actions" }, h("a", { class: "btn btn-primary", href: link("bounties", b.id) }, "Full details ▸"),
-      h("button", { class: "btn", type: "button", onclick: close }, "Close")));
 }
 
 /** The pipeline summary at the top of Mission Control: the honest answer and one "right now" line. The picture lives on the Brain and Loop tabs. */
@@ -201,7 +171,7 @@ export function missionBody(m: Mission, board: Board, onPick: (b: BoardItem) => 
     ap ? autopilotStrip(ap, onToggle, now) : null,
     h("p", { class: "mc-now" }, h("span", { class: "live-dot" }), working.length ? ` WORKING ON ${working.length} · ${working.map((w) => w.project).join(", ")}`
       : ap?.control?.enabled ? " NOTHING BEING INVESTIGATED · the autopilot checks the queue every hour" : " NOTHING BEING INVESTIGATED · turn the autopilot on, or approve a pinned commit in Review"),
-    h("ol", { class: "mc-list" }, ...(working.length ? [] : [h("li", {}, replayRow(m))]), ...board.items.map((b, i) => bountyRow(b, i + 1, top, now, onPick))),
+    h("ol", { class: "mc-list bb-list" }, ...(working.length ? [] : [h("li", {}, replayRow(m))]), ...board.items.map((b, i) => bountyRow(b, i + 1, top, now, onPick))),
     board.items.length === 0 ? h("p", { class: "muted" }, "No bounties yet. Paste a URL above, or wait for the scout.") : null,
     board.total > board.items.length ? h("p", { class: "muted small" }, `Showing the top ${board.items.length} of ${board.total}. `, h("a", { href: "#/bounties" }, "All bounties ▸")) : null);
 }
@@ -209,11 +179,12 @@ export function missionBody(m: Mission, board: Board, onPick: (b: BoardItem) => 
 export function renderMission(ctx: Ctx): HTMLElement {
   const body = h("div", {}, h("p", { class: "muted" }, "Loading…"));
   const stamp = h("span", { class: "small muted" });
-  const overlay = h("div", { class: "mc-overlay" });
+  const overlay = sheetOverlay();
+  const msg = h("div", { class: "bb-msg", role: "status" });
   const root = h("div", { class: "view" }, h("div", { class: "view-head mc-head" }, h("h1", {}, "Mission Control"), h("span", { class: "live-dot", title: "Refreshes every 15 s" }), stamp, blurb("mission")),
-    body, overlay);
-  const closeSheet = () => overlay.replaceChildren();
-  const pick = (b: BoardItem) => { if (b.working) { location.hash = `#/mission/run/${b.working.run_id}`; return; } overlay.replaceChildren(h("div", { class: "mc-scrim", onclick: closeSheet }), sheet(b, closeSheet)); };
+    msg, body, overlay.el);
+  const act = boardActions(ctx, (node) => msg.replaceChildren(typeof node === "string" ? h("p", { class: "small" }, node) : node), () => void load(), overlay.close);
+  const pick = (b: BoardItem) => { if (b.working) { location.hash = `#/mission/run/${b.working.run_id}`; return; } overlay.open(bountySheet(b, overlay.close, act)); };
   let started = false;
   const toggle = (on: boolean) => { toggleAutopilot(ctx, on).then(() => load(), (e: unknown) => body.replaceChildren(errorState(e, () => void load()))); };
   const load = (): Promise<void> => Promise.all([ctx.api.get<Mission>("/v1/mission"), ctx.api.get<Board>("/v1/bounties/board"), loadAutopilot(ctx)]).then(async ([m, board, ap]) => {
@@ -222,7 +193,7 @@ export function renderMission(ctx: Ctx): HTMLElement {
     const inp = await loadPipelineInputs(ctx, { mission: m, board, autopilot: ap });
     stamp.textContent = `updated ${exactTime(m.generated_at)}`; body.replaceChildren(missionBody(m, board, pick, Date.now(), ap, toggle, inp));
   }, (e: unknown) => body.replaceChildren(errorState(e, () => void load())));
-  const tick = () => { if (started && !root.isConnected) return; if (root.isConnected) started = true; if (document.visibilityState !== "hidden" && !overlay.childElementCount) void load(); setTimeout(tick, REFRESH_MS); };
+  const tick = () => { if (started && !root.isConnected) return; if (root.isConnected) started = true; if (document.visibilityState !== "hidden" && !overlay.isOpen()) void load(); setTimeout(tick, REFRESH_MS); };
   tick();
   return root;
 }

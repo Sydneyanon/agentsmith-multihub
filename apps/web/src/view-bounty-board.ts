@@ -9,10 +9,13 @@ import { type LiveHandle, livePanel } from "./live.js";
  * The Bounties page's main tab: add a bounty by URL, then every programme in priority order. Programmes with an active research run
  * are highlighted as being worked on, with the run's current step ("live" only while a worker holds the step's lease). Tapping a row
  * opens the programme's detail. Everything comes from GET /v1/bounties/board and POST /v1/bounties/imports.
- * Since 0055 (X bounty feed) each row also says, in plain words, how far it can be trusted, who pays, whether a bond is needed,
- * when it was last seen on X, the expected profit and any boost from a recent hack; and it carries the owner's controls: "Hunt this"
+ * Since 0055 (X bounty feed) a programme also carries, in plain words, how far it can be trusted, who pays, whether a bond is needed,
+ * when it was last seen on X, the expected profit and any boost from a recent hack, plus the owner's controls: "Hunt this"
  * (POST /v1/bounties/:id/hunt; a bond must be confirmed as the owner's decision) and "Dismiss" for an X entry. A link without an
  * official source is shown as plain text, never as a link.
+ * One row, two pages (TSK, 9 Dec 2026): Mission Control and this tab draw the same row (boardRow). The row is only the name, the
+ * reward, the bar and the chips; everything else (the facts above, the controls, the summary) is in the sheet that opens when the
+ * row is tapped (bountySheet), with "Full details" leading to the programme's page.
  */
 export interface BoardItem {
   id: string; project: string; key: string | null; priority: number | null; reward: number | null; status: string; verification: string;
@@ -96,24 +99,77 @@ export function workingText(w: NonNullable<BoardItem["working"]>): string {
   return `${STEP[w.step] ?? w.step.replace(/_/g, " ")}${w.live ? "" : w.step_status === "running" ? " (lease expired)" : " (queued)"}`;
 }
 
-export function boardRow(b: BoardItem, rank: number, top: number, flash: Set<string>, act?: BoardActions): HTMLElement {
+/** What a page adds to the shared row: Mission Control marks a bounty first seen in the last day and shows the steps of a live run. */
+export type RowMore = { fresh?: boolean; under?: Array<Node | null> };
+const relDay = (iso: string) => { const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000); return d <= 0 ? "today" : d === 1 ? "1 day ago" : `${d} days ago`; };
+
+/**
+ * One bounty in the list: rank, name, reward, priority bar and chips. No facts or buttons underneath: with onPick a tap opens the
+ * sheet (bountySheet); without it the row is a plain link to the programme's page.
+ */
+export function boardRow(b: BoardItem, rank: number, top: number, flash: Set<string>, onPick?: (b: BoardItem) => void, more: RowMore = {}): HTMLElement {
   const pct = b.priority !== null && top > 0 ? Math.max(3, Math.round((b.priority / top) * 100)) : 0;
   const [vl, vt] = VERIF[b.verification] ?? [b.verification.replace(/_/g, " "), "grey"];
-  return h("li", { class: `bb-row${b.working ? " is-working" : ""}${flash.has(b.id) ? " is-new" : ""}`, style: `animation-delay:${Math.min(rank, 20) * 30}ms` },
-    h("a", { href: link("bounties", b.id) },
+  const boost = b.hack_boost ? /^hack boost \+([\d.]+)/.exec(b.hack_boost)?.[1] ?? null : null;
+  return h("li", { class: `bb-row${b.working ? " is-working" : ""}${flash.has(b.id) ? " is-new" : ""}${more.fresh ? " is-fresh" : ""}`, style: `animation-delay:${Math.min(rank, 20) * 30}ms` },
+    h("a", { href: link("bounties", b.id), onclick: onPick ? (e: Event) => { e.preventDefault(); onPick(b); } : undefined },
       h("span", { class: "bb-rank" }, String(rank)),
       h("span", { class: "bb-main" },
         h("span", { class: "bb-name" }, b.project, h("small", {}, ` ${money(b.reward)}`)),
         h("span", { class: "bb-bar" }, h("span", { class: "bb-fill", style: `width:${pct}%` })),
         h("span", { class: "bb-meta" },
           b.working ? chip(`● working · ${workingText(b.working)}`, "cyan") : null,
+          more.fresh ? h("span", { class: "bb-newb" }, "NEW") : null,
+          b.hunt?.selected ? chip("hunting", "cyan") : null,
           chip(vl, vt as never),
           b.eligibility.tier === "eligible" && b.eligibility.engineSuitable ? chip("eligible", "green") : chip(b.eligibility.tier.replace(/_/g, " "), "grey"),
           b.bond ? chip("bond required", "red") : null,
           b.has_repository ? chip("repo mapped", "green") : chip("no repo yet", "amber"),
-          h("span", { class: "muted small" }, b.priority === null ? " unscored" : ` priority ${b.priority.toFixed(1)}`))),
-    ),
-    rowExtras(b, act));
+          boost ? chip(`recent hack +${boost}`, "amber") : null,
+          h("span", { class: "muted small" }, b.priority === null ? " unscored" : ` priority ${b.priority.toFixed(1)}`)),
+        ...(more.under ?? [])),
+    ));
+}
+
+/** The sheet a tapped row opens: the X facts and the owner's controls (rowExtras), a short summary, then the way to the full page. */
+export function bountySheet(b: BoardItem, close: () => void, act?: BoardActions): HTMLElement {
+  const [vl] = VERIF[b.verification] ?? [b.verification.replace(/_/g, " ")];
+  return h("div", { class: "mc-sheet bb-sheet", role: "dialog", "aria-label": b.project },
+    h("h2", {}, b.project, " ", h("small", {}, money(b.reward))),
+    rowExtras(b, act),
+    h("dl", {},
+      h("dt", {}, "Priority"), h("dd", {}, b.priority === null ? "not scored" : b.priority.toFixed(1)),
+      h("dt", {}, "Verification"), h("dd", {}, vl),
+      h("dt", {}, "Eligibility"), h("dd", {}, b.eligibility.tier.replace(/_/g, " ")),
+      h("dt", {}, "Repository"), h("dd", {}, b.has_repository ? "mapped" : "none known yet"),
+      h("dt", {}, "Chains"), h("dd", {}, b.chains.join(", ") || "not stated"),
+      h("dt", {}, "Sources"), h("dd", {}, b.sources.join(", ") || "none"),
+      h("dt", {}, "First seen"), h("dd", {}, relDay(b.first_seen_at)),
+      h("dt", {}, "Research"), h("dd", {}, b.working ? workingText(b.working) : "not being worked on")),
+    h("div", { class: "mc-sheet-actions" }, h("a", { class: "btn btn-primary", href: link("bounties", b.id), onclick: close }, "Full details ▸"),
+      h("button", { class: "btn", type: "button", onclick: close }, "Close")));
+}
+
+/** The overlay both pages hang the sheet in: a scrim that closes it, then the sheet. */
+export function sheetOverlay(): { el: HTMLElement; open: (sheet: HTMLElement) => void; close: () => void; isOpen: () => boolean } {
+  const el = h("div", { class: "mc-overlay" });
+  const close = () => el.replaceChildren();
+  return { el, close, isOpen: () => el.childElementCount > 0, open: (sheet) => el.replaceChildren(h("div", { class: "mc-scrim", onclick: close }), sheet) };
+}
+
+/** The owner's controls, shared by both pages: each closes the sheet, says what happened and refreshes the list. */
+export function boardActions(ctx: Ctx, say: (node: Node | string) => void, refresh: () => void, close: () => void): BoardActions {
+  return {
+    hunt: (b, selected, bondAcknowledged) => {
+      ctx.api.post(`/v1/bounties/${b.id}/hunt`, { selected, ...(bondAcknowledged ? { bond_acknowledged: true } : {}) })
+        .then(() => { close(); say(selected ? `${b.project} is selected for hunting.` : `${b.project} is no longer selected for hunting.`); refresh(); }, (e: unknown) => { close(); say(errorState(e)); });
+    },
+    dismiss: (b) => {
+      if (!b.x?.suggestion_id) return;
+      ctx.api.post(`/v1/bounties/suggestions/${b.x.suggestion_id}/dismiss`, {})
+        .then(() => { close(); say(`Dismissed ${b.project}. It is off the list.`); refresh(); }, (e: unknown) => { close(); say(errorState(e)); });
+    },
+  };
 }
 
 export function addBox(ctx: Ctx, onAdded: (ids: string[]) => void): HTMLElement {
@@ -140,13 +196,13 @@ export function resultLine(r: ImportReport): HTMLElement {
     ...r.items.slice(0, 5).map((i) => h("a", { class: "bb-found", href: link("bounties", i.programId) }, `${i.project} (${i.outcome})`)));
 }
 
-export function boardBody(d: Board, flash: Set<string>, act?: BoardActions): HTMLElement {
+export function boardBody(d: Board, flash: Set<string>, onPick?: (b: BoardItem) => void): HTMLElement {
   const top = d.items.find((i) => i.priority !== null)?.priority ?? 0;
   const working = d.items.filter((i) => i.working);
   return h("div", { class: "bb" },
     working.length ? h("p", { class: "bb-now" }, h("span", { class: "live-dot" }), ` Working on ${working.map((w) => w.project).join(", ")}`) : h("p", { class: "muted small" }, "Nothing is being worked on right now. Research starts only after the owner approves a pinned commit."),
     d.items.length === 0 ? empty("No bounties yet", "Paste a URL above, or wait for the hourly scout.") :
-      h("ol", { class: "bb-list" }, ...d.items.map((b, i) => boardRow(b, i + 1, top, flash, act))),
+      h("ol", { class: "bb-list" }, ...d.items.map((b, i) => boardRow(b, i + 1, top, flash, onPick))),
     d.total > d.items.length ? h("p", { class: "muted small" }, `Showing the top ${d.items.length} of ${d.total}.`) : null);
 }
 
@@ -155,19 +211,10 @@ export function boardTab(ctx: Ctx): HTMLElement {
   const live: LiveHandle = { refresh: () => {} };
   const msg = h("div", { class: "bb-msg", role: "status" });
   const say = (node: Node | string) => msg.replaceChildren(typeof node === "string" ? h("p", { class: "small" }, node) : node);
-  const act: BoardActions = {
-    hunt: (b, selected, bondAcknowledged) => {
-      ctx.api.post(`/v1/bounties/${b.id}/hunt`, { selected, ...(bondAcknowledged ? { bond_acknowledged: true } : {}) })
-        .then(() => { say(selected ? `${b.project} is selected for hunting.` : `${b.project} is no longer selected for hunting.`); live.refresh(); }, (e: unknown) => say(errorState(e)));
-    },
-    dismiss: (b) => {
-      if (!b.x?.suggestion_id) return;
-      ctx.api.post(`/v1/bounties/suggestions/${b.x.suggestion_id}/dismiss`, {})
-        .then(() => { say(`Dismissed ${b.project}. It is off the list.`); live.refresh(); }, (e: unknown) => say(errorState(e)));
-    },
-  };
+  const overlay = sheetOverlay();
+  const act = boardActions(ctx, say, () => live.refresh(), overlay.close);
+  const pick = (b: BoardItem) => overlay.open(bountySheet(b, overlay.close, act));
   // live (15 s) with the shared Live/Stale line: a failed refresh keeps the last board and says it is stale
-  const list = livePanel(() => ctx.api.get<Board>("/v1/bounties/board"), (d) => boardBody(d, flash, act), { handle: live, generatedAt: (d) => (d as { generated_at?: string }).generated_at ?? null });
-  return h("div", { class: "bb-wrap" }, addBox(ctx, (ids) => { flash = new Set(ids); live.refresh(); }), msg, list);
+  const list = livePanel(() => ctx.api.get<Board>("/v1/bounties/board"), (d) => boardBody(d, flash, pick), { handle: live, generatedAt: (d) => (d as { generated_at?: string }).generated_at ?? null });
+  return h("div", { class: "bb-wrap" }, addBox(ctx, (ids) => { flash = new Set(ids); live.refresh(); }), msg, list, overlay.el);
 }
-

@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Api } from "../src/api.js";
 import type { Ctx } from "../src/ctx.js";
-import { boardBody, hackBoostText, type BoardActions, type BoardItem } from "../src/view-bounty-board.js";
+import { boardBody, bountySheet, hackBoostText, type BoardActions, type BoardItem } from "../src/view-bounty-board.js";
 import { renderCouncil } from "../src/view-council.js";
 import { hacksBody, hacksTab, type HackNote } from "../src/view-hacks.js";
 import { suggestionCard, type Suggestion } from "../src/view-suggestions.js";
@@ -27,9 +27,12 @@ const item = (o: Partial<BoardItem> = {}): BoardItem => ({ id: P, project: "SYNT
 const acts = () => { const calls: Array<[string, unknown[]]> = []; const a: BoardActions = { hunt: (...args) => { calls.push(["hunt", args.slice(1)]); }, dismiss: () => { calls.push(["dismiss", []]); } }; return { a, calls }; };
 const btn = (el: Element, text: string) => [...el.querySelectorAll("button")].find((b) => b.textContent === text) as HTMLButtonElement | undefined;
 
-describe("the list shows each X entry in plain words", () => {
+/** the sheet a tapped row opens */
+const sheet = (b: BoardItem, a?: BoardActions) => bountySheet(b, () => undefined, a);
+
+describe("the sheet a tapped row opens shows each X entry in plain words", () => {
   it("trust, who pays, expected profit, seen on X, and a clickable official page", () => {
-    const el = boardBody({ total: 1, items: [item({ x: x({ payout_model: "self_hosted" }) })] }, new Set());
+    const el = sheet(item({ x: x({ payout_model: "self_hosted" }) }));
     const t = el.textContent!;
     expect(t).toContain("official link · trust 65"); expect(t).toContain("The project pays directly (no platform in between).");
     expect(t).toContain("Expected profit about $12,800."); expect(t).toContain("Seen on X, 8 Dec 2026."); expect(t).toContain("posted on X by @safefndn");
@@ -37,16 +40,17 @@ describe("the list shows each X entry in plain words", () => {
     expect(a.href).toBe("https://placeholder.invalid/safe"); expect(a.rel).toBe("noopener noreferrer nofollow");
   });
   it("an unverified entry's link is plain text, never a link", () => {
-    const el = boardBody({ total: 1, items: [item({ official_url: null, trust: 20, x: x({ trust_level: "unverified", trust_score: 20, unverified_link: "https://maybe.example/bounty" }) })] }, new Set());
+    const el = sheet(item({ official_url: null, trust: 20, x: x({ trust_level: "unverified", trust_score: 20, unverified_link: "https://maybe.example/bounty" }) }));
     expect(el.textContent).toContain("unverified · trust 20");
     expect(el.textContent).toContain("Unverified link (not checked, so not clickable): https://maybe.example/bounty");
     expect([...el.querySelectorAll("a")].some((a) => a.getAttribute("href")?.includes("maybe.example"))).toBe(false);
   });
   it("a bond is shown prominently, in the row and in the hunt control; hunting it needs the owner's explicit decision", () => {
     const { a, calls } = acts();
-    const el = boardBody({ total: 1, items: [item({ bond: { text: "1337 SAFE" }, x: x({ bond_required: true, bond_text: "1337 SAFE" }) })] }, new Set(), a);
+    const bonded = item({ bond: { text: "1337 SAFE" }, x: x({ bond_required: true, bond_text: "1337 SAFE" }) });
+    expect(boardBody({ total: 1, items: [bonded] }, new Set()).textContent).toContain("bond required");
+    const el = sheet(bonded, a);
     expect(el.querySelector(".bb-bond")!.textContent).toMatch(/^Requires a bond: 1337 SAFE/);
-    expect(el.textContent).toContain("bond required");
     const hunt = btn(el, "Hunt this (requires a bond: your decision)")!;
     hunt.click();
     expect(calls).toEqual([]); // nothing is sent before the owner confirms
@@ -57,8 +61,9 @@ describe("the list shows each X entry in plain words", () => {
   });
   it("no bond: Hunt this sends at once; a selected one offers Stop hunting; Dismiss only for a listed X entry", () => {
     const { a, calls } = acts();
-    const el = boardBody({ total: 2, items: [item({}), item({ id: "00000000-0000-4000-8000-0000000000b2", x: null, hunt: { selected: true, decided_by: "operator", decided_at: "2026-12-08T11:00:00Z", bond_acknowledged: false } })] }, new Set(), a);
-    const rows = [...el.querySelectorAll(".bb-row")];
+    const picked = item({ id: "00000000-0000-4000-8000-0000000000b2", x: null, hunt: { selected: true, decided_by: "operator", decided_at: "2026-12-08T11:00:00Z", bond_acknowledged: false } });
+    const rows = [sheet(item({}), a), sheet(picked, a)];
+    expect(boardBody({ total: 1, items: [picked] }, new Set()).querySelector(".bb-row")!.textContent).toContain("hunting");
     btn(rows[0]!, "Hunt this")!.click(); btn(rows[0]!, "Dismiss")!.click();
     expect(rows[1]!.textContent).toContain("Selected for hunting"); expect(btn(rows[1]!, "Dismiss")).toBeUndefined();
     btn(rows[1]!, "Stop hunting")!.click();
@@ -67,11 +72,20 @@ describe("the list shows each X entry in plain words", () => {
   it("explains a hack boost in plain words", () => {
     const line = "hack boost +5 (5 per recent hack, at most 10): SYNTHETIC Lend was hacked on 2026-11-25 ($2M lost) in the same kind of code (rust)";
     expect(hackBoostText(line)).toBe("Ranked higher (+5) because of a recent hack: SYNTHETIC Lend was hacked on 2026-11-25 ($2M lost) in the same kind of code (rust)");
-    expect(boardBody({ total: 1, items: [item({ hack_boost: line })] }, new Set()).querySelector(".bb-hack")!.textContent).toMatch(/^Ranked higher \(\+5\)/);
+    expect(sheet(item({ hack_boost: line })).querySelector(".bb-hack")!.textContent).toMatch(/^Ranked higher \(\+5\)/);
+    expect(boardBody({ total: 1, items: [item({ hack_boost: line })] }, new Set()).querySelector(".bb-row")!.textContent).toContain("recent hack +5");
   });
-  it("an older API (no 0055 fields) renders the row as before, with no extras", () => {
+  it("the row carries no facts or buttons: they are in the sheet, opened by a tap", () => {
+    const { a } = acts(); const picks: string[] = [];
+    const el = boardBody({ total: 1, items: [item({ x: x({ payout_model: "self_hosted" }) })] }, new Set(), (b) => picks.push(b.id));
+    expect(el.querySelector(".bb-x")).toBeNull(); expect(el.querySelectorAll("button")).toHaveLength(0); expect(el.textContent).not.toContain("Expected profit");
+    el.querySelector<HTMLAnchorElement>(".bb-row a")!.click(); expect(picks).toHaveLength(1);
+    const s = sheet(item({}), a);
+    expect(btn(s, "Close")).toBeDefined(); expect([...s.querySelectorAll("a")].some((l) => l.textContent === "Full details ▸")).toBe(true);
+  });
+  it("an older API (no 0055 fields) opens a sheet with no X facts", () => {
     const { official_url: _o, trust: _t, expected_profit_usd: _e, hack_boost: _h, seen_on_x: _s, bond: _b, x: _x, hunt: _u, ...old } = item();
-    expect(boardBody({ total: 1, items: [old as BoardItem] }, new Set()).querySelector(".bb-x")).toBeNull();
+    expect(sheet(old as BoardItem).querySelector(".bb-x")).toBeNull();
   });
 });
 
