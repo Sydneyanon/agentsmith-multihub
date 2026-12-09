@@ -1,0 +1,27 @@
+(Opus blind reader, verbatim reply. Ours per KEY.json: set1 X, set2 Z, set3 Z, set4 Z, set5 X.)
+SET 1
+X: items [1.5, 1.0, 1.0, 1.0, 0.75, 1.0, 0.5, 1.0, 0.5] total 8.25 | machine-written? yes (terse template style, not padded or hedged) "The test asserts `availableBalance(usdc) == 0`." | The PoC cuts out part of the liquidate test ("// ... full test in the file ...") and the output only says the tests pass. The impact says how long the DoS lasts but never puts a number on what anyone loses.
+Y: items [0.75, 0.5, 0, 0.5, 0.75, 0, 0.5, 0.5, 0.5] total 4.0 | machine-written? no, but padded and defensive: "Although this looks like a bug that doesn't have a big impact in the protocol, it actually does." | There is no PoC and no concrete fee-loss numbers. The severity rests on peg-incentive hand-waving rather than Sherlock's criteria.
+Z: items [0.75, 0.5, 2.0, 0.5, 0.75, 0, 0.5, 0.5, 0.5] total 6.0 | machine-written? no; somewhat padded: "This leads to 2 main issues: ... Unable to easily redeploy the pool" | The title and impact claim "loss of funds", but the PoC only shows the attacker draining their own deposit plus a mint DoS. There is no severity argument.
+PICK: X because it pins the exact faulty line, traces the call chain to repay/liquidate, and backs it with an asserting test and a minimal diff. It is the only one of the three that a judge can verify without re-deriving anything.
+SET 2
+X: items [1.5, 1.0, 0, 0, 0.75, 0, 0, 0.5, 0] total 3.75 | machine-written? no; padded/awkward: "the usual going concern situation is to sell slightly more when the goal is to pay off the debt" | It argues High in a Medium filing. It has no PoC and no numbers showing how much residual is lost.
+Y: items [0.75, 0.5, 0, 0, 0, 0, 0, 0, 0] total 1.25 | machine-written? no; thin rather than padded | It never shows a concrete effect: no wrong price, no loss, no attack path; PoC and mitigation are "N/A" / "Support the feature".
+Z: items [1.5, 1.0, 2.0, 1.0, 1.5, 1.0, 0.25, 1.0, 0.5] total 9.75 | machine-written? yes (precise and unhedged) "restakers lose (571 − 300) / 571 = 47% of the hour's yield" | The mitigation is an admitted partial sketch. The 47% headline is for the minimum debt; at 1,000 USDC the loss is 0.33%.
+PICK: Z because the worked arithmetic, the asserting test and the README ">0.01%" threshold make the Medium case self-evident; it states honestly how the loss shrinks with debt size and gas cost.
+SET 3
+X: items [1.5, 0.5, 0, 0.5, 0, 0, 0, 0.5, 0] total 3.0 | machine-written? no; sloppy | The core claim is never demonstrated, and there is no fix.
+Y: items [0.75, 0.5, 0, 1.0, 0.75, 0, 0, 0.5, 0] total 3.5 | machine-written? no; padded with background and a duplicated section | No PoC; arithmetic is the only evidence; does not address the attacker's cost.
+Z: items [1.5, 1.0, 2.0, 1.0, 1.5, 1.0, 0.5, 0.5, 0.5] total 9.5 | machine-written? yes (dense and unhedged) "(The arithmetic ignores the interest accrued in the 7 hours, which the test includes.)" | Dense, near the 600-word ceiling. The agent's gain per cycle is never quantified in dollars.
+PICK: Z because the numbered steps match the test assertion for assertion, the faulty ordering is shown in one marked snippet with a one-move diff, and it concedes the bound.
+SET 4
+X: items [1.5, 0.5, 1.0, 0, 0.75, 0, 0, 1.0, 0] total 4.75 | machine-written? no | The test only shows rewards are split across shares; never shows an attacker gaining; no amounts.
+Y: items [0.75, 0.5, 0, 0, 0, 0, 0, 0.5, 0] total 1.75 | machine-written? no; background-heavy | Never shows a consumer harmed.
+Z: items [0.75, 1.0, 2.0, 1.0, 1.5, 1.0, 0.5, 1.0, 0.5] total 9.25 | machine-written? yes (compact, no hedging) "Severity: LP assets leave the contract, but only under that chain fee setting, an external requirement" | The PoC relies on a hand-built MultiFeeTf mock of the token factory. Title one word over 16.
+PICK: Z because it quantifies the drain, proves insolvency with an asserted failed withdrawal, and ties the precondition to C4's wording.
+SET 5
+X: items [1.5, 1.0, 2.0, 1.0, 1.5, 1.0, 0.5, 1.0, 0.5] total 10 | machine-written? yes (clean, unhedged) "she pays 5,000,000 (asserted `stake / 20`)" | Does not state the break-even between farm creation fee and penalty.
+Y: items [0.75, 0, 0, 1.0, 0.75, 0, 0, 0.5, 0.5] total 3.5 | machine-written? no; padded and over-claiming | No code references and no PoC.
+Z: items [0.75, 0.5, 1.0, 0.5, 0.75, 0, 0, 0.5, 0.5] total 4.5 | machine-written? no; padded and over-claimed: "this is considered a huge loss of funds" | Over-claims; title too long; fix is prose.
+PICK: X because every number in the impact is asserted in the test and the root cause is a single marked line with a one-line fix.
+ACROSS: best reports put the effect in the title, mark the faulty line, prove the loss with asserting tests and numbers, tie severity to platform wording, state their limits, end with a minimal diff.
