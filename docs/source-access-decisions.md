@@ -87,3 +87,13 @@ programmes — which is the real answer to "how many can AgentSmith legitimately
   captured copy before any change ships.
 - Separately fixed: the source status now shows the last real attempt (fetched / empty / failed), so a failure is no longer hidden
   behind later "not due" skips (`health().last_attempt`, public feed `last_outcome` / `last_attempt_at` / `failing`).
+
+## 2026-12-09: Decision 3 taken: Immunefi enabled (owner decision)
+
+TSK decided on 9 Dec 2026 to read Immunefi's `public-api/bounties.json` feed hourly, "the same way we do with the other" sources
+("Just do it" in the hunting session; "Yes" in the deploying session, after being told of the Terms of Use section 4 point).
+Feed only: no page scraping. Applied at 2026-12-09 ~10:35 UTC with `setBountySourceEnabled` (the same function behind
+`POST /v1/bounties/sources/immunefi/enable`), run on the release image 72329dc in a one-off `--rm` machine. The source went from
+`enabled=false, access_status=blocked_terms` to `enabled=true, access_status=permitted`, with the decision recorded in `access_note`
+and as a `source_enabled` row in `bounty_collection_runs`. The hourly `bounty-collector-3` reads it from its next run. To undo it, call
+`POST /v1/bounties/sources/immunefi/disable`.
