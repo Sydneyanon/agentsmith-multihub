@@ -1,0 +1,85 @@
+{
+ "contest": "2025-07-cap",
+ "claims": [
+  {
+   "id": "A-C09",
+   "test": "test_A09_mintFee_splitPaysLess",
+   "replays_before": true,
+   "fix_file": "contracts/vault/libraries/MinterLogic.sol",
+   "fix_diff": "diff --git a/cap-contracts/contracts/vault/libraries/MinterLogic.sol b/cap-contracts/contracts/vault/libraries/MinterLogic.sol\nindex e76b6b4..42d7740 100644\n--- a/cap-contracts/contracts/vault/libraries/MinterLogic.sol\n+++ b/cap-contracts/contracts/vault/libraries/MinterLogic.sol\n@@ -34,7 +34,8 @@ library MinterLogic {\n         } else {\n             (amount, fee) = _applyFeeSlopes(\n                 $.fees[params.asset],\n-                IMinter.FeeSlopeParams({ mint: params.mint, amount: amountOutBeforeFee, ratio: newRatio })\n+                IMinter.FeeSlopeParams({ mint: params.mint, amount: amountOutBeforeFee, ratio: newRatio }),\n+                _currentRatio($.oracle, params.asset)\n             );\n         }\n     }\n@@ -110,19 +111,60 @@ library MinterLogic {\n         }\n     }\n \n+    function _currentRatio(address _oracle, address asset) internal view returns (uint256) {\n+        uint256 capSupply = IERC20(address(this)).totalSupply();\n+        if (capSupply == 0) return 0;\n+        (uint256 assetPrice,) = IOracle(_oracle).getPrice(asset);\n+        (uint256 capPrice,) = IOracle(_oracle).getPrice(address(this));\n+        uint256 capValue = capSupply * capPrice / 10 ** IERC20Metadata(address(this)).decimals();\n+        uint256 allocationValue =\n+            IVault(address(this)).totalSupplies(asset) * assetPrice / 10 ** IERC20Metadata(asset).decimals();\n+        return allocationValue * RAY_PRECISION / capValue;\n+    }\n+\n+    /// @dev Integral of the mint rate from 0 to r\n+    function _mintIntegral(IMinter.FeeData memory f, uint256 r) internal pure returns (uint256 v) {\n+        v = f.minMintFee * r;\n+        if (r > f.optimalRatio) {\n+            uint256 d = (r < f.mintKinkRatio ? r : f.mintKinkRatio) - f.optimalRatio;\n+            v += f.slope0 * d / (f.mintKinkRatio - f.optimalRatio) * d / 2;\n+        }\n+        if (r > f.mintKinkRatio) {\n+            uint256 d = r - f.mintKinkRatio;\n+            v += f.slope0 * d + f.slope1 * d / (RAY_PRECISION - f.mintKinkRatio) * d / 2;\n+        }\n+    }\n+\n+    /// @dev Integral of the burn rate from r to 1\n+    function _burnIntegral(IMinter.FeeData memory f, uint256 r) internal pure returns (uint256 v) {\n+        if (r < f.optimalRatio) {\n+            uint256 d = f.optimalRatio - (r > f.burnKinkRatio ? r : f.burnKinkRatio);\n+            v += f.slope0 * d / (f.optimalRatio - f.burnKinkRatio) * d / 2;\n+        }\n+        if (r < f.burnKinkRatio) {\n+            uint256 d = f.burnKinkRatio - r;\n+            v += f.slope0 * d + f.slope1 * d / f.burnKinkRatio * d / 2;\n+        }\n+    }\n+\n     /// @notice Apply fee slopes to a mint or burn\n     /// @dev Fees only apply to mints or burns that over-allocate the basket to one asset\n     /// @param fees Fee slopes and ratio kinks\n     /// @param params Fee slope parameters\n+    /// @param oldRatio Ratio before the swap\n     /// @return amount Remaining amount after fee applied\n     /// @return fee Fee applied\n-    function _applyFeeSlopes(IMinter.FeeData memory fees, IMinter.FeeSlopeParams memory params)\n+    function _applyFeeSlopes(IMinter.FeeData memory fees, IMinter.FeeSlopeParams memory params, uint256 oldRatio)\n         internal\n         pure\n         returns (uint256 amount, uint256 fee)\n     {\n         uint256 rate;\n-        if (params.mint) {\n+        if (params.mint && params.ratio > oldRatio) {\n+            rate = (_mintIntegral(fees, params.ratio) - _mintIntegral(fees, oldRatio)) / (params.ratio - oldRatio);\n+        } else if (!params.mint && params.ratio < oldRatio) {\n+            rate = (_burnIntegral(fees, params.ratio) - _burnIntegral(fees, oldRatio)) / (oldRatio - params.ratio);\n+        } else if (params.mint) {\n             rate = fees.minMintFee;\n             if (params.ratio > fees.optimalRatio) {\n                 if (params.ratio > fees.mintKinkRatio) {\n",
+   "result": "flips",
+   "failing_assertion": "assertGt(split, single): 38852641223541327387780 <= 39054578754578754578755",
+   "note": "Fix: fee rate = exact average of the piecewise-linear rate curve over [oldRatio,newRatio] (closed-form integral) instead of rate at newRatio. ~40 lines (helpers). After the fix chunking pays MORE fee than one mint (ratio-average vs amount-weighting), so the test's harm reverses."
+  },
+  {
+   "id": "A-C10",
+   "test": "test_A07_maxLiquidation_doesNotReachTarget",
+   "replays_before": true,
+   "fix_file": "contracts/lendingPool/libraries/ViewLogic.sol",
+   "fix_diff": "diff --git a/cap-contracts/contracts/lendingPool/libraries/ViewLogic.sol b/cap-contracts/contracts/lendingPool/libraries/ViewLogic.sol\nindex 5222414..d03de84 100644\n--- a/cap-contracts/contracts/lendingPool/libraries/ViewLogic.sol\n+++ b/cap-contracts/contracts/lendingPool/libraries/ViewLogic.sol\n@@ -88,8 +88,11 @@ library ViewLogic {\n             return 0;\n         }\n \n+        // Slashed value includes the liquidation bonus\n+        uint256 effectiveThreshold = liquidationThreshold * (1e27 + bonus($, _agent)) / 1e27;\n+        if ($.targetHealth <= effectiveThreshold) return debt($, _agent, _asset);\n         maxLiquidatableAmount = (($.targetHealth * totalDebt) - (totalDelegation * liquidationThreshold)) * decPow\n-            / (($.targetHealth - liquidationThreshold) * assetPrice);\n+            / (($.targetHealth - effectiveThreshold) * assetPrice);\n \n         // Cap at the agent's debt for this asset\n         uint256 agentDebt = debt($, _agent, _asset);\n",
+   "result": "flips",
+   "failing_assertion": "assertLt(h, targetHealth): 1250000000071988372698483751 >= 1.25e27",
+   "note": "Fix: denominator uses liquidationThreshold*(1+bonus) (return full debt if target unreachable). Health after max liquidation lands exactly at target."
+  },
+  {
+   "id": "A-C13",
+   "test": "test_A23_vaultPause_blocksRepayAndLiquidation",
+   "replays_before": true,
+   "fix_file": "contracts/vault/Vault.sol; contracts/lendingPool/libraries/BorrowLogic.sol",
+   "fix_diff": "diff --git a/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol b/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol\nindex 3c2b60a..cc24138 100644\n--- a/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol\n+++ b/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol\n@@ -4,6 +4,7 @@ pragma solidity ^0.8.28;\n import { IERC20 } from \"@openzeppelin/contracts/token/ERC20/IERC20.sol\";\n import { SafeERC20 } from \"@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol\";\n import { Math } from \"@openzeppelin/contracts/utils/math/Math.sol\";\n+import { PausableUpgradeable } from \"@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol\";\n \n import { IDebtToken } from \"../../interfaces/IDebtToken.sol\";\n import { IDelegation } from \"../../interfaces/IDelegation.sol\";\n@@ -100,8 +101,10 @@ library BorrowLogic {\n         external\n         returns (uint256 repaid)\n     {\n-        /// Realize restaker interest before repaying\n-        realizeRestakerInterest($, params.agent, params.asset);\n+        /// Realize restaker interest before repaying (vault borrow is unavailable while the vault is paused)\n+        if (!PausableUpgradeable($.reservesData[params.asset].vault).paused()) {\n+            realizeRestakerInterest($, params.agent, params.asset);\n+        }\n \n         ILender.ReserveData storage reserve = $.reservesData[params.asset];\n \ndiff --git a/cap-contracts/contracts/vault/Vault.sol b/cap-contracts/contracts/vault/Vault.sol\nindex 4053f34..1987e2d 100644\n--- a/cap-contracts/contracts/vault/Vault.sol\n+++ b/cap-contracts/contracts/vault/Vault.sol\n@@ -116,7 +116,7 @@ abstract contract Vault is\n     }\n \n     /// @inheritdoc IVault\n-    function repay(address _asset, uint256 _amount) external whenNotPaused checkAccess(this.repay.selector) {\n+    function repay(address _asset, uint256 _amount) external checkAccess(this.repay.selector) {\n         VaultLogic.repay(getVaultStorage(), RepayParams({ asset: _asset, amount: _amount }));\n     }\n \n",
+   "result": "flips",
+   "failing_assertion": "next call did not revert as expected (lender.repay under pause)",
+   "note": "Fix: drop whenNotPaused from Vault.repay and skip realizeRestakerInterest (the Vault.borrow call) in BorrowLogic.repay while the vault is paused. Removing whenNotPaused from Vault.repay alone still passed (repay path reverted EnforcedPause in Vault.borrow via realizeRestakerInterest), consistent with the claim's 'calls both'."
+  },
+  {
+   "id": "D-03",
+   "test": "test_D08_chain_deadAgentRestakerInterest_routedToOtherAgentsStakers",
+   "replays_before": true,
+   "fix_file": "contracts/lendingPool/libraries/BorrowLogic.sol",
+   "fix_diff": "diff --git a/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol b/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol\nindex 3c2b60a..b51feb0 100644\n--- a/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol\n+++ b/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol\n@@ -202,6 +202,8 @@ library BorrowLogic {\n         public\n         returns (uint256 realizedInterest)\n     {\n+        // No restakers to pay: do not borrow restaker interest out of the vault\n+        if (IDelegation($.delegation).coverage(_agent) == 0) return 0;\n         ILender.ReserveData storage reserve = $.reservesData[_asset];\n         uint256 unrealizedInterest;\n         (realizedInterest, unrealizedInterest) = maxRestakerRealization($, _agent, _asset);\n",
+   "result": "flips",
+   "failing_assertion": "~5%/y of the dead debt leaves the vault: 0 <= 400000000",
+   "note": "Fixed the first link of the stated cause: realizeRestakerInterest returns 0 (no vault borrow) when Delegation.coverage(agent)==0. Other links (early-return stranding, distributeRewards forwarding whole balance) left as is."
+  },
+  {
+   "id": "D-08",
+   "test": "test_D04_partialDivest_reserveTopUp_underflow",
+   "replays_before": true,
+   "fix_file": "contracts/vault/libraries/FractionalReserveLogic.sol",
+   "fix_diff": "diff --git a/cap-contracts/contracts/vault/libraries/FractionalReserveLogic.sol b/cap-contracts/contracts/vault/libraries/FractionalReserveLogic.sol\nindex 135f1ca..6e6e7ab 100644\n--- a/cap-contracts/contracts/vault/libraries/FractionalReserveLogic.sol\n+++ b/cap-contracts/contracts/vault/libraries/FractionalReserveLogic.sol\n@@ -90,6 +90,7 @@ library FractionalReserveLogic {\n             if (_withdrawAmount > assetBalance) {\n                 /// Divest both the withdrawal amount and the buffer reserve for later withdrawals\n                 uint256 divestAmount = _withdrawAmount + $.reserve[_asset] - assetBalance;\n+                if (divestAmount > $.loaned[_asset]) divestAmount = $.loaned[_asset];\n \n                 uint256 shares = IERC4626($.vault[_asset]).previewWithdraw(divestAmount);\n                 uint256 vaultBalance = IERC4626($.vault[_asset]).balanceOf(address(this));\n",
+   "result": "flips",
+   "failing_assertion": "next call did not revert as expected (cUSD.burn 9_500e18 expected arithmeticError)",
+   "note": "Fix: cap divestAmount at loaned[asset] in the partial-withdraw branch."
+  },
+  {
+   "id": "A-C16",
+   "test": "test_A10_lastBurner_zeroFee",
+   "replays_before": true,
+   "fix_file": "contracts/vault/libraries/MinterLogic.sol",
+   "fix_diff": "diff --git a/cap-contracts/contracts/vault/libraries/MinterLogic.sol b/cap-contracts/contracts/vault/libraries/MinterLogic.sol\nindex e76b6b4..2bd83d9 100644\n--- a/cap-contracts/contracts/vault/libraries/MinterLogic.sol\n+++ b/cap-contracts/contracts/vault/libraries/MinterLogic.sol\n@@ -96,17 +96,12 @@ library MinterLogic {\n             }\n         } else {\n             assetValue = params.amount * capPrice / capDecimalsPow;\n-            if (params.amount == capSupply) {\n-                newRatio = RAY_PRECISION;\n-                amount = assetValue * assetDecimalsPow / assetPrice;\n+            if (allocationValue < assetValue || capValue <= assetValue) {\n+                newRatio = 0;\n             } else {\n-                if (allocationValue < assetValue || capValue <= assetValue) {\n-                    newRatio = 0;\n-                } else {\n-                    newRatio = (allocationValue - assetValue) * RAY_PRECISION / (capValue - assetValue);\n-                }\n-                amount = assetValue * assetDecimalsPow / assetPrice;\n+                newRatio = (allocationValue - assetValue) * RAY_PRECISION / (capValue - assetValue);\n             }\n+            amount = assetValue * assetDecimalsPow / assetPrice;\n         }\n     }\n \n",
+   "result": "flips",
+   "failing_assertion": "assertEq(feeAll, 0): 16500000000 != 0",
+   "note": "Fix: removed the amount==capSupply special case (newRatio=1e27); the general branch yields newRatio=0 (capValue<=assetValue), so the full-supply burn pays the max burn fee."
+  },
+  {
+   "id": "D-05",
+   "test": "test_D03_agentSelfLiquidation_takesBonus",
+   "replays_before": true,
+   "fix_file": "contracts/lendingPool/libraries/LiquidationLogic.sol; contracts/interfaces/ILender.sol",
+   "fix_diff": "diff --git a/cap-contracts/contracts/interfaces/ILender.sol b/cap-contracts/contracts/interfaces/ILender.sol\nindex 8fb6f9f..ff78228 100644\n--- a/cap-contracts/contracts/interfaces/ILender.sol\n+++ b/cap-contracts/contracts/interfaces/ILender.sol\n@@ -121,6 +121,9 @@ interface ILender {\n     /// @dev Zero address not valid\n     error ZeroAddressNotValid();\n \n+    /// @dev Agent cannot liquidate itself\n+    error SelfLiquidation();\n+\n     /// @dev Invalid target health\n     error InvalidTargetHealth();\n \ndiff --git a/cap-contracts/contracts/lendingPool/libraries/LiquidationLogic.sol b/cap-contracts/contracts/lendingPool/libraries/LiquidationLogic.sol\nindex eb04f3e..38e3dcf 100644\n--- a/cap-contracts/contracts/lendingPool/libraries/LiquidationLogic.sol\n+++ b/cap-contracts/contracts/lendingPool/libraries/LiquidationLogic.sol\n@@ -62,6 +62,7 @@ library LiquidationLogic {\n         external\n         returns (uint256 liquidatedValue)\n     {\n+        if (params.caller == params.agent) revert ILender.SelfLiquidation();\n         (uint256 totalDelegation, uint256 totalSlashableCollateral, uint256 totalDebt,,, uint256 health) =\n             ViewLogic.agent($, params.agent);\n \n",
+   "result": "flips",
+   "failing_assertion": "lender.liquidate(agent,...) by the agent reverts SelfLiquidation() (harm step)",
+   "note": "Fix: revert when params.caller == params.agent (new error SelfLiquidation). The harm step itself (the self-liquidate call) now reverts, which is exactly the stated missing check."
+  },
+  {
+   "id": "D-04",
+   "test": "test_D02_oneStaleFeed_blocksMintBurnOfAllAssets",
+   "replays_before": true,
+   "fix_file": null,
+   "fix_diff": null,
+   "result": "no-fix-writable",
+   "failing_assertion": null,
+   "note": "Mechanism confirmed: the USDT getPrice revert inside CapTokenAdapter.price makes PriceOracle's staticcall fail -> cUSD price 0 -> PriceError(cUSD). The cap token price genuinely depends on every backing asset's price; a few-line fix (try/catch and skip/zero the failing asset) would mis-price cUSD and open mint/burn arbitrage, so no sound minimal fix exists - the fail-closed behaviour is a design choice (needs a stored last-good price or a different mint/burn pricing design)."
+  }
+ ]
+}

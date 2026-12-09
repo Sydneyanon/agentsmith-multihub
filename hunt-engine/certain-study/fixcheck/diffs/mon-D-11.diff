@@ -1,0 +1,15 @@
+diff --git a/src/core/PrecompileReader.sol b/src/core/PrecompileReader.sol
+index 4b2070d..fa9aa96 100644
+--- a/src/core/PrecompileReader.sol
++++ b/src/core/PrecompileReader.sol
+@@ -86,7 +86,9 @@ library PrecompileReader {
+         (bool ok, bytes memory res) = HyperCoreConstants.PRECOMPILE_SUPPLIED_BALANCE.staticcall(
+             abi.encode(account, token)
+         );
+-        require(ok && res.length >= 128, "PrecompileReader: supplied balance read failed");
++        require(ok, "PrecompileReader: supplied balance read failed");
++        // Unactivated slot (e.g. registered hedge that never filled) answers short: nothing supplied
++        if (res.length < 128) return 0;
+         (,,, supplied) = abi.decode(res, (uint64, uint64, uint64, uint64));
+     }
+ 

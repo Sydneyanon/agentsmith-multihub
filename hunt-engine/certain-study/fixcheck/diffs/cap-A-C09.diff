@@ -1,0 +1,77 @@
+diff --git a/cap-contracts/contracts/vault/libraries/MinterLogic.sol b/cap-contracts/contracts/vault/libraries/MinterLogic.sol
+index e76b6b4..42d7740 100644
+--- a/cap-contracts/contracts/vault/libraries/MinterLogic.sol
++++ b/cap-contracts/contracts/vault/libraries/MinterLogic.sol
+@@ -34,7 +34,8 @@ library MinterLogic {
+         } else {
+             (amount, fee) = _applyFeeSlopes(
+                 $.fees[params.asset],
+-                IMinter.FeeSlopeParams({ mint: params.mint, amount: amountOutBeforeFee, ratio: newRatio })
++                IMinter.FeeSlopeParams({ mint: params.mint, amount: amountOutBeforeFee, ratio: newRatio }),
++                _currentRatio($.oracle, params.asset)
+             );
+         }
+     }
+@@ -110,19 +111,60 @@ library MinterLogic {
+         }
+     }
+ 
++    function _currentRatio(address _oracle, address asset) internal view returns (uint256) {
++        uint256 capSupply = IERC20(address(this)).totalSupply();
++        if (capSupply == 0) return 0;
++        (uint256 assetPrice,) = IOracle(_oracle).getPrice(asset);
++        (uint256 capPrice,) = IOracle(_oracle).getPrice(address(this));
++        uint256 capValue = capSupply * capPrice / 10 ** IERC20Metadata(address(this)).decimals();
++        uint256 allocationValue =
++            IVault(address(this)).totalSupplies(asset) * assetPrice / 10 ** IERC20Metadata(asset).decimals();
++        return allocationValue * RAY_PRECISION / capValue;
++    }
++
++    /// @dev Integral of the mint rate from 0 to r
++    function _mintIntegral(IMinter.FeeData memory f, uint256 r) internal pure returns (uint256 v) {
++        v = f.minMintFee * r;
++        if (r > f.optimalRatio) {
++            uint256 d = (r < f.mintKinkRatio ? r : f.mintKinkRatio) - f.optimalRatio;
++            v += f.slope0 * d / (f.mintKinkRatio - f.optimalRatio) * d / 2;
++        }
++        if (r > f.mintKinkRatio) {
++            uint256 d = r - f.mintKinkRatio;
++            v += f.slope0 * d + f.slope1 * d / (RAY_PRECISION - f.mintKinkRatio) * d / 2;
++        }
++    }
++
++    /// @dev Integral of the burn rate from r to 1
++    function _burnIntegral(IMinter.FeeData memory f, uint256 r) internal pure returns (uint256 v) {
++        if (r < f.optimalRatio) {
++            uint256 d = f.optimalRatio - (r > f.burnKinkRatio ? r : f.burnKinkRatio);
++            v += f.slope0 * d / (f.optimalRatio - f.burnKinkRatio) * d / 2;
++        }
++        if (r < f.burnKinkRatio) {
++            uint256 d = f.burnKinkRatio - r;
++            v += f.slope0 * d + f.slope1 * d / f.burnKinkRatio * d / 2;
++        }
++    }
++
+     /// @notice Apply fee slopes to a mint or burn
+     /// @dev Fees only apply to mints or burns that over-allocate the basket to one asset
+     /// @param fees Fee slopes and ratio kinks
+     /// @param params Fee slope parameters
++    /// @param oldRatio Ratio before the swap
+     /// @return amount Remaining amount after fee applied
+     /// @return fee Fee applied
+-    function _applyFeeSlopes(IMinter.FeeData memory fees, IMinter.FeeSlopeParams memory params)
++    function _applyFeeSlopes(IMinter.FeeData memory fees, IMinter.FeeSlopeParams memory params, uint256 oldRatio)
+         internal
+         pure
+         returns (uint256 amount, uint256 fee)
+     {
+         uint256 rate;
+-        if (params.mint) {
++        if (params.mint && params.ratio > oldRatio) {
++            rate = (_mintIntegral(fees, params.ratio) - _mintIntegral(fees, oldRatio)) / (params.ratio - oldRatio);
++        } else if (!params.mint && params.ratio < oldRatio) {
++            rate = (_burnIntegral(fees, params.ratio) - _burnIntegral(fees, oldRatio)) / (oldRatio - params.ratio);
++        } else if (params.mint) {
+             rate = fees.minMintFee;
+             if (params.ratio > fees.optimalRatio) {
+                 if (params.ratio > fees.mintKinkRatio) {

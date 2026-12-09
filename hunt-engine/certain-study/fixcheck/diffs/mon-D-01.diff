@@ -1,0 +1,40 @@
+diff --git a/src/tokens/sUSDM.sol b/src/tokens/sUSDM.sol
+index d093929..46655f1 100644
+--- a/src/tokens/sUSDM.sol
++++ b/src/tokens/sUSDM.sol
+@@ -100,7 +100,13 @@ contract sUSDM is
+     // --- ERC-4626 Overrides ---
+ 
+     function totalAssets() public view override returns (uint256) {
+-        return IERC20(asset()).balanceOf(address(this));
++        return IERC20(asset()).balanceOf(address(this)) - _unvestedYield();
++    }
++
++    function _unvestedYield() internal view returns (uint256) {
++        uint256 end = vestingStart + YIELD_VESTING_PERIOD;
++        if (block.timestamp >= end) return 0;
++        return vestingAmount * (end - block.timestamp) / YIELD_VESTING_PERIOD;
+     }
+ 
+     function _decimalsOffset() internal pure override returns (uint8) {
+@@ -237,6 +243,8 @@ contract sUSDM is
+         // Empty-vault yield would be captured by next depositor (L1-H1).
+         require(totalSupply() > 0, "sUSDM: no stakers");
+ 
++        vestingAmount = _unvestedYield() + usdmAmount;
++        vestingStart = block.timestamp;
+         IERC20(asset()).safeTransferFrom(msg.sender, address(this), usdmAmount);
+ 
+         totalYieldInjected += usdmAmount;
+@@ -326,5 +334,10 @@ contract sUSDM is
+         }
+     }
+ 
+-    uint256[45] private __gap;
++    // Injected yield vests linearly so a just-in-time stake cannot capture it
++    uint256 public constant YIELD_VESTING_PERIOD = 1 days;
++    uint256 public vestingAmount;
++    uint256 public vestingStart;
++
++    uint256[43] private __gap;
+ }

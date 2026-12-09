@@ -1,0 +1,14 @@
+diff --git a/src/core/MonetrixVault.sol b/src/core/MonetrixVault.sol
+index 713e6f9..9cc99bb 100644
+--- a/src/core/MonetrixVault.sol
++++ b/src/core/MonetrixVault.sol
+@@ -227,7 +227,8 @@ contract MonetrixVault is PausableUpgradeable, ReentrancyGuard, MonetrixGoverned
+         address recipient = (target == BridgeTarget.Multisig && multisigVaultEnabled && multisigVault != address(0))
+             ? multisigVault
+             : address(this);
+-        outstandingL1Principal += amount;
++        // Only principal on the Vault's own L1 account can be bridged back by the Vault
++        if (recipient == address(this)) outstandingL1Principal += amount;
+         lastBridgeTimestamp = block.timestamp;
+         usdc.forceApprove(coreDepositWallet, amount);
+         ICoreDepositWallet(coreDepositWallet).depositFor(recipient, amount, HyperCoreConstants.SPOT_DEX);

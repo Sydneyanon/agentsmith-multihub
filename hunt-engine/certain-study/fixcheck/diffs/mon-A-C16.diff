@@ -1,0 +1,17 @@
+diff --git a/src/core/MonetrixAccountant.sol b/src/core/MonetrixAccountant.sol
+index 43f3078..f57245f 100644
+--- a/src/core/MonetrixAccountant.sol
++++ b/src/core/MonetrixAccountant.sol
+@@ -149,11 +149,8 @@ contract MonetrixAccountant is IMonetrixAccountant, MonetrixGovernedUpgradeable
+             SuppliedAsset storage a = suppliedList[i];
+             if (a.spotToken == uint64(HyperCoreConstants.USDC_TOKEN_INDEX)) {
+                 total += int256(PrecompileReader.suppliedUsdcEvm(account));
+-            } else {
+-                total += int256(
+-                    PrecompileReader.suppliedNotionalUsdcFromPerp(uint32(a.spotToken), a.perpIndex, account)
+-                );
+             }
++            // Hedge tokens: 0x801 spot total (tradeable loop below) already includes the supplied amount
+         }
+ 
+         // Spot hedge tokens (0x801) — unchanged; 0x801 returns 0 for unheld tokens rather than reverting.

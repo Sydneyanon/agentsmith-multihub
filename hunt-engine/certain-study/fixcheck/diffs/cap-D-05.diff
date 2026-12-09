@@ -1,0 +1,26 @@
+diff --git a/cap-contracts/contracts/interfaces/ILender.sol b/cap-contracts/contracts/interfaces/ILender.sol
+index 8fb6f9f..ff78228 100644
+--- a/cap-contracts/contracts/interfaces/ILender.sol
++++ b/cap-contracts/contracts/interfaces/ILender.sol
+@@ -121,6 +121,9 @@ interface ILender {
+     /// @dev Zero address not valid
+     error ZeroAddressNotValid();
+ 
++    /// @dev Agent cannot liquidate itself
++    error SelfLiquidation();
++
+     /// @dev Invalid target health
+     error InvalidTargetHealth();
+ 
+diff --git a/cap-contracts/contracts/lendingPool/libraries/LiquidationLogic.sol b/cap-contracts/contracts/lendingPool/libraries/LiquidationLogic.sol
+index eb04f3e..38e3dcf 100644
+--- a/cap-contracts/contracts/lendingPool/libraries/LiquidationLogic.sol
++++ b/cap-contracts/contracts/lendingPool/libraries/LiquidationLogic.sol
+@@ -62,6 +62,7 @@ library LiquidationLogic {
+         external
+         returns (uint256 liquidatedValue)
+     {
++        if (params.caller == params.agent) revert ILender.SelfLiquidation();
+         (uint256 totalDelegation, uint256 totalSlashableCollateral, uint256 totalDebt,,, uint256 health) =
+             ViewLogic.agent($, params.agent);
+ 

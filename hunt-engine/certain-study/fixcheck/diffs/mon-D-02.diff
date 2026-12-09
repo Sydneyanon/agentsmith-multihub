@@ -1,0 +1,34 @@
+diff --git a/src/core/MonetrixVault.sol b/src/core/MonetrixVault.sol
+index 713e6f9..d25e25c 100644
+--- a/src/core/MonetrixVault.sol
++++ b/src/core/MonetrixVault.sol
+@@ -83,7 +83,11 @@ contract MonetrixVault is PausableUpgradeable, ReentrancyGuard, MonetrixGoverned
+     ///         their own `whenNotPaused` gate and are unaffected.
+     bool public operatorPaused;
+ 
+-    uint256[50] private __gap;
++    /// @notice L1->EVM sends already issued in the current block (not yet visible in L1 reads).
++    uint256 public inFlightBridgeBlock;
++    uint256 public inFlightBridgeAmount;
++
++    uint256[48] private __gap;
+ 
+     // ─── Events ─────────────────────────────────────────────
+     event Deposited(address indexed user, uint256 amount);
+@@ -528,13 +532,15 @@ contract MonetrixVault is PausableUpgradeable, ReentrancyGuard, MonetrixGoverned
+ 
+     /// @dev Checks L1 USDC (spot + supplied when PM on) covers `amount` before SEND_ASSET; avoids silent L1 drop when hedge is still locked.
+     function _sendL1Bridge(uint256 amount) internal {
++        if (inFlightBridgeBlock != block.number) (inFlightBridgeBlock, inFlightBridgeAmount) = (block.number, 0);
++        inFlightBridgeAmount += amount;
+         uint64 usdcToken = uint64(HyperCoreConstants.USDC_TOKEN_INDEX);
+         uint256 l1Available = uint256(PrecompileReader.spotBalance(address(this), usdcToken).total);
+         if (pmEnabled) {
+             l1Available += uint256(PrecompileReader.suppliedBalance(address(this), usdcToken));
+         }
+         require(
+-            l1Available >= TokenMath.usdcEvmToL1Wei(amount),
++            l1Available >= TokenMath.usdcEvmToL1Wei(inFlightBridgeAmount),
+             "L1 USDC insufficient (unwind hedge or wait for settlement)"
+         );
+         ActionEncoder.sendBridgeToL1(amount);

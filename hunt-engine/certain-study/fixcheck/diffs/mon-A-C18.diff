@@ -1,0 +1,14 @@
+diff --git a/src/core/MonetrixVault.sol b/src/core/MonetrixVault.sol
+index 713e6f9..01e35c3 100644
+--- a/src/core/MonetrixVault.sol
++++ b/src/core/MonetrixVault.sol
+@@ -386,7 +386,8 @@ contract MonetrixVault is PausableUpgradeable, ReentrancyGuard, MonetrixGoverned
+         uint256 insuranceShare = (totalYield * config.insuranceYieldBps()) / 10000;
+ 
+         // Empty-vault yield would be captured by next depositor (L1-H1); reroute to foundation.
+-        if (userShare > 0 && susdm.totalSupply() == 0) {
++        // Dust supply: virtual offset shares (10**6) would own a large part of the injection; treat as empty
++        if (userShare > 0 && susdm.totalSupply() < 1e12) {
+             userShare = 0;
+         }
+ 

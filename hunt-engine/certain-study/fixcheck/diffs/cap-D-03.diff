@@ -1,0 +1,13 @@
+diff --git a/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol b/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol
+index 3c2b60a..b51feb0 100644
+--- a/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol
++++ b/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol
+@@ -202,6 +202,8 @@ library BorrowLogic {
+         public
+         returns (uint256 realizedInterest)
+     {
++        // No restakers to pay: do not borrow restaker interest out of the vault
++        if (IDelegation($.delegation).coverage(_agent) == 0) return 0;
+         ILender.ReserveData storage reserve = $.reservesData[_asset];
+         uint256 unrealizedInterest;
+         (realizedInterest, unrealizedInterest) = maxRestakerRealization($, _agent, _asset);

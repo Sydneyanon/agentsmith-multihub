@@ -1,0 +1,26 @@
+diff --git a/cap-contracts/contracts/vault/libraries/MinterLogic.sol b/cap-contracts/contracts/vault/libraries/MinterLogic.sol
+index e76b6b4..2bd83d9 100644
+--- a/cap-contracts/contracts/vault/libraries/MinterLogic.sol
++++ b/cap-contracts/contracts/vault/libraries/MinterLogic.sol
+@@ -96,17 +96,12 @@ library MinterLogic {
+             }
+         } else {
+             assetValue = params.amount * capPrice / capDecimalsPow;
+-            if (params.amount == capSupply) {
+-                newRatio = RAY_PRECISION;
+-                amount = assetValue * assetDecimalsPow / assetPrice;
++            if (allocationValue < assetValue || capValue <= assetValue) {
++                newRatio = 0;
+             } else {
+-                if (allocationValue < assetValue || capValue <= assetValue) {
+-                    newRatio = 0;
+-                } else {
+-                    newRatio = (allocationValue - assetValue) * RAY_PRECISION / (capValue - assetValue);
+-                }
+-                amount = assetValue * assetDecimalsPow / assetPrice;
++                newRatio = (allocationValue - assetValue) * RAY_PRECISION / (capValue - assetValue);
+             }
++            amount = assetValue * assetDecimalsPow / assetPrice;
+         }
+     }
+ 

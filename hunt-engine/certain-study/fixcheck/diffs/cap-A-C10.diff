@@ -1,0 +1,17 @@
+diff --git a/cap-contracts/contracts/lendingPool/libraries/ViewLogic.sol b/cap-contracts/contracts/lendingPool/libraries/ViewLogic.sol
+index 5222414..d03de84 100644
+--- a/cap-contracts/contracts/lendingPool/libraries/ViewLogic.sol
++++ b/cap-contracts/contracts/lendingPool/libraries/ViewLogic.sol
+@@ -88,8 +88,11 @@ library ViewLogic {
+             return 0;
+         }
+ 
++        // Slashed value includes the liquidation bonus
++        uint256 effectiveThreshold = liquidationThreshold * (1e27 + bonus($, _agent)) / 1e27;
++        if ($.targetHealth <= effectiveThreshold) return debt($, _agent, _asset);
+         maxLiquidatableAmount = (($.targetHealth * totalDebt) - (totalDelegation * liquidationThreshold)) * decPow
+-            / (($.targetHealth - liquidationThreshold) * assetPrice);
++            / (($.targetHealth - effectiveThreshold) * assetPrice);
+ 
+         // Cap at the agent's debt for this asset
+         uint256 agentDebt = debt($, _agent, _asset);

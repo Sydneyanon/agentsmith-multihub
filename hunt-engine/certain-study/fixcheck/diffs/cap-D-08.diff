@@ -1,0 +1,12 @@
+diff --git a/cap-contracts/contracts/vault/libraries/FractionalReserveLogic.sol b/cap-contracts/contracts/vault/libraries/FractionalReserveLogic.sol
+index 135f1ca..6e6e7ab 100644
+--- a/cap-contracts/contracts/vault/libraries/FractionalReserveLogic.sol
++++ b/cap-contracts/contracts/vault/libraries/FractionalReserveLogic.sol
+@@ -90,6 +90,7 @@ library FractionalReserveLogic {
+             if (_withdrawAmount > assetBalance) {
+                 /// Divest both the withdrawal amount and the buffer reserve for later withdrawals
+                 uint256 divestAmount = _withdrawAmount + $.reserve[_asset] - assetBalance;
++                if (divestAmount > $.loaned[_asset]) divestAmount = $.loaned[_asset];
+ 
+                 uint256 shares = IERC4626($.vault[_asset]).previewWithdraw(divestAmount);
+                 uint256 vaultBalance = IERC4626($.vault[_asset]).balanceOf(address(this));

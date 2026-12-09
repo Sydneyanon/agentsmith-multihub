@@ -1,0 +1,75 @@
+{
+ "contest": "2026-04-monetrix",
+ "claims": [
+  {
+   "id": "D-11",
+   "test": "test_D16_mockOnly_hedgeRegistersUnactivatedSlot_backingReverts",
+   "replays_before": true,
+   "fix_file": "src/core/PrecompileReader.sol",
+   "fix_diff": "diff --git a/src/core/PrecompileReader.sol b/src/core/PrecompileReader.sol\nindex 4b2070d..fa9aa96 100644\n--- a/src/core/PrecompileReader.sol\n+++ b/src/core/PrecompileReader.sol\n@@ -86,7 +86,9 @@ library PrecompileReader {\n         (bool ok, bytes memory res) = HyperCoreConstants.PRECOMPILE_SUPPLIED_BALANCE.staticcall(\n             abi.encode(account, token)\n         );\n-        require(ok && res.length >= 128, \"PrecompileReader: supplied balance read failed\");\n+        require(ok, \"PrecompileReader: supplied balance read failed\");\n+        // Unactivated slot (e.g. registered hedge that never filled) answers short: nothing supplied\n+        if (res.length < 128) return 0;\n         (,,, supplied) = abi.decode(res, (uint64, uint64, uint64, uint64));\n     }\n \n",
+   "result": "flips",
+   "failing_assertion": "vm.expectRevert('PrecompileReader: supplied balance read failed') on accountant.totalBackingSigned(): next call did not revert as expected",
+   "note": "Fixed the strict-read half of the stated cause: suppliedBalance treats a short (unactivated-slot) 0x811 answer as 0 supplied, still reverting when the call itself fails. Registration-at-order-time left as is. Mock-only test."
+  },
+  {
+   "id": "C-05",
+   "test": "test_C05_multisigBridgeBookedAsVaultPrincipal",
+   "replays_before": true,
+   "fix_file": "src/core/MonetrixVault.sol",
+   "fix_diff": "diff --git a/src/core/MonetrixVault.sol b/src/core/MonetrixVault.sol\nindex 713e6f9..9cc99bb 100644\n--- a/src/core/MonetrixVault.sol\n+++ b/src/core/MonetrixVault.sol\n@@ -227,7 +227,8 @@ contract MonetrixVault is PausableUpgradeable, ReentrancyGuard, MonetrixGoverned\n         address recipient = (target == BridgeTarget.Multisig && multisigVaultEnabled && multisigVault != address(0))\n             ? multisigVault\n             : address(this);\n-        outstandingL1Principal += amount;\n+        // Only principal on the Vault's own L1 account can be bridged back by the Vault\n+        if (recipient == address(this)) outstandingL1Principal += amount;\n         lastBridgeTimestamp = block.timestamp;\n         usdc.forceApprove(coreDepositWallet, amount);\n         ICoreDepositWallet(coreDepositWallet).depositFor(recipient, amount, HyperCoreConstants.SPOT_DEX);\n",
+   "result": "flips",
+   "failing_assertion": "counted as Vault principal: 0 != 1000000000",
+   "note": "Fix: keeperBridge adds to outstandingL1Principal only when the recipient is the Vault's own L1 account."
+  },
+  {
+   "id": "D-02",
+   "test": "test_D11_sim_duplicateBridgeSameBlock_counterDrift",
+   "replays_before": true,
+   "fix_file": "src/core/MonetrixVault.sol",
+   "fix_diff": "diff --git a/src/core/MonetrixVault.sol b/src/core/MonetrixVault.sol\nindex 713e6f9..d25e25c 100644\n--- a/src/core/MonetrixVault.sol\n+++ b/src/core/MonetrixVault.sol\n@@ -83,7 +83,11 @@ contract MonetrixVault is PausableUpgradeable, ReentrancyGuard, MonetrixGoverned\n     ///         their own `whenNotPaused` gate and are unaffected.\n     bool public operatorPaused;\n \n-    uint256[50] private __gap;\n+    /// @notice L1->EVM sends already issued in the current block (not yet visible in L1 reads).\n+    uint256 public inFlightBridgeBlock;\n+    uint256 public inFlightBridgeAmount;\n+\n+    uint256[48] private __gap;\n \n     // \u2500\u2500\u2500 Events \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n     event Deposited(address indexed user, uint256 amount);\n@@ -528,13 +532,15 @@ contract MonetrixVault is PausableUpgradeable, ReentrancyGuard, MonetrixGoverned\n \n     /// @dev Checks L1 USDC (spot + supplied when PM on) covers `amount` before SEND_ASSET; avoids silent L1 drop when hedge is still locked.\n     function _sendL1Bridge(uint256 amount) internal {\n+        if (inFlightBridgeBlock != block.number) (inFlightBridgeBlock, inFlightBridgeAmount) = (block.number, 0);\n+        inFlightBridgeAmount += amount;\n         uint64 usdcToken = uint64(HyperCoreConstants.USDC_TOKEN_INDEX);\n         uint256 l1Available = uint256(PrecompileReader.spotBalance(address(this), usdcToken).total);\n         if (pmEnabled) {\n             l1Available += uint256(PrecompileReader.suppliedBalance(address(this), usdcToken));\n         }\n         require(\n-            l1Available >= TokenMath.usdcEvmToL1Wei(amount),\n+            l1Available >= TokenMath.usdcEvmToL1Wei(inFlightBridgeAmount),\n             \"L1 USDC insufficient (unwind hedge or wait for settlement)\"\n         );\n         ActionEncoder.sendBridgeToL1(amount);\n",
+   "result": "flips",
+   "failing_assertion": "second same-block vault.bridgePrincipalFromL1(500e6) (line 127) reverts 'L1 USDC insufficient (unwind hedge or wait for settlement)', so the counter-drift state is never reached",
+   "note": "Fix: _sendL1Bridge nets sends already issued in the same block (per-block in-flight amount, 2 new storage slots taken from __gap) against the L1 spot read. Covers the same-block duplicate (main sim test); does not reconcile hold-dropped sends (extra mock test test_D02_... not run)."
+  },
+  {
+   "id": "A-C17",
+   "test": "test_A19_inv4BrokenByDonation",
+   "replays_before": true,
+   "fix_file": null,
+   "fix_diff": null,
+   "result": "no-fix-writable",
+   "failing_assertion": null,
+   "note": "Stated cause is the invariant being written as equality while any ERC20 holder can transfer USDM to the escrow. No code fix in sUSDMEscrow can refuse plain ERC20 transfers; the remedy is restating the invariant as >= (spec/doc), or a hack in USDM.transfer blocking the escrow as recipient, which is not a reasonable minimal fix."
+  },
+  {
+   "id": "D-01",
+   "test": "test_D01_jitStakeCapturesPeriodYield",
+   "replays_before": true,
+   "fix_file": "src/tokens/sUSDM.sol",
+   "fix_diff": "diff --git a/src/tokens/sUSDM.sol b/src/tokens/sUSDM.sol\nindex d093929..46655f1 100644\n--- a/src/tokens/sUSDM.sol\n+++ b/src/tokens/sUSDM.sol\n@@ -100,7 +100,13 @@ contract sUSDM is\n     // --- ERC-4626 Overrides ---\n \n     function totalAssets() public view override returns (uint256) {\n-        return IERC20(asset()).balanceOf(address(this));\n+        return IERC20(asset()).balanceOf(address(this)) - _unvestedYield();\n+    }\n+\n+    function _unvestedYield() internal view returns (uint256) {\n+        uint256 end = vestingStart + YIELD_VESTING_PERIOD;\n+        if (block.timestamp >= end) return 0;\n+        return vestingAmount * (end - block.timestamp) / YIELD_VESTING_PERIOD;\n     }\n \n     function _decimalsOffset() internal pure override returns (uint8) {\n@@ -237,6 +243,8 @@ contract sUSDM is\n         // Empty-vault yield would be captured by next depositor (L1-H1).\n         require(totalSupply() > 0, \"sUSDM: no stakers\");\n \n+        vestingAmount = _unvestedYield() + usdmAmount;\n+        vestingStart = block.timestamp;\n         IERC20(asset()).safeTransferFrom(msg.sender, address(this), usdmAmount);\n \n         totalYieldInjected += usdmAmount;\n@@ -326,5 +334,10 @@ contract sUSDM is\n         }\n     }\n \n-    uint256[45] private __gap;\n+    // Injected yield vests linearly so a just-in-time stake cannot capture it\n+    uint256 public constant YIELD_VESTING_PERIOD = 1 days;\n+    uint256 public vestingAmount;\n+    uint256 public vestingStart;\n+\n+    uint256[43] private __gap;\n }\n",
+   "result": "flips",
+   "failing_assertion": "attacker took ~90% of 30 days of user yield with zero time staked: 0 <= 566000000 (honest gain now 629.99 USDM)",
+   "note": "Fix: injectYield starts a linear 1-day vest (unvested part, including any carried-over remainder, excluded from totalAssets). About 15 lines with 2 storage slots taken from __gap. Removes the 'step with no vesting' cause; cooldown-fixed-at-request left as is."
+  },
+  {
+   "id": "A-C18",
+   "test": "test_A20_dustSupplyYieldLost",
+   "replays_before": true,
+   "fix_file": "src/core/MonetrixVault.sol",
+   "fix_diff": "diff --git a/src/core/MonetrixVault.sol b/src/core/MonetrixVault.sol\nindex 713e6f9..01e35c3 100644\n--- a/src/core/MonetrixVault.sol\n+++ b/src/core/MonetrixVault.sol\n@@ -386,7 +386,8 @@ contract MonetrixVault is PausableUpgradeable, ReentrancyGuard, MonetrixGoverned\n         uint256 insuranceShare = (totalYield * config.insuranceYieldBps()) / 10000;\n \n         // Empty-vault yield would be captured by next depositor (L1-H1); reroute to foundation.\n-        if (userShare > 0 && susdm.totalSupply() == 0) {\n+        // Dust supply: virtual offset shares (10**6) would own a large part of the injection; treat as empty\n+        if (userShare > 0 && susdm.totalSupply() < 1e12) {\n             userShare = 0;\n         }\n \n",
+   "result": "flips",
+   "failing_assertion": "~10.5 USDM of yield left with no owner: 0 <= 10000000",
+   "note": "Fix: distributeYield's empty-supply check (totalSupply()==0) replaced by a dust threshold totalSupply() < 1e12 shares (1 USDM at offset 6, far above the 1e6 virtual shares); the user share then goes to the foundation. A first attempt that scaled userShare by S/(S+1e6) still failed the assertion with 5.25 USDM left over, because the virtual shares still take part of any injection. sUSDM.injectYield's matching totalSupply()>0 require is left as is."
+  },
+  {
+   "id": "A-C16",
+   "test": "test_A16_spotAndSuppliedHedgeBothCounted",
+   "replays_before": true,
+   "fix_file": "src/core/MonetrixAccountant.sol",
+   "fix_diff": "diff --git a/src/core/MonetrixAccountant.sol b/src/core/MonetrixAccountant.sol\nindex 43f3078..f57245f 100644\n--- a/src/core/MonetrixAccountant.sol\n+++ b/src/core/MonetrixAccountant.sol\n@@ -149,11 +149,8 @@ contract MonetrixAccountant is IMonetrixAccountant, MonetrixGovernedUpgradeable\n             SuppliedAsset storage a = suppliedList[i];\n             if (a.spotToken == uint64(HyperCoreConstants.USDC_TOKEN_INDEX)) {\n                 total += int256(PrecompileReader.suppliedUsdcEvm(account));\n-            } else {\n-                total += int256(\n-                    PrecompileReader.suppliedNotionalUsdcFromPerp(uint32(a.spotToken), a.perpIndex, account)\n-                );\n             }\n+            // Hedge tokens: 0x801 spot total (tradeable loop below) already includes the supplied amount\n         }\n \n         // Spot hedge tokens (0x801) \u2014 unchanged; 0x801 returns 0 for unheld tokens rather than reverting.\n",
+   "result": "flips",
+   "failing_assertion": "token valued twice: 100000000 != 200000000",
+   "note": "Fix (under the claim's premise that the 0x801 total includes the supplied amount): _readL1Backing's supplied loop no longer adds non-USDC hedge tokens, which the 0x801 tradeable loop already counts. Mock-only. If 0x801 and 0x811 are disjoint on real HL this fix would under-count."
+  }
+ ]
+}

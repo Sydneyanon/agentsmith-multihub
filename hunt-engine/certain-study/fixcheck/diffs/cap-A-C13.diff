@@ -1,0 +1,38 @@
+diff --git a/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol b/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol
+index 3c2b60a..cc24138 100644
+--- a/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol
++++ b/cap-contracts/contracts/lendingPool/libraries/BorrowLogic.sol
+@@ -4,6 +4,7 @@ pragma solidity ^0.8.28;
+ import { IERC20 } from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+ import { SafeERC20 } from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+ import { Math } from "@openzeppelin/contracts/utils/math/Math.sol";
++import { PausableUpgradeable } from "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
+ 
+ import { IDebtToken } from "../../interfaces/IDebtToken.sol";
+ import { IDelegation } from "../../interfaces/IDelegation.sol";
+@@ -100,8 +101,10 @@ library BorrowLogic {
+         external
+         returns (uint256 repaid)
+     {
+-        /// Realize restaker interest before repaying
+-        realizeRestakerInterest($, params.agent, params.asset);
++        /// Realize restaker interest before repaying (vault borrow is unavailable while the vault is paused)
++        if (!PausableUpgradeable($.reservesData[params.asset].vault).paused()) {
++            realizeRestakerInterest($, params.agent, params.asset);
++        }
+ 
+         ILender.ReserveData storage reserve = $.reservesData[params.asset];
+ 
+diff --git a/cap-contracts/contracts/vault/Vault.sol b/cap-contracts/contracts/vault/Vault.sol
+index 4053f34..1987e2d 100644
+--- a/cap-contracts/contracts/vault/Vault.sol
++++ b/cap-contracts/contracts/vault/Vault.sol
+@@ -116,7 +116,7 @@ abstract contract Vault is
+     }
+ 
+     /// @inheritdoc IVault
+-    function repay(address _asset, uint256 _amount) external whenNotPaused checkAccess(this.repay.selector) {
++    function repay(address _asset, uint256 _amount) external checkAccess(this.repay.selector) {
+         VaultLogic.repay(getVaultStorage(), RepayParams({ asset: _asset, amount: _amount }));
+     }
+ 
