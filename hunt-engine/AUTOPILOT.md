@@ -48,6 +48,8 @@ TSK's ticks in the hub; if its `pulled_at` is older than a day, or the pull fail
 `bond_required` true is hunted only when `bond_acknowledged` is also true. Then:
 clone at the contest commit -> setup -> Opus first pass (keeps small things) -> chain step by Opus + Fable ->
 every claim needs a proof that replays -> short fuzz confirm -> write the report.
+On trial (`DROP-RULE.md`): every reviewer keeps a seen list, and a seen item is dropped only by a test that fails to replay it or by one of four
+evidence-backed reason codes; a behaviour that replays but whose impact we doubt is reported in a separate "judge's call" tier.
 Between the two chain reviewers, move the first one's files aside and delete `workspace/out*` and `workspace/cache*`: on Basin
 the second reviewer could see the first one's build file names. A live bounty also follows `LIVE-READINESS.md`, every step,
 before a claim is shown to TSK.
