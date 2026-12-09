@@ -72,3 +72,34 @@ not open this file and worked from a summary.
 - `trusted-role-only` drops only when the test itself is run from an untrusted account and reverts.
 - The rule text is pasted into every reviewer's instructions in full. A reviewer who cannot read it does not review.
 - A drop without one of the three remaining codes (`known-issue`, `out-of-scope`, `trusted-role-only`) plus its quoted evidence is not a drop: the item goes to judge's call.
+
+## Version 3 (9 Dec 2026, after practice 6; v1 and v2 above stay as written): "untested" is not an ending
+Practice 6 (Cap, Sherlock) left 17 of 58 seen items "untested": neither dropped nor claimed. The one judged bug that a
+reviewer saw and we still missed (M-05, slash evasion over time) sat in that pile, because the offline mock middleware
+could not model Symbiotic stake over time. An untested item is a silent drop with a nicer name.
+
+**The rule.** A seen item may not end "untested" unless the seen list records an **attempt**: the test file and test name
+that was written, the command run, and the exact point where it stopped (compile error, missing dependency, a state the
+setup cannot reach). "Needs the real dependency", "not tested for lack of time" or "reasoned it is fine" with no attempt
+is not allowed: the item is reopened.
+
+**Allowed ways to make an item testable** (try them in this order; name the one used):
+1. **Use the real dependency's source that ships with the repo** (`lib/`, `node_modules/`, vendored copies) instead of the
+   mock: deploy the real contract locally in the test (for example Symbiotic's vault, delegator, slasher and staker
+   rewards from `node_modules/@symbioticfi/*`). A fork of a live chain is not needed and not used.
+2. **Move time and blocks**: `vm.warp` / `vm.roll` (Foundry), `app.update_block` (cw-multi-test), `warp_to_slot` /
+   clock sysvar (Solana test validators). Items about epochs, windows, vesting or staleness are tested this way.
+3. **A minimal faithful model**: when the dependency cannot be deployed, write the smallest contract that reproduces the
+   dependency's behaviour **for the lines that matter**, and quote those lines (file:line of the real source) in a comment
+   above each modelled function. A model without quoted lines is a mock, and a result that rests on a mock is marked
+   "mock-only" in the claim (it then needs check 2 of `VALIDITY-GATE.md` to name the real line that reaches the state).
+4. **Deploy a second instance** of the protocol with the parameter the item needs, if the parameter is set only at
+   initialisation and the protocol's own code allows the value.
+
+**What remains untested** after a recorded attempt is **ranked by estimated impact** (who could lose, roughly how much,
+High > Medium > Low; ties by how few conditions it needs) and reported to TSK in its own section headed
+**"Leads, not claims"**, one line each with the attempt and where it stopped. Leads are never shown as submittable and
+never count as findings; a lead that a later test replays goes through the drop rule and the validity gate like any item.
+
+**Graded as**: per run, items that ended untested, how many had a recorded attempt, how many of those became tested with
+each of the four ways, and whether any judged bug sat in the leads list.
