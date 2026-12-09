@@ -495,6 +495,24 @@ describe("Immunefi public-api adapter (real captured response, 2026-11-27)", () 
     const noReward = parseImmunefi([{ slug: "x", project: "X" }]).items[0]!;
     expect(noReward.maxReward).toBeNull(); expect(noReward.unresolved).toContain("maxReward");
   });
+  it("the maximum is a US-dollar figure; the payout token is kept as text and never makes the record conflicting", () => {
+    const [ousd, usdc, none] = parseImmunefi([{ slug: "originprotocol", project: "Origin Protocol", maxBounty: 1000000, rewardsToken: "OUSD" }, { slug: "a", maxBounty: 5000, rewardsToken: "USDC" }, { slug: "b", rewardsToken: "ETH" }]).items;
+    expect(ousd).toMatchObject({ maxReward: 1000000, rewardCurrency: "USD", rewardText: "paid in OUSD" });
+    expect(usdc).toMatchObject({ rewardCurrency: "USD", rewardText: null });
+    expect(none).toMatchObject({ maxReward: null, rewardCurrency: null });
+    const url = "https://immunefi.com/bug-bounty/originprotocol/information";
+    const r = resolveProgramme([
+      obs({ id: "i", sourceKey: "immunefi", sourceKind: "official_platform", authority: 3, fields: { projectName: "Origin Protocol", platform: "Immunefi", officialUrl: url, maxReward: ousd!.maxReward, rewardCurrency: ousd!.rewardCurrency, rewardText: ousd!.rewardText } }),
+      obs({ id: "c", sourceKey: "community-board", sourceKind: "community_index", authority: 4, fields: { projectName: "Origin Protocol", platform: "Immunefi", officialUrl: url, maxReward: 1000000, rewardCurrency: "USD" } }),
+    ], NOW);
+    expect(r.verification).toBe("official_confirmed");
+    // a different NUMBER from the board is still a real disagreement
+    const real = resolveProgramme([
+      obs({ id: "i", sourceKey: "immunefi", sourceKind: "official_platform", authority: 3, fields: { projectName: "O", maxReward: 1000000, rewardCurrency: "USD" } }),
+      obs({ id: "c", sourceKey: "community-board", sourceKind: "community_index", authority: 4, fields: { projectName: "O", maxReward: 250000, rewardCurrency: "USD" } }),
+    ], NOW);
+    expect(real.verification).toBe("conflicting");
+  });
   it("is fetched only when enabled: the adapter is not blocked, but the registry keeps it off by default", async () => {
     const res = await immunefi.retrieve(fakeHttp(standardRoutes()), ctx());
     expect(res.ok).toBe(true);

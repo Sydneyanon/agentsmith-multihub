@@ -348,7 +348,12 @@ export function parseImmunefi(json: unknown): { items: ExtractedOpportunity[]; p
     o.platform = "Immunefi";
     o.officialUrl = `https://immunefi.com/bug-bounty/${raw.slug}/information`;
     o.maxReward = typeof raw.maxBounty === "number" && raw.maxBounty > 0 ? raw.maxBounty : null;
-    o.rewardCurrency = raw.rewardsToken ? String(raw.rewardsToken).split("/")[0]!.trim() : (o.maxReward !== null ? "USD" : null);
+    // maxBounty is a US-dollar figure; rewardsToken is only the token the reward is PAID in ("OUSD", "CAKE or USDT", "USDC, SUSHI").
+    // Storing the payout token as the currency made 52 active programmes "conflicting" with the board's "USD" for the same number
+    // and left their reward unscored (seen 9 Dec 2026). The currency of the figure is USD; the payout token is kept as text.
+    const paidIn = raw.rewardsToken ? String(raw.rewardsToken).trim().slice(0, 80) : "";
+    o.rewardCurrency = o.maxReward !== null ? "USD" : null;
+    o.rewardText = paidIn && !/^(usd|usdc|usdt|dai)$/i.test(paidIn) ? `paid in ${paidIn}` : null;
     o.rewardType = o.maxReward !== null ? "up_to" : null;
     o.chains = uniqCI((raw.ecosystem ?? []).map(String));
     const assetTypes = new Set<string>();
