@@ -104,7 +104,13 @@ export function workingText(w: NonNullable<BoardItem["working"]>): string {
 export type RowMore = { fresh?: boolean; under?: Array<Node | null>; slim?: boolean };
 const relDay = (iso: string) => { const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000); return d <= 0 ? "today" : d === 1 ? "1 day ago" : `${d} days ago`; };
 
-export type ChipKey = "working" | "new" | "hunting" | "verification" | "eligibility" | "bond" | "repo" | "hack";
+export type ChipKey = "working" | "new" | "hunting" | "source" | "verification" | "eligibility" | "bond" | "repo" | "hack";
+/** Where a bounty was seen, in plain words. "x-scout" is the X feed that Grok posts (suggestions.ts). Unknown keys show as they are. */
+export const GROK_SOURCE = "x-scout";
+const SOURCE_NAME: Record<string, string> = { [GROK_SOURCE]: "X · Grok", sherlock: "Sherlock", "sherlock-app": "Sherlock", hackenproof: "HackenProof", immunefi: "Immunefi", cantina: "Cantina",
+  code4rena: "Code4rena", "web-import": "pasted link", "text-import": "pasted text", operator: "added by hand" };
+export const sourceName = (key: string): string => SOURCE_NAME[key] ?? key;
+export const fromGrok = (b: { sources: string[] }): boolean => b.sources.includes(GROK_SOURCE);
 /** Every chip a row can carry, keyed, computed once (the full row and the slim card both read this). */
 export function rowChips(b: BoardItem, more: RowMore = {}): Partial<Record<ChipKey, HTMLElement>> {
   const [vl, vt] = VERIF[b.verification] ?? [b.verification.replace(/_/g, " "), "grey"];
@@ -114,6 +120,8 @@ export function rowChips(b: BoardItem, more: RowMore = {}): Partial<Record<ChipK
     eligibility: b.eligibility.tier === "eligible" && b.eligibility.engineSuitable ? chip("eligible", "green") : chip(b.eligibility.tier.replace(/_/g, " "), "grey"),
     repo: b.has_repository ? chip("repo mapped", "green") : chip("no repo yet", "amber"),
   };
+  if (fromGrok(b)) out.source = chip(sourceName(GROK_SOURCE), "violet");
+  else if (b.sources.length) out.source = chip(sourceName(b.sources[0]!), "grey");
   if (b.working) out.working = chip(`● working · ${workingText(b.working)}`, "cyan");
   if (more.fresh) out.new = h("span", { class: "bb-newb" }, "NEW");
   if (b.hunt?.selected) out.hunting = chip("hunting", "cyan");
@@ -122,7 +130,7 @@ export function rowChips(b: BoardItem, more: RowMore = {}): Partial<Record<ChipK
   return out;
 }
 /** The full row's chip order, and the slim card's order of importance (it shows the first two present). */
-export const FULL_CHIPS: ChipKey[] = ["working", "new", "hunting", "verification", "eligibility", "bond", "repo", "hack"];
+export const FULL_CHIPS: ChipKey[] = ["working", "new", "hunting", "source", "verification", "eligibility", "bond", "repo", "hack"];
 export const SLIM_CHIPS: ChipKey[] = ["working", "hunting", "hack", "bond", "repo"];
 export const SLIM_MAX = 2;
 
@@ -164,7 +172,7 @@ export function bountySheet(b: BoardItem, close: () => void, act?: BoardActions)
       h("dt", {}, "Eligibility"), h("dd", {}, b.eligibility.tier.replace(/_/g, " ")),
       h("dt", {}, "Repository"), h("dd", {}, b.has_repository ? "mapped" : "none known yet"),
       h("dt", {}, "Chains"), h("dd", {}, b.chains.join(", ") || "not stated"),
-      h("dt", {}, "Sources"), h("dd", {}, b.sources.join(", ") || "none"),
+      h("dt", {}, "Sources"), h("dd", {}, [...new Set(b.sources.map(sourceName))].join(", ") || "none"),
       h("dt", {}, "First seen"), h("dd", {}, relDay(b.first_seen_at)),
       h("dt", {}, "Research"), h("dd", {}, b.working ? workingText(b.working) : "not being worked on")),
     h("div", { class: "mc-sheet-actions" }, h("a", { class: "btn btn-primary", href: link("bounties", b.id), onclick: close }, "Full details ▸"),
@@ -217,14 +225,20 @@ export function resultLine(r: ImportReport): HTMLElement {
     ...r.items.slice(0, 5).map((i) => h("a", { class: "bb-found", href: link("bounties", i.programId) }, `${i.project} (${i.outcome})`)));
 }
 
-export function boardBody(d: Board, flash: Set<string>, onPick?: (b: BoardItem) => void): HTMLElement {
+/** "Grok's picks" filter: kept for the tab's lifetime, off on load */
+export type BoardFilter = { grokOnly: boolean; toggle?: () => void };
+export function boardBody(d0: Board, flash: Set<string>, onPick?: (b: BoardItem) => void, filter?: BoardFilter): HTMLElement {
+  const grok = d0.items.filter(fromGrok).length;
+  const d = filter?.grokOnly ? { ...d0, items: d0.items.filter(fromGrok) } : d0;
   const top = d.items.find((i) => i.priority !== null)?.priority ?? 0;
   const working = d.items.filter((i) => i.working);
   return h("div", { class: "bb" },
     working.length ? h("p", { class: "bb-now" }, h("span", { class: "live-dot" }), ` Working on ${working.map((w) => w.project).join(", ")}`) : h("p", { class: "muted small" }, "Nothing is being worked on right now. Research starts only after the owner approves a pinned commit."),
-    d.items.length === 0 ? empty("No bounties yet", "Paste a URL above, or wait for the hourly scout.") :
+    filter?.toggle ? h("p", { class: "bb-filter" }, h("button", { class: `btn${filter.grokOnly ? " btn-primary" : ""}`, type: "button", "aria-pressed": String(filter.grokOnly), onclick: filter.toggle },
+      filter.grokOnly ? `Grok's picks from X (${grok}) · show all` : `Only Grok's picks from X (${grok})`)) : null,
+    d.items.length === 0 ? (filter?.grokOnly ? empty("None of the listed bounties came from Grok's X feed", "Tap the button above to show all.") : empty("No bounties yet", "Paste a URL above, or wait for the hourly scout.")) :
       h("ol", { class: "bb-list" }, ...d.items.map((b, i) => boardRow(b, i + 1, top, flash, onPick))),
-    d.total > d.items.length ? h("p", { class: "muted small" }, `Showing the top ${d.items.length} of ${d.total}.`) : null);
+    d0.total > d0.items.length ? h("p", { class: "muted small" }, `${filter?.grokOnly ? "Filtered from" : "Showing"} the top ${d0.items.length} of ${d0.total}.`) : null);
 }
 
 export function boardTab(ctx: Ctx): HTMLElement {
@@ -235,7 +249,8 @@ export function boardTab(ctx: Ctx): HTMLElement {
   const overlay = sheetOverlay();
   const act = boardActions(ctx, say, () => live.refresh(), overlay.close);
   const pick = (b: BoardItem) => overlay.open(bountySheet(b, overlay.close, act));
+  const filter: BoardFilter = { grokOnly: false, toggle: () => { filter.grokOnly = !filter.grokOnly; live.refresh(); } };
   // live (15 s) with the shared Live/Stale line: a failed refresh keeps the last board and says it is stale
-  const list = livePanel(() => ctx.api.get<Board>("/v1/bounties/board"), (d) => boardBody(d, flash, pick), { handle: live, generatedAt: (d) => (d as { generated_at?: string }).generated_at ?? null });
+  const list = livePanel(() => ctx.api.get<Board>("/v1/bounties/board"), (d) => boardBody(d, flash, pick, filter), { handle: live, generatedAt: (d) => (d as { generated_at?: string }).generated_at ?? null });
   return h("div", { class: "bb-wrap" }, addBox(ctx, (ids) => { flash = new Set(ids); live.refresh(); }), msg, list, overlay.el);
 }

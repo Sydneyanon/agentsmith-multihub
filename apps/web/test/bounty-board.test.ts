@@ -41,3 +41,21 @@ describe("Bounties: priority board", () => {
     expect(parseHash("#/bounties/00000000-0000-4000-8000-000000000001")).toMatchObject({ name: "bounties", id: "00000000-0000-4000-8000-000000000001" });
   });
 });
+
+describe("where a bounty came from", () => {
+  it("labels Grok's X picks, names other sources, and filters to Grok's picks", async () => {
+    const { rowChips, sourceName, boardBody } = await import("../src/view-bounty-board.js");
+    const mk = (id: string, sources: string[]) => item({ id, project: id, sources });
+    expect(rowChips(mk("a", ["sherlock", "x-scout"])).source?.textContent).toBe("X · Grok");
+    expect(rowChips(mk("b", ["hackenproof"])).source?.textContent).toBe("HackenProof");
+    expect(rowChips(mk("c", [])).source).toBeUndefined();
+    expect(sourceName("something-new")).toBe("something-new");
+    const board = { items: [mk("a", ["x-scout"]), mk("b", ["sherlock"])], total: 2 } as never;
+    const all = boardBody(board, new Set(), undefined, { grokOnly: false, toggle: () => undefined });
+    expect(all.querySelectorAll(".bb-row").length).toBe(2);
+    expect(all.querySelector(".bb-filter button")?.textContent).toContain("(1)");
+    const only = boardBody(board, new Set(), undefined, { grokOnly: true, toggle: () => undefined });
+    expect(only.querySelectorAll(".bb-row").length).toBe(1);
+  });
+});
+
