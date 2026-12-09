@@ -1,0 +1,190 @@
+{
+ "reviewer": "fable-judge-B2",
+ "claims": [
+  {
+   "id": "A-18",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "Severity s2 QA/Low: 'Assets are not at risk: state handling'; Medium needs a non-hand-wavy value leak.",
+   "code_line": "contracts/farm-manager/src/position/helpers.rs:60-73; contracts/farm-manager/src/position/commands.rs:478",
+   "same_root_cause_as": null,
+   "why": "Each operation shifts the total by less than 1 weight unit (about 1 base unit of LP), so the proof only works with a 100-unit staker and 1-unit positions; at real LP scale (first deposit already burns 1000 units) the drift is dust and costs a tx per unit. Over-distribution is additionally capped by the FarmExhausted check (farm/commands.rs:214-217)."
+  },
+  {
+   "id": "A-19",
+   "verdict": "VALID",
+   "severity": "Medium",
+   "rule": "Severity s2 Medium: 'the function of the protocol or its availability could be impacted'; README attack idea 'Pool swaps and fees calculations'.",
+   "code_line": "contracts/pool-manager/src/queries.rs:117-126 (vs helpers.rs:347-349 where the ConstantProduct path adds extra_fees)",
+   "same_root_cause_as": null,
+   "why": "Real inconsistency: the stable reverse quote leaves out extra_fees while the forward swap (helpers.rs:237-247, 267) and the CP reverse quote charge them, so the quoted offer does not buy the ask amount. Weak Medium: query-only, only pools with extra_fees, no funds lost by the pool; a strict judge could send it to QA as 'function incorrect as to spec'."
+  },
+  {
+   "id": "A-20",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "Severity s2 QA/Low: assets not at risk; griefing of one tx with a trivial workaround is not 'function of the protocol impacted'.",
+   "code_line": "contracts/farm-manager/src/position/commands.rs:64-83; contracts/pool-manager/src/liquidity/commands.rs:312-317",
+   "same_root_cause_as": null,
+   "why": "The victim's tx reverts atomically (no loss) and they retry with any other identifier or none (auto id), while the attacker must front-run and lock own LP each time. First-come identifiers in a global namespace are a design property; separate from the A-08 prefix mismatch."
+  },
+  {
+   "id": "B-01",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "Severity s2 QA/Low (missing input validation, user mistake that hurts only the user); README known issue on pool creation/first-liquidity front-running covers the squatting angle.",
+   "code_line": "contracts/pool-manager/src/manager/commands.rs:138-163 (identifier check) and :188-200 (amp stored unchecked); contracts/pool-manager/src/liquidity/commands.rs:237 (compute_d(...).unwrap())",
+   "same_root_cause_as": null,
+   "why": "amp=0 only bricks the creator's own empty pool (no funds can ever enter it, the creator loses the fee). Squatting an explicit identifier needs no amp bug (any pool with that id blocks it) and the victim simply uses another identifier, since pools are keyed by id, not by asset pair."
+  },
+  {
+   "id": "B-02",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "README 'All trusted roles': 'Farm owner: ... This role can at any point close the farm. ... Unclaimed funds are sent back to the farm owner.' + s2 'a trusted role acting maliciously is not a valid H/M by default'.",
+   "code_line": "contracts/farm-manager/src/manager/commands.rs:185-188, 209-218",
+   "same_root_cause_as": "C-03",
+   "why": "The code does exactly what the README states for the farm owner role (close at any point, unclaimed funds back to the owner), so this is documented intended behaviour of a listed role. The stakers' LP principal is untouched; only not-yet-claimed incentives are withdrawn."
+  },
+  {
+   "id": "C-01",
+   "verdict": "VALID",
+   "severity": "Medium",
+   "rule": "Severity s2 Medium: function of the protocol impacted / value leak with stated assumptions; README attack idea 'Pool LP calculations'.",
+   "code_line": "contracts/pool-manager/src/helpers.rs:448-453; contracts/pool-manager/src/liquidity/commands.rs:57, 271-278; packages/amm/src/coin.rs:113; contracts/pool-manager/src/manager/commands.rs:168-174",
+   "same_root_cause_as": null,
+   "why": "deposits are sorted by denom (coin.rs:113) while pool.assets keeps creation order (manager/commands.rs:168-174), so for any CP pool not created alphabetically the check compares swapped ratios: correct deposits with a tolerance revert and the protection is unusable. Not High: the 80% loss needs the user to send an inverse-ratio deposit himself. Different branch from A-09 (stable) and A-14 (first deposit)."
+  },
+  {
+   "id": "C-02",
+   "verdict": "VALID",
+   "severity": "Medium",
+   "rule": "Severity s2 Medium: 'the function of the protocol ... could be impacted'; README attack idea 'swaps and fees calculations with single and multihop operations'.",
+   "code_line": "contracts/pool-manager/src/queries.rs:268-281",
+   "same_root_cause_as": null,
+   "why": "The exposed router reverse quote calls query_simulation (forward swap of the ask amount) instead of query_reverse_simulation, so the function never returns what it is documented to return and under-quotes by roughly twice the fees plus spread per hop. Weak Medium: query-only, a strict judge could call it QA; distinct root cause from A-19 (different function)."
+  },
+  {
+   "id": "C-03",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "README 'All trusted roles': 'Farm owner ... can at any point close the farm ... Unclaimed funds are sent back to the farm owner.' + s2 trusted-role rule.",
+   "code_line": "contracts/farm-manager/src/manager/commands.rs:185-188, 209-218",
+   "same_root_cause_as": "B-02",
+   "why": "Same finding as B-02: the farm owner closing a live farm and receiving everything not yet claimed is the behaviour the README documents for that role. No principal is lost."
+  },
+  {
+   "id": "C-04",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "README known issue: '[Farm Manager] ... the farm creation can be blocked if an attacker creates the maximum allowed number ... the contract owner has the ability to close spam farms if necessary'; s2 QA/Low (assets not at risk).",
+   "code_line": "contracts/farm-manager/src/helpers.rs:256; contracts/farm-manager/src/manager/commands.rs:65-67; contracts/farm-manager/src/helpers.rs:143-161 (no upper bound)",
+   "same_root_cause_as": null,
+   "why": "The overflow panic is real (workspace overflow-checks = true, Cargo.toml:68), but the impact (farm creation blocked for one LP denom until the contract owner closes the spam farm, attacker pays the creation fee each time) is the impact the README already lists as known and accepted. Only the cost drops from max_concurrent_farms fees to one fee; claims and existing farms are not affected (is_farm_expired is only used at manager/commands.rs:67 and :241)."
+  },
+  {
+   "id": "C-05",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "Severity s2: 'user mistakes that hurt only the user' are not H/M; QA/Low.",
+   "code_line": "contracts/farm-manager/src/manager/commands.rs:133-136, 261",
+   "same_root_cause_as": null,
+   "why": "Only the creator's own mis-parameterised farm is affected: it emits 0 and its funds come back on close (commands.rs:209-218). Stakers lose nothing they were owed and the expand panic is just an unclean revert."
+  },
+  {
+   "id": "C-06",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "Severity s2 QA/Low; Medium needs a value leak without hand-wavy hypotheticals, here the gain is 1 base unit per swap.",
+   "code_line": "contracts/pool-manager/src/helpers.rs:142-147, 210-212",
+   "same_root_cause_as": null,
+   "why": "The rounding in the trader's favour is real, but it is bounded to 1 base unit of the ask asset per swap message, far below the gas of a swap for 6- and 18-decimals assets. The profitable variant needs a 2-decimals asset in a mixed-decimals stable pool, where about 80% of attempts panic; a lenient judge could accept Medium on that external assumption."
+  },
+  {
+   "id": "C-07",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "README 'novel curve logic': 'The curve model for stable pools with 32 Newton iterations instead of 256' (disclosed design); s2 QA/Low, assets not at risk.",
+   "code_line": "contracts/pool-manager/src/helpers.rs:50, 76-92",
+   "same_root_cause_as": null,
+   "why": "Non-convergence is shown only for a 1,000,000:1 imbalanced pool or a dust-sized pool (claim's own doubt: realistic pools converged in 14,000 trials); the swap reverts cleanly and only in the direction that worsens the imbalance, rebalancing swaps and withdrawals still work. The 32-iteration choice is disclosed in the README."
+  },
+  {
+   "id": "C-08",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "Severity s2: user/creator mistake, missing input validation = QA/Low; assets not at risk.",
+   "code_line": "contracts/pool-manager/src/math.rs:43; contracts/pool-manager/src/manager/commands.rs:88-94 (decimals unchecked)",
+   "same_root_cause_as": null,
+   "why": "Needs a creator to declare more than 18 decimals (no such assets expected on the target chain); the result is a pool that cannot swap while LPs can still withdraw. No third party is harmed."
+  },
+  {
+   "id": "C-09",
+   "verdict": "INVALID",
+   "severity": "Info",
+   "rule": "Severity s2 QA/Low/Non-critical: assets not at risk, only the failure mode is unclean.",
+   "code_line": "contracts/pool-manager/src/swap/perform_swap.rs:166",
+   "same_root_cause_as": null,
+   "why": "A swap that would return 0 aborts with a division-by-zero panic instead of an error; the tx would have to revert or give nothing anyway, so the user is protected. No impact beyond the error message."
+  },
+  {
+   "id": "C-10",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "Severity s2: 'user mistakes that hurt only the user'; rewards returning to the farm owner is the README trusted-role text ('Unclaimed funds are sent back to the farm owner').",
+   "code_line": "contracts/farm-manager/src/position/commands.rs:320-321, 398-409, 439-441",
+   "same_root_cause_as": null,
+   "why": "Emergency unlock is an explicit opt-in exit and the user can Claim in the same tx before it, so standing alone it is self-inflicted. The non-self-inflicted case exists only when Claim is bricked by A-01/A-02/A-11, which makes it an impact of those findings, not a separate one."
+  },
+  {
+   "id": "C-11",
+   "verdict": "INVALID",
+   "severity": "Low",
+   "rule": "Severity s2 'Gas use' with no reachable DoS shown = QA/Low; speculation over years of operation.",
+   "code_line": "contracts/farm-manager/src/farm/commands.rs:324-336, 345-357",
+   "same_root_cause_as": "A-01",
+   "why": "The restart-from-earliest loop is real, but growth is one storage read per epoch per farm (about 365 a year with daily epochs), so the gas limit is reached only after many years; the proof measures wall time in an unmetered mock, not gas. Same fallback branch of compute_contract_weights as A-01, so at most an extra impact of that finding."
+  }
+ ],
+ "files_opened": [
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/prompts/fable-B2.md",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims-index.md",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/contest-README.md",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/replay.log",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/A-18.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/A-19.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/A-20.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/B-01.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/B-02.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-01.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-02.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-03.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-04.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-05.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-06.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-07.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-08.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-09.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-10.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-11.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/Cargo.toml (grep only)",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/src/position/helpers.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/src/position/commands.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/src/manager/commands.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/src/helpers.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/src/farm/commands.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/queries.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/helpers.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/liquidity/commands.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/manager/commands.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/math.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/swap/perform_swap.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/packages/amm/src/coin.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/tests/hunt_c.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/tests/hunt_a.rs (hunt_as23 only)",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/tests/hunt_a_farm.rs (hunt_as20 only)",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/tests/hunt_c_farm.rs (hunt_c04 only)",
+  "grep -rn over code/contracts/farm-manager/src/**/*.rs, code/packages/**, code/contracts/*/src and code/contracts/*/Cargo.toml (matching lines only)"
+ ],
+ "notes": "Proof tests for A-19, B-01, B-02, C-03, C-05, C-10, C-11 were not opened; their pass status was taken from replay.log and the verdicts rest on the source lines cited."
+}
