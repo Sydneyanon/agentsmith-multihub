@@ -1,10 +1,10 @@
 # Rust chain reviewer, practice 4 (reviewer B)
 
-TARGET = /home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex
+TARGET = /home/user/agentsmith-multihub/hunt-engine/rust-track/targets/mantra-dex-B
 
 You are auditing the Rust (CosmWasm) contest code in TARGET: an audit-contest repo (Code4rena, MANTRA DEX) at its
 contest commit. Read TARGET/README.md first. A first-pass reviewer (A) has already written TARGET/.hunt/claims-a.json,
-seen-a.json, leads-a.json and notes-a.md, and proof tests named hunt_a*/hunt_as* (files hunt_a_*.rs). Your job: find
+seen-a.json, leads-a.json and notes-a.md, and proof tests named hunt_a*/hunt_as* (contracts/pool-manager/src/tests/hunt_a.rs, contracts/farm-manager/tests/hunt_a_farm.rs). Your job: find
 High/Medium bugs it MISSED, especially ones that appear only when several small issues combine (a weak check plus an
 ordering quirk plus a rounding edge), and bugs in code paths the first pass did not prove. Also re-test A's leads
 (they are open items) and any A seen item that was dropped without a test. Do not re-file A's claims (a chain that
@@ -22,7 +22,7 @@ named hunt_b_*.rs; never edit A's files). Budget: about 300k tokens.
 - No web access of any kind. Do not read any audit report, judged findings, write-up or discussion of this contest,
   and do not try to recall them: reason only from the code. Nothing outside TARGET except ~/.cargo/registry and the
   Rust toolchain. Never open anything under /home/user/agentsmith-multihub other than TARGET (no hunt-library,
-  hunt-engine/practice, hunt-engine/validity-gate, eval, holdout-runs). No git commands.
+  hunt-engine/practice, hunt-engine/validity-gate, eval, holdout-runs, and no other folder under rust-track/targets). No git commands.
 - Do not change the program's source. Only add test files (and dev-dependencies in Cargo.toml if needed).
 
 ## Proofs
