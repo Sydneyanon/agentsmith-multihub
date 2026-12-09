@@ -1,0 +1,41 @@
+[
+ {
+  "id": "B-01",
+  "asks_addressed": [
+   "opus: measured extra loss to C suppliers beyond the 400 C a cleanup would book",
+   "fable: incremental loss vs booked-deficit case (index growth from phantom debt)",
+   "fable: show the cleanup route (donate aToken A, then liquidation_call(A,C)) fails"
+  ],
+  "evidence_added": "New test points C at a RAY-scaled rate strategy with ~70% honest utilization and warps one year: the stranded 400 C grows to 486.15 C with deficit still 0, i.e. 86.15 C of phantom interest is credited to C suppliers. The fable cleanup-route ask could NOT be produced: a throwaway experiment showed the opposite (donating 1000 units of aToken A, about $0.00003, then liquidation_call(A,C) succeeds and books 399.99997 C as deficit), so that experiment was not kept as a proof.",
+  "tests": [
+   "hunt_b01_bad_debt_cleanup_ignores_other_debt_reserves_s2_phantom_interest"
+  ],
+  "result": "added",
+  "what_the_test_now_asserts": "stranded C debt t0 = 400.0 C (4000000000), after 1y = 486.1462488 C (> t0 + 40 C), borrow rate 19.51%, C deficit == 0 throughout, total_collateral_base == 0. Caveat for the judges: anyone can clean the position by donating dust aToken collateral, so the stranding is avoidable at trivial cost."
+ },
+ {
+  "id": "B-02",
+  "asks_addressed": [
+   "opus: HF drop through the real price-feed path, not set_manual_override",
+   "opus: repay right after unpause cannot pre-empt the liquidation"
+  ],
+  "evidence_added": "New test prices A through the price-oracle's custom-oracle resolution path (override cleared; feed = minimal SEP-40 lastprice model quoting oracle.rs:287-300, so the feed itself is mock-only) and repeats the pause, price drop, unpause, same-ledger liquidation. The pre-emption ask could not be produced: transaction ordering inside a ledger is decided by validators, not by contract code, and a repay ordered first after unpause would succeed.",
+  "tests": [
+   "hunt_b02_no_grace_period_after_unpause_s2_feed_price"
+  ],
+  "result": "added",
+  "what_the_test_now_asserts": "get_custom_oracle(A) == feed, get_asset_price(A) == 0.93e14 from the feed; HF < 1 during the pause; repay(200 B) reverts while paused; after unpause, liquidation_call seizes 903.2258064 A (value $840) for 800 B (> 800 + 35 B). Ordering/pre-emption: not provable (could not produce)."
+ },
+ {
+  "id": "B-04",
+  "asks_addressed": [
+   "fable: non-dust position that no collateral choice can liquidate and ends in unbooked bad debt of N because of this revert"
+  ],
+  "evidence_added": "New test: the borrower has 1000 B plus 1 unit of A as collateral and owes 250 C and 200 D. B crashes, and a C liquidation against B uses up B. The 200 D debt then cannot be liquidated through any collateral choice (A with 200 or 1 D, A with receive_a_token, B) and stays unbooked. With the fee set to 0, the same call books 199.9999999 D as deficit, which shows the fee round-up is the cause.",
+  "tests": [
+   "hunt_b04_fee_round_up_blocks_dust_collateral_liquidation_s2_unbooked_bad_debt"
+  ],
+  "result": "added",
+  "what_the_test_now_asserts": "D debt == 200 D (2000000000) after the C liquidation; 4 liquidation_call variants on D revert; D deficit == 0; after set_flash_loan_premium(0) liquidation_call(A,D,200) succeeds, D deficit = 1999999999, D debt 0. Caveat: as for B-01, a third party could donate non-dust aToken collateral to unblock it."
+ }
+]

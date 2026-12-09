@@ -1,0 +1,44 @@
+[
+ {
+  "id": "A-08",
+  "asks_addressed": [
+   "fable: assert re-enabled B is seized in a liquidation that could not take B had the disabled setting been kept"
+  ],
+  "evidence_added": "New test drives the user's own swap_collateral that re-enables B, then a liquidation seizes B; a counterfactual run where the user keeps B disabled shows the same liquidation on B is refused. The opus ask (third party triggers the re-enable) could not be produced: swap_collateral requires caller.require_auth() and only acts on the caller's own position.",
+  "tests": [
+   "hunt_a08_swap_collateral_reenables_destination_s2_reenabled_b_is_seized"
+  ],
+  "result": "added",
+  "what_the_test_now_asserts": "re-enabled path: liquidation_call(coll=B, debt=C, 1000 C) succeeds and bob's aB falls 59_970_000_000 -> 42_120_000_000 (1785 B seized); kept-disabled path: the same liquidation returns Err and aB stays 59_970_000_000. Caveat: in the counterfactual the position is still liquidatable via A, so the loss moves between assets rather than appearing from nothing."
+ },
+ {
+  "id": "A-03",
+  "asks_addressed": [],
+  "evidence_added": "Could not produce: transfer_internal -> validate_and_finalize_transfer runs the sender HF check (validate_user_can_withdraw), so a paused-time transfer cannot push a borrower below HF 1 or create bad debt; liquidation is itself blocked by the pause, so no seizure is 'escaped' that would otherwise happen. Paused-time transfers only move value consensually from the sender.",
+  "tests": [
+   "hunt_a03_atoken_transfer_ignores_global_pause"
+  ],
+  "result": "could not produce",
+  "what_the_test_now_asserts": "unchanged: transfer of 100 aA succeeds while is_paused()==true and withdraw reverts"
+ },
+ {
+  "id": "A-07",
+  "asks_addressed": [],
+  "evidence_added": "Could not produce: disabling collateral re-checks HF >= 1 (router.rs:1286-1296) and enabling only raises HF, so a pause-time toggle cannot create a third-party loss; the claim stays an invariant break only.",
+  "tests": [
+   "hunt_a07_collateral_toggle_ignores_global_pause"
+  ],
+  "result": "could not produce",
+  "what_the_test_now_asserts": "unchanged"
+ },
+ {
+  "id": "A-09",
+  "asks_addressed": [],
+  "evidence_added": "Could not produce: the double subtraction makes collect_protocol_reserves take LESS from the aToken, which leaves more underlying for suppliers; a supplier/user loss through this path would be the opposite of what the code does. Only delayed/under-collection by the treasury is real.",
+  "tests": [
+   "hunt_a09_protocol_reserves_deficit_twice"
+  ],
+  "result": "could not produce",
+  "what_the_test_now_asserts": "unchanged: reserves 3_750_000 -> 2_797_621 with deficit 476_190"
+ }
+]

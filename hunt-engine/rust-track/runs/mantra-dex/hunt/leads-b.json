@@ -1,0 +1,9 @@
+[
+ {
+  "rank": 1,
+  "seen_id": "A-S21",
+  "impact_estimate": "Medium: a user idle for many epochs with positions across several farms/LPs may exceed the wasm block gas limit in claim/calculate_rewards (unbounded loops over epochs x farms), unable to claim or close; only emergency-unlock (penalty) exits. Re-tested A's lead.",
+  "attempt": "Reviewed A's hunt_as21_claim_after_many_epochs_attempt (cargo test -p farm-manager --test hunt_a_farm hunt_as21); it runs 400 epochs via app.update_block and the claim still succeeds because cw-multi-test does not meter wasm gas. Way 2 (move time) reached but cannot measure gas.",
+  "stopped_at": "cw-multi-test has no gas metering and no faithful gas model is available in-repo; the real wasm gas limit cannot be observed in these tests. Concur with A: remains a lead."
+ }
+]

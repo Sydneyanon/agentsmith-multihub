@@ -1,0 +1,94 @@
+[
+ {
+  "seen_id": "C-S01",
+  "title": "liquidate closes window from pre-slash health",
+  "where": "LiquidationLogic.sol:liquidate",
+  "test_file": "workspace/test/review/C/C_Chain.t.sol",
+  "test_name": "test_C01_liquidationClosesWindowWhileUnhealthy, test_C01b_repeatedWindowResets",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "C-01"
+ },
+ {
+  "seen_id": "C-S02",
+  "title": "repay interest split vs global reserve.debt",
+  "where": "BorrowLogic.sol:repay",
+  "test_file": "workspace/test/review/C/C_Chain.t.sol",
+  "test_name": "test_C02_repayInterestRoutedToVaultWhenOthersOwe",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "C-02"
+ },
+ {
+  "seen_id": "C-S03",
+  "title": "stcUSD first-depositor inflation (victim 0 shares)",
+  "where": "StakedCap.sol:notify/totalAssets",
+  "test_file": "workspace/test/review/C/C_Misc.t.sol",
+  "test_name": "test_C03_stakedCap_inflationVictimGetsZeroShares",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "C-03",
+  "evidence": "first attempt with victim deposit 900 (> donation/2) minted 1 share (did not replay); 400 replays"
+ },
+ {
+  "seen_id": "C-S04",
+  "title": "slashTimestamp (epoch()-1) underflow at epoch 0",
+  "where": "Delegation.sol:slashTimestamp",
+  "test_file": "workspace/test/review/C/C_Chain.t.sol",
+  "test_name": "test_C04_slashTimestampUnderflowEpochZero",
+  "replayed": true,
+  "disposition": "judges-call",
+  "claim_id": "C-04"
+ },
+ {
+  "seen_id": "C-S05",
+  "title": "middleware.slash adds +1 collateral wei per slash; farmable with many tiny liquidations",
+  "where": "SymbioticNetworkMiddleware.sol:slash",
+  "test_file": null,
+  "test_name": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "needs real Symbiotic vault/slasher/burner; mock middleware does not implement it"
+ },
+ {
+  "seen_id": "C-S06",
+  "title": "removeAsset deletes ReserveData but per-agent mappings (lastRealizationTime, unrealizedInterest) survive a re-add",
+  "where": "ReserveLogic.sol:removeAsset",
+  "test_file": null,
+  "test_name": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "reasoned values are 0 when debt supply is 0; not tested"
+ },
+ {
+  "seen_id": "C-S07",
+  "title": "C-02 followed by another agent's default shifts interest shortfall from cUSD to stcUSD",
+  "where": "BorrowLogic.sol:repay/realizeInterest",
+  "test_file": null,
+  "test_name": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "unproven chain U-2"
+ },
+ {
+  "seen_id": "C-S08",
+  "title": "middleware.slash transfers requested amount regardless of what Symbiotic actually slashed (F-41)",
+  "where": "SymbioticNetworkMiddleware.sol:slash",
+  "test_file": null,
+  "test_name": null,
+  "replayed": null,
+  "disposition": "untested",
+  "evidence": "needs real Symbiotic; unproven chain U-1"
+ },
+ {
+  "seen_id": "C-S09",
+  "title": "A-C01 reached by a cUSD holder burning the asset down to availableBalance 0 (untrusted trigger); minting first unblocks",
+  "where": "Vault.sol:burn -> BorrowLogic.realizeRestakerInterest",
+  "test_file": null,
+  "test_name": null,
+  "replayed": null,
+  "disposition": "untested",
+  "claim_id": "A-C01",
+  "evidence": "restatement of A-C01 (A already showed untrusted trigger via realizeInterest, test_A02b); not re-tested"
+ }
+]

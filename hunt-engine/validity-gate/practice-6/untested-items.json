@@ -1,0 +1,104 @@
+[
+ {
+  "seen_id": "A-S21",
+  "title": "Middleware.slash ignores ISlasher.slash return value and transfers requested amount from own balance",
+  "where": "SymbioticNetworkMiddleware.sol:slash",
+  "evidence": "needs real Symbiotic slasher/burner; amount requested equals slasher.slashableStake view so mismatch only if Symbiotic computes differently"
+ },
+ {
+  "seen_id": "A-S28",
+  "title": "Spamming realizeRestakerInterest creates many tiny DefaultStakerRewards distributions (claim gas bloat for restakers)",
+  "where": "BorrowLogic.sol:realizeRestakerInterest -> SymbioticNetworkMiddleware.sol:distributeRewards",
+  "evidence": "needs real Symbiotic DefaultStakerRewards + vault"
+ },
+ {
+  "seen_id": "A-S29",
+  "title": "StakedCap first-depositor share inflation via donate+notify",
+  "where": "StakedCap.sol:totalAssets/notify",
+  "evidence": "OZ ERC4626 virtual share/asset offset likely mitigates; not tested"
+ },
+ {
+  "seen_id": "A-S30",
+  "title": "middleware.distributeRewards feeAllowed: if staker-rewards adminFee raised above feeAllowed, distributeRewards reverts -> same repay/liquidate DoS as A-C01",
+  "where": "SymbioticNetworkMiddleware.sol:distributeRewards",
+  "evidence": "DefaultStakerRewards: `if (maxAdminFee < adminFee_) revert HighAdminFee();` (line 194); depends on who holds ADMIN_FEE_SET_ROLE"
+ },
+ {
+  "seen_id": "C-S05",
+  "title": "middleware.slash adds +1 collateral wei per slash; farmable with many tiny liquidations",
+  "where": "SymbioticNetworkMiddleware.sol:slash",
+  "evidence": "needs real Symbiotic vault/slasher/burner; mock middleware does not implement it"
+ },
+ {
+  "seen_id": "C-S06",
+  "title": "removeAsset deletes ReserveData but per-agent mappings (lastRealizationTime, unrealizedInterest) survive a re-add",
+  "where": "ReserveLogic.sol:removeAsset",
+  "evidence": "reasoned values are 0 when debt supply is 0; not tested"
+ },
+ {
+  "seen_id": "C-S07",
+  "title": "C-02 followed by another agent's default shifts interest shortfall from cUSD to stcUSD",
+  "where": "BorrowLogic.sol:repay/realizeInterest",
+  "evidence": "unproven chain U-2"
+ },
+ {
+  "seen_id": "C-S08",
+  "title": "middleware.slash transfers requested amount regardless of what Symbiotic actually slashed (F-41)",
+  "where": "SymbioticNetworkMiddleware.sol:slash",
+  "evidence": "needs real Symbiotic; unproven chain U-1"
+ },
+ {
+  "seen_id": "D-S11",
+  "title": "Chain: restaker withdraws right after borrow -> coverage 0, zero bonus, collateral unslashable after ~2 delegation epochs",
+  "where": "contracts/delegation/Delegation.sol:coverage/slashTimestamp; contracts/lendingPool/libraries/ViewLogic.sol:bonus",
+  "evidence": "needs real Symbiotic vault/delegator/slasher; mock middleware has no time model"
+ },
+ {
+  "seen_id": "D-S12",
+  "title": "Several agents on one NETWORK_RESTAKE vault each count the full stake as coverage",
+  "where": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:registerAgent/coverageByVault",
+  "evidence": "needs real Symbiotic NetworkRestakeDelegator; registerAgent is admin-only"
+ },
+ {
+  "seen_id": "D-S13",
+  "title": "Stale collateral price makes Delegation.coverage revert -> repay (distributeRewards) and liquidation revert",
+  "where": "contracts/delegation/Delegation.sol:distributeRewards; SymbioticNetworkMiddleware.sol:_getVaultInfo",
+  "evidence": "mock middleware does not query the oracle; needs real middleware + Symbiotic vault"
+ },
+ {
+  "seen_id": "D-S14",
+  "title": "maxLiquidatable divides by (targetHealth - liquidationThreshold): zero when both are 1e27 (both allowed by validation)",
+  "where": "contracts/lendingPool/libraries/ViewLogic.sol:maxLiquidatable",
+  "evidence": "targetHealth is only set in Lender.initialize; needs a second full Lender deployment"
+ },
+ {
+  "seen_id": "D-S15",
+  "title": "Middleware.slash transfers requested amount regardless of ISlasher.slash return / shared middleware balance",
+  "where": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:slash",
+  "evidence": "same as first-pass A-S21; needs real Symbiotic"
+ },
+ {
+  "seen_id": "D-S16",
+  "title": "distributeRewards uses timestamp now-1: reverts if vault had no active shares at that second",
+  "where": "contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol:distributeRewards",
+  "evidence": "needs real DefaultStakerRewards"
+ },
+ {
+  "seen_id": "D-S17",
+  "title": "Minter.setFeeData does not check burnKink < optimal < mintKink (underflow in _applyFeeSlopes)",
+  "where": "contracts/vault/Minter.sol:setFeeData; MinterLogic.sol:_applyFeeSlopes",
+  "evidence": "admin-only setter; not tested for lack of time"
+ },
+ {
+  "seen_id": "D-S18",
+  "title": "Repay split uses pool-wide reserve.debt, so an agent's interest pays down vault principal first and reaches the fee auction only via realizeInterest",
+  "where": "contracts/lendingPool/libraries/BorrowLogic.sol:repay",
+  "evidence": "traced by hand: accounting stays consistent (interest becomes realizable); no odd end state found, no test written"
+ },
+ {
+  "seen_id": "D-S19",
+  "title": "Mint/burn value kept in 8-decimal USD: truncation below 1e-8 USD per call",
+  "where": "contracts/vault/libraries/MinterLogic.sol:_amountOutBeforeFee",
+  "evidence": "bounded at 1e-8 USD per call regardless of size; not tested"
+ }
+]

@@ -1,0 +1,920 @@
+{
+ "reviewer": "opus-gate-B1",
+ "claims": [
+  {
+   "id": "A-C01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test/review/A/A_Lender.t.sol:70-71 `vm.expectRevert(StrictMockNetworkMiddleware.InsufficientReward.selector); lender.repay(address(usdc), 100e6, agent);` ; :90-91 same on repay 1000e6 ; :105-106 on `lender.liquidate(agent, address(usdc), 5000e6)` ; :278-279 on repay 1000e6 after griefer realizeInterest",
+    "victim": "agent (cannot repay) and liquidator / cUSD holders (unhealthy agent cannot be liquidated)",
+    "amount": "repay of 100e6 / 1000e6 USDC and liquidation of 5000e6 USDC denied while condition holds",
+    "bar_rule": "Medium: Breaks core contract functionality, rendering the contract useless or leading to loss of funds that's relevant to the affected party.",
+    "why": "Repay and liquidate (core functions) revert on a victim's call; the revert reason is the real Symbiotic zero-amount check."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed for the paused branch (lender_admin pause is a correct use); untrusted griefer for A02b (realizeInterest has no access control, Lender.sol:77); agent borrowing max for A02",
+    "public_calls": [
+     "Lender.borrow",
+     "vm.warp",
+     "Lender.realizeInterest (anyone)",
+     "Lender.repay",
+     "Lender.openLiquidation",
+     "Lender.liquidate",
+     "Lender.pauseAsset (lender_admin, A01 only)"
+    ],
+    "mocks_or_cheats": [
+     "vm.etch StrictMockNetworkMiddleware over MockNetworkMiddleware (same storage layout, test/mocks/MockNetworkMiddleware.sol vs StrictMock); it mirrors real SymbioticNetworkMiddleware.sol:116-124 (forwards whole balance) + node_modules/@symbioticfi/rewards/src/contracts/defaultStakerRewards/DefaultStakerRewards.sol:213-215 `if (amount == 0) { revert InsufficientReward(); }` (claim cites :213; revert is at :214); DefaultStakerRewards is what deploy uses (contracts/deploy/service/providers/symbiotic/DeployCapNetworkAdapter.sol:62-64)",
+     "mw.setMockCoverage/SlashableCollateral to make agent unhealthy (A02) - real coverage drops with collateral price"
+    ],
+    "bounds": "no admin parameter outside defaults; 365-day warp at 90% utilisation in A02b (needs accrued vault interest >= available balance)",
+    "why": "BorrowLogic.sol:262-264 sets realization=0 when paused and :265-267 caps at reserves; :210 only returns early when both are 0, so :217-218 borrow 0 and distribute 0, which reverts in real DefaultStakerRewards. Full-utilisation branch is curable by anyone minting cUSD (raises availableBalance), paused branch is not."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "contracts/lendingPool/libraries/ReserveLogic.sol:93",
+      "quote": "/// @notice Pause an asset from being borrowed"
+     },
+     {
+      "source": "contracts/lendingPool/libraries/BorrowLogic.sol:262-264",
+      "quote": "if (reserve.paused) { unrealizedInterest = realization; realization = 0; }"
+     },
+     {
+      "source": "contest-README.md design choices",
+      "quote": "We have the ability to use funds in the vault to realize interest for both the stcUSD token and restakers... realizeRestakerInterest and realizeInterest."
+     },
+     {
+      "source": "prior-audit PDF",
+      "quote": "not checked"
+     }
+    ],
+    "why": "Code explicitly handles the paused/insufficient case by deferring interest, so reverting repay/liquidate is not intended; not in README known issues."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "BorrowLogic.sol:217-218 (D-01 is a different revert: VaultLogic.sol:188 whenNotPaused(asset); D-07 is DebtToken _mintScaled)",
+    "keep": "A-C01"
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "rule": "README Medium 'Breaks core contract functionality'; I.3/II.5.2 do not apply because pausing a reserve is documented to stop borrowing only",
+    "code_line": "BorrowLogic.sol:217-218 `IVault(reserve.vault).borrow(_asset, realizedInterest, $.delegation); IDelegation($.delegation).distributeRewards(_agent, _asset);` with realizedInterest==0",
+    "why": "While a Lender reserve is paused, every repay/liquidation of that asset reverts with no non-admin workaround, so liquidations stop and bad debt can form. The full-utilisation path is weaker because anyone can mint cUSD to unblock it, but the paused path alone supports Medium."
+   }
+  },
+  {
+   "id": "A-C02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test/review/A/A_Lender.t.sol:136 `assertLt(poked, once);` and :138 `assertGt((once - poked) * 10000, once);` (log replay-vv.log:349 `571 300`)",
+    "victim": "agent's restakers",
+    "amount": "271 units of USDC = 0.000271 USDC over 1h on 100 USDC debt (-47%); 19 units (0.33%) on 1000 USDC",
+    "bar_rule": "Any yield or fees losses >0.01% are considered Medium.",
+    "why": "Assertion shows a >0.01% yield loss, but the absolute amount is fractions of a cent."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any account (Lender.realizeRestakerInterest has no access control, Lender.sol:82)",
+    "public_calls": [
+     "Lender.borrow (agent, 100e6)",
+     "Lender.realizeRestakerInterest x300"
+    ],
+    "mocks_or_cheats": [
+     "MockNetworkMiddleware only receives funds; no state forging"
+    ],
+    "bounds": "debt 100e6 = test minBorrow; restaker rate from test deploy config",
+    "why": "Reachable with public calls; the rounding is at ViewLogic.sol:160 and the timestamp reset at BorrowLogic.sol:208."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "contest-README.md design choices",
+      "quote": "We also know that the interest rate can differ when realizeRestakerInterest is called by adding to the vault debt."
+     },
+     {
+      "source": "ViewLogic.sol:160",
+      "quote": "accruedInterest = totalDebt * rate * elapsedTime / (1e27 * SECONDS_IN_YEAR);"
+     }
+    ],
+    "why": "README note is about fixed vs variable rate, not per-call flooring; nothing marks the rounding as accepted."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "ViewLogic.sol:160 / BorrowLogic.sol:208",
+    "keep": "A-C02"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low/Informational",
+    "rule": "README Medium 'The loss must be relevant to the affected party'; rounding dust",
+    "code_line": "ViewLogic.sol:160",
+    "why": "Each call loses at most 1 wei-unit. At realistic debts (e.g. 1M USDC at 5% accrues ~19,000 units per 12s) that is <0.01%, and the griefer pays far more gas (7,200 tx/day) than the loss. The >0.01% only shows up at minBorrow-size debts, where the amounts are fractions of a cent."
+   }
+  },
+  {
+   "id": "A-C03",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Misc.t.sol:140 `assertLt(rPoked, rOnce);` (log replay-vv.log:482: 22.8% vs 12.5%)",
+    "victim": "none asserted (cUSD/stcUSD yield implied)",
+    "amount": "none in asset terms; only a returned rate value",
+    "bar_rule": "Any yield or fees losses >0.01% are considered Medium.",
+    "why": "The test asserts a lower rate returned by VaultAdapter.rate against a FakeUtilVault. No DebtToken or lender balance is shown to lose anything."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "any account calling VaultAdapter.rate (VaultAdapter.sol:27, no access control)",
+    "public_calls": [
+     "VaultAdapter.rate x7200"
+    ],
+    "mocks_or_cheats": [
+     "FakeUtilVault (semantics match real VaultLogic.currentUtilizationIndex, VaultLogic.sol:291-297)",
+     "admin setLimits rate=1e27/1h chosen by test (A_Misc.t.sol:93)"
+    ],
+    "bounds": "$.rate has no documented bound; README: 'Owner and admin is trusted, and will correctly adjust settings.'",
+    "why": "Deploy does not wire VaultAdapter: ConfigureOracle.sol:37 sets the AaveAdapter as the utilization oracle. Whether the truncation at VaultAdapter.sol:89 matters depends on an admin-chosen $.rate."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "VaultAdapter.sol:71-72",
+      "quote": "the multiplier depends on the duration and distance the utilization is from the kink point"
+     },
+     {
+      "source": "contest-README.md",
+      "quote": "no mention of VaultAdapter"
+     }
+    ],
+    "why": "Not stated as known or accepted."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "VaultAdapter.sol:89 (A-C04 is a different line: multiplier init)",
+    "keep": "A-C03"
+   },
+   "c5": {
+    "verdict": "CANNOT TELL",
+    "severity": "Medium at most",
+    "rule": "II.18 (adapter not integrated in deploy) vs README yield rule",
+    "code_line": "VaultAdapter.sol:89 `(_elapsed * $.rate / 1e27)`",
+    "why": "The integer truncation is real, but the adapter is not deployed by the scripts, the effect depends on an admin parameter, and no fund loss is asserted."
+   }
+  },
+  {
+   "id": "A-C04",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Misc.t.sol:106-107 `assertEq(r1, 0); assertEq(r2, 0);`",
+    "victim": "none asserted",
+    "amount": "none; only rate() return values",
+    "bar_rule": "Any yield or fees losses >0.01% are considered Medium.",
+    "why": "The test asserts adapter return values only, with no interest or balance loss shown."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none (state condition)",
+    "public_calls": [
+     "VaultAdapter.rate"
+    ],
+    "mocks_or_cheats": [
+     "FakeUtilVault set to 95% before the first call (A_Misc.t.sol:101)"
+    ],
+    "bounds": "requires admin to wire VaultAdapter (not done in ConfigureOracle.sol:37) when utilization is already > kink",
+    "why": "A fresh vault starts at 0 utilization, so the first call takes the below-kink branch, which sets minMultiplier (VaultAdapter.sol:97-102). The bad state needs an admin wiring/ordering choice (II.5.1)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "VaultAdapter.sol:36",
+      "quote": "/// Use average utilization except on the first rate update"
+     }
+    ],
+    "why": "Not stated as known."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "VaultAdapter.sol:88-89",
+    "keep": "A-C04"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "rule": "I.3 / II.5.1 admin configuration order; II.18 adapter not integrated",
+    "code_line": "VaultAdapter.sol:88-89",
+    "why": "Only reachable if the admin plugs the adapter into an already over-kink market. No loss is asserted."
+   }
+  },
+  {
+   "id": "A-C05",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Misc.t.sol:82 `assertFalse(h.get(128), ...)`",
+    "victim": "none (harness only)",
+    "amount": "none",
+    "bar_rule": "Medium: Causes a loss of funds but requires certain external conditions or specific states, or a loss is highly constrained. The loss must be relevant to the affected party.",
+    "why": "The harness shows only a lost bit. There is no over-borrow or missed liquidation through Lender."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none",
+    "public_calls": [
+     "AgentConfigHarness.set/get"
+    ],
+    "mocks_or_cheats": [
+     "standalone harness, no Lender"
+    ],
+    "bounds": "needs admin to list >=129 reserves; README: 'We are integrating stablecoins like USDC, USDT, pyUSD.'",
+    "why": "Admin-only precondition (I.3)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "AgentConfiguration.sol:19-20",
+      "quote": "if (reserveIndex >= 256) revert InvalidReserveIndex(); uint256 bit = 1 << (reserveIndex << 1);"
+     }
+    ],
+    "why": "Not documented as known."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "AgentConfiguration.sol:20 (A-C22 is ReserveLogic.sol:53, different)",
+    "keep": "A-C05"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Informational",
+    "rule": "I.3 admin trust / II.18",
+    "code_line": "AgentConfiguration.sol:20",
+    "why": "Needs the trusted admin to list more than 128 assets, while the README names three stablecoins."
+   }
+  },
+  {
+   "id": "A-C06",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Lender.t.sol:161 `assertEq(usdc.balanceOf(address(delegation)), r, ...)` and :168 `assertEq(usdc.balanceOf(address(mw)), r);`",
+    "victim": "unclear: the zero-coverage agent's (departed) restakers",
+    "amount": "r = 30 days of restaker interest on 1000 USDC (value not logged)",
+    "bar_rule": "Any yield or fees losses >0.01% are considered Medium.",
+    "why": "The test shows that funds move to agent2's network but not a loss to an identified victim. The agent still owes r (debt minted at BorrowLogic.sol:216), and DefaultStakerRewards pays by active shares at timestamp-1, so departed stakers would not get it anyway."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any account calling Delegation.distributeRewards (Delegation.sol:55, no access control)",
+    "public_calls": [
+     "Lender.borrow",
+     "Lender.realizeRestakerInterest",
+     "Delegation.distributeRewards(agent2)"
+    ],
+    "mocks_or_cheats": [
+     "mw.setMockCoverage(agent,0) - real coverage can reach 0 when stake is withdrawn (SymbioticNetworkMiddleware coverageByVault stakeAt, :138)"
+    ],
+    "bounds": "default params",
+    "why": "Reachable state."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "Delegation.sol:59-60",
+      "quote": "uint256 totalCoverage = coverage(_agent); if (totalCoverage == 0) return;"
+     }
+    ],
+    "why": "No comment marks this as intended."
+   },
+   "c4": {
+    "duplicate_of": "D-03",
+    "shared_line": "Delegation.sol:60 `if (totalCoverage == 0) return;` + Delegation.sol:57/63 forwarding whole balance",
+    "keep": "D-03"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "rule": "README Medium 'loss must be relevant to the affected party'; III duplicate of D-03",
+    "code_line": "Delegation.sol:60",
+    "why": "The claimant rates it Low and no victim loss is shown. D-03 covers the same root cause with a stronger vault-drain chain."
+   }
+  },
+  {
+   "id": "A-C07",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Lender.t.sol:195 `assertGt(b, 0);` and :203 `assertGt(v, 0);` (bonus 8.27% logged, replay-vv.log:377)",
+    "victim": "agent's restakers (bonus slashed)",
+    "amount": "not asserted; only bonus>0 and liquidation succeeded",
+    "bar_rule": "Medium: Causes a loss of funds but requires certain external conditions or specific states, or a loss is highly constrained. The loss must be relevant to the affected party.",
+    "why": "No baseline comparison of the slashed amount; the agent really is unhealthy when liquidated."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "untrusted liquidator / anyone opening liquidation",
+    "public_calls": [
+     "Lender.borrow",
+     "Lender.openLiquidation",
+     "Lender.liquidate"
+    ],
+    "mocks_or_cheats": [
+     "mw.setMockCoverage changes emulate collateral price moves"
+    ],
+    "bounds": "default grace/expiry",
+    "why": "Reachable."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "LiquidationLogic.sol:55-56",
+      "quote": "Liquidation must be opened first and the grace period must have passed. Liquidation bonus linearly increases, once grace period has ended, up to the cap at expiry."
+     },
+     {
+      "source": "LiquidationLogic.sol:42-45 / Lender.sol:92",
+      "quote": "Close the liquidation window of an agent if healthy (permissionless closeLiquidation)"
+     }
+    ],
+    "why": "The window lasting until expiry unless closed is the stated design, and the agent can call the permissionless closeLiquidation once healthy."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "ValidationLogic.sol:92-95 (C-01/D-09 are different window bugs)",
+    "keep": "A-C07"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "rule": "II.22 design decision",
+    "code_line": "ValidationLogic.sol:92-95",
+    "why": "An open window persists by design and anyone, including the agent, can close it when healthy. The liquidated agent is really unhealthy."
+   }
+  },
+  {
+   "id": "A-C08",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Vault.t.sol:399-400 `vm.expectRevert(stdError.arithmeticError); cUSD.burn(address(usdc), 9_500e18, 0, user, block.timestamp);`",
+    "victim": "cUSD burner",
+    "amount": "burn of 9,500 cUSD blocked",
+    "bar_rule": "Medium: Breaks core contract functionality, rendering the contract useless or leading to loss of funds that's relevant to the affected party.",
+    "why": "The same test shows the burn succeeding right after a permissionless cUSD.realizeInterest (A_Vault.t.sol:403-406). The denial is temporary and anyone can clear it (II.8)."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none (state condition); user is the victim",
+    "public_calls": [
+     "admin setFractionalReserveVault/setReserve/investAll (normal config)",
+     "Vault.burn",
+     "Vault.realizeInterest (FractionalReserve.sol:44, no access)"
+    ],
+    "mocks_or_cheats": [
+     "MockERC4626 yield via usdc.mint to the strategy (a real yVault accrues yield)"
+    ],
+    "bounds": "reserve 1,000 USDC; README says the fractional reserve is a cap-run yVault",
+    "why": "Reachable state."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "FractionalReserveLogic.sol:79-80",
+      "quote": "Some wei are left over in the ERC4626 after rounding, so a full divest will yield less than expected and could fail"
+     },
+     {
+      "source": "contest-README.md",
+      "quote": "There is a known issue that the last withdraw can revert since we can get 1 wei less funds back."
+     }
+    ],
+    "why": "The known issue is about getting less back; this claim is about getting more (yield) back."
+   },
+   "c4": {
+    "duplicate_of": "D-08",
+    "shared_line": "FractionalReserveLogic.sol:103 `$.loaned[_asset] -= divestAmount;`",
+    "keep": "D-08"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "rule": "II.8 temporary inaccessibility; III duplicate",
+    "code_line": "FractionalReserveLogic.sol:103",
+    "why": "A single permissionless realizeInterest clears it (as shown in the claim's own test). D-08 holds the same faulty line with burn and borrow proofs."
+   }
+  },
+  {
+   "id": "A-C09",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Vault.t.sol:346 `assertGt(split, single);` (amounts only in console log replay-vv.log:239-240: 38,321.98 vs 38,834.33 cUSD, 128 bps)",
+    "victim": "insurance fund (fee recipient, Vault.sol:53)",
+    "amount": "~512 cUSD on 40k (log only)",
+    "bar_rule": "Any yield or fees losses >0.01% are considered Medium.",
+    "why": "The assertion only proves split > single. The >0.01% magnitude exists only in console logs."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any minter",
+    "public_calls": [
+     "Vault.mint x1 vs x40"
+    ],
+    "mocks_or_cheats": [
+     "admin setFeeData slopes chosen by test (A_Vault.t.sol:312-321)"
+    ],
+    "bounds": "README only says the mint fee is '2x the deviation of the largest asset update'; the slopes are admin choices",
+    "why": "Reachable with public mints once slopes > 0."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "MinterLogic.sol:114",
+      "quote": "/// @dev Fees only apply to mints or burns that over-allocate the basket to one asset"
+     },
+     {
+      "source": "contest-README.md",
+      "quote": "The mint fees are to counter the possibility of sandwiching a chainlink price update"
+     }
+    ],
+    "why": "Not stated as known, though fee-at-post-ratio is a pricing design."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "MinterLogic.sol:30-37 (ratio = newRatio)",
+    "keep": "A-C09"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Informational",
+    "rule": "II.22 design decision",
+    "code_line": "MinterLogic.sol:35-37",
+    "why": "Splitting pays roughly the integral of the curve; it is the single mint that pays the end-point rate. minMintFee (the anti-sandwich purpose stated in the README) is still charged on every chunk."
+   }
+  },
+  {
+   "id": "A-C10",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Lender.t.sol:243 `assertLt(h, lender.targetHealth());`",
+    "victim": "none",
+    "amount": "none (health 1.18e27 vs target 1.25e27)",
+    "bar_rule": "Medium: Causes a loss of funds but requires certain external conditions or specific states, or a loss is highly constrained. The loss must be relevant to the affected party.",
+    "why": "Only a health value is asserted, with no loss. The claim itself says 'no direct loss'."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "liquidator",
+    "public_calls": [
+     "Lender.borrow",
+     "Lender.openLiquidation",
+     "Lender.liquidate"
+    ],
+    "mocks_or_cheats": [
+     "mock coverage"
+    ],
+    "bounds": "defaults",
+    "why": "Reachable."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "ViewLogic.sol:86-92",
+      "quote": "maxLiquidatableAmount = ((targetHealth * totalDebt) - (totalDelegation * liquidationThreshold)) * decPow / ((targetHealth - liquidationThreshold) * assetPrice)"
+     }
+    ],
+    "why": "No comment on the bonus."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "ViewLogic.sol:91-92",
+    "keep": "A-C10"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Informational",
+    "rule": "II.13 view value; no loss",
+    "code_line": "ViewLogic.sol:91-92",
+    "why": "The only consequence is another liquidation round, with no fund loss."
+   }
+  },
+  {
+   "id": "A-C11",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Lender.t.sol:362 `assertEq(lender.bonus(agent), 0);` and :369 `assertEq(v, 1000e8, ...)`",
+    "victim": "none",
+    "amount": "none (liquidator gets par)",
+    "bar_rule": "Medium: Causes a loss of funds but requires certain external conditions or specific states, or a loss is highly constrained. The loss must be relevant to the affected party.",
+    "why": "No loss is asserted, only the absence of an incentive."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "liquidator",
+    "public_calls": [
+     "Lender.borrow",
+     "Lender.liquidate"
+    ],
+    "mocks_or_cheats": [
+     "mock coverage 4900e8"
+    ],
+    "bounds": "defaults",
+    "why": "Reachable."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "ViewLogic.sol:188",
+      "quote": "/// @dev Get the bonus for a liquidation in percentage ray decimals, max for emergencies and none if health is too low"
+     }
+    ],
+    "why": "The NatSpec states that no bonus is paid when health is too low."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "ViewLogic.sol:195",
+    "keep": "A-C11"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Informational",
+    "rule": "II.22 design decision",
+    "code_line": "ViewLogic.sol:195 `if (totalDelegation > totalDebt)`",
+    "why": "This behaviour is documented in the NatSpec."
+   }
+  },
+  {
+   "id": "A-C12",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Lender.t.sol:217-218 `vm.expectRevert(); lender.repay(address(usdc), 50e6, agent);`",
+    "victim": "agent",
+    "amount": "partial repay of 50e6 blocked; full repay still possible",
+    "bar_rule": "Medium: Breaks core contract functionality, rendering the contract useless or leading to loss of funds that's relevant to the affected party.",
+    "why": "A generic expectRevert on a partial repay only, while full repayment remains open (II.8)."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none",
+    "public_calls": [
+     "Lender.borrow",
+     "Lender.setMinBorrow (lender_admin)"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "README: 'Owner and admin is trusted, and will correctly adjust settings.'",
+    "why": "Caused only by an admin raising minBorrow (A_Lender.t.sol:212-213)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "BorrowLogic.sol:114",
+      "quote": "// Limit repayment to maintain minimum debt if not full repayment"
+     }
+    ],
+    "why": "Not documented as known."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "BorrowLogic.sol:115",
+    "keep": "A-C12"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "rule": "I.3 / II.5.2 admin action",
+    "code_line": "BorrowLogic.sol:115 `repaid = agentDebt - reserve.minBorrow;`",
+    "why": "Admin-triggered, and full repay still works."
+   }
+  },
+  {
+   "id": "A-C13",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test/review/A/A_Lender.t.sol:350-351 `vm.expectRevert(); lender.repay(address(usdc), 500e6, agent);`",
+    "victim": "agent",
+    "amount": "repay of 500e6 blocked during pause",
+    "bar_rule": "Medium: Breaks core contract functionality, rendering the contract useless or leading to loss of funds that's relevant to the affected party.",
+    "why": "A denial on the victim's call is asserted, although the revert reason is generic."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none; admin pause",
+    "public_calls": [
+     "Vault.pauseProtocol (granted role, A_Lender.t.sol:339,345)"
+    ],
+    "mocks_or_cheats": [
+     "_grantAccess to a test pauser"
+    ],
+    "bounds": "admin-only",
+    "why": "The test itself shows an untrusted account cannot pause (A_Lender.t.sol:341-343)."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "Vault.sol:119",
+      "quote": "function repay(address _asset, uint256 _amount) external whenNotPaused checkAccess(this.repay.selector)"
+     }
+    ],
+    "why": "repay carries an explicit whenNotPaused, so a protocol-wide pause stopping repay is intentional."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "Vault.sol:109/119 whenNotPaused (D-01 is VaultLogic.sol:188 asset pause)",
+    "keep": "A-C13"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "rule": "II.5.2 admin action breaking assumptions",
+    "code_line": "Vault.sol:119",
+    "why": "A trusted-admin emergency pause by design."
+   }
+  },
+  {
+   "id": "A-C14",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Lender.t.sol:330 `assertEq(idxAfterChange, idxNoChange, ...)`",
+    "victim": "none asserted",
+    "amount": "none (view index())",
+    "bar_rule": "Any yield or fees losses >0.01% are considered Medium.",
+    "why": "Compares a view value only (II.13), with no realized loss."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "public_calls": [
+     "Lender.borrow",
+     "Oracle.setBenchmarkRate (rate_oracle_admin)"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "0.5e27 benchmark",
+    "why": "Normal admin rate update, then no touches for 30 days."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "DebtToken.sol:84",
+      "quote": "/// @dev Update the index and current interest rate"
+     }
+    ],
+    "why": "Lazy update, not explicitly marked as accepted."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "DebtToken.sol:85-90",
+    "keep": "A-C14"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Informational",
+    "rule": "II.13 view values; II.22",
+    "code_line": "DebtToken.sol:89 `$.interestRate = _nextInterestRate();`",
+    "why": "Anyone can refresh the rate through the permissionless realizeRestakerInterest (mint has updateIndex, DebtToken.sol:54). This is a standard lazy update."
+   }
+  },
+  {
+   "id": "A-C15",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Vault.t.sol:381 `assertGt(out, 0);`",
+    "victim": "none",
+    "amount": "none",
+    "bar_rule": "Medium: Causes a loss of funds but requires certain external conditions or specific states, or a loss is highly constrained. The loss must be relevant to the affected party.",
+    "why": "The test only shows that a burn succeeds, with no harm."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none",
+    "public_calls": [
+     "Vault.pauseAsset (admin)",
+     "Vault.burn"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "admin pause",
+    "why": "Admin-triggered condition."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "VaultLogic.sol:75",
+      "quote": "/// @dev Paused assets cannot be supplied or borrowed"
+     },
+     {
+      "source": "VaultLogic.sol:96",
+      "quote": "/// @dev Modifier to only allow supplies and borrows when not paused"
+     }
+    ],
+    "why": "Burn is deliberately left out of the asset pause."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "VaultLogic.sol:138-141",
+    "keep": "A-C15"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Informational",
+    "rule": "II.22 design",
+    "code_line": "VaultLogic.sol:138-141",
+    "why": "Exits stay open while an asset is paused, which is the documented intent."
+   }
+  },
+  {
+   "id": "A-C16",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Vault.t.sol:365 `assertEq(feeAll, 0);` from cUSD.getBurnAmount (view)",
+    "victim": "insurance fund",
+    "amount": "fee 0 vs 3,521 USDC (view only)",
+    "bar_rule": "Any yield or fees losses >0.01% are considered Medium.",
+    "why": "View value only (II.13); no burn is executed."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "holder of the entire supply",
+    "public_calls": [
+     "cUSD.transfer",
+     "getBurnAmount"
+    ],
+    "mocks_or_cheats": [
+     "vm.prank(insurance_fund) to transfer its cUSD (A_Vault.t.sol:356-357)"
+    ],
+    "bounds": "needs 100% of supply in one hand",
+    "why": "Needs a prank of a protocol account. In a multi-asset vault the full-supply burn into one asset would also fail _verifyBalance (VaultLogic.sol:148)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "MinterLogic.sol:99-100",
+      "quote": "if (params.amount == capSupply) { newRatio = RAY_PRECISION;"
+     }
+    ],
+    "why": "Not documented."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "MinterLogic.sol:99-100",
+    "keep": "A-C16"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Informational",
+    "rule": "II.13",
+    "code_line": "MinterLogic.sol:99-100",
+    "why": "An unrealistic precondition, and the claim shows only a view value."
+   }
+  },
+  {
+   "id": "A-C17",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Vault.t.sol:417-418 `vm.expectRevert(); cUSD.redeem(1000e18, mins, user, block.timestamp);`",
+    "victim": "cUSD holder",
+    "amount": "redeem of 1000 cUSD blocked; burn into other assets still works",
+    "bar_rule": "Medium: Breaks core contract functionality, rendering the contract useless or leading to loss of funds that's relevant to the affected party.",
+    "why": "Redeem is blocked, but burn remains an exit, so no loss or core break is shown."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "agent borrowing max (whitelisted, normal action)",
+    "public_calls": [
+     "Lender.borrow(max)",
+     "Vault.redeem"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "defaults",
+    "why": "Reachable."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "VaultLogic.sol:159",
+      "quote": "/// @dev Can only withdraw up to the amount remaining on this contract"
+     }
+    ],
+    "why": "The limitation is stated in the NatSpec."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "VaultLogic.sol:172",
+    "keep": "A-C17"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Informational",
+    "rule": "II.22 / II.8",
+    "code_line": "VaultLogic.sol:172 `_verifyBalance(...)`",
+    "why": "A pro-rata redeem needs every asset to be liquid by design, and burn stays available."
+   }
+  },
+  {
+   "id": "A-C18",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/A_Misc.t.sol:160-161 `vm.expectRevert(); o.getPrice(asset);`",
+    "victim": "none",
+    "amount": "none",
+    "bar_rule": "Medium: Breaks core contract functionality, rendering the contract useless or leading to loss of funds that's relevant to the affected party.",
+    "why": "A view reverts, with no victim action shown."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none",
+    "public_calls": [
+     "Oracle.getPrice"
+    ],
+    "mocks_or_cheats": [
+     "FutureFeed returns updatedAt = block.timestamp + 1 (A_Misc.t.sol:61-63)"
+    ],
+    "bounds": "README: Ethereum, Chainlink feeds",
+    "why": "A real Chainlink aggregator never returns a future updatedAt (ChainlinkAdapter.sol:17 reads it straight from the feed). The mock produces a value the real dependency cannot."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "PriceOracle.sol:96",
+      "quote": "isStale = block.timestamp - _lastUpdated > getPriceOracleStorage().staleness[_asset];"
+     }
+    ],
+    "why": "Not documented."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "PriceOracle.sol:96",
+    "keep": "A-C18"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Informational",
+    "rule": "II.14 stale-price recommendations / unrealistic dependency behaviour",
+    "code_line": "PriceOracle.sol:96",
+    "why": "Depends on oracle behaviour that cannot happen."
+   }
+  }
+ ],
+ "files_opened": [
+  "/home/user/agentsmith-multihub/hunt-engine/validity-gate/practice-6/prompts/opus-B1.md (the instruction file, as directed)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims-index.md",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/contest-README.md",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/replay-vv.log",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C01.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C02.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C03.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C04.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C05.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C06.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C07.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C08.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C09.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C10.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C11.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C12.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C13.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C14.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C15.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C16.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C17.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/claims/A-C18.json",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/review/A/A_Lender.t.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/review/A/A_Misc.t.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/review/A/A_Vault.t.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/review/A/StrictMockNetworkMiddleware.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/mocks/MockNetworkMiddleware.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/test/review/D/D_Chain.t.sol (grep excerpt of test_D04)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/BorrowLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/ViewLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/LiquidationLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/ReserveLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/ValidationLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/libraries/configuration/AgentConfiguration.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/Lender.sol (grep)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/lendingPool/tokens/DebtToken.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/interfaces/ILender.sol (grep)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/interfaces/IVaultAdapter.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/delegation/Delegation.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/delegation/providers/symbiotic/SymbioticNetworkMiddleware.sol (grep)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/node_modules/@symbioticfi/rewards/src/contracts/defaultStakerRewards/DefaultStakerRewards.sol (lines 190-260)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/vault/Vault.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/vault/libraries/VaultLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/vault/libraries/FractionalReserveLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/vault/FractionalReserve.sol (grep)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/vault/libraries/MinterLogic.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/oracle/libraries/VaultAdapter.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/oracle/RateOracle.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/oracle/PriceOracle.sol (grep)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/oracle/libraries/ChainlinkAdapter.sol (grep)",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/contracts/deploy/service/ConfigureOracle.sol",
+  "/tmp/claude-0/s/320642692603/scratchpad/kit/code/grep-only hits: contracts/deploy/service/providers/symbiotic/{ConfigureSymbioticOptIns,DeploySymbioticVault,DeployCapNetworkAdapter}.sol, contracts/deploy/utils/SymbioticUtils.sol, contracts/deploy/service/ConfigureAccessControl.sol, script/manage/CheckAccess.s.sol"
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-09",
+ "brief": "One blind practice run on Code4rena K2 under rules v4; stop if code not public or scope far outside 1.5k-8k lines.",
+ "method": "Metadata only: code4rena.com/api/v1/audits entry for slug 2026-04-k2, the contest repo's README scope/pool/date sections and scope.txt, and a line count of the in-scope files. No findings, titles or report content opened (the report URL was checked for HTTP status only: 200).",
+ "contest": "Code4rena 2026-04-k2 (K2, Aave V3-style lending on Stellar Soroban)",
+ "language": "Rust (Soroban smart contracts, Stellar league)",
+ "repo": "https://github.com/code-423n4/2026-04-k2",
+ "scope_commit": "2485e332a07cc5c39984995858142362fcf7040b (2026-04-17, HEAD; last commit before the 20:00 UTC start)",
+ "dates": {
+  "start": "2026-04-17T20:00Z",
+  "end": "2026-05-27T20:00Z",
+  "report_expected_by_api": "2026-08-01",
+  "report_published_per_brief": "2026-08-20"
+ },
+ "pool": {
+  "total_usd": 135000,
+  "hm_usd": 120000,
+  "qa_usd": 5000,
+  "source": "contest README lines 3-8"
+ },
+ "code_public": true,
+ "scope": {
+  "files": 81,
+  "readme_sloc_total": 15487,
+  "orchestrator_count_non_blank_non_comment": 15487,
+  "orchestrator_count_excluding_cfg_test_modules": 15433,
+  "raw_lines": 21200,
+  "by_contract_readme_sloc": {
+   "kinetic-router": 6438,
+   "shared": 1462,
+   "pool-configurator": 1405,
+   "price-oracle": 1308,
+   "incentives": 1138,
+   "a-token": 791,
+   "liquidation-engine": 654,
+   "debt-token": 441,
+   "interest-rate-strategy": 414,
+   "treasury": 391,
+   "soroswap-swap-adapter": 343,
+   "token": 297,
+   "aquarius-swap-adapter": 260,
+   "flash-liquidation-helper": 145
+  }
+ },
+ "outside_dependencies_named_in_repo": [
+  "Reflector oracle (external/reflector_oracle.wasm)",
+  "Soroswap factory/pair/router (external/*.wasm)",
+  "Aquarius AMM (aquarius-swap-adapter)",
+  "Stellar Asset Contract / SEP-41 tokens",
+  "Soroban host (TTL/archival, auth)"
+ ],
+ "decision": "Initially stopped (scope 15,433 lines, about 1.9x the 8k ceiling); resumed on a pre-registered sub-scope, see decision_update.",
+ "options_for_tsk": [
+  "Run K2 at full scope anyway (about 2x the usual size; the 2M token budget would likely be too small for three reviewers, the gate and the strengthening round on ~40+ claims).",
+  "Run K2 on a pre-registered sub-scope chosen by metadata only, e.g. kinetic-router + shared + a-token + debt-token (9,132 lines) or kinetic-router + a-token + debt-token (7,670 lines); grade only against judged bugs whose cited files fall in that sub-scope, decided by file paths before reading titles.",
+  "Pick another post-cutoff Rust contest (none was found on C4/Sherlock in the earlier search; see runs/mantra-dex/SELECTION.json)."
+ ],
+ "decision_update": {
+  "date": "2026-12-09",
+  "by": "parent session session_01WqgUXPKRtWKWJd57TvffMY (TSK approved K2 for practice and delegated size handling to the parent)",
+  "choice": "option (b), fixed before anything is opened",
+  "sub_scope_contracts": [
+   "kinetic-router",
+   "a-token",
+   "debt-token"
+  ],
+  "sub_scope_lines_readme": 7670,
+  "sub_scope_files": [
+   "contracts/kinetic-router/src/router.rs",
+   "contracts/kinetic-router/src/calculation.rs",
+   "contracts/kinetic-router/src/storage.rs",
+   "contracts/kinetic-router/src/liquidation.rs",
+   "contracts/kinetic-router/src/flash_loan.rs",
+   "contracts/kinetic-router/src/operations.rs",
+   "contracts/kinetic-router/src/reserve.rs",
+   "contracts/kinetic-router/src/validation.rs",
+   "contracts/kinetic-router/src/swap.rs",
+   "contracts/kinetic-router/src/params.rs",
+   "contracts/kinetic-router/src/admin.rs",
+   "contracts/kinetic-router/src/price.rs",
+   "contracts/kinetic-router/src/treasury.rs",
+   "contracts/kinetic-router/src/access_control.rs",
+   "contracts/kinetic-router/src/events.rs",
+   "contracts/kinetic-router/src/views.rs",
+   "contracts/kinetic-router/src/upgrade.rs",
+   "contracts/kinetic-router/src/lib.rs",
+   "contracts/kinetic-router/src/emergency.rs",
+   "contracts/a-token/src/contract.rs",
+   "contracts/a-token/src/storage.rs",
+   "contracts/a-token/src/balance.rs",
+   "contracts/a-token/src/upgrade.rs",
+   "contracts/a-token/src/lib.rs",
+   "contracts/debt-token/src/contract.rs",
+   "contracts/debt-token/src/storage.rs",
+   "contracts/debt-token/src/balance.rs",
+   "contracts/debt-token/src/upgrade.rs",
+   "contracts/debt-token/src/lib.rs"
+  ],
+  "context_rule": "Reviewers may read shared and the other contracts as context; they count as outside dependencies for the outside-dependencies step. Claims must have their root cause in the sub-scope.",
+  "grading_rule": "A judged bug is in scope if any file its report cites as the root cause is in the sub-scope, decided by file path only. Judged bugs outside are listed separately (count and severity only) and never counted as misses. Payout estimates use the full pool and the full judged set as Code4rena would.",
+  "budget_tokens": 2000000
+ }
+}

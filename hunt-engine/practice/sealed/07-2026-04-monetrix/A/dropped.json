@@ -1,0 +1,32 @@
+[
+ {
+  "title": "Governor swapping RedeemEscrow strands pending claims and old-escrow USDC",
+  "where": "src/core/MonetrixVault.sol:setRedeemEscrow",
+  "reason": "trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+ },
+ {
+  "title": "removeTradeableAsset while Vault holds the token drops it from backing",
+  "where": "src/core/MonetrixConfig.sol:removeTradeableAsset",
+  "reason": "trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+ },
+ {
+  "title": "multisigSupplied registry survives setMultisigVault; strict 0x811 reads applied to new account can revert backing",
+  "where": "src/core/MonetrixVault.sol:setMultisigVault",
+  "reason": "trusted-role-only: README trusted roles: \"GOVERNOR | All Config / Accountant / Vault setters ... | Multisig (24h timelock)\"; test calls it from user2 and it reverts; no other seen item gives an untrusted caller this reach."
+ },
+ {
+  "title": "withdrawFromHLP lock check compares s*1000 to lockedUntil (unit mismatch?)",
+  "where": "src/core/MonetrixVault.sol:withdrawFromHLP",
+  "reason": "did-not-replay: lockedUntil is ms (lib/hyper-evm-lib/test/simulation/hyper-core/CoreExecution.sol:487-488,505); withdraw during lock reverts 'HLP still locked' - check is correct."
+ },
+ {
+  "title": "slither arbitrary-send-erc20: sUSDMEscrow.deposit transferFrom(sUSDM)",
+  "where": "src/tokens/sUSDMEscrow.sol:deposit",
+  "reason": "did-not-replay: non-sUSDM caller reverts NotSUSDM."
+ },
+ {
+  "title": "slither reentrancy-balance: distributeYield external calls before final balance",
+  "where": "src/core/MonetrixVault.sol:distributeYield",
+  "reason": "did-not-replay: re-entrant insurance fund with OPERATOR role re-calling distributeYield reverts (nonReentrant)."
+ }
+]

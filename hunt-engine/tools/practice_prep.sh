@@ -14,4 +14,6 @@ mkdir -p "$RUN/ai-tasks/review"
 python3 "$HE/../hunt-library/scripts/similar.py" "$RUN/workspace/src" 12 "$EXC" > "$RUN/ai-tasks/review/similar-patterns.json" 2> "$RUN/ai-tasks/review/similar.err"
 # recent hacks for the reviewers; for a sealed blind run set HACKS_BEFORE to the day the contest ended (no hindsight)
 python3 "$HE/../hunt-library/scripts/hack_notes.py" recent ${HACKS_BEFORE:+--before $HACKS_BEFORE} > "$RUN/ai-tasks/review/recent-hacks.md" 2>/dev/null
+# lessons from earlier graded runs (library_fold.py), the target's own left out
+python3 "$HE/../hunt-library/scripts/library_fold.py" lessons --exclude "$EXC" > "$RUN/ai-tasks/review/lessons.md" 2>/dev/null
 echo "PREP DONE $RUN"

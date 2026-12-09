@@ -1,63 +1,179 @@
-# Hunt autopilot: what the scheduled session does
+# Hunt autopilot: what the nightly session does
 
-TSK, 8 Dec 2026: "The idea is for the system to be autonomous." A scheduled Claude session reads this file and works
-through it top to bottom. It needs nobody at the keyboard. It never submits, never spends money, never opens an
-account, never merges to main and never deploys. Work goes on a `claude/` branch and is pushed.
-Budget: 5M tokens per session; stop and write down where you stopped. End with at most 10 plain-English lines.
+TSK, 9 Dec 2026: "I want an autonomous system. That's what we set out to build." A scheduled Claude session runs every
+night at 21:23 UTC, reads this file and works through it **top to bottom**, with nobody starting anything. It picks its
+own target, hunts, seals, grades, learns and reports. It never submits, never spends money, never opens an account,
+never merges to main, never deploys and never touches its own schedule. Work goes on branch `claude/hunt-engine-blind3`
+and is pushed. (This version replaces the 8 Dec file; the older text is in git history.)
+
+## Hard rules (each with its date; nothing below overrides them)
+1. **Two modes, one switch** (TSK, 9 Dec 2026). `hunt-engine/MODE.json` says `practice` (default) or `live`. Only TSK
+   edits it; the worker never does. `tools/mode_check.py` refuses live unless the file carries TSK's dated words
+   (`tsk_word.date`, `tsk_word.quote`). Refused = no hunt tonight (steps 1, 2 and 8 still run) and the summary says why.
+2. **Practice targets are always gradeable** (TSK, 9 Dec 2026: "We should always be able to score them"). Only a
+   finished Code4rena or Sherlock contest whose judged results already exist, or a sealed shadow run of an open public
+   contest on a platform+type that publishes judging. Never a private contest, never unpublished results.
+3. **The bounty list is never a practice source** (TSK, 9 Dec 2026: "they are for when we go live"). Before any hunt
+   the target's name and repo are checked against the bounty list pulled from the hub; a match stops the hunt.
+   Never a hold-out, excluded, reserved or spent name.
+4. **One current-rules pointer** (TSK, 9 Dec 2026). `hunt-engine/RULES-CURRENT.json` names the current hunt prompts,
+   drop rule, validity gate and judge prompt. Every stage reads what it names and nothing else.
+5. **Library entries fold automatically after validation; rules change only by measurement** (TSK, 9 Dec 2026).
+   Step 7 and step 9. One candidate rule change at a time; never tuned and tested on the same contest.
+6. **Budget** (TSK, 9 Dec 2026): one hunt per night, about 2M tokens. Scope over about 8,000 lines: fix a sub-scope from
+   metadata before opening code (as `rust-track/runs/k2/SELECTION.json`).
+7. **Blind scorecard by rule** (TSK, 9 Dec 2026): only truly unseen graded runs count (shadow or hold-out, sealed
+   before its judged results existed); practice never counts. `autopilot/scorecard.json` is written by
+   `tools/run_record.py`, never by hand.
+8. **Live: build the path, do not enable it** (TSK, 9 Dec 2026). The worker never submits, never creates accounts,
+   never spends money; TSK sends every package himself and records the outcome.
+9. Older guards that still hold (8 Dec 2026): answers are never opened before every tool and reviewer has stopped and
+   the seal is pushed; "proven" means the proof replays; admin-only or documented behaviour is not a finding; no
+   secrets in output (COUNCIL_TOKEN and others are never echoed); never fetch Immunefi, Cantina or Solodit; never read
+   sealed folders except to grade their own run; never run `hunt-library/scripts/build.py` or `build_library_v2.py`
+   by hand; frozen and hashed files stay byte-identical.
+
+## Stop and report (end the hunt part of the night, still do steps 1, 2, 8 and 10, say which one in the summary)
+- `mode_check.py` exits 2 (refused), or MODE.json changed during the run.
+- `rules_current.py` exits 1 (a named rule file or section is missing, or two candidates are registered).
+- `pick_target.py` exits 3 (the pick matches the hub's bounty list), 4 (no bounty list was ever pulled) or 5 (no
+  eligible target: say "no eligible target tonight").
+- The token count passes 2.2M before the seal: seal what exists, mark the run `budget-stopped` in its run record.
+- Any step would need an account, a login, a payment, a paid service, a submission, or a site on the never list.
+- An answer (finding, judging or discussion page of tonight's target) was seen before the seal: the run is spoiled;
+  seal nothing, record it as spoiled, never grade it.
+- The code cannot be cloned or built in under 30 minutes.
+- Unrepaired `breach_check.py` lines after one repair round: seal, and the run record says "sealed with breaches".
 
 ## 0. Setup (a fresh session starts with nothing)
-Check out branch `claude/hunt-engine-blind3` of Sydneyanon/agentsmith-multihub. Steps 1 and 2 need only python and curl.
-Steps 3 and 5 need the tools: `hunt-engine/install/install-all.sh` (no Certora), then `export PATH=$PATH:~/.foundry/bin`.
+Check out `claude/hunt-engine-blind3`. Note the start commit: `START=$(git rev-parse HEAD)`. Then:
 
-## 1. Library (every run, no AI needed)
-    python3 hunt-library/scripts/auto_learn.py
-Loads newly judged contests on or before the study line, rebuilds the library, and lists later contests in
-`hunt-library/auto/exam-queue.json`. Commit and push what changed. A contest in the exam queue is NOT read.
+    python3 hunt-engine/tools/mode_check.py --since $START     # 0 practice, 10 live, 2 refused
+    python3 hunt-engine/tools/rules_current.py                 # prints rules version + sha256 of every rule file
 
-    python3 hunt-library/scripts/hack_notes.py fold
-First `python3 hunt-engine/tools/hub_pull.py`: it copies Grok's new hack notes from the hub into
-`hunt-library/inbox/x-hacks.jsonl` and writes TSK's hunt ticks to `bounties/selected.json` (it needs the hub's two read
-routes, branch `claude/hub-small-fixes`; until they are deployed it prints "not pulled" and changes nothing: carry on).
-Then the fold takes Grok's hack notes (`hunt-library/inbox/x-hacks.jsonl`) into `hunt-library/hacks/notes.jsonl`: duplicates out, each matched to a bug-type card or
-written up as a "new shape" proposal. Reviewers get `ai-tasks/review/recent-hacks.md` (last 60 days) from
-`tools/practice_prep.sh`; for a sealed blind run set `HACKS_BEFORE=<day the contest ended>` so no hindsight leaks in.
+Hunting needs the tools: `hunt-engine/install/install-all.sh` (no Certora), `export PATH=$PATH:~/.foundry/bin`. Install
+only after step 3 has picked a target (a night with no hunt needs only python and curl).
 
-## 2. Exams waiting for their answers
-For each sealed folder in `hunt-engine/holdout-runs/` without a `GRADE.json`: check whether the judged results are
-public (Sherlock: the contest's judging repository; Code4rena: `code4rena.com/reports/<repo name>`). If they are:
-grade the sealed predictions by root cause, write `GRADE.json` beside the seal (never edit the sealed files), add a
-row to `practice/trend.jsonl` marked `"blind": true`, add the contest to `hunt-library/holdout/graded.json`
-(`{"match": "<name fragment>", "graded_on": "..."}`) so the next library run may load it, and run the autopsy (4).
+## 1. Pull the hub feed and fold (every night, no AI needed)
 
-## 3. Exam queue (Mondays only, at most one; about 1M tokens)
-Take the Solidity contest from the exam queue with public code and the largest pool that has no sealed folder. Run it
-blind (`tools/practice_prep.sh`, Opus first pass, chain step by an independent Opus + Fable pair, short fuzz confirm),
-seal with `tools/seal_predictions.py`, commit and push the seal at once. Its answers stay unopened until step 2.
+    python3 hunt-engine/tools/hub_pull.py              # ticks -> bounties/selected.json, bounty list -> bounties/hub-bounty-list.json, hack notes -> inbox
+    python3 hunt-library/scripts/auto_learn.py         # judged contests up to the study line; later ones -> auto/exam-queue.json (not read)
+    python3 hunt-library/scripts/library_fold.py       # validated fold: lessons (inbox/lessons/*.jsonl) and hack notes
 
-## 4. Autopsy and proposals (after every grade)
-For each judged bug we missed, write one proposal in `hunt-library/proposals/` : what the bug was, which fact we had or
-lacked, and the smallest rule or check that would have caught it. Weekly fold: a proposal is merged into the library
-only if a recheck on 2 or more OLDER contests shows it catches something there too; one-off fits are rejected and the
-reason logged. Rechecks never count as scores. Log one plain-English trend line per week in `practice/WEEKLY.md`.
+`hub_pull.py` uses HUB_URL or COUNCIL_API_URL and COUNCIL_TOKEN; if it prints "not pulled" nothing changed: carry on,
+but the bounty list keeps its old `pulled_at` and the summary says so. `library_fold.py` exit 1 means a batch was
+rejected and moved to `inbox/lessons/rejected/`; the library was not touched; name the batch in the summary.
+Commit and push what changed.
 
-## 5. Selected bounties (the money step)
-    python3 hunt-engine/tools/rank_contests.py
-ranks open contests by expected profit into `bounties/ranked.json`. The system ranks; **TSK picks**. Hunt only what is
-in `bounties/selected.json`, one at a time, highest expected profit first. That file is written only by `hub_pull.py` from
-TSK's ticks in the hub; if its `pulled_at` is older than a day, or the pull failed, hunt nothing live. An entry with
-`bond_required` true is hunted only when `bond_acknowledged` is also true. Then:
-clone at the contest commit -> setup -> Opus first pass (keeps small things) -> chain step by Opus + Fable ->
-every claim needs a proof that replays -> short fuzz confirm -> write the report.
-On trial (`DROP-RULE.md`): every reviewer keeps a seen list, and a seen item is dropped only by a test that fails to replay it or by one of four
-evidence-backed reason codes; a behaviour that replays but whose impact we doubt is reported in a separate "judge's call" tier.
-Between the two chain reviewers, move the first one's files aside and delete `workspace/out*` and `workspace/cache*`: on Basin
-the second reviewer could see the first one's build file names. A live bounty also follows `LIVE-READINESS.md`, every step,
-before a claim is shown to TSK.
-The report is plain English, one per bounty, in `bounties/reports/<slug>.json` (the body `tools/post_report.py` posts to the hub's Report tab;
-until that tab is deployed the file is the report): what we found, how sure we are, the proof command, estimated payout and how crowded the finding is likely to
-be. Then stop. TSK reads it and submits himself.
+## 2. Grade sealed runs whose results are now public (shadow runs first)
 
-## Guards that never bend
-- Hold-out contests feed nothing until graded. Answers are not opened before every tool and reviewer has stopped.
-- "Proven" means the proof replays. Admin-only or documented behaviour is not a finding.
-- No secrets in output. No live targets outside `selected.json`.
+    python3 hunt-engine/tools/due_grades.py --with-holdout-runs --apply
+
+It checks existence only (Code4rena report page HEAD; Sherlock API report field non-empty, dropped unread). For each
+`GRADE NOW`, in the order printed: open the answers, grade the sealed lists by root cause (never edit a sealed file;
+`GRADE.json` beside the seal, or `practice/grades/<n>-<contest>.json`), then steps 7 and 8 for that run. A hold-out
+folder is graded only when its HOLDOUT.json entry says GRADE NOW; then add `{"match": "<name>", "graded_on": "..."}`
+to `hunt-library/holdout/graded.json` so the library may load it. `UNSCOREABLE` (no judging by grade due + 60 days):
+`--apply` has marked the record and banned that platform+type for shadow picks; say so in the summary.
+`CANNOT CHECK` (Cantina hold-outs): nothing to do; they are not gradeable from here.
+If a candidate rule is registered and a graded run is unseen: `python3 hunt-engine/tools/rule_candidate.py decide <record>`.
+
+## 3. Pick tonight's target (selection committed before anything is opened)
+
+    python3 hunt-engine/tools/pick_target.py           # writes hunt-engine/autopilot/selections/<date>.json
+
+PRACTICE (MODE.json `practice`): metadata only. Candidates are Code4rena and Sherlock contests; never private, never a
+mitigation review, never an unsupported language (Solidity, and Rust on CosmWasm / Soroban / Solana), never a name on
+the hold-out, excluded, reserved, spent or already-run lists, never a banned platform+type.
+- **Shadow night**: if no shadow run was sealed in the last 7 days and an eligible open contest exists (running now or
+  ended in the last 7 days, results not public, its platform+type published judging for at least 9 of its last 10
+  finished contests), the pick is a shadow run with `grade_due` (end + 120 days on Code4rena, + 60 on Sherlock) and
+  `unscoreable_after` (+ 60 days grace). Shadow runs are the only runs that can count on the scorecard.
+- **Otherwise a past contest** whose judged results exist, ordered by memory risk (low: started after the June 2026
+  cutoff; medium: judging very likely published after it; high: both before it, say so), then language fit, then the
+  most recent, then pool.
+The tool checks the pick against `bounties/hub-bounty-list.json` (`tools/bounty_guard.py`) and stops on a match.
+**Commit and push the selection file before cloning anything.** If `sub_scope_required` is true, or lines are unknown,
+read only the contest README's scope table and fix the sub-scope (files, lines, why) in `<run>/SELECTION.json`,
+committed before any code is opened.
+
+LIVE (MODE.json `live` with TSK's word): see "Live mode" below.
+
+## 4. Hunt (about 2M tokens in all, including the gate)
+Run folder: `hunt-engine/runs/<date>-<platform>-<contest>/` (Solidity) or `hunt-engine/rust-track/runs/<contest>/`.
+Copy the output of `rules_current.py --json` into `run.json` before any reviewer starts. Every reviewer and judge gets
+the prompts named in RULES-CURRENT.json, nothing older.
+- Prep: `tools/practice_prep.sh <clone> <name> <exclude-fragment>` (it also writes `lessons.md` and
+  `recent-hacks.md`; for a shadow run set `HACKS_BEFORE=<today>`; for a past contest `HACKS_BEFORE=<its end date>`).
+- First pass (Opus), chain step by an independent Opus + Fable pair, outside-dependencies step, short fuzz confirm.
+  Between the two chain reviewers, move the first one's files aside and delete `workspace/out*` and `workspace/cache*`.
+- Every claim needs a proof that replays. The drop rule and the notes rule are the current ones (DROP-RULE.md v4).
+- **Candidate arm** (only on a shadow night with a registered candidate, step 9): a gate, judge, drop or sorting change
+  is applied to the same claims as a second sorting; a hunt-prompt change runs as a second reviewer arm with the same
+  models and an equal share of the reviewer budget. Both arms are sealed in the same commit.
+
+## 5. Prove, check, gate, sort, seal
+
+    python3 hunt-engine/tools/breach_check.py <run>/hunt     # repair every line, then record its output in the seal
+
+Then the validity gate named in RULES-CURRENT.json (both judges, one strengthening round), the three lists CERTAIN /
+PROBABLE / LEADS, and the seal with `tools/seal_predictions.py`: commit and push at once, with everything AUTOPILOT v3
+step 6 asked for (every reviewer's claims, seen lists, drops, leads, deps, tests, replay logs, gate verdicts,
+strengthening files, the three lists, run.json, scope, README copy, prompts as sent; no build output or vendored code).
+A run whose claims and tests are not in the sealed commit does not count in any trend or study.
+
+## 6. Grade now if the results are public
+A past contest: after the seal is pushed, open its judged results (Code4rena report / Sherlock API report), grade by
+root cause and payout (rust-track/tools/payout.py formula), write the grade file and a trend row. A shadow run: its
+run record says `sealed-grade-due`; step 2 grades it on a later night.
+
+## 7. Autopsy and lessons (after every grade, no human needed)
+For each judged bug we missed, lost to a drop, or put in the wrong list, and each false claim in CERTAIN/PROBABLE,
+write one line to `hunt-library/inbox/lessons/<date>-<contest>.jsonl`:
+`{id: "L-<contest>-<finding>", kind: miss | lost-to-drop | false-claim | hack-shape, contest, platform, contest_end,
+finding_id, severity, title, what_went_wrong, fact_lacked, check, source: <grade file path>, run_id}`. Then run
+`library_fold.py` (step 1's command). It validates schema, duplicates, the study line and hold-out names and folds the
+batch into `hunt-library/lessons.jsonl`, or rejects the whole batch and leaves the library untouched; either way it
+logs to `hunt-library/auto/fold-log.jsonl`. Lessons are what reviewers read; they are not rules.
+
+## 8. Run record for the hub (every run, including a skipped or spoiled one that reached step 3)
+Write `hunt-engine/runs-index/records/<run_id>.json` in the stable shape `hunt-run-record/1` (see
+`tools/run_record.py`): target (platform, contest, repo, scope commit, sub-scope, language; for a shadow run also
+`slug`, `type` and Sherlock `platform_id`), mode, kind (past / shadow / holdout / live), memory risk, dates (hunt
+start, sealed, results public, graded, grade due, unscoreable after), lines, the lists with counts and matched,
+claims, judged H/M, matched, Highs judged/found, payout estimate (CERTAIN+PROBABLE, all lists, pool), grade state
+(graded / sealed-grade-due / unscoreable), lessons, rules version, tokens, minutes, sources. Then
+
+    python3 hunt-engine/tools/run_record.py add <record.json>     # refuses a record that breaks the shape or the scorecard rule
+
+which rebuilds `runs-index/index.json` and `autopilot/scorecard.json`.
+
+## 9. Rule changes: proposed by a run, adopted only by measurement (TSK, 9 Dec 2026)
+A run may propose ONE rule change: `hunt-engine/rule-proposals/<id>/` with the new version file(s) (never an edit of a
+current rule file) and `PROPOSAL.json` {id, weakness (with the graded run it came from), from_run, tuned_on (every
+contest the change was written from), replaces (RULES-CURRENT keys), condition}. Register it:
+`python3 hunt-engine/tools/rule_candidate.py register <PROPOSAL.json>` (refused while another candidate is registered).
+**Condition, fixed 9 Dec 2026 before any test:** on the next graded unseen run (shadow or hold-out) whose contest is
+not in `tuned_on`, with both arms sealed together, the candidate is adopted iff its matched payout in CERTAIN +
+PROBABLE is higher than the current rules' AND its precision in CERTAIN + PROBABLE is not lower. Otherwise it fails,
+is recorded in `RESULT.json` and kept, and the slot is freed. No judged H/M in scope = no contest; it waits.
+Adoption is the one edit the worker makes to RULES-CURRENT.json, done by `rule_candidate.py decide`.
+
+## 10. Daily summary for TSK (at most 10 plain-English lines), then commit and push
+Mode; what the pull brought (ticks, hack notes, library loads); what was graded and the score; tonight's pick and why
+(or "no hunt: <stop reason>"); the lists with counts; lessons folded or rejected; candidate rule status; scorecard
+line; tokens and minutes; anything TSK must decide.
+
+## Live mode (built 9 Dec 2026; OFF until MODE.json carries TSK's dated word)
+- L1. `hub_pull.py` must have pulled `bounties/selected.json` within the last day; otherwise hunt nothing live.
+- L2. `pick_target.py` takes the ticked bounty with the highest priority; a bond is hunted only with
+  `bond_acknowledged`. Every step of `LIVE-READINESS.md` applies before a claim is shown to TSK.
+- L3. Hunt, prove, breach check, gate and sort exactly as steps 4-5; nothing is ever sent to a live network.
+- L4. For each CERTAIN claim: `python3 hunt-engine/tools/live_package.py <run> <claim id> <bounty slug>` writes a
+  ready-to-send package in `bounties/packages/`. **HOOK(winning-reports):** the report-writer prompt is being built on
+  branch `claude/winning-reports`; when it lands at `prompts/08-report-writer.md` the package's REPORT.md is written
+  with it; until then REPORT.md is a plain draft marked WRITER PROMPT PENDING. PROBABLE claims and LEADS are listed in
+  the package's README for TSK, never packaged as reports.
+- L5. TSK sends (or not) and records each outcome in `hunt-engine/bounties/outcomes.jsonl`
+  (`{date, bounty, claim_id, status: accepted | rejected | duplicate | paid, amount_usd, recorded_by: "TSK"}`).
+  Step 2 reads that file back as the live run's grade. Live runs never go on the blind scorecard.

@@ -1,14 +1,17 @@
 """Pull what the hunting loop needs from the hub: TSK's hunt ticks and Grok's hack notes.
   python3 hunt-engine/tools/hub_pull.py [--days 90]
-Writes bounties/selected.json (exactly what TSK ticked in the hub; the loop hunts nothing else) and appends hack notes
+Writes hunt-engine/bounties/selected.json (exactly what TSK ticked in the hub; the loop hunts nothing else),
+hunt-engine/bounties/hub-bounty-list.json (every bounty name, key and link the hub shows us, ticked now or ever: the
+practice-mode guard stops on any of them; AUTOPILOT.md step 3) and appends hack notes
 not yet in hunt-library/inbox/x-hacks.jsonl (same link and protocol = same note). Read-only on the hub.
-Needs HUB_URL and COUNCIL_TOKEN (the claude participant token) in the environment; the token is never printed.
+Needs HUB_URL (or COUNCIL_API_URL) and COUNCIL_TOKEN (the claude participant token) in the environment; the token is never printed.
 If the hub refuses or is unreachable nothing is changed: an old selected.json is NOT a licence to hunt, so the file
 carries the time it was pulled and the loop must not act on one older than a day."""
 import sys, os, json, re, datetime as D, urllib.request, urllib.error
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
-SELECTED, INBOX = ROOT / "bounties/selected.json", ROOT / "hunt-library/inbox/x-hacks.jsonl"
+SELECTED, INBOX = ROOT / "hunt-engine/bounties/selected.json", ROOT / "hunt-library/inbox/x-hacks.jsonl"
+BOUNTY_LIST = ROOT / "hunt-engine/bounties/hub-bounty-list.json"
 
 def key(u): return re.sub(r"[?#].*$", "", (u or "").lower().rstrip("/"))
 
@@ -23,7 +26,16 @@ def to_selected(items, now):
     return {"source": "hub hunt ticks (TSK)", "pulled_at": now, "items": [
         {"project": i.get("project"), "key": i.get("key"), "official_url": i.get("official_url"), "ticked_at": i.get("decided_at"), "note": i.get("note"),
          "trust": i.get("trust_now"), "bond_required": bool(i.get("bond_required")), "bond_acknowledged": bool(i.get("bond_acknowledged")),
-         "expected_profit_usd": i.get("expected_profit_usd")} for i in items]}
+         "expected_profit_usd": i.get("expected_profit_usd"), "priority": i.get("priority")} for i in items]}
+
+def to_bounty_list(ticks, now):
+    """names, keys and links of every bounty the hub showed us (current ticks and the tick history)"""
+    seen, out = set(), []
+    for i in (ticks.get("items") or []) + (ticks.get("history") or []):
+        k = (i.get("project") or "", i.get("key") or "", i.get("official_url") or "")
+        if k in seen: continue
+        seen.add(k); out.append({"project": k[0], "key": k[1], "official_url": k[2], "ticked_now": i in (ticks.get("items") or [])})
+    return {"source": "hub /v1/council/participant/hunting (items + history)", "pulled_at": now, "count": len(out), "bounties": out}
 
 def slug(s): return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
 
@@ -40,8 +52,8 @@ def new_notes(hub_notes, inbox_lines):
     return out
 
 def get(path):
-    url, tok = os.environ.get("HUB_URL"), os.environ.get("COUNCIL_TOKEN")
-    if not url or not tok: sys.exit("not pulled: HUB_URL or COUNCIL_TOKEN is not set; nothing changed")
+    url, tok = os.environ.get("HUB_URL") or os.environ.get("COUNCIL_API_URL"), os.environ.get("COUNCIL_TOKEN")
+    if not url or not tok: sys.exit("not pulled: HUB_URL/COUNCIL_API_URL or COUNCIL_TOKEN is not set; nothing changed")
     req = urllib.request.Request(url.rstrip("/") + path, headers={"authorization": "Bearer " + tok})
     try:
         with urllib.request.urlopen(req, timeout=30) as r: return json.loads(r.read())
@@ -54,6 +66,7 @@ if __name__ == "__main__":
     now = D.datetime.now(D.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     SELECTED.parent.mkdir(parents=True, exist_ok=True)
     SELECTED.write_text(json.dumps(to_selected(ticks["items"], now), indent=1) + "\n")
+    BOUNTY_LIST.write_text(json.dumps(to_bounty_list(ticks, now), indent=1) + "\n")
     lines = [l for l in INBOX.read_text().splitlines() if l.strip()] if INBOX.exists() else []
     add = new_notes(hacks["items"], lines)
     if add:

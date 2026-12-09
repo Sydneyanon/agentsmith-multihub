@@ -1,0 +1,1409 @@
+{
+ "reviewer": "fable-gate",
+ "notes": "Tests were not run by me (replay.log: 50 passed). Line numbers for hunt_c.rs assertions are given by function start line. Workarounds cited in B-01 are derived from code reading, not executed. judging-rules.md was not opened (its text was pasted in the prompt).",
+ "claims": [
+  {
+   "id": "A-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tests/c4/src/hunt_a.rs:330-332: assert_eq!(debt_after, 0); assert_eq!(atoken_b_underlying_after, atoken_b_underlying_before, \"no repayment reached the pool\"); assert_eq!(router_b, (700 * ONE) as i128)",
+    "victim": "suppliers of reserve B",
+    "amount": "7_000_000_000 units (700 B) per liquidation: debt burned, pool cash unchanged, same amount stranded in router",
+    "bar_rule": "High (FROM MEMORY rules): 'Assets can be stolen/lost/compromised directly'",
+    "why": "Concrete supplier loss equal to debt_to_cover is asserted with exact amounts."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "any liquidator (Address::generate, no capital)",
+    "public_calls": [
+     "supply",
+     "borrow",
+     "prepare_liquidation",
+     "execute_liquidation"
+    ],
+    "mocks_or_cheats": [
+     "HuntSwapHandler mock swap handler whitelisted by admin via set_swap_handler_whitelist (hunt_a.rs:215-250); honest-DEX model, acceptable",
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move",
+     "tests/c4/src/lib.rs Setup::new: env.budget().reset_unlimited() (budget not enforced in any test)"
+    ],
+    "bounds": "700 B liquidation, HF<1 after A price 0.80; default fees",
+    "why": "Attacker and calls are public, but the exact flow tested (prepare+execute with a swap handler, 2 reserves in the bitmap) is the one the README says exceeds the 42 MB limit on-chain, and the test runs with an unlimited budget; on-chain executability is not shown (built-in DEX path flash_loan.rs:437-461 not exercised)."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "K2-V12-Med-Low-output.md:46024-46047",
+      "quote": "# Flash liquidation repays once for two separate obligations **#44847** - Severity: Low - Validity: Invalid ... 'Burns the user's debt during liquidation but sends only a single debt_to_cover transfer back to the aToken, so the flash loan is repaid while the liquidated debt remains unbacked and the underlying stays in the router.'"
+     },
+     {
+      "source": "README V12 findings",
+      "quote": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\""
+     },
+     {
+      "source": "README known issues",
+      "quote": "README known issue: \"Flash liquidation memory budget: The two-step flash liquidation (prepare_liquidation + execute_liquidation) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular liquidation_call works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.\""
+     },
+     {
+      "source": "known-issues/ Halborn + WatchPug",
+      "quote": "no match for this accounting gap (grep 'repays once', 'InsufficientFlashLoanLiquidity')"
+     },
+     {
+      "source": "code flash_loan.rs:500-514",
+      "quote": "// Repay debt: transfer debt asset to aToken (single transfer of params.debt_to_cover)"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Identical root cause, functions and impact are listed in the V12 output; the entry being self-marked 'Validity: Invalid' does not remove it from 'issues found by V12', so the README rule makes it out of scope."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "router.rs:1000-1009 shared with C-01 (C-01 is the dependent one)",
+    "keep": "A-01"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Out of scope (would be High on the merits)",
+    "severity_borderline": false,
+    "rule": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\"",
+    "code_line": "contracts/kinetic-router/src/flash_loan.rs:500-514 (single repay transfer) vs router.rs:1000-1009 (flash loan of the same amount)",
+    "why": "The code bug looks real (aToken net 0, debt burned, flash amount left in router) but it is V12 #44847 verbatim; a strict judge applies the README rule. Residual risk the other way: a judge could decide a V12 'Invalid' entry is not 'found', in which case this is a High.",
+    "evidence_ask": null,
+    "no_test_can_change": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\" + K2-V12-Med-Low-output.md:46024 '#44847 Flash liquidation repays once for two separate obligations'"
+   }
+  },
+  {
+   "id": "A-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tests/c4/src/hunt_a.rs:357-361: assert_eq!(d_c.balance(&s.user), 0); assert!(get_reserve_deficit(&asset_c) > 790 * ONE); assert!(got >= 1000 * ONE - 1); assert_eq!(C balance of user, 800 * ONE)",
+    "victim": "suppliers/protocol of reserve C",
+    "amount": "> 790 C written off as deficit while borrower withdraws 1000 A and keeps 800 C",
+    "bar_rule": "High (FROM MEMORY rules): 'Assets can be stolen/lost/compromised directly'",
+    "why": "Loss asserted with amounts."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "any liquidator + borrower",
+    "public_calls": [
+     "supply x2",
+     "borrow",
+     "prepare_liquidation",
+     "execute_liquidation",
+     "withdraw"
+    ],
+    "mocks_or_cheats": [
+     "HuntSwapHandler mock (whitelisted by admin)",
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move",
+     "tests/c4/src/lib.rs Setup::new: env.budget().reset_unlimited() (budget not enforced in any test)"
+    ],
+    "bounds": "3 reserves in the user's bitmap",
+    "why": "Flash path with a swap handler and 3 reserves is stated by the README to exceed the 42 MB limit; test budget is unlimited, so on-chain reachability of this path is not shown."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "K2-V12-Critical-output.md:929-950",
+      "quote": "# Single-asset cap check wrongfully forgives all remaining debt **#44846** ... 'collateral_cap_triggered is derived only from the balance of the selected collateral_asset, but the function incorrectly uses it as a global signal'"
+     },
+     {
+      "source": "K2-V12-Critical-output.md:2498-2500 and 5175-5177",
+      "quote": "'This closes the dust-collateral writeoff path in both direct and prepared liquidation flows' ; Affected Files: liquidation.rs, router.rs (patch adds has_other_collateral inside execute_liquidation)"
+     },
+     {
+      "source": "README",
+      "quote": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\""
+     },
+     {
+      "source": "known-issues/",
+      "quote": "no match needed; V12 decisive"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "V12 #44846 found the same root cause and its remediation explicitly patches execute_liquidation in router.rs."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "router.rs:943/1016-1046; same logic as V12 #44846 (liquidation.rs:580-612). B-01 is a different (opposite) gap in the same block",
+    "keep": "A-02"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Out of scope (V12)",
+    "severity_borderline": false,
+    "rule": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\"",
+    "code_line": "contracts/kinetic-router/src/router.rs:1019 `if collateral_cap_triggered && remaining_debt > 0`",
+    "why": "Same root cause as V12 Critical #44846, whose patch covers this exact function.",
+    "evidence_ask": null,
+    "no_test_can_change": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\" + K2-V12-Critical-output.md:2500 'closes the dust-collateral writeoff path in both direct and prepared liquidation flows'"
+   }
+  },
+  {
+   "id": "A-03",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_a.rs:190-191: a_a.transfer(&s.user, &other, 100*ONE); assert!(a_a.balance(&other) >= (100 * ONE - 1) as i128)",
+    "victim": "none",
+    "amount": "0 (a holder moves his own aTokens)",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "why": "The test only shows a state change during pause; no loss, lock or denial for any party is asserted."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any aToken holder",
+    "public_calls": [
+     "supply",
+     "pause (emergency admin, normal incident action)",
+     "aToken.transfer"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "n/a",
+    "why": "Public calls only; pause is the precondition under test, not an abuse of a trusted role."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "README invariant",
+      "quote": "Pause halts all state-changing operations: When paused, all user operations (supply, borrow, repay, withdraw, liquidation, flash loan, swap) revert with AssetPaused. (aToken transfer is not in the enumerated list)"
+     },
+     {
+      "source": "K2-V12-High-output.md:62512",
+      "quote": "#44855 'Global pause does not stop flash loans' (same class, other path)"
+     },
+     {
+      "source": "K2-V12-High-output.md:37218",
+      "quote": "#44815: 'ATokenContract.transfer_internal: Allows existing aTokens to be transferred ... without enforcing reserve pause/freeze' (reserve-level; its patch only skips auto-enabling collateral)"
+     },
+     {
+      "source": "Halborn 7.9 (k2-borrow-lend-protocol-ssc.txt:2289-2353)",
+      "quote": "'Enforce the reserve-level pause bit alongside the global pause in all entrypoints that touch a reserve (supply, withdraw, borrow, repay, swap, liquidation)' - transfers not listed"
+     },
+     {
+      "source": "WatchPug rev3",
+      "quote": "no match (grep pause+transfer)"
+     },
+     {
+      "source": "code router.rs:1840-1890",
+      "quote": "no storage::is_paused check in validate_and_finalize_transfer"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Not listed as known for the global pause on transfers; close neighbours exist in V12 (#44855, #44815) and a judge may still fold it into them."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "A-07 shares the root cause class (missing storage::is_paused guard, router.rs:1256 vs 1840)",
+    "keep": "A-03"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "severity_borderline": true,
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "code_line": "contracts/kinetic-router/src/router.rs:1840-1856 (no is_paused check)",
+    "why": "No asset at risk is shown and the README invariant enumerates the paused operations without transfers; a judge downgrades to QA, and V12 #44855/#44815 give a further out-of-scope argument.",
+    "evidence_ask": "assert a token loss to another party that is only possible because an aToken transfer succeeded during the global pause (e.g. an incident position escaping seizure or creating bad debt of N tokens)",
+    "no_test_can_change": null
+   }
+  },
+  {
+   "id": "A-04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tests/c4/src/hunt_a.rs:168-170: assert!(n1 > 15 && n2 > 15); assert!(mem2 > 41_943_040, \"liquidation memory {} above tx limit\")",
+    "victim": "liquidators / suppliers (position cannot be liquidated)",
+    "amount": "measured 78.9 MB for liquidation_call with 42 flagged reserves vs 40 MiB limit; no bad-debt amount asserted",
+    "bar_rule": "Medium: 'Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions'",
+    "why": "Denial is shown by a measured resource figure against the network limit, not by a failing call; accepted as a measured DoS but weak (no token amount)."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "borrower (untrusted)",
+    "public_calls": [
+     "supply",
+     "borrow",
+     "set_user_use_reserve_as_coll x40",
+     "liquidation_call"
+    ],
+    "mocks_or_cheats": [
+     "tests/c4/src/lib.rs Setup::new: env.budget().reset_unlimited() (budget not enforced in any test) (needed to measure)",
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move"
+    ],
+    "bounds": "needs >= ~20-42 listed reserves (admin listing; within the 64-reserve limit of the README)",
+    "why": "Public calls; requires an unusually large number of listed reserves."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README known issues",
+      "quote": "README known issue: \"Flash liquidation memory budget: The two-step flash liquidation (prepare_liquidation + execute_liquidation) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular liquidation_call works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.\""
+     },
+     {
+      "source": "K2-V12-High-output.md:12299-12314",
+      "quote": "#44588 'Reserve cap bypass freezes liquidation': 'MAX_USER_RESERVES is enforced inconsistently. Some entrypoints guard new reserve-bit creation, but swap_collateral writes new collateral bits directly ... reachable liquidation-liveness failure'"
+     },
+     {
+      "source": "README",
+      "quote": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\""
+     },
+     {
+      "source": "code router.rs:1276-1281",
+      "quote": "set_using_as_collateral(..., true) with no count_active_reserves check"
+     },
+     {
+      "source": "known-issues/",
+      "quote": "no match (grep MAX_USER_RESERVES)"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "The impact (liquidation_call too expensive beyond ~6-7 reserves in a bitmap) is a README known issue that is already reachable below the 15 cap, and the cap-bypass-to-freeze-liquidation finding is V12 #44588 through another entry point."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "none in the index (B-03 concerns the same constant but the opposite effect)",
+    "keep": "A-04"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Out of scope / known",
+    "severity_borderline": false,
+    "rule": "README known issue: \"Flash liquidation memory budget: The two-step flash liquidation (prepare_liquidation + execute_liquidation) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular liquidation_call works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.\"",
+    "code_line": "contracts/kinetic-router/src/router.rs:1276-1281; contracts/kinetic-router/src/storage.rs:9",
+    "why": "README already concedes liquidation_call only works to ~6-7 reserves per bitmap (below the cap of 15), so exceeding 15 adds no new impact; V12 #44588 covers the cap bypass.",
+    "evidence_ask": null,
+    "no_test_can_change": "README known issue: \"Flash liquidation memory budget: The two-step flash liquidation (prepare_liquidation + execute_liquidation) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular liquidation_call works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.\" + V12 #44588"
+   }
+  },
+  {
+   "id": "A-05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tests/c4/src/hunt_a.rs:401-402: assert!(honest > 0); assert!(attacked * 100 < honest, \"a same-ledger deposit/withdraw wiped >99% of alice's rewards\")",
+    "victim": "honest supplier alice",
+    "amount": "1-day rewards 86_313_686_314 -> 86_313_686 (println; assertion is the >99% ratio)",
+    "bar_rule": "Rules s.2: 'Loss of fees / yield ...: usually Medium if it is material and not trivially recoverable'",
+    "why": "Yield loss for a third party is asserted."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any account with capital (whale deposit + same-ledger withdraw)",
+    "public_calls": [
+     "supply",
+     "withdraw",
+     "supply (victim)"
+    ],
+    "mocks_or_cheats": [
+     "incentives configured by emission manager (normal setup)"
+    ],
+    "bounds": "1_000_000 vs 1_000 tokens",
+    "why": "Public calls only."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "K2-V12-Med-Low-output.md:1616-1620",
+      "quote": "#44467: 'In the aToken contract, handle_incentives_action reads total_supply_scaled from state AFTER the mint/burn has already been applied (line 769...)' ; Root cause: '... combined with handle_incentives_action passing the post-action (post-burn) total_supply_scaled rather than the pre-action value.'"
+     },
+     {
+      "source": "K2-V12-Med-Low-output.md:3027",
+      "quote": "Remediation: 'Pass pre-action scaled total supply/debt from aToken and DebtToken into incentives.handle_action'"
+     },
+     {
+      "source": "README",
+      "quote": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\""
+     },
+     {
+      "source": "known-issues/",
+      "quote": "no match searched beyond V12 (V12 decisive)"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "V12 #44467 names the same line and its fix (pass pre-action supply) removes this claim."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null,
+    "keep": "A-05"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Out of scope (V12)",
+    "severity_borderline": false,
+    "rule": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\"",
+    "code_line": "contracts/a-token/src/contract.rs:767-769 (total_supply read after mint at :235-241)",
+    "why": "Same faulty line and same remediation as V12 #44467; only the trigger (large deposit instead of zero supply) differs.",
+    "evidence_ask": null,
+    "no_test_can_change": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\" + K2-V12-Med-Low-output.md:1620"
+   }
+  },
+  {
+   "id": "A-06",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_a.rs:279-283: assert_eq!(d_b.balance(&s.user), 0); assert!(paid < 800 * ONE); assert!(a_after > 990 * ONE); assert!(get_reserve_deficit(&s.asset_b) > 0)",
+    "victim": "suppliers of B (deficit)",
+    "amount": "deficit only asserted '> 0' (95_238_094 = 9.52 B appears only in println)",
+    "bar_rule": "High (FROM MEMORY rules): 'Assets can be stolen/lost/compromised directly'",
+    "why": "The amount is not asserted, and the same deficit is booked when any third party performs the capped liquidation (liquidation.rs:580-612), so no incremental loss is shown."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "borrower liquidating himself",
+    "public_calls": [
+     "supply",
+     "borrow",
+     "liquidation_call(self, receive_a_token=true)"
+    ],
+    "mocks_or_cheats": [
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move"
+    ],
+    "bounds": "A price 0.83",
+    "why": "Public calls."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README known issues",
+      "quote": "Self-liquidation: Users can liquidate their own positions. This follows Aave V3 precedent and provides a mechanism for users to efficiently unwind positions."
+     },
+     {
+      "source": "K2-V12-High-output.md:5401",
+      "quote": "#44396: 'A borrower can self-liquidate, or use a cooperating liquidator, to reclaim all remaining collateral while leaving unrecoverable debt outstanding'"
+     },
+     {
+      "source": "code liquidation.rs:580-584",
+      "quote": "// H-02 ... When collateral_cap_triggered, ALL remaining debt is unrecoverable ... Socialize unconditionally"
+     },
+     {
+      "source": "known-issues/",
+      "quote": "no match (grep self-liquidat)"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Self-liquidation is an explicit README known issue and the write-off of the capped remainder is the stated H-02/H-05 design."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null,
+    "keep": "A-06"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Known issue / QA",
+    "severity_borderline": false,
+    "rule": "README: 'Anything included in this section is considered a publicly known issue and is therefore ineligible for awards.' (Self-liquidation)",
+    "code_line": "contracts/kinetic-router/src/liquidation.rs:485-487, 562-569",
+    "why": "Economic result equals a liquidation by the borrower's second account, which the README accepts; the stale cleared collateral bit is a QA-level state issue.",
+    "evidence_ask": null,
+    "no_test_can_change": "README known issue 'Self-liquidation: Users can liquidate their own positions.'"
+   }
+  },
+  {
+   "id": "A-07",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_a.rs:203-206: set_user_use_reserve_as_coll(...false); assert!(!coll_bit(..)); set_user_use_reserve_as_coll(...true); assert!(coll_bit(..))",
+    "victim": "none",
+    "amount": "0",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "why": "Only a bitmap change by the user himself during pause; no loss or denial asserted."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "public_calls": [
+     "supply",
+     "pause",
+     "set_user_use_reserve_as_coll"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "n/a",
+    "why": "Public calls."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "K2-V12-High-output.md:37217,37226",
+      "quote": "#44815 'Collateral can be enabled despite pause/freeze or invalid pricing': 'KineticRouterContract.set_user_use_reserve_as_coll: Lets users re-enable a reserve as collateral without rejecting reserves that are paused or frozen, so emergency reserve state is not consistently enforced.'"
+     },
+     {
+      "source": "README",
+      "quote": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\""
+     },
+     {
+      "source": "README invariant",
+      "quote": "'all user operations (supply, borrow, repay, withdraw, liquidation, flash loan, swap) revert with AssetPaused' (collateral toggle not enumerated)"
+     },
+     {
+      "source": "known-issues/",
+      "quote": "Halborn 7.9 lists supply/withdraw/borrow/repay/swap/liquidation only; WatchPug no match"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "V12 #44815 already reports the missing pause guard in this exact function (reserve-level variant); a judge will treat the global-pause variant as the same finding."
+   },
+   "c4": {
+    "duplicate_of": "A-03",
+    "shared_line": "missing storage::is_paused guard (router.rs:1256-1303 vs 1840-1890)",
+    "keep": "A-03"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA / out of scope",
+    "severity_borderline": false,
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "code_line": "contracts/kinetic-router/src/router.rs:1256-1281",
+    "why": "No impact beyond a flag flip (disable still passes the HF check at router.rs:1290), and the function's missing pause check is in V12 #44815.",
+    "evidence_ask": "assert a third-party token loss that requires toggling collateral during the global pause, and show it is not covered by the V12 #44815 patch",
+    "no_test_can_change": null
+   }
+  },
+  {
+   "id": "A-08",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_a.rs:300: assert!(coll_bit(&s, &s.user, &s.asset_b), \"destination collateral silently re-enabled\")",
+    "victim": "the caller himself",
+    "amount": "0 tokens",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "why": "Only a flag is asserted; no seizure or loss is shown."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none (the user's own swap_collateral call)",
+    "public_calls": [
+     "supply x2",
+     "set_user_use_reserve_as_coll(false)",
+     "swap_collateral"
+    ],
+    "mocks_or_cheats": [
+     "HuntSwapHandler mock (whitelisted)"
+    ],
+    "bounds": "n/a",
+    "why": "Public calls, but it is self-inflicted."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "Halborn 7.8 (k2-borrow-lend-protocol-ssc.txt:2235-2285)",
+      "quote": "'SUPPLY ALWAYS ENABLES COLLATERAL REGARDLESS OF USER PREFERENCE // MEDIUM ... SOLVED' (fixed in supply only; swap_collateral not mentioned)"
+     },
+     {
+      "source": "K2-V12-High-output.md:12306",
+      "quote": "#44588 cites the same statement 'swap_collateral directly executes user_config.set_using_as_collateral(...)' but for the reserve cap, not the preference"
+     },
+     {
+      "source": "code swap.rs:318-320",
+      "quote": "// Update user configuration to use new asset as collateral"
+     },
+     {
+      "source": "README / WatchPug",
+      "quote": "no match"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Not listed as known for swap_collateral; the code comment suggests enabling the destination is intended."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null,
+    "keep": "A-08"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "severity_borderline": true,
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "code_line": "contracts/kinetic-router/src/swap.rs:320",
+    "why": "Self-inflicted, no funds lost in the test; C4 treats this as function-incorrect-as-to-spec. Borderline only because a prior auditor rated the supply variant Medium.",
+    "evidence_ask": "assert that the re-enabled B balance is then seized in a liquidation (N tokens lost) that could not have taken B had the user's disabled setting been kept",
+    "no_test_can_change": null
+   }
+  },
+  {
+   "id": "A-09",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_a.rs:432-434: assert!(d > 0 && r_before > 3 * d); assert!(r_before - r_after >= 2 * d - 2, \"deficit counted twice\")",
+    "victim": "treasury (trusted protocol party)",
+    "amount": "view value get_protocol_reserves drops 952_379 for a deficit of 476_190; no collect call, no transfer",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "why": "A view value is asserted; no state-changing path or third-party loss is exercised, and the error is conservative."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed (any capped liquidation)",
+    "public_calls": [
+     "supply",
+     "borrow",
+     "liquidation_call",
+     "get_protocol_reserves"
+    ],
+    "mocks_or_cheats": [
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move",
+     "3-year time warp"
+    ],
+    "bounds": "n/a",
+    "why": "Public calls."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "code calculation.rs:1265 / treasury.rs:56",
+      "quote": "'// Subtract deficit to show only truly collectible reserves' ; '// Subtract any uncovered deficit to prevent draining liquidity depositors need'"
+     },
+     {
+      "source": "K2-V12-Med-Low-output.md:12057",
+      "quote": "#44795 'Reserve accounting breaks fee collection when debt exceeds supply' (same two functions, different defect)"
+     },
+     {
+      "source": "K2-V12-High-output.md:117",
+      "quote": "#44353 'Deficit treated as available liquidity' (different function)"
+     },
+     {
+      "source": "known-issues/",
+      "quote": "no match (grep deficit twice/double)"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "The subtraction is a deliberate conservative guard per the code comments; under-collection by the treasury until cover_deficit is acceptable design."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null,
+    "keep": "A-09"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "severity_borderline": false,
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "code_line": "contracts/kinetic-router/src/calculation.rs:1265-1268",
+    "why": "Only the trusted treasury collects less, temporarily and recoverably (cover_deficit restores it); no user asset at risk.",
+    "evidence_ask": "assert a non-recoverable token loss to suppliers or users (not a delayed treasury collection) through collect_protocol_reserves",
+    "no_test_can_change": null
+   }
+  },
+  {
+   "id": "A-10",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_a.rs:490-493: assert_eq!(d.current_liquidation_threshold, 7834); assert!(d.health_factor > exact_hf)",
+    "victim": "none",
+    "amount": "<= 1 bp of threshold (7834 vs 7833.33), view value",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "why": "View value only; no loss asserted and the amount is rounding dust."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any borrower with mixed collateral",
+    "public_calls": [
+     "supply x2",
+     "borrow",
+     "get_user_account_data"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "n/a",
+    "why": "Public calls."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "code calculation.rs:366-371",
+      "quote": "// M-09 Integer division truncates, reducing user borrowing power by ~1 bps per collateral asset. ... // H-06: Ceiling division so threshold is never understated (favors borrower safety)"
+     },
+     {
+      "source": "V12 x3",
+      "quote": "no match (grep weighted threshold ceil/round)"
+     },
+     {
+      "source": "known-issues/",
+      "quote": "no match with the same grep"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "The ceiling division is an explicit, commented design decision (fix labelled H-06)."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null,
+    "keep": "A-10"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "severity_borderline": false,
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "code_line": "contracts/kinetic-router/src/calculation.rs:371-377",
+    "why": "Intended rounding direction, at most 1 bp.",
+    "evidence_ask": null,
+    "no_test_can_change": "code comment calculation.rs:371 'H-06: Ceiling division so threshold is never understated (favors borrower safety)'"
+   }
+  },
+  {
+   "id": "A-11",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tests/c4/src/hunt_a.rs:531-533: assert_eq!(underlying.balance(&a_tok), 0); assert!(aToken.balance(&alice) >= 1000*ONE-1); assert!(try_withdraw(alice, MAX).is_err())",
+    "victim": "supplier alice",
+    "amount": "1000 tokens unbacked and not withdrawable",
+    "bar_rule": "High (FROM MEMORY rules): 'Assets can be stolen/lost/compromised directly'",
+    "why": "Loss/lock for a third party is asserted with the amount."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "the asset issuer/admin of a listed clawback-enabled Stellar asset",
+    "public_calls": [
+     "init_reserve (pool configurator)",
+     "supply",
+     "SAC clawback (issuer only)"
+    ],
+    "mocks_or_cheats": [
+     "real SAC with IssuerFlags::ClawbackEnabledFlag (no mock)"
+    ],
+    "bounds": "n/a",
+    "why": "Not an ordinary account: needs the issuer's key and the trusted Pool Admin / Pool Configurator Admin to have listed a clawback-enabled asset (README trusted roles: 'Deploys and initializes new reserves')."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "README trusted roles",
+      "quote": "Pool Configurator Admin: 'Deploys and initializes new reserves'"
+     },
+     {
+      "source": "V12 x3 and known-issues/",
+      "quote": "no match (grep clawback)"
+     },
+     {
+      "source": "README",
+      "quote": "no supported-token policy found (grep clawback/issuer/SEP-41: no match)"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Not listed as known; the objection is trust (check 2), not prior disclosure."
+   },
+   "c4": {
+    "duplicate_of": "C-03",
+    "shared_line": "no single line; same assumption that the SAC issuer cannot interfere with the aToken's balance (a-token contract.rs:332-369)",
+    "keep": "C-03"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Invalid / QA (external asset-issuer trust)",
+    "severity_borderline": false,
+    "rule": "Rules s.2: 'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.'",
+    "code_line": "contracts/a-token/src/contract.rs:332-347",
+    "why": "Requires a malicious asset issuer plus an admin listing decision; inherent to any issuer-controlled asset and not a protocol flaw.",
+    "evidence_ask": null,
+    "no_test_can_change": "Rules s.2: 'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.' (the only actor is the asset issuer of an admin-listed asset; no test can make that an untrusted ordinary account)"
+   }
+  },
+  {
+   "id": "A-12",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tests/c4/src/hunt_a.rs:627-630: assert_eq!(ft.balance(&a_tok), 1980*ONE); assert_eq!(ft.balance(&alice), 1000*ONE); assert!(try_withdraw(bob, MAX).is_err())",
+    "victim": "last withdrawer bob",
+    "amount": "20 tokens shortfall of 2000 supplied; bob's full withdraw reverts",
+    "bar_rule": "High (FROM MEMORY rules): 'Assets can be stolen/lost/compromised directly'",
+    "why": "Loss asserted, but only against a model token."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none (token behaviour)",
+    "public_calls": [
+     "init_reserve",
+     "supply x2",
+     "withdraw"
+    ],
+    "mocks_or_cheats": [
+     "HuntFeeToken: hand-written fee-on-transfer token (hunt_a.rs:568-598), claim is mock_only=true; the real SAC transfers the full amount"
+    ],
+    "bounds": "n/a",
+    "why": "Depends on a mock token no real listed dependency is shown to match, and on the trusted admin listing it."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "K2-V12-High-output.md:27002-27019, 28639",
+      "quote": "#44803 'Unchecked token transfers mint unbacked collateral': 'In supply, it mints aTokens and grants collateral credit for the nominal amount even though the reserve token may...' ; 'PoC uses the e2e harness to list a synthetic fee-on-transfer reserve'"
+     },
+     {
+      "source": "README",
+      "quote": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\""
+     },
+     {
+      "source": "known-issues/",
+      "quote": "no match (grep fee-on-transfer)"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Found by V12 #44803 with the same fee-on-transfer supply scenario."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null,
+    "keep": "A-12"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Out of scope (V12)",
+    "severity_borderline": false,
+    "rule": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\"",
+    "code_line": "contracts/kinetic-router/src/operations.rs:74-98",
+    "why": "Identical to V12 #44803 and mock-only.",
+    "evidence_ask": null,
+    "no_test_can_change": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\" + K2-V12-High-output.md:27002 '#44803 Unchecked token transfers mint unbacked collateral'"
+   }
+  },
+  {
+   "id": "B-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tests/c4/src/hunt_b.rs:50-51,60-61,66: assert!(c_debt >= 400 * ONE); assert_eq!(get_reserve_deficit(&asset_c), 0); assert!(try_liquidation_call(liq, A, C, ...).is_err()); assert!(try_liquidation_call(liq, B, C, ...).is_err()); assert!(try_cover_deficit(backstop, C, 400*ONE).is_err())",
+    "victim": "suppliers of reserve C",
+    "amount": "400 C (4_000_000_000 units) of uncollateralised debt left untracked; liquidation and cover_deficit refused",
+    "bar_rule": "Medium: 'the function of the protocol or its availability could be impacted'",
+    "why": "Denial and the stranded amount are asserted, but the 400 C is lost to the insolvency itself (price 1.00 -> 0.30), not created by the bug; the incremental harm (phantom interest, no deficit record) is not quantified."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any liquidator; no attacker needed",
+    "public_calls": [
+     "supply",
+     "borrow x2",
+     "liquidation_call",
+     "cover_deficit",
+     "update_reserve_state"
+    ],
+    "mocks_or_cheats": [
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move (A to $0.30)",
+     "3-year time warp"
+    ],
+    "bounds": "n/a",
+    "why": "Public calls only."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "K2-V12-High-output.md:5386-5401",
+      "quote": "#44396 'Exact-collateral liquidation skips deficit accounting': 'end with zero collateral plus positive debt that is never converted into tracked deficit' (same end state, but for the liquidated debt_asset via the == edge case)"
+     },
+     {
+      "source": "K2-V12-Critical-output.md:929",
+      "quote": "#44846 is the opposite gap (forgives although collateral remains)"
+     },
+     {
+      "source": "README areas of concern",
+      "quote": "'bad debt socialization via deficit tracking'"
+     },
+     {
+      "source": "code liquidation.rs:583-584, 604",
+      "quote": "'H-05: All collateral seized - remaining debt is unrecoverable bad debt.' ; 'Track bad debt as deficit instead of socializing to depositors' (only debt_asset is handled)"
+     },
+     {
+      "source": "V12 x3, Halborn, WatchPug",
+      "quote": "no match for grep 'other debt|debts in other|multiple debt|all borrowed reserves'"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Not listed; nearest V12 entry (#44396) has the same end state from a different trigger, so some out-of-scope risk remains."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "liquidation.rs:580-612 / router.rs:1016-1046 also cited by A-02, different defect",
+    "keep": "B-01"
+   },
+   "c5": {
+    "verdict": "CANNOT TELL",
+    "severity": "Medium or QA",
+    "severity_borderline": true,
+    "rule": "Medium: 'function of the protocol ... could be impacted' versus QA: 'Assets are not at risk: state handling'",
+    "code_line": "contracts/kinetic-router/src/liquidation.rs:583-612 (only debt_asset burned/booked); router.rs:1873-1883 (aToken transfer sets the receiver's collateral bit)",
+    "why": "The gap is real, but 'can never be cleaned' looks overstated: by the code anyone can send a small aToken amount to the borrower (router.rs:1873-1883 re-sets a collateral bit) and call liquidation_call(that collateral, C), which hits the cap branch and books the C remainder as deficit; repay-on-behalf also works. With no incremental token loss shown it is a Medium-vs-QA call.",
+    "evidence_ask": "show the cleanup route fails too (transfer e.g. 1000 units of aToken A to the borrower, then liquidation_call(A, C) must NOT book the C remainder as deficit) and assert an incremental loss in tokens to C suppliers versus the booked-deficit case (e.g. liquidity index growth from the phantom debt after the time warp)",
+    "no_test_can_change": null
+   }
+  },
+  {
+   "id": "B-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tests/c4/src/hunt_b.rs:106-107,122: assert!(try_repay(...200*ONE...).is_err()); assert!(try_supply(...500*ONE...).is_err()); assert!(seized_value > 800 * ONE + 35 * ONE)",
+    "victim": "borrower",
+    "amount": "liquidation bonus > 35 tokens of value on an 800 B debt",
+    "bar_rule": "Medium: 'Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions'",
+    "why": "Victim loss asserted with amount."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "liquidator, but only after emergency admin pause + pool admin unpause",
+    "public_calls": [
+     "supply",
+     "borrow",
+     "pause (admin)",
+     "set_manual_override (oracle admin, during pause)",
+     "unpause (admin)",
+     "liquidation_call"
+    ],
+    "mocks_or_cheats": [
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move performed while paused"
+    ],
+    "bounds": "n/a",
+    "why": "Preconditions are actions of trusted roles (pause, unpause) plus a market move; no untrusted party creates the state."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README invariant",
+      "quote": "'Pause halts all state-changing operations: When paused, all user operations (supply, borrow, repay, withdraw, liquidation, flash loan, swap) revert with AssetPaused.' (repay blocked by design)"
+     },
+     {
+      "source": "Halborn 7.9 (ssc.txt:2352-2353)",
+      "quote": "'Decide whether the global pause should permit repayments (to support incident response) or block them. ... otherwise, add a storage::is_paused check to validate_repay' -> the team chose to block (validation.rs:423)"
+     },
+     {
+      "source": "code emergency.rs:13-19",
+      "quote": "'M-04 Emergency admin can pause but cannot unpause ...' (no grace logic, by design)"
+     },
+     {
+      "source": "V12 x3 / WatchPug",
+      "quote": "no match (grep 'grace period|grace window')"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Blocking repay during pause is documented behaviour chosen after a prior audit; a missing grace period is a design choice under trusted-role control."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null,
+    "keep": "B-02"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA (design / trusted role)",
+    "severity_borderline": false,
+    "rule": "Rules s.2: 'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.'",
+    "code_line": "contracts/kinetic-router/src/validation.rs:423; contracts/kinetic-router/src/emergency.rs:15-19",
+    "why": "Depends entirely on how trusted admins time pause/unpause; README states repay halts when paused.",
+    "evidence_ask": null,
+    "no_test_can_change": "README invariant: 'When paused, all user operations (supply, borrow, repay, withdraw, liquidation, flash loan, swap) revert with AssetPaused' + Rules s.2: 'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.'"
+   }
+  },
+  {
+   "id": "B-03",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_b.rs:189-191: let r = try_supply(user, asset_b, 10*ONE, ...); assert!(r.is_err())",
+    "victim": "the user himself (supply refused)",
+    "amount": "no loss; 10 tokens not accepted",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "why": "A refused supply with no loss; needs 15 active reserves; not a break of core functionality."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none (victim's own state; 15 active reserves)",
+    "public_calls": [
+     "supply x14",
+     "borrow",
+     "supply"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "15 listed reserves",
+    "why": "Public calls."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "K2-V12-Med-Low-output.md:6918-6933",
+      "quote": "#44494 'Wrong active-slot check': 'It checks only !user_config.is_using_as_collateral(reserve_id) before counting active reserves ... supplying to that same borrow-only reserve incorrectly panics with MaxUserReservesExceeded.'"
+     },
+     {
+      "source": "README",
+      "quote": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\""
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Exactly V12 #44494."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null,
+    "keep": "B-03"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Out of scope (V12)",
+    "severity_borderline": false,
+    "rule": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\"",
+    "code_line": "contracts/kinetic-router/src/operations.rs:101-106",
+    "why": "Verbatim V12 #44494.",
+    "evidence_ask": null,
+    "no_test_can_change": "README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\" + K2-V12-Med-Low-output.md:6918 '#44494 Wrong active-slot check'"
+   }
+  },
+  {
+   "id": "B-04",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_b.rs:243-248: let r = try_liquidation_call(liq, asset_a, asset_c, user, 10*ONE, false); assert!(r.is_err()); ...set_flash_loan_premium(0); assert!(try_liquidation_call(...).is_ok())",
+    "victim": "liquidator",
+    "amount": "1 unit (1e-7 token) of collateral not seizable",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "why": "The blocked collateral is 1 unit; the borrower's 1000 B collateral remains liquidatable and the test does not show otherwise."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any account (dust aToken transfer) / borrower",
+    "public_calls": [
+     "supply",
+     "aToken.transfer(1)",
+     "borrow",
+     "liquidation_call"
+    ],
+    "mocks_or_cheats": [
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move",
+     "control step uses admin set_flash_loan_premium(0)"
+    ],
+    "bounds": "default 30 bps premium",
+    "why": "Public calls."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "K2-V12-Med-Low-output.md:40645",
+      "quote": "#44350 'Incorrect cap logic overwrites collateral seized ignoring fee computation' (same cap/fee area, different defect)"
+     },
+     {
+      "source": "K2-V12-Med-Low-output.md:42867",
+      "quote": "#44399 'Dust leftover check unconditionally panics, allowing attackers to block liquidations' (different check)"
+     },
+     {
+      "source": "code liquidation.rs:357,371-375",
+      "quote": "'// M-07: Round UP to favor protocol' ... else { return Err(KineticRouterError::MathOverflow); }"
+     },
+     {
+      "source": "known-issues/",
+      "quote": "no exact match"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Not listed in this exact form; V12 #44350/#44399 are neighbours and give a judge an out-of-scope argument."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "same liquidation fee/rounding area as C-02 (liquidation.rs:352-378 vs 426-457), different line",
+    "keep": "B-04"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "severity_borderline": false,
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "code_line": "contracts/kinetic-router/src/liquidation.rs:358, 371-375",
+    "why": "Dust-only; liquidators simply pick the real collateral, and the claimed combination with B-01 is not proven.",
+    "evidence_ask": "assert that a position worth N tokens (not dust) cannot be liquidated through ANY collateral choice and ends in unbooked bad debt of N tokens because of this revert",
+    "no_test_can_change": null
+   }
+  },
+  {
+   "id": "C-01",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_c.rs fn hunt_cs02 (starts :212): assert!(exec.is_err(), \"two-step liquidation cannot run while the debt reserve has no idle liquidity\"); assert_eq!(debt balance, 700*ONE)",
+    "victim": "liquidators using the flash path",
+    "amount": "no loss amount; 700 B position stays open only via the flash path",
+    "bar_rule": "Medium: 'Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions'",
+    "why": "Only one of two liquidation paths is denied; liquidation_call with capital still works (the test's failing 'poor' liquidator has no funds by construction), so core functionality is not shown broken and no loss is asserted."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "no attacker needed; any supplier withdrawing idle liquidity",
+    "public_calls": [
+     "supply",
+     "borrow",
+     "withdraw (LP, all idle)",
+     "prepare_liquidation",
+     "execute_liquidation"
+    ],
+    "mocks_or_cheats": [
+     "HuntSwapHandler mock (control run only)",
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move",
+     "tests/c4/src/lib.rs Setup::new: env.budget().reset_unlimited() (budget not enforced in any test)"
+    ],
+    "bounds": "100% utilisation of the debt reserve",
+    "why": "Public calls."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README known issues",
+      "quote": "README known issue: \"Flash liquidation memory budget: The two-step flash liquidation (prepare_liquidation + execute_liquidation) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular liquidation_call works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.\""
+     },
+     {
+      "source": "code flash_loan.rs:62-66",
+      "quote": "require!(underlying_balance >= amount, KineticRouterError::InsufficientFlashLoanLiquidity)"
+     },
+     {
+      "source": "K2-V12-Med-Low-output.md:9-21",
+      "quote": "#44421 notes the non-aToken path 'can fail when the aToken contract does not hold enough underlying liquidity' (different wrapper)"
+     },
+     {
+      "source": "V12 x3 / known-issues",
+      "quote": "no match for grep 'InsufficientFlashLoanLiquidity|idle liquidity|fully utilised'"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "The denied flow (two-step liquidation with a swap handler, 2 reserves) is already declared non-executable on-chain by the README known issue, so its unavailability at full utilisation adds nothing provable."
+   },
+   "c4": {
+    "duplicate_of": "A-01",
+    "shared_line": "router.rs:1000-1009 (liquidation routed through internal_flash_loan_with_reserve_data); a correct fix of A-01 changes this routing",
+    "keep": "A-01"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "severity_borderline": true,
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "code_line": "contracts/kinetic-router/src/flash_loan.rs:62-66; router.rs:1000-1009",
+    "why": "Alternative liquidation path remains, no loss shown, and the tested flash path is README-known to be unusable at 2+ reserves.",
+    "evidence_ask": "measured CPU/memory under the network limit for the built-in DEX path (no handler) at full utilisation, plus an asserted bad-debt amount that liquidation_call with receive_a_token=true could not prevent",
+    "no_test_can_change": null
+   }
+  },
+  {
+   "id": "C-02",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_c.rs fn hunt_cs03 (starts :251): assert!(!reverted.is_empty(), \"small receive_a_token liquidations revert\"); assert!(try_liquidation_call(liq, x, y, victim, d*ONE, false).is_ok())",
+    "victim": "liquidator",
+    "amount": "liquidations of $3-$5 of debt in aToken mode only",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "why": "A dust band is denied in one mode and the same test asserts the same amount succeeds with receive_a_token=false."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any liquidator",
+    "public_calls": [
+     "supply",
+     "borrow",
+     "liquidation_call(receive_a_token=true)"
+    ],
+    "mocks_or_cheats": [
+     "second interest-rate-strategy instance (real WASM)",
+     "30-day warp",
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move (collateral at $100,000 per token)"
+    ],
+    "bounds": "collateral priced $90,000 per 7-decimal token",
+    "why": "Public calls; unusual price needed to make the band a few dollars."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "code a-token contract.rs:493-500",
+      "quote": "'// M-1: Use ray_div_down to match burn_scaled rounding and avoid protocol fee revert' ... if amount_scaled == 0 { return Err(TokenError::InvalidAmount); }"
+     },
+     {
+      "source": "WatchPug rev3 :468,785,870",
+      "quote": "quotes of 'if amount_scaled == 0 { return Err(TokenError::InvalidAmount) }' in burn_scaled context, not this fee transfer"
+     },
+     {
+      "source": "V12 x3",
+      "quote": "no match for the fee transfer revert (grep zero-scaled: only #44367 repay)"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Not listed as known."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "same fee area as B-04, different line",
+    "keep": "C-02"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "severity_borderline": false,
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "code_line": "contracts/kinetic-router/src/liquidation.rs:426-457; contracts/a-token/src/contract.rs:497-499",
+    "why": "Dust amounts, trivially avoided by another amount or receive_a_token=false; no asset at risk.",
+    "evidence_ask": "assert a material unliquidatable amount: a position of N tokens where every admissible debt_to_cover (close factor) reverts in BOTH modes because of this zero-scaled fee",
+    "no_test_can_change": null
+   }
+  },
+  {
+   "id": "C-03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tests/c4/src/hunt_c.rs fn hunt_cs04 (starts :297): assert!(try_withdraw(alice, asset, 10*ONE).is_err()); assert!(try_repay(user, asset, 100*ONE).is_err()); assert!(try_liquidation_call(liq, asset_a, asset, user, 250*ONE, false).is_err())",
+    "victim": "supplier alice (1000 tokens), borrower, liquidators",
+    "amount": "1000 supplied tokens locked; 500-token debt neither repayable nor liquidatable",
+    "bar_rule": "Medium: 'Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions'",
+    "why": "Denials for third parties are asserted."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "asset issuer/admin of a listed AUTH_REVOCABLE Stellar asset",
+    "public_calls": [
+     "init_reserve",
+     "supply",
+     "borrow",
+     "SAC set_authorized(aToken,false) (issuer only)"
+    ],
+    "mocks_or_cheats": [
+     "real SAC with IssuerFlags::RevocableFlag (no mock)",
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move"
+    ],
+    "bounds": "n/a",
+    "why": "The actor is the asset issuer of an asset the trusted admin chose to list, not an ordinary account."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "README trusted roles",
+      "quote": "Pool Admin: 'Initializes and configures reserves (via pool-configurator)'"
+     },
+     {
+      "source": "V12 x3 and known-issues/",
+      "quote": "no match (grep set_authorized|deauthoriz|AUTH_REVOCABLE)"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Not listed as known; the objection is trust."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "A-11 is the same class (issuer powers over the aToken's SAC balance); C-03 has the stronger proof",
+    "keep": "C-03"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Invalid / QA (external asset-issuer trust)",
+    "severity_borderline": false,
+    "rule": "Rules s.2: 'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.'",
+    "code_line": "contracts/a-token/src/contract.rs:332-369; contracts/kinetic-router/src/liquidation.rs:301-318",
+    "why": "Freezable/blacklistable underlying controlled by its issuer is an asset-listing risk owned by the trusted admin; not a protocol bug.",
+    "evidence_ask": null,
+    "no_test_can_change": "Rules s.2: 'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.' (the only actor able to trigger it is the issuer of an admin-listed asset)"
+   }
+  },
+  {
+   "id": "C-04",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "tests/c4/src/hunt_c.rs fn hunt_cs10 (starts :375): assert!(n_ok > 0); assert!((d0 - d1) < paid as u128); assert!((c0 - c1) as u128 > (d0 - d1))",
+    "victim": "borrower being liquidated",
+    "amount": "about 1 smallest unit per call; 40 calls -> ~40 units (0.000004 token)",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "why": "The asserted loss is rounding dust bounded by one unit per transaction."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any liquidator",
+    "public_calls": [
+     "supply",
+     "borrow",
+     "liquidation_call(\u2026, 2, false) x40"
+    ],
+    "mocks_or_cheats": [
+     "second interest-rate-strategy instance with RAY-scaled rates",
+     "300-day warp",
+     "oracle price moved with admin set_manual_override (hunt_a.rs:11-20 set_price) to simulate a market move"
+    ],
+    "bounds": "debt_to_cover = 2 units",
+    "why": "Public calls."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "code debt-token contract.rs:227-228; a-token contract.rs:276-277",
+      "quote": "'// M-14' ray_div_down on debt burn ; '// M-14 / OPT-M2: ray_div_up burns slightly more scaled units (protocol-favorable)'"
+     },
+     {
+      "source": "K2-V12-High-output.md:3359-3370",
+      "quote": "#44367 'Zero-scaled repay clears debt': 'ray_div_down legitimately truncates small repayments to zero' (same rounding code, other effect)"
+     },
+     {
+      "source": "K2-V12-High-output.md:56397 / 16731",
+      "quote": "#44848 'Scaled-share rounding mismatch breaks transfer and withdraw accounting'; #44798 'Dust cleanup burns more debt than callers account for' (titles only read)"
+     },
+     {
+      "source": "WatchPug rev3 :392-393",
+      "quote": "'M-14 / OPT-M2: ray_div_up burns slightly more scaled units (protocol-favorable)'"
+     },
+     {
+      "source": "4naly3er-report.md",
+      "quote": "placeholder only: 'Nothing to see here... yet' (no findings to match)"
+     }
+    ],
+    "sources_not_checked": [],
+    "why": "Protocol-favourable rounding in both burns is a documented design choice (M-14), and V12 already reports the same rounding code."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "shares debt-token burn_scaled rounding with V12 #44367, no other claim in the index",
+    "keep": "C-04"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "severity_borderline": false,
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'",
+    "code_line": "contracts/debt-token/src/contract.rs:228 (ray_div_down)",
+    "why": "Intended rounding direction; loss is one unit per transaction and costs the liquidator too.",
+    "evidence_ask": null,
+    "no_test_can_change": "code comment a-token contract.rs:276 'M-14 / OPT-M2: ray_div_up burns slightly more scaled units (protocol-favorable)' + QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec' + README note 3: 'High- or Medium-risk submissions downgraded by the judge to Low-risk (QA) will be ineligible for awards.'"
+   }
+  }
+ ],
+ "files_opened": [
+  "/home/user/agentsmith-multihub/hunt-engine/validity-gate/practice-k2/prompt-fable.md",
+  "/tmp/claude-0/s/327107070727/kit/claims-index.md",
+  "/tmp/claude-0/s/327107070727/kit/replay.log",
+  "/tmp/claude-0/s/327107070727/kit/contest-README.md",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-01.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-02.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-03.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-04.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-05.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-06.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-07.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-08.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-09.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-10.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-11.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/A-12.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/B-01.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/B-02.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/B-03.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/B-04.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/C-01.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/C-02.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/C-03.json",
+  "/tmp/claude-0/s/327107070727/kit/claims/C-04.json",
+  "/tmp/claude-0/s/327107070727/kit/code/4naly3er-report.md",
+  "/tmp/claude-0/s/327107070727/kit/code/README_SPONSOR.md",
+  "/tmp/claude-0/s/327107070727/kit/code/scope.txt",
+  "/tmp/claude-0/s/327107070727/kit/code/deps-docs/INDEX.md",
+  "/tmp/claude-0/s/327107070727/kit/code/K2-V12-Critical-output.md",
+  "/tmp/claude-0/s/327107070727/kit/code/K2-V12-High-output.md",
+  "/tmp/claude-0/s/327107070727/kit/code/K2-V12-Med-Low-output.md",
+  "/tmp/claude-0/s/327107070727/kit/code/known-issues/k2-borrow-lend-protocol-ssc.txt",
+  "/tmp/claude-0/s/327107070727/kit/code/known-issues/k2-watchpug-audit-report-rev3.txt",
+  "/tmp/claude-0/s/327107070727/kit/code/tests/c4/src/lib.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/tests/c4/src/hunt_a.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/tests/c4/src/hunt_b.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/tests/c4/src/hunt_c.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/router.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/flash_loan.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/liquidation.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/calculation.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/treasury.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/swap.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/operations.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/emergency.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/validation.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/storage.rs (grep only)",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/kinetic-router/src/*.rs (grep for is_paused / MAX_USER_RESERVES only)",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/a-token/src/contract.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/debt-token/src/contract.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/incentives/src/contract.rs",
+  "/tmp/claude-0/s/327107070727/kit/code/contracts/incentives/src/calculation.rs (grep only)"
+ ]
+}

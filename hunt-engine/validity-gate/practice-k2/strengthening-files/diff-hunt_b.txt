@@ -1,0 +1,164 @@
+281a282,444
+> 
+> // =============================================================================================
+> // Strengthening round (VALIDITY-GATE v3 rule 2)
+> // =============================================================================================
+> 
+> /// Deploy a second interest-rate strategy with RAY-scaled parameters (the Setup one is ~1e-8/yr)
+> /// and point a reserve at it through the configurator entry point.
+> fn real_rates(s: &Setup, asset: &Address) {
+>     let irs = s.env.register(interest_rate_strategy::WASM, ());
+>     let mut a = Vec::new(s.env);
+>     a.push_back(s.admin.clone().into_val(s.env));
+>     a.push_back((20_000_000_000_000_000_000_000_000u128).into_val(s.env)); // base 2%
+>     a.push_back((200_000_000_000_000_000_000_000_000u128).into_val(s.env)); // slope1 20%
+>     a.push_back((1_000_000_000_000_000_000_000_000_000u128).into_val(s.env)); // slope2 100%
+>     a.push_back((800_000_000_000_000_000_000_000_000u128).into_val(s.env)); // optimal 80%
+>     let _: () = s.env.invoke_contract(&irs, &soroban_sdk::Symbol::new(s.env, "initialize"), a);
+>     s.router.update_reserve_rate_strategy(&s.pool_configurator, asset, &irs);
+> }
+> 
+> // B-01 ask (opus + fable): measured incremental loss to C suppliers from the stranded debt.
+> #[test]
+> fn hunt_b01_bad_debt_cleanup_ignores_other_debt_reserves_s2_phantom_interest() {
+>     let env = Env::default();
+>     let s = Setup::new(&env);
+>     let (asset_c, a_token_c, debt_token_c) = new_reserve(&s, 8000, 8500);
+>     real_rates(&s, &asset_c);
+>     fund_and_supply(&s, &s.liquidity_provider, &asset_c, 1_000_000 * ONE);
+>     // honest demand for C: utilization ~70%
+>     let bob = Address::generate(&env);
+>     fund_and_supply(&s, &bob, &s.asset_b, 3_000_000 * ONE);
+>     s.router.borrow(&bob, &asset_c, &(700_000 * ONE), &1u32, &0u32, &bob);
+> 
+>     s.router.supply(&s.user, &s.asset_a, &(1000 * ONE), &s.user, &0u32);
+>     s.router.borrow(&s.user, &s.asset_b, &(400 * ONE), &1u32, &0u32, &s.user);
+>     s.router.borrow(&s.user, &asset_c, &(400 * ONE), &1u32, &0u32, &s.user);
+>     set_price(&s, &s.asset_a, PRICE_ONE_DOLLAR * 30 / 100);
+>     let liq = Address::generate(&env);
+>     fund_and_approve(&s, &liq, &s.asset_b, 1000 * ONE);
+>     s.router.liquidation_call(&liq, &s.asset_a, &s.asset_b, &s.user, &(400 * ONE), &false);
+> 
+>     let d_c = debt_token::Client::new(&env, &debt_token_c);
+>     let stranded_t0 = d_c.balance(&s.user) as u128;
+>     assert_eq!(s.router.get_user_account_data(&s.user).total_collateral_base, 0);
+>     assert_eq!(s.router.get_reserve_deficit(&asset_c), 0);
+> 
+>     env.ledger().with_mut(|l| l.timestamp += 31_536_000);
+>     set_price(&s, &s.asset_a, PRICE_ONE_DOLLAR * 30 / 100);
+>     set_price(&s, &s.asset_b, PRICE_ONE_DOLLAR);
+>     set_price(&s, &asset_c, PRICE_ONE_DOLLAR);
+>     s.router.update_reserve_state(&asset_c);
+>     let stranded_t1 = d_c.balance(&s.user) as u128;
+>     let rate = s.router.get_reserve_data(&asset_c).current_variable_borrow_rate;
+>     std::println!("B01-s2 borrow rate(ray)={} stranded C debt t0={} t1={} phantom interest={} C deficit={}",
+>         rate, stranded_t0, stranded_t1, stranded_t1 - stranded_t0, s.router.get_reserve_deficit(&asset_c));
+>     // A full cleanup at t0 would book 400 C as deficit and stop. Instead the 400 C keeps accruing
+>     // interest that the liquidity index credits to C suppliers: C suppliers' unbacked claim after
+>     // one year = stranded_t1 > 400 C; the excess is pure phantom income never collectable.
+>     assert!(stranded_t0 >= 400 * ONE);
+>     assert!(stranded_t1 > stranded_t0 + 40 * ONE, "> 40 C of phantom interest in one year");
+>     assert_eq!(s.router.get_reserve_deficit(&asset_c), 0, "still nothing booked");
+>     let _ = a_token_c;
+> }
+> 
+> 
+> // B-04 ask (fable): a non-dust debt (200 D) that no collateral choice can liquidate and that ends
+> // as unbooked bad debt because of the fee round-up revert.
+> #[test]
+> fn hunt_b04_fee_round_up_blocks_dust_collateral_liquidation_s2_unbooked_bad_debt() {
+>     let env = Env::default();
+>     let s = Setup::new(&env);
+>     let (asset_c, _, debt_token_c) = new_reserve(&s, 8000, 8500);
+>     let (asset_d, _, debt_token_d) = new_reserve(&s, 8000, 8500);
+>     fund_and_supply(&s, &s.liquidity_provider, &asset_c, 1_000_000 * ONE);
+>     fund_and_supply(&s, &s.liquidity_provider, &asset_d, 1_000_000 * ONE);
+>     // borrower: 1000 B collateral + a 1-unit A collateral; debts 250 C + 200 D
+>     s.router.supply(&s.user, &s.asset_b, &(1000 * ONE), &s.user, &0u32);
+>     let donor = Address::generate(&env);
+>     fund_and_supply(&s, &donor, &s.asset_a, 1 * ONE);
+>     a_token::Client::new(&env, &s.a_token_a).transfer(&donor, &s.user, &1i128);
+>     s.router.borrow(&s.user, &asset_c, &(250 * ONE), &1u32, &0u32, &s.user);
+>     s.router.borrow(&s.user, &asset_d, &(200 * ONE), &1u32, &0u32, &s.user);
+>     set_price(&s, &s.asset_b, PRICE_ONE_DOLLAR * 20 / 100); // B crashes: $200 collateral vs $450 debt
+>     assert!(s.router.get_user_account_data(&s.user).health_factor < WAD_);
+> 
+>     // liquidate C against B: B exhausted, C remainder booked (B-01 cleanup for C only)
+>     let liq = Address::generate(&env);
+>     fund_and_approve(&s, &liq, &asset_c, 1000 * ONE);
+>     fund_and_approve(&s, &liq, &asset_d, 1000 * ONE);
+>     s.router.liquidation_call(&liq, &s.asset_b, &asset_c, &s.user, &(250 * ONE), &false);
+>     assert_eq!(debt_token::Client::new(&env, &debt_token_c).balance(&s.user), 0);
+>     assert!(s.router.get_reserve_deficit(&asset_c) > 0);
+> 
+>     // D: 200 D owed; the only collateral left is 1 unit of A
+>     let d_d = debt_token::Client::new(&env, &debt_token_d);
+>     assert_eq!(d_d.balance(&s.user) as u128, 200 * ONE);
+>     // every collateral choice reverts
+>     assert!(s.router.try_liquidation_call(&liq, &s.asset_a, &asset_d, &s.user, &(200 * ONE), &false).is_err());
+>     assert!(s.router.try_liquidation_call(&liq, &s.asset_a, &asset_d, &s.user, &(1 * ONE), &false).is_err());
+>     assert!(s.router.try_liquidation_call(&liq, &s.asset_a, &asset_d, &s.user, &(200 * ONE), &true).is_err());
+>     assert!(s.router.try_liquidation_call(&liq, &s.asset_b, &asset_d, &s.user, &(200 * ONE), &false).is_err());
+>     assert_eq!(s.router.get_reserve_deficit(&asset_d), 0, "200 D bad debt unbooked");
+>     assert_eq!(d_d.balance(&s.user) as u128, 200 * ONE);
+> 
+>     // causation: with the fee at 0 the same call cleans up and books ~200 D as deficit
+>     s.router.set_flash_loan_premium(&0u128);
+>     s.router.liquidation_call(&liq, &s.asset_a, &asset_d, &s.user, &(200 * ONE), &false);
+>     let booked = s.router.get_reserve_deficit(&asset_d);
+>     std::println!("B04-s2 D deficit booked only after fee=0: {}", booked);
+>     assert!(booked > 199 * ONE);
+>     assert_eq!(d_d.balance(&s.user), 0);
+> }
+> 
+> // B-02 ask (opus): HF drop through the real price-oracle resolution path (custom-oracle feed,
+> // no manual override). Feed = minimal model of a SEP-40 `lastprice` source (price-oracle
+> // oracle.rs:287-300 query_custom_oracle calls `lastprice(asset) -> Option<PriceData>`).
+> #[contract]
+> pub struct HuntFeed;
+> 
+> #[contractimpl]
+> impl HuntFeed {
+>     pub fn set(env: Env, price: u128) {
+>         env.storage().instance().set(&soroban_sdk::symbol_short!("p"), &price);
+>     }
+>     pub fn lastprice(env: Env, _asset: price_oracle::Asset) -> Option<price_oracle::PriceData> {
+>         let p: u128 = env.storage().instance().get(&soroban_sdk::symbol_short!("p")).unwrap_or(0);
+>         Some(price_oracle::PriceData { price: p, timestamp: env.ledger().timestamp() })
+>     }
+>     pub fn decimals(_env: Env) -> u32 { 14 }
+> }
+> 
+> #[test]
+> fn hunt_b02_no_grace_period_after_unpause_s2_feed_price() {
+>     let env = Env::default();
+>     let s = Setup::new(&env);
+>     let feed = env.register(HuntFeed, ());
+>     let feed_c = HuntFeedClient::new(&env, &feed);
+>     feed_c.set(&PRICE_ONE_DOLLAR);
+>     let a_asset = OracleAsset::Stellar(s.asset_a.clone());
+>     s.oracle.set_custom_oracle(&s.admin, &a_asset, &Some(feed.clone()), &Some(3600u64), &Some(14u32));
+>     s.oracle.set_manual_override(&s.admin, &a_asset, &None, &None); // A now priced by the feed
+> 
+>     s.router.supply(&s.user, &s.asset_a, &(1000 * ONE), &s.user, &0u32);
+>     s.router.borrow(&s.user, &s.asset_b, &(800 * ONE), &1u32, &0u32, &s.user);
+>     assert!(s.router.get_user_account_data(&s.user).health_factor > WAD_);
+> 
+>     s.router.pause(&s.admin);
+>     feed_c.set(&(PRICE_ONE_DOLLAR * 93 / 100)); // market move reported by the feed
+>     env.ledger().with_mut(|l| l.timestamp += 600);
+>     assert_eq!(s.oracle.get_custom_oracle(&a_asset), Some(feed.clone()));
+>     assert_eq!(s.oracle.get_asset_price(&a_asset), PRICE_ONE_DOLLAR * 93 / 100);
+>     assert!(s.router.get_user_account_data(&s.user).health_factor < WAD_);
+>     assert!(s.router.try_repay(&s.user, &s.asset_b, &(200 * ONE), &1u32, &s.user).is_err());
+> 
+>     s.router.unpause(&s.admin);
+>     let liq = Address::generate(&env);
+>     fund_and_approve(&s, &liq, &s.asset_b, 1000 * ONE);
+>     let a_a = a_token::Client::new(&env, &s.a_token_a);
+>     let before = a_a.balance(&s.user);
+>     s.router.liquidation_call(&liq, &s.asset_a, &s.asset_b, &s.user, &(800 * ONE), &false);
+>     let seized = (before - a_a.balance(&s.user)) as u128;
+>     std::println!("B02-s2 feed-priced: seized {} A for 800 B", seized);
+>     assert!(seized * 93 / 100 > 800 * ONE + 35 * ONE);
+> }

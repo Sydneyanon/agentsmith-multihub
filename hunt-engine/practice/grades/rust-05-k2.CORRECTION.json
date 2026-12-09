@@ -1,0 +1,31 @@
+{
+ "corrects": "hunt-engine/practice/grades/rust-05-k2.json (graded 2026-12-09, commit 77030ae / b69af9a) and hunt-engine/rust-track/runs/k2/run.json (sealed in cde1499)",
+ "written": "2026-12-09",
+ "why": "Discrepancies reported by the validity-gate v4 session. Sealed and graded files are never edited; this file sits next to the grade and wins over it on the two points below. Nothing else in the grade changes.",
+ "corrections": [
+  {
+   "field": "rust-05-k2.json missed_in_subscope.by_category[\"seen in notes only, never on a seen list or tested (silent drop)\"] = 2",
+   "was": 2,
+   "correct": {
+    "notes_bullets_with_no_seen_id": 23,
+    "judged_bugs_the_grade_tied_to_a_notes_only_drop": 2
+   },
+   "explanation": "The grade counted only the two notes-only drops it tied to judged bugs (H-14 in notes-a, H-18 in notes-b). The notes hold 23 bullets that name an oddity with no seen-list id and no test (silent drops under DROP-RULE v1). Reproduce: python3 hunt-engine/tools/breach_check.py hunt-engine/rust-track/runs/k2/hunt --no-write | grep -c NOTES-BREACH -> 23 (notes-a 10, notes-b 5, notes-c 8). Some of the other 21 read like judged bugs the grade counts as 'never seen' (DROP-RULE.md Trial 3 names notes-c against H-01 and notes-a against H-09/M-16); that is a reading by title, not a re-grade, so the 29 'never seen' and the 10 matched stay as graded.",
+   "effect_on_scores": "none on matched (10) or payout ($5,730); the drop-rule count of silent drops is 23 bullets, not 2"
+  },
+  {
+   "field": "run.json timeline_utc: round1_verdicts \"~05:11\", strengthening_done \"~05:20\", round2_verdicts \"~05:25\"",
+   "was": {"round1_verdicts": "~05:11", "strengthening_done": "~05:20", "round2_verdicts": "~05:25", "seal": "2026-12-09T05:13:33Z"},
+   "correct": {
+    "claims_and_judge_prompts_committed": "2026-12-09T04:59:37Z (ce27625)",
+    "round1_verdicts": "by 2026-12-09T05:06:31Z (sealed in a0f35e5)",
+    "sorting_script_committed": "2026-12-09T05:12:33Z (1a372c5), written before round-2 verdicts",
+    "strengthening_done": "between 05:06:31Z and 05:13:33Z (exact time not recorded)",
+    "round2_verdicts": "between 05:06:31Z and 05:13:33Z (exact time not recorded)",
+    "seal": "2026-12-09T05:13:33Z (seal-time.txt; commit cde1499 at 05:13:37Z)"
+   },
+   "explanation": "The three round times in run.json were estimates written after the fact and fall after the seal, which is impossible: the sealed commit cde1499 already holds the round-1 and round-2 verdicts and the strengthening files. Commit times bound the true times. Minutes to seal (58) are unchanged."
+  }
+ ],
+ "method": "commit timestamps (git log) and the breach-check script on the sealed run folder; no answers opened"
+}

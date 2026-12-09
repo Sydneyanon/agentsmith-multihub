@@ -1,0 +1,34 @@
+[
+ {
+  "rank": 1,
+  "seen_id": "D-S06",
+  "title": "Under Portfolio Margin / unified account, perp accountValue (0x80F) may include spot or supplied collateral -> backing double counted -> phantom yield (mock-only claim D-09 shows the code path; real semantics unverified)",
+  "est_severity": "High",
+  "who_could_lose": "USDM/sUSDM holders: principal paid out as yield up to the APR cap per settle",
+  "conditions": "pmEnabled on the Vault L1 account; HyperCore reports collateral inside accountValue",
+  "attempt": {
+   "test_file": "test/review/D/ReviewDSim.t.sol",
+   "test_name": "test_D06_sim_pmAccountValue_attempt",
+   "command": "cd /home/user/agentsmith-multihub/hunt-engine/runs/practice-2026-04-monetrix-20261209-023750/workspace && export PATH=$PATH:~/.foundry/bin && forge test --offline --match-path \"test/review/D/*.t.sol\" -vv --match-test D06",
+   "stopped_at": "Way 1 (real lib simulator): no Portfolio-Margin/unified mode exists (CoreView.sol:_previewAccountMarginSummary is perp-only) and PrecompileSim.sol:98-100 decodes 0x80F calldata as (address) while the protocol sends (uint32,address), so the Vault's accountValue always reads 0 in the simulator. Way 2 not applicable (not time-based). Way 3: no real source lines for PM semantics in lib/ -> only a mock-only model (see D-S12 / claim D-09). Way 4 not applicable (not an init parameter).",
+   "way_tried": "1"
+  },
+  "stopped_at": "Way 1 (real lib simulator): no Portfolio-Margin/unified mode exists (CoreView.sol:_previewAccountMarginSummary is perp-only) and PrecompileSim.sol:98-100 decodes 0x80F calldata as (address) while the protocol sends (uint32,address), so the Vault's accountValue always reads 0 in the simulator. Way 2 not applicable (not time-based). Way 3: no real source lines for PM semantics in lib/ -> only a mock-only model (see D-S12 / claim D-09). Way 4 not applicable (not an init parameter)."
+ },
+ {
+  "rank": 2,
+  "seen_id": "D-S10",
+  "title": "Core->EVM USDC bridge needs HYPE on core for gas; Vault cannot hold/acquire it, so bridge-backs would be dropped silently (and still decrement outstandingL1Principal, see D-02)",
+  "est_severity": "Medium",
+  "who_could_lose": "Redeemers (delayed) until someone sends HYPE to the Vault's L1 account",
+  "conditions": "Vault L1 account holds no HYPE",
+  "attempt": {
+   "test_file": "test/review/D/ReviewDSim.t.sol",
+   "test_name": "test_D10_sim_bridgeWithoutHypeGas_attempt",
+   "command": "cd /home/user/agentsmith-multihub/hunt-engine/runs/practice-2026-04-monetrix-20261209-023750/workspace && export PATH=$PATH:~/.foundry/bin && forge test --offline --match-path \"test/review/D/*.t.sol\" -vv --match-test D10",
+   "stopped_at": "Way 1: the simulator's executeSendAsset/executeSpotSend (CoreExecution.sol:371-455) does not model the HYPE-gas requirement noted at lib/hyper-evm-lib/src/CoreWriterLib.sol:89; the bridge succeeds with zero HYPE on core, so the failing state cannot be reached. Way 3 would need the real L1 rule, which is only a one-line NOTE.",
+   "way_tried": "1"
+  },
+  "stopped_at": "Way 1: the simulator's executeSendAsset/executeSpotSend (CoreExecution.sol:371-455) does not model the HYPE-gas requirement noted at lib/hyper-evm-lib/src/CoreWriterLib.sol:89; the bridge succeeds with zero HYPE on core, so the failing state cannot be reached. Way 3 would need the real L1 rule, which is only a one-line NOTE."
+ }
+]

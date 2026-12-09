@@ -1,0 +1,200 @@
+[
+ {
+  "id": "A-01",
+  "tier": "sure",
+  "severity": "Medium",
+  "title": "Claim and close permanently revert (DivideByZero) when the contract's earliest LP weight epoch is skipped"
+ },
+ {
+  "id": "A-02",
+  "tier": "sure",
+  "severity": "Medium",
+  "title": "Claim permanently reverts when an epoch in the user's claim range has zero total LP weight"
+ },
+ {
+  "id": "A-03",
+  "tier": "sure",
+  "severity": "High",
+  "title": "3/4-asset ConstantProduct pools: LP share ignores every deposit beyond the first two, third asset can be stolen"
+ },
+ {
+  "id": "A-04",
+  "tier": "sure",
+  "severity": "High",
+  "title": "StableSwap LP minting ignores asset decimals: deposit+withdraw drains mixed-decimal stable pools"
+ },
+ {
+  "id": "A-05",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "3/4-asset StableSwap swaps compute D from only the offer and ask balances"
+ },
+ {
+  "id": "A-06",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "StableSwap imbalanced deposit + withdraw is a swap that skips the swap fee"
+ },
+ {
+  "id": "A-07",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Single-sided liquidity with unlocking_duration (provide-and-farm) always reverts"
+ },
+ {
+  "id": "A-08",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "lock_position_identifier never finds the user's own position (prefix mismatch), so it cannot expand"
+ },
+ {
+  "id": "A-09",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "StableSwap slippage_tolerance check is inverted and never protects the depositor"
+ },
+ {
+  "id": "A-10",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Pool creation counts the same coins as pool fee and token-factory fee; TF fee is paid from LP funds"
+ },
+ {
+  "id": "A-11",
+  "tier": "sure",
+  "severity": "Medium",
+  "title": "Anyone can create a farm with a start epoch in the past and lock other stakers' rewards and positions"
+ },
+ {
+  "id": "A-12",
+  "tier": "sure",
+  "severity": "Medium",
+  "title": "Emergency-unlock penalty halved by owning a farm on one's own LP"
+ },
+ {
+  "id": "A-13",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Emergency unlock impossible for positions above ~3.4e20 LP units (Decimal overflow)"
+ },
+ {
+  "id": "A-14",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "First deposit with any slippage_tolerance reverts"
+ },
+ {
+  "id": "A-15",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Swap with belief_price reverts for offers above ~3.4e20 units"
+ },
+ {
+  "id": "A-16",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "StableSwap pool whose first deposit omits an asset can never take another deposit"
+ },
+ {
+  "id": "A-17",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Single-sided provision donates the excess to the pool (swap-half + min-share)"
+ },
+ {
+  "id": "A-18",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Per-operation weight flooring lets total LP weight fall below a user's weight"
+ },
+ {
+  "id": "A-19",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "StableSwap reverse simulation ignores extra_fees"
+ },
+ {
+  "id": "A-20",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Global position identifiers can be squatted to block a victim's provide-and-lock"
+ },
+ {
+  "id": "B-01",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "StableSwap amplification coefficient `amp` is never validated; amp=0 (or amp near u64::MAX) permanently bricks the pool and squats its identifier"
+ },
+ {
+  "id": "B-02",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Farm owner reclaims stakers' already-earned (emitted) but unclaimed rewards by closing a live farm; reachable by any permissionless account (builds on A-S18)"
+ },
+ {
+  "id": "C-01",
+  "tier": "sure",
+  "severity": "Medium",
+  "title": "ConstantProduct slippage_tolerance check compares deposits (sorted by denom) with pool assets (creation order): balanced deposits rejected, inverse-ratio deposits accepted"
+ },
+ {
+  "id": "C-02",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "ReverseSimulateSwapOperations does not reverse-simulate: it forward-swaps the ask amount, under-quoting the required offer"
+ },
+ {
+  "id": "C-03",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Any farm creator can close the farm at any time and take rewards stakers already accrued but have not claimed"
+ },
+ {
+  "id": "C-04",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "A single farm with preliminary_end_epoch = u64::MAX makes every later farm creation for that LP denom panic"
+ },
+ {
+  "id": "C-05",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Farm with more epochs than reward units gets emission_rate 0: pays nothing and expand_farm panics (division by zero)"
+ },
+ {
+  "id": "C-06",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "StableSwap swaps round in favour of the trader: 1-unit offers return 2 units (both directions), fees round to zero"
+ },
+ {
+  "id": "C-07",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "StableSwap D Newton loop (32 iterations, 1e-18 tolerance) does not converge for strongly imbalanced or tiny 18-decimals pools: swaps revert with ConvergeError"
+ },
+ {
+  "id": "C-08",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "StableSwap pool with an asset of more than 18 decimals accepts deposits but every swap panics"
+ },
+ {
+  "id": "C-09",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Swap that would return 0 panics with division by zero in assert_max_spread"
+ },
+ {
+  "id": "C-10",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Emergency unlock silently forfeits all accrued unclaimed rewards (on top of the penalty); they return to the farm creator"
+ },
+ {
+  "id": "C-11",
+  "tier": "judges-call",
+  "severity": "Medium",
+  "title": "Claim/Rewards/ClosePosition cost grows linearly with the age of the LP denom even for users who claim every epoch"
+ }
+]

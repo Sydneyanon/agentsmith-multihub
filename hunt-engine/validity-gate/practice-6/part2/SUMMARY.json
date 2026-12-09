@@ -1,0 +1,13 @@
+{
+ "what": "Drop rule v3 tried on practice 6's 17 'untested' items (C-S09 excluded: it restates claim A-C01, as in the grade's count of 17)",
+ "date": "2026-12-09",
+ "tester": "one Opus agent, told nothing about the grade or judged findings; budget 250k tokens; measured 190,013 tokens, 8.5 minutes",
+ "replay_check": "orchestrator re-ran forge test --offline --match-path 'test/p2/*.t.sol': 14 tests, 14 pass (P2_Mock 6, P2_Symbiotic 8)",
+ "attempted": 17, "now_tested": 17, "still_untested": 0,
+ "replays_odd_behaviour": 14, "does_not_replay": 3,
+ "way_used": {"real-dependency (Symbiotic precompiled artifacts from node_modules/@symbioticfi/*/out, deployed with vm.deployCode; real Cap middleware wired by the repo's deploy helpers)": 10, "time (vm.warp)": 4, "second protocol instance": 1, "plain test, no special way": 2},
+ "became_claims": ["D-S11 (restaker withdraws right after the borrow -> coverage 0, collateral unslashable after the delegation epoch, 12,000 USDC debt unbacked)", "D-S12 (two agents on one NETWORK_RESTAKE vault each count the full stake -> 12,000 USDC unbacked after one liquidation slashes all collateral)"],
+ "leads_not_claims_ranked": ["A-S21/C-S08/D-S15 middleware ignores the slasher's actual slashed amount (Medium)", "D-S13 stale collateral price blocks repay (Low)", "D-S16 distributeRewards at now-1 with no active shares blocks repay (Low)", "A-S30 rewards admin fee above feeAllowed blocks repay (Low, trusted admin)", "D-S14 maxLiquidatable divides by zero when targetHealth == liquidationThreshold (Low, admin config)", "A-S28 many tiny reward distributions bloat claim gas (Low)"],
+ "against_the_grade": "D-S11 is the seen item that held judged bug M-05 (slash evasion over time); it now replays against real Symbiotic with vm.warp and became a claim. This is NOT evidence that v3 works: M-05's label was known to the orchestrator before the attempt (the tester was not told). D-S12 matches no judged bug: by the grade it would be an invalid entry (its own doubt: depends on admin wiring of agents to one vault). No judged bug sits in the leads list. M-09 was never seen by any reviewer, so v3 cannot touch it.",
+ "not_done": "The two new claims were not run through the validity gate (budget); under the gate they would face check 2 (D-S11: agent is trusted, delegation epoch 1 day in the test deployer vs 7-day vault epoch; D-S12: admin wiring)."
+}

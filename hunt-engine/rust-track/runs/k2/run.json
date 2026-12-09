@@ -1,0 +1,41 @@
+{
+ "contest": "Code4rena 2026-04-k2",
+ "sub_scope": "kinetic-router + a-token + debt-token (7,670 lines)",
+ "scope_commit": "2485e33",
+ "rules": "v4: DROP-RULE v3 + addendum pasted in full; outside-dependencies step; VALIDITY-GATE v3 with one strengthening round; precedent check OFF",
+ "models": {
+  "A": "opus",
+  "B": "opus",
+  "C": "fable",
+  "judge_1": "opus",
+  "judge_2": "fable"
+ },
+ "timeline_utc": {
+  "brief_received": "~04:05",
+  "hunt_start": "04:15:32",
+  "A_done": "~04:34",
+  "B_done": "~04:51",
+  "C_done": "04:57",
+  "round1_verdicts": "~05:11",
+  "strengthening_done": "~05:20",
+  "round2_verdicts": "~05:25",
+  "seal": "2026-12-09T05:13:33Z"
+ },
+ "tokens_subagents": {
+  "A_hunt": 401987,
+  "A_strengthen": 6447,
+  "B_hunt": 370510,
+  "B_strengthen": 20028,
+  "C_hunt": 318656,
+  "C_strengthen": 14413,
+  "judge_opus_r1": 201810,
+  "judge_opus_r2": 16318,
+  "judge_fable_r1": 238313,
+  "judge_fable_r2": 13511
+ },
+ "tokens_orchestrator_estimate": 200000,
+ "build_notes": "No stellar CLI: WASMs built with cargo build --target wasm32v1-none --release and copied to *.optimized.wasm (not wasm-opt optimised). Cargo.lock generated; ed25519-dalek pinned 3.0.0 -> 2.2.0 so soroban-env-host 23.0.1 testutils compiles.",
+ "replay": "orchestrator reran each reviewer's proofs on its own copy, then all together: 50/50 pass before the round, 56/56 after (replay-all.log, replay-all-round2.log)",
+ "deps_docs": "see deps-docs-INDEX.md",
+ "tokens_subagents_total": 1601993
+}

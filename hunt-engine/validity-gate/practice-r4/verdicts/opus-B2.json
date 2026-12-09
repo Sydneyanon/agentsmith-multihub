@@ -1,0 +1,848 @@
+{
+ "reviewer": "opus-gate-B2",
+ "claims": [
+  {
+   "id": "A-18",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/farm-manager/tests/hunt_a_farm.rs:584 assert!(*total.borrow() < *bobw.borrow()) (values from query_lp_weight at :580-581)",
+    "victim": "none measured (Bob only via a weight query)",
+    "amount": "none; contract total 92 vs Bob 100 weight units (prose)",
+    "bar_rule": "Medium: function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "Only a view value (LP weight query) is asserted; no reward over-distribution, failed claim or loss is asserted. Query-only assertion fails check 1."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "senders[1] alice (untrusted)",
+    "public_calls": [
+     "ManagePosition Create",
+     "ManagePosition Expand x49",
+     "ManagePosition Close"
+    ],
+    "mocks_or_cheats": [
+     "farm-manager TestingSuite (tests/common/suite.rs:111) init_balance's LP tokens factory/<MOCK_CONTRACT_ADDR_1>/a.LP to users; harness shortcut, real LP tokens come from pool-manager ProvideLiquidity (pool-manager/src/liquidity/commands.rs) so producible"
+    ],
+    "bounds": "unlocking 30 days within min 86_400 / max 31_556_926 (suite.rs instantiate_default)",
+    "why": "All steps are public ExecuteMsgs from an untrusted account."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "farm-manager/src/position/helpers.rs:69-72",
+      "quote": "we must clamp it to max(computed_value, amount) ... multiplier of 0.999999999999999998"
+     },
+     {
+      "source": "README known issues",
+      "quote": "Magic numbers used when calculating weights."
+     }
+    ],
+    "why": "Rounding drift between expand and close is not documented as accepted; the magic-number note concerns the polynomial, not per-op flooring."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "position/helpers.rs:60-73 calculate_weight (no other claim)",
+    "keep": "A-18"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "QA / Low: Assets are not at risk: state handling, function incorrect as to spec",
+    "code_line": "farm-manager/src/position/commands.rs:478 lp_weight.saturating_sub(weight); helpers.rs:60-73",
+    "why": "Drift is < 1 weight unit per tx, needs dozens of txs per unit, and the only proof is a query value; claim's own doubt says material only at tiny LP scale. Rounding dust is QA."
+   }
+  },
+  {
+   "id": "A-19",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/pool-manager/src/tests/hunt_a.rs:855 assert!(fwd.return_amount.u128() < 950_000) (fwd from h.simulate query, rev from ReverseSimulation query)",
+    "victim": "none (no swap executed)",
+    "amount": "quote shortfall ~10% of 1,000,000 ask, query vs query",
+    "bar_rule": "Task rule: Wrong query (view) values or events not used in a state-changing path fail",
+    "why": "Both sides of the assertion are queries; no state-changing path consumes query_reverse_simulation (grep: only contract.rs:209 query dispatch)."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none (quote consumer)",
+    "public_calls": [
+     "CreatePool",
+     "ProvideLiquidity",
+     "QueryMsg::ReverseSimulation",
+     "QueryMsg::Simulation"
+    ],
+    "mocks_or_cheats": [
+     "pool-manager harness H (src/tests/hunt_a.rs:81-84) init_balance's plain user balances and uses StargateMock for token-factory; no storage writes into contracts"
+    ],
+    "bounds": "extra_fees 10% accepted by pool_fees.is_valid()",
+    "why": "Reachable state, but there is no attacker or victim action."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "pool-manager/src/queries.rs:117-122",
+      "quote": "before_fees = (1 - protocol_fee - swap_fee - burn_fee).inv() ... (extra_fees omitted)"
+     }
+    ],
+    "why": "No comment or README entry says extra_fees are excluded intentionally."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "queries.rs:117-122 (C-02 is queries.rs:275, a different function)",
+    "keep": "A-19"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "Task rule: Wrong query (view) values or events not used in a state-changing path fail; QA / Low: Assets are not at risk: state handling, function incorrect as to spec",
+    "code_line": "pool-manager/src/queries.rs:117-122",
+    "why": "Off-chain quote inaccuracy only; actual swaps have max_spread/belief_price protection and no funds move based on this query."
+   }
+  },
+  {
+   "id": "A-20",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/pool-manager/src/tests/hunt_a.rs:887 assert!(e.contains(\"Unauthorized\"), ...) on victim users[2] ProvideLiquidity with lock id 'u-victim'",
+    "victim": "users[2]",
+    "amount": "0 (tx reverts, funds returned)",
+    "bar_rule": "Task rule: A DoS must break core functionality or cause a relevant loss",
+    "why": "Only one revert of one tx is asserted; the victim retries with another identifier or with none (auto id). No loss, core function not broken."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "users[3] (untrusted)",
+    "public_calls": [
+     "CreatePool",
+     "ProvideLiquidity",
+     "farm-manager ManagePosition Create{identifier:'victim'}",
+     "victim ProvideLiquidity(unlocking_duration, lock_position_identifier)"
+    ],
+    "mocks_or_cheats": [
+     "pool-manager harness H (src/tests/hunt_a.rs:81-84) init_balance's plain user balances and uses StargateMock for token-factory; no storage writes into contracts"
+    ],
+    "bounds": "unlocking 86_400 within config min",
+    "why": "Public calls only, but requires front-running a victim's chosen identifier."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "pool-manager/src/liquidity/commands.rs:310-311",
+      "quote": "if the position exists, check if the receiver is the same as the sender // if so, expand the position"
+     }
+    ],
+    "why": "The receiver check that produces Unauthorized is the documented intended guard; an occupied global id is designed to be rejected."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "liquidity/commands.rs:312-317 (A-08 is the identifier prefix mismatch at :298-306, different logic)",
+    "keep": "A-20"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "QA / Low: Assets are not at risk: state handling, function incorrect as to spec",
+    "code_line": "pool-manager/src/liquidity/commands.rs:312-317",
+    "why": "Pure griefing of one tx with zero loss and a trivial workaround (different id); claim's own doubt concedes this."
+   }
+  },
+  {
+   "id": "B-01",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/pool-manager/src/tests/hunt_b.rs:42 assert!(reverted, \"amp=0 pool should brick the first deposit\") and :63 assert!(res, ... PoolExists)",
+    "victim": "would-be LP of identifier 'amp0'",
+    "amount": "0 (deposit reverts, funds returned); attacker pays the creation fee",
+    "bar_rule": "Task rule: A DoS must break core functionality or cause a relevant loss",
+    "why": "Only the misconfigured pool is unusable; all other pools work and anyone can create the same pair under another or auto identifier (manager/commands.rs:138-148). No loss."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "users[0] in the test (also contract owner in H) but CreatePool is permissionless, any account works",
+    "public_calls": [
+     "CreatePool{StableSwap{amp:0}, pool_identifier:'amp0'}",
+     "ProvideLiquidity"
+    ],
+    "mocks_or_cheats": [
+     "pool-manager harness H (src/tests/hunt_a.rs:81-84) init_balance's plain user balances and uses StargateMock for token-factory; no storage writes into contracts"
+    ],
+    "bounds": "amp u64 unvalidated in create_pool (manager/commands.rs:72-205)",
+    "why": "Reachable through public calls; note the test's attacker is the H creator account, but nothing in create_pool is owner-gated."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "pool-manager/src/helpers.rs:709-710",
+      "quote": "#[allow(clippy::unwrap_used)] pub fn compute_d"
+     },
+     {
+      "source": "README known issues",
+      "quote": "(no entry on amp)"
+     }
+    ],
+    "why": "No documentation that amp=0 is accepted by design."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "helpers.rs:776 ann.checked_sub(1)? (A-16 panics at helpers.rs:732-737 on a zero balance, different cause)",
+    "keep": "B-01"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "QA / Low: Assets are not at risk: state handling, function incorrect as to spec; missing input validation on a creator-chosen parameter",
+    "code_line": "pool-manager/src/helpers.rs:776",
+    "why": "Self-inflicted misconfiguration or identifier squatting with no loss; victims simply use another identifier. Missing parameter validation is QA."
+   }
+  },
+  {
+   "id": "B-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "contracts/farm-manager/tests/hunt_b_farm.rs:141 assert_eq!(refunded, 80_000, ...) and :153 assert_eq!(alice_got, 0, ...)",
+    "victim": "alice (senders[1])",
+    "amount": ">=30,000 uusdy accrued (asserted :111) refunded to farm owner",
+    "bar_rule": "High: Assets can be stolen/lost/compromised directly",
+    "why": "State-changing loss of accrued rewards to a non-acting staker is asserted with amounts."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "senders[0] = TestingSuite::creator() = contract owner who instantiates the farm manager (tests/common/suite.rs:44-46, 126-150)",
+    "public_calls": [
+     "ManageFarm Fill",
+     "ManagePosition Create",
+     "ManageFarm Close"
+    ],
+    "mocks_or_cheats": [
+     "farm-manager TestingSuite (tests/common/suite.rs:111) init_balance's LP tokens factory/<MOCK_CONTRACT_ADDR_1>/a.LP to users; harness shortcut, real LP tokens come from pool-manager ProvideLiquidity (pool-manager/src/liquidity/commands.rs) so producible"
+    ],
+    "bounds": "farm params in bounds",
+    "why": "The proof's 'attacker' is the trusted contract owner, who may close any farm per README; the untrusted-creator variant is proven in C-03, not here."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README All trusted roles",
+      "quote": "Farm owner: ... This role can at any point close the farm. This can also be done by the contract owner of the farm manager contract. Unclaimed funds are sent back to the farm owner."
+     },
+     {
+      "source": "farm-manager/src/manager/commands.rs:172-173",
+      "quote": "Only the farm creator or the owner of the contract can close a farm"
+     },
+     {
+      "source": "farm-manager/src/manager/commands.rs:209",
+      "quote": "return the available asset, i.e. the amount that hasn't been claimed"
+     }
+    ],
+    "why": "Closing at any time with unclaimed funds returned to the farm owner is the stated behaviour of a listed trusted role."
+   },
+   "c4": {
+    "duplicate_of": "C-03",
+    "shared_line": "farm-manager/src/manager/commands.rs:210 farm.farm_asset.amount.saturating_sub(farm.claimed_amount) in close_farms",
+    "keep": "C-03"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low (trusted role, stated design)",
+    "rule": "Section 2: a trusted role acting maliciously is not a valid H/M by default; README All trusted roles: 'Farm owner: The owner of the farm. This role can at any point close the farm. ... Unclaimed funds are sent back to the farm owner.'",
+    "code_line": "farm-manager/src/manager/commands.rs:185-188, 210",
+    "why": "README explicitly grants the farm owner the power to close at any point and receive unclaimed funds; the test even uses the contract owner. Duplicate of C-03 regardless."
+   }
+  },
+  {
+   "id": "C-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "contracts/pool-manager/src/tests/hunt_c.rs:38 assert!(e.contains(\"MaxSlippageAssertion\")...) and :40 balanced deposit with 50% tolerance is_err(); :53 assert!(value_lost_in_whale > 3_400_000)",
+    "victim": "users[2] depositor (no attacker)",
+    "amount": "balanced deposits with any tolerance revert; accepted wrong-ratio deposit loses >3,400,000 of ~4,250,000 uwhale-equivalent (>80%)",
+    "bar_rule": "Medium: function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "State-changing denial (balanced deposit with slippage protection reverts) and a measured loss on a deposit the protection accepted are asserted; control pool at :56-59 shows the intended behaviour."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed; pool creator users[0] uses permissionless CreatePool with non-alphabetical denoms",
+    "public_calls": [
+     "CreatePool([uwhale,uluna])",
+     "ProvideLiquidity(slippage_tolerance=1%/50%)",
+     "WithdrawLiquidity"
+    ],
+    "mocks_or_cheats": [
+     "pool-manager harness H (src/tests/hunt_a.rs:81-84) init_balance's plain user balances and uses StargateMock for token-factory; no storage writes into contracts"
+    ],
+    "bounds": "slippage_tolerance <= 1 (helpers.rs:413-414); asset order any (manager/commands.rs)",
+    "why": "deposits are sorted by denom in aggregate_coins (packages/amm/src/coin.rs:113, called at liquidity/commands.rs:57) while pool_assets keep creation order, all via public calls."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "pool-manager/src/helpers.rs:421",
+      "quote": "// Ensure each prices are not dropped as much as slippage tolerance rate"
+     },
+     {
+      "source": "README known issues",
+      "quote": "(only first-LP front-running listed for Pool Manager)"
+     }
+    ],
+    "why": "The comment states the intent is to protect against price movement; the order mismatch defeats that and is not documented."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "helpers.rs:448-453 CP branch (A-09 is the StableSwap branch :431-439; A-14 is first-deposit division by zero)",
+    "keep": "C-01"
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "rule": "Medium: function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "code_line": "pool-manager/src/helpers.rs:448-453 with liquidity/commands.rs:57 aggregate_coins",
+    "why": "Slippage protection on CP deposits is broken for every pool not created in alphabetical order: protected deposits revert, forcing slippage_tolerance=None (sandwichable), and mispriced deposits pass. The single-victim loss leg is partly user error, so Medium not High."
+   }
+  },
+  {
+   "id": "C-02",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/pool-manager/src/tests/hunt_c.rs:86 (quote vs quote, queries) and :92 assert!(got * 100 < ask * 82) after users[2] swaps the quoted amount",
+    "victim": "users[2] (the swapper itself)",
+    "amount": "receives 31,795,878 vs 40,000,000 asked (claim); swap gives fair market price for what was offered",
+    "bar_rule": "Task rule: Wrong query (view) values or events not used in a state-changing path fail",
+    "why": "The function is a query; the user is not robbed, they receive the correct output for the offered amount, just less than the off-chain quote suggested. No state-changing path uses reverse_simulate_swap_operations (contract.rs:226 query dispatch only)."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "public_calls": [
+     "CreatePool",
+     "ProvideLiquidity",
+     "QueryMsg::ReverseSimulateSwapOperations",
+     "Swap"
+    ],
+    "mocks_or_cheats": [
+     "pool-manager harness H (src/tests/hunt_a.rs:81-84) init_balance's plain user balances and uses StargateMock for token-factory; no storage writes into contracts"
+    ],
+    "bounds": "10% swap fee accepted by is_valid()",
+    "why": "Reachable, but there is no attacker."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "pool-manager/src/queries.rs:253-254",
+      "quote": "This function iterates over the swap operations in the reverse order, simulates each swap to get the final amount after all the swaps."
+     }
+    ],
+    "why": "Doc comment describes a reverse simulation; calling forward query_simulation at :275 contradicts the name, not documented as intended."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "queries.rs:275 (A-19 is queries.rs:117-122, different function)",
+    "keep": "C-02"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "Task rule: Wrong query (view) values or events not used in a state-changing path fail; QA / Low: Assets are not at risk: state handling, function incorrect as to spec",
+    "code_line": "pool-manager/src/queries.rs:275",
+    "why": "Wrong view result; loss only occurs if a user trusts the quote and disables minimum_receive/max_spread protection, i.e. user/integrator error. Function incorrect as to spec is QA."
+   }
+  },
+  {
+   "id": "C-03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "contracts/farm-manager/tests/hunt_c_farm.rs:133 assert_eq!(pending(alice), 70_000); :139 assert_eq!(bal(creator), usdy0); :140 pending == 0; :145 alice balance unchanged after claim",
+    "victim": "alice (senders[1])",
+    "amount": "70,000 uusdy accrued rewards",
+    "bar_rule": "High: Assets can be stolen/lost/compromised directly",
+    "why": "Loss of 70,000 accrued rewards to a non-acting staker through a state-changing Close is asserted."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "senders[2] (not the contract owner) as permissionless farm creator",
+    "public_calls": [
+     "ManageFarm Fill",
+     "ManagePosition Create",
+     "ManageFarm Close"
+    ],
+    "mocks_or_cheats": [
+     "farm-manager TestingSuite (tests/common/suite.rs:111) init_balance's LP tokens factory/<MOCK_CONTRACT_ADDR_1>/a.LP to users; harness shortcut, real LP tokens come from pool-manager ProvideLiquidity (pool-manager/src/liquidity/commands.rs) so producible"
+    ],
+    "bounds": "80,000 >= MIN_FARM_AMOUNT, epochs 11..19 within buffer 14",
+    "why": "Untrusted account by protocol permissions, but the README lists 'Farm owner' among trusted roles."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README All trusted roles",
+      "quote": "Farm owner: The owner of the farm. This role can at any point close the farm. ... Unclaimed funds are sent back to the farm owner."
+     },
+     {
+      "source": "farm-manager/src/manager/commands.rs:209",
+      "quote": "// return the available asset, i.e. the amount that hasn't been claimed"
+     },
+     {
+      "source": "farm-manager/src/manager/commands.rs:172-173",
+      "quote": "Only the farm creator or the owner of the contract can close a farm"
+     }
+    ],
+    "why": "Closing at any point and refunding 'unclaimed' (farm_asset - claimed_amount) to the farm owner is exactly the README-stated power of a listed role."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "farm-manager/src/manager/commands.rs:210 saturating_sub(claimed_amount) (shared with B-02)",
+    "keep": "C-03"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low (stated design of a README trusted role)",
+    "rule": "Section 2: privileged-role misuse is QA unless the README states a restriction the issue breaks; README All trusted roles: 'Farm owner: The owner of the farm. This role can at any point close the farm. ... Unclaimed funds are sent back to the farm owner.'",
+    "code_line": "farm-manager/src/manager/commands.rs:185-188, 210",
+    "why": "Hostile reading: README says the farm owner may close 'at any point' and unclaimed funds go back to it, so a judge can call this acknowledged design. Real risk of the judge upgrading it because farm ownership is permissionless; this is the strongest of B-02/C-03 if submitted at all."
+   }
+  },
+  {
+   "id": "C-04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "contracts/farm-manager/tests/hunt_c_farm.rs:168 and :178 assert!(blocked) on honest senders[1] Fill for lp_a (also after 100 epochs); :180 control lp_b works",
+    "victim": "honest farm creators for that LP denom",
+    "amount": "no funds; farm creation for the LP denom blocked indefinitely",
+    "bar_rule": "Medium: function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "A state-changing denial of farm creation (a core farm-manager function) for a third party is asserted; no monetary amount."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "senders[2] (untrusted)",
+    "public_calls": [
+     "ManageFarm Fill{preliminary_end_epoch:u64::MAX}",
+     "ManageFarm Fill (victim)",
+     "ManageFarm Close (attacker)"
+    ],
+    "mocks_or_cheats": [
+     "farm-manager TestingSuite (tests/common/suite.rs:111) init_balance's LP tokens factory/<MOCK_CONTRACT_ADDR_1>/a.LP to users; harness shortcut, real LP tokens come from pool-manager ProvideLiquidity (pool-manager/src/liquidity/commands.rs) so producible"
+    ],
+    "bounds": "validate_farm_epochs (helpers.rs:128-175) has no upper bound; overflow-checks = true at workspace (code/Cargo.toml:68)",
+    "why": "Reachable from an untrusted account with public calls; is_farm_expired at helpers.rs:256 overflows for u64::MAX."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README known issues",
+      "quote": "the farm creation can be blocked if an attacker creates the maximum allowed number, preventing legitimate farm creators from creating meaningful farms. ... the contract owner has the ability to close spam farms if necessary."
+     }
+    ],
+    "why": "Same impact (farm creation blocked for an LP denom by an attacker) and same mitigation (owner closes the farm) are already publicly known; the new mechanism only lowers the cost from N fees to 1."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "farm-manager/src/helpers.rs:256 preliminary_end_epoch + 1u64 (no other claim)",
+    "keep": "C-04"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low (publicly known impact)",
+    "rule": "README: 'Anything included in this Automated Findings / Publicly Known Issues section is considered a publicly known issue and is ineligible for awards'",
+    "code_line": "farm-manager/src/helpers.rs:256; manager/commands.rs:65-67",
+    "why": "Impact and remedy match the known 'farm creation can be blocked' issue; the contract owner can close the farm and no funds are at risk. A lenient judge might call it Medium for the cheaper vector, but hostile verdict is known/QA."
+   }
+  },
+  {
+   "id": "C-05",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/farm-manager/tests/hunt_c_farm.rs:228 assert_eq!(pending(alice), 0) and :233 assert!(panicked) on the creator's own expand",
+    "victim": "none (creator harms own farm; stakers were never owed rewards)",
+    "amount": "0 lost; 80,000 recoverable by Close",
+    "bar_rule": "Medium: function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "No loss to a third party is asserted; the only denial is on the misconfiguring creator's own expand call."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "senders[2] farm creator (self)",
+    "public_calls": [
+     "ManageFarm Fill{end=start+100_000}",
+     "ManagePosition Create",
+     "ManageFarm Fill (expand m-zero)"
+    ],
+    "mocks_or_cheats": [
+     "farm-manager TestingSuite (tests/common/suite.rs:111) init_balance's LP tokens factory/<MOCK_CONTRACT_ADDR_1>/a.LP to users; harness shortcut, real LP tokens come from pool-manager ProvideLiquidity (pool-manager/src/liquidity/commands.rs) so producible"
+    ],
+    "bounds": "no upper bound on preliminary_end_epoch (helpers.rs:128-175)",
+    "why": "Reachable, but it is the creator's own parameter choice."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "farm-manager/src/manager/commands.rs:131-132",
+      "quote": "calculates the emission rate. The way it's calculated, it makes the last epoch to be non-inclusive"
+     },
+     {
+      "source": "README known issues",
+      "quote": "MIN_FARM_AMOUNT ... chosen to prevent creating farms with dust rewards"
+     }
+    ],
+    "why": "Zero emission rate is not documented as intended."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "manager/commands.rs:133-136 emission_rate, :261 % emission_rate",
+    "keep": "C-05"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "Section 2: user mistakes that hurt only the user ... are not H/M",
+    "code_line": "farm-manager/src/manager/commands.rs:133-136, 261",
+    "why": "A mis-parameterised farm by its own creator; funds are recoverable via Close and no staker loses anything owed."
+   }
+  },
+  {
+   "id": "C-06",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/pool-manager/src/tests/hunt_c.rs:177-180 assert_eq!(w1 - w0, n); assert_eq!(l1 - l0, n); assert_eq!(sum_before - sum_after, 2 * n) with n=1000; :217 assert!(got * 10_000 >= paid * 5_000)",
+    "victim": "LPs of the stable pool",
+    "amount": "2,000 atomic units of 6-decimal assets (0.002 tokens) over 2,000 swaps; low-dec variant ~1 token over 500 swaps",
+    "bar_rule": "Medium: function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "Loss to LPs is asserted, but the amount is dust and no assertion shows profit exceeds the gas of thousands of swap messages, so it does not clear the value-leak bar with evidence."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "users[2] (untrusted)",
+    "public_calls": [
+     "CreatePool(StableSwap amp 100)",
+     "ProvideLiquidity",
+     "Swap x2000 / x500"
+    ],
+    "mocks_or_cheats": [
+     "pool-manager harness H (src/tests/hunt_a.rs:81-84) init_balance's plain user balances and uses StargateMock for token-factory; no storage writes into contracts"
+    ],
+    "bounds": "fees 0.1%+0.3% valid; decimals 6/2 accepted",
+    "why": "End-to-end through public Swap; the 2-decimal variant relies on a creator-declared 2-decimal asset."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "pool-manager/src/helpers.rs:210-212",
+      "quote": "return_amount = ask_pool.to_uint256_with_precision(..).checked_sub(new_pool)"
+     },
+     {
+      "source": "README Attack ideas",
+      "quote": "Pool swaps and fees calculations with single and multihop operations."
+     }
+    ],
+    "why": "Rounding direction is not documented as accepted."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "helpers.rs:210-212 / :134-151 (no other claim)",
+    "keep": "C-06"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "QA / Low: Assets are not at risk: state handling, function incorrect as to spec; dust rounding not shown profitable net of gas",
+    "code_line": "pool-manager/src/helpers.rs:210-212",
+    "why": "One atomic unit per swap; with 6-decimal assets this is economically irrelevant and per-message gas very likely exceeds 0.01 of a 2-decimal token. Could become Medium only with an asserted profitable scenario."
+   }
+  },
+  {
+   "id": "C-07",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/pool-manager/src/tests/hunt_c.rs:105 and :109 assert_eq!(r.unwrap_err(), ContractError::ConvergeError) from direct compute_swap calls",
+    "victim": "none (pure function call)",
+    "amount": "none",
+    "bar_rule": "Task rule: A DoS must break core functionality or cause a relevant loss",
+    "why": "Only a helper's error return is asserted; no victim tx, no pool state, no loss."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none",
+    "public_calls": [],
+    "mocks_or_cheats": [
+     "direct call to crate::helpers::compute_swap with hand-picked pool balances (1e9:1e3 tokens, or ~1e-3-token pools)"
+    ],
+    "bounds": "needs >=1e4:1 imbalance in an 18-decimal stable pool or dust-size pool (claim doubt)",
+    "why": "The state is not built through public ExecuteMsgs; reachability of the 1e6:1 stable pool is asserted only in prose."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README novel curve logic",
+      "quote": "The curve model for stable pools with 32 Newton iterations instead of 256."
+     }
+    ],
+    "why": "The 32-iteration limit is explicitly stated design in the README."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "helpers.rs:30-93 calculate_stableswap_d (A-05 shares the function but is the [offer, ask]-only fold, different logic)",
+    "keep": "C-07"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "QA / Low: Assets are not at risk: state handling, function incorrect as to spec; README-stated design",
+    "code_line": "pool-manager/src/helpers.rs:53-88",
+    "why": "Stated 32-iteration design, extreme unproven pool states, and rebalancing swaps still work."
+   }
+  },
+  {
+   "id": "C-08",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/pool-manager/src/tests/hunt_c.rs:127 assert!(reverted) for a swap on a pool declared with asset_decimals [6, 24]",
+    "victim": "users of that one pool",
+    "amount": "0 (LPs can withdraw, per claim)",
+    "bar_rule": "Task rule: A DoS must break core functionality or cause a relevant loss",
+    "why": "Only swaps on a pool whose creator declared >18 decimals fail; no funds are lost or locked."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "pool creator users[0] (permissionless)",
+    "public_calls": [
+     "CreatePool(decimals [6,24])",
+     "ProvideLiquidity",
+     "Swap"
+    ],
+    "mocks_or_cheats": [
+     "pool-manager harness H (src/tests/hunt_a.rs:81-84) init_balance's plain user balances and uses StargateMock for token-factory; no storage writes into contracts"
+    ],
+    "bounds": "asset_decimals any u8 accepted in create_pool",
+    "why": "Reachable, but it is a creator configuration choice."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "README Main invariants",
+      "quote": "Pool asset decimals to remain immutable once the pool is created."
+     },
+     {
+      "source": "pool-manager/src/math.rs:40-44",
+      "quote": "value.checked_div(10u128.pow(self.decimal_places() - precision).into())"
+     }
+    ],
+    "why": "Not documented as known."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "pool-manager/src/math.rs:43",
+    "keep": "C-08"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "QA / Low: Assets are not at risk: state handling, function incorrect as to spec; Section 2: user mistakes that hurt only the user ... are not H/M",
+    "code_line": "pool-manager/src/math.rs:43",
+    "why": "Needs a >18-decimal token or a mis-declaring creator; affects only that pool and no funds are at risk."
+   }
+  },
+  {
+   "id": "C-09",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/pool-manager/src/tests/hunt_c.rs:141 assert!(res.is_err(), \"expected a panic (division by zero)\") on a 1-unit swap",
+    "victim": "the dust swapper itself",
+    "amount": "0",
+    "bar_rule": "QA / Low: Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "A zero-return swap reverting protects the user; only the error type differs. No loss or core DoS."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "users[2]",
+    "public_calls": [
+     "CreatePool",
+     "ProvideLiquidity",
+     "Swap(1 uwhale)"
+    ],
+    "mocks_or_cheats": [
+     "pool-manager harness H (src/tests/hunt_a.rs:81-84) init_balance's plain user balances and uses StargateMock for token-factory; no storage writes into contracts"
+    ],
+    "bounds": "n/a",
+    "why": "Reachable through public calls."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "pool-manager/src/swap/perform_swap.rs:166",
+      "quote": "} else if Decimal256::from_ratio(spread_amount, return_amount + spread_amount) > max_spread {"
+     }
+    ],
+    "why": "Not documented, but harmless."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "perform_swap.rs:166 (A-15 is the belief_price overflow at :151, different line)",
+    "keep": "C-09"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Non-critical",
+    "rule": "QA / Low: Assets are not at risk: state handling, function incorrect as to spec",
+    "code_line": "pool-manager/src/swap/perform_swap.rs:166",
+    "why": "Claim's own doubt: benign, reverting a zero-return swap is correct, only the failure mode is unclean."
+   }
+  },
+  {
+   "id": "C-10",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "contracts/farm-manager/tests/hunt_c_farm.rs:253 pending == 70_000; :263 assert_eq!(bal(alice), a0); :264 pending == 0; :273 assert_eq!(bal(creator), c0 + 80_000)",
+    "victim": "alice (the actor herself)",
+    "amount": "70,000 uusdy accrued rewards plus 10% LP penalty",
+    "bar_rule": "Medium: function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "Loss is asserted with amounts, but it is suffered by the account that chose to emergency-unlock without claiming."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none; alice harms herself",
+    "public_calls": [
+     "ManageFarm Fill",
+     "ManagePosition Create",
+     "ManagePosition Withdraw{emergency_unlock:true}",
+     "ManageFarm Close"
+    ],
+    "mocks_or_cheats": [
+     "farm-manager TestingSuite (tests/common/suite.rs:111) init_balance's LP tokens factory/<MOCK_CONTRACT_ADDR_1>/a.LP to users; harness shortcut, real LP tokens come from pool-manager ProvideLiquidity (pool-manager/src/liquidity/commands.rs) so producible"
+    ],
+    "bounds": "penalty 10% within validate_emergency_unlock_penalty",
+    "why": "No untrusted attacker causes the loss; the attacker-triggered variant depends on A-01/A-02/A-11 bricking Claim, which this test does not exercise."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "farm-manager/src/position/commands.rs:316-317",
+      "quote": "check if the emergency unlock is requested, will pull the whole position out whether it's open, closed or expired."
+     },
+     {
+      "source": "farm-manager/src/position/commands.rs:182",
+      "quote": "check if the user has pending rewards. Can't close a position without claiming pending rewards first"
+     }
+    ],
+    "why": "No documentation that emergency unlock forfeits rewards."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "position/commands.rs:320-420 emergency branch (A-12 is penalty split in the same branch, different logic)",
+    "keep": "C-10"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "Section 2: user mistakes that hurt only the user ... are not H/M",
+    "code_line": "farm-manager/src/position/commands.rs:320-410",
+    "why": "User can Claim before (or in the same tx as) emergency unlock; the loss only hurts the acting user. The bricked-claim scenario is the impact of A-01/A-02/A-11, not a separate root cause."
+   }
+  },
+  {
+   "id": "C-11",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "contracts/farm-manager/tests/hunt_c_farm.rs:553 assert!(t_old > 20 * t_young) (wall-clock nanoseconds); :550-551 rewards still paid 2,000",
+    "victim": "none (claims succeed)",
+    "amount": "none; wall-time growth only, no gas metering",
+    "bar_rule": "Task rule: A DoS must break core functionality or cause a relevant loss",
+    "why": "The test asserts the claim still succeeds and only measures wall time; no tx is shown to exceed a gas limit."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none (time passes)",
+    "public_calls": [
+     "ManageFarm Fill x2",
+     "ManagePosition Create",
+     "Claim",
+     "QueryMsg::Rewards"
+    ],
+    "mocks_or_cheats": [
+     "farm-manager TestingSuite (tests/common/suite.rs:111) init_balance's LP tokens factory/<MOCK_CONTRACT_ADDR_1>/a.LP to users; harness shortcut, real LP tokens come from pool-manager ProvideLiquidity (pool-manager/src/liquidity/commands.rs) so producible",
+     "suite.set_time jumps block time to epoch 20,000 (time passage, allowed)"
+    ],
+    "bounds": "40,000-epoch farm",
+    "why": "Reachable, but requires ~55 years of 1-day epochs for the measured state."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "farm-manager/src/farm/commands.rs:321-323",
+      "quote": "there's no weight recorded for start_from_epoch for the contract, which means nobody has opened or closed a position during the last epoch. Go fetch the last recoded lp weight"
+     }
+    ],
+    "why": "Comment says 'last recorded', code fetches the earliest; not documented as accepted."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "farm/commands.rs:325 get_earliest_address_lp_weight (A-01 uses the same fallback but its root cause is the skipped epoch E at :345; related, not a duplicate)",
+    "keep": "C-11"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/Low",
+    "rule": "QA / Low: Assets are not at risk: state handling, function incorrect as to spec; unbounded-growth gas claims need a demonstrated limit breach",
+    "code_line": "farm-manager/src/farm/commands.rs:325, 345",
+    "why": "365 storage reads per farm per year is far below block gas limits for years; no gas measurement or failing tx is shown (claim's own doubt)."
+   }
+  }
+ ],
+ "files_opened": [
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/prompts/opus-B2.md",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims-index.md",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/contest-README.md",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/replay.log",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/A-18.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/A-19.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/A-20.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/B-01.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/B-02.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-01.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-02.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-03.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-04.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-05.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-06.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-07.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-08.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-09.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-10.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/claims/C-11.json",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/tests/hunt_a.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/tests/hunt_b.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/tests/hunt_c.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/tests/hunt_a_farm.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/tests/hunt_b_farm.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/tests/hunt_c_farm.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/tests/common/suite.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/tests/common/mod.rs (grep only)",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/src/manager/commands.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/src/helpers.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/src/position/commands.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/src/position/helpers.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/src/farm/commands.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/helpers.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/math.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/queries.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/liquidity/commands.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/manager/commands.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/swap/perform_swap.rs",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/contract.rs (grep only)",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/packages/amm/src/coin.rs (via recursive grep of packages/)",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/Cargo.toml (grep overflow-checks)",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/farm-manager/Cargo.toml (grep overflow-checks)",
+  "/tmp/claude-0/s/037925198821/scratchpad/kit/code/contracts/pool-manager/src/** (recursive grep for reverse_simulat)"
+ ]
+}

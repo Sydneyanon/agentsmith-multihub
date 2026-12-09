@@ -1,0 +1,724 @@
+{
+  "engine": "hunt-engine v1",
+  "generated": "2026-12-09T03:47:24+00:00",
+  "run_dir": "/home/user/agentsmith-multihub/hunt-engine/runs/practice-2026-04-monetrix-20261209-023750",
+  "target": "/home/user/agentsmith-multihub/hunt-engine/targets/practice-2026-04-monetrix",
+  "target_commit": "172ca0e6bfd0f14f1fabc1d0bfd122944e1259b6",
+  "protocol_types": [
+    "vault",
+    "staking"
+  ],
+  "promise_source": "/home/user/agentsmith-multihub/hunt-engine/../hunt-library/promises.json",
+  "harness_mode": "generic",
+  "properties": [
+    "property_actor_no_free_profit",
+    "property_supply_USDM",
+    "property_supply_sUSDM"
+  ],
+  "tool_table": [
+    {
+      "stage": "stage2",
+      "tool": "foundry-invariant",
+      "phase": "short",
+      "rc": 0,
+      "seconds": 214.6,
+      "findings": 0,
+      "extra": {}
+    },
+    {
+      "stage": "stage2",
+      "tool": "medusa",
+      "phase": "short",
+      "rc": 0,
+      "seconds": 210.3,
+      "findings": 0,
+      "extra": {
+        "calls": null
+      }
+    },
+    {
+      "stage": "stage2",
+      "tool": "echidna",
+      "phase": "short",
+      "rc": "timeout",
+      "seconds": 330.2,
+      "findings": 0,
+      "extra": {}
+    },
+    {
+      "stage": "stage2",
+      "tool": "foundry-invariant",
+      "phase": "long",
+      "rc": 0,
+      "seconds": 243.6,
+      "findings": 0,
+      "extra": {}
+    },
+    {
+      "stage": "stage2",
+      "tool": "medusa",
+      "phase": "long",
+      "rc": 0,
+      "seconds": 256.9,
+      "findings": 0,
+      "extra": {
+        "calls": null
+      }
+    },
+    {
+      "stage": "stage2",
+      "tool": "echidna",
+      "phase": "long",
+      "rc": "timeout",
+      "seconds": 383.0,
+      "findings": 0,
+      "extra": {}
+    },
+    {
+      "stage": "stage2",
+      "tool": "ityfuzz",
+      "phase": "invariant",
+      "rc": "off-by-default",
+      "seconds": null,
+      "findings": 0,
+      "extra": {
+        "note": "enable with --enable-tool ityfuzz"
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "forge-symbolic",
+      "phase": "",
+      "rc": "off-by-default",
+      "seconds": null,
+      "findings": 0,
+      "extra": {
+        "note": "enable with --enable-tool forge-symbolic"
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "halmos",
+      "phase": "",
+      "rc": 1,
+      "seconds": 149.3,
+      "findings": 0,
+      "extra": {
+        "passed": 0,
+        "timeouts": 0
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "echidna-verify",
+      "phase": "verify",
+      "rc": "timeout",
+      "seconds": 176.7,
+      "findings": 0,
+      "extra": {
+        "verified": 27,
+        "unknown": 0
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "certora",
+      "phase": "",
+      "rc": "skipped",
+      "seconds": null,
+      "findings": 0,
+      "extra": {
+        "reason": "open-source CertoraProver not built locally (install/certora.sh); cloud mode needs a paid/registered CERTORAKEY - not used"
+      }
+    },
+    {
+      "stage": "stage3",
+      "tool": "forge-mutate",
+      "phase": "",
+      "rc": 2,
+      "seconds": 0.0,
+      "findings": 0,
+      "extra": {
+        "counts": {}
+      }
+    }
+  ],
+  "tools_status": {
+    "moneymap": {
+      "status": "ok",
+      "seconds": 2.6,
+      "money_functions": 25,
+      "inherited_lib_folded": 4,
+      "contracts": 24
+    },
+    "slither": {
+      "status": "ok",
+      "seconds": 2.6,
+      "findings": 32,
+      "in_scope": 32
+    },
+    "aderyn": {
+      "status": "not installed (see install-logs/aderyn.log)"
+    },
+    "wake": {
+      "status": "missing"
+    },
+    "xchain": {
+      "status": "ok",
+      "seconds": 0.02,
+      "leads": 0
+    }
+  },
+  "stage_seconds": {
+    "stage0": 11.1,
+    "stage1": 5.4,
+    "stage2-harness": 141.2,
+    "stage2": 716.1,
+    "stage3": 177.8,
+    "stage4": 0.0
+  },
+  "findings": [
+    {
+      "root_cause_key": "static:arbitrary-send-erc20:src/tokens/sUSDMEscrow.sol:deposit",
+      "kind": "static",
+      "check": "arbitrary-send-erc20",
+      "file": "src/tokens/sUSDMEscrow.sol",
+      "line": 33,
+      "function": "deposit",
+      "impact": "High",
+      "title": "arbitrary-send-erc20: sUSDMEscrow.deposit(uint256) (src/tokens/sUSDMEscrow.sol#33-35) uses arbitrary from in transferFrom: usdm.safeTransferFrom(sUSDM,address(this),amount) (src/tokens/sUSDMEscrow.sol#34)",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 1
+    },
+    {
+      "root_cause_key": "static:reentrancy-balance:src/core/MonetrixVault.sol:distributeYield",
+      "kind": "static",
+      "check": "reentrancy-balance",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 377,
+      "function": "distributeYield",
+      "impact": "High",
+      "title": "reentrancy-balance: Reentrancy in MonetrixVault.distributeYield() (src/core/MonetrixVault.sol#377-415):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "High",
+      "status": "LEAD",
+      "score": 25,
+      "rank": 2
+    },
+    {
+      "root_cause_key": "static:unused-return:src/core/MonetrixVault.sol:settle",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 364,
+      "function": "settle",
+      "impact": "Medium",
+      "title": "unused-return: MonetrixVault.settle(uint256) (src/core/MonetrixVault.sol#364-375) ignores return value by IMonetrixAccountant(accountant).settleDailyPnL(proposedYield) (src/core/MonetrixVault.sol#372)",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 18,
+      "rank": 3
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:src/tokens/sUSDM.sol:cooldownShares",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "src/tokens/sUSDM.sol",
+      "line": 160,
+      "function": "cooldownShares",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in sUSDM.cooldownShares(uint256) (src/tokens/sUSDM.sol#160-186):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 4
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:src/tokens/sUSDM.sol:cooldownAssets",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "src/tokens/sUSDM.sol",
+      "line": 191,
+      "function": "cooldownAssets",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in sUSDM.cooldownAssets(uint256) (src/tokens/sUSDM.sol#191-217):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 5
+    },
+    {
+      "root_cause_key": "static:reentrancy-benign:src/core/MonetrixVault.sol:requestRedeem",
+      "kind": "static",
+      "check": "reentrancy-benign",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 183,
+      "function": "requestRedeem",
+      "impact": "Low",
+      "title": "reentrancy-benign: Reentrancy in MonetrixVault.requestRedeem(uint256) (src/core/MonetrixVault.sol#183-196):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 6
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:withdrawFromHLP",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 314,
+      "function": "withdrawFromHLP",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.withdrawFromHLP(uint64) (src/core/MonetrixVault.sol#314-328):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 7
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:emergencyBridgePrincipalFromL1",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 474,
+      "function": "emergencyBridgePrincipalFromL1",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.emergencyBridgePrincipalFromL1(uint256) (src/core/MonetrixVault.sol#474-479):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 8
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:bridgePrincipalFromL1",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 237,
+      "function": "bridgePrincipalFromL1",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.bridgePrincipalFromL1(uint256) (src/core/MonetrixVault.sol#237-245):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 9
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:bridgeYieldFromL1",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 247,
+      "function": "bridgeYieldFromL1",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.bridgeYieldFromL1(uint256) (src/core/MonetrixVault.sol#247-252):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 10
+    },
+    {
+      "root_cause_key": "static:timestamp:src/core/MonetrixAccountant.sol:settleDailyPnL",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/core/MonetrixAccountant.sol",
+      "line": 200,
+      "function": "settleDailyPnL",
+      "impact": "Low",
+      "title": "timestamp: MonetrixAccountant.settleDailyPnL(uint256) (src/core/MonetrixAccountant.sol#200-227) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 11
+    },
+    {
+      "root_cause_key": "static:timestamp:src/core/MonetrixVault.sol:withdrawFromHLP",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 314,
+      "function": "withdrawFromHLP",
+      "impact": "Low",
+      "title": "timestamp: MonetrixVault.withdrawFromHLP(uint64) (src/core/MonetrixVault.sol#314-328) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 12
+    },
+    {
+      "root_cause_key": "static:timestamp:src/core/MonetrixVault.sol:claimRedeem",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 198,
+      "function": "claimRedeem",
+      "impact": "Low",
+      "title": "timestamp: MonetrixVault.claimRedeem(uint256) (src/core/MonetrixVault.sol#198-213) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 12,
+      "rank": 13
+    },
+    {
+      "root_cause_key": "static:unused-return:src/core/MonetrixAccountant.sol:_readL1Backing",
+      "kind": "static",
+      "check": "unused-return",
+      "file": "src/core/MonetrixAccountant.sol",
+      "line": 138,
+      "function": "_readL1Backing",
+      "impact": "Medium",
+      "title": "unused-return: MonetrixAccountant._readL1Backing(address,MonetrixAccountant.SuppliedAsset[]) (src/core/MonetrixAccountant.sol#138-172) ignores return value by (perpIndex,spotIndex,None) = cfg.tradeableAssets(i_scope",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Medium",
+      "status": "LEAD",
+      "score": 8,
+      "rank": 14
+    },
+    {
+      "root_cause_key": "static:calls-loop:src/core/MonetrixAccountant.sol:_readL1Backing",
+      "kind": "static",
+      "check": "calls-loop",
+      "file": "src/core/MonetrixAccountant.sol",
+      "line": 138,
+      "function": "_readL1Backing",
+      "impact": "Low",
+      "title": "calls-loop: MonetrixAccountant._readL1Backing(address,MonetrixAccountant.SuppliedAsset[]) (src/core/MonetrixAccountant.sol#138-172) has external calls inside a loop: (perpIndex,spotIndex,None) = cfg.tradeableAsse",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 15
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:emergencyRawAction",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 469,
+      "function": "emergencyRawAction",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.emergencyRawAction(bytes) (src/core/MonetrixVault.sol#469-472):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 16
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:closeHedge",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 278,
+      "function": "closeHedge",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.closeHedge(ActionEncoder.CloseParams) (src/core/MonetrixVault.sol#278-285):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 17
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:depositToHLP",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 301,
+      "function": "depositToHLP",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.depositToHLP(uint64) (src/core/MonetrixVault.sol#301-307):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 18
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:withdrawFromBlp",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 349,
+      "function": "withdrawFromBlp",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.withdrawFromBlp(uint64,uint64) (src/core/MonetrixVault.sol#349-352):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 19
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:supplyToBlp",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 333,
+      "function": "supplyToBlp",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.supplyToBlp(uint64,uint64) (src/core/MonetrixVault.sol#333-346):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 20
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:executeHedge",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 256,
+      "function": "executeHedge",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.executeHedge(uint256,ActionEncoder.HedgeParams) (src/core/MonetrixVault.sol#256-276):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 21
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:repairHedge",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 287,
+      "function": "repairHedge",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.repairHedge(uint256,ActionEncoder.RepairParams) (src/core/MonetrixVault.sol#287-297):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 22
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:keeperBridge",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 223,
+      "function": "keeperBridge",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.keeperBridge(MonetrixVault.BridgeTarget) (src/core/MonetrixVault.sol#223-235):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 23
+    },
+    {
+      "root_cause_key": "static:reentrancy-events:src/core/MonetrixVault.sol:reclaimFromRedeemEscrow",
+      "kind": "static",
+      "check": "reentrancy-events",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 431,
+      "function": "reclaimFromRedeemEscrow",
+      "impact": "Low",
+      "title": "reentrancy-events: Reentrancy in MonetrixVault.reclaimFromRedeemEscrow(uint256) (src/core/MonetrixVault.sol#431-435):",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 24
+    },
+    {
+      "root_cause_key": "static:timestamp:src/core/MonetrixVault.sol:canKeeperBridge",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 600,
+      "function": "canKeeperBridge",
+      "impact": "Low",
+      "title": "timestamp: MonetrixVault.canKeeperBridge() (src/core/MonetrixVault.sol#600-604) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 25
+    },
+    {
+      "root_cause_key": "static:timestamp:src/core/MonetrixVault.sol:keeperBridge",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/core/MonetrixVault.sol",
+      "line": 223,
+      "function": "keeperBridge",
+      "impact": "Low",
+      "title": "timestamp: MonetrixVault.keeperBridge(MonetrixVault.BridgeTarget) (src/core/MonetrixVault.sol#223-235) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 26
+    },
+    {
+      "root_cause_key": "static:timestamp:src/core/MonetrixAccountant.sol:initializeSettlement",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/core/MonetrixAccountant.sol",
+      "line": 311,
+      "function": "initializeSettlement",
+      "impact": "Low",
+      "title": "timestamp: MonetrixAccountant.initializeSettlement() (src/core/MonetrixAccountant.sol#311-316) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 27
+    },
+    {
+      "root_cause_key": "static:timestamp:src/tokens/sUSDM.sol:claimUnstake",
+      "kind": "static",
+      "check": "timestamp",
+      "file": "src/tokens/sUSDM.sol",
+      "line": 219,
+      "function": "claimUnstake",
+      "impact": "Low",
+      "title": "timestamp: sUSDM.claimUnstake(uint256) (src/tokens/sUSDM.sol#219-230) uses timestamp for comparisons",
+      "found_by": [
+        "slither"
+      ],
+      "proven": false,
+      "in_scope": true,
+      "severity_hint": "Low",
+      "status": "LEAD",
+      "score": 2,
+      "rank": 28
+    }
+  ],
+  "repro_results": {},
+  "notes": [
+    "harness leaves 20/20 top promises unbound and undeclared: A06, X02, L09, L01, S03, G11, G01, G04, G08, A01, X01, T01, D01, G09, X05, T03, O04, O01, A05, R06",
+    "harness leaves 20/20 top promises unbound and undeclared: A06, X02, L09, L01, S03, G11, G01, G04, G08, A01, X01, T01, D01, G09, X05, T03, O04, O01, A05, R06",
+    "AI review: 39 claims, 39 with a replayed proof, 39 proven but not bound to a property: A-C01, A-C02, A-C03, A-C04, A-C05, A-C06, A-C07, A-C08, A-C09, A-C10, A-C11, A-C12, A-C13, A-C14, A-C15, A-C16, A-C17, A-C18, A-C19, A-C20, A-C21, C-01, C-02, C-03, C-04, C-05, D-01, D-02, D-03, D-04, D-05, D-06, D-07, D-08, D-09, D-10, D-11, D-12, D-13"
+  ],
+  "new_stages": {
+    "enabled": [],
+    "summary": {}
+  }
+}

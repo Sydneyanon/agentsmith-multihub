@@ -1,0 +1,22 @@
+# Reviewer A notes (mantra-dex)
+
+- Proof files: contracts/pool-manager/src/tests/hunt_a.rs (added `pub mod hunt_a;` to src/tests/mod.rs; own cw-multi-test harness `H`), contracts/farm-manager/tests/hunt_a_farm.rs. Added `osmosis-std.workspace = true` to pool-manager dev-dependencies (A-10 model).
+- LAST_CLAIMED_EPOCH is per user, not per (user, LP) (farm-manager state.rs:48). This is the common enabler of A-01/A-02/A-11; a fix of only the zero-division guard would still mis-pay A-01 (epoch E weight treated as 0).
+- A-01 and A-02 also break the Rewards query (validate_no_pending_rewards -> ClosePosition reverts); emergency unlock is the only exit (10% penalty in tests).
+- A-11 makes A-01/A-02 attacker-triggerable on demand for the cost of the farm fee + MIN_FARM_AMOUNT (refundable via close by the attacker).
+- A-03: create_pool accepts PoolType::ConstantProduct with 3-4 assets; first deposit share sqrt(d0*d1) also ignores the 3rd asset. assert_slippage_tolerance only rejects >2 assets when slippage is set.
+- A-04: control in the test shows a 6/6-dec stable pool is not exploitable the same way -> root cause is decimals, not just imbalance. Reverse direction (depositing the 6-dec asset) makes the depositor lose ~33%.
+- A-05: 3-asset stable swap quotes are identical whatever the third balance; did not build a profitable arbitrage (lead for a chain reviewer: combine A-05 with deposit/withdraw through compute_d).
+- A-06: Curve charges fee on imbalance in add_liquidity; here none. Same root as A-09 area (no imbalance handling).
+- A-10 model: real tokenfactory charges the whole denom_creation_fee list (osmosis-std doc line 36-38). With a 2-coin fee, honest creators paying everything are REJECTED (InvalidPoolCreationFee), only the underpay passes.
+- Single-side provision: odd deposit leaves 1 unit in contract outside the pool ledger (seen in A-17 test: spent 200000001).
+- swap/router: protocol+burn fee taken from ask asset and removed from pool ledger; extra_fees stay in pool (behave like swap fee); not a bug.
+- compute_offer_amount (CP reverse simulation) ignores extra_fees in fee amounts it returns (only sums them into commission); query-only.
+- Farm owner close_farm takes already-accrued-but-unclaimed user rewards (A-S18, dropped trusted-role-only per README). Known issue covers expired farms only.
+- Farm can start in the past, so emissions are assigned to past epochs; users with LAST_CLAIMED after those epochs never get them (owner reclaims on close).
+- expand_farm on an ended-but-not-expired farm extends end epoch; emissions for already-passed epochs are only claimable by users who have not claimed past them.
+- Emergency penalty split counts ALL farms on the LP incl. not-started/expired ones; spam farms (known issue) also dilute owner share.
+- Penalty / swap Decimal (not Decimal256) overflows at 3.4e20: A-13, A-15. Fee::compute and calculate_weight use Decimal256 (fine).
+- Epoch manager / fee collector: owner-only config, nothing found for unprivileged users.
+- validate_fees_are_paid when pool-fee denom == only TF fee denom uses must_pay -> extra denoms rejected; fine.
+- Rough tokens used: ~230k.

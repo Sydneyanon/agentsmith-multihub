@@ -1,0 +1,19 @@
+{
+ "what": "Part 1a: every graded practice claim found (sure tier, judge's-call tier, or the single-tier claims of runs before the drop rule)",
+ "date": "2026-12-09",
+ "sources_searched": ["hunt-engine/practice/grades/* (branch claude/practice-6)", "hunt-engine/practice/sealed/06-2025-07-cap", "origin/claude/hunt-engine-blind3 (same 01-05 grade files, no claim archives outside holdout-runs, which are sealed and not read)", "origin/claude/rust-track: hunt-engine/practice/grades/rust-01..03 (rust-track/runs/ archives are not committed: only one-line claim summaries survive)"],
+ "rows": [
+  {"run": "06 2025-07-cap (Sherlock, Solidity)", "claims": 36, "sure": 2, "judges_call": 34, "matched": 10, "unmatched": 26, "per_claim_labels": true, "claim_text_test_code_available": true, "used_in_gate_study": true},
+  {"run": "01 karak (C4, Solidity, no tiers)", "claims": 3, "matched": 2, "unmatched": 1, "per_claim_labels": true, "claim_text_test_code_available": false, "used_in_gate_study": false},
+  {"run": "02 wildcat (C4, Solidity, no tiers)", "claims": 3, "matched": 1, "unmatched": 2, "per_claim_labels": true, "claim_text_test_code_available": false, "used_in_gate_study": false},
+  {"run": "03 munchables (C4, Solidity, no tiers)", "claims": 4, "matched": 4, "unmatched": 0, "per_claim_labels": true, "claim_text_test_code_available": false, "used_in_gate_study": false},
+  {"run": "04 loopfi (C4, Solidity, no tiers)", "claims": 8, "matched": 3, "unmatched": 5, "per_claim_labels": true, "claim_text_test_code_available": false, "used_in_gate_study": false},
+  {"run": "05 basin (C4, Solidity, no tiers)", "claims": 4, "matched": 3, "unmatched": 1, "per_claim_labels": true, "claim_text_test_code_available": false, "used_in_gate_study": false},
+  {"run": "rust-01 pump-science (C4, Solana, no tiers)", "claims": 5, "matched": 2, "unmatched": 3, "per_claim_labels": true, "claim_text_test_code_available": false, "used_in_gate_study": false},
+  {"run": "rust-02 woofi-solana (C4, Solana, no tiers)", "claims": 4, "matched": 3, "unmatched": 1, "per_claim_labels": true, "claim_text_test_code_available": false, "used_in_gate_study": false},
+  {"run": "rust-03 coded-estate (C4, CosmWasm) sure/main tier", "claims": 15, "matched": 11, "unmatched": 4, "per_claim_labels": true, "claim_text_test_code_available": false, "used_in_gate_study": false},
+  {"run": "rust-03 coded-estate judge's-call tier", "claims": 18, "matched": "1 new bug (A-S01 -> M-09) + 3 overlapping already-found bugs; the other ids are not listed", "per_claim_labels": false, "claim_text_test_code_available": false, "used_in_gate_study": false}
+ ],
+ "totals": {"labelled_claims_with_per_claim_label": 82, "of_which_gateable": 36, "labelled_only_in_aggregate": 18},
+ "note": "Only practice 6 kept the claim text, the proof test and a buildable copy of the code, so only its 36 claims could be given to blind reviewers. The other 46 per-claim-labelled claims (and Coded Estate's 18 aggregate-labelled ones) survive as one-line summaries in the grade files; a gate that needs evidence cannot be applied to a one-liner. LoopFi and Basin's 6 unmatched claims were already re-checked by hand (grades/unmatched-claims-check.json): 1 valid-unlisted, 3 low-or-QA, 2 invalid, which agrees with the premise that replaying is not validity. Fix for the future: rust-track/tools/archive_run.sh output and practice run folders should be committed with the seal."
+}

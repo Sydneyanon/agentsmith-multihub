@@ -1,0 +1,828 @@
+{
+ "facts": [
+  {
+   "fact": "F-01",
+   "next": "Anyone can freeze repay/liquidate/borrow for an agent by driving availableBalance to 0 (realizeInterest) while restaker interest > 0",
+   "combines_with": "F-28/F-49 (realizeInterest empties the vault), interest accrues, agent goes unhealthy",
+   "last_in_line": "Liquidator/agent whose tx reverts; cUSD holders if the debt goes bad meanwhile",
+   "repeat": "Re-armed every time available hits 0; undone by anyone minting 1 wei of the asset",
+   "note": "Chain F-01+F-49 is exactly A's test_A02b: restates A-C01, not a new claim"
+  },
+  {
+   "fact": "F-02",
+   "next": "Agent (or anyone) can zero small restaker accruals each block",
+   "combines_with": "F-14/F-42 (each poke also refreshes the debt rate), F-03 (each mint pokes VaultAdapter)",
+   "last_in_line": "Restakers lose the floored part",
+   "repeat": "Every block; <=1 wei/block for large debts, 100% for debts whose per-block accrual <1 wei",
+   "note": "restates A-C02"
+  },
+  {
+   "fact": "F-03",
+   "next": "Caller keeps utilization multiplier frozen",
+   "combines_with": "F-02 poke path reaches DebtToken.mint -> utilizationRate -> VaultAdapter.rate",
+   "last_in_line": "stcUSD holders get lower utilization interest",
+   "repeat": "every block",
+   "note": "restates A-C03"
+  },
+  {
+   "fact": "F-04",
+   "next": "Utilization rate 0 while above kink",
+   "combines_with": "F-03",
+   "last_in_line": "stcUSD holders (yield)",
+   "repeat": "until utilization dips below kink",
+   "note": "restates A-C04"
+  },
+  {
+   "fact": "F-05",
+   "next": "Agent with debt in reserve id>=128 has that debt ignored in health",
+   "combines_with": "admin lists >128 assets",
+   "last_in_line": "vault/cUSD holders (uncounted debt)",
+   "repeat": "per asset above 127",
+   "note": "restates A-C05"
+  },
+  {
+   "fact": "F-06",
+   "next": "Anyone can redirect stranded rewards to any agent's stakers",
+   "combines_with": "dead-debt agent + permissionless realizeRestakerInterest (D-03): vault lends new USDC into Delegation at will",
+   "last_in_line": "cUSD holders (vault liquidity lent out on dead debt), rightful restakers",
+   "repeat": "repeatable forever while debt outstanding",
+   "note": "NEW chain claim D-03"
+  },
+  {
+   "fact": "F-07",
+   "next": "Liquidators can liquidate instantly on a second dip",
+   "combines_with": "price moves twice within expiry; F-10",
+   "last_in_line": "agent/restakers slashed without grace",
+   "repeat": "each dip within window",
+   "note": "restates A-C07"
+  },
+  {
+   "fact": "F-08",
+   "next": "Burn/borrow needing strategy funds reverts while yield unrealized",
+   "combines_with": "strategy yield accrues (ordinary); reserve>0 widens the trigger (D-08)",
+   "last_in_line": "burner/borrower blocked until someone calls Vault.realizeInterest",
+   "repeat": "re-arms as yield accrues",
+   "note": "D-08 shows the non-redeem-all branch: same root cause, wider trigger"
+  },
+  {
+   "fact": "F-09",
+   "next": "Minter splits to pay less fee",
+   "combines_with": "slopes > 0",
+   "last_in_line": "insurance fund loses fee",
+   "repeat": "every mint/burn",
+   "note": "restates A-C09"
+  },
+  {
+   "fact": "F-10",
+   "next": "More liquidation rounds needed",
+   "combines_with": "F-07",
+   "last_in_line": "agent stays liquidatable",
+   "repeat": "each liquidation",
+   "note": "restates A-C10"
+  },
+  {
+   "fact": "F-11",
+   "next": "No one is paid to liquidate an underwater agent",
+   "combines_with": "delegation withdrawn (coverage 0) -> debt stays, interest keeps being realized (D-02, D-03)",
+   "last_in_line": "cUSD holders: vault liquidity leaves as interest on dead debt",
+   "repeat": "grows with time",
+   "note": "links into D-02/D-03"
+  },
+  {
+   "fact": "F-12",
+   "next": "Partial repay/liquidation reverts",
+   "combines_with": "admin raises minBorrow",
+   "last_in_line": "agent must repay in full",
+   "repeat": "until minBorrow lowered",
+   "note": "restates A-C12"
+  },
+  {
+   "fact": "F-13",
+   "next": "Repay/liquidate blocked by protocol pause",
+   "combines_with": "interest accrues; D-01 shows the per-asset pause does the same",
+   "last_in_line": "agent accrues interest, bad debt can form",
+   "repeat": "while paused",
+   "note": "D-01 is a different pause (asset level) with a different code path"
+  },
+  {
+   "fact": "F-14",
+   "next": "Stale debt rate persists",
+   "combines_with": "rate oracle moves; F-02 poke refreshes it",
+   "last_in_line": "stcUSD holders or agents depending on direction",
+   "repeat": "until next mint/burn",
+   "note": "restates A-C14"
+  },
+  {
+   "fact": "F-15",
+   "next": "Holders can still exit into a paused asset",
+   "combines_with": "D-01: the same asset pause blocks repay/liquidate, so exits drain liquidity that repayments cannot refill",
+   "last_in_line": "last cUSD holders wanting that asset",
+   "repeat": "while paused",
+   "note": "feeds D-01"
+  },
+  {
+   "fact": "F-16",
+   "next": "Last holder burns without fee",
+   "combines_with": "none found",
+   "last_in_line": "insurance fund (dust)",
+   "repeat": "once",
+   "note": "restates A-C16"
+  },
+  {
+   "fact": "F-17",
+   "next": "Redeem reverts when one asset is fully lent",
+   "combines_with": "D-02 (dead-debt interest drains an asset to 0 available) -> redeem blocked for everyone",
+   "last_in_line": "all cUSD holders using redeem",
+   "repeat": "while available==0",
+   "note": "end state of D-02"
+  },
+  {
+   "fact": "F-18",
+   "next": "getPrice reverts instead of using backup",
+   "combines_with": "feed with future timestamp",
+   "last_in_line": "all users of that price",
+   "repeat": "while feed is ahead",
+   "note": "restates A-C18"
+  },
+  {
+   "fact": "F-19",
+   "next": "Real rewards wait up to 24h",
+   "combines_with": "repeat every 24h: each attacker notify also picks up the real rewards, so delay is bounded",
+   "last_in_line": "stakers (delay only)",
+   "repeat": "every 24h, bounded delay",
+   "note": "restates A-C19; repetition tested by reasoning on code: notify takes the whole balance diff"
+  },
+  {
+   "fact": "F-20",
+   "next": "Remaining fee assets need a new auction cycle",
+   "combines_with": "buyer picks subset",
+   "last_in_line": "stakers get paid later",
+   "repeat": "every buy",
+   "note": "restates A-C20"
+  },
+  {
+   "fact": "F-21",
+   "next": "Slashed collateral of that operator goes elsewhere",
+   "combines_with": "vault owner sets operatorNetworkReceiver",
+   "last_in_line": "liquidator/middleware (transfer fails) ",
+   "repeat": "per vault",
+   "note": "restates A-C21; needs real Symbiotic"
+  },
+  {
+   "fact": "F-22",
+   "next": "256th asset cannot be listed",
+   "combines_with": "F-05",
+   "last_in_line": "none",
+   "repeat": "once",
+   "note": "restates A-C22"
+  },
+  {
+   "fact": "F-23",
+   "next": "same as F-02",
+   "combines_with": "see F-02",
+   "last_in_line": "see F-02",
+   "repeat": "see F-02",
+   "note": "seen-low twin of F-02"
+  },
+  {
+   "fact": "F-24",
+   "next": "same as F-06",
+   "combines_with": "see F-06",
+   "last_in_line": "see F-06",
+   "repeat": "see F-06",
+   "note": "seen-low twin of F-06"
+  },
+  {
+   "fact": "F-25",
+   "next": "same as F-07",
+   "combines_with": "see F-07",
+   "last_in_line": "see F-07",
+   "repeat": "see F-07",
+   "note": "seen-low twin of F-07"
+  },
+  {
+   "fact": "F-26",
+   "next": "same as F-12",
+   "combines_with": "see F-12",
+   "last_in_line": "see F-12",
+   "repeat": "see F-12",
+   "note": "seen-low twin of F-12"
+  },
+  {
+   "fact": "F-27",
+   "next": "same as F-10",
+   "combines_with": "see F-10",
+   "last_in_line": "see F-10",
+   "repeat": "see F-10",
+   "note": "seen-low twin of F-10"
+  },
+  {
+   "fact": "F-28",
+   "next": "Anyone moves accrued interest out of the vault to the fee auction now",
+   "combines_with": "agent with no coverage (dead debt): interest is realized on a loan that is never repaid (D-02)",
+   "last_in_line": "cUSD holders: available balance of the asset goes to 0",
+   "repeat": "repeat monthly until vault asset is empty (test: 2000 USDC in 11 months)",
+   "note": "NEW chain claim D-02"
+  },
+  {
+   "fact": "F-29",
+   "next": "same as F-09",
+   "combines_with": "see F-09",
+   "last_in_line": "see F-09",
+   "repeat": "see F-09",
+   "note": "seen-low twin of F-09"
+  },
+  {
+   "fact": "F-30",
+   "next": "same as F-16",
+   "combines_with": "see F-16",
+   "last_in_line": "see F-16",
+   "repeat": "see F-16",
+   "note": "seen-low twin of F-16"
+  },
+  {
+   "fact": "F-31",
+   "next": "same as F-15",
+   "combines_with": "see F-15",
+   "last_in_line": "see F-15",
+   "repeat": "see F-15",
+   "note": "seen-low twin of F-15"
+  },
+  {
+   "fact": "F-32",
+   "next": "same as F-08",
+   "combines_with": "see F-08",
+   "last_in_line": "see F-08",
+   "repeat": "see F-08",
+   "note": "seen-low twin of F-08"
+  },
+  {
+   "fact": "F-33",
+   "next": "same as F-22",
+   "combines_with": "see F-22",
+   "last_in_line": "see F-22",
+   "repeat": "see F-22",
+   "note": "seen-low twin of F-22"
+  },
+  {
+   "fact": "F-34",
+   "next": "same as F-05",
+   "combines_with": "see F-05",
+   "last_in_line": "see F-05",
+   "repeat": "see F-05",
+   "note": "seen-low twin of F-05"
+  },
+  {
+   "fact": "F-35",
+   "next": "same as F-04",
+   "combines_with": "see F-04",
+   "last_in_line": "see F-04",
+   "repeat": "see F-04",
+   "note": "seen-low twin of F-04"
+  },
+  {
+   "fact": "F-36",
+   "next": "same as F-03",
+   "combines_with": "see F-03",
+   "last_in_line": "see F-03",
+   "repeat": "see F-03",
+   "note": "seen-low twin of F-03"
+  },
+  {
+   "fact": "F-37",
+   "next": "same as F-18",
+   "combines_with": "see F-18",
+   "last_in_line": "see F-18",
+   "repeat": "see F-18",
+   "note": "seen-low twin of F-18"
+  },
+  {
+   "fact": "F-38",
+   "next": "same as F-19",
+   "combines_with": "see F-19",
+   "last_in_line": "see F-19",
+   "repeat": "see F-19",
+   "note": "seen-low twin of F-19"
+  },
+  {
+   "fact": "F-39",
+   "next": "same as F-20",
+   "combines_with": "see F-20",
+   "last_in_line": "see F-20",
+   "repeat": "see F-20",
+   "note": "seen-low twin of F-20"
+  },
+  {
+   "fact": "F-40",
+   "next": "same as F-21",
+   "combines_with": "see F-21",
+   "last_in_line": "see F-21",
+   "repeat": "see F-21",
+   "note": "seen-low twin of F-21"
+  },
+  {
+   "fact": "F-41",
+   "next": "If Symbiotic slashes less than requested the transfer reverts",
+   "combines_with": "rounding inside Symbiotic vault.onSlash",
+   "last_in_line": "liquidator (liquidation reverts)",
+   "repeat": "each liquidation",
+   "note": "untested: needs real Symbiotic (not deployable offline in budget)"
+  },
+  {
+   "fact": "F-42",
+   "next": "same as F-14",
+   "combines_with": "see F-14",
+   "last_in_line": "see F-14",
+   "repeat": "see F-14",
+   "note": "seen-low twin of F-14"
+  },
+  {
+   "fact": "F-43",
+   "next": "same as F-13",
+   "combines_with": "see F-13",
+   "last_in_line": "see F-13",
+   "repeat": "see F-13",
+   "note": "seen-low twin of F-13"
+  },
+  {
+   "fact": "F-44",
+   "next": "same as F-17",
+   "combines_with": "see F-17",
+   "last_in_line": "see F-17",
+   "repeat": "see F-17",
+   "note": "seen-low twin of F-17"
+  },
+  {
+   "fact": "F-45",
+   "next": "same as F-11",
+   "combines_with": "see F-11",
+   "last_in_line": "see F-11",
+   "repeat": "see F-11",
+   "note": "seen-low twin of F-11"
+  },
+  {
+   "fact": "F-46",
+   "next": "Reward array grows",
+   "combines_with": "F-02 poke",
+   "last_in_line": "restakers pay more gas to claim",
+   "repeat": "every poke",
+   "note": "untested: needs real DefaultStakerRewards"
+  },
+  {
+   "fact": "F-47",
+   "next": "Next depositors get rounded shares",
+   "combines_with": "rewards notified at zero/dust supply (no attacker needed)",
+   "last_in_line": "stakers depositing after: lose up to one share (~T) each",
+   "repeat": "every deposit while share price is huge",
+   "note": "tested: D-06 (test_D05, test_D05b)"
+  },
+  {
+   "fact": "F-48",
+   "next": "distributeRewards reverts",
+   "combines_with": "staker-rewards admin raises fee",
+   "last_in_line": "repay/liquidate callers",
+   "repeat": "while fee > feeAllowed",
+   "note": "untested: needs real DefaultStakerRewards"
+  },
+  {
+   "fact": "F-49",
+   "next": "same as F-28",
+   "combines_with": "same as F-28",
+   "last_in_line": "same as F-28",
+   "repeat": "same as F-28",
+   "note": "NEW chain claim D-02"
+  },
+  {
+   "fact": "F-50",
+   "next": "Fuzzer property on Delegation.distributeRewards",
+   "combines_with": "explained by F-06 (whole balance sent, coverage==0 early return)",
+   "last_in_line": "see F-06",
+   "repeat": "see F-06",
+   "note": "explained by A-C06 / D-03"
+  },
+  {
+   "fact": "F-51",
+   "next": "Fuzzer property on VaultAdapter.rate",
+   "combines_with": "explained by F-03/F-04",
+   "last_in_line": "see F-03",
+   "repeat": "see F-03",
+   "note": "explained by A-C03/A-C04"
+  },
+  {
+   "fact": "F-52",
+   "next": "nothing new: from is params.caller == msg.sender in Lender.repay/liquidate: not arbitrary; checked in code",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-53",
+   "next": "nothing new: external calls go to trusted vault/strategy/oracle; no untrusted callback found; standard ERC20 only per README",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-54",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-55",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-56",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-57",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-58",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-59",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-60",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-61",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-62",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-63",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-64",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-65",
+   "next": "nothing new: precision loss is < 1e-8 USD per call (value kept in 8 decimals) or part of F-03 truncation; does not scale per call beyond dust",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-66",
+   "next": "nothing new: strict equality is on timestamps/zero checks; D-10 shows the totalDebt==0 division, otherwise benign",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-67",
+   "next": "nothing new: strict equality is on timestamps/zero checks; D-10 shows the totalDebt==0 division, otherwise benign",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-68",
+   "next": "nothing new: strict equality is on timestamps/zero checks; D-10 shows the totalDebt==0 division, otherwise benign",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-69",
+   "next": "nothing new: strict equality is on timestamps/zero checks; D-10 shows the totalDebt==0 division, otherwise benign",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-70",
+   "next": "nothing new: strict equality is on timestamps/zero checks; D-10 shows the totalDebt==0 division, otherwise benign",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-71",
+   "next": "nothing new: removeAsset needs debt totalSupply==0; leftover unrealizedInterest/lastRealizationTime are 0 or harmless on re-add (checked by reading repay)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-72",
+   "next": "nothing new: external calls go to trusted vault/strategy/oracle; no untrusted callback found; standard ERC20 only per README",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-73",
+   "next": "nothing new: external calls go to trusted vault/strategy/oracle; no untrusted callback found; standard ERC20 only per README",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-74",
+   "next": "nothing new: external calls go to trusted vault/strategy/oracle; no untrusted callback found; standard ERC20 only per README",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-75",
+   "next": "nothing new: zero-initialised local by design",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-76",
+   "next": "nothing new: zero-initialised local by design",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-77",
+   "next": "nothing new: zero-initialised local by design",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-78",
+   "next": "nothing new: zero-initialised local by design",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-79",
+   "next": "nothing new: zero-initialised local by design",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-80",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-81",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-82",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-83",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-84",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-85",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-86",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-87",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-88",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-89",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-90",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-91",
+   "next": "nothing new: ignored values are not needed, except ISlasher.slash return (F-41/F-86, untested)",
+   "combines_with": "none found",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "static lead checked by reading the cited function"
+  },
+  {
+   "fact": "F-92",
+   "next": "Buyer takes all fee assets for the decayed price; price doubles",
+   "combines_with": "F-20; buyer bundles Lender.realizeInterest + buy to enlarge the lot (D-02 feeds the auction from dead debt)",
+   "last_in_line": "stakers if lot sells cheap; cUSD holders in D-02",
+   "repeat": "every auction",
+   "note": "no new root cause found in buy()"
+  },
+  {
+   "fact": "F-93",
+   "next": "divest() pulls from strategy and decrements loaned",
+   "combines_with": "F-08, reserve top-up (D-08)",
+   "last_in_line": "burner/borrower reverts",
+   "repeat": "whenever yield unrealized",
+   "note": "D-08"
+  }
+ ],
+ "chains": [
+  {
+   "id": "CH-1",
+   "links": [
+    "F-15",
+    "F-31",
+    "F-13"
+   ],
+   "end_impact": "Vault.pauseAsset blocks repay+liquidation of that asset while interest accrues",
+   "status": "proven",
+   "claim": "D-01"
+  },
+  {
+   "id": "CH-2",
+   "links": [
+    "F-11",
+    "F-45",
+    "F-28",
+    "F-49",
+    "F-17"
+   ],
+   "end_impact": "dead-debt interest realized by anyone drains the asset's whole available balance to the fee auction",
+   "status": "proven",
+   "claim": "D-02"
+  },
+  {
+   "id": "CH-3",
+   "links": [
+    "F-06",
+    "F-24",
+    "F-11"
+   ],
+   "end_impact": "vault USDC lent as restaker interest on dead debt and routed to another agent's stakers",
+   "status": "proven",
+   "claim": "D-03"
+  },
+  {
+   "id": "CH-4",
+   "links": [
+    "F-01",
+    "F-28"
+   ],
+   "end_impact": "liquidation DoS via realizeInterest",
+   "status": "restates A-C01 (A test_A02b)",
+   "claim": null
+  },
+  {
+   "id": "CH-5",
+   "links": [
+    "F-02",
+    "F-14",
+    "F-03"
+   ],
+   "end_impact": "poking realizeRestakerInterest also freezes VaultAdapter multiplier",
+   "status": "restates A-C02/A-C03",
+   "claim": null
+  }
+ ],
+ "unproven_chains": [
+  {
+   "id": "UC-1",
+   "links": [
+    "F-11",
+    "F-45"
+   ],
+   "chain": "restaker requests full Symbiotic withdrawal right after agent borrows -> coverage (stake now) = 0 -> emergency liquidation pays zero bonus although old-timestamp slashable collateral still exists -> if nobody liquidates at par within ~2 delegation epochs the collateral becomes unslashable -> 100% bad debt",
+   "failed_link": "needs real Symbiotic vault/delegator/slasher (stake drop on withdrawal, slashableStake at capture timestamp); mock middleware does not model time",
+   "seen_id": "D-S11"
+  },
+  {
+   "id": "UC-2",
+   "links": [
+    "F-21",
+    "F-40"
+   ],
+   "chain": "several agents registered on one NETWORK_RESTAKE vault each see the full vault stake as coverage (own subnetwork each) -> total borrows exceed collateral -> slashing one agent removes the others' coverage",
+   "failed_link": "needs real Symbiotic NetworkRestakeDelegator; only admin can register agents",
+   "seen_id": "D-S12"
+  }
+ ]
+}

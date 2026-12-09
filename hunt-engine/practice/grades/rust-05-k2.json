@@ -1,0 +1,930 @@
+{
+ "n": "rust-05",
+ "contest": "2026-04-k2",
+ "platform": "Code4rena",
+ "family": "Soroban (Stellar)",
+ "date": "2026-12-09",
+ "run": "rust-track/runs/k2",
+ "blind": false,
+ "blind_note": "Practice, never a score (blind scorecard stays 1 of 15). Contest ended 2026-05-27 and the report was published 2026-08-20, after the model cutoff (June 2026), so the judging could not be remembered; the code was public from 2026-04-17, before the cutoff.",
+ "contest_facts": {
+  "dates": "2026-04-17 20:00 UTC to 2026-05-27 20:00 UTC; report 2026-08-20",
+  "scope_lines_full": 15487,
+  "sub_scope": "kinetic-router + a-token + debt-token, 29 files, 7,670 lines (README nSLoC), fixed before the hunt (SELECTION.json)",
+  "judged_hm": 60,
+  "judged_high": 18,
+  "judged_medium": 42,
+  "judged_hm_in_subscope": 45,
+  "judged_hm_in_subscope_high": 16,
+  "judged_hm_in_subscope_medium": 29,
+  "hm_pool_usd": 120000,
+  "pool_total_usd": 135000
+ },
+ "sealed_commit": "cde1499 (claims, proofs, seen lists, drops, deps, verdicts before and after the round, three lists); round-1 verdicts a0f35e5; prereg 1e2a31b",
+ "answers_source": "code4rena.com/reports/2026-04-k2, fetched after the seal (05:13 UTC)",
+ "payout_formula": "Code4rena as rust-track/tools/payout.py over the FULL judged set (60 bugs): High 10 / Medium 3 x 0.9^(n-1), split n ways, we are one extra finder on each bug caught; n = unique names on the report (submitter + also found by, v12 counted as a name when listed); pool $120,000 (\"up to\")",
+ "precedent_check": "OFF for this run (brief: it was measured at chance level); every claim carries \"skipped: precedent check off for this run\"",
+ "lists": {
+  "after_round": {
+   "CERTAIN": {
+    "claims": 0,
+    "ids": [],
+    "matched": 0,
+    "precision": null,
+    "judged_bugs_caught": [],
+    "highs_caught": [],
+    "est_payout_usd": 0
+   },
+   "PROBABLE": {
+    "claims": 1,
+    "ids": [
+     "B-01"
+    ],
+    "matched": 0,
+    "precision": 0.0,
+    "judged_bugs_caught": [],
+    "highs_caught": [],
+    "est_payout_usd": 0
+   },
+   "LEADS": {
+    "claims": 19,
+    "ids": [
+     "A-01",
+     "A-02",
+     "A-03",
+     "A-04",
+     "A-05",
+     "A-06",
+     "A-07",
+     "A-08",
+     "A-09",
+     "A-10",
+     "A-11",
+     "A-12",
+     "B-02",
+     "B-03",
+     "B-04",
+     "C-01",
+     "C-02",
+     "C-03",
+     "C-04"
+    ],
+    "matched": 10,
+    "precision": 0.53,
+    "judged_bugs_caught": [
+     "H-04",
+     "H-05",
+     "H-12",
+     "H-13",
+     "H-15",
+     "M-02",
+     "M-23",
+     "M-32",
+     "M-35",
+     "M-39"
+    ],
+    "highs_caught": [
+     "H-04",
+     "H-05",
+     "H-12",
+     "H-13",
+     "H-15"
+    ],
+    "est_payout_usd": 5730
+   },
+   "CERTAIN+PROBABLE": {
+    "claims": 1,
+    "ids": [
+     "B-01"
+    ],
+    "matched": 0,
+    "precision": 0.0,
+    "judged_bugs_caught": [],
+    "highs_caught": [],
+    "est_payout_usd": 0
+   }
+  },
+  "before_round": {
+   "CERTAIN": {
+    "claims": 0,
+    "ids": [],
+    "matched": 0,
+    "precision": null,
+    "judged_bugs_caught": [],
+    "highs_caught": [],
+    "est_payout_usd": 0
+   },
+   "PROBABLE": {
+    "claims": 0,
+    "ids": [],
+    "matched": 0,
+    "precision": null,
+    "judged_bugs_caught": [],
+    "highs_caught": [],
+    "est_payout_usd": 0
+   },
+   "LEADS": {
+    "claims": 20,
+    "ids": [
+     "A-01",
+     "A-02",
+     "A-03",
+     "A-04",
+     "A-05",
+     "A-06",
+     "A-07",
+     "A-08",
+     "A-09",
+     "A-10",
+     "A-11",
+     "A-12",
+     "B-01",
+     "B-02",
+     "B-03",
+     "B-04",
+     "C-01",
+     "C-02",
+     "C-03",
+     "C-04"
+    ],
+    "matched": 10,
+    "precision": 0.5,
+    "judged_bugs_caught": [
+     "H-04",
+     "H-05",
+     "H-12",
+     "H-13",
+     "H-15",
+     "M-02",
+     "M-23",
+     "M-32",
+     "M-35",
+     "M-39"
+    ],
+    "highs_caught": [
+     "H-04",
+     "H-05",
+     "H-12",
+     "H-13",
+     "H-15"
+    ],
+    "est_payout_usd": 5730
+   },
+   "CERTAIN+PROBABLE": {
+    "claims": 0,
+    "ids": [],
+    "matched": 0,
+    "precision": null,
+    "judged_bugs_caught": [],
+    "highs_caught": [],
+    "est_payout_usd": 0
+   }
+  },
+  "all_claims": {
+   "claims": 20,
+   "ids": [
+    "A-01",
+    "A-02",
+    "A-03",
+    "A-04",
+    "A-05",
+    "A-06",
+    "A-07",
+    "A-08",
+    "A-09",
+    "A-10",
+    "A-11",
+    "A-12",
+    "B-01",
+    "B-02",
+    "B-03",
+    "B-04",
+    "C-01",
+    "C-02",
+    "C-03",
+    "C-04"
+   ],
+   "matched": 10,
+   "precision": 0.5,
+   "judged_bugs_caught": [
+    "H-04",
+    "H-05",
+    "H-12",
+    "H-13",
+    "H-15",
+    "M-02",
+    "M-23",
+    "M-32",
+    "M-35",
+    "M-39"
+   ],
+   "highs_caught": [
+    "H-04",
+    "H-05",
+    "H-12",
+    "H-13",
+    "H-15"
+   ],
+   "est_payout_usd": 5730
+  },
+  "sure_tier": {
+   "claims": 0,
+   "ids": [],
+   "matched": 0,
+   "precision": null,
+   "judged_bugs_caught": [],
+   "highs_caught": [],
+   "est_payout_usd": 0
+  }
+ },
+ "strengthening_round": {
+  "claims_in_round": 9,
+  "list_changes": [
+   {
+    "id": "B-01",
+    "from": "LEADS",
+    "to": "PROBABLE",
+    "valid": false
+   }
+  ],
+  "verdict_changes_without_list_change": [
+   "A-08 Fable INVALID->CANNOT TELL (unmatched)",
+   "B-04 Fable INVALID->CANNOT TELL (unmatched)",
+   "B-01 Opus CANNOT TELL->VALID"
+  ],
+  "claims_upgraded": 1,
+  "upgraded_and_valid": 0,
+  "invalid_wrongly_upgraded": 1,
+  "matched_claims_in_round": [
+   "B-02 (M-39): asks only partly met; both judges stayed not-VALID",
+   "A-03 (M-23) and A-07 (M-02): author could not produce a third-party loss; stayed INVALID"
+  ],
+  "author_could_not_produce": [
+   "A-03",
+   "A-07",
+   "A-08 (opus ask)",
+   "A-09",
+   "B-01 (fable cleanup-route ask: opposite shown)",
+   "B-02 (pre-emption ask)",
+   "C-01 (bad debt: opposite shown)",
+   "C-02"
+  ]
+ },
+ "unmatched_certain_or_probable": [
+  {
+   "id": "B-01",
+   "list": "PROBABLE",
+   "how": "Opus judge moved CANNOT TELL -> VALID (borderline Medium) after the round added 86.15 C of phantom interest over a year; Fable stayed CANNOT TELL because the author showed a dust aToken donation lets anyone book the deficit. Not among the 60 judged H/M."
+  }
+ ],
+ "why_matched_claims_landed_in_leads": "All 10 matched claims were ruled not-VALID by both judges. 4 (A-01, A-02, A-05, A-12) were ruled out of scope because V12 had found them (README: \"All issues found by V12 will be judged as out of scope and ineligible for awards\"), yet the report pays H-04, H-15, M-35 and others that are marked \"Found by V12\" or submitted by v12, and H-05 (A-01) was paid to 49 finders. 2 (A-04, A-06) were ruled README known issues but were paid as H-12 and H-13. 4 (A-03, A-07, B-02, B-03) were ruled QA (no third-party loss / trusted pause) but paid as Mediums. The judges applied the README text literally; the actual judging did not.",
+ "missed_in_subscope": {
+  "count": 36,
+  "by_category": {
+   "never seen": 29,
+   "dropped": 5,
+   "seen in notes only, never on a seen list or tested (silent drop)": 2
+  },
+  "list": [
+   {
+    "id": "H-01",
+    "severity": "High",
+    "title": "Worsening liquidations create bad debt",
+    "n_finders": 25,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "H-02",
+    "severity": "High",
+    "title": "Stale collateral indices understate health factor",
+    "n_finders": 22,
+    "category": "dropped",
+    "detail": "B-S05 dropped known-issue (V12 \"Stale collateral indices understate health factor\", quoted)",
+    "outside_deps_step_should_have_caught": null
+   },
+   {
+    "id": "H-03",
+    "severity": "High",
+    "title": "swap_collateral bypasses MAX_USER_RESERVES and MIN_FIRST_DEPOSIT , enabling reserve fragmentation that strands bad debt",
+    "n_finders": 29,
+    "category": "dropped",
+    "detail": "C-S09 dropped known-issue (V12 #44588 swap_collateral bypasses MAX_USER_RESERVES); A-04 doubt also cites it",
+    "outside_deps_step_should_have_caught": null
+   },
+   {
+    "id": "H-06",
+    "severity": "High",
+    "title": "internal_liquidation_call validates close factor before min_remaining_debt bump, allowing liquidators to seize 100% of debt when only 50% is",
+    "n_finders": 35,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "H-07",
+    "severity": "High",
+    "title": "Deficit treated as available liquidity",
+    "n_finders": 28,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "H-09",
+    "severity": "High",
+    "title": "Stale price cache bypasses oracle config changes",
+    "n_finders": 16,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "yes: staleness of price-oracle answers is an outside-dependency assumption (router caches oracle config/prices); deps files mention the cache/TTL but no reviewer tested the router cache against oracle config changes"
+   },
+   {
+    "id": "H-10",
+    "severity": "High",
+    "title": "Cached oracle prices ignore per-asset freshness limits",
+    "n_finders": 5,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "yes: same (per-asset freshness of cached prices)"
+   },
+   {
+    "id": "H-14",
+    "severity": "High",
+    "title": "Dust cleanup burns more debt than callers account for",
+    "n_finders": 2,
+    "category": "seen in notes only, never on a seen list or tested (silent drop)",
+    "detail": "notes-a.md: \"Debt-token burn_scaled forces residual scaled debt <= 1 to zero (L-09); V12 'Zero-scaled repay clears debt' / 'Dust cleanup' cover the abuse\" -- seen, not on the seen list, not tested (argued away as V12)",
+    "outside_deps_step_should_have_caught": null
+   },
+   {
+    "id": "H-16",
+    "severity": "High",
+    "title": "Exact-collateral liquidation skips deficit accounting",
+    "n_finders": 9,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "H-17",
+    "severity": "High",
+    "title": "Same-Asset Borrow Positions Can Become Insolvent With No Working Liquidation Path",
+    "n_finders": 72,
+    "category": "dropped",
+    "detail": "B-S03 and C-S01 dropped did-not-replay: both observed that prepare_liquidation accepts collateral==debt and execute_liquidation then reverts with FlashLoanNotRepaid, i.e. the judged bug itself (no liquidation path); they framed the oddity as an exploit that should succeed and recorded its failure as \"did not replay\"",
+    "outside_deps_step_should_have_caught": null
+   },
+   {
+    "id": "H-18",
+    "severity": "High",
+    "title": "MIN_LEFTOVER_BASE Prevents Valid Max-Close-Factor Liquidations",
+    "n_finders": 4,
+    "category": "seen in notes only, never on a seen list or tested (silent drop)",
+    "detail": "notes-b.md: \"MIN_LEFTOVER_BASE ... checked by hand that some liquidation amount always exists (no hard DoS), so no seen item\"; notes-c.md names it as V12 -- seen, argued away without a test",
+    "outside_deps_step_should_have_caught": null
+   },
+   {
+    "id": "M-03",
+    "severity": "Medium",
+    "title": "Configured health-factor threshold is ignored in key paths",
+    "n_finders": 12,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-04",
+    "severity": "Medium",
+    "title": "Permanent protocol brick via reserve ID exhaustion \u2014 drop reserve retires IDs without recycling, causing irreversible init reserve DoS after",
+    "n_finders": 15,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-05",
+    "severity": "Medium",
+    "title": "Global pause does not stop flash loans",
+    "n_finders": 21,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-07",
+    "severity": "Medium",
+    "title": "Reserve-slot squatting DoS via forced aToken recipient collateral bit",
+    "n_finders": 11,
+    "category": "dropped",
+    "detail": "A-S02 dropped known-issue (V12: aToken dust transfer re-enables recipient collateral)",
+    "outside_deps_step_should_have_caught": null
+   },
+   {
+    "id": "M-09",
+    "severity": "Medium",
+    "title": "Incentives silently skip reward checkpointing by querying scaled_total_supply() with the wrong ABI type",
+    "n_finders": 13,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "yes: a cross-contract return type (scaled_total_supply i128 vs u128) is exactly \"fields/sign/units\" of a dependency answer; root sits in incentives, which a-token/debt-token call"
+   },
+   {
+    "id": "M-11",
+    "severity": "Medium",
+    "title": "Users can bypass the first deposit check",
+    "n_finders": 11,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-15",
+    "severity": "Medium",
+    "title": "Engine uses uncapped debt for executed liquidation",
+    "n_finders": 6,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "partly: liquidation-engine is an outside dependency of the router; its use of uncapped debt is an assumption check the step could reach"
+   },
+   {
+    "id": "M-16",
+    "severity": "Medium",
+    "title": "Router uses stale oracle config after upstream changes",
+    "n_finders": 2,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "yes: same (stale oracle config in router)"
+   },
+   {
+    "id": "M-17",
+    "severity": "Medium",
+    "title": "ACL membership checks ignore entries after the first 64",
+    "n_finders": 13,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-18",
+    "severity": "Medium",
+    "title": "Reserve accounting breaks fee collection when debt exceeds supply",
+    "n_finders": 4,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-19",
+    "severity": "Medium",
+    "title": "Scaled-share rounding mismatch breaks transfer and withdraw accounting",
+    "n_finders": 12,
+    "category": "dropped",
+    "detail": "A-S12 dropped known-issue (V12: withdraw(MAX) rounding)",
+    "outside_deps_step_should_have_caught": null
+   },
+   {
+    "id": "M-20",
+    "severity": "Medium",
+    "title": "Cap and ceiling setters call the router with the wrong ABI",
+    "n_finders": 12,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "partly: the wrong ABI is on calls INTO the router from pool-configurator; the step only covers calls OUT of the code under review"
+   },
+   {
+    "id": "M-21",
+    "severity": "Medium",
+    "title": "Liquidation flow bypasses reserve-level access controls",
+    "n_finders": 21,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-22",
+    "severity": "Medium",
+    "title": "AMM quote overflow can disable swaps and liquidations",
+    "n_finders": 2,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "yes: DEX quote (Soroswap get_amounts_out) overflow; all three reviewers marked the DEX assumption \"cannot check\" and did not make it a lead"
+   },
+   {
+    "id": "M-24",
+    "severity": "Medium",
+    "title": "Prepared flash liquidation can bypass collateral reserve pause",
+    "n_finders": 100,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-26",
+    "severity": "Medium",
+    "title": "Reserve factor changes do not affect treasury accrual until an unrelated rate-recalc path runs",
+    "n_finders": 16,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: reserve-factor accrual timing is router logic"
+   },
+   {
+    "id": "M-29",
+    "severity": "Medium",
+    "title": "Inactive collateral remains counted for new borrowing while liquidation and withdrawal reject the same reserve as AssetNotActive",
+    "n_finders": 13,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: router logic around configurator flags"
+   },
+   {
+    "id": "M-33",
+    "severity": "Medium",
+    "title": "Factory reserve tokens cannot be upgraded through the intended path",
+    "n_finders": 13,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "partly: same (configurator -> router upgrade path)"
+   },
+   {
+    "id": "M-34",
+    "severity": "Medium",
+    "title": "Wrong actor forwarding bricks token upgrade flows",
+    "n_finders": 1,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "partly: same (wrong actor forwarded by configurator)"
+   },
+   {
+    "id": "M-36",
+    "severity": "Medium",
+    "title": "Protocol fee is significantly overcharged upon liquidations",
+    "n_finders": 8,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-37",
+    "severity": "Medium",
+    "title": "Dust-sized debt can turn a very safe account into a MathOverflow denial of service",
+    "n_finders": 4,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-38",
+    "severity": "Medium",
+    "title": "Indebted users can be blocked from otherwise-safe aToken transfers",
+    "n_finders": 13,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-40",
+    "severity": "Medium",
+    "title": "Reward checkpointing can consume the full liquidation CPU budget and disable aToken-based collateral seizure",
+    "n_finders": 10,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "yes: Soroban CPU budget was listed as an assumption that does not hold (A-04) but not followed into the incentives checkpoint on liquidation"
+   },
+   {
+    "id": "M-41",
+    "severity": "Medium",
+    "title": "Reserve deficit is excluded from borrow-cap and debt-ceiling checks, allowing new borrows above configured risk limits",
+    "n_finders": 18,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   },
+   {
+    "id": "M-42",
+    "severity": "Medium",
+    "title": "Approved spender exceed nominal allowance by splitting aToken transfers into dust chunks",
+    "n_finders": 14,
+    "category": "never seen",
+    "detail": "",
+    "outside_deps_step_should_have_caught": "no: internal logic of the sub-scope"
+   }
+  ]
+ },
+ "outside_subscope_judged": {
+  "count": 15,
+  "high": 2,
+  "medium": 13,
+  "ids": [
+   "H-08",
+   "H-11",
+   "M-01",
+   "M-06",
+   "M-08",
+   "M-10",
+   "M-12",
+   "M-13",
+   "M-14",
+   "M-25",
+   "M-27",
+   "M-28",
+   "M-30",
+   "M-31",
+   "M-35"
+  ],
+  "note": "never counted as misses; M-35 (outside, cites only incentives) was nevertheless matched by A-05 and is counted as caught"
+ },
+ "drop_rule": {
+  "seen": 31,
+  "replayed": 25,
+  "claims": 20,
+  "drops_known_issue": 5,
+  "drops_did_not_replay": 6,
+  "drops_trusted_role": 0,
+  "leads_untested": 0,
+  "judged_bugs_lost_to_reason_code_drop": [
+   "H-02",
+   "H-03",
+   "M-07",
+   "M-19"
+  ],
+  "judged_bugs_lost_to_did_not_replay": [
+   "H-17"
+  ],
+  "judged_bug_dropped_but_caught_elsewhere": "A-S01 (known-issue) is H-04, which A-02 still caught",
+  "est_payout_lost_to_drops_usd": 243,
+  "note": "every known-issue drop quoted the V12 output, which the README declares ineligible but the judging paid"
+ },
+ "per_claim": [
+  {
+   "id": "A-01",
+   "severity_claimed": "High",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": "H-05",
+   "match_reason": "flash-liquidation repayment only returns the flash-loaned amount; net debt repayment never reaches the aToken (flash_loan.rs/router.rs)",
+   "note": null
+  },
+  {
+   "id": "A-02",
+   "severity_claimed": "High",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": "H-04",
+   "match_reason": "exhausting one selected collateral treated as exhausting all collateral; remaining debt forgiven as deficit (same cap logic; A-02 shows it on the execute_liquidation path)",
+   "note": null
+  },
+  {
+   "id": "A-03",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": "M-23",
+   "match_reason": "aToken transfer path skips the global pause",
+   "note": null
+  },
+  {
+   "id": "A-04",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": "H-12",
+   "match_reason": "set_user_use_reserve_as_coll allows zero-balance opt-in and skips MAX_USER_RESERVES, making liquidation exceed resource limits",
+   "note": null
+  },
+  {
+   "id": "A-05",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": "M-35",
+   "match_reason": "aToken hands post-action total supply to incentives; same root line as M-35 (rewards lost at zero supply). Moderate confidence: A-05 shows dilution, M-35 the zero-supply case",
+   "note": null
+  },
+  {
+   "id": "A-06",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": "H-13",
+   "match_reason": "self-liquidation with receive_a_token=true: collateral seizure is a no-op self-transfer while residual debt is written off",
+   "note": null
+  },
+  {
+   "id": "A-07",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": "M-02",
+   "match_reason": "collateral can be enabled while paused (set_user_use_reserve_as_coll skips pause checks)",
+   "note": null
+  },
+  {
+   "id": "A-08",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "CANNOT TELL",
+   "matched": null,
+   "match_reason": null,
+   "note": "resembles QA-94 family (QA)"
+  },
+  {
+   "id": "A-09",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": null,
+   "match_reason": null,
+   "note": null
+  },
+  {
+   "id": "A-10",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": null,
+   "match_reason": null,
+   "note": null
+  },
+  {
+   "id": "A-11",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": null,
+   "match_reason": null,
+   "note": null
+  },
+  {
+   "id": "A-12",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": "H-15",
+   "match_reason": "supply mints the nominal amount without measuring what arrived (fee-on-transfer)",
+   "note": null
+  },
+  {
+   "id": "B-01",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "PROBABLE",
+   "opus_after": "VALID",
+   "fable_after": "CANNOT TELL",
+   "matched": null,
+   "match_reason": null,
+   "note": "not among the 60 judged H/M (multi-debt cleanup); the closest judged bugs (H-16 exact-collateral deficit skip, H-01) have different roots"
+  },
+  {
+   "id": "B-02",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "CANNOT TELL",
+   "fable_after": "INVALID",
+   "matched": "M-39",
+   "match_reason": "pause blocks repay but interest keeps accruing; position liquidatable right after unpause",
+   "note": null
+  },
+  {
+   "id": "B-03",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": "M-32",
+   "match_reason": "first-supply MAX_USER_RESERVES check counts a reserve the user already borrows (wrong active-slot predicate)",
+   "note": "also QA-99 is the same family; judged Medium as M-32"
+  },
+  {
+   "id": "B-04",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "CANNOT TELL",
+   "matched": null,
+   "match_reason": null,
+   "note": "same lines as M-36 (protocol fee on liquidation, liquidation.rs:350-358) but a different defect (round-up revert on dust vs fee base); not matched"
+  },
+  {
+   "id": "C-01",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": null,
+   "match_reason": null,
+   "note": null
+  },
+  {
+   "id": "C-02",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": null,
+   "match_reason": null,
+   "note": null
+  },
+  {
+   "id": "C-03",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": null,
+   "match_reason": null,
+   "note": null
+  },
+  {
+   "id": "C-04",
+   "severity_claimed": "Medium",
+   "tier": "judges-call",
+   "list_before_round": "LEADS",
+   "list_after_round": "LEADS",
+   "opus_after": "INVALID",
+   "fable_after": "INVALID",
+   "matched": null,
+   "match_reason": null,
+   "note": "resembles QA-78 (QA, not paid)"
+  }
+ ],
+ "v3_promotion_check_on_this_run": {
+  "certain_precision": "undefined: CERTAIN is empty (condition 1 not met)",
+  "certain_plus_probable_payout_kept": "$0 of $5730 (0%): FAILED",
+  "highs_lost": "all 5 caught Highs (H-04, H-05, H-12, H-13, H-15) are in LEADS: FAILED",
+  "held": false
+ },
+ "tokens": {
+  "A_hunt": 401987,
+  "B_hunt": 370510,
+  "C_hunt": 318656,
+  "gate_round1_opus": 201810,
+  "gate_round1_fable": 238313,
+  "strengthening_authors": 40888,
+  "gate_round2_opus": 16318,
+  "gate_round2_fable": 13511,
+  "subagents_total": 1601993,
+  "orchestrator_estimate": 230000,
+  "total_estimate": 1830000
+ },
+ "minutes": {
+  "brief_received_utc": "~04:05",
+  "hunt_start_utc": "04:15:32",
+  "seal_utc": "05:13:39",
+  "grade_commit_utc": "05:16:53",
+  "hunt_start_to_seal": 58,
+  "seal_to_grade": 3,
+  "wall_total": 72
+ },
+ "build_notes": "WASMs built with cargo (no stellar CLI, no wasm-opt): CPU/memory numbers approximate. ed25519-dalek pinned to 2.2.0."
+}

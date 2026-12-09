@@ -1,0 +1,249 @@
+[
+ {
+  "id": "A-08",
+  "asks": {
+   "opus": "a test where a third party (not the user) triggers the re-enable and the user then loses the re-enabled collateral in a liquidation, with the amount asserted",
+   "fable": "assert that the re-enabled B balance is then seized in a liquidation (N tokens lost) that could not have taken B had the user's disabled setting been kept"
+  },
+  "author": {
+   "result": "added",
+   "evidence_added": "New test drives the user's own swap_collateral that re-enables B, then a liquidation seizes B; a counterfactual run where the user keeps B disabled shows the same liquidation on B is refused. The opus ask (third party triggers the re-enable) could not be produced: swap_collateral requires caller.require_auth() and only acts on the caller's own position.",
+   "tests": [
+    "hunt_a08_swap_collateral_reenables_destination_s2_reenabled_b_is_seized"
+   ],
+   "what_the_test_now_asserts": "re-enabled path: liquidation_call(coll=B, debt=C, 1000 C) succeeds and bob's aB falls 59_970_000_000 -> 42_120_000_000 (1785 B seized); kept-disabled path: the same liquidation returns Err and aB stays 59_970_000_000. Caveat: in the counterfactual the position is still liquidatable via A, so the loss moves between assets rather than appearing from nothing."
+  },
+  "diff": "strengthening-files/diff-hunt_a.txt",
+  "before": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "after": {
+   "opus": "INVALID",
+   "fable": "CANNOT TELL"
+  },
+  "reason": {
+   "opus": "The new test asserts 1785 B seized at hunt_a.rs:669 and a refused liquidation on B with B disabled at :672. But the re-enable is the user's own swap_collateral and the position is still liquidatable via A, so the loss only moves between the user's own assets; my third-party ask was unmet.",
+   "fable": "New assertions 'before - after >= 1785 B' and '!ok2' with 'b2 == a2' meet my literal ask, moving INVALID to CANNOT TELL; not VALID because the counterfactual shows the loss only moves from A to B."
+  }
+ },
+ {
+  "id": "B-01",
+  "asks": {
+   "opus": "assert the C suppliers' extra loss in tokens caused by the stranded debt (e.g. last C withdrawer's shortfall after interest accrual exceeding the 400 C that a full-cleanup would book)",
+   "fable": "show the cleanup route fails too (transfer e.g. 1000 units of aToken A to the borrower, then liquidation_call(A, C) must NOT book the C remainder as deficit) and assert an incremental loss in tokens to C suppliers versus the booked-deficit case (e.g. liquidity index growth from the phantom debt after the time warp)"
+  },
+  "author": {
+   "result": "added",
+   "evidence_added": "New test points C at a RAY-scaled rate strategy with ~70% honest utilization and warps one year: the stranded 400 C grows to 486.15 C with deficit still 0, i.e. 86.15 C of phantom interest is credited to C suppliers. The fable cleanup-route ask could NOT be produced: a throwaway experiment showed the opposite (donating 1000 units of aToken A, about $0.00003, then liquidation_call(A,C) succeeds and books 399.99997 C as deficit), so that experiment was not kept as a proof.",
+   "tests": [
+    "hunt_b01_bad_debt_cleanup_ignores_other_debt_reserves_s2_phantom_interest"
+   ],
+   "what_the_test_now_asserts": "stranded C debt t0 = 400.0 C (4000000000), after 1y = 486.1462488 C (> t0 + 40 C), borrow rate 19.51%, C deficit == 0 throughout, total_collateral_base == 0. Caveat for the judges: anyone can clean the position by donating dust aToken collateral, so the stranding is avoidable at trivial cost."
+  },
+  "diff": "strengthening-files/diff-hunt_b.txt",
+  "before": {
+   "opus": "CANNOT TELL",
+   "fable": "CANNOT TELL"
+  },
+  "after": {
+   "opus": "VALID",
+   "fable": "CANNOT TELL"
+  },
+  "reason": {
+   "opus": "My ask was met: hunt_b.rs:340 asserts stranded C debt grows by >40 C in a year (measured 400 -> 486.15 C) with deficit 0. That is phantom interest that inflates C suppliers' unbacked claims and honest borrowers' rates beyond the 400 C a full cleanup would book. The author's caveat (a dust-aToken donation lets anyone clean it) keeps it borderline.",
+   "fable": "The new assertion 'stranded_t1 > stranded_t0 + 40 C' supports Medium, but strengthening-b.json admits the dust-donation cleanup works, confirming my rebuttal; the two cancel, verdict stays CANNOT TELL."
+  }
+ },
+ {
+  "id": "B-02",
+  "asks": {
+   "opus": "drive the HF drop through the real price feed path (Reflector/custom oracle, not set_manual_override by the oracle admin) and assert the borrower's repay submitted right after unpause cannot pre-empt the liquidation"
+  },
+  "author": {
+   "result": "added",
+   "evidence_added": "New test prices A through the price-oracle's custom-oracle resolution path (override cleared; feed = minimal SEP-40 lastprice model quoting oracle.rs:287-300, so the feed itself is mock-only) and repeats the pause, price drop, unpause, same-ledger liquidation. The pre-emption ask could not be produced: transaction ordering inside a ledger is decided by validators, not by contract code, and a repay ordered first after unpause would succeed.",
+   "tests": [
+    "hunt_b02_no_grace_period_after_unpause_s2_feed_price"
+   ],
+   "what_the_test_now_asserts": "get_custom_oracle(A) == feed, get_asset_price(A) == 0.93e14 from the feed; HF < 1 during the pause; repay(200 B) reverts while paused; after unpause, liquidation_call seizes 903.2258064 A (value $840) for 800 B (> 800 + 35 B). Ordering/pre-emption: not provable (could not produce)."
+  },
+  "diff": "strengthening-files/diff-hunt_b.txt",
+  "before": {
+   "opus": "CANNOT TELL",
+   "fable": "INVALID"
+  },
+  "after": {
+   "opus": "CANNOT TELL",
+   "fable": "INVALID"
+  },
+  "reason": {
+   "opus": "Half my ask was met: hunt_b.rs:431 shows the price comes through the custom-oracle resolution path, though from a mock SEP-40 feed, and :443 asserts the ~$40 bonus loss. The pre-emption part cannot be produced, and the verdict still rests on the Medium-vs-QA design call about a grace period after a trusted unpause.",
+   "fable": "New test hunt_b02_..._s2_feed_price (diff-hunt_b.txt:150-163) only replaces the manual override by a mock custom-oracle feed; pause/unpause are still trusted-role actions, repay-blocked-when-paused is still the README invariant, and the author could not show a repay cannot pre-empt the liquidation."
+  }
+ },
+ {
+  "id": "C-01",
+  "asks": {
+   "opus": "assert bad debt accrues because no liquidation path (including funded liquidation_call) can execute at full utilisation",
+   "fable": "measured CPU/memory under the network limit for the built-in DEX path (no handler) at full utilisation, plus an asserted bad-debt amount that liquidation_call with receive_a_token=true could not prevent"
+  },
+  "author": {
+   "result": "added (measurement) / could not produce (bad debt: the tests show the opposite)",
+   "evidence_added": "Added a sibling test on the built-in DEX path (swap_handler=None) against the real Soroswap router/factory/pair WASMs from TARGET/external: execute_liquidation reverts at full utilisation and the same authorization executes within the network limits once idle liquidity exists. The bad-debt asks could not be produced: a second sibling test shows a funded liquidation_call closes the position in both modes at full utilisation.",
+   "tests": [
+    "hunt_c01_flash_liquidation_blocked_at_full_utilisation_s2_builtin_dex_measured",
+    "hunt_c01_flash_liquidation_blocked_at_full_utilisation_s2_funded_liquidation_call_still_works"
+   ],
+   "what_the_test_now_asserts": "(1) With dex_router = real Soroswap router and no handler, execute_liquidation at 0 idle B returns Err(InsufficientFlashLoanLiquidity) and the 700 B debt is unchanged; after 700 B of idle liquidity is supplied the same call succeeds, debt = 0, measured cpu 29,018,203 < 100,000,000 and memory 21,279,343 < 41,943,040 bytes (harness WASMs are not wasm-opt optimised and the user has one collateral and one debt reserve, so the numbers are approximate). (2) At full utilisation a funded liquidation_call(700 B) succeeds with receive_a_token=false and =true, debt = 0, reserve deficit = 0: C-01 alone forces no bad debt."
+  },
+  "diff": "strengthening-files/diff-hunt_c.txt",
+  "before": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "after": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "reason": {
+   "opus": "My ask was answered against the claim: hunt_c.rs:481 asserts a funded liquidation_call closes the position at full utilisation in both modes with deficit 0. The built-in DEX measurement (:453) only confirms the flash path reverts, with no loss.",
+   "fable": "The new test hunt_c01_..._s2_funded_liquidation_call_still_works asserts debt = 0 and deficit = 0 via liquidation_call at full utilisation, which disproves the loss half of my ask; the cpu/memory measurement alone does not make it Medium."
+  }
+ },
+ {
+  "id": "A-03",
+  "asks": {
+   "fable": "assert a token loss to another party that is only possible because an aToken transfer succeeded during the global pause (e.g. an incident position escaping seizure or creating bad debt of N tokens)"
+  },
+  "author": {
+   "result": "could not produce",
+   "evidence_added": "Could not produce: transfer_internal -> validate_and_finalize_transfer runs the sender HF check (validate_user_can_withdraw), so a paused-time transfer cannot push a borrower below HF 1 or create bad debt; liquidation is itself blocked by the pause, so no seizure is 'escaped' that would otherwise happen. Paused-time transfers only move value consensually from the sender.",
+   "tests": [
+    "hunt_a03_atoken_transfer_ignores_global_pause"
+   ],
+   "what_the_test_now_asserts": "unchanged: transfer of 100 aA succeeds while is_paused()==true and withdraw reverts"
+  },
+  "diff": "strengthening-files/diff-hunt_a.txt",
+  "before": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "after": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "reason": {
+   "opus": "No new assertion (author: could not produce); the test still shows only a paused-time transfer with no third-party loss.",
+   "fable": "No new assertion: strengthening-a.json says 'could not produce' and explains the sender HF check prevents any third-party loss from a paused-time transfer, so my ask is unmet."
+  }
+ },
+ {
+  "id": "A-07",
+  "asks": {
+   "fable": "assert a third-party token loss that requires toggling collateral during the global pause, and show it is not covered by the V12 #44815 patch"
+  },
+  "author": {
+   "result": "could not produce",
+   "evidence_added": "Could not produce: disabling collateral re-checks HF >= 1 (router.rs:1286-1296) and enabling only raises HF, so a pause-time toggle cannot create a third-party loss; the claim stays an invariant break only.",
+   "tests": [
+    "hunt_a07_collateral_toggle_ignores_global_pause"
+   ],
+   "what_the_test_now_asserts": "unchanged"
+  },
+  "diff": "strengthening-files/diff-hunt_a.txt",
+  "before": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "after": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "reason": {
+   "opus": "No new assertion (author: could not produce); the toggle is HF-checked, so there is still no third-party loss.",
+   "fable": "No new assertion: author states a pause-time toggle cannot create a third-party loss (router.rs:1286-1296 HF re-check); ask unmet."
+  }
+ },
+ {
+  "id": "A-09",
+  "asks": {
+   "fable": "assert a non-recoverable token loss to suppliers or users (not a delayed treasury collection) through collect_protocol_reserves"
+  },
+  "author": {
+   "result": "could not produce",
+   "evidence_added": "Could not produce: the double subtraction makes collect_protocol_reserves take LESS from the aToken, which leaves more underlying for suppliers; a supplier/user loss through this path would be the opposite of what the code does. Only delayed/under-collection by the treasury is real.",
+   "tests": [
+    "hunt_a09_protocol_reserves_deficit_twice"
+   ],
+   "what_the_test_now_asserts": "unchanged: reserves 3_750_000 -> 2_797_621 with deficit 476_190"
+  },
+  "diff": "strengthening-files/diff-hunt_a.txt",
+  "before": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "after": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "reason": {
+   "opus": "No new assertion; the author agrees the under-collection only leaves more underlying for suppliers (deferred treasury fee), which is a view/QA effect.",
+   "fable": "No new assertion: author confirms the double subtraction only makes the treasury collect less (more left for suppliers); ask unmet."
+  }
+ },
+ {
+  "id": "B-04",
+  "asks": {
+   "fable": "assert that a position worth N tokens (not dust) cannot be liquidated through ANY collateral choice and ends in unbooked bad debt of N tokens because of this revert"
+  },
+  "author": {
+   "result": "added",
+   "evidence_added": "New test: the borrower has 1000 B plus 1 unit of A as collateral and owes 250 C and 200 D. B crashes, and a C liquidation against B uses up B. The 200 D debt then cannot be liquidated through any collateral choice (A with 200 or 1 D, A with receive_a_token, B) and stays unbooked. With the fee set to 0, the same call books 199.9999999 D as deficit, which shows the fee round-up is the cause.",
+   "tests": [
+    "hunt_b04_fee_round_up_blocks_dust_collateral_liquidation_s2_unbooked_bad_debt"
+   ],
+   "what_the_test_now_asserts": "D debt == 200 D (2000000000) after the C liquidation; 4 liquidation_call variants on D revert; D deficit == 0; after set_flash_loan_premium(0) liquidation_call(A,D,200) succeeds, D deficit = 1999999999, D debt 0. Caveat: as for B-01, a third party could donate non-dust aToken collateral to unblock it."
+  },
+  "diff": "strengthening-files/diff-hunt_b.txt",
+  "before": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "after": {
+   "opus": "INVALID",
+   "fable": "CANNOT TELL"
+  },
+  "reason": {
+   "opus": "New hunt_b.rs:382/390 shows 200 D left unbooked because of the round-up, and booked once the fee is 0. But that harm is B-01's harm (unbooked debt that is lost either way) under a narrower 1-unit-collateral precondition, a donor can unblock it, and the round-up is stated design (liquidation.rs:357 'M-07: Round UP to favor protocol').",
+   "fable": "New assertions 'D debt == 200 D', four liquidation variants is_err, 'D deficit == 0' and the fee=0 control (booked > 199 D) meet my ask, moving INVALID to CANNOT TELL; not VALID because a dust-plus donation unblocks it."
+  }
+ },
+ {
+  "id": "C-02",
+  "asks": {
+   "fable": "assert a material unliquidatable amount: a position of N tokens where every admissible debt_to_cover (close factor) reverts in BOTH modes because of this zero-scaled fee"
+  },
+  "author": {
+   "result": "could not produce",
+   "evidence_added": "None. The revert exists only in receive_a_token=true mode (the fee is moved with transfer_on_liquidation); in receive_a_token=false mode the fee is paid with transfer_underlying_to and has no scaled-amount check, and the existing proof already asserts the same amount succeeds there. Even in aToken mode only the band where the fee equals one collateral unit reverts ($3-$5 in the test); $1-$2 (fee 0, skipped) and larger amounts pass.",
+   "tests": [
+    "hunt_c02_receive_atoken_liquidation_reverts_on_zero_scaled_fee"
+   ],
+   "what_the_test_now_asserts": "Unchanged: receive_a_token=true liquidations of $3, $4 and $5 of debt revert; the same amount with receive_a_token=false succeeds."
+  },
+  "diff": "strengthening-files/diff-hunt_c.txt",
+  "before": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "after": {
+   "opus": "INVALID",
+   "fable": "INVALID"
+  },
+  "reason": {
+   "opus": "No new evidence (author: could not produce); receive_a_token=false still succeeds for the same amount, so it is a dust-band UX issue.",
+   "fable": "No new evidence: author confirms the revert exists only in receive_a_token=true mode for a $3-$5 band and the same amount passes with receive_a_token=false; ask unmet."
+  }
+ }
+]

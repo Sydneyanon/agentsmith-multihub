@@ -1,0 +1,146 @@
+[
+ {
+  "id": "C-01",
+  "tier": "judges-call",
+  "title": "Dropped L1 principal send zeroes outstandingL1Principal and strands pending redemptions (bridgePrincipalFromL1 and emergencyBridgePrincipalFromL1 both capped at 0)",
+  "contract": "MonetrixVault",
+  "functions": [
+   "bridgePrincipalFromL1",
+   "_sendL1Bridge",
+   "emergencyBridgePrincipalFromL1",
+   "claimRedeem"
+  ],
+  "severity": "Medium",
+  "condition": "Bank-run redemption request; Operator runs the routine bridgePrincipalFromL1 while Vault L1 USDC is on hold (open spot-buy order, F-19) or sits in 0x811 supplied under PM (C-S01); L1 silently drops the SEND_ASSET.",
+  "root_cause": "outstandingL1Principal is decremented before/independent of the L1 action succeeding, and the guard counts `hold` and PM `supplied` as sendable; both principal bridge paths are then capped by the eroded counter.",
+  "impact": "Proven: redeemer's 1000 USDM locked, claimRedeem reverts, bridgePrincipalFromL1(1), emergencyBridgePrincipalFromL1(1) and bridgeYieldFromL1 all revert while backing still reads 1000 USDC on L1. Funds frozen until a Governor emergencyRawAction (24h timelock).",
+  "doubt": "mock-only: the L1 silent drop is modelled by the no-op CoreWriter (Vault NatSpec itself states L1 drops such sends); Operator-path trigger (Operator is trusted, but this is a routine honest action, not compromise); recovery exists via Governor raw action.",
+  "mock_only": true,
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C02_droppedSendStrandsRedemptions",
+  "extra_tests": [
+   "test_C01_pmSuppliedCountedAsSpotSendable"
+  ],
+  "property_sketch": "After any bridgePrincipalFromL1, outstandingL1Principal + (L1 principal actually moved) == previous outstandingL1Principal; claimRedeem of a funded-able request must remain reachable without Governor.",
+  "links": [
+   "F-19",
+   "C-S01",
+   "F-11"
+  ],
+  "chain": [
+   "F-19/C-S01: guard counts held or PM-supplied USDC as sendable, so the counter is decremented for a send L1 drops.",
+   "Bank-run: redemption shortfall exists and the Operator's routine bridge is the only funding path.",
+   "Counter now 0: every principal bridge (Operator and Governor emergency) reverts; yield bridge needs surplus>0; the redeemer is last in line and stuck."
+  ]
+ },
+ {
+  "id": "C-02",
+  "tier": "judges-call",
+  "title": "Under PM, _sendL1Bridge counts 0x811 supplied USDC as available for a spot SEND_ASSET",
+  "contract": "MonetrixVault",
+  "functions": [
+   "_sendL1Bridge",
+   "bridgePrincipalFromL1",
+   "bridgeYieldFromL1"
+  ],
+  "severity": "Low",
+  "condition": "pmEnabled; Vault USDC supplied in 0x811 rather than spot.",
+  "root_cause": "l1Available = spot.total + supplied; SEND_ASSET debits spot only, supplied must first be withdrawn (withdrawFromBlp).",
+  "impact": "Proven: spot 0, supplied 1000 -> bridgePrincipalFromL1(1000) passes and outstandingL1Principal drops to 0 for a send that cannot execute (feeds C-01).",
+  "doubt": "mock-only (0x811 layout not in lib); Operator path; whether HL auto-withdraws supplied USDC on send is unknown offline.",
+  "mock_only": true,
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C01_pmSuppliedCountedAsSpotSendable",
+  "property_sketch": "_sendL1Bridge guard must only count balance the SEND_ASSET can debit (spot total - hold).",
+  "links": [
+   "F-19"
+  ],
+  "chain": [
+   "Same guard family as F-19 (hold); distinct input (PM supplied)."
+  ]
+ },
+ {
+  "id": "C-03",
+  "tier": "judges-call",
+  "title": "Just-in-time sUSDM stake between settle and distributeYield captures a pro-rata share of yield for a period it was not staked (amplified by catch-up settles)",
+  "contract": "sUSDM / MonetrixVault",
+  "functions": [
+   "settle",
+   "distributeYield",
+   "sUSDM.injectYield",
+   "sUSDM.deposit"
+  ],
+  "severity": "Medium",
+  "condition": "settle and distributeYield are separate Operator txs (YieldEscrow balance is public in between); yield lumpy (gap since last settle, F-06) or unstakeCooldown lowered.",
+  "root_cause": "injectYield raises the rate instantly for whoever holds shares at injection; no time-weighting or vesting of injected yield.",
+  "impact": "Proven: honest staker (100k, staked 30 days) gets 315 of 630 USDM user share; attacker staking 100k after settle gets the other 315 and exits after a 3-day cooldown. Honest stakers lose the attacker's share.",
+  "doubt": "With default 3-day cooldown and daily settles JIT is not better than staying staked; profitable when one distribution carries > cooldown worth of yield (gap/paused/blocked settle) or Governor lowers cooldown (min 1 minute). Standard 'yield sandwich' that judges often rate Medium or QA.",
+  "mock_only": false,
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C03_jitStakeBetweenSettleAndDistribute",
+  "property_sketch": "Yield of period [t0,t1] accrues to shares in proportion to time held in [t0,t1].",
+  "links": [
+   "F-06",
+   "F-02"
+  ],
+  "chain": [
+   "F-06: 30-day gap lets one settle carry 30 days of yield.",
+   "Attacker stakes after the public settle, before distributeYield, and takes a pro-rata share."
+  ]
+ },
+ {
+  "id": "C-04",
+  "tier": "judges-call",
+  "title": "No Operator path moves USDC between L1 spot and perp: depositToHLP fails from spot, HLP withdrawals/perp PnL land in perp where _sendL1Bridge cannot reach",
+  "contract": "MonetrixVault / ActionEncoder",
+  "functions": [
+   "depositToHLP",
+   "withdrawFromHLP",
+   "_sendL1Bridge",
+   "bridgePrincipalFromL1",
+   "emergencyBridgePrincipalFromL1"
+  ],
+  "severity": "Medium",
+  "condition": "Vault L1 account in classic (non-unified) margin mode; USDC arrives in spot via keeperBridge.",
+  "root_cause": "ActionEncoder has no usdClassTransfer (action 7); vault transfers draw from/credit perp balance (lib/hyper-evm-lib/test/simulation/hyper-core/CoreExecution.sol:490-493, 505-507) while bridging debits spot only.",
+  "impact": "Proven on the real simulator: depositToHLP from 1000 spot USDC fails on L1; after an HLP withdrawal the proceeds are not in spot and both bridgePrincipalFromL1 and emergencyBridgePrincipalFromL1 revert 'L1 USDC insufficient' with a pending 1000 USDM redemption. Recovery only via Governor emergencyRawAction (24h).",
+  "doubt": "Real HyperCore account mode (unified / Portfolio Margin) may let spot USDC serve as perp collateral; the code comments say PM is the target. Governor can work around with raw actions.",
+  "mock_only": false,
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C04_hlpProceedsStuckInPerp",
+  "property_sketch": "Every L1 balance counted as backing must be reachable by an Operator bridge path.",
+  "links": [
+   "F-19",
+   "F-11"
+  ],
+  "chain": [
+   "Perp-side USDC is backing but not bridgeable; bank-run redeemers wait on Governor."
+  ]
+ },
+ {
+  "id": "C-05",
+  "tier": "judges-call",
+  "title": "keeperBridge(Multisig) books multisig-held principal into outstandingL1Principal, which only the Vault's own L1 account can repay",
+  "contract": "MonetrixVault",
+  "functions": [
+   "keeperBridge",
+   "bridgePrincipalFromL1",
+   "emergencyBridgePrincipalFromL1"
+  ],
+  "severity": "Low",
+  "condition": "multisigVaultEnabled and Operator bridges to the Multisig target.",
+  "root_cause": "Single outstandingL1Principal counter for two L1 accounts; bridge-back paths send only from the Vault account.",
+  "impact": "Proven: outstandingL1Principal = 1000 while Vault L1 has 0 and the multisig holds 1000; bridgePrincipalFromL1 reverts. Counter (and emergency cap) over-state what the contract can bridge.",
+  "doubt": "Multisig is a trusted, off-contract L1 account; accounting/spec only.",
+  "mock_only": false,
+  "test_file": "test/review/C/ReviewC.t.sol",
+  "test_name": "test_C05_multisigBridgeBookedAsVaultPrincipal",
+  "property_sketch": "outstandingL1Principal <= principal held on the Vault's own L1 account.",
+  "links": [
+   "F-09"
+  ],
+  "chain": [
+   "Adds to F-09's counter drift from another source."
+  ]
+ }
+]

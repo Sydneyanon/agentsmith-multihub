@@ -1,0 +1,677 @@
+{
+ "per_fact": {
+  "F-01": {
+   "next": "Anyone can make repay/liquidate/borrow of an asset revert while realized restaker interest is 0 but unrealized >0",
+   "combines_with": "ordinary event: a cUSD holder burns the asset down to availableBalance 0, or anyone calls realizeInterest (F-28) -> same DoS; admin routine pauseAsset",
+   "last_in_line": "agent who wants to repay keeps accruing interest; liquidators cannot liquidate -> cUSD holders carry bad debt",
+   "repeat": "lasts as long as condition; a liquidator can unblock by minting cUSD with the asset first (availableBalance>0) in the full-utilisation variant, not in the paused variant",
+   "note": "burn-to-zero trigger is a restatement of A-C01, not a new claim"
+  },
+  "F-02": {
+   "next": "Agent lowers restaker interest it pays by poking every block",
+   "combines_with": "combines with F-42 (anyone pokes DebtToken) - no new loss",
+   "last_in_line": "restakers of small-debt agents lose up to ~47% of yield",
+   "repeat": "repeatable every block; gas bounds it"
+  },
+  "F-03": {
+   "next": "Anyone keeps VaultAdapter multiplier flat by frequent rate() calls",
+   "combines_with": "combines with F-14/F-42: DebtToken mint/burn calls utilizationRate on each borrow/repay so ordinary traffic also freezes it",
+   "last_in_line": "cUSD/stcUSD holders get lower borrow interest",
+   "repeat": "repeat every block; grows with time"
+  },
+  "F-04": {
+   "next": "Utilization rate is 0 above kink until utilization drops below kink",
+   "combines_with": "combines with F-03: frequent pokes keep it 0/flat",
+   "last_in_line": "lenders lose utilization premium",
+   "repeat": "persists until utilization < kink"
+  },
+  "F-05": {
+   "next": "Debt in reserves with id>=128 is invisible to health",
+   "combines_with": "combines with routine admin action listing >128 assets (needs a setting)",
+   "last_in_line": "cUSD holders: agent over-borrows, no liquidation",
+   "repeat": "grows with each borrow in such reserve"
+  },
+  "F-06": {
+   "next": "Anyone routes stranded restaker rewards to any other agent's restakers",
+   "combines_with": "combines with F-24 (same) and an ordinary slash/withdrawal that sets coverage 0; realizeRestakerInterest is permissionless so vault funds keep being borrowed into Delegation for a 0-coverage agent",
+   "last_in_line": "restakers of the 0-coverage agent lose their interest; vault lent interest to a defaulting agent",
+   "repeat": "repeatable per call",
+   "note": "restatement only"
+  },
+  "F-07": {
+   "next": "Liquidation window remains open after recovery; later dip liquidated with no grace",
+   "combines_with": "opposite face of C-01 (window closed while still unhealthy): both are window state not tracking health",
+   "last_in_line": "restakers slashed without grace",
+   "repeat": "each dip within expiry"
+  },
+  "F-08": {
+   "next": "burn/borrow needing all strategy shares reverts when strategy has yield",
+   "combines_with": "combines with ordinary yield accrual and large burn; public realizeInterest workaround",
+   "last_in_line": "cUSD burner (temporary)",
+   "repeat": "until someone realizes interest"
+  },
+  "F-09": {
+   "next": "Users split mints to pay less fee",
+   "combines_with": "no further chain",
+   "last_in_line": "insurance fund receives less fee",
+   "repeat": "repeatable by every minter"
+  },
+  "F-10": {
+   "next": "Max liquidation leaves health below target",
+   "combines_with": "combines with C-01: the close decision also ignores the slash",
+   "last_in_line": "restakers face more rounds",
+   "repeat": "each liquidation"
+  },
+  "F-11": {
+   "next": "No bonus when coverage<=debt; liquidators lack incentive",
+   "combines_with": "combines with a price move making agent underwater; C-01 delays liquidation until then",
+   "last_in_line": "cUSD holders absorb bad debt",
+   "repeat": "grows with price move"
+  },
+  "F-12": {
+   "next": "Partial repay underflows after minBorrow raised above debt",
+   "combines_with": "admin routine setMinBorrow; full repay still works; liquidation path uses agentDebt cap",
+   "last_in_line": "agent must repay in full",
+   "repeat": "per agent"
+  },
+  "F-13": {
+   "next": "Vault pause blocks repay/liquidate",
+   "combines_with": "admin pause (trusted)",
+   "last_in_line": "agents accrue interest while paused",
+   "repeat": "duration of pause"
+  },
+  "F-14": {
+   "next": "DebtToken rate stale until touched",
+   "combines_with": "combines with F-03 (each touch updates VaultAdapter)",
+   "last_in_line": "lenders or borrowers mispriced for the gap",
+   "repeat": "every quiet period"
+  },
+  "F-15": {
+   "next": "Exit via burn while asset paused",
+   "combines_with": "no chain",
+   "last_in_line": "none shown",
+   "repeat": "n/a"
+  },
+  "F-16": {
+   "next": "Last holder burns full supply fee-free",
+   "combines_with": "no chain",
+   "last_in_line": "insurance fund",
+   "repeat": "once"
+  },
+  "F-17": {
+   "next": "Redeem reverts when one asset fully lent",
+   "combines_with": "combines with F-28 realizeInterest / an agent borrowing max",
+   "last_in_line": "redeemers must use burn per asset",
+   "repeat": "persists while utilised"
+  },
+  "F-18": {
+   "next": "Future timestamp reverts instead of backup",
+   "combines_with": "requires adapter misbehaviour",
+   "last_in_line": "all price consumers revert",
+   "repeat": "while feed returns future ts"
+  },
+  "F-19": {
+   "next": "Dust donation + notify delays real rewards 24h",
+   "combines_with": "combines with FeeAuction buy (F-20) arriving right after grief",
+   "last_in_line": "stcUSD holders get rewards 24h later",
+   "repeat": "repeat every 24h"
+  },
+  "F-20": {
+   "next": "Buyer of subset resets and doubles price",
+   "combines_with": "self-cost for buyer; combines with F-19 timing",
+   "last_in_line": "remaining assets wait a cycle",
+   "repeat": "each buy"
+  },
+  "F-21": {
+   "next": "Vault with operator-network receiver accepted; slashed collateral goes elsewhere",
+   "combines_with": "admin registers vault (trusted config per README)",
+   "last_in_line": "liquidator gets nothing from slash",
+   "repeat": "per vault"
+  },
+  "F-22": {
+   "next": "256th reserve cannot be added",
+   "combines_with": "admin only",
+   "last_in_line": "none",
+   "repeat": "once"
+  },
+  "F-23": {
+   "next": "same as F-02",
+   "combines_with": "same as F-02",
+   "last_in_line": "same as F-02",
+   "repeat": "same as F-02",
+   "note": "duplicate of F-02"
+  },
+  "F-24": {
+   "next": "same as F-06",
+   "combines_with": "same as F-06",
+   "last_in_line": "same as F-06",
+   "repeat": "same as F-06",
+   "note": "duplicate of F-06"
+  },
+  "F-25": {
+   "next": "same as F-07",
+   "combines_with": "same as F-07",
+   "last_in_line": "same as F-07",
+   "repeat": "same as F-07",
+   "note": "duplicate of F-07"
+  },
+  "F-26": {
+   "next": "same as F-12",
+   "combines_with": "same as F-12",
+   "last_in_line": "same as F-12",
+   "repeat": "same as F-12",
+   "note": "duplicate of F-12"
+  },
+  "F-27": {
+   "next": "same as F-10",
+   "combines_with": "same as F-10",
+   "last_in_line": "same as F-10",
+   "repeat": "same as F-10",
+   "note": "duplicate of F-10"
+  },
+  "F-29": {
+   "next": "same as F-09",
+   "combines_with": "same as F-09",
+   "last_in_line": "same as F-09",
+   "repeat": "same as F-09",
+   "note": "duplicate of F-09"
+  },
+  "F-30": {
+   "next": "same as F-16",
+   "combines_with": "same as F-16",
+   "last_in_line": "same as F-16",
+   "repeat": "same as F-16",
+   "note": "duplicate of F-16"
+  },
+  "F-31": {
+   "next": "same as F-15",
+   "combines_with": "same as F-15",
+   "last_in_line": "same as F-15",
+   "repeat": "same as F-15",
+   "note": "duplicate of F-15"
+  },
+  "F-32": {
+   "next": "same as F-08",
+   "combines_with": "same as F-08",
+   "last_in_line": "same as F-08",
+   "repeat": "same as F-08",
+   "note": "duplicate of F-08"
+  },
+  "F-33": {
+   "next": "same as F-22",
+   "combines_with": "same as F-22",
+   "last_in_line": "same as F-22",
+   "repeat": "same as F-22",
+   "note": "duplicate of F-22"
+  },
+  "F-34": {
+   "next": "same as F-05",
+   "combines_with": "same as F-05",
+   "last_in_line": "same as F-05",
+   "repeat": "same as F-05",
+   "note": "duplicate of F-05"
+  },
+  "F-35": {
+   "next": "same as F-04",
+   "combines_with": "same as F-04",
+   "last_in_line": "same as F-04",
+   "repeat": "same as F-04",
+   "note": "duplicate of F-04"
+  },
+  "F-36": {
+   "next": "same as F-03",
+   "combines_with": "same as F-03",
+   "last_in_line": "same as F-03",
+   "repeat": "same as F-03",
+   "note": "duplicate of F-03"
+  },
+  "F-37": {
+   "next": "same as F-18",
+   "combines_with": "same as F-18",
+   "last_in_line": "same as F-18",
+   "repeat": "same as F-18",
+   "note": "duplicate of F-18"
+  },
+  "F-38": {
+   "next": "same as F-19",
+   "combines_with": "same as F-19",
+   "last_in_line": "same as F-19",
+   "repeat": "same as F-19",
+   "note": "duplicate of F-19"
+  },
+  "F-39": {
+   "next": "same as F-20",
+   "combines_with": "same as F-20",
+   "last_in_line": "same as F-20",
+   "repeat": "same as F-20",
+   "note": "duplicate of F-20"
+  },
+  "F-40": {
+   "next": "same as F-21",
+   "combines_with": "same as F-21",
+   "last_in_line": "same as F-21",
+   "repeat": "same as F-21",
+   "note": "duplicate of F-21"
+  },
+  "F-42": {
+   "next": "same as F-14",
+   "combines_with": "same as F-14",
+   "last_in_line": "same as F-14",
+   "repeat": "same as F-14",
+   "note": "duplicate of F-14"
+  },
+  "F-43": {
+   "next": "same as F-13",
+   "combines_with": "same as F-13",
+   "last_in_line": "same as F-13",
+   "repeat": "same as F-13",
+   "note": "duplicate of F-13"
+  },
+  "F-44": {
+   "next": "same as F-17",
+   "combines_with": "same as F-17",
+   "last_in_line": "same as F-17",
+   "repeat": "same as F-17",
+   "note": "duplicate of F-17"
+  },
+  "F-45": {
+   "next": "same as F-11",
+   "combines_with": "same as F-11",
+   "last_in_line": "same as F-11",
+   "repeat": "same as F-11",
+   "note": "duplicate of F-11"
+  },
+  "F-28": {
+   "next": "Anyone lowers availableBalance by realizing vault interest",
+   "combines_with": "combines with F-01 (DoS trigger) and F-17 (redeem revert)",
+   "last_in_line": "cUSD redeemers/agents",
+   "repeat": "each time interest accrues",
+   "note": "known-issue per A"
+  },
+  "F-49": {
+   "next": "same as F-28",
+   "combines_with": "same",
+   "last_in_line": "same",
+   "repeat": "same",
+   "note": "duplicate of F-28"
+  },
+  "F-41": {
+   "next": "If Symbiotic burns less than requested, middleware pays from its own balance (other slashes or reward tokens) or reverts",
+   "combines_with": "combines with F-06/middleware shared balance",
+   "last_in_line": "liquidator or other agents' restakers",
+   "repeat": "per liquidation",
+   "note": "untested here too (needs real Symbiotic vault)"
+  },
+  "F-46": {
+   "next": "Spam tiny reward distributions",
+   "combines_with": "combines with F-02 poking",
+   "last_in_line": "restakers claim gas",
+   "repeat": "every block",
+   "note": "untested"
+  },
+  "F-47": {
+   "next": "First stcUSD depositor inflates share price",
+   "combines_with": "proved here as C-03: victim depositing less than donation gets 0 shares (attacker also loses)",
+   "last_in_line": "victim depositor",
+   "repeat": "once at launch / whenever supply ~0"
+  },
+  "F-48": {
+   "next": "Admin fee raise on staker rewards reverts distributeRewards -> F-01 style DoS",
+   "combines_with": "Symbiotic vault admin action (external)",
+   "last_in_line": "agents/liquidators",
+   "repeat": "while fee>feeAllowed",
+   "note": "untested"
+  },
+  "F-50": {
+   "next": "fuzzer broke property on Delegation.distributeRewards: consistent with F-06 (pooled balance sent to any agent)",
+   "combines_with": "F-06",
+   "last_in_line": "see F-06",
+   "repeat": "see F-06",
+   "note": "explained by F-06/A-C06"
+  },
+  "F-51": {
+   "next": "fuzzer broke property on VaultAdapter.rate: consistent with F-03/F-04",
+   "combines_with": "F-03",
+   "last_in_line": "see F-03",
+   "repeat": "see F-03",
+   "note": "explained by F-03/F-04"
+  },
+  "F-52": {
+   "next": "false positive: caller is msg.sender in Lender.repay/liquidate",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-53": {
+   "next": "reentrancy via yVault redeem: vault is Cap-owned (README) -> no untrusted reentry",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-54": {
+   "next": "MinterLogic divide-before-multiply: precision loss of < 1 unit of 8-dec USD per op",
+   "combines_with": "combines with F-09 splitting only marginally",
+   "last_in_line": "minter/insurance fund dust",
+   "repeat": "per op"
+  },
+  "F-57": {
+   "next": "MinterLogic divide-before-multiply: precision loss of < 1 unit of 8-dec USD per op",
+   "combines_with": "combines with F-09 splitting only marginally",
+   "last_in_line": "minter/insurance fund dust",
+   "repeat": "per op"
+  },
+  "F-58": {
+   "next": "MinterLogic divide-before-multiply: precision loss of < 1 unit of 8-dec USD per op",
+   "combines_with": "combines with F-09 splitting only marginally",
+   "last_in_line": "minter/insurance fund dust",
+   "repeat": "per op"
+  },
+  "F-61": {
+   "next": "MinterLogic divide-before-multiply: precision loss of < 1 unit of 8-dec USD per op",
+   "combines_with": "combines with F-09 splitting only marginally",
+   "last_in_line": "minter/insurance fund dust",
+   "repeat": "per op"
+  },
+  "F-62": {
+   "next": "MinterLogic divide-before-multiply: precision loss of < 1 unit of 8-dec USD per op",
+   "combines_with": "combines with F-09 splitting only marginally",
+   "last_in_line": "minter/insurance fund dust",
+   "repeat": "per op"
+  },
+  "F-63": {
+   "next": "MinterLogic divide-before-multiply: precision loss of < 1 unit of 8-dec USD per op",
+   "combines_with": "combines with F-09 splitting only marginally",
+   "last_in_line": "minter/insurance fund dust",
+   "repeat": "per op"
+  },
+  "F-55": {
+   "next": "VaultAdapter divide-before-multiply = F-03 root cause (elapsed*rate/1e27 truncation)",
+   "combines_with": "F-03",
+   "last_in_line": "see F-03",
+   "repeat": "see F-03",
+   "note": "duplicate of F-03"
+  },
+  "F-56": {
+   "next": "VaultAdapter divide-before-multiply = F-03 root cause (elapsed*rate/1e27 truncation)",
+   "combines_with": "F-03",
+   "last_in_line": "see F-03",
+   "repeat": "see F-03",
+   "note": "duplicate of F-03"
+  },
+  "F-59": {
+   "next": "VaultAdapter divide-before-multiply = F-03 root cause (elapsed*rate/1e27 truncation)",
+   "combines_with": "F-03",
+   "last_in_line": "see F-03",
+   "repeat": "see F-03",
+   "note": "duplicate of F-03"
+  },
+  "F-60": {
+   "next": "Chainlink decimals scaling; no further chain",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-64": {
+   "next": "Aave-style compounded interest approximation; underestimates interest slightly",
+   "combines_with": "none",
+   "last_in_line": "lenders dust",
+   "repeat": "n/a"
+  },
+  "F-65": {
+   "next": "Aave-style compounded interest approximation; underestimates interest slightly",
+   "combines_with": "none",
+   "last_in_line": "lenders dust",
+   "repeat": "n/a"
+  },
+  "F-70": {
+   "next": "Aave-style compounded interest approximation; underestimates interest slightly",
+   "combines_with": "none",
+   "last_in_line": "lenders dust",
+   "repeat": "n/a"
+  },
+  "F-66": {
+   "next": "balanceOf==0 strict check after repay: dust left keeps borrowing flag on; harmless",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-67": {
+   "next": "strict equality in Delegation.slash on slashable==0 -> NoSlashableCollateral; liquidate only calls slash when value>0",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-68": {
+   "next": "slashTimestamp == block.timestamp adjustment; related: (epoch()-1) underflows at epoch 0 (C-04)",
+   "combines_with": "C-04",
+   "last_in_line": "none on mainnet",
+   "repeat": "n/a"
+  },
+  "F-69": {
+   "next": "coverage==0 early return = F-06",
+   "combines_with": "F-06",
+   "last_in_line": "see F-06",
+   "repeat": "see F-06"
+  },
+  "F-71": {
+   "next": "removeAsset leaves per-agent mappings (lastRealizationTime, unrealizedInterest); removal requires debt supply 0 so values are 0/irrelevant on re-add",
+   "combines_with": "admin re-add of same asset",
+   "last_in_line": "none found",
+   "repeat": "n/a",
+   "note": "seen C-S06, untested"
+  },
+  "F-72": {
+   "next": "reentrancy flagged through trusted tokens/oracle; no untrusted hook (no weird tokens per README)",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-73": {
+   "next": "reentrancy flagged through trusted tokens/oracle; no untrusted hook (no weird tokens per README)",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-74": {
+   "next": "reentrancy flagged through trusted tokens/oracle; no untrusted hook (no weird tokens per README)",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-75": {
+   "next": "uninitialized local defaults to 0 intentionally (VaultAdapter elapsed=0 when same block)",
+   "combines_with": "F-75 links to F-04 (first call uses elapsed=block.timestamp but multiplier is 0)",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-76": {
+   "next": "uninitialized local defaults to 0 intentionally (VaultAdapter elapsed=0 when same block)",
+   "combines_with": "F-75 links to F-04 (first call uses elapsed=block.timestamp but multiplier is 0)",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-77": {
+   "next": "uninitialized local defaults to 0 intentionally (VaultAdapter elapsed=0 when same block)",
+   "combines_with": "F-75 links to F-04 (first call uses elapsed=block.timestamp but multiplier is 0)",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-78": {
+   "next": "uninitialized local defaults to 0 intentionally (VaultAdapter elapsed=0 when same block)",
+   "combines_with": "F-75 links to F-04 (first call uses elapsed=block.timestamp but multiplier is 0)",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-79": {
+   "next": "uninitialized local defaults to 0 intentionally (VaultAdapter elapsed=0 when same block)",
+   "combines_with": "F-75 links to F-04 (first call uses elapsed=block.timestamp but multiplier is 0)",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-80": {
+   "next": "_getVaultInfo ignores pending receiver timestamps/collateral price timestamp",
+   "combines_with": "F-21",
+   "last_in_line": "see F-21",
+   "repeat": "n/a"
+  },
+  "F-83": {
+   "next": "_getVaultInfo ignores pending receiver timestamps/collateral price timestamp",
+   "combines_with": "F-21",
+   "last_in_line": "see F-21",
+   "repeat": "n/a"
+  },
+  "F-90": {
+   "next": "_getVaultInfo ignores pending receiver timestamps/collateral price timestamp",
+   "combines_with": "F-21",
+   "last_in_line": "see F-21",
+   "repeat": "n/a"
+  },
+  "F-81": {
+   "next": "Chainlink round fields ignored except updatedAt; staleness checked in PriceOracle",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-82": {
+   "next": "liquidate ignores ltv/lt returns; uses health; fine",
+   "combines_with": "C-01 (health recomputed pre-slash)",
+   "last_in_line": "see C-01",
+   "repeat": "see C-01"
+  },
+  "F-91": {
+   "next": "liquidate recomputes health after repay but BEFORE slash -> basis of C-01",
+   "combines_with": "C-01",
+   "last_in_line": "agent stays unhealthy, honest liquidators blocked until reopen+grace",
+   "repeat": "repeatable each cycle (6 cycles shown)",
+   "note": "new claim C-01"
+  },
+  "F-84": {
+   "next": "Aave rate field read; no chain",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-85": {
+   "next": "FractionalReserve.realizeInterest ignores withdraw return; permissionless; F-08 workaround",
+   "combines_with": "F-08",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-86": {
+   "next": "= F-41",
+   "combines_with": "F-41",
+   "last_in_line": "see F-41",
+   "repeat": "see F-41",
+   "note": "duplicate of F-41"
+  },
+  "F-87": {
+   "next": "OAppMessenger is testnetCampaign, not in contest-scope.txt",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a",
+   "note": "out of scope"
+  },
+  "F-88": {
+   "next": "openLiquidation ignores other returns; fine",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-89": {
+   "next": "maxBorrowable ignores price timestamp (PriceOracle already checks staleness)",
+   "combines_with": "none",
+   "last_in_line": "none",
+   "repeat": "n/a"
+  },
+  "F-92": {
+   "next": "FeeAuction.buy exercised by A-S19; no extra chain beyond F-19/F-20",
+   "combines_with": "F-19/F-20",
+   "last_in_line": "buyer",
+   "repeat": "each buy"
+  },
+  "F-93": {
+   "next": "divest exercised via burn; = F-08",
+   "combines_with": "F-08",
+   "last_in_line": "see F-08",
+   "repeat": "see F-08"
+  }
+ },
+ "chains": [
+  {
+   "id": "CH-1",
+   "links": [
+    "F-91",
+    "F-10",
+    "F-07"
+   ],
+   "end_impact": "Liquidation window closed while agent still unhealthy; honest liquidators revert (LiquidationExpired, then GracePeriodNotOver after reopen); bonus reset; repeatable by the agent itself (6 cycles)",
+   "rating": "Medium (judges-call)",
+   "claim": "C-01",
+   "test": "test_C01_liquidationClosesWindowWhileUnhealthy, test_C01b_repeatedWindowResets"
+  },
+  {
+   "id": "CH-2",
+   "links": [
+    "F-28",
+    "F-01"
+   ],
+   "end_impact": "anyone (realizeInterest) or a cUSD burner drains availableBalance to 0 -> repay/liquidate revert",
+   "rating": "Medium",
+   "claim": "restates A-C01 (no new claim)"
+  },
+  {
+   "id": "CH-3",
+   "links": [
+    "F-47",
+    "F-19"
+   ],
+   "end_impact": "first stcUSD depositor inflation: victim gets 0 shares",
+   "rating": "Medium? (judges-call; attacker also loses)",
+   "claim": "C-03",
+   "test": "test_C03_stakedCap_inflationVictimGetsZeroShares"
+  },
+  {
+   "id": "CH-4",
+   "links": [
+    "(fresh) repay global reserve.debt split",
+    "F-28"
+   ],
+   "end_impact": "agent's vault interest credited to vault as principal; stcUSD/FeeAuction gets 0 until someone calls realizeInterest",
+   "rating": "Low/Medium (judges-call)",
+   "claim": "C-02",
+   "test": "test_C02_repayInterestRoutedToVaultWhenOthersOwe"
+  }
+ ],
+ "unproven_chains": [
+  {
+   "id": "U-1",
+   "links": [
+    "F-41",
+    "F-06"
+   ],
+   "idea": "Symbiotic slashes less than requested -> middleware pays the liquidator out of collateral/reward tokens held for others",
+   "failed_link": "needs a real Symbiotic vault/slasher; no offline harness",
+   "seen": "C-S08"
+  },
+  {
+   "id": "U-2",
+   "links": [
+    "C-02",
+    "F-11"
+   ],
+   "idea": "after C-02 shifts interest into vault principal, a later default of another agent puts the interest shortfall on stcUSD instead of cUSD",
+   "failed_link": "loss attribution not built end-to-end in time",
+   "seen": "C-S07"
+  },
+  {
+   "id": "U-3",
+   "links": [
+    "middleware.slash +1 rounding",
+    "tiny liquidations"
+   ],
+   "idea": "each liquidation gets +1 wei collateral; farming with many tiny liquidations",
+   "failed_link": "needs real middleware + Symbiotic; gas >> 1 wei value",
+   "seen": "C-S05"
+  }
+ ]
+}

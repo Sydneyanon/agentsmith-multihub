@@ -1,0 +1,18 @@
+[
+ {
+  "rank": 1,
+  "seen_id": "C-S06",
+  "title": "PM perp accountValue may include spot/supplied USDC -> backing double count -> over-declared yield",
+  "est_severity": "High",
+  "who_could_lose": "USDM/sUSDM holders (yield paid from non-existent surplus; last redeemers under-backed)",
+  "conditions": "pmEnabled on Vault L1 account; HL PM accountValue includes spot/supplied collateral",
+  "attempt": {
+   "test_file": "test/review/C/ReviewC.t.sol",
+   "test_name": "test_C_lead_pmAccountValue_attempt",
+   "command": "cd workspace && forge test --offline --match-path test/review/C/ReviewC.t.sol --match-test lead -vv",
+   "stopped_at": "Way 1: lib/hyper-evm-lib simulator has no Portfolio Margin and no 0x811; its 0x80F handler decodes a bare address (PrecompileSim.sol:98-100) vs the real (uint32,address) call (PrecompileLib.sol:264-270), so the Vault's accountValue reads 0 (test asserts this). Way 3: no real PM/unified-account source anywhere in the repo to quote, so any model would be an unquoted mock. Ways 2/4 do not apply.",
+   "way_tried": "1"
+  },
+  "stopped_at": "Way 1: lib/hyper-evm-lib simulator has no Portfolio Margin and no 0x811; its 0x80F handler decodes a bare address (PrecompileSim.sol:98-100) vs the real (uint32,address) call (PrecompileLib.sol:264-270), so the Vault's accountValue reads 0 (test asserts this). Way 3: no real PM/unified-account source anywhere in the repo to quote, so any model would be an unquoted mock. Ways 2/4 do not apply."
+ }
+]
