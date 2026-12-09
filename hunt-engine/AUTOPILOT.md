@@ -162,7 +162,7 @@ the prompts named in RULES-CURRENT.json, nothing older.
   usage for now"; first written as one per night with a token cap). If the night would still be running at 18:00 UTC
   the next day, stop after the arm in progress, and start the next practice night from the first one not reached.
   Add {id, run} to `information_done` for each arm that finished. Same blind and seal rules as the candidate arm; the run
-  record carries it in `candidate_info` {candidate_id, lists, tokens}. It is information only: it never adopts, fails
+  record carries them in `candidate_info`, a list of {candidate_id, lists, tokens}. It is information only: it never adopts, fails
   or registers anything, never touches RULES-CURRENT.json, and a contest used this way is added to that candidate's
   `tuned_on` (it has been seen, so it can never be its test). Skip it on shadow, hold-out, hack-replay and live
   nights. Count each arm's tokens separately in the run record. For RC-20261209-code-history, first run
@@ -226,6 +226,15 @@ claims, judged H/M, matched, Highs judged/found, payout estimate (CERTAIN+PROBAB
     python3 hunt-engine/tools/run_record.py add <record.json>     # refuses a record that breaks the shape or the scorecard rule
 
 which rebuilds `runs-index/index.json` and `autopilot/scorecard.json`.
+
+**Results for the hub's Results tab (TSK, 9 Dec 2026).** After `run_record.py add`, post the run:
+`python3 hunt-engine/tools/hub_results.py hunt-engine/runs-index/records/<run_id>.json [--claims <file>] [--harm-stated N]`,
+once after the seal and again after the grade (same run; the hub replaces the row). Also re-post any older sealed run
+graded tonight (step 2). `--claims` is for PRACTICE runs only: a list of {id, title, list, proof_replays, harm_text,
+matched, payout_usd, note} written to `<run>/hub-claims.json`; a live run sends none (the tool drops them: unsubmitted
+bugs stay in the hunt report). `--harm-stated` is the number of claims whose test asserts the harm in numbers (step 5a).
+Information arms go in the record as `candidate_info`: a list of {candidate_id, lists, tokens}. The tool never stops a
+night: a refused or failed post is one line in the summary.
 
 ## 9. Rule changes: proposed by a run, adopted only by measurement (TSK, 9 Dec 2026)
 A run may propose ONE rule change: `hunt-engine/rule-proposals/<id>/` with the new version file(s) (never an edit of a
