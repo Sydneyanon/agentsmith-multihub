@@ -508,3 +508,14 @@ describe("eligibility: collected lead vs. programme AgentSmith can hunt", () => 
     expect(official).toMatchObject({ tier: "eligible", confirmable: "already_official" });
   });
 });
+
+describe("money written with dots as thousands separators", () => {
+  it.each([
+    ["$1.000.000", [1_000_000]], ["up to $1.000.000 for criticals", [1_000_000]], ["€250.000", [250_000]], ["$2.500", [2500]], ["1.000.000 USDC", [1_000_000]],
+    ["$1.000.000,50", [1_000_000.5]], ["$2.500M", [2_500_000]], ["$0.125", [0.125]], ["$2.5M", [2_500_000]], ["$10,000", [10_000]], ["$1,000,000.50", [1_000_000.5]],
+    ["$1.5 million", [1_500_000]], ["USD 50k", [50_000]], ["250,000 USDC", [250_000]], ["$1.25", [1.25]], ["$12.3456", [12.3456]], ["$5.000 to $1.000.000", [5000, 1_000_000]],
+  ] as const)("%s", async (text, want) => {
+    const { amountsIn } = await import("./money.js");
+    expect(amountsIn(text)).toEqual(want);
+  });
+});

@@ -95,3 +95,16 @@ describe("the scout run log contract", () => {
     expect(() => scoutRunBody.parse(run({ suggestions: ["not-a-uuid"] }))).toThrow();
   });
 });
+
+describe("unverified_link accepts the link as text, or true / false", () => {
+  it("true moves the link out of url: the entry has no official link", () => {
+    const b = suggestionBody.parse(body({ unverified_link: true, official_link_kind: "project_docs" }));
+    expect(b).toMatchObject({ url: null, unverified_link: "https://contests.example/vault", official_link_kind: null });
+  });
+  it("true with no url, and false, mean nothing unverified; text is kept as it is", () => {
+    expect(suggestionBody.parse(body({ url: null, unverified_link: true })).unverified_link).toBeNull();
+    expect(suggestionBody.parse(body({ unverified_link: false }))).toMatchObject({ url: "https://contests.example/vault", unverified_link: null });
+    expect(suggestionBody.parse(body({ url: null, unverified_link: "https://maybe.example/bounty" })).unverified_link).toBe("https://maybe.example/bounty");
+    expect(suggestionBody.parse(body()).unverified_link).toBeNull();
+  });
+});

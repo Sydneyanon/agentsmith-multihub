@@ -50,7 +50,9 @@ export const suggestionBody = z.object({
   needed_capability: z.string().trim().toLowerCase().regex(/^[a-z0-9][a-z0-9-]{0,63}$/, "a slug such as solidity-reentrancy, rust-anchor or web-api-auth"),
   // 0055 (X feed); all optional, so a 0053-shaped body still works
   official_link_kind: z.enum(["platform_listing", "security_policy", "project_docs", "project_site", "programme_page"]).nullable().default(null),
-  unverified_link: z.string().trim().min(1).max(2048).nullable().default(null),
+  // the link itself, as text. true / false are also accepted (the scout's brief said true/false): true means "the link in url is not
+  // confirmed", so url is moved here and the entry has no official link; false means nothing unverified.
+  unverified_link: z.union([z.boolean(), z.string().trim().min(1).max(2048)]).nullable().default(null),
   poster_handle: z.string().trim().regex(/^@?[A-Za-z0-9_]{1,30}$/, "an X handle").nullable().default(null),
   poster_is_project: z.boolean().default(false),
   project_account_evidence_url: textUrl.nullable().default(null),
@@ -64,7 +66,9 @@ export const suggestionBody = z.object({
   .refine((b) => !b.url || !isSocialUrl(b.url), { message: "an X post is not an official page: give the project's own page as url, or null", path: ["url"] })
   .refine((b) => !b.project_account_evidence_url || !isSocialUrl(b.project_account_evidence_url), { message: "the evidence must be a page on the project's own website or docs, not on X", path: ["project_account_evidence_url"] })
   .refine((b) => !b.bond_required || !!b.bond_text, { message: "say what the bond is (bond_text) when bond_required is true", path: ["bond_text"] })
-  .refine((b) => !b.official_link_kind || !!b.url, { message: "official_link_kind needs an official link (url)", path: ["official_link_kind"] });
+  .refine((b) => !b.official_link_kind || !!b.url, { message: "official_link_kind needs an official link (url)", path: ["official_link_kind"] })
+  .transform((b) => typeof b.unverified_link !== "boolean" ? { ...b, unverified_link: b.unverified_link }
+    : b.unverified_link && b.url ? { ...b, unverified_link: b.url as string | null, url: null, official_link_kind: null } : { ...b, unverified_link: null as string | null });
 export type SuggestionBody = z.infer<typeof suggestionBody>;
 
 export type SuggestionStatus = "suggested" | "approved" | "rejected" | "listed" | "dismissed";
