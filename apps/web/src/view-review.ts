@@ -64,5 +64,7 @@ export function renderReview(ctx: Ctx): HTMLElement {
   (items) => (items === null ? notActive() : proposalsBody(items)));
   liveInto(finds, () => ctx.api.get<ReviewFindings>("/v1/review/findings"), (f) => findingsBody(f));
   return h("div", { class: "view" }, h("div", { class: "view-head" }, h("h1", {}, "Review"), blurb("review")),
-    h("h2", {}, "Waiting for your approval"), props, h("h2", { class: "rv-h" }, "Findings · evidence ladder"), finds);
+    h("p", { class: "callout" }, "This page belongs to the older built-in pipeline (the hub's own scanners). Hunts no longer start from here and nothing on it needs you (TSK, 9 Dec 2026). A proposal that is left alone expires by itself; nothing is scanned or submitted without your signature."),
+    h("details", { class: "rv-old" }, h("summary", {}, "Older pipeline: research proposals"), props),
+    h("details", { class: "rv-old" }, h("summary", {}, "Older pipeline: scanner findings"), finds));
 }

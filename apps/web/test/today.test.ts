@@ -66,11 +66,11 @@ describe("Today: needs you", () => {
     });
     const cards = needCards(d);
     expect(cards.map((c) => [c.title, c.href])).toEqual([
-      ["Approve research on Vault?", "#/review"], ["Scout suggestion: Suggested s1", "#/bounties/scout"],
+      ["Scout suggestion: Suggested s1", "#/bounties/scout"],
       ["Hunt report ready: Contest ready", "#/hunts/ready"], ["Council: Thread t1", "#/council/t1"]]);
     const el = needsSection(d);
-    expect(el.querySelector(".td-count")!.textContent).toBe("4");
-    expect([...el.querySelectorAll("a.td-card.is-need")].map((a) => a.getAttribute("href"))).toEqual(["#/review", "#/bounties/scout", "#/hunts/ready", "#/council/t1"]);
+    expect(el.querySelector(".td-count")!.textContent).toBe("3");
+    expect([...el.querySelectorAll("a.td-card.is-need")].map((a) => a.getAttribute("href"))).toEqual(["#/bounties/scout", "#/hunts/ready", "#/council/t1"]);
     expect(el.querySelector(".td-act")!.textContent).toBe("Decide");
   });
   it("adds the loop, Brain and Forge decisions of “What needs you?”", () => {
