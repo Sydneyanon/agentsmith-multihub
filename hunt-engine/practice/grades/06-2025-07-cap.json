@@ -1,0 +1,115 @@
+{
+ "n": 6,
+ "contest": "2025-07-cap",
+ "platform": "Sherlock (contest id 990)",
+ "date": "2026-12-09",
+ "run": "practice-2025-07-cap-20261209-002510",
+ "blind": false,
+ "trial": "DROP-RULE.md version 2 (first Solidity trial of v2)",
+ "choice": "picked by metadata only: Sherlock, ended 2025-07-24, lending + vault, 50 files / ~2,700 non-comment lines in scope, 10 judged H/M (count from the library, titles not read), public code. Not on any excluded list, not in holdout or exam queue.",
+ "library_exclusion": "similar.py run with exclude fragment '2025-07-cap' (drops every library row whose contest name contains it); checked the output: 0 rows from this contest. patterns.json holds one Cap row as a rare_example of the 'time' pattern; similar.py never prints rare_examples, so it did not reach reviewers. Reviewers were told not to read hunt-library at all. recent-hacks list built with --before 2025-07-24 (it was empty).",
+ "judged_hm": 10,
+ "judged_high": 0,
+ "judged_medium": 10,
+ "sure_claims": 2,
+ "sure_matched": 2,
+ "sure_matches": {
+  "A-C01": "M-03 (zero realized restaker interest -> distributeRewards(0) reverts InsufficientReward -> repay/liquidate DoS)",
+  "D-01": "M-04 (repay/liquidate on a paused asset revert because realizeRestakerInterest borrows from the paused vault)"
+ },
+ "sure_precision": 1.0,
+ "judges_call_claims": 34,
+ "judges_call_claims_matched": 8,
+ "judges_call_bugs_caught": 6,
+ "judges_call_matches": {
+  "C-01": "M-01 (liquidation closes the window while still unhealthy; health checked after repay, before slash)",
+  "A-C03": "M-02 (VaultAdapter multiplier step rounds down; frequent calls freeze it)",
+  "A-C04": "M-06 (VaultAdapter multiplier starts at 0)",
+  "A-C09": "M-07 (fee taken on the post-action ratio, split to pay less; our test is on mint, the judged write-up on burn: same MinterLogic root cause, counted, flagged as the loosest match)",
+  "A-C06": "M-08 (rewards of a zero-coverage agent stuck in Delegation then swept to another agent's restakers)",
+  "D-03": "M-08 (same root cause, chain form)",
+  "A-C10": "M-10 (maxLiquidatable ignores the bonus)",
+  "A-C13": "M-04 (vault pauseProtocol blocks repay: same root cause as D-01; M-04 already counted via the sure tier)"
+ },
+ "judges_call_precision_by_claim": 0.235,
+ "found": 8,
+ "found_sure_tier_only": 2,
+ "found_first_pass_only": 7,
+ "recall": 0.8,
+ "recall_sure_tier_only": 0.2,
+ "found_note": "first pass had M-02, M-03, M-04 (as judge's call A-C13), M-06, M-07, M-08, M-10; the chain step added M-01 (Opus reviewer C) and put M-04 in the sure tier (Fable reviewer D). Fable reviewer D re-found M-08 as a chain; Opus reviewer C re-found nothing judged except M-01.",
+ "missed": [
+  {
+   "id": "M-05",
+   "title": "agents can evade the full extent of a slash (slashTimestamp window)",
+   "n_finders": 1,
+   "on_seen_list": true,
+   "how_it_left": "never left: D-S11 (chain: restaker withdraws right after borrow -> collateral unslashable after ~2 delegation epochs) kept as UNTESTED, not dropped; the offline mock middleware does not model Symbiotic stake over time. Not a reason-code drop. C-S04 (slashTimestamp epoch-0 underflow) touched the same function with a different root cause."
+  },
+  {
+   "id": "M-09",
+   "title": "no slippage protection (min collateral) in liquidate",
+   "n_finders": 7,
+   "on_seen_list": false,
+   "how_it_left": "never seen by any reviewer"
+  }
+ ],
+ "seen_items": 58,
+ "seen_by_reviewer": {
+  "A": 28,
+  "C": 9,
+  "D": 21
+ },
+ "replayed": 40,
+ "replayed_by_reviewer": {
+  "A": 24,
+  "C": 4,
+  "D": 12
+ },
+ "untested": 17,
+ "drops": {
+  "did-not-replay": 0,
+  "known-issue": 1,
+  "out-of-scope": 0,
+  "trusted-role-only": 0
+ },
+ "drop_detail": [
+  "A-S08 known-issue: permissionless realizeInterest lowers the burnable balance; quoted README design choice 'We have the ability to use funds in the vault to realize interest...'. No judged bug lost: its use as the trigger of M-03 stayed in A-C01."
+ ],
+ "judged_bugs_lost_to_reason_code_drop": 0,
+ "promotion_condition_this_run": "HELD: 6 judged bugs were caught only through the judge's-call tier (M-01, M-02, M-06, M-07, M-08, M-10) and no judged bug was lost to a reason-code drop. DROP-RULE.md requires 2 fresh contests (one Solidity, one Rust); trial 1 (Rust, v1) failed, so v2 still needs its Rust trial before promotion.",
+ "pool_usd": 93100,
+ "pool_source": "audits.sherlock.xyz/api/contests, contest 990 'Cap', field prize_pool = 93,100 (total rewards 126,000 incl. judging/lead)",
+ "payout_formula": "Sherlock: issue points = severity weight (Medium 1) x 0.9^(n-1), split equally between its n finders; pool shared by points over all 10 judged issues; we are added as one extra finder on each matched issue",
+ "est_payout_usd_sure_tier": 1517,
+ "est_payout_usd_with_judges_call": 13114,
+ "est_payout_usd_first_pass_all_tiers": 11512,
+ "est_payout_usd_missed": 7243,
+ "payout_note": "the sure tier alone pays little (M-03 and M-04 had 7 and 8 finders). The money is in the judge's-call tier. Submitting all 34 judge's-call claims on Sherlock would mean 26 invalid issues; TSK would have to pick. Picking by severity ('Medium' in the claim) would have kept C-01, A-C03, A-C04, A-C09 but lost A-C06 and A-C10 (rated Low by us).",
+ "tokens": {
+  "first_pass_opus": 253913,
+  "chain_C_opus": 198066,
+  "chain_D_fable": 238015,
+  "reviewers_total": 689994,
+  "orchestrator": "not measured (setup, prep, grading in the main session)"
+ },
+ "minutes": {
+  "setup_and_engine": 14,
+  "first_pass": 13,
+  "chain_C": 8,
+  "chain_D": 13,
+  "fuzz_confirm": 15,
+  "start_to_seal": 67,
+  "total_to_grade": 80
+ },
+ "fuzz_confirm": "./hunt resume --from-stage 2 --budget-minutes 14: medusa broke c_Delegation_distributeRewards (same root cause as A-C01/M-03) and c_VaultAdapter_rate (same as A-C03/A-C04); no new bug. 0 claims bound to harness properties.",
+ "method_issues": [
+  "install-all.sh: foundry.paradigm.xyz and binaries.soliditylang.org are blocked from this container; installed forge 1.10.1 and solc 0.8.28 from GitHub releases instead. aderyn failed to build, and set -e then skipped the vendored sources (chimera etc.) which stage0 needs; vended them by hand. sklearn was missing for similar.py.",
+  "practice_prep.sh: targets/ does not exist on a fresh clone (cp fails). Cap's contracts/deploy imports test/deploy, so moving test/ out breaks the build: restored test/deploy and test/mocks (deploy helpers and mocks, no test files) and ran the engine by hand. The deploy helper in mock mode gave every reviewer a working offline setup.",
+  "engine review-proofs shows 33/36 proven: it does not parse a claim with several comma-separated test names (A-C01, C-01, D-06). All 41 tests were replayed by hand and pass.",
+  "A-C01's tests etch a strict mock middleware that copies Symbiotic's zero-amount revert; the replay is against a mock, not real Symbiotic. It matched the judged bug anyway.",
+  "Reviewer D (Fable) says it did not open similar-patterns.json, so the 'say which do not apply' step was skipped by one reviewer.",
+  "17 items ended 'untested', 9 of them because the offline mock does not model Symbiotic stake over time; one of those was the 1-finder M-05. 'Untested' is a gap the drop rule does not cover: it is neither a drop nor a claim. Suggest: untested items that need the integration get a fork test or are listed for TSK like judge's-call items.",
+  "Contest ended July 2025, before the model cutoff: recall is an upper bound, as for runs 1-5."
+ ]
+}
