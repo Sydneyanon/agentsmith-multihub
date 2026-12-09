@@ -187,14 +187,14 @@ describe.skipIf(skipIntegration)("X bounty feed and hack notes (0055)", () => {
     expect((await req(TOKEN, "POST", `/v1/bounties/suggestions/${posted[1]!.suggestion.id}/approve`, {})).statusCode).toBe(409);
   });
 
-  it("hack notes: grok only; the owner and other participants are refused; deduplicated by link; append-only", async () => {
+  it("hack notes: grok only; the owner and other participants are refused; deduplicated by link and protocol; append-only", async () => {
     expect((await req(TOKEN, "POST", HACKS, hack("a"))).statusCode).toBe(401);
     for (const t of [claude, gpt]) { const r = await req(t.token, "POST", HACKS, hack("a")); expect([r.statusCode, r.json().error]).toEqual([403, "participant_not_allowed"]); }
     const a = await req(scout.token, "POST", HACKS, hack("a"));
     expect(a.statusCode, a.body).toBe(201);
     expect(a.json()).toMatchObject({ duplicate: false, note: { protocol: "SYNTHETIC a", amount_lost_usd: 2_000_000, created_by: "grok" } });
     expect((await req(grok.token, "POST", HACKS, hack("b", { hack_date: "2026-06-01", code_kinds: ["solidity"] }))).statusCode).toBe(201); // a council_post token may add notes too
-    const dup = await req(scout.token, "POST", HACKS, hack("a", { primary_url: "https://REKT.example/a/?utm_source=x", protocol: "renamed" }));
+    const dup = await req(scout.token, "POST", HACKS, hack("a", { primary_url: "https://REKT.example/a/?utm_source=x", protocol: "synthetic-A", what_went_wrong: "SYNTHETIC: a changed story" }));
     expect([dup.statusCode, dup.json().duplicate, dup.json().note.protocol]).toEqual([200, true, "SYNTHETIC a"]);
     expect((await req(scout.token, "POST", HACKS, { ...hack("c"), fetch: true })).statusCode).toBe(400);
     await expect(db.pool.query("UPDATE hack_notes SET protocol = 'x'")).rejects.toThrow();
@@ -213,6 +213,19 @@ describe.skipIf(skipIntegration)("X bounty feed and hack notes (0055)", () => {
     expect((await req(TOKEN, "GET", "/v1/bounties/hacks/00000000-0000-4000-8000-000000000000")).statusCode).toBe(404);
   });
 
+  it("a roundup post covering two hacks keeps both notes; the same hack on the same link is still a duplicate", async () => {
+    const link = "https://rekt.example/weekly-roundup";
+    const one = await req(scout.token, "POST", "/v1/council/participant/hack-notes", hack("r1", { primary_url: link, protocol: "SYNTHETIC Round One", hack_date: "2025-01-05", code_kinds: ["cairo"] }));
+    const two = await req(scout.token, "POST", "/v1/council/participant/hack-notes", hack("r2", { primary_url: `${link}/?utm_source=x`, protocol: "SYNTHETIC Round Two", hack_date: "2025-01-06", code_kinds: ["cairo"] }));
+    expect([one.statusCode, two.statusCode], two.body).toEqual([201, 201]);
+    expect(two.json()).toMatchObject({ duplicate: false, note: { protocol: "SYNTHETIC Round Two" } });
+    for (const again of ["SYNTHETIC Round Two", "synthetic  round-two", "SYNTHETIC Round One", "SyntheticRoundOne"]) {
+      const r = await req(scout.token, "POST", "/v1/council/participant/hack-notes", hack("rx", { primary_url: link, protocol: again, hack_date: "2025-01-07", code_kinds: ["cairo"] }));
+      expect(r.statusCode, again).toBe(200); expect(r.json().duplicate, again).toBe(true);
+    }
+    const stored = (await db.ownerPool.query("SELECT protocol, url_key FROM hack_notes WHERE primary_url LIKE $1 ORDER BY created_at", [`${link}%`])).rows;
+    expect(stored).toEqual([{ protocol: "SYNTHETIC Round One", url_key: link }, { protocol: "SYNTHETIC Round Two", url_key: `${link}#syntheticroundtwo` }]);
+  });
   it("the hunting session's reads: claude only reads hunt ticks and hack notes; grok, gpt, the x_scout token and the owner token are refused", async () => {
     for (const u of ["/v1/council/participant/hunting", "/v1/council/participant/hack-notes"]) {
       for (const t of [grok.token, gpt.token]) expect((await req(t, "GET", u)).statusCode, u).toBe(403);

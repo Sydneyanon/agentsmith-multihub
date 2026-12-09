@@ -42,6 +42,9 @@ const shape = (r: Record<string, unknown>): HackNote => ({ ...(r as HackNote), a
 
 export class HackNoteError extends Error { constructor(public readonly code: string, public readonly status: number, message: string) { super(message); this.name = "HackNoteError"; } }
 
+/** "MST Finance", "MSTFinance" and "mst-finance" are one protocol */
+export const protocolSlug = (name: string): string => name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "") || name.toLowerCase().trim();
+
 /** dollars only when the text says dollars (or a USD stablecoin); otherwise null, never a guess */
 export function lostUsd(text: string): number | null {
   if (!/\$|\busd[ct]?\b/i.test(text)) return null;
@@ -56,13 +59,19 @@ export async function submitHackNote(pool: Pool, who: { participant: string; tok
   try {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock(hashtext('hack_notes'))");
-    const existing = await client.query(`SELECT ${COLS} FROM hack_notes WHERE url_key = $1`, [key]);
-    if (existing.rows[0]) { await client.query("COMMIT"); return { created: false, note: shape(existing.rows[0]), rescored: 0 }; }
+    // One note per hack, not per link: a roundup post can cover several hacks. The first note on a link keeps the plain link as its
+    // key; a note about a DIFFERENT protocol on the same link is stored under "<link>#<protocol>" (a normalised link never holds "#").
+    // The same protocol on the same link is a duplicate, however its name is spaced or capitalised.
+    const slug = protocolSlug(b.protocol);
+    const sameLink = await client.query(`SELECT ${COLS} FROM hack_notes WHERE url_key = $1 OR url_key = $2 ORDER BY created_at`, [key, `${key}#${slug}`]);
+    const dup = sameLink.rows.find((r) => protocolSlug(String(r.protocol)) === slug);
+    if (dup) { await client.query("COMMIT"); return { created: false, note: shape(dup), rescored: 0 }; }
+    const storeKey = sameLink.rows.length ? `${key}#${slug}` : key;
     const n = (await client.query<{ n: number }>("SELECT count(*)::int AS n FROM hack_notes WHERE created_by = $1 AND created_at > $2::timestamptz - interval '24 hours'", [who.participant, now])).rows[0]!.n;
     if (n >= HACK_NOTES_PER_DAY) throw new HackNoteError("rate_limited", 429, `at most ${HACK_NOTES_PER_DAY} hack notes in any 24 hours`);
     const r = await client.query(`INSERT INTO hack_notes (primary_url, url_key, other_urls, hack_date, protocol, amount_lost_text, amount_lost_usd, what_went_wrong, bug_type, code_kinds, vulnerable_code_url, exploit_tx_url, created_by, created_token, created_at)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING ${COLS}`,
-      [b.primary_url, key, b.other_urls, b.hack_date, b.protocol, b.amount_lost_text, lostUsd(b.amount_lost_text), b.what_went_wrong, b.bug_type, b.code_kinds, b.vulnerable_code_url, b.exploit_tx_url, who.participant, who.tokenId, now]);
+      [b.primary_url, storeKey, b.other_urls, b.hack_date, b.protocol, b.amount_lost_text, lostUsd(b.amount_lost_text), b.what_went_wrong, b.bug_type, b.code_kinds, b.vulnerable_code_url, b.exploit_tx_url, who.participant, who.tokenId, now]);
     await client.query("COMMIT");
     note = shape(r.rows[0]);
   } catch (e) { await client.query("ROLLBACK").catch(() => undefined); throw e; } finally { client.release(); }
