@@ -8,6 +8,7 @@ import { escapeForReport } from "./paths.js";
 import { readGitHubAuth } from "../net/github-auth.js";
 
 export type RepositoryIdentity = { repositoryId: number; fullName: string; defaultBranch: string; archived: boolean; fork: boolean };
+export type CodeSearchHit = { repository: string; path: string; fork: boolean };
 export type ResolvedCommit = { commitSha: string; treeSha: string };
 export type TreeEntry = { path: string; mode: string; type: "blob" | "tree" | "commit"; sha: string; size?: number };
 export type GitTree = { sha: string; truncated: boolean; entries: TreeEntry[] };
@@ -215,6 +216,18 @@ export class GitHubSource implements RepositorySource {
     if (!response.ok) throw this.failure("the rate-limit status", response);
     const schema = z.object({ resources: z.object({ core: z.object({ limit: z.number().int(), remaining: z.number().int(), reset: z.number().int() }) }) });
     return { core: (await this.readJson(response, schema, "the rate-limit response")).resources.core };
+  }
+
+  /**
+   * GET /search/code: files on public GitHub whose text contains the query. Needs a token (GitHub refuses anonymous code search) and
+   * is limited to about 10 calls a minute, so callers pace themselves. Returns at most `perPage` hits: repository, file path, fork flag.
+   */
+  async searchCode(query: string, perPage = 30, signal?: AbortSignal): Promise<CodeSearchHit[]> {
+    const response = await this.request(`${this.apiOrigin}/search/code?q=${encodeURIComponent(query)}&per_page=${Math.min(Math.max(perPage, 1), 100)}`, "application/vnd.github+json", signal);
+    if (!response.ok) throw this.failure("the code search", response);
+    const schema = z.object({ items: z.array(z.object({ path: z.string(), repository: z.object({ full_name: z.string(), fork: z.boolean().optional(), private: z.boolean().optional() }) })) });
+    const data = await this.readJson(response, schema, "the code search response");
+    return data.items.filter((i) => i.repository.private !== true).map((i) => ({ repository: i.repository.full_name, path: i.path, fork: i.repository.fork === true }));
   }
 
   async getRepository(owner: string, repo: string, signal?: AbortSignal): Promise<RepositoryIdentity> {

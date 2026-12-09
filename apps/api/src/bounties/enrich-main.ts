@@ -3,13 +3,15 @@ import { buildPoolConfig, stderrWarning } from "../db-config.js";
 import { githubSourceFromEnv } from "../acquisition/github-source.js";
 import { createHttpGet } from "./http.js";
 import { enrichEligibleProgrammes } from "./enrich.js";
+import { findRepositoriesForProgrammes } from "./project-repos.js";
+import { describeGitHubAuth } from "../net/github-auth.js";
 
 /**
  * One enrichment pass, then exit: for eligible programmes with no verified repository, fetch each programme's official Sherlock/
  * HackenProof page (robots-checked, source-gated), extract its in-scope GitHub repositories, verify identity against GitHub, and store
  * the mappings with evidence and a confidence status. Makes no model calls. Immunefi is never fetched.
  *
- *   node dist/apps/api/src/bounties/enrich-main.js [--max 50]
+ *   node dist/apps/api/src/bounties/enrich-main.js [--max 50] [--project-max 25]
  *
  * NOT scheduled in production yet: needs migration 0014 and is meaningful once Sherlock/HackenProof are enabled. Exit 0 / 1.
  */
@@ -28,6 +30,16 @@ try {
   for (const x of r.results) console.log(JSON.stringify({ level: "info", msg: "enrich_programme", outcome: x.outcome, platform: x.platform, url: x.officialUrl,
     verified: x.verified, rejected: x.rejected, unavailable: x.unavailable, dropped: x.dropped, deferred: x.deferred, error: x.error }));
   console.log(JSON.stringify({ level: "info", msg: "enrich_finished", attempted: r.attempted, enriched: r.enriched, verified_repositories: r.verified_repositories, outcomes }));
+  // Second pass, from the project's side (project-repos.ts): programmes on platforms whose page is never read (Immunefi, Cantina) and
+  // projects paying directly. GitHub API only; needs GITHUB_TOKEN for code search. --project-max 0 turns it off.
+  const projectMax = Number(flag("--project-max") ?? 25);
+  const githubAuth = describeGitHubAuth().mode;
+  if (projectMax > 0 && githubAuth === "authenticated") {
+    const p = await findRepositoriesForProgrammes(pool, { github: deps.github }, { maxProgrammes: projectMax });
+    for (const x of p.results) console.log(JSON.stringify({ level: "info", msg: "project_repos_programme", outcome: x.outcome, project: x.project, searched: x.needle,
+      confirmed: x.confirmed, inferred: x.inferred.length, error: x.error }));
+    console.log(JSON.stringify({ level: "info", msg: "project_repos_finished", attempted: p.attempted, mapped: p.mapped, confirmed_repositories: p.confirmed_repositories }));
+  } else console.log(JSON.stringify({ level: "info", msg: "project_repos_skipped", reason: projectMax > 0 ? `GitHub access is ${githubAuth}: code search needs a working token` : "--project-max 0" }));
   process.exitCode = 0;
 } catch (e) {
   console.error(JSON.stringify({ level: "error", msg: "enrich_failed", error: (e as Error).message }));
