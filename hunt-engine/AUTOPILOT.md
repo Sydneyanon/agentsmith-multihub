@@ -157,13 +157,15 @@ the prompts named in RULES-CURRENT.json, nothing older.
   past (practice) night the arms are graded and shown, but only an unseen graded run can decide (step 2).
 - **Information arm for queued candidates** (TSK, 9 Dec 2026, "Yes set them up"; starts on the night of 10 Dec):
   candidates waiting in `rule-proposals/QUEUE.json` cannot be tested until the single slot frees, and an unseen graded
-  run is rare. So on a PRACTICE night (past contest), after the registered candidate's arm, run ONE queued candidate
-  as an extra arm: the first id in `information_order` whose files are on this branch; afterwards move it to the end
-  of that list and add {id, run} to `information_done`. Same blind and seal rules as the candidate arm; the run
+  run is rare. So on a PRACTICE night (past contest), after the registered candidate's arm, run EVERY queued candidate
+  whose files are on this branch as an extra arm, in `information_order` (TSK, 9 Dec 2026: "Don't worry about token
+  usage for now"; first written as one per night with a token cap). If the night would still be running at 18:00 UTC
+  the next day, stop after the arm in progress, and start the next practice night from the first one not reached.
+  Add {id, run} to `information_done` for each arm that finished. Same blind and seal rules as the candidate arm; the run
   record carries it in `candidate_info` {candidate_id, lists, tokens}. It is information only: it never adopts, fails
   or registers anything, never touches RULES-CURRENT.json, and a contest used this way is added to that candidate's
   `tuned_on` (it has been seen, so it can never be its test). Skip it on shadow, hold-out, hack-replay and live
-  nights, and on any night whose hunt has already used 3M tokens. For RC-20261209-code-history, first run
+  nights. Count each arm's tokens separately in the run record. For RC-20261209-code-history, first run
   `tools/history_pack.py <clone> <scope commit> <run>/ai-tasks/review/history.md` on a clone that has history.
   Say in the summary which candidate ran and what each arm scored.
 
