@@ -1,0 +1,2040 @@
+{
+ "reviewer": "opus-gate",
+ "claims": [
+  {
+   "id": "A-C01",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:107-108 vm.expectRevert(bytes(\"Accountant: no distributable surplus\")); vault.settle(300_000) ; then :111-115 fundRedemptions(0) and settle succeeds",
+    "victim": "stakers (yield delayed)",
+    "amount": "0.3 USDC yield delayed; no loss",
+    "bar_rule": "'Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.'",
+    "why": "Only a revert of an Operator settle is asserted, and the same test (:111-115) shows it is lifted immediately by fundRedemptions(0); no loss and yield still accrues under Gate 4 (elapsed-based cap, Accountant.sol:218-220)."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any USDM holder (user1)",
+    "public_calls": [
+     "vault.deposit",
+     "vault.requestRedeem",
+     "vault.settle (operator)",
+     "vault.fundRedemptions (operator)"
+    ],
+    "mocks_or_cheats": [
+     "usdc.mint(address(vault),10e6) at test/review/A/ReviewA.t.sol:96 simulating realised profit (producible by bridgeYieldFromL1)"
+    ],
+    "bounds": "defaults",
+    "why": "Untrusted requester, public calls; profit mint is a plausible state."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/core/MonetrixAccountant.sol:184-186",
+      "quote": "Subtracts pending redemption shortfall from surplus() so usdm.burn at request time cannot inflate a phantom-yield window"
+     },
+     {
+      "source": "README INV-7",
+      "quote": "distributableSurplus() = surplus() - shortfall()"
+     },
+     {
+      "source": "src/core/MonetrixVault.sol:367-370",
+      "quote": "available = vaultBal > shortfall_ ? vaultBal - shortfall_ : 0; require(available >= proposedYield"
+     }
+    ],
+    "why": "Subtracting shortfall is documented as intended (INV-7); the conservative bias is harmless because whenever settle's own EVM check (Vault.sol:369-370) can pass, the Operator can fund the shortfall first and Gate 3 returns to surplus()."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/MonetrixAccountant.sol:190-191 s - int256(sf) (D-08 shares it; keep A-C01)",
+    "keep": "A-C01"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "'Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.'",
+    "code_line": "src/core/MonetrixAccountant.sol:190-191",
+    "why": "Recoverable within one Operator tx (fundRedemptions) and no value lost; D-08 is the same root and at best QA."
+   }
+  },
+  {
+   "id": "A-C02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test/review/A/ReviewA.t.sol:136 assertGt(assets, 21e6); :137 assertEq(usdc.balanceOf(foundation), 6e6, \"foundation got 6 instead of 27\"); :145 assertGt(usdm.balanceOf(user2)-before, 21e6)",
+    "victim": "Foundation (rerouted user share)",
+    "amount": "21 USDC of a 30 USDC distribution (70% userYieldBps); scales to maxYieldPerInjection 1,000,000e6 per call (MonetrixConfig.sol:87)",
+    "bar_rule": "Medium: 'leak value with a hypothetical attack path with stated assumptions, but external requirements.'",
+    "why": "Asserted transfer of 21 USDC away from the foundation to a 1 USDM staker, realised via claimUnstake."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "user2 (untrusted)",
+    "public_calls": [
+     "vault.deposit",
+     "susdm.deposit",
+     "susdm.cooldownShares",
+     "susdm.claimUnstake",
+     "vault.settle/distributeYield (operator, normal flow)"
+    ],
+    "mocks_or_cheats": [
+     "usdc.mint(address(vault),100e6) at test/review/A/ReviewA.t.sol:121 = realised profit, producible by bridgeYieldFromL1"
+    ],
+    "bounds": "defaults (userYieldBps 7000, unstakeCooldown 3 days, MonetrixConfig.sol:79,86)",
+    "why": "Needs sUSDM.totalSupply()==0 at settle time (launch or all stakers exited); settle and distributeYield are separate txs so no mempool front-run is needed."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:388-391",
+      "quote": "Empty-vault yield would be captured by next depositor (L1-H1); reroute to foundation. if (userShare > 0 && susdm.totalSupply() == 0)"
+     },
+     {
+      "source": "src/tokens/sUSDM.sol:237-238",
+      "quote": "Empty-vault yield would be captured by next depositor (L1-H1). require(totalSupply() > 0"
+     }
+    ],
+    "why": "Code comments state capture of empty-vault yield is a bug they meant to prevent; the check at distribute time is bypassed. Not in known issues."
+   },
+   "c4": {
+    "duplicate_of": "D-01",
+    "shared_line": "sUSDM.sol:234-243 injectYield instant step + Vault.sol:389 point-in-time totalSupply check; C-03/D-01 are the general JIT-stake form (vesting fixes both)",
+    "keep": "D-01"
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "rule": "Medium: 'leak value with a hypothetical attack path with stated assumptions, but external requirements.'",
+    "code_line": "src/core/MonetrixVault.sol:389",
+    "why": "Bypass of an explicit protocol fix with asserted value moved; hostile risk: judge may treat empty sUSDM as a launch-only edge or group it under the JIT-yield issue (D-01/C-03), in which case it is paid as a duplicate."
+   }
+  },
+  {
+   "id": "A-C03",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:158 assertEq(accountant.multisigSuppliedLength(), 1, \"operator mutated registry while operator-paused\")",
+    "victim": "none",
+    "amount": "none",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "Only a registry length is asserted; no loss or DoS of any party."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Operator (trusted)",
+    "public_calls": [
+     "vault.pauseOperator (guardian)",
+     "accountant.addMultisigSupplyToken (operator)",
+     "accountant.removeSuppliedEntry (operator)"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "n/a",
+    "why": "Actor is the trusted Operator acting after it has been paused for suspected compromise."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "README Trusted roles GUARDIAN",
+      "quote": "pauseOperator freezes all Operator paths"
+     },
+     {
+      "source": "src/core/MonetrixAccountant.sol:268-270",
+      "quote": "Removing an entry can only reduce measured backing (never inflate it) ... no drain vector"
+     },
+     {
+      "source": "README Publicly known issues",
+      "quote": "Risks arising purely from Operator compromise or inaction ... are mitigated off-chain via monitoring and a multi-Operator key policy, not by contract-level guards."
+     }
+    ],
+    "why": "README says pauseOperator freezes all Operator paths and Accountant fns are not gated: a spec mismatch, though Operator-compromise risk is a known issue."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "Accountant.sol:259,271 onlyOperator without operatorPaused",
+    "keep": "A-C03"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA'",
+    "code_line": "src/core/MonetrixAccountant.sol:259,271",
+    "why": "Requires a malicious trusted Operator; impact (registry add/remove) is under-count/DoS only; known-issue bullet covers Operator compromise."
+   }
+  },
+  {
+   "id": "A-C04",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:177-178 vm.expectRevert(); acl.upgradeToAndCall(aclImpl, \"\") by UPGRADER-only account",
+    "victim": "none",
+    "amount": "none",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "The revert hits a trusted role, not a victim; no loss."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "UPGRADER (trusted)",
+    "public_calls": [
+     "acl.grantRole",
+     "vault.upgradeToAndCall",
+     "acl.upgradeToAndCall"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "n/a",
+    "why": "Only trusted roles involved."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/governance/MonetrixAccessController.sol:157-158",
+      "quote": "Its own upgrade is gated by DEFAULT_ADMIN_ROLE (i.e. the 48h timelock)"
+     },
+     {
+      "source": "README Trusted roles DEFAULT_ADMIN",
+      "quote": "Grants / revokes all roles; authorizes ACL upgrade."
+     }
+    ],
+    "why": "Both NatSpec and README role table state DEFAULT_ADMIN authorizes ACL upgrade: intended."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "MonetrixAccessController.sol:203",
+    "keep": "A-C04"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/invalid",
+    "rule": "README: DEFAULT_ADMIN 'authorizes ACL upgrade'",
+    "code_line": "src/governance/MonetrixAccessController.sol:203",
+    "why": "Documented design; README UPGRADER row conflicts but the DEFAULT_ADMIN row and NatSpec match the code; no impact."
+   }
+  },
+  {
+   "id": "A-C05",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:185-186 assertEq(susdm.decimals(),6); assertEq(susdm.balanceOf(user1),1e12)",
+    "victim": "none (hypothetical integrators)",
+    "amount": "none",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "Display/units only; no loss asserted."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "public_calls": [
+     "vault.deposit",
+     "susdm.deposit"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "defaults",
+    "why": "Always true."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/tokens/sUSDM.sol:106-112",
+      "quote": "_decimalsOffset() returns 6; decimals() returns 6"
+     }
+    ],
+    "why": "No comment marks it intended; it is a plain spec/UX deviation."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "sUSDM.sol:110-112",
+    "keep": "A-C05"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "code_line": "src/tokens/sUSDM.sol:110-112",
+    "why": "No funds at risk; integration speculation only."
+   }
+  },
+  {
+   "id": "A-C06",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:196 assertEq(accountant.totalSettledYield(), 120_000e6)",
+    "victim": "none",
+    "amount": "120,000 USDC declared but backed by 200,000 USDC real surplus (:192)",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "The declared yield is fully backed (Gate 3 binds); no victim loss asserted."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Operator (trusted)",
+    "public_calls": [
+     "vault.deposit",
+     "vault.settle (operator)"
+    ],
+    "mocks_or_cheats": [
+     "usdc.mint(address(vault),200_000e6) at test/review/A/ReviewA.t.sol:192"
+    ],
+    "bounds": "maxAnnualYieldBps 1200 (Config.sol:88)",
+    "why": "Requires trusted Operator to propose the yield."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README INV-8",
+      "quote": "require(proposedYield <= USDM.totalSupply() x maxAnnualYieldBps x \u0394t / (10000 x 1 year))"
+     },
+     {
+      "source": "src/core/MonetrixAccountant.sol:218-221",
+      "quote": "uint256 elapsed = block.timestamp - lastSettlementTime; ... * elapsed"
+     }
+    ],
+    "why": "\u0394t-proportional cap is the documented INV-8 design; catch-up is intended."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "Accountant.sol:218-220",
+    "keep": "A-C06"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/invalid",
+    "rule": "'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA'",
+    "code_line": "src/core/MonetrixAccountant.sol:218-220",
+    "why": "Stated design, Gate 3 still binds to real surplus, trusted Operator."
+   }
+  },
+  {
+   "id": "A-C07",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:207 assertEq(accountant.totalSettledYield(), 0); :208 assertGt(susdm.totalAssets(), 1000e6)",
+    "victim": "none (donor loses own funds)",
+    "amount": "1000 USDC donated by attacker",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "Only the donor loses; stakers gain."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "user2",
+    "public_calls": [
+     "usdc.transfer to yieldEscrow",
+     "vault.distributeYield (operator)"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "n/a",
+    "why": "Public transfer."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:378",
+      "quote": "uint256 totalYield = IYieldEscrow(yieldEscrow).balance();"
+     }
+    ],
+    "why": "Not documented as intended, but harmless."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "MonetrixVault.sol:378 distributes YieldEscrow.balance() (same line as A-C08)",
+    "keep": "A-C08"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "code_line": "src/core/MonetrixVault.sol:378",
+    "why": "Self-harm donation, no victim."
+   }
+  },
+  {
+   "id": "A-C08",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:224-225 vm.expectRevert(bytes(\"sUSDM: yield exceeds max\")); vault.distributeYield()",
+    "victim": "stakers (3 USDC yield delayed)",
+    "amount": "3 USDC delayed; attacker donates 1,430,000 USDC",
+    "bar_rule": "'Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.'",
+    "why": "Temporary DoS recoverable by Governor setMaxYieldPerInjection (MonetrixConfig.sol:145-148, no upper bound) while the attacker gifts 1.43M to the protocol."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "0xBAD (untrusted)",
+    "public_calls": [
+     "usdc.transfer to yieldEscrow",
+     "vault.settle",
+     "vault.distributeYield"
+    ],
+    "mocks_or_cheats": [
+     "usdc.mint(att,1_430_000e6) attacker funding"
+    ],
+    "bounds": "maxYieldPerInjection 1_000_000e6 default",
+    "why": "Reachable but economically irrational."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/tokens/sUSDM.sol:236",
+      "quote": "require(usdmAmount <= config.maxYieldPerInjection(), \"sUSDM: yield exceeds max\")"
+     }
+    ],
+    "why": "Not stated as intended."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "MonetrixVault.sol:378 (shared with A-C07)",
+    "keep": "A-C08"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "'Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.'",
+    "code_line": "src/core/MonetrixVault.sol:378,385 / sUSDM.sol:236",
+    "why": "Griefer pays 1.43M that accrues to the protocol; Governor can raise the cap; no lasting loss."
+   }
+  },
+  {
+   "id": "A-C09",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:245 assertEq(vault.outstandingL1Principal(), 1010e6, \"yield counted as principal\")",
+    "victim": "none",
+    "amount": "10 USDC counter drift",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "A counter value only; no loss or lock asserted."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Operator (trusted)",
+    "public_calls": [
+     "vault.deposit",
+     "vault.keeperBridge (operator)",
+     "vault.bridgeYieldFromL1 (operator)"
+    ],
+    "mocks_or_cheats": [
+     "_mockSpot L1 balances; usdc.mint(vault,10e6) to emulate L1->EVM arrival"
+    ],
+    "bounds": "defaults",
+    "why": "All steps are trusted Operator choices (re-bridging yield before settle)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:230",
+      "quote": "outstandingL1Principal += amount;"
+     }
+    ],
+    "why": "Not documented."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "MonetrixVault.sol:230",
+    "keep": "A-C09"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "code_line": "src/core/MonetrixVault.sol:230",
+    "why": "Accounting drift on an Operator path, cap over-states (not under-states) principal; no asset risk."
+   }
+  },
+  {
+   "id": "A-C10",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:272 assertEq(sent, 2, \"both legs dispatched at absurd prices\")",
+    "victim": "none shown",
+    "amount": "none (CoreWriter mock is a no-op)",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "Only counts emitted actions; no fill or loss is modelled."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Operator (compromised, trusted)",
+    "public_calls": [
+     "config.addTradeableAsset (governor)",
+     "vault.executeHedge (operator)",
+     "vault.repairHedge (operator)"
+    ],
+    "mocks_or_cheats": [
+     "A_MockCoreWriter no-op (ABase.sol:33-39)"
+    ],
+    "bounds": "n/a",
+    "why": "Requires a malicious/compromised Operator."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README Publicly known issues",
+      "quote": "Risks arising purely from Operator compromise or inaction ... are mitigated off-chain via monitoring and a multi-Operator key policy, not by contract-level guards."
+     },
+     {
+      "source": "README Trusted roles OPERATOR",
+      "quote": "Bridge, hedge, HLP, BLP, yield pipeline ... Hot wallet (instant, no timelock)"
+     }
+    ],
+    "why": "Operator compromise risk on the hedge pipeline is a publicly known issue."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "ActionEncoder.sol:96-111 / Vault.sol:256-297",
+    "keep": "A-C10"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/invalid (known issue)",
+    "rule": "'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA'",
+    "code_line": "src/core/MonetrixVault.sol:256-297",
+    "why": "Explicitly covered by the Operator-compromise known issue."
+   }
+  },
+  {
+   "id": "A-C11",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:328-329 vm.expectRevert(bytes(\"RedeemEscrow: insufficient liquidity\")); vault.claimRedeem(id1)",
+    "victim": "user1",
+    "amount": "500 USDC delayed until next funding",
+    "bar_rule": "'Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.'",
+    "why": "Temporary delay only; both requests were matured and the obligation stays in totalOwed so user1 is paid at the next fundRedemptions."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "user2",
+    "public_calls": [
+     "vault.deposit",
+     "vault.requestRedeem",
+     "vault.fundRedemptions(500e6) (operator partial funding)",
+     "vault.claimRedeem"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "redeemCooldown 3 days",
+    "why": "Requires Operator partial funding."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README INV-3",
+      "quote": "RedeemEscrow.totalOwed precisely tracks outstanding unclaimed USDM redemption commitments"
+     },
+     {
+      "source": "src/core/RedeemEscrow.sol:10-11",
+      "quote": "Holds USDC reserved for pending redemptions."
+     }
+    ],
+    "why": "Escrow is designed as a pooled reserve; no FIFO promise anywhere."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "RedeemEscrow.sol:47-53 payOut",
+    "keep": "A-C11"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "'Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.'",
+    "code_line": "src/core/RedeemEscrow.sol:49",
+    "why": "No loss, temporary, pooled design."
+   }
+  },
+  {
+   "id": "A-C12",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:340-343 assertLt(distributableSurplus,0); assertEq(yieldShortfall(),10e6); bridgeYieldFromL1(10e6) succeeds",
+    "victim": "none",
+    "amount": "10 USDC moved L1->EVM inside the protocol",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "Funds stay in protocol; no loss."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Operator (trusted)",
+    "public_calls": [
+     "vault.deposit",
+     "vault.keeperBridge",
+     "vault.requestRedeem",
+     "vault.bridgeYieldFromL1 (operator)"
+    ],
+    "mocks_or_cheats": [
+     "_mockSpot L1 spot 1010 USDC"
+    ],
+    "bounds": "defaults",
+    "why": "Operator-only path."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:587-596",
+      "quote": "int256 s = IMonetrixAccountant(accountant).surplus(); ... res = shortfall() + bridgeRetentionAmount"
+     }
+    ],
+    "why": "No doc, but inconsistency is harmless."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "MonetrixVault.sol:589",
+    "keep": "A-C12"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "code_line": "src/core/MonetrixVault.sol:589",
+    "why": "Bridging USDC back to the Vault is never harmful; no asset risk."
+   }
+  },
+  {
+   "id": "A-C13",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:353 assertEq(susdm.maxDeposit(user1), type(uint256).max); :355-356 expectRevert deposit",
+    "victim": "none",
+    "amount": "none",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "Spec deviation only."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Guardian pause (trusted)",
+    "public_calls": [
+     "usdm.pause (guardian)",
+     "susdm.maxDeposit",
+     "susdm.deposit"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "n/a",
+    "why": "Condition is a Guardian action."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/tokens/sUSDM.sol:136",
+      "quote": "Per EIP-4626: max* MUST return ... [a value that would] not cause a revert."
+     }
+    ],
+    "why": "Code comment states the intent the code misses."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "sUSDM.sol:139-146",
+    "keep": "A-C13"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "code_line": "src/tokens/sUSDM.sol:139-146",
+    "why": "EIP-4626 conformance issue, no asset risk."
+   }
+  },
+  {
+   "id": "A-C14",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:371 assertEq(amt1, 700)",
+    "victim": "none",
+    "amount": "none",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "Exercised only through a test harness."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none",
+    "public_calls": [
+     "A_EncoderHarness.spotSend (test harness)"
+    ],
+    "mocks_or_cheats": [
+     "test-only harness calling an internal library fn"
+    ],
+    "bounds": "n/a",
+    "why": "grep: sendSpotSend has no caller in src (only defined at ActionEncoder.sol:164); unreachable."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/ActionEncoder.sol:162-163",
+      "quote": "amount is EVM-scale uint64 USDC; converted to L1 8-dp wei"
+     }
+    ],
+    "why": "NatSpec says USDC-only; dead code."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "ActionEncoder.sol:165",
+    "keep": "A-C14"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "invalid/QA",
+    "rule": "'Speculation on future code ... invalid'",
+    "code_line": "src/core/ActionEncoder.sol:164-172",
+    "why": "Dead code with no in-scope caller."
+   }
+  },
+  {
+   "id": "A-C15",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:373 assertEq(d2, HyperCoreConstants.USDC_SYSTEM_ADDRESS)",
+    "victim": "none",
+    "amount": "none",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "Naming/doc only."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none",
+    "public_calls": [
+     "A_EncoderHarness.bridgeToL1"
+    ],
+    "mocks_or_cheats": [
+     "test harness"
+    ],
+    "bounds": "n/a",
+    "why": "No attacker; behaviour is the intended L1->EVM bridge used by Vault.sol:540."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:529-540",
+      "quote": "Checks L1 USDC ... covers amount before SEND_ASSET; ... ActionEncoder.sendBridgeToL1(amount)"
+     }
+    ],
+    "why": "Function is used correctly for L1->EVM by bridge-from-L1 paths; only the name/NatSpec (ActionEncoder.sol:174) is reversed."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "ActionEncoder.sol:174-177",
+    "keep": "A-C15"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "code_line": "src/core/ActionEncoder.sol:174-177",
+    "why": "Comment/naming issue."
+   }
+  },
+  {
+   "id": "A-C16",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:399 assertEq(accountant.totalBackingSigned(), int256(200e6), \"token valued twice\")",
+    "victim": "none shown",
+    "amount": "view-only 100e6 over-read",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "A view value only; no settle/distribution consuming it is asserted (rule: wrong view values not used in a state-changing path fail)."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Operator + Governor setup",
+    "public_calls": [
+     "config.addTradeableAsset (governor)",
+     "vault.setPmEnabled (governor)",
+     "vault.executeHedge (operator)"
+    ],
+    "mocks_or_cheats": [
+     "0x811 mocked via _mockSupplied (test/review/A/ReviewA.t.sol:78-82) while 0x801 also mocked at the same 1e8; 0x811 is absent from lib/hyper-evm-lib (ReviewA.t.sol:41, grep finds no 0x811 in lib)",
+     "CoreWriter no-op so the order never moves spot into supplied"
+    ],
+    "bounds": "n/a",
+    "why": "The doubled state is a mock assumption that the real dependency is not shown to produce; Vault.sol:267 says spot 'auto-supplies into 0x811' (implies moves, i.e. disjoint)."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:267-268",
+      "quote": "Under PM, Vault's new spot balance auto-supplies into 0x811"
+     },
+     {
+      "source": "README INV-1",
+      "quote": "+ \u03a3 L1 spot \u00d7 oraclePx (whitelist) + \u03a3 0x811 supplied USDC / spot \u00d7 px (registered slots)"
+     }
+    ],
+    "why": "Design documents spot and supplied as separate additive terms; code comment implies disjoint balances; no evidence otherwise."
+   },
+   "c4": {
+    "duplicate_of": "D-09",
+    "shared_line": "MonetrixAccountant.sol:138-171 _readL1Backing sums venues assuming disjointness (no netting)",
+    "keep": "D-09"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "invalid (insufficient proof)",
+    "rule": "High requires a 'valid attack path that does not have hand-wavy hypotheticals'",
+    "code_line": "src/core/MonetrixAccountant.sol:147-167",
+    "why": "Rests on unverified HL semantics (claim's own doubt) and a view-only assertion."
+   }
+  },
+  {
+   "id": "A-C17",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:439-440 assertEq(totalPendingClaims,0); assertEq(usdm.balanceOf(unstakeEscrow),1)",
+    "victim": "none (donor)",
+    "amount": "1 wei donated",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "Self-harm only."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "user1",
+    "public_calls": [
+     "vault.deposit",
+     "usdm.transfer"
+    ],
+    "mocks_or_cheats": [],
+    "bounds": "n/a",
+    "why": "Public."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "README INV-4",
+      "quote": "USDM.balanceOf(sUSDMEscrow) == sUSDM.totalPendingClaims"
+     }
+    ],
+    "why": "Stated invariant is broken by donation, but no logic reads the balance."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "sUSDMEscrow.sol (accepts plain transfers)",
+    "keep": "A-C17"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "code_line": "src/tokens/sUSDMEscrow.sol:33-41",
+    "why": "Donation breaking an equality with no consumer is classic QA."
+   }
+  },
+  {
+   "id": "A-C18",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:460-461 assertEq(susdm.totalSupply(),0); assertGt(susdm.totalAssets(),10e6)",
+    "victim": "none clearly (assets stay in sUSDM for future stakers)",
+    "amount": "~10.5 USDM",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "The USDM is not destroyed; it remains in sUSDM and accrues to later stakers; the 1-wei staker caused it themselves."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "user2",
+    "public_calls": [
+     "vault.deposit",
+     "susdm.deposit(1)",
+     "susdm.cooldownShares",
+     "susdm.claimUnstake"
+    ],
+    "mocks_or_cheats": [
+     "usdc.mint(vault,100e6) profit"
+    ],
+    "bounds": "defaults",
+    "why": "Requires empty sUSDM."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/tokens/sUSDM.sol:237-238",
+      "quote": "Empty-vault yield would be captured by next depositor (L1-H1). require(totalSupply() > 0"
+     }
+    ],
+    "why": "Not documented."
+   },
+   "c4": {
+    "duplicate_of": "A-C02",
+    "shared_line": "Vault.sol:389 / sUSDM.sol:238 totalSupply()>0 check ignoring virtual offset",
+    "keep": "A-C02"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA (dup of A-C02)",
+    "rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "code_line": "src/tokens/sUSDM.sol:238",
+    "why": "Same root as A-C02 with a weaker impact; no party loses."
+   }
+  },
+  {
+   "id": "A-C19",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:474 assertEq(vault.outstandingL1Principal(), 500e6)",
+    "victim": "none asserted",
+    "amount": "500 USDC counter drift",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "Only a counter value; the dropped send and any stranded redemption are not asserted."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Operator (trusted)",
+    "public_calls": [
+     "vault.deposit",
+     "vault.keeperBridge",
+     "vault.requestRedeem",
+     "vault.bridgePrincipalFromL1 (operator)"
+    ],
+    "mocks_or_cheats": [
+     "_mockSpot(total=hold=500e8) (producible: SpotBalance{total,hold,entryNtl}, lib/hyper-evm-lib/src/PrecompileLib.sol:293-297)"
+    ],
+    "bounds": "defaults",
+    "why": "Operator chooses to bridge while USDC is on hold."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:529",
+      "quote": "avoids silent L1 drop when hedge is still locked"
+     }
+    ],
+    "why": "Comment says the guard should prevent silent drops; using total incl. hold contradicts it."
+   },
+   "c4": {
+    "duplicate_of": "C-01",
+    "shared_line": "MonetrixVault.sol:532 uses spotBalance.total (incl. hold) and :242 decrements the counter before L1 executes",
+    "keep": "C-01"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA (dup of C-01)",
+    "rule": "'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA'",
+    "code_line": "src/core/MonetrixVault.sol:532",
+    "why": "Operator-path counter drift with no asserted loss; C-01 carries the same root with a stranded-redemption impact."
+   }
+  },
+  {
+   "id": "A-C20",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:501 assertEq(usdc.balanceOf(user1),1_000_000e6); :502 assertEq(totalBackingSigned(),500e6)",
+    "victim": "user2 (claimed)",
+    "amount": "500 USDC claimed, but only a view value is asserted",
+    "bar_rule": "QA/Low: 'Assets are not at risk: state handling, function incorrect as to spec, issues with comments.'",
+    "why": "user2 is not shown losing anything: Vault still holds user2's 1000 USDC and no failed/short claim by user2 is asserted."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "user1/user2",
+    "public_calls": [
+     "vault.deposit",
+     "vault.requestRedeem",
+     "vault.fundRedemptions (operator)",
+     "vault.claimRedeem"
+    ],
+    "mocks_or_cheats": [
+     "_mockAccountValue(vault,-500e6): a negative perp accountValue is producible by 0x80F (int64)"
+    ],
+    "bounds": "defaults",
+    "why": "Public flows; loss state is exogenous (perp loss)."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "README INV-1",
+      "quote": "This is a soft invariant \u2014 deposit does not gate on backing (it mints 1:1); only settle indirectly enforces it via Gate 3 ... Transient violations can occur during bank-runs ... Recovery path: InsuranceFund.withdraw"
+     }
+    ],
+    "why": "README explicitly documents 1:1 minting without a backing gate as design."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "MonetrixVault.sol:169-181",
+    "keep": "A-C20"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA/invalid (stated design)",
+    "rule": "README INV-1 soft invariant",
+    "code_line": "src/core/MonetrixVault.sol:169-181",
+    "why": "Documented design with an Insurance Fund recovery path; PoC asserts no victim loss."
+   }
+  },
+  {
+   "id": "A-C21",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/A/ReviewA.t.sol:533 assertEq(accountant.totalBackingSigned(), int256(100_000e6), \"valued at 1000x\")",
+    "victim": "none",
+    "amount": "view value 100,000 vs 100 USDC",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "Only a view value (totalBackingSigned) is asserted; no settle, mint or payout uses it in the test, so no loss to any party is measured."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Governor (trusted)",
+    "public_calls": [
+     "config.addTradeableAsset (onlyGovernor)"
+    ],
+    "mocks_or_cheats": [
+     "mock 0x807/0x80A/0x80C/0x801 responses (ReviewA.t.sol:531-532, _mockAssetMeta)"
+    ],
+    "bounds": "No k-prefixed pair in any file; pair choice is Governor's",
+    "why": "Requires the Governor to list a mismatched pair; the 1000x contract-size semantic is a mock, not shown in lib/hyper-evm-lib."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "contest-README trusted roles",
+      "quote": "GOVERNOR: All Config / Accountant / Vault setters ... Multisig (24h timelock)"
+     },
+     {
+      "source": "judging rules",
+      "quote": "an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA"
+     }
+    ],
+    "why": "Governor misconfiguration of a trusted listing."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/TokenMath.sol:59-68 spotNotionalUsdcFromPerpPx",
+    "keep": "A-C21"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA",
+    "code_line": "src/core/TokenMath.sol:66-68",
+    "why": "Self-rated Low, view-only, and depends on a trusted Governor listing a wrong pair; QA at best, ineligible."
+   }
+  },
+  {
+   "id": "C-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test/review/C/ReviewC.t.sol:75-77 vm.expectRevert(bytes(\"RedeemEscrow: insufficient liquidity\")); vault.claimRedeem(id)",
+    "victim": "user1 (redeemer)",
+    "amount": "1000 USDM claim blocked (temporary, until Governor emergencyRawAction, 24h+)",
+    "bar_rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "Victim's claim revert is asserted, but the lock is temporary and recoverable by Governor."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none untrusted: trigger is the Operator's bridgePrincipalFromL1 (ReviewC.t.sol:66-67)",
+    "public_calls": [
+     "deposit",
+     "keeperBridge (Operator)",
+     "requestRedeem",
+     "bridgePrincipalFromL1 (Operator)",
+     "claimRedeem"
+    ],
+    "mocks_or_cheats": [
+     "No-op CoreWriter (test/review/A/ABase.sol:33-38) drops EVERY action, so the 'L1 drop because USDC is on hold' is not demonstrated",
+     "mock 0x801 hold values (ReviewC.t.sol:65,71)",
+     "real simulator lib/hyper-evm-lib/test/simulation/hyper-core/CoreExecution.sol:377 checks only spot balance and models no hold"
+    ],
+    "bounds": "default config",
+    "why": "The drop is produced by the no-op CoreWriter, not by the real dependency; the real simulator cannot produce a hold-based drop, and the triggering call is a trusted Operator action."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:529",
+      "quote": "Checks L1 USDC (spot + supplied when PM on) covers `amount` before SEND_ASSET; avoids silent L1 drop when hedge is still locked."
+     },
+     {
+      "source": "contest-README known issues",
+      "quote": "Operator is a trusted hot-wallet role ... Risks arising purely from Operator compromise or inaction"
+     }
+    ],
+    "why": "NatSpec says the guard is meant to prevent silent drops while hedge funds are locked, yet line 532 reads .total incl. hold; not stated as acceptable."
+   },
+   "c4": {
+    "duplicate_of": "D-02",
+    "shared_line": "src/core/MonetrixVault.sol:242 outstandingL1Principal -= amount (before L1 executes) + :532 spot .total used as available",
+    "keep": "D-02"
+   },
+   "c5": {
+    "verdict": "CANNOT TELL",
+    "severity": "Medium if accepted, else QA",
+    "rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions; an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA",
+    "code_line": "src/core/MonetrixVault.sol:242, :532",
+    "why": "Real L1 hold-drop semantics are not provable offline, recovery exists via Governor emergencyRawAction, and the trigger is an Operator call; a judge could call it Operator error (QA). Duplicate of D-02."
+   }
+  },
+  {
+   "id": "C-02",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/C/ReviewC.t.sol:50 assertEq(vault.outstandingL1Principal(), 0, ...)",
+    "victim": "none asserted",
+    "amount": "counter value only",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "Only an internal counter is asserted; no victim call reverts or loses funds in this test."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Operator + Governor setPmEnabled",
+    "public_calls": [
+     "deposit",
+     "keeperBridge (Operator)",
+     "requestRedeem",
+     "setPmEnabled (Governor)",
+     "bridgePrincipalFromL1 (Operator)"
+    ],
+    "mocks_or_cheats": [
+     "0x811 layout mock-only (ReviewC.t.sol:14, :46)",
+     "no-op CoreWriter"
+    ],
+    "bounds": "pmEnabled Governor setting",
+    "why": "0x811 is not in lib/hyper-evm-lib; whether HL auto-withdraws supplied USDC on send is unknown; triggered by trusted roles."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:78",
+      "quote": "when true, `_sendL1Bridge` counts 0x811 supplied."
+     },
+     {
+      "source": "src/core/MonetrixVault.sol:529",
+      "quote": "Checks L1 USDC (spot + supplied when PM on) covers `amount`"
+     }
+    ],
+    "why": "Counting supplied USDC is the stated design of the PM flag."
+   },
+   "c4": {
+    "duplicate_of": "D-02",
+    "shared_line": "src/core/MonetrixVault.sol:533-535 l1Available += suppliedBalance; :242 counter decrement",
+    "keep": "D-02"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "Low findings submitted as H/M are downgraded to QA",
+    "code_line": "src/core/MonetrixVault.sol:533-535",
+    "why": "Self-rated Low, mock-only, stated design per NatSpec, no measured loss."
+   }
+  },
+  {
+   "id": "C-03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test/review/C/ReviewC.t.sol:116-117 assertApproxEqAbs(a1, 315e6, 1e6, ...); assertApproxEqAbs(a2, 315e6, 1e6, ...); :125 assertGt(usdm.balanceOf(user2), 100_314e6)",
+    "victim": "user1 (honest staker, staked 30 days)",
+    "amount": "~315 USDM of the 630 USDM user share",
+    "bar_rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions (leak value)",
+    "why": "Dilution of the honest staker is asserted with amounts."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "user2 (untrusted)",
+    "public_calls": [
+     "deposit",
+     "sUSDM.deposit",
+     "cooldownShares",
+     "claimUnstake"
+    ],
+    "mocks_or_cheats": [
+     "usdc.mint(address(vault), 1_000e6) to model realised yield (ReviewC.t.sol:103)",
+     "30-day gap with no settle (ReviewC.t.sol:104)"
+    ],
+    "bounds": "settle 900e6 within Gate-4 cap (~986); unstakeCooldown 3 days default",
+    "why": "The 30 days of lumpy yield exist only because the Operator did not settle for 30 days (trusted-role inaction); with daily settles and a 3-day cooldown JIT earns less than staying staked (claim's own doubt)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "contest-README INV-2",
+      "quote": "rate increases only on injectYield (balance goes up, rate monotone up)"
+     },
+     {
+      "source": "src/core/MonetrixVault.sol:388",
+      "quote": "Empty-vault yield would be captured by next depositor (L1-H1); reroute to foundation."
+     }
+    ],
+    "why": "Step injection is described but capture by JIT entrants into a non-empty vault is not stated as accepted."
+   },
+   "c4": {
+    "duplicate_of": "D-01",
+    "shared_line": "src/tokens/sUSDM.sol:234-243 injectYield raises totalAssets in one step (no vesting)",
+    "keep": "D-01"
+   },
+   "c5": {
+    "verdict": "CANNOT TELL",
+    "severity": "Medium or QA",
+    "rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "code_line": "src/tokens/sUSDM.sol:240-243",
+    "why": "Yield-sandwich class; profitability needs Operator-controlled lumpy settles or a Governor-lowered cooldown, so a judge may rate QA. Duplicate of D-01."
+   }
+  },
+  {
+   "id": "C-04",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/C/ReviewC.t.sol:211-215 expectRevert on bridgePrincipalFromL1 / emergencyBridgePrincipalFromL1",
+    "victim": "Operator/Governor calls only; no claimRedeem revert asserted",
+    "amount": "1000 USDC (not asserted on a victim)",
+    "bar_rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "Reverts are asserted on trusted-role calls, not on a victim's call."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none (Operator/Governor)",
+    "public_calls": [
+     "deposit",
+     "keeperBridge",
+     "depositToHLP",
+     "withdrawFromHLP",
+     "requestRedeem"
+    ],
+    "mocks_or_cheats": [
+     "vm.mockCall CORE_DEPOSIT_WALLET (:183)",
+     "deal(usdc, vault, 0) (:186)",
+     "forceSpotBalance (:187, :197)",
+     "forceVaultEquity(vault, HLP, 1000e6) (:198) - comment: 'Say the USDC reached HLP (Governor raw usdClassTransfer)'"
+    ],
+    "bounds": "classic margin mode",
+    "why": "Its own step (1) (:191-194) shows Operator cannot get USDC into HLP; the stuck state is created by forcing HLP equity, which in reality needs a Governor raw action that can equally move it back."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:220-222",
+      "quote": "Once the vault contract account supports Portfolio Margin, all positions will be held by the vault directly and multisigVault will be disabled."
+     },
+     {
+      "source": "contest-README trusted roles",
+      "quote": "Vault emergency paths (`emergencyRawAction` ...)"
+     }
+    ],
+    "why": "Positions are designed to sit on the multisig until PM; emergencyRawAction is the documented path."
+   },
+   "c4": {
+    "duplicate_of": "D-04",
+    "shared_line": "src/core/ActionEncoder.sol (no USD_CLASS_TRANSFER action; HyperCoreConstants.sol:16-20 lists 1,2,6,13,15 only)",
+    "keep": "D-04"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA",
+    "code_line": "src/core/MonetrixVault.sol:301-306",
+    "why": "Funds only reach the perp class via a Governor action that can also undo it; otherwise only HLP deposit fails (no funds stuck). Duplicate of D-04."
+   }
+  },
+  {
+   "id": "C-05",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/C/ReviewC.t.sol:159 assertEq(outstandingL1Principal, 1000e6); :163-164 expectRevert on Operator bridgePrincipalFromL1",
+    "victim": "none (Operator call)",
+    "amount": "counter value",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "No victim call is asserted; counter/accounting only."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Governor + Operator",
+    "public_calls": [
+     "setMultisigVault / setMultisigVaultEnabled (Governor)",
+     "deposit",
+     "keeperBridge(Multisig) (Operator)",
+     "requestRedeem"
+    ],
+    "mocks_or_cheats": [
+     "mock 0x801 for multisig (:160)",
+     "no-op CoreWriter"
+    ],
+    "bounds": "multisig is a Governor-set trusted account",
+    "why": "Entirely trusted-role configuration; the multisig is trusted to return funds."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:220-222",
+      "quote": "Once the vault contract account supports Portfolio Margin ... multisigVault will be disabled."
+     },
+     {
+      "source": "contest-README trusted roles",
+      "quote": "All destination addresses are pre-set by Governor."
+     }
+    ],
+    "why": "Multisig custody of principal is the stated interim design."
+   },
+   "c4": {
+    "duplicate_of": "D-10",
+    "shared_line": "src/core/MonetrixVault.sol:227-230 recipient=multisig but outstandingL1Principal += amount; :532 reads address(this) only",
+    "keep": "D-10"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA",
+    "code_line": "src/core/MonetrixVault.sol:230",
+    "why": "Self-rated Low accounting issue with a trusted multisig."
+   }
+  },
+  {
+   "id": "D-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test/review/D/ReviewD.t.sol:58 assertGt(attackerProfit, 566e6, ...); :59 assertLt(honestGain, 64e6, ...)",
+    "victim": "user1 (honest staker, 100k staked 30 days)",
+    "amount": "~567 USDM of the 630 USDM user share",
+    "bar_rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions (leak value)",
+    "why": "Honest staker's dilution and attacker's take are asserted with amounts."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "user2 (untrusted)",
+    "public_calls": [
+     "USDC approve",
+     "vault.deposit",
+     "sUSDM.deposit",
+     "cooldownShares",
+     "claimUnstake"
+    ],
+    "mocks_or_cheats": [
+     "usdc.mint(address(vault), 900e6) to model realised yield (:34)",
+     "usdc.mint(user2, 1_000_000e6) attacker funds (:29)",
+     "30-day gap without settle (:35)"
+    ],
+    "bounds": "settle 900e6 within Gate-4 cap; unstakeCooldown 3 days default (MonetrixConfig.sol:86)",
+    "why": "The 90% figure needs a 30-day period with no settle, i.e. Operator inaction (known-issue class); with daily settles (minSettlementInterval 20h) the JIT entrant's 3-day lock earns less than staying staked."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "contest-README INV-2",
+      "quote": "rate increases only on injectYield (balance goes up, rate monotone up)"
+     },
+     {
+      "source": "src/core/MonetrixVault.sol:388",
+      "quote": "Empty-vault yield would be captured by next depositor (L1-H1); reroute to foundation."
+     }
+    ],
+    "why": "Step yield is documented, but JIT capture in a non-empty vault is not stated as accepted."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/tokens/sUSDM.sol:234-243 (injectYield step, no vesting); related but distinct A-C02 (MonetrixVault.sol:389 empty-supply reroute)",
+    "keep": "D-01"
+   },
+   "c5": {
+    "verdict": "CANNOT TELL",
+    "severity": "Medium or QA",
+    "rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "code_line": "src/tokens/sUSDM.sol:240-243",
+    "why": "Real dilution is proven, but the profitable case depends on lumpy yield set by the trusted Operator's settle cadence (or a Governor cooldown cut); judges split on JIT-with-cooldown, so do not count on it."
+   }
+  },
+  {
+   "id": "D-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test/review/D/ReviewD.t.sol:105-107 (extra, mock) vm.expectRevert(\"RedeemEscrow: insufficient liquidity\"); vault.claimRedeem(id). Primary sim test ReviewDSim.t.sol:132 assertEq(outstandingL1Principal, 0) and :143-147 expectRevert on Operator/Governor bridges (no victim call)",
+    "victim": "user1 (redeemer)",
+    "amount": "500 USDM claim blocked (mock test); 500 USDC principal un-bridgeable (sim)",
+    "bar_rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "Victim revert is asserted only in the mock variant; the real-simulator test asserts trusted-role reverts. Temporary until Governor emergencyRawAction."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none untrusted: Operator calls bridgePrincipalFromL1 twice in one block (ReviewDSim.t.sol:125-128)",
+    "public_calls": [
+     "deposit",
+     "keeperBridge",
+     "requestRedeem",
+     "bridgePrincipalFromL1 x2 (Operator)",
+     "fundRedemptions"
+    ],
+    "mocks_or_cheats": [
+     "sim: MockCoreDepositWallet etched (ReviewDSim:15-16), forceSpotBalance/forcePerpBalance (:117-118)",
+     "mock variant: no-op CoreWriter drops every action (ABase/DBase), hold mocked (ReviewD:79)"
+    ],
+    "bounds": "default config",
+    "why": "Real-sim drop is caused by the Operator's own duplicate call (trusted-role error); the hold-drop variant relies on the no-op CoreWriter, not a real HL behaviour (simulator CoreExecution.sol:377 has no hold)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:529",
+      "quote": "avoids silent L1 drop when hedge is still locked."
+     },
+     {
+      "source": "contest-README known issues",
+      "quote": "README known issues: 'Risks arising purely from Operator compromise or inaction ... submitting invalid params ... mitigated off-chain'"
+     }
+    ],
+    "why": "Not stated as accepted, but the duplicate-call trigger fits 'Operator ... submitting invalid params'."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/MonetrixVault.sol:242 and :476 outstandingL1Principal -= amount before L1 executes; :532 .total (incl. hold)",
+    "keep": "D-02 (keep over C-01/C-02: real-simulator proof plus victim-revert variant)"
+   },
+   "c5": {
+    "verdict": "CANNOT TELL",
+    "severity": "Medium or QA",
+    "rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions; an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA",
+    "code_line": "src/core/MonetrixVault.sol:242",
+    "why": "Counter drift is real on the simulator, but it is triggered by Operator behaviour and recoverable via Governor emergencyRawAction; a judge may call it Operator error / QA."
+   }
+  },
+  {
+   "id": "D-03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test/review/D/ReviewD.t.sol:128-130 vm.expectRevert(\"RedeemEscrow: insufficient liquidity\"); vault.claimRedeem(id)",
+    "victim": "user1",
+    "amount": "1000 USDM claim blocked while operator-paused (temporary)",
+    "bar_rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "Victim revert asserted, but only for the duration of a Guardian pause."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Guardian (trusted)",
+    "public_calls": [
+     "deposit",
+     "requestRedeem",
+     "pauseOperator (Guardian)"
+    ],
+    "mocks_or_cheats": [
+     "none"
+    ],
+    "bounds": "n/a",
+    "why": "Requires a trusted Guardian to pause; lifted by unpauseOperator."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "contest-README trusted roles",
+      "quote": "`pauseOperator` freezes all Operator paths."
+     },
+     {
+      "source": "contest-README known issues",
+      "quote": "refusing to call `fundRedemptions`"
+     },
+     {
+      "source": "src/core/MonetrixVault.sol:81-83",
+      "quote": "User-facing functions keep their own `whenNotPaused` gate and are unaffected."
+     }
+    ],
+    "why": "Freezing fundRedemptions is exactly what pauseOperator is documented to do."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/MonetrixVault.sol:419 fundRedemptions whenOperatorNotPaused",
+    "keep": "D-03"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA",
+    "code_line": "src/core/MonetrixVault.sol:419",
+    "why": "Trusted Guardian pause, temporary, self-rated Low."
+   }
+  },
+  {
+   "id": "D-04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test/review/D/ReviewDSim.t.sol:92-94 vm.expectRevert(\"RedeemEscrow: insufficient liquidity\"); vault.claimRedeem(id)",
+    "victim": "user1",
+    "amount": "1000 USDM claim blocked",
+    "bar_rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "Victim revert asserted (on the face of the test)."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none (Operator/Governor)",
+    "public_calls": [
+     "deposit",
+     "keeperBridge",
+     "depositToHLP",
+     "withdrawFromHLP",
+     "requestRedeem"
+    ],
+    "mocks_or_cheats": [
+     "MockCoreDepositWallet etched (:15-16)",
+     "forceSpotBalance(0) + forcePerpBalance(1000e6) at :64-65, comment: 'Suppose the USDC reached the perp class some other way (Governor raw action)'"
+    ],
+    "bounds": "classic margin mode (pmEnabled=false)",
+    "why": "Step (1) at :56-61 proves Operator cannot get USDC into the perp class; the stuck state is reached only by forcing perp balance, i.e. a Governor raw action that can equally move it back."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:220-222",
+      "quote": "Once the vault contract account supports Portfolio Margin, all positions will be held by the vault directly and multisigVault will be disabled."
+     },
+     {
+      "source": "src/core/MonetrixVault.sol:465-468",
+      "quote": "Emergency escape hatches ... exist precisely to recover from states where the operator pipeline is suspect / halted"
+     }
+    ],
+    "why": "Interim design keeps positions on the multisig; emergencyRawAction is the documented recovery."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/ActionEncoder.sol (no USD_CLASS_TRANSFER) / HyperCoreConstants.sol:16-20; MonetrixVault.sol:532 spot-only read",
+    "keep": "D-04 (keep over C-04: asserts the victim's claimRedeem revert)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA",
+    "code_line": "src/core/MonetrixVault.sol:301-306, :532",
+    "why": "With only public/Operator calls no USDC ever reaches the perp class (HLP deposit just fails, no loss); the lock needs a Governor action that can also reverse it."
+   }
+  },
+  {
+   "id": "D-05",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/D/ReviewD.t.sol:152 assertLt(rateAfter, rateBefore, ...)",
+    "victim": "none",
+    "amount": "rate 211000000000000 -> 210999932475994 (view ratio)",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "View ratio only; claim itself says no holder loses claimable assets."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "public_calls": [
+     "deposit",
+     "sUSDM.deposit",
+     "settle/distributeYield (Operator)"
+    ],
+    "mocks_or_cheats": [
+     "usdc.mint(vault, 300e6) yield model (:140)"
+    ],
+    "bounds": "default",
+    "why": "Reachable, but harmless."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/tokens/sUSDM.sol:106-108",
+      "quote": "_decimalsOffset() ... return 6;"
+     }
+    ],
+    "why": "Virtual-offset pricing is OZ ERC4626 design; invariant wording mismatch only."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/tokens/sUSDM.sol:106-108",
+    "keep": "D-05"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "QA / Low: function incorrect as to spec",
+    "code_line": "src/tokens/sUSDM.sol:106",
+    "why": "Spec-wording mismatch with dust effect; no loss."
+   }
+  },
+  {
+   "id": "D-06",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/D/ReviewD.t.sol:170-177 expectRevert on Operator bridgePrincipalFromL1(500e6) and fundRedemptions(500e6)",
+    "victim": "Operator calls only",
+    "amount": "1 wei donation; no user loss",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "Only Operator calls with exact amounts revert; fundRedemptions(0) uses the live shortfall (MonetrixVault.sol:422) and is not griefable."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "user2 (untrusted)",
+    "public_calls": [
+     "usdc.transfer to RedeemEscrow"
+    ],
+    "mocks_or_cheats": [
+     "mock 0x801 (:164)",
+     "usdc.mint(vault, 500e6) (:174)"
+    ],
+    "bounds": "default",
+    "why": "Donation is public."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/RedeemEscrow.sol:67-69",
+      "quote": "return totalOwed > bal ? totalOwed - bal : 0;"
+     }
+    ],
+    "why": "Not documented, but trivially worked around."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/MonetrixVault.sol:239 amount <= redemptionShortfall(); :423 toFund <= sf",
+    "keep": "D-06"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "Loss of fees / temporary DoS: Medium only if material and not trivially recoverable",
+    "code_line": "src/core/MonetrixVault.sol:422",
+    "why": "Operator passes 0 to fundRedemptions or a slightly smaller bridge amount; griefing with trivial workaround."
+   }
+  },
+  {
+   "id": "D-07",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/D/ReviewD.t.sol:192-196 vm.expectRevert(); vault.distributeYield(); assertEq(usdc.balanceOf(address(yieldEscrow)), 30e6)",
+    "victim": "InsuranceFund/Foundation (delay only)",
+    "amount": "30 USDC delayed",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "Temporary delay of yield routing during a Guardian pause; no loss."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Guardian (trusted)",
+    "public_calls": [
+     "usdm.pause (Guardian)"
+    ],
+    "mocks_or_cheats": [
+     "usdc.mint(vault, 30e6)"
+    ],
+    "bounds": "n/a",
+    "why": "Requires trusted Guardian pause."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/tokens/USDM.sol:69",
+      "quote": "_update(...) internal override whenNotPaused"
+     },
+     {
+      "source": "contest-README trusted roles",
+      "quote": "GUARDIAN: ... pause ... No fund authority."
+     }
+    ],
+    "why": "Pausing USDM blocking mints is intended."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/MonetrixVault.sol:396 usdm.mint under USDM pause",
+    "keep": "D-07"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA",
+    "code_line": "src/core/MonetrixVault.sol:396",
+    "why": "Temporary, trusted-pause consequence, self-rated Low."
+   }
+  },
+  {
+   "id": "D-08",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/D/ReviewD.t.sol:217-220 expectRevert(\"insufficient EVM USDC\") on Operator settle(200e6); assertEq(distributableSurplus, 199e6)",
+    "victim": "Operator call",
+    "amount": "1 USDM of yield not declarable this settle",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "Only an Operator exact-amount call reverts; settle(199e6) still works."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "user2 (untrusted)",
+    "public_calls": [
+     "deposit",
+     "requestRedeem",
+     "keeperBridge/settle (Operator)"
+    ],
+    "mocks_or_cheats": [
+     "mock 0x801 (:211)",
+     "usdc.mint(vault, 200e6) x2 (:206, :212)"
+    ],
+    "bounds": "default",
+    "why": "Public requestRedeem."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:361",
+      "quote": "Only `shortfall` is reserved here."
+     },
+     {
+      "source": "src/core/MonetrixAccountant.sol:184-186",
+      "quote": "Subtracts pending redemption shortfall from `surplus()`"
+     }
+    ],
+    "why": "Reserving shortfall is stated design; the double subtraction is A-C01's topic."
+   },
+   "c4": {
+    "duplicate_of": "A-C01",
+    "shared_line": "src/core/MonetrixAccountant.sol:190-191 (shortfall subtracted) / MonetrixVault.sol:368-370",
+    "keep": "A-C01"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "Temporary DoS only Medium if material and not trivially recoverable",
+    "code_line": "src/core/MonetrixVault.sol:370",
+    "why": "Operator proposes 1 USDM less; trivial grief, self-rated Low."
+   }
+  },
+  {
+   "id": "D-09",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/D/ReviewD.t.sol:244-245 assertEq(totalBackingSigned, 2_000_000e6); :259-260 assertLt(realAssets, usdm.totalSupply())",
+    "victim": "USDM holders (under-backing)",
+    "amount": "300 USDC phantom yield",
+    "bar_rule": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions",
+    "why": "realAssets is a test-side formula built on the assumed semantic; the loss exists only if the mocked accountValue is real."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Operator (trusted) proposes yield; Governor sets pmEnabled",
+    "public_calls": [
+     "deposit",
+     "keeperBridge",
+     "setPmEnabled (Governor)",
+     "bridgeYieldFromL1",
+     "settle (Operator)"
+    ],
+    "mocks_or_cheats": [
+     "mock 0x80F accountValue = spot collateral (:241-243, :252-254) - claim says simulator accountValue is perp-only (CoreView._previewAccountMarginSummary)",
+     "usdc.mint(vault, 300e6) (:250)"
+    ],
+    "bounds": "settle 300e6 within APR cap",
+    "why": "Mock return not shown to be producible by real HyperCore; the only lib reference contradicts it; and phantom yield is declared by the trusted Operator."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:357",
+      "quote": "Keeper submits `proposedYield` (phantom-excluded off-chain)"
+     },
+     {
+      "source": "contest-README INV-9",
+      "quote": "Jointly enforced by INV-7 and INV-8 under trusted Operator reporting."
+     }
+    ],
+    "why": "Excluding phantom backing is assigned to the trusted Operator off-chain."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/MonetrixAccountant.sol:141-144 accountValue + spot USDC summed",
+    "keep": "D-09"
+   },
+   "c5": {
+    "verdict": "CANNOT TELL",
+    "severity": "High if real PM semantics double count, else invalid",
+    "rule": "High: assets can be stolen/lost ... without hand-wavy hypotheticals",
+    "code_line": "src/core/MonetrixAccountant.sol:141-144",
+    "why": "Hits area of concern #1, but the double count rests on an unverified mocked precompile semantic and on the Operator proposing the phantom yield; a judge would call it hypothetical without chain evidence. Do not submit as is."
+   }
+  },
+  {
+   "id": "D-10",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/D/ReviewD.t.sol:300-305 expectRevert on Operator bridgePrincipalFromL1 and Governor emergencyBridgePrincipalFromL1",
+    "victim": "Operator/Governor calls",
+    "amount": "1000 USDC on multisig (no victim call asserted)",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "No user claim is asserted; principal remains with the trusted multisig."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Governor + Operator",
+    "public_calls": [
+     "setMultisigVault/Enabled (Governor)",
+     "deposit",
+     "keeperBridge(Multisig)",
+     "requestRedeem"
+    ],
+    "mocks_or_cheats": [
+     "mock 0x801 for multisig (:295)",
+     "no-op CoreWriter"
+    ],
+    "bounds": "Governor setting",
+    "why": "Trusted-role configuration; multisig trusted to return funds."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:220-222",
+      "quote": "Once the vault contract account supports Portfolio Margin ... multisigVault will be disabled."
+     }
+    ],
+    "why": "Interim multisig custody is stated design."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/MonetrixVault.sol:227-230 and :532",
+    "keep": "D-10 (keep over C-05: asserts both Operator and Governor paths)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA",
+    "code_line": "src/core/MonetrixVault.sol:230",
+    "why": "Self-rated Low; trusted multisig design."
+   }
+  },
+  {
+   "id": "D-11",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/D/ReviewD.t.sol:355-361 expectRevert on totalBackingSigned, Operator settle, yieldShortfall",
+    "victim": "Operator/views",
+    "amount": "no amount; yield pipeline paused until removeSuppliedEntry",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "Views and Operator calls only; Operator can remove the entry at once."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Operator + Governor",
+    "public_calls": [
+     "addTradeableAsset (Governor)",
+     "setPmEnabled (Governor)",
+     "executeHedge (Operator)"
+    ],
+    "mocks_or_cheats": [
+     "0x811 short response mocked (:353) - 0x811 not in lib/hyper-evm-lib"
+    ],
+    "bounds": "pmEnabled",
+    "why": "Mock-only behaviour of an unactivated slot; trusted roles only."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "checked": [
+     {
+      "source": "src/core/MonetrixAccountant.sol:126-129",
+      "quote": "if an entry is listed but the slot was never actually activated on HL, backing reverts \u2014 forcing a keeper/operator registration fix rather than silently under-counting."
+     }
+    ],
+    "why": "Revert is explicitly intended fail-closed behaviour."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/MonetrixVault.sol:270-273 notifyVaultSupply at order time",
+    "keep": "D-11"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "Speculation / intended design",
+    "code_line": "src/core/MonetrixAccountant.sol:126-129",
+    "why": "Documented fail-closed design, mock-only, self-rated Low."
+   }
+  },
+  {
+   "id": "D-12",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/D/ReviewD.t.sol:375-381 expectRevert(\"TokenMath: invalid decimals\") on totalBackingSigned and Operator settle",
+    "victim": "Operator/views",
+    "amount": "no amount; settle blocked until delist",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "No user loss; yield declaration delayed."
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "Governor lists the pair; anyone can send 1 wei on L1",
+    "public_calls": [
+     "addTradeableAsset (Governor)",
+     "L1 spot send (not shown)"
+    ],
+    "mocks_or_cheats": [
+     "mock tokenInfo weiDecimals 2 / perp szDecimals 5 (:317-327, :371)",
+     "mock 0x801 1 wei (:374)"
+    ],
+    "bounds": "No real HL pair with weiDecimals < szDecimals shown",
+    "why": "Needs a trusted Governor listing of a pair not shown to exist."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/TokenMath.sol:66",
+      "quote": "require(weiDecimals >= perpSzDecimals, \"TokenMath: invalid decimals\");"
+     }
+    ],
+    "why": "Explicit require; not documented as accepted either."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/TokenMath.sol:66",
+    "keep": "D-12"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA",
+    "code_line": "src/core/TokenMath.sol:66",
+    "why": "Governor misconfiguration, recoverable via removeTradeableAsset (MonetrixConfig.sol:188), self-rated Low."
+   }
+  },
+  {
+   "id": "D-13",
+   "c1": {
+    "verdict": "FAIL",
+    "assertion": "test/review/D/ReviewD.t.sol:402-403, :408-409 expectRevert(\"TVL cap exceeded\") on user1 deposit(100e6)",
+    "victim": "user1 (would-be depositor)",
+    "amount": "100 USDC deposit refused for 3 days; no funds lost",
+    "bar_rule": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec",
+    "why": "Deposit denial is temporary and costs no one funds; not core loss."
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "whale (untrusted)",
+    "public_calls": [
+     "deposit x10",
+     "requestRedeem",
+     "fundRedemptions (Operator)",
+     "claimRedeem"
+    ],
+    "mocks_or_cheats": [
+     "usdc.mint(whale, 10_000_000e6)"
+    ],
+    "bounds": "maxTVL default 10M (MonetrixConfig.sol:83)",
+    "why": "Public calls; needs 10M capital."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "checked": [
+     {
+      "source": "src/core/MonetrixVault.sol:175-177",
+      "quote": "require(usdm.totalSupply() + amount <= maxTVL, \"TVL cap exceeded\")"
+     }
+    ],
+    "why": "Not documented as accepted."
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": "src/core/MonetrixVault.sol:176 and :210 (burn only at claim)",
+    "keep": "D-13"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "rule": "Temporary DoS: Medium only if material and not trivially recoverable",
+    "code_line": "src/core/MonetrixVault.sol:176",
+    "why": "No loss, needs cap-sized capital, Governor can raise maxTVL; self-rated Low."
+   }
+  }
+ ],
+ "files_opened": [
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/prompt-opus-B1.md",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims-index.md",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/contest-README.md",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/replay-vv.log",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C01.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C02.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C03.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C04.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C05.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C06.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C07.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C08.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C09.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C10.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C11.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C12.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C13.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C14.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C15.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C16.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C17.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C18.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C19.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C20.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C21.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/C-01.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/C-02.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/C-03.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-01.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-02.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-09.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-11.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/test/review/A/ABase.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/test/review/A/ReviewA.t.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/MonetrixAccountant.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/MonetrixVault.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/tokens/sUSDM.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/RedeemEscrow.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/YieldEscrow.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/governance/MonetrixAccessController.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/tokens/sUSDMEscrow.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/ActionEncoder.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/MonetrixConfig.sol (grep/sed)",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/TokenMath.sol (grep)",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/PrecompileReader.sol (grep)",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/lib/hyper-evm-lib/src/PrecompileLib.sol (grep)",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/lib/hyper-evm-lib/test/utils/L1Read.sol (grep)",
+  "/root/.claude/projects/-home-user-agentsmith-multihub/f7daa7ae-8977-53be-b906-7a34333f0767/tool-results/bhcr3hnjr.txt (saved tool output = cat of MonetrixVault.sol)",
+  "/tmp/claude-0/s/678250274637/scratchpad/gen_b1.py (my own generator script)",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/prompt-opus-B2.md",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims-index.md",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/contest-README.md",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/replay-vv.log",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/A-C21.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/C-01.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/C-02.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/C-03.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/C-04.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/C-05.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-01.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-02.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-03.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-04.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-05.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-06.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-07.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-08.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-09.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-10.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-11.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-12.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/claims/D-13.json",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/test/review/C/ReviewC.t.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/test/review/D/ReviewD.t.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/test/review/D/ReviewDSim.t.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/test/review/D/DBase.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/test/review/A/ABase.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/test/review/A/ReviewA.t.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/MonetrixVault.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/MonetrixAccountant.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/TokenMath.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/PrecompileReader.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/tokens/sUSDM.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/MonetrixConfig.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/interfaces/HyperCoreConstants.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/ActionEncoder.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/core/RedeemEscrow.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/src/tokens/USDM.sol",
+  "/tmp/claude-0/s/678250274637/scratchpad/kit/code/lib/hyper-evm-lib/test/simulation/hyper-core/CoreExecution.sol"
+ ]
+}
