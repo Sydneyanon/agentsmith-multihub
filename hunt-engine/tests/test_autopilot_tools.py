@@ -114,6 +114,13 @@ class PickTarget(unittest.TestCase):
         self.assertEqual(r["pick"]["results_url"], "https://code4rena.com/reports/2026-03-delta-long-name")
         self.assertLess(names.index("2026-03-alpha"), names.index("2025-01-beta"))
 
+    def test_contest_outside_the_library_goes_first_at_equal_memory_risk(self):
+        r = PT.choose(self.src, "2026-12-09", {"bounties": []}, shadow_recent=True, banned_types={}, library={"2026-03-delta"})
+        names = [c["contest"] for c in r["past"]]
+        self.assertEqual(names[0], "2026-03-alpha"); self.assertFalse(r["pick"].get("in_library"))
+        self.assertNotIn("2026-03-delta", [x["contest"] for x in r["rejected"]])   # still eligible, only behind the others
+        self.assertIn("2025-11-ekubo", PT.library_contests())    # the real library is read
+
     def test_bounty_match_is_skipped_and_the_next_target_is_picked(self):
         r = PT.choose(self.src, "2026-12-09", {"bounties": [{"project": "Delta"}]}, shadow_recent=True, banned_types={})
         self.assertIsNone(r["stop"]); self.assertEqual([s["contest"] for s in r["skipped_bounty_match"]], ["2026-03-delta"])

@@ -238,8 +238,19 @@ def hack_replays(notes, blocked, bounty_list):
     return out, skipped
 
 
-def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12, hack_notes=None):
+def library_contests():
+    """contests whose judged findings the library already holds: a practice run on one has its answers on disk"""
+    out, f = set(), C.LIB / "findings-v2/findings.jsonl"
+    if f.exists():
+        for line in f.open():
+            try: out.add(json.loads(line).get("contest"))
+            except ValueError: pass
+    return out - {None, ""}
+
+
+def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12, hack_notes=None, library=None):
     blocked = blocked_names()
+    library = library_contests() if library is None else set(library)
     rows = list(c4_rows(src, today)) + list(sherlock_rows(src))
     cands, rejected = [], []
     for r in rows:
@@ -257,12 +268,14 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
         if why:
             rejected.append({**r, "rejected": why}); continue
         r["memory_risk"], r["memory_note"] = memory_risk(r["start"], r["end"])
+        r["in_library"] = bool({r["contest"], r.get("slug")} & library)
         cands.append(r)
 
     # past contests: order, then probe results in order until enough are confirmed
     # ended after the model cutoff first (10 Dec 2026), then lowest memory risk, then language fit, then the most recent
-    # (closest to the cutoff, least memorised), then pool
-    past = sorted([c for c in cands if c["kind"] == "past"], key=lambda c: (0 if after_cutoff(c) else 1, RISK_RANK[c["memory_risk"]], LANG_RANK.get(c.get("language") or "", 1), -int(c["end"].replace("-", "") or 0), -(c.get("pool") or 0)))
+    # (closest to the cutoff, least memorised), then pool. Within the same memory risk, a contest whose judged findings
+    # are not in the library goes first (TSK, 10 Dec 2026, after Ekubo: its four answers were already in the library)
+    past = sorted([c for c in cands if c["kind"] == "past"], key=lambda c: (0 if after_cutoff(c) else 1, RISK_RANK[c["memory_risk"]], 1 if c.get("in_library") else 0, LANG_RANK.get(c.get("language") or "", 1), -int(c["end"].replace("-", "") or 0), -(c.get("pool") or 0)))
     confirmed, unseen, probed, probes = [], [], 0, 0
     for c in past:
         # a probe that finds an unseen contest (after the cutoff, judging not out) does not use up the past-contest budget
@@ -332,7 +345,7 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
 
 
 def brief(c):
-    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "results_public", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
+    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "in_library", "results_public", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
     return {k: c.get(k) for k in keys if c.get(k) is not None}
 
 
