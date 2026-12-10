@@ -109,17 +109,92 @@ export function submissionsTab(ctx: Ctx): HTMLElement {
   return wrap;
 }
 
+// ------------------------------------------------------------------------------------------------ form boxes
+/**
+ * The hunt lays a live report out the way the platform's submission form is (hunt-engine/templates/reports/, 10 Dec 2026): a line
+ * `<!-- box: Name -->` starts each box of the form, so the owner can paste it box by box. The markers are plain text in the stored
+ * report; nothing here parses HTML, and every box is rendered as text.
+ */
+export interface ReportBox { name: string; content: string }
+const BOX_LINE = /^<!-- box: ([^<>\n]+?) -->[ \t]*\r?$/gm;
+const BOX_LINE_ONE = /^<!-- box: ([^<>\n]+?) -->[ \t]*\r?$/m;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const trimLines = (s: string) => s.replace(/^(?:[ \t]*\r?\n)+/, "").replace(/\s+$/, "");
+
+/** the report's boxes in order, or null when it has no box markers (it then shows as one text, as before). Text before the first
+ *  marker, if any, becomes a box called "Before the first box" so nothing is hidden. */
+export function splitBoxes(text: string): ReportBox[] | null {
+  const marks = [...text.matchAll(BOX_LINE)];
+  if (!marks.length) return null;
+  const out: ReportBox[] = [];
+  const pre = trimLines(text.slice(0, marks[0]!.index));
+  if (pre) out.push({ name: "Before the first box", content: pre });
+  marks.forEach((m, i) => {
+    const end = i + 1 < marks.length ? marks[i + 1]!.index : text.length;
+    out.push({ name: m[1]!.trim(), content: trimLines(text.slice(m.index + m[0].length, end)) });
+  });
+  return out;
+}
+
+/** the whole report without its box marker lines (what "Copy report" copies) */
+export function stripBoxMarkers(text: string): string {
+  if (!BOX_LINE_ONE.test(text)) return text;
+  return text.replace(/^<!-- box: [^<>\n]+? -->[ \t]*\r?(?:\n|$)/gm, "").replace(/\n{3,}/g, "\n\n").replace(/^\s*\n/, "");
+}
+
+/** what one box's Copy button copies: the box text, without the label the form already shows. A heading line naming the box is
+ *  dropped ("## Description" in the Description box); a one-line `**Name:** value` or `Name: value` gives the value; a box that is
+ *  one heading line (the title) loses its # marks. */
+export function boxCopyText(b: ReportBox): string {
+  let lines = b.content.split(/\r?\n/);
+  const name = escapeRe(b.name);
+  const head = new RegExp(`^#{1,6}\\s+${name}\\s*#*\\s*$`, "i");
+  if (lines.length > 1 && head.test(lines[0]!)) lines = lines.slice(1);
+  let s = trimLines(lines.join("\n"));
+  if (!s.includes("\n")) {
+    const label = new RegExp(`^(?:\\*\\*)?${name}\\s*:\\s*(?:\\*\\*)?\\s*`, "i");
+    if (label.test(s)) s = s.replace(label, "");
+    else s = s.replace(/^#{1,6}\s+/, "").replace(/\s+#+\s*$/, "");
+  }
+  return s.trim();
+}
+
 // ------------------------------------------------------------------------------------------------ the detail
+function copyButton(label: string, text: string, pre: HTMLElement, status: HTMLElement, aria?: string): HTMLElement {
+  return h("button", { class: "btn btn-primary sub-copy", type: "button", "aria-label": aria ?? null, onclick: async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch { /* no clipboard permission: select the text instead */ }
+    if (!ok) { pre.hidden = false; const sel = window.getSelection(); const range = document.createRange(); range.selectNodeContents(pre); sel?.removeAllRanges(); sel?.addRange(range); }
+    status.textContent = ok ? "Copied." : "Selected: copy it with your phone's copy button.";
+  } }, label);
+}
+
 function copyBlock(title: string, text: string, cls: string): HTMLElement {
   const pre = h("pre", { class: `sub-text ${cls}`, tabindex: 0 }, text);
   const status = h("span", { class: "small muted", role: "status", "aria-live": "polite" });
-  const btn = h("button", { class: "btn btn-primary sub-copy", type: "button", onclick: async () => {
-    let ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch { /* no clipboard permission: select the text instead */ }
-    if (!ok) { const sel = window.getSelection(); const range = document.createRange(); range.selectNodeContents(pre); sel?.removeAllRanges(); sel?.addRange(range); }
-    status.textContent = ok ? "Copied." : "Selected: copy it with your phone's copy button.";
-  } }, `Copy ${title.toLowerCase()}`);
-  return h("section", { class: "rs-panel sub-block", "aria-label": title }, h("div", { class: "rs-row" }, h("h2", { class: "rs-h" }, title), btn), status, pre);
+  return h("section", { class: "rs-panel sub-block", "aria-label": title }, h("div", { class: "rs-row" }, h("h2", { class: "rs-h" }, title), copyButton(`Copy ${title.toLowerCase()}`, text, pre, status)), status, pre);
+}
+
+/** the report: one labelled section per form box, each with its own Copy button, under the whole-report Copy button; a report
+ *  without box markers is one text block, as before */
+export function reportBlock(text: string): HTMLElement {
+  const boxes = splitBoxes(text);
+  if (!boxes) return copyBlock("Report", text, "sub-report");
+  const whole = stripBoxMarkers(text);
+  const wholePre = h("pre", { class: "sub-text sub-report sub-whole", tabindex: 0, hidden: true }, whole);
+  const status = h("span", { class: "small muted", role: "status", "aria-live": "polite" });
+  const sections = boxes.map((b, i) => {
+    const copy = boxCopyText(b);
+    const pre = h("pre", { class: "sub-text sub-box-text", tabindex: 0 }, copy);
+    const st = h("span", { class: "small muted", role: "status", "aria-live": "polite" });
+    return h("section", { class: "sub-box", "aria-label": `Box ${i + 1}: ${b.name}`, "data-box": b.name },
+      h("div", { class: "rs-row" }, h("h3", { class: "sub-box-h" }, h("span", { class: "sub-box-n" }, `${i + 1}`), h("span", {}, b.name)),
+        copyButton("Copy", copy, pre, st, `Copy the ${b.name} box`)), st, pre);
+  });
+  return h("section", { class: "rs-panel sub-block sub-boxes", "aria-label": "Report" },
+    h("div", { class: "rs-row" }, h("h2", { class: "rs-h" }, "Report"), copyButton("Copy report", whole, wholePre, status)), status,
+    h("p", { class: "small muted sub-box-note" }, `Laid out for the platform's form: ${boxes.length} boxes, in the form's order. Paste each into its box.`),
+    wholePre, ...sections);
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -199,7 +274,7 @@ export function detailBody(d: SubmissionDetail, act: (action: string, body: Reco
       h("dl", { class: "rs-kv" }, ...facts.flatMap(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))),
   ];
   if (d.status === "ready") parts.push(h("p", { class: "callout sub-callout" }, "Nothing has been sent. Copy the report, send it yourself on the platform, then press \"I sent it\"."));
-  if (d.report_text) parts.push(copyBlock("Report", d.report_text, "sub-report"));
+  if (d.report_text) parts.push(reportBlock(d.report_text));
   if (d.proof_text) parts.push(copyBlock("Proof", d.proof_text, "sub-proof"));
   if (d.reduced_at) parts.push(h("p", { class: "rs-note sub-reduced" }, `The hunt took its lesson on ${dayText(d.reduced_at.slice(0, 10))}; the report and the proof were removed. The one-line summary stays.`));
   else if (!d.report_text && !d.proof_text) parts.push(h("p", { class: "rs-note" }, "This package came without report text."));
