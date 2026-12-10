@@ -60,5 +60,10 @@
   "lines_raw": 5639,
   "why": "Fixed from the README scope list before any code was opened. The Solidity lending contracts are hunted; the Rust RISC0 zk-coprocessor (malda-zk-coprocessor, 3,802 raw lines) is left out because RISC0 guest code is not a supported track (Rust is hunted only on CosmWasm, Soroban, Solana). Grading counts only judged findings whose root cause is in the hunted Solidity files."
  },
- "sub_scope_required": true
+ "sub_scope_required": true,
+ "stop": {
+  "at": "2026-12-10",
+  "state": "spoiled",
+  "reason": "The findings library holds this contest's judged findings under the contest name '2025-08-malda' (its Sherlock repo is 2025-07-malda), so the lookup's exclusion fragment '2025-07-malda' did not remove them. While checking the lookup output the orchestrator saw excerpts of judged findings before any seal. Per AUTOPILOT stop rules the run is spoiled: nothing sealed, never graded. No reviewer had started."
+ }
 }
