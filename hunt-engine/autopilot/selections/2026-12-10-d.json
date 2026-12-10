@@ -10,7 +10,11 @@
   "end": "2025-07",
   "pool": 42000,
   "language": "solidity",
-  "lines": null,
+  "lines": {
+   "raw_total": 9441,
+   "solidity_raw": 5639,
+   "rust_raw": 3802
+  },
   "memory_risk": "high",
   "results_public": true,
   "repo": "https://github.com/sherlock-audit/2025-07-malda"
@@ -23,5 +27,38 @@
  ],
  "checks": {
   "never_opened": "no code, finding, judging or discussion page opened before this file was committed"
- }
+ },
+ "sub_scope": {
+  "files": [
+   "malda-lending/src/blacklister/Blacklister.sol",
+   "malda-lending/src/interest/JumpRateModelV4.sol",
+   "malda-lending/src/migration/IMigrator.sol",
+   "malda-lending/src/migration/Migrator.sol",
+   "malda-lending/src/mToken/BatchSubmitter.sol",
+   "malda-lending/src/mToken/extension/mTokenGateway.sol",
+   "malda-lending/src/mToken/host/mErc20Host.sol",
+   "malda-lending/src/mToken/mErc20Immutable.sol",
+   "malda-lending/src/mToken/mErc20.sol",
+   "malda-lending/src/mToken/mErc20Upgradable.sol",
+   "malda-lending/src/mToken/mTokenConfiguration.sol",
+   "malda-lending/src/mToken/mToken.sol",
+   "malda-lending/src/mToken/mTokenStorage.sol",
+   "malda-lending/src/Operator/Operator.sol",
+   "malda-lending/src/Operator/OperatorStorage.sol",
+   "malda-lending/src/oracles/gas/DefaultGasHelper.sol",
+   "malda-lending/src/oracles/MixedPriceOracleV3.sol",
+   "malda-lending/src/oracles/MixedPriceOracleV4.sol",
+   "malda-lending/src/pauser/Pauser.sol",
+   "malda-lending/src/rebalancer/bridges/AcrossBridge.sol",
+   "malda-lending/src/rebalancer/bridges/BaseBridge.sol",
+   "malda-lending/src/rebalancer/bridges/EverclearBridge.sol",
+   "malda-lending/src/rebalancer/Rebalancer.sol",
+   "malda-lending/src/Roles.sol",
+   "malda-lending/src/utils/WrapAndSupply.sol",
+   "malda-lending/src/verifier/ZkVerifier.sol"
+  ],
+  "lines_raw": 5639,
+  "why": "Fixed from the README scope list before any code was opened. The Solidity lending contracts are hunted; the Rust RISC0 zk-coprocessor (malda-zk-coprocessor, 3,802 raw lines) is left out because RISC0 guest code is not a supported track (Rust is hunted only on CosmWasm, Soroban, Solana). Grading counts only judged findings whose root cause is in the hunted Solidity files."
+ },
+ "sub_scope_required": true
 }
