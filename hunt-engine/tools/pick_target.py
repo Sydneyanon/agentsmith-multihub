@@ -250,18 +250,28 @@ def hack_replays(notes, blocked, bounty_list):
 
 
 def library_contests():
-    """contests whose judged findings the library already holds: a practice run on one has its answers on disk"""
+    """name cores of contests whose judged findings the library holds (contest field and every repo in the source
+    URL, via hunt-library/scripts/contest_match.py): a practice run on one has its answers on disk"""
+    sys.path.insert(0, str(C.LIB / "scripts")); import contest_match as CM
     out, f = set(), C.LIB / "findings-v2/findings.jsonl"
     if f.exists():
         for line in f.open():
-            try: out.add(json.loads(line).get("contest"))
+            try: out |= CM.row_cores(json.loads(line))
             except ValueError: pass
-    return out - {None, ""}
+    return out
+
+
+def in_library(names, library):
+    sys.path.insert(0, str(C.LIB / "scripts")); import contest_match as CM
+    return any(CM.core(n) in library for n in names if n and CM.core(n))
 
 
 def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12, hack_notes=None, library=None):
     blocked = blocked_names()
-    library = library_contests() if library is None else set(library)
+    if library is None: library = library_contests()
+    else:
+        sys.path.insert(0, str(C.LIB / "scripts")); import contest_match as CM
+        library = {CM.core(x) for x in library}
     rows = list(c4_rows(src, today)) + list(sherlock_rows(src))
     cands, rejected = [], []
     for r in rows:
@@ -279,7 +289,7 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
         if why:
             rejected.append({**r, "rejected": why}); continue
         r["memory_risk"], r["memory_note"] = memory_risk(r["start"], r["end"])
-        r["in_library"] = bool({r["contest"], r.get("slug")} & library)
+        r["in_library"] = in_library([r["contest"], r.get("slug"), (r.get("repo") or "").rstrip("/").split("/")[-1]], library)
         cands.append(r)
 
     # past contests: order, then probe results in order until enough are confirmed

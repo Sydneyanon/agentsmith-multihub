@@ -13,10 +13,13 @@ def target_text(p):
     t = " ".join(f.read_text(errors="replace") for f in fs)
     t = re.sub(r"([a-z])([A-Z])", r"\1 \2", t)                 # split camelCase so code words meet report words
     return re.sub(r"[^A-Za-z ]+", " ", t)
+import contest_match as CM  # noqa: E402  (same folder)
+
+
 def main(path, k=12, exclude=""):
     """exclude: comma list of contest-name fragments left out of the lookup (practice runs leave the contest's own findings out)."""
     from sklearn.feature_extraction.text import TfidfVectorizer
-    rows = [json.loads(l) for l in open(V2 / "findings.jsonl")]; rows = [r for r in rows if r["verdict"] == "accepted" and not any(x and x in r["contest"] for x in exclude.split(","))]
+    rows = [json.loads(l) for l in open(V2 / "findings.jsonl")]; rows = [r for r in rows if r["verdict"] == "accepted" and not CM.matches(exclude, r)]
     vec = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, stop_words="english", max_features=60000)
     X = vec.fit_transform([(r["title"] or "") + " " + (r.get("summary") or "") + " " + (r.get("root_cause") or "") for r in rows])
     q = vec.transform([target_text(path)])

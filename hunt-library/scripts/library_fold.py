@@ -223,8 +223,9 @@ def fold_hacks(lib, G, log, dry):
 
 
 def lessons_md(lib, exclude):
+    import contest_match as CM
     """the lessons reviewers read at the start of a hunt (tools/practice_prep.sh); the target contest's own are left out"""
-    rows = [e for e in load(lib / "lessons.jsonl") if e.get("origin") != "live" and not (exclude and exclude.lower() in e["contest"].lower())]
+    rows = [e for e in load(lib / "lessons.jsonl") if e.get("origin") != "live" and not (exclude and CM.matches(exclude, e))]
     print(f"# Lessons from graded runs ({len(rows)})\nEach is a judged bug we missed or lost, the fact we lacked, and the check that would have caught it.\n")
     for e in rows: print(f"- [{e['contest']} {e['finding_id']}] {e['title']}: {e['fact_lacked']} Check: {e['check']}")
 

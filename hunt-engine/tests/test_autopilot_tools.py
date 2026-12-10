@@ -125,7 +125,8 @@ class PickTarget(unittest.TestCase):
         names = [c["contest"] for c in r["past"]]
         self.assertEqual(names[0], "2026-03-alpha"); self.assertFalse(r["pick"].get("in_library"))
         self.assertNotIn("2026-03-delta", [x["contest"] for x in r["rejected"]])   # still eligible, only behind the others
-        self.assertIn("2025-11-ekubo", PT.library_contests())    # the real library is read
+        self.assertIn("ekubo", PT.library_contests())            # the real library is read (name cores)
+        self.assertIn("malda", PT.library_contests())            # filed as 2025-08-malda, judging repo 2025-07-malda
 
     def test_bounty_match_is_skipped_and_the_next_target_is_picked(self):
         r = PT.choose(self.src, "2026-12-09", {"bounties": [{"project": "Delta"}]}, shadow_recent=True, banned_types={})
