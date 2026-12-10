@@ -1,0 +1,119 @@
+[
+ {
+  "id": "B-04",
+  "title": "Owner self-settle (dispatch with unchanged size) applies the burn-time grossPremiumLast update to a still-open short leg, inflating the chunk's owed premium and cutting every other seller's withdrawable premium",
+  "contract": "PanopticPool",
+  "functions": [
+   "dispatch",
+   "_settleOptions",
+   "_updateSettlementPostBurn",
+   "_getAvailablePremium",
+   "dispatchFrom (settle branch when msg.sender == account)"
+  ],
+  "severity": "High",
+  "condition": "Always: two or more sellers share a chunk and one of them collects their own short premium with dispatch(positionSize == stored size). No price manipulation, no admin, no special token. The more premium the self-settler has accrued (or the larger the accumulator C at the time), the larger the loss; repeated self-settles clamp grossPremiumLast toward 0.",
+  "root_cause": "In _updateSettlementPostBurn the short-leg branch now also runs when leftSlot != 0 && msg.sender == owner (keep-open autocollect). It still writes s_grossPremiumLast = (L*Tbefore - C*R + P*2^64)/T with Tbefore = T (position stays open). That is the burn formula: it removes the position's R*C term but the position is NOT removed (R stays in T and its s_options snapshot is reset to C). Correct keep-open update is (L*T + P*2^64)/T. Result: total accumulated premium (C - L)*T is inflated by R*C/2^64 while settledTokens drop by P, so the settled/accumulated ratio used by _getAvailablePremium falls for everyone in the chunk. In the test (two equal sellers, fully settled chunk) the other seller's withdrawable premium halves (3.6e18 -> 1.8e18 per token) and she receives 3.6e18 less when she closes.",
+  "promise_id": "premium settlement: a seller can withdraw premium backed by settled tokens; one seller's action must not reduce another seller's entitlement",
+  "test_file": "test/review/B/PremiumB.t.sol",
+  "test_name": "test_B04_selfSettle_deflates_other_sellers_premium; test_B04_realized_loss_on_close (control: test_B04_control)",
+  "property_sketch": "For any chunk with sellers A and B: after B calls dispatch([t],[...t...],[sizeB]) (self-settle), (C - grossPremiumLast)*totalLiquidity/2^64 must decrease by exactly B's realized premium (+-rounding), and A's getAccumulatedFeesAndPositionsData(A,false) short premium must not decrease by more than rounding. Equivalently: available premium of a third seller is invariant under another seller's self-settle.",
+  "eligibility_note": "Not in README known issues: the known rounding-based 'inflate the total gross premium ... one token at a time / very-low-decimal pools' item has a different root cause (rounding), this is a wrong formula hit on every self-settle in any pool. Not in V12 list. Not the NM 6.2 overflow (fixed, different line).",
+  "harm": "added - added: alice's realized loss on close == drop in her available premium caused by bob's self-settle, 3.600e18 (assertEq), = 50% of her premium"
+ },
+ {
+  "id": "B-05",
+  "title": "With a builder code only 65% (protocol) + 25% (builder) of the commission is moved and nothing is burned: the trader keeps 10% of the fee and PLPs receive none of it",
+  "contract": "CollateralTracker",
+  "functions": [
+   "settleMint",
+   "settleBurn"
+  ],
+  "severity": "Medium",
+  "condition": "Trader passes a builder code whose CREATE2 wallet address fits in 128 bits (see B-01). Such a code is found off-chain with ~2^32 keccak work (done in this review: 0x1000000000dd0bec6 for factory address(0)); no admin action needed.",
+  "root_cause": "When feeRecipient != 0, settleMint/settleBurn do two _transferFrom calls of sharesToBurn*protocolSplit/DECIMALS and sharesToBurn*builderSplit/DECIMALS (6500+2500 of 10000) and never burn or move the remaining (10000-6500-2500)/10000 of sharesToBurn. Without a code the whole commission is burned (accrues to PLPs). README says commission is split 'between the protocol, builders (if a builder code is present), and PLPs'.",
+  "promise_id": "commission: trader pays the full notional fee; PLPs receive their share",
+  "test_file": "test/review/B/CommissionB.t.sol",
+  "test_name": "test_B05_builder_commission_remainder_kept_by_trader",
+  "property_sketch": "For every settleMint/settleBurn with commission shares S: shares leaving the option owner == S (+-1) regardless of builder code, and (S - protocolPart - builderPart) is burned (totalSupply decreases by it).",
+  "eligibility_note": "Not in README known issues, V12 list or NM audit. Under the README constructor args (builder factory = address(0)) the 25% builder part also goes to an address nobody can ever deploy, so those shares are locked forever (seen B-S10).",
+  "harm": "added - added: trader keeps exactly 10% of the commission (1e23 of 1e24 shares) and the PLP loses its whole 0.99e18 token0 commission gain (assertEq)"
+ },
+ {
+  "id": "B-02",
+  "title": "BuilderWallet.init has no access control and no one-time guard: anyone can overwrite builderAdmin of any deployed builder wallet and sweep its accrued commission",
+  "contract": "RiskEngine.sol: BuilderWallet",
+  "functions": [
+   "BuilderWallet.init",
+   "BuilderWallet.sweep",
+   "BuilderFactory.deployBuilder"
+  ],
+  "severity": "Medium",
+  "condition": "A BuilderFactory is used as the RiskEngine's BUILDER_FACTORY and a wallet has been deployed and holds any balance (builder commission arrives as CollateralTracker shares). Under the README constructor args (builder factory = address(0)) no wallet can exist at the computed addresses, so impact there is nil; the defect is in in-scope code and bites any deployment that wires a factory.",
+  "root_cause": "init(address) is external with no msg.sender check (sibling sweep checks builderAdmin; deployBuilder is onlyOwner) and no initialized flag, so it can be called again by anyone after deployBuilder.",
+  "promise_id": "only the builder admin can withdraw builder fees",
+  "test_file": "test/review/B/BuilderB.t.sol",
+  "test_name": "test_B02_builderWallet_init_takeover",
+  "property_sketch": "For any deployed BuilderWallet w: builderAdmin(w) only changes inside BuilderFactory.deployBuilder; any sweep transfers only to addresses chosen by the admin set at deployment.",
+  "eligibility_note": "Not in known issues or V12. Test delivers the wallet's balance with a plain share transfer (stands in for commission flow, which needs a factory-wired RiskEngine and a 128-bit wallet address); everything else is the real contracts.",
+  "harm": "asserted - asserted: attacker ends with exactly the wallet fees (assertEq), wallet 0, real admin reverts NotBuilder"
+ },
+ {
+  "id": "B-01",
+  "title": "Any ordinary builder code makes dispatch revert: the CREATE2 wallet address is forced into uint128 (RiskParameters.feeRecipient)",
+  "contract": "RiskEngine",
+  "functions": [
+   "getRiskParameters",
+   "PanopticPool.dispatch",
+   "PanopticPool.getRiskParameters"
+  ],
+  "severity": "Low",
+  "condition": "Always for a builder code whose wallet address is >= 2^128 (probability 1 - 2^-32 for a random code)",
+  "root_cause": "getRiskParameters does uint256(uint160(_computeBuilderWallet(builderCode))).toUint128(); toUint128 reverts with CastingError for any normal 160-bit address. RiskParameters packs feeRecipient in 128 bits. Builder codes are therefore unusable unless every builder wallet is vanity-mined with 32 leading zero bits, which no code or doc requires (BuilderFactory.predictBuilderWallet/deployBuilder take any uint48 code). IRiskEngine.getFeeRecipient even declares a uint128 return while the implementation returns address.",
+  "promise_id": "builder codes route part of the commission to the builder",
+  "test_file": "test/review/B/BuilderB.t.sol",
+  "test_name": "test_B01_builderCode_reverts_dispatch",
+  "property_sketch": "dispatch with any builderCode for which BuilderFactory.predictBuilderWallet returns a deployed wallet must not revert because of the code itself.",
+  "eligibility_note": "Could be argued as a design assumption (vanity wallets); filed Low.",
+  "harm": "availability_only - none in amounts (availability only): dispatch with any ordinary builder code reverts; no funds at stake"
+ },
+ {
+  "id": "B-03",
+  "title": "RiskEngine.twapEMA binds getEMAs() outputs in the wrong order: liquidation TWAP is 60% slow / 30% fast / 10% spot instead of the documented 60% fast / 30% slow / 10% eons",
+  "contract": "RiskEngine",
+  "functions": [
+   "twapEMA",
+   "PanopticPool.getTWAP",
+   "PanopticPool.dispatchFrom",
+   "PanopticPool._liquidate",
+   "PanopticPool._forceExercise"
+  ],
+  "severity": "Low",
+  "condition": "Whenever the EMAs differ (any price move); the 30-minute eons EMA is ignored and the 2-minute spot EMA enters the liquidation/force-exercise price",
+  "root_cause": "(int256 eonsEMA, int256 slowEMA, int256 fastEMA, , ) = oraclePack.getEMAs(); but getEMAs returns (spot, fast, slow, eons, median).",
+  "promise_id": "oracle: liquidation price is the documented 60/30/10 fast/slow/eons blend",
+  "test_file": "test/review/B/OracleB.t.sol",
+  "test_name": "test_B03_twapEMA_wrong_weights",
+  "property_sketch": "getTWAP() == (6*fastEMA + 3*slowEMA + eonsEMA)/10 computed from getOracleTicks().oraclePack.getEMAs().",
+  "eligibility_note": "Listed in the V12 automated findings ('Incorrect tuple destructuring in RiskEngine.twapEMA'); per v4 rules still claimed. Observed deviation in test is small (4 ticks); impact is a more manipulable/less smoothed liquidation price, hence Low.",
+  "harm": "not_shown - not shown (only a 4-tick TWAP deviation is asserted; turning it into a liquidation loss was not built)"
+ },
+ {
+  "id": "B-06",
+  "title": "Force exercise accepts positions whose long legs are all IN range, contradicting the natspec/README that only out-of-range long positions can be force exercised",
+  "contract": "PanopticPool",
+  "functions": [
+   "dispatchFrom",
+   "_forceExercise",
+   "TokenIdLibrary.validateIsExercisable"
+  ],
+  "severity": "Low",
+  "condition": "Target is solvent and holds a position with any long leg of nonzero width",
+  "root_cause": "dispatchFrom only checks countLongs()>0 and validateIsExercisable(), which (per its own doc) does not check moneyness. _forceExercise natspec: 'this position must contain at least one out-of-range long leg'; README: 'cost to forcefully exercise out-of-range long positions'. exerciseCost charges 1.024% when in range, so the behaviour may be intended, but the stated rule is broken.",
+  "promise_id": "force exercise only on out-of-range longs",
+  "test_file": "test/review/B/MiscB.t.sol",
+  "test_name": "test_S03_force_exercise_in_range_long",
+  "property_sketch": "dispatchFrom force-exercise branch succeeds only if some long leg of tokenId has currentTick outside [strike-rangeDown, strike+rangeUp).",
+  "eligibility_note": "Docs-vs-code mismatch; may be judged intended design.",
+  "harm": "not_shown - not shown (in-range long is force exercised and the holder is paid the exercise fee; no net loss measured; docs-vs-code mismatch)"
+ }
+]

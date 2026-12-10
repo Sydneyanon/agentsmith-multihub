@@ -1,0 +1,30 @@
+[
+ {
+  "id": "C-01",
+  "title": "After any protocol-loss liquidation, the last long closer in that CollateralTracker pays every long's share of the loss through the s_creditedShares 'rounding haircut' (tens to hundreds of tokens instead of a few wei); a small last long cannot close at all",
+  "contract": "CollateralTracker",
+  "functions": [
+   "_updateBalancesAndSettle",
+   "settleBurn",
+   "settleLiquidation",
+   "PanopticPool.dispatch (close)",
+   "PanopticPool.dispatchFrom (liquidation)"
+  ],
+  "severity": "High",
+  "condition": "Some account in the vault is liquidated with protocol loss (README: protocol loss is a normal, accepted outcome, e.g. after a price gap that the oracle needs minutes to follow, during which nobody can liquidate because |current - TWAP| > 513), while long legs of the same token are open. No admin action, no manipulation: ordinary users opening/closing longs; the last to close pays.",
+  "root_cause": "Opening a long adds creditDelta = longAmount*S/A shares to s_creditedShares at the share price of that moment; closing removes longAmount*S'/A' at the new price. Protocol loss lowers the price (A/S falls), so each closer removes MORE shares than were credited for them, for free, until s_creditedShares is exhausted. The code then treats creditDelta - s_creditedShares as a Uniswap rounding haircut and adds it to tokenToPay of whoever closes last (CollateralTracker.sol:1438-1456). The comment and README ('The rounding haircut from Uniswap position management should not exceed a few wei per position') show this branch is meant for wei-level rounding; it instead charges one user the credited shares' whole share of the protocol loss (sum over all longs of L_i*(1 - p1/p0)), and returns that value to PLPs through the early closers' excess share removal.",
+  "promise_id": "README invariants (Credited Shares): 'When a long position is closed, if creditDelta > s_creditedShares, the difference must be paid by the option owner as a rounding haircut' / 'The rounding haircut from Uniswap position management should not exceed a few wei per position'; protocol loss is socialised over the vault, not charged to one option buyer.",
+  "test_file": "test/review/C/C01_CreditLoss.t.sol",
+  "test_name": "test_C01_lastLongCloserPaysAllLongsShareOfProtocolLoss; test_C01_orderDecidesWhoPays; test_C01_smallLastLongCannotClose (control: test_C01_control_noProtocolLoss)",
+  "impact_numbers": "Real V4 PoolManager + SFPM V4 + PanopticFactory V4 + RiskEngine(1e7,1e7,0,0). Carol and Eve hold identical 1e21 token0 longs; Alice (1e22 short, 3.5e21 collateral) is liquidated after a one-swap gap to tick 9889 and ~3h of oracle catch-up; ct0 share price falls 1.4% (1000049444603 -> 986094681188). Closing in the same block: first closer pays 0, last closer pays 27,838,361,898,656,950,576 wei (27.8 token0). Swapping the order swaps who pays. Control (same swap, Alice well collateralised, no protocol loss): both pay ~0. With a large early long (2e22) and a small last long (1e21, collateral 1.47e20), the shortfall charged to the small long is 2.75e20 > his whole collateral: his close reverts NotEnoughTokens and the position stays open (he must deposit more than his collateral to exit).",
+  "links": [
+   "F-36",
+   "F-11",
+   "F-44"
+  ],
+  "chain": "F-44/ordinary event: a price gap the oracle needs minutes to follow leaves a thin seller insolvent beyond her collateral, and the eventual liquidation realises protocol loss in ct0 (share price falls 1.4%). F-36: long legs opened before the loss were credited fewer shares than closing them now removes; every closer except the last removes the excess for free. F-11 (mirror case): the leftover/shortfall in s_creditedShares has no owner, so the code's rounding-haircut branch bills the entire shortfall to whoever closes last. End: the last long closer loses tens of tokens for an identical position, or, if small, cannot close at all.",
+  "property_sketch": "For two identical long positions closed in the same block, the share-value cost of closing must not depend on the order (|cost_first - cost_last| <= few wei); equivalently creditDelta - s_creditedShares at any close <= a few wei.",
+  "eligibility_note": "Not in README known issues (protocol loss itself is accepted, but its attribution to the last long closer through the rounding-haircut branch is not described; README states the haircut should be a few wei). Not in the NM pre-contest list (NM #4 orphan shares in delegate/revoke is a different root cause) or the V12 list. Related to first-pass seen A-S01 / dropped D3 (F-11, F-36) which were not tested; this test proves the chain end to end. Severity: High per this step's rule (a user's funds lost / position stuck); a judge may see it as Medium because it needs a protocol-loss event.",
+  "harm": "added - added: last closer pays 27.838e18 token0 more than the identical first closer (assertEq; == credited-share shortfall within 1e3 wei)"
+ }
+]

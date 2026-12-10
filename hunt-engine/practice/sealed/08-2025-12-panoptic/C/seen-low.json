@@ -1,0 +1,20 @@
+[
+ {
+  "id": "C-S01",
+  "title": "IRM adapts rateAtTarget once per _accrueInterest call, not once per elapsed second: every call in the same block re-applies (block.timestamp - epoch*4) seconds (3 s on Ethereum, where slot timestamps are 3 mod 4)",
+  "where": "RiskEngine._borrowRate (previousTime = marketEpoch << 2) called from CollateralTracker._updateInterestRate",
+  "why": "Tested (CS_IRM.t.sol test_CS01_sameBlockCallsAdaptRate): 1000 accrueInterest() calls in one block move rateAtTarget from 1260791204 to 1255630996 (-0.41%) for 43.4M gas. Anyone can push the rate toward min (err<0) or max (err>0) faster than time allows, but the cost (~43k gas per 3 s of adaptation) makes it uneconomic; busy pools also adapt slightly faster than intended. Low."
+ },
+ {
+  "id": "C-S02",
+  "title": "Delayed swap (partnered loan + credit) requires max(1.2*loan, convert(credit)) in the loan token; natspec says max(loan - convert(credit), 1)",
+  "where": "RiskEngine._computeDelayedSwap:1995-2045 and comment in _getRequiredCollateralSingleLegPartner",
+  "why": "Tested (CS_DelayedSwap.t.sol): loan 1e20 token0 + credit 1e20 token1 at tick 0 -> token0 requirement 1.2e20, credit side 0, credit added back to balance1. Over-conservative vs docs (user capital efficiency only), no protocol loss. Low/QA."
+ },
+ {
+  "id": "C-S03",
+  "title": "Credited-share residue/shortfall has no owner: when the share price rises during a long's life (interest), the residue is locked forever (A-S01); when it falls (protocol loss) the shortfall is billed to the last closer (C-01)",
+  "where": "CollateralTracker._updateBalancesAndSettle creditDelta",
+  "why": "Residue side judged low by A (7.9e13 wei on a 5e18 long over 60 days at low utilisation; scales with rate*time*long notional). Kept as context for C-01; the harmful direction is claimed as C-01."
+ }
+]

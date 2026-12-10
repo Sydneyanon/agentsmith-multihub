@@ -1,0 +1,596 @@
+[
+ {
+  "id": "F-01",
+  "source": "proven claim",
+  "fact": "Interest accrues globally on all shorts (s_assetsInAMM) but users only pay on shorts minus longs; the gap stays in totalAssets forever and the last withdrawer is short | condition: Any account holds long legs (or 0-width credits) in the same CollateralTracker while it, or another account, has short legs; no admin action, ordinary dispatch use",
+  "ref": "A-03",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-02",
+  "source": "proven claim",
+  "fact": "With a builder code only 90% of the commission is charged: protocolSplit + builderSplit = 9000 bps and the PLP remainder is never burned | condition: dispatch is called with a builder code whose wallet address fits 128 bits (a mined code; or every code once A-01 is fixed)",
+  "ref": "A-02",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-03",
+  "source": "proven claim",
+  "fact": "BuilderWallet.init has no access control or one-time guard: anyone can make themselves builderAdmin and sweep the builder's fees | condition: A BuilderWallet deployed by BuilderFactory.deployBuilder holds tokens (commission shares or any ERC20)",
+  "ref": "A-04",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-04",
+  "source": "proven claim",
+  "fact": "Any non-zero builder code makes dispatch revert: the 160-bit builder wallet address is downcast to the 128-bit feeRecipient field with a checked toUint128 | condition: Always, for any builderCode whose CREATE2 wallet has a non-zero top 32 bits (probability 1 - 2^-32 per code)",
+  "ref": "A-01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-05",
+  "source": "proven claim",
+  "fact": "Owner self-settle (dispatch with unchanged size) applies the burn-time grossPremiumLast update to a still-open short leg, inflating the chunk's owed premium and cutting every other seller's withdrawable premium | condition: Always: two or more sellers share a chunk and one of them collects their own short premium with dispatch(positionSize == stored size). No price manipulation, no admin, no special token. The more premium the self-settler has accrued (or the larger the accumulator C at the time), the larger the loss; repeated self-settles clamp grossPremiumLast toward 0.",
+  "ref": "B-04",
+  "severity": "High"
+ },
+ {
+  "id": "F-06",
+  "source": "proven claim",
+  "fact": "With a builder code only 65% (protocol) + 25% (builder) of the commission is moved and nothing is burned: the trader keeps 10% of the fee and PLPs receive none of it | condition: Trader passes a builder code whose CREATE2 wallet address fits in 128 bits (see B-01). Such a code is found off-chain with ~2^32 keccak work (done in this review: 0x1000000000dd0bec6 for factory address(0)); no admin action needed.",
+  "ref": "B-05",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-07",
+  "source": "proven claim",
+  "fact": "BuilderWallet.init has no access control and no one-time guard: anyone can overwrite builderAdmin of any deployed builder wallet and sweep its accrued commission | condition: A BuilderFactory is used as the RiskEngine's BUILDER_FACTORY and a wallet has been deployed and holds any balance (builder commission arrives as CollateralTracker shares). Under the README constructor args (builder factory = address(0)) no wallet can exist at the computed addresses, so impact there is nil; the defect is in in-scope code and bites any deployment that wires a factory.",
+  "ref": "B-02",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-08",
+  "source": "proven claim",
+  "fact": "Any ordinary builder code makes dispatch revert: the CREATE2 wallet address is forced into uint128 (RiskParameters.feeRecipient) | condition: Always for a builder code whose wallet address is >= 2^128 (probability 1 - 2^-32 for a random code)",
+  "ref": "B-01",
+  "severity": "Low"
+ },
+ {
+  "id": "F-09",
+  "source": "proven claim",
+  "fact": "RiskEngine.twapEMA binds getEMAs() outputs in the wrong order: liquidation TWAP is 60% slow / 30% fast / 10% spot instead of the documented 60% fast / 30% slow / 10% eons | condition: Whenever the EMAs differ (any price move); the 30-minute eons EMA is ignored and the 2-minute spot EMA enters the liquidation/force-exercise price",
+  "ref": "B-03",
+  "severity": "Low"
+ },
+ {
+  "id": "F-10",
+  "source": "proven claim",
+  "fact": "Force exercise accepts positions whose long legs are all IN range, contradicting the natspec/README that only out-of-range long positions can be force exercised | condition: Target is solvent and holds a position with any long leg of nonzero width",
+  "ref": "B-06",
+  "severity": "Low"
+ },
+ {
+  "id": "F-11",
+  "source": "seen, judged low",
+  "fact": "Credited shares added at long open (round up, old price) exceed those removed at close (round down, new price); residue stays in s_creditedShares with no owner | Test AS01: after a 5e18 long held 60 days and everything closed, 7.9e19 credited shares (~7.9e13 wei of assets) remain unredeemable. Value locked is small and grows only with share-price appreciation; looks partly by design ('credited to the protocol'). Related to A-03 but separate root cause. Reverse case (share price falls after protocol loss) charges the whole shortfall to the last long closer - see dropped D3.",
+  "where": "CollateralTracker.sol:1394-1450 (_updateBalancesAndSettle creditDelta)"
+ },
+ {
+  "id": "F-12",
+  "source": "seen, judged low",
+  "fact": "s_assetsInAMM and netBorrows keep wei residue after open/close cycles (shorts rounded up at open, down at close) | Test AS02: 5 wei left in s_assetsInAMM with no positions; interest keeps accruing on it with no payer (feeds A-03 by wei). Dust.",
+  "where": "PanopticMath.getAmountsMoved:716-727; CollateralTracker._updateBalancesAndSettle:1500-1515"
+ },
+ {
+  "id": "F-13",
+  "source": "seen, judged low",
+  "fact": "CommissionPaid event emits the protocol amount as the builder amount | Both event args use protocolSplit; builder amount should use builderSplit. Event-only, no value impact.",
+  "where": "CollateralTracker.sol:1567-1572 and 1643-1648"
+ },
+ {
+  "id": "F-14",
+  "source": "seen, judged low",
+  "fact": "PREMIUM_FEE = 0 and self-settle (dispatch with same size) passes notional 0, so the burn commission min(premiumFee*premium, 10*notionalFee*notional) is always 0 on settle paths | With current constants the premium fee is 0 anyway; if PREMIUM_FEE is ever raised, sellers can avoid it by self-settling premium (notional 0 -> fee 0) before burning. Parameter-dependent.",
+  "where": "CollateralTracker.settleBurn:1606-1625; PanopticPool._settleOptions:988-1012"
+ },
+ {
+  "id": "F-15",
+  "source": "seen, judged low",
+  "fact": "payable deposit/mint and settleLiquidation keep ETH sent to a non-native (or V3) CollateralTracker | User mistake only; ETH is stuck (no sweep). Multicall reuse of msg.value for two native deposits reverts unless CT already holds stray ETH (checked: surplus = valueOrigin - delta is checked).",
+  "where": "CollateralTracker.deposit:557, mint:611, unlockCallback:466-473 (ERC20 branch ignores valueOrigin), settleLiquidation:1262"
+ },
+ {
+  "id": "F-16",
+  "source": "seen, judged low",
+  "fact": "Under the README constructor args (guardian = builderFactory = address(0)) protocol commission shares sent to the RiskEngine can never be collected and builder wallets can never be deployed | Deployment-configuration consequence; only matters if builder codes work (A-01). With a mined code (A-02 test) 65% of the commission goes to an uncollectable RiskEngine balance and 25% to an address nobody can control.",
+  "where": "RiskEngine.sol:226-228 (_onlyGuardian), 253-260 (_computeBuilderWallet from deployer 0), 273-288 (collect)"
+ },
+ {
+  "id": "F-17",
+  "source": "seen, judged low",
+  "fact": "MarketState.storeMarketState does not mask borrowIndex to 80 bits; past 2^80 the index carries into the epoch field and interest math reverts | Needs ~1.75 years at the 800% max rate (e^14 growth). Not reachable in practice.",
+  "where": "types/MarketState.sol storeMarketState; CollateralTracker._accrueInterest:970"
+ },
+ {
+  "id": "F-18",
+  "source": "seen, judged low",
+  "fact": "settleMint commission uses the pre-settlement totalAssets/totalSupply snapshot | After a long mint (credited shares added, deposited assets up) the ratio barely changes; rounding-level difference.",
+  "where": "CollateralTracker.settleMint:1545-1550"
+ },
+ {
+  "id": "F-19",
+  "source": "seen, judged low",
+  "fact": "V12 'hasNoDuplicateTokenIds off-by-one' is not a bug: for calldata arrays arr.offset points to the first element | Solidity calldata array .offset is the data start (length is .length). Checked against compiler semantics; no test needed beyond reasoning.",
+  "where": "PanopticMath.sol:212-246"
+ },
+ {
+  "id": "F-20",
+  "source": "seen, judged low",
+  "fact": "Transient utilization snapshot is per-transaction max; cannot be lowered within a tx (flash deposit) but also cannot be raised profitably since deltaTime is 0 after the first accrual in a block | Checked; no value path.",
+  "where": "CollateralTracker._poolUtilizationWad:1144-1170"
+ },
+ {
+  "id": "F-21",
+  "source": "seen, judged low",
+  "fact": "Open/close rounding leaves +1 wei netBorrows and +1 wei s_assetsInAMM per short (or long) leg per mint/burn cycle | Tested (DustB.t.sol test_S01): 5 cycles -> netBorrows 5, s_assetsInAMM 5 with no open positions. Phantom assets in totalAssets and a forever-borrower with 0 legs (keeps paying interest on dust, can still transfer shares since only numberOfLegs is checked). Dust: wei-level; last withdrawer is capped by maxWithdraw (depositedAssets-1) so cannot be shorted by more than this dust.",
+  "where": "PanopticMath.getAmountsMoved (shorts round up at open, down at close; longs the reverse) -> CollateralTracker._updateBalancesAndSettle"
+ },
+ {
+  "id": "F-22",
+  "source": "seen, judged low",
+  "fact": "CommissionPaid event reports protocolSplit for both the protocol and builder amounts | Off-chain accounting only.",
+  "where": "CollateralTracker.settleMint/settleBurn emit CommissionPaid(..., commissionFee*protocolSplit, commissionFee*protocolSplit)"
+ },
+ {
+  "id": "F-23",
+  "source": "seen, judged low",
+  "fact": "IRiskEngine.getFeeRecipient declared `pure returns (uint128)` but RiskEngine implements `view returns (address)` | Interface not used for this call inside the protocol; integrators decoding uint128 would revert for normal addresses (same 128-bit assumption as B-01).",
+  "where": "interfaces/IRiskEngine.sol:216 vs RiskEngine.sol:891"
+ },
+ {
+  "id": "F-24",
+  "source": "seen, judged low",
+  "fact": "Credit legs: `credits = ...` assignment instead of `+=` when a position has several width-0 long legs of the same token | Under-counts credit -> more conservative requirement (user side only). No protocol loss.",
+  "where": "RiskEngine._getRequiredCollateralAtTickSinglePosition"
+ },
+ {
+  "id": "F-25",
+  "source": "seen, judged low",
+  "fact": "MarketState.storeMarketState does not mask borrowIndex to 80 bits | Index would need ~1.2e6x growth (docs: 1.75 years at 800%); unrealistic, would corrupt marketEpoch then.",
+  "where": "types/MarketState.sol storeMarketState; CollateralTracker._accrueInterest stores uint128 currentBorrowIndex"
+ },
+ {
+  "id": "F-26",
+  "source": "seen, judged low",
+  "fact": "unlockPool emits GuardianSafeModeUpdated(true) (lock) instead of false | Event only; guardian is address(0) under README args anyway.",
+  "where": "RiskEngine.unlockPool"
+ },
+ {
+  "id": "F-27",
+  "source": "seen, judged low",
+  "fact": "ETH sent with dispatchFrom (force exercise / settle branches) or with a non-native CollateralTracker deposit/mint, or with a negative-bonus liquidation on a non-native/V3 ct0, is kept by the contract | User error only; no refund.",
+  "where": "PanopticPool.dispatchFrom (payable, msg.value only forwarded in _liquidate); CollateralTracker.deposit/mint payable; settleLiquidation bonus<0 path"
+ },
+ {
+  "id": "F-28",
+  "source": "seen, judged low",
+  "fact": "Multicall + payable deposit/mint reuse msg.value; a later deposit can be paid with ETH stranded in the native CollateralTracker | Without stranded ETH the second settle reverts (surplus refunded after first). Only harvests ETH previously lost per B-S07.",
+  "where": "base/Multicall.sol + CollateralTracker.deposit/mint/unlockCallback(valueOrigin)"
+ },
+ {
+  "id": "F-29",
+  "source": "seen, judged low",
+  "fact": "README says exerciseCost uses 'an exponentially decaying function based on distance from strike'; code charges flat 1.024% in range / 0.01% out of range (+ price-delta compensation) | Docs mismatch on fee shape; amounts still bounded.",
+  "where": "RiskEngine.exerciseCost"
+ },
+ {
+  "id": "F-30",
+  "source": "seen, judged low",
+  "fact": "Under README constructor args (BUILDER_FACTORY = address(0)) builder commission goes to a CREATE2 address nobody can ever deploy: those CollateralTracker shares are locked forever | Only reachable with a 128-bit wallet address (B-01); part of B-05 impact.",
+  "where": "RiskEngine._computeBuilderWallet + CollateralTracker.settleMint"
+ },
+ {
+  "id": "F-31",
+  "source": "seen, judged low",
+  "fact": "dispatchFrom (liquidation/force exercise/settle) never writes the updated OraclePack | V12 Low; oracle is refreshed by any dispatch or the public pokeOracle. No exploit found.",
+  "where": "PanopticPool.dispatchFrom"
+ },
+ {
+  "id": "F-32",
+  "source": "seen, judged low",
+  "fact": "Burn commission is always 0 (min(premiumFee-based, 10*notionalFee-based) with PREMIUM_FEE = 0) | Parameter choice (README lists PREMIUM_FEE as a parameter).",
+  "where": "CollateralTracker.settleBurn, RiskEngine.PREMIUM_FEE"
+ },
+ {
+  "id": "F-33",
+  "source": "seen, judged low",
+  "fact": "CollateralTracker.transfer/transferFrom only check numberOfLegs == 0, not netBorrows | V12 High claim; with 0 legs netBorrows is only the rounding dust of B-S01, so no collateral escape. Interest on the dust is negligible.",
+  "where": "CollateralTracker.transfer/transferFrom"
+ },
+ {
+  "id": "F-34",
+  "source": "suspicion dropped unproven",
+  "fact": "Self-liquidation / self force-exercise (msg.sender == account in dispatchFrom) extracts value | Reasoned: bonus paid to self equals what a third-party liquidator would receive; no extra protocol loss. Not tested.",
+  "where": "PanopticPool.dispatchFrom:1360-1478"
+ },
+ {
+  "id": "F-35",
+  "source": "suspicion dropped unproven",
+  "fact": "Atomic tick move inside the 513-tick window changes exerciseCost compensation (currentValue - oracleValue terms) in the exercisor's favour | Design compensates composition change; README lists stale-oracle force exercise losses as known. Not tested in budget.",
+  "where": "RiskEngine.exerciseCost:399-492"
+ },
+ {
+  "id": "F-36",
+  "source": "suspicion dropped unproven",
+  "fact": "If share price falls between long open and close (protocol loss), early long closers remove more credited shares than they added and the last closer pays the whole s_creditedShares shortfall | Needs a protocol-loss liquidation to lower the share price; could not build that scenario in budget. observed: none (not run).",
+  "where": "CollateralTracker._updateBalancesAndSettle:1415-1440"
+ },
+ {
+  "id": "F-37",
+  "source": "suspicion dropped unproven",
+  "fact": "Native-ETH CT: ETH refund / take() to a contract while PoolManager is unlocked allows re-entry | Re-entry into CT/SFPM paths calls poolManager.unlock and reverts (AlreadyUnlocked); CT state is already final before the external call. No gain found.",
+  "where": "CollateralTracker.unlockCallback:464,482"
+ },
+ {
+  "id": "F-38",
+  "source": "suspicion dropped unproven",
+  "fact": "Phantom-interest amplification: an attacker PLP opens offsetting short+long legs (netBorrows 0, pays no interest) to push utilization/rate and harvest A-03 phantom interest before others withdraw | Plausible extension of A-03; profit vs commission cost not quantified. Kept inside A-03 rather than a separate claim.",
+  "where": "CollateralTracker._accrueInterest"
+ },
+ {
+  "id": "F-39",
+  "source": "suspicion dropped unproven",
+  "fact": "V12: hasNoDuplicateTokenIds off-by-one (last element never checked) | did-not-replay. observed: with calldata arrays arr.offset already points at element 0; MiscB.t.sol test_D_hasNoDuplicate_detects_first_last shows [11,22,11] and [11,33,33] are rejected, [11,22,33] accepted. Correct behaviour.",
+  "where": "PanopticMath.hasNoDuplicateTokenIds"
+ },
+ {
+  "id": "F-40",
+  "source": "suspicion dropped unproven",
+  "fact": "V12: _accrueInterest insolvency branch keeps the old borrow index so the partially paid interest is charged again | known-issue: README 'Additional Findings from Nethermind pre-contest' #1: 'Users pay the interest penalty even when using phantom shares for interest payment ... In the regular penalty case, the index is not updated.' Same root cause (index not advanced in penalty branch). Not tested further.",
+  "where": "CollateralTracker._accrueInterest"
+ },
+ {
+  "id": "F-41",
+  "source": "suspicion dropped unproven",
+  "fact": "Position-list spoofing via LtHash collision | not provable: lists are additive (no XOR cancellation), duplicates rejected, every listed tokenId must have nonzero s_positionBalance and the 8-bit leg counter must match, so a strict subset can never match; collision search of 248 bits infeasible.",
+  "where": "PanopticMath.homomorphicHash/_validatePositionList"
+ },
+ {
+  "id": "F-42",
+  "source": "suspicion dropped unproven",
+  "fact": "Safe mode only overrides positionBalanceArray[0] utilization | sound: RiskEngine._getGlobalUtilization takes the max utilization over all positions, so setting index 0 to 10000 applies to every position.",
+  "where": "PanopticPool._checkSolvencyAtTicks"
+ },
+ {
+  "id": "F-43",
+  "source": "suspicion dropped unproven",
+  "fact": "Self-liquidation / self-force-exercise for profit | not found: bonus is paid from the liquidatee's own collateral; final _validateSolvency(msg.sender) uses the caller's list; no gain identified in the time available (no test).",
+  "where": "PanopticPool.dispatchFrom"
+ },
+ {
+  "id": "F-44",
+  "source": "suspicion dropped unproven",
+  "fact": "Liquidation price manipulation within MAX_TWAP_DELTA_LIQUIDATION | known-issue: README 'liquidators sometimes have a limited capacity to force liquidations to execute at a less favorable price'.",
+  "where": "PanopticPool.dispatchFrom/_liquidate"
+ },
+ {
+  "id": "F-45",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: CollateralTracker.withdraw(uint256,address,address,TokenId[],bool) (contracts/CollateralTracker.sol#744-789) uses arbitrary from in transferFrom: SafeTransferLib.safeTransferFrom(underlyingToken(),add",
+  "where": "contracts/CollateralTracker.sol:744",
+  "tool": "slither"
+ },
+ {
+  "id": "F-46",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: SemiFungiblePositionManager.uniswapV3SwapCallback(int256,int256,bytes) (contracts/SemiFungiblePositionManager.sol#542-564) uses arbitrary from in transferFrom: SafeTransferLib.safeTransferFrom(token,d",
+  "where": "contracts/SemiFungiblePositionManager.sol:542",
+  "tool": "slither"
+ },
+ {
+  "id": "F-47",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: CollateralTracker.withdraw(uint256,address,address) (contracts/CollateralTracker.sol#690-733) uses arbitrary from in transferFrom: SafeTransferLib.safeTransferFrom(underlyingToken(),address(panopticPo",
+  "where": "contracts/CollateralTracker.sol:690",
+  "tool": "slither"
+ },
+ {
+  "id": "F-48",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: SemiFungiblePositionManager.uniswapV3MintCallback(uint256,uint256,bytes) (contracts/SemiFungiblePositionManager.sol#509-533) uses arbitrary from in transferFrom: SafeTransferLib.safeTransferFrom(decod",
+  "where": "contracts/SemiFungiblePositionManager.sol:509",
+  "tool": "slither"
+ },
+ {
+  "id": "F-49",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: CollateralTracker.unlockCallback(bytes) (contracts/CollateralTracker.sol#449-486) uses arbitrary from in transferFrom: SafeTransferLib.safeTransferFrom(underlyingAsset,account,address(poolManager()),u",
+  "where": "contracts/CollateralTracker.sol:449",
+  "tool": "slither"
+ },
+ {
+  "id": "F-50",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: SemiFungiblePositionManager.uniswapV3MintCallback(uint256,uint256,bytes) (contracts/SemiFungiblePositionManager.sol#509-533) uses arbitrary from in transferFrom: SafeTransferLib.safeTransferFrom(decod",
+  "where": "contracts/SemiFungiblePositionManager.sol:509",
+  "tool": "slither"
+ },
+ {
+  "id": "F-51",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: CollateralTracker.settleLiquidation(address,address,int256) (contracts/CollateralTracker.sol#1262-1362) uses arbitrary from in transferFrom: SafeTransferLib.safeTransferFrom(underlyingToken(),liquidat",
+  "where": "contracts/CollateralTracker.sol:1262",
+  "tool": "slither"
+ },
+ {
+  "id": "F-52",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: CollateralTracker.redeem(uint256,address,address) (contracts/CollateralTracker.sol#817-858) uses arbitrary from in transferFrom: SafeTransferLib.safeTransferFrom(underlyingToken(),address(panopticPool",
+  "where": "contracts/CollateralTracker.sol:817",
+  "tool": "slither"
+ },
+ {
+  "id": "F-53",
+  "source": "static tool lead",
+  "fact": "incorrect-exp: Math.mulDiv(uint256,uint256,uint256) (contracts/libraries/Math.sol#485-578) has bitwise-xor operator ^ instead of the exponentiation operator **:",
+  "where": "contracts/libraries/Math.sol:485",
+  "tool": "slither"
+ },
+ {
+  "id": "F-54",
+  "source": "static tool lead",
+  "fact": "incorrect-exp: Math.mulDivCapped(uint256,uint256,uint256,uint256) (contracts/libraries/Math.sol#684-775) has bitwise-xor operator ^ instead of the exponentiation operator **:",
+  "where": "contracts/libraries/Math.sol:684",
+  "tool": "slither"
+ },
+ {
+  "id": "F-55",
+  "source": "static tool lead",
+  "fact": "incorrect-exp: Math.mulDivCapped(uint256,uint256,uint256) (contracts/libraries/Math.sol#585-676) has bitwise-xor operator ^ instead of the exponentiation operator **:",
+  "where": "contracts/libraries/Math.sol:585",
+  "tool": "slither"
+ },
+ {
+  "id": "F-56",
+  "source": "static tool lead",
+  "fact": "incorrect-return: PanopticPool.dispatchFrom(TokenId[],address,TokenId[],TokenId[],LeftRightUnsigned) (contracts/PanopticPool.sol#1360-1476) calls PanopticPool._validatePositionList(address,TokenId[]) (contracts/Panopti",
+  "where": "contracts/PanopticPool.sol:1360",
+  "tool": "slither"
+ },
+ {
+  "id": "F-57",
+  "source": "static tool lead",
+  "fact": "incorrect-return: PanopticPool.dispatch(TokenId[],TokenId[],uint128[],int24[3][],bool,uint256) (contracts/PanopticPool.sol#572-703) calls PanopticPool._validateSolvency(address,TokenId[],uint32,bool,uint8) (contracts/P",
+  "where": "contracts/PanopticPool.sol:572",
+  "tool": "slither"
+ },
+ {
+  "id": "F-58",
+  "source": "static tool lead",
+  "fact": "incorrect-return: PanopticPool._validateSolvency(address,TokenId[],uint32,bool,uint8) (contracts/PanopticPool.sol#950-982) calls PanopticPool._validatePositionList(address,TokenId[]) (contracts/PanopticPool.sol#1829-18",
+  "where": "contracts/PanopticPool.sol:950",
+  "tool": "slither"
+ },
+ {
+  "id": "F-59",
+  "source": "static tool lead",
+  "fact": "incorrect-return: PanopticPool.dispatchFrom(TokenId[],address,TokenId[],TokenId[],LeftRightUnsigned) (contracts/PanopticPool.sol#1360-1476) calls PanopticPool._validateSolvency(address,TokenId[],uint32,bool,uint8) (con",
+  "where": "contracts/PanopticPool.sol:1360",
+  "tool": "slither"
+ },
+ {
+  "id": "F-60",
+  "source": "static tool lead",
+  "fact": "uninitialized-state: SemiFungiblePositionManager.s_addressToPoolData (contracts/SemiFungiblePositionManager.sol#155-156) is never initialized. It is used in:",
+  "where": "contracts/SemiFungiblePositionManager.sol:155",
+  "tool": "slither"
+ },
+ {
+  "id": "F-61",
+  "source": "static tool lead",
+  "fact": "uninitialized-state: SemiFungiblePositionManager.s_poolIdToAddress (contracts/SemiFungiblePositionManager.sol#159) is never initialized. It is used in:",
+  "where": "contracts/SemiFungiblePositionManager.sol:159",
+  "tool": "slither"
+ },
+ {
+  "id": "F-62",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256,uint256) (contracts/libraries/Math.sol#684-775) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:684",
+  "tool": "slither"
+ },
+ {
+  "id": "F-63",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDiv(uint256,uint256,uint256) (contracts/libraries/Math.sol#485-578) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:485",
+  "tool": "slither"
+ },
+ {
+  "id": "F-64",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256) (contracts/libraries/Math.sol#585-676) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:585",
+  "tool": "slither"
+ },
+ {
+  "id": "F-65",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256,uint256) (contracts/libraries/Math.sol#684-775) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:684",
+  "tool": "slither"
+ },
+ {
+  "id": "F-66",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256,uint256) (contracts/libraries/Math.sol#684-775) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:684",
+  "tool": "slither"
+ },
+ {
+  "id": "F-67",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256,uint256) (contracts/libraries/Math.sol#684-775) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:684",
+  "tool": "slither"
+ },
+ {
+  "id": "F-68",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDiv(uint256,uint256,uint256) (contracts/libraries/Math.sol#485-578) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:485",
+  "tool": "slither"
+ },
+ {
+  "id": "F-69",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDiv(uint256,uint256,uint256) (contracts/libraries/Math.sol#485-578) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:485",
+  "tool": "slither"
+ },
+ {
+  "id": "F-70",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256) (contracts/libraries/Math.sol#585-676) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:585",
+  "tool": "slither"
+ },
+ {
+  "id": "F-71",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256) (contracts/libraries/Math.sol#585-676) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:585",
+  "tool": "slither"
+ },
+ {
+  "id": "F-72",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256,uint256) (contracts/libraries/Math.sol#684-775) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:684",
+  "tool": "slither"
+ },
+ {
+  "id": "F-73",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256,uint256) (contracts/libraries/Math.sol#684-775) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:684",
+  "tool": "slither"
+ },
+ {
+  "id": "F-74",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDiv(uint256,uint256,uint256) (contracts/libraries/Math.sol#485-578) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:485",
+  "tool": "slither"
+ },
+ {
+  "id": "F-75",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256,uint256) (contracts/libraries/Math.sol#684-775) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:684",
+  "tool": "slither"
+ },
+ {
+  "id": "F-76",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.getMaxLiquidityPerTick(int24) (contracts/libraries/Math.sol#176-181) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:176",
+  "tool": "slither"
+ },
+ {
+  "id": "F-77",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256) (contracts/libraries/Math.sol#585-676) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:585",
+  "tool": "slither"
+ },
+ {
+  "id": "F-78",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.wExp(int256) (contracts/libraries/Math.sol#1269-1292) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:1269",
+  "tool": "slither"
+ },
+ {
+  "id": "F-79",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDiv(uint256,uint256,uint256) (contracts/libraries/Math.sol#485-578) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:485",
+  "tool": "slither"
+ },
+ {
+  "id": "F-80",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDiv(uint256,uint256,uint256) (contracts/libraries/Math.sol#485-578) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:485",
+  "tool": "slither"
+ },
+ {
+  "id": "F-81",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256) (contracts/libraries/Math.sol#585-676) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:585",
+  "tool": "slither"
+ },
+ {
+  "id": "F-82",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDivCapped(uint256,uint256,uint256,uint256) (contracts/libraries/Math.sol#684-775) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:684",
+  "tool": "slither"
+ },
+ {
+  "id": "F-83",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.getSqrtRatioAtTick(int24) (contracts/libraries/Math.sol#187-245) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:187",
+  "tool": "slither"
+ },
+ {
+  "id": "F-84",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: Math.mulDiv(uint256,uint256,uint256) (contracts/libraries/Math.sol#485-578) performs a multiplication on the result of a division:",
+  "where": "contracts/libraries/Math.sol:485",
+  "tool": "slither"
+ },
+ {
+  "id": "F-85",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'CollateralTracker', 'function': 'settleMint', 'file': 'contracts/CollateralTracker.sol', 'line': 1531, 'access_controlled': True, 'flows': ['internal__burn', 'internal__burn', 'internal__burn', 'internal__burn', 'internal__mint']}"
+ },
+ {
+  "id": "F-86",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'CollateralTracker', 'function': 'settleBurn', 'file': 'contracts/CollateralTracker.sol', 'line': 1595, 'access_controlled': True, 'flows': ['internal__burn', 'internal__burn', 'internal__burn', 'internal__mint', 'internal__burn']}"
+ },
+ {
+  "id": "F-87",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'SemiFungiblePositionManager', 'function': 'uniswapV3MintCallback', 'file': 'contracts/SemiFungiblePositionManager.sol', 'line': 509, 'access_controlled': False, 'flows': ['token_in', 'token_in']}"
+ },
+ {
+  "id": "F-88",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'SemiFungiblePositionManager', 'function': 'uniswapV3SwapCallback', 'file': 'contracts/SemiFungiblePositionManager.sol', 'line': 542, 'access_controlled': False, 'flows': ['token_in']}"
+ },
+ {
+  "id": "F-89",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'SemiFungiblePositionManager', 'function': 'burnTokenizedPosition', 'file': 'contracts/SemiFungiblePositionManager.sol', 'line': 580, 'access_controlled': True, 'flows': ['internal__burn']}"
+ },
+ {
+  "id": "F-90",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'SemiFungiblePositionManager', 'function': 'mintTokenizedPosition', 'file': 'contracts/SemiFungiblePositionManager.sol', 'line': 620, 'access_controlled': True, 'flows': ['internal__mint']}"
+ },
+ {
+  "id": "F-91",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'SemiFungiblePositionManager', 'function': 'burnTokenizedPosition', 'file': 'contracts/SemiFungiblePositionManagerV4.sol', 'line': 573, 'access_controlled': True, 'flows': ['internal__burn']}"
+ },
+ {
+  "id": "F-92",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'SemiFungiblePositionManager', 'function': 'mintTokenizedPosition', 'file': 'contracts/SemiFungiblePositionManagerV4.sol', 'line': 603, 'access_controlled': True, 'flows': ['internal__mint']}"
+ }
+]

@@ -1,0 +1,48 @@
+[profile.default]
+dynamic_test_linking = false
+src = 'contracts'
+test = 'test'
+out = 'out'
+libs = ['lib']
+no_match_path = "contracts/*"
+evm_version = 'cancun'
+optimizer = true
+optimizer_runs = 9_999_999
+viaIR = false
+gas_limit = 9223372036854775807
+fs_permissions = [{ access = "read", path = "./"}]
+
+[profile.prod]
+test='DO_NOT_COMPILE'
+script="DO_NOT_COMPILE"
+
+[profile.ci_test]
+
+[profile.ci_sizes]
+optimizer_runs = 216
+test = 'test'
+
+[lint]
+exclude_lints = ["mixed-case-variable", "mixed-case-function", "unaliased-plain-import", "unsafe-cheatcode", "unsafe-typecast"]
+
+[profile.ci_sizes_ir]
+optimizer_runs = 200
+test = 'test'
+viaIR = true
+
+[fuzz]
+# temporary workaround while we figure out perf issues + configure different test sets + profiles
+runs = 30
+max_test_rejects = 9_999_999
+[rpc_endpoints]
+sepolia = ''
+
+[profile.hunt_halmos]
+out = 'out-halmos-linked'
+cache_path = 'cache-halmos-linked'
+libraries = ["contracts/libraries/FeesCalc.sol:FeesCalc:0x0000000000000000000000000000000000000a11", "contracts/libraries/InteractionHelper.sol:InteractionHelper:0x0000000000000000000000000000000000000a12", "contracts/libraries/PanopticMath.sol:PanopticMath:0x0000000000000000000000000000000000000a13", "contracts/types/PositionBalance.sol:PositionBalanceLibrary:0x0000000000000000000000000000000000000a14"]
+
+[profile.hunt_echidna]
+out = 'out-echidna'
+cache_path = 'cache-echidna'
+libraries = ["contracts/libraries/FeesCalc.sol:FeesCalc:0x0000000000000000000000000000000000000f01", "contracts/libraries/InteractionHelper.sol:InteractionHelper:0x0000000000000000000000000000000000000f02", "contracts/libraries/PanopticMath.sol:PanopticMath:0x0000000000000000000000000000000000000f03", "contracts/types/PositionBalance.sol:PositionBalanceLibrary:0x0000000000000000000000000000000000000f04"]

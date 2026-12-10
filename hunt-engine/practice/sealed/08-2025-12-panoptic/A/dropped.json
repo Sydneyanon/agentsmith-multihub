@@ -1,0 +1,12 @@
+[
+  {"id": "D1", "title": "Self-liquidation / self force-exercise (msg.sender == account in dispatchFrom) extracts value",
+   "where": "PanopticPool.dispatchFrom:1360-1478", "reason": "Reasoned: bonus paid to self equals what a third-party liquidator would receive; no extra protocol loss. Not tested."},
+  {"id": "D2", "title": "Atomic tick move inside the 513-tick window changes exerciseCost compensation (currentValue - oracleValue terms) in the exercisor's favour",
+   "where": "RiskEngine.exerciseCost:399-492", "reason": "Design compensates composition change; README lists stale-oracle force exercise losses as known. Not tested in budget."},
+  {"id": "D3", "title": "If share price falls between long open and close (protocol loss), early long closers remove more credited shares than they added and the last closer pays the whole s_creditedShares shortfall",
+   "where": "CollateralTracker._updateBalancesAndSettle:1415-1440", "reason": "Needs a protocol-loss liquidation to lower the share price; could not build that scenario in budget. observed: none (not run)."},
+  {"id": "D4", "title": "Native-ETH CT: ETH refund / take() to a contract while PoolManager is unlocked allows re-entry",
+   "where": "CollateralTracker.unlockCallback:464,482", "reason": "Re-entry into CT/SFPM paths calls poolManager.unlock and reverts (AlreadyUnlocked); CT state is already final before the external call. No gain found."},
+  {"id": "D5", "title": "Phantom-interest amplification: an attacker PLP opens offsetting short+long legs (netBorrows 0, pays no interest) to push utilization/rate and harvest A-03 phantom interest before others withdraw",
+   "where": "CollateralTracker._accrueInterest", "reason": "Plausible extension of A-03; profit vs commission cost not quantified. Kept inside A-03 rather than a separate claim."}
+]

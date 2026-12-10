@@ -1,0 +1,82 @@
+[
+ {
+  "dependency": "Uniswap V4 PoolManager: modifyLiquidity amounts (SFPM V4 add/remove liquidity for legs)",
+  "where": "SemiFungiblePositionManagerV4 (mint/burn of legs) -> PanopticMath.getAmountsMoved:697-729 used by CollateralTracker._updateBalancesAndSettle",
+  "assumes": "Adding liquidity costs amounts rounded UP and removing returns amounts rounded DOWN, so the difference between open and close of the same chunk at an unchanged price is a few wei (the basis of the credited-shares 'rounding haircut').",
+  "checked_against": "lib/v4-core/src/libraries/Pool.sol:196-220 (liquidityDelta sign selects getAmount0Delta/getAmount1Delta with roundUp) and SqrtPriceMath.sol:186-252 'roundUp Whether to round the amount up or down'",
+  "holds": true
+ },
+ {
+  "dependency": "Uniswap V4 PoolManager: unlock / sync / settle / take / mint / burn (ERC6909 claims)",
+  "where": "CollateralTracker.unlockCallback:449-486 (settle:460,473; sync:466; mint:476; burn:481; take:482); _settleCurrencyDelta:440",
+  "assumes": "Only the PoolManager calls unlockCallback; settle credits exactly the tokens synced/transferred; take sends to `account`; ERC6909 mint/burn move claims of PanopticPool.",
+  "checked_against": "lib/v4-core/src/PoolManager.sol (onlyWhenUnlocked, settle/sync/take semantics); CT checks msg.sender == poolManager",
+  "holds": true
+ },
+ {
+  "dependency": "Uniswap V4 pool price/tick and swaps by anyone",
+  "where": "PanopticPool.getCurrentTick:1949, dispatchFrom:1366-1390, pokeOracle:552",
+  "assumes": "Spot price can jump arbitrarily in one swap; the internal oracle follows at most 149 ticks per observation, so liquidations are blocked (StaleOracle) until TWAP is within 513 ticks; protocol loss after a gap is therefore an ordinary outcome.",
+  "checked_against": "Observed in C01 test: one swap moved tick 0 -> 9889; liquidation only possible after ~160 pokes at 65 s; README 'protocol loss' accepted in liquidations",
+  "holds": true
+ },
+ {
+  "dependency": "Uniswap V3 pool + factory (SFPM V3)",
+  "where": "SemiFungiblePositionManager.uniswapV3MintCallback:509, uniswapV3SwapCallback:542 (CallbackLib.validateCallback via factory.getPool)",
+  "assumes": "Callback caller is the canonical pool for the decoded pool key; tokens pulled from the payer recorded in callback data.",
+  "checked_against": "contracts/libraries/CallbackLib.sol (validateCallback compares msg.sender to factory.getPool); lib/v3-core UniswapV3Pool mint/swap call msg.sender callbacks",
+  "holds": true
+ },
+ {
+  "dependency": "ERC20 underlying tokens",
+  "where": "CollateralTracker deposit/mint/withdraw/redeem/settleLiquidation (SafeTransferLib), SFPM callbacks",
+  "assumes": "Standard non-rebasing, no fee-on-transfer, supply < 2^127.",
+  "checked_against": "README 'Tokens with a supply exceeding 2^127 - 1 are not supported' and token criteria; MockERC20 in tests",
+  "holds": "cannot check",
+  "missing_fact": "Exact list of excluded token behaviours (fee-on-transfer, rebasing) is not quoted in the README part I read; impact on credited shares/haircut would only grow."
+ },
+ {
+  "dependency": "IN-SCOPE PanopticPool -> CollateralTracker.delegate / revoke / settleLiquidation",
+  "where": "PanopticPool._liquidate:1515-1600; CollateralTracker.delegate:1221, revoke:1242, settleLiquidation:1262",
+  "assumes": "Phantom 2^248-1 shares let the liquidatee's burns settle; shares burned beyond the real balance are re-added to _internalSupply, i.e. protocol loss lowers the share price for ALL share holders, including the unowned s_creditedShares.",
+  "checked_against": "CollateralTracker.sol:1296-1306 and 1310-1320 (_internalSupply += max - balance); C01 test: ct0 share price 1000049444603 -> 986094681188 after liquidation",
+  "holds": true
+ },
+ {
+  "dependency": "IN-SCOPE PanopticPool -> CollateralTracker.settleMint / settleBurn (longAmount, shortAmount, ammDeltaAmount, realizedPremium: int128 token units)",
+  "where": "PanopticPool._mintInSFPMAndUpdateCollateral / _burnAndHandleExercise -> CollateralTracker.settleMint:1531, settleBurn:1595 -> _updateBalancesAndSettle:1395",
+  "assumes": "creditDelta at close vs at open differs only by Uniswap rounding (few wei); the shortfall branch bills the option owner.",
+  "checked_against": "CollateralTracker.sol:1431-1456 comment ('the protocol lost ~1 asset worth of shares') and README Credited Shares invariant",
+  "holds": false,
+  "note": "Does not hold when the share price moved between open and close: shortfall = sum L_i*(1-p1/p0) billed to the last closer (claim C-01)."
+ },
+ {
+  "dependency": "IN-SCOPE CollateralTracker -> RiskEngine.updateInterestRate / interestRate (utilization WAD, MarketState)",
+  "where": "CollateralTracker._updateInterestRate:1047, _interestRateView:1032 -> RiskEngine._borrowRate:2187",
+  "assumes": "rateAtTarget adapts by (elapsed time since last update) * speed; elapsed derived from marketEpoch<<2.",
+  "checked_against": "RiskEngine.sol:2200-2225 (previousTime = marketEpoch() << 2; elapsed = min(now - previousTime, 4096)); CS_IRM test",
+  "holds": false,
+  "note": "Within one block every call re-applies now - epoch*4 (0..3 s): seen C-S01 (Low)."
+ },
+ {
+  "dependency": "IN-SCOPE RiskEngine -> CollateralTracker.assetsAndInterest / convertToShares / totalAssets",
+  "where": "RiskEngine._getMargin:1150-1185",
+  "assumes": "assetsAndInterest returns balance in assets at the stored (not yet accrued) share price and owed interest at the simulated index.",
+  "checked_against": "CollateralTracker.sol:1091-1110",
+  "holds": true
+ },
+ {
+  "dependency": "IN-SCOPE PanopticPool -> RiskEngine.getLiquidationBonus / haircutPremia (LeftRight int128 slots, twap sqrtPrice)",
+  "where": "PanopticPool._liquidate:1540-1572; RiskEngine:495-812",
+  "assumes": "collateralRemaining < 0 marks protocol loss; haircut only claws back long premium paid; conversions at TWAP.",
+  "checked_against": "RiskEngine.sol:600-812 read; C01 liquidation produced a negative bonus (liquidator paid 2.016e21 token0) and ran through haircutPremia without premium",
+  "holds": true
+ },
+ {
+  "dependency": "IN-SCOPE PanopticPool -> PanopticMath.hasNoDuplicateTokenIds (external library, assembly return)",
+  "where": "PanopticPool._validatePositionList:1838; PanopticMath.sol:212-246",
+  "assumes": "assembly return(0,0x20) only ends the library call.",
+  "checked_against": "function is `external pure` in a linked library (delegatecall frame), so return ends only that frame; B's MiscB test shows duplicates rejected",
+  "holds": true
+ }
+]

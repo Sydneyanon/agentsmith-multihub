@@ -1,0 +1,119 @@
+[
+ {
+  "claim_id": "A-03",
+  "harm": "added",
+  "amount": "3930330425826034",
+  "unit": "token0 wei",
+  "share_of": "0.000393% of the last LP 1000e18 deposit after 30 days (grows with time and long size)",
+  "test_file": "ai-tasks/review/A/test/A03_PhantomInterest.t.sol",
+  "replay_log": "ai-tasks/review/A/replay-harm.log"
+ },
+ {
+  "claim_id": "A-02",
+  "harm": "added",
+  "amount": "1000000000000000000000",
+  "unit": "ct0 shares per 10e18 mint (=1e15 token0 wei)",
+  "share_of": "10% of the commission (1e22 shares); PLPs get 0 of it",
+  "test_file": "ai-tasks/review/A/test/A02_BuilderSplit.t.sol",
+  "replay_log": "ai-tasks/review/A/replay-harm.log"
+ },
+ {
+  "claim_id": "A-04",
+  "harm": "asserted",
+  "amount": "5000000000000000000 ct0 shares + 3000000000000000000 token1",
+  "unit": "shares/token wei",
+  "share_of": "100% of the builder wallet balance",
+  "test_file": "ai-tasks/review/A/test/A04_BuilderWalletInit.t.sol",
+  "replay_log": "ai-tasks/review/A/replay-harm.log"
+ },
+ {
+  "claim_id": "A-01",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "ai-tasks/review/A/test/A01_BuilderCode.t.sol",
+  "replay_log": "ai-tasks/review/A/replay-harm.log"
+ },
+ {
+  "claim_id": "B-04",
+  "harm": "added",
+  "amount": "3600035248057433481",
+  "unit": "token0+token1 wei (tick 0, price 1)",
+  "share_of": "50% of alice's available premium (7.2e18); per self-settle by another seller",
+  "test_file": "ai-tasks/review/B/test/PremiumB.t.sol",
+  "replay_log": "ai-tasks/review/B/replay-harm.log"
+ },
+ {
+  "claim_id": "B-05",
+  "harm": "added",
+  "amount": "990099990198010097",
+  "unit": "token0 wei of PLP asset gain (1e23 commission shares kept by trader)",
+  "share_of": "10% of the commission shares; 100% of the PLP commission gain on a 1e21 short",
+  "test_file": "ai-tasks/review/B/test/CommissionB.t.sol",
+  "replay_log": "ai-tasks/review/B/replay-harm.log"
+ },
+ {
+  "claim_id": "B-02",
+  "harm": "asserted",
+  "amount": "ct0.balanceOf(plp)/100",
+  "unit": "ct0 shares",
+  "share_of": "100% of the builder wallet balance",
+  "test_file": "ai-tasks/review/B/test/BuilderB.t.sol",
+  "replay_log": "ai-tasks/review/B/replay-harm.log"
+ },
+ {
+  "claim_id": "B-01",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "ai-tasks/review/B/test/BuilderB.t.sol",
+  "replay_log": "ai-tasks/review/B/replay-harm.log"
+ },
+ {
+  "claim_id": "B-03",
+  "harm": "not_shown",
+  "amount": "-4",
+  "unit": "ticks",
+  "share_of": "TWAP deviation vs documented 60/30/10 weighting",
+  "test_file": "ai-tasks/review/B/test/OracleB.t.sol",
+  "replay_log": "ai-tasks/review/B/replay-harm.log"
+ },
+ {
+  "claim_id": "B-06",
+  "harm": "not_shown",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "ai-tasks/review/B/test/MiscB.t.sol",
+  "replay_log": "ai-tasks/review/B/replay-harm.log"
+ },
+ {
+  "claim_id": "C-01",
+  "harm": "added",
+  "amount": "27838361898656950576",
+  "unit": "token0 wei",
+  "share_of": "2.78% of carol's 1e21 long notional; first identical closer pays 0",
+  "test_file": "ai-tasks/review/C/test/C01_CreditLoss.t.sol",
+  "replay_log": "ai-tasks/review/C/replay-harm.log"
+ },
+ {
+  "claim_id": "D-01",
+  "harm": "added",
+  "amount": "807135998928956749",
+  "unit": "token0 wei",
+  "share_of": "0.807% of the PLP 100e18 deposit over 180 days (chain test: last LP loses 0.4013e18 of 50e18 = 0.80%)",
+  "test_file": "ai-tasks/review/D/test/C01_InterestEvasion.t.sol",
+  "replay_log": "ai-tasks/review/D/replay-harm.log"
+ },
+ {
+  "claim_id": "D-02",
+  "harm": "added",
+  "amount": "146724448100356830",
+  "unit": "token0 wei",
+  "share_of": "23.04% of the 30-day interest owed to lenders (0.6369e18)",
+  "test_file": "ai-tasks/review/D/test/C02_RateAtTargetSameEpoch.t.sol",
+  "replay_log": "ai-tasks/review/D/replay-harm.log"
+ }
+]

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "D-S01",
+  "title": "Loan + credit legs of equal size (width 0, same token) give netBorrows 0 while s_assetsInAMM grows: utilization can be raised with no interest cost",
+  "where": "CollateralTracker.sol:1408-1515; RiskEngine.sol:1411-1423",
+  "why": "Follows from A-03's root cause plus F-38. Hand numbers: with same-token collateral utilization tops out near 62.5% (below the 66.7% target); with cross collateral it is limited by the cross-buffer falling to 0 at 90%. One-off commission 0.1% of both legs. Not tested: my test for it did not run (tool call was stopped), so no observation. Kept as unproven chain U1."
+ },
+ {
+  "id": "D-S02",
+  "title": "Yield on s_creditedShares has no owner: interest paid by borrowers accrues pro rata to credited shares and stays there when the credit is closed",
+  "where": "CollateralTracker.sol:1417-1468",
+  "why": "Extension of F-11 with large width-0 credits. Not tested separately (A's AS01 shows the residue). Size grows with credit size and share-price growth."
+ },
+ {
+  "id": "D-S03",
+  "title": "IRM adaptation is capped at 4096 s per accrual while interest accrues for the whole gap: in a quiet market rateAtTarget lags far behind the designed speed",
+  "where": "RiskEngine.sol:2218-2221 (IRM_MAX_ELAPSED_TIME)",
+  "why": "Parameter/design choice (README lists IRM parameters as parameters). Observed in D-02 test: after 30 days with one accrual the manipulated rate had barely moved back."
+ },
+ {
+  "id": "D-S04",
+  "title": "The borrow rate applied to the whole gap since the last accrual is computed from the utilization at the moment of the call",
+  "where": "CollateralTracker.sol:886-893, 1047-1054",
+  "why": "Every entry point accrues before it changes state, so a caller cannot change utilization and then accrue for the past period in the same epoch; across blocks only the new period is affected. No test beyond reasoning plus the D-02 control."
+ },
+ {
+  "id": "D-S05",
+  "title": "Settle-premium and force-exercise refunds convert the payer's shortage at the TWAP tick with no fee; caller may gain up to the TWAP/spot gap (<= 513 ticks) on the shortage",
+  "where": "RiskEngine.sol:301-388; PanopticPool.sol:1648-1658, 1690-1699",
+  "why": "Bounded by the premium/fee shortage of the target; README lists stale-oracle force-exercise losses as known. Not tested."
+ },
+ {
+  "id": "D-S06",
+  "title": "Synthetic pair (long and short legs, different token types, same strike) sets the long leg's requirement to 0 without checking widths match",
+  "where": "RiskEngine.sol:1619-1635",
+  "why": "Long leg normally needs <= 10% decaying to 0.1%; short leg keeps its full requirement. Small under-count at most. Not tested. Prior audit 6.1 covers a different defect in the synthetic branch (decimal mismatch)."
+ },
+ {
+  "id": "D-S07",
+  "title": "TokenId.validate does not check strike/width bounds or tick alignment for width-0 legs; loan/credit amounts are derived from a user-chosen strike",
+  "where": "TokenId.sol:473-515; PanopticMath.sol:697-729",
+  "why": "Amount and requirement use the same number, so the strike only scales the size. README: add* helpers do not validate by design. No value path found."
+ },
+ {
+  "id": "D-S08",
+  "title": "haircutPremia rounds each leg's haircut up, so the sum can exceed haircutBase by 1 wei per leg",
+  "where": "RiskEngine.sol:754-786",
+  "why": "Clamped per leg by subRect in settleAmounts; wei-level. Numeric edges with cross-token conversion were read, not tested (prior audit 6.4 already reports stale collateral data in this flow)."
+ },
+ {
+  "id": "D-S09",
+  "title": "transferFrom(from, x, 0) lets anyone trigger _accrueInterest for an account with no legs",
+  "where": "CollateralTracker.sol:418-431",
+  "why": "Only reaches accounts with 0 legs, whose netBorrows is wei dust (F-21). No value."
+ },
+ {
+  "id": "D-S10",
+  "title": "deps: ERC20 transfer behaviour (fee-on-transfer, rebasing) cannot be checked for arbitrary pool tokens",
+  "where": "CollateralTracker.sol:467-472, 569-574",
+  "why": "holds = cannot check. Missing fact: which tokens will be listed. README says a broken/non-compliant token voids guarantees for that pool, so ranked low."
+ }
+]

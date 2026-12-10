@@ -1,0 +1,17 @@
+[
+ {
+  "title": "Chain F-05 (B-04) repeated self-settles -> grossPremiumLast underflow -> last seller cannot close",
+  "where": "PanopticPool._updateSettlementPostBurn",
+  "reason": "code says otherwise: the new grossPremiumLast is Math.max(...,0) per slot, so repeated self-settles clamp to 0 instead of reverting; impact stays B-04's (premium redistribution), which a chain would only restate. observed: none beyond B's own test (not re-run)."
+ },
+ {
+  "title": "Risk-partner trick: a third leg partnered to an already-partnered leg gets requirement 0 via the 'index < partnerIndex ? spread : 0' branch",
+  "where": "RiskEngine._getRequiredCollateralSingleLegPartner",
+  "reason": "code says otherwise: TokenId.validate:507-511 enforces mutual partners (riskPartner(riskPartner(i)) == i), so a leg cannot point at a leg that points elsewhere."
+ },
+ {
+  "title": "Calendar-spread requirement uses /80000 while the comment's bound is /40000 (possible under-collateralisation)",
+  "where": "RiskEngine._computeSpread:1806-1822",
+  "reason": "code says otherwise: for range [K*1.0001^(-w*ts/2), K*1.0001^(w*ts/2)] the value gap between two widths at the strike is ~Delta_w*ts/160000 of contract size, below the /80000 used; still conservative."
+ }
+]

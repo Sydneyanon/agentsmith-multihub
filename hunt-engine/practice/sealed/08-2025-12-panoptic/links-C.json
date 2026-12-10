@@ -1,0 +1,662 @@
+{
+ "answers": {
+  "F-01": {
+   "next": "PLPs' share price includes interest nobody pays; withdrawals at that price drain real cash",
+   "combines_with": "F-38 (offsetting legs raise utilization), time (interest accrues)",
+   "last_in_line": "last PLP withdrawer: capped by depositedAssets-1, cannot redeem phantom part",
+   "repeat": "grows with long notional * rate * time",
+   "verdict": "proven A-03; chains only restate it"
+  },
+  "F-02": {
+   "next": "trader pays 90% commission with a mined builder code",
+   "combines_with": "F-04 (only codes <2^128 work), F-30 (builder share locked)",
+   "last_in_line": "PLPs: get 0 of the commission",
+   "repeat": "every mint with such a code",
+   "verdict": "proven A-02/B-05"
+  },
+  "F-03": {
+   "next": "anyone becomes builderAdmin and sweeps",
+   "combines_with": "a wallet deployed by a factory that holds commission shares",
+   "last_in_line": "the builder: loses its accrued commission",
+   "repeat": "every wallet, every time",
+   "verdict": "proven A-04/B-02; under README args no wallet exists (F-16)"
+  },
+  "F-04": {
+   "next": "nobody can use a normal builder code",
+   "combines_with": "F-02/F-06 only with mined codes",
+   "last_in_line": "traders using builder UIs: dispatch reverts",
+   "repeat": "all codes",
+   "verdict": "proven A-01/B-01"
+  },
+  "F-05": {
+   "next": "one seller shrinks other sellers' withdrawable premium",
+   "combines_with": "repeat self-settles; other sellers closing",
+   "last_in_line": "other sellers in the chunk: receive less premium at close",
+   "repeat": "clamps grossPremiumLast toward 0 (Math.max(...,0)); no revert",
+   "verdict": "proven B-04; dropped stuck-close chain (clamped)"
+  },
+  "F-06": {
+   "next": "same as F-02",
+   "combines_with": "F-08, F-30",
+   "last_in_line": "PLPs",
+   "repeat": "every mint",
+   "verdict": "proven B-05"
+  },
+  "F-07": {
+   "next": "same as F-03",
+   "combines_with": "factory wiring",
+   "last_in_line": "builder",
+   "repeat": "every wallet",
+   "verdict": "proven B-02"
+  },
+  "F-08": {
+   "next": "same as F-04",
+   "combines_with": "none",
+   "last_in_line": "traders",
+   "repeat": "all codes",
+   "verdict": "proven B-01"
+  },
+  "F-09": {
+   "next": "liquidation/force-exercise TWAP uses the 2-min spot EMA instead of 30-min eons",
+   "combines_with": "price moved and held >1 min (non-atomic: out of scope per README)",
+   "last_in_line": "liquidatee near the margin",
+   "repeat": "none beyond weighting",
+   "verdict": "proven B-03; chain needs held price -> killed (README)"
+  },
+  "F-10": {
+   "next": "solvent users' in-range longs can be force-exercised",
+   "combines_with": "F-35 exerciseCost flat fee",
+   "last_in_line": "long holder loses an in-range position for 1.024% fee",
+   "repeat": "repeatable per position",
+   "verdict": "proven B-06 Low; no loss beyond design fee found"
+  },
+  "F-11": {
+   "next": "credited shares left after a long closes at a higher share price are owned by nobody",
+   "combines_with": "interest accrual (price up) leaves residue; protocol loss (price down) turns it into a shortfall",
+   "last_in_line": "last long closer pays the shortfall (C-01)",
+   "repeat": "residue grows with rate*time*long notional",
+   "verdict": "used as link in C-01"
+  },
+  "F-12": {
+   "next": "wei residue in s_assetsInAMM accrues interest nobody pays",
+   "combines_with": "F-01",
+   "last_in_line": "last withdrawer short by wei",
+   "repeat": "+1 wei per cycle",
+   "verdict": "dust"
+  },
+  "F-13": {
+   "next": "wrong event value",
+   "combines_with": "none",
+   "last_in_line": "off-chain indexers",
+   "repeat": "n/a",
+   "verdict": "event only"
+  },
+  "F-14": {
+   "next": "sellers avoid premium fee by self-settle",
+   "combines_with": "PREMIUM_FEE raised by admin (parameter)",
+   "last_in_line": "protocol revenue",
+   "repeat": "per settle",
+   "verdict": "parameter-dependent"
+  },
+  "F-15": {
+   "next": "ETH stuck",
+   "combines_with": "multicall reuse F-28",
+   "last_in_line": "the sender",
+   "repeat": "n/a",
+   "verdict": "user error"
+  },
+  "F-16": {
+   "next": "commission to RiskEngine uncollectable",
+   "combines_with": "F-02/F-06 with mined code",
+   "last_in_line": "protocol",
+   "repeat": "per mint",
+   "verdict": "config consequence"
+  },
+  "F-17": {
+   "next": "borrowIndex overflow after ~1.75y at 800%",
+   "combines_with": "time",
+   "last_in_line": "all users of the CT",
+   "repeat": "n/a",
+   "verdict": "unreachable in practice"
+  },
+  "F-18": {
+   "next": "commission priced at pre-settle snapshot",
+   "combines_with": "none",
+   "last_in_line": "trader by rounding",
+   "repeat": "n/a",
+   "verdict": "rounding"
+  },
+  "F-19": {
+   "next": "none (not a bug)",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound"
+  },
+  "F-20": {
+   "next": "none",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound"
+  },
+  "F-21": {
+   "next": "0-leg account with dust netBorrows",
+   "combines_with": "F-33 transfer, interest",
+   "last_in_line": "that account pays wei interest",
+   "repeat": "+1 wei per cycle",
+   "verdict": "dust"
+  },
+  "F-22": {
+   "next": "= F-13",
+   "combines_with": "none",
+   "last_in_line": "off-chain",
+   "repeat": "n/a",
+   "verdict": "event only"
+  },
+  "F-23": {
+   "next": "integrators decoding uint128 revert",
+   "combines_with": "F-04",
+   "last_in_line": "integrators",
+   "repeat": "n/a",
+   "verdict": "interface"
+  },
+  "F-24": {
+   "next": "under-counted credits -> stricter requirement",
+   "combines_with": "none",
+   "last_in_line": "user (more collateral)",
+   "repeat": "n/a",
+   "verdict": "conservative"
+  },
+  "F-25": {
+   "next": "= F-17",
+   "combines_with": "time",
+   "last_in_line": "all",
+   "repeat": "n/a",
+   "verdict": "unreachable"
+  },
+  "F-26": {
+   "next": "wrong event",
+   "combines_with": "none",
+   "last_in_line": "off-chain",
+   "repeat": "n/a",
+   "verdict": "event only"
+  },
+  "F-27": {
+   "next": "ETH kept",
+   "combines_with": "none",
+   "last_in_line": "sender",
+   "repeat": "n/a",
+   "verdict": "user error"
+  },
+  "F-28": {
+   "next": "stranded ETH can pay a later deposit",
+   "combines_with": "F-15",
+   "last_in_line": "whoever stranded ETH",
+   "repeat": "n/a",
+   "verdict": "harvests user mistakes only"
+  },
+  "F-29": {
+   "next": "doc mismatch",
+   "combines_with": "F-10",
+   "last_in_line": "exercisee",
+   "repeat": "n/a",
+   "verdict": "docs"
+  },
+  "F-30": {
+   "next": "builder shares locked forever",
+   "combines_with": "F-06 mined code",
+   "last_in_line": "builder (none can exist)",
+   "repeat": "per mint",
+   "verdict": "part of B-05"
+  },
+  "F-31": {
+   "next": "oracle not stored on dispatchFrom",
+   "combines_with": "anyone pokes",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no exploit"
+  },
+  "F-32": {
+   "next": "burn commission 0",
+   "combines_with": "parameter",
+   "last_in_line": "protocol",
+   "repeat": "n/a",
+   "verdict": "parameter"
+  },
+  "F-33": {
+   "next": "0-leg account with dust netBorrows can transfer",
+   "combines_with": "F-21",
+   "last_in_line": "n/a",
+   "repeat": "dust",
+   "verdict": "dust"
+  },
+  "F-34": {
+   "next": "self-liquidation",
+   "combines_with": "none found",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no gain"
+  },
+  "F-35": {
+   "next": "exercisor-favoured compensation inside 513 ticks",
+   "combines_with": "atomic swap before force exercise",
+   "last_in_line": "exercisee",
+   "repeat": "per exercise",
+   "verdict": "README: stale-oracle force-exercise losses known; not tested"
+  },
+  "F-36": {
+   "next": "early long closers remove extra credited shares for free after the share price falls",
+   "combines_with": "protocol-loss liquidation (ordinary price gap)",
+   "last_in_line": "last long closer pays the whole shortfall; a small one cannot close",
+   "repeat": "grows with total long notional * loss fraction; repeated losses accumulate",
+   "verdict": "PROVEN as C-01"
+  },
+  "F-37": {
+   "next": "none",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound (AlreadyUnlocked)"
+  },
+  "F-38": {
+   "next": "raise utilization to harvest F-01",
+   "combines_with": "F-01",
+   "last_in_line": "last PLP",
+   "repeat": "n/a",
+   "verdict": "inside A-03"
+  },
+  "F-39": {
+   "next": "none",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound"
+  },
+  "F-40": {
+   "next": "double charge on insolvent interest",
+   "combines_with": "none",
+   "last_in_line": "insolvent borrower",
+   "repeat": "n/a",
+   "verdict": "known (NM #1)"
+  },
+  "F-41": {
+   "next": "none",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "infeasible"
+  },
+  "F-42": {
+   "next": "none",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound"
+  },
+  "F-43": {
+   "next": "= F-34",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no gain"
+  },
+  "F-44": {
+   "next": "price gap the oracle follows slowly; liquidation blocked until TWAP within 513 ticks",
+   "combines_with": "protocol loss (link in C-01)",
+   "last_in_line": "PLPs (accepted) and, via C-01, the last long closer",
+   "repeat": "n/a",
+   "verdict": "known itself; used only as the ordinary trigger in C-01"
+  },
+  "F-45": {
+   "next": "none: the 'from' is PanopticPool (V3 withdraw/redeem path; PP approved CT), the payer recorded in SFPM callback data, the liquidator (msg.sender of dispatchFrom), or `account` inside a PoolManager-only unlockCallback",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound: access-controlled (onlyPanopticPool / poolManager / CallbackLib) or owner-checked"
+  },
+  "F-46": {
+   "next": "none: the 'from' is PanopticPool (V3 withdraw/redeem path; PP approved CT), the payer recorded in SFPM callback data, the liquidator (msg.sender of dispatchFrom), or `account` inside a PoolManager-only unlockCallback",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound: access-controlled (onlyPanopticPool / poolManager / CallbackLib) or owner-checked"
+  },
+  "F-47": {
+   "next": "none: the 'from' is PanopticPool (V3 withdraw/redeem path; PP approved CT), the payer recorded in SFPM callback data, the liquidator (msg.sender of dispatchFrom), or `account` inside a PoolManager-only unlockCallback",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound: access-controlled (onlyPanopticPool / poolManager / CallbackLib) or owner-checked"
+  },
+  "F-48": {
+   "next": "none: the 'from' is PanopticPool (V3 withdraw/redeem path; PP approved CT), the payer recorded in SFPM callback data, the liquidator (msg.sender of dispatchFrom), or `account` inside a PoolManager-only unlockCallback",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound: access-controlled (onlyPanopticPool / poolManager / CallbackLib) or owner-checked"
+  },
+  "F-49": {
+   "next": "none: the 'from' is PanopticPool (V3 withdraw/redeem path; PP approved CT), the payer recorded in SFPM callback data, the liquidator (msg.sender of dispatchFrom), or `account` inside a PoolManager-only unlockCallback",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound: access-controlled (onlyPanopticPool / poolManager / CallbackLib) or owner-checked"
+  },
+  "F-50": {
+   "next": "none: the 'from' is PanopticPool (V3 withdraw/redeem path; PP approved CT), the payer recorded in SFPM callback data, the liquidator (msg.sender of dispatchFrom), or `account` inside a PoolManager-only unlockCallback",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound: access-controlled (onlyPanopticPool / poolManager / CallbackLib) or owner-checked"
+  },
+  "F-51": {
+   "next": "none: the 'from' is PanopticPool (V3 withdraw/redeem path; PP approved CT), the payer recorded in SFPM callback data, the liquidator (msg.sender of dispatchFrom), or `account` inside a PoolManager-only unlockCallback",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound: access-controlled (onlyPanopticPool / poolManager / CallbackLib) or owner-checked"
+  },
+  "F-52": {
+   "next": "none: the 'from' is PanopticPool (V3 withdraw/redeem path; PP approved CT), the payer recorded in SFPM callback data, the liquidator (msg.sender of dispatchFrom), or `account` inside a PoolManager-only unlockCallback",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "sound: access-controlled (onlyPanopticPool / poolManager / CallbackLib) or owner-checked"
+  },
+  "F-53": {
+   "next": "none: `^` is the intended XOR in the Newton inverse seed (inv = (3*d) ^ 2) of Remco's mulDiv",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "false positive"
+  },
+  "F-54": {
+   "next": "none: `^` is the intended XOR in the Newton inverse seed (inv = (3*d) ^ 2) of Remco's mulDiv",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "false positive"
+  },
+  "F-55": {
+   "next": "none: `^` is the intended XOR in the Newton inverse seed (inv = (3*d) ^ 2) of Remco's mulDiv",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "false positive"
+  },
+  "F-56": {
+   "next": "none: the only assembly return is in PanopticMath.hasNoDuplicateTokenIds, an external library function (own delegatecall frame)",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "false positive"
+  },
+  "F-57": {
+   "next": "none: the only assembly return is in PanopticMath.hasNoDuplicateTokenIds, an external library function (own delegatecall frame)",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "false positive"
+  },
+  "F-58": {
+   "next": "none: the only assembly return is in PanopticMath.hasNoDuplicateTokenIds, an external library function (own delegatecall frame)",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "false positive"
+  },
+  "F-59": {
+   "next": "none: the only assembly return is in PanopticMath.hasNoDuplicateTokenIds, an external library function (own delegatecall frame)",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "false positive"
+  },
+  "F-60": {
+   "next": "none: both mappings are written in SFPM.initializeAMMPool (lines 392, 400)",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "false positive"
+  },
+  "F-61": {
+   "next": "none: both mappings are written in SFPM.initializeAMMPool (lines 392, 400)",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "false positive"
+  },
+  "F-62": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-63": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-64": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-65": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-66": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-67": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-68": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-69": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-70": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-71": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-72": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-73": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-74": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-75": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-76": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-77": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-78": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-79": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-80": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-81": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-82": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-83": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-84": {
+   "next": "none: divide-before-multiply inside full-precision mulDiv / mulDivCapped / getSqrtRatioAtTick / wExp / getMaxLiquidityPerTick is the standard algorithm (exact or bounded)",
+   "combines_with": "rounding dust chains (F-12, F-21)",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "no chain found"
+  },
+  "F-85": {
+   "next": "exercised in C01 tests (every mint/burn/liquidation path goes through it)",
+   "combines_with": "protocol loss + long close -> C-01",
+   "last_in_line": "last long closer",
+   "repeat": "see C-01",
+   "verdict": "exercised; C-01"
+  },
+  "F-86": {
+   "next": "exercised in C01 tests (every mint/burn/liquidation path goes through it)",
+   "combines_with": "protocol loss + long close -> C-01",
+   "last_in_line": "last long closer",
+   "repeat": "see C-01",
+   "verdict": "exercised; C-01"
+  },
+  "F-87": {
+   "next": "exercised indirectly by every C01 mint/burn through PanopticPool (SFPM V4); V3 variant read only",
+   "combines_with": "none found",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "access-controlled (PanopticPool only)"
+  },
+  "F-88": {
+   "next": "exercised indirectly by every C01 mint/burn through PanopticPool (SFPM V4); V3 variant read only",
+   "combines_with": "none found",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "access-controlled (PanopticPool only)"
+  },
+  "F-89": {
+   "next": "exercised indirectly by every C01 mint/burn through PanopticPool (SFPM V4); V3 variant read only",
+   "combines_with": "none found",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "access-controlled (PanopticPool only)"
+  },
+  "F-90": {
+   "next": "exercised indirectly by every C01 mint/burn through PanopticPool (SFPM V4); V3 variant read only",
+   "combines_with": "none found",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "access-controlled (PanopticPool only)"
+  },
+  "F-91": {
+   "next": "exercised indirectly by every C01 mint/burn through PanopticPool (SFPM V4); V3 variant read only",
+   "combines_with": "none found",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "access-controlled (PanopticPool only)"
+  },
+  "F-92": {
+   "next": "exercised indirectly by every C01 mint/burn through PanopticPool (SFPM V4); V3 variant read only",
+   "combines_with": "none found",
+   "last_in_line": "n/a",
+   "repeat": "n/a",
+   "verdict": "access-controlled (PanopticPool only)"
+  }
+ },
+ "unproven_chains": [
+  {
+   "chain": "F-01 phantom interest + F-11 residue: unowned credited shares also earn interest, so PLP yield leaks into unowned shares over time",
+   "failed_link": "value is small at realistic rates (A's test: 7.9e13 wei/60 days on a 5e18 long); not separately tested beyond A-S01"
+  },
+  {
+   "chain": "C-01 shortfall + force exercise: a long holder whose close would revert NotEnoughTokens also makes force exercise of that position revert, blocking sellers from reclaiming liquidity",
+   "failed_link": "no test written (budget); needs the C-01 state plus a solvent target with an exercisable long"
+  },
+  {
+   "chain": "F-35 + F-10: atomic swap inside the 513-tick window to force-exercise in-range longs at a favourable exerciseCost",
+   "failed_link": "README lists stale-oracle force-exercise losses as known; no test"
+  }
+ ]
+}

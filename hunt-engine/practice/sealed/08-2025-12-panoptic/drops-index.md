@@ -1,0 +1,18 @@
+- D1 Self-liquidation / self force-exercise (msg.sender == account in dispatchFrom) extracts value
+- D2 Atomic tick move inside the 513-tick window changes exerciseCost compensation (currentValue - oracleValue terms) in the exercisor's favour
+- D3 If share price falls between long open and close (protocol loss), early long closers remove more credited shares than they added and the las
+- D4 Native-ETH CT: ETH refund / take() to a contract while PoolManager is unlocked allows re-entry
+- D5 Phantom-interest amplification: an attacker PLP opens offsetting short+long legs (netBorrows 0, pays no interest) to push utilization/rate a
+- B-D01 V12: hasNoDuplicateTokenIds off-by-one (last element never checked)
+- B-D02 V12: _accrueInterest insolvency branch keeps the old borrow index so the partially paid interest is charged again
+- B-D03 Position-list spoofing via LtHash collision
+- B-D04 Safe mode only overrides positionBalanceArray[0] utilization
+- B-D05 Self-liquidation / self-force-exercise for profit
+- B-D06 Liquidation price manipulation within MAX_TWAP_DELTA_LIQUIDATION
+- C-D01 Chain F-05 (B-04) repeated self-settles -> grossPremiumLast underflow -> last seller cannot close
+- C-D02 Risk-partner trick: a third leg partnered to an already-partnered leg gets requirement 0 via the 'index < partnerIndex ? spread : 0' branch
+- C-D03 Calendar-spread requirement uses /80000 while the comment's bound is /40000 (possible under-collateralisation)
+- D-D01 Loan repayment could also skip interest by holding 0 shares
+- D-D02 Partner-leg collateral (spread, strangle, loan/credit composites, delayed swap) under-counts risk
+- D-D03 V3 vs V4 position-manager premium math differs
+- D-D04 F-36 last long closer pays the credited-shares shortfall after a protocol loss

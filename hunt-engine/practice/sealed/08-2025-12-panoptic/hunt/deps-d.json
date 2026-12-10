@@ -1,0 +1,102 @@
+[
+ {
+  "dependency": "Uniswap V4 PoolManager (unlock, modifyLiquidity, swap, ERC6909 mint/burn, settle/take)",
+  "where": [
+   "contracts/SemiFungiblePositionManagerV4.sol:513,723,874-898,1023",
+   "contracts/CollateralTracker.sol:441-485"
+  ],
+  "assumes": "modifyLiquidity returns (callerDelta incl. fees, feesAccrued); salt separates positions per (owner, tokenType, range); burn/mint of claims on PanopticPool's account allowed because PP set SFPM/CTs as operators",
+  "checked_against": "lib/v4-core/src/PoolManager.sol (modifyLiquidity returns callerDelta, feesAccrued); A/deps.json entry checked operator setup at contracts/libraries/InteractionHelper.sol:48-50",
+  "holds": true
+ },
+ {
+  "dependency": "block.timestamp granularity (chain)",
+  "where": [
+   "contracts/CollateralTracker.sol:999-1003",
+   "contracts/RiskEngine.sol:2203-2221"
+  ],
+  "assumes": "elapsed time since the stored epoch is 0 for a second accrual in the same block",
+  "checked_against": "contracts/types/MarketState.sol:164 (epoch = timestamp >> 2) vs RiskEngine.sol:2219 (elapsed = timestamp - (epoch << 2)); mainnet timestamps are 3 mod 4",
+  "holds": false,
+  "note": "D-02"
+ },
+ {
+  "dependency": "ERC20 pool tokens",
+  "where": [
+   "contracts/CollateralTracker.sol:467-472,569-574,719-724"
+  ],
+  "assumes": "transfer moves exactly the amount, no rebasing, supply < 2^127",
+  "checked_against": "README known issues: 'Tokens with a supply exceeding 2^127 - 1 are not supported'; 'If one token on a pool is broken/does not meet listed criteria...'",
+  "holds": "cannot check",
+  "note": "D-S10"
+ },
+ {
+  "dependency": "CollateralTracker -> RiskEngine.updateInterestRate / interestRate",
+  "where": [
+   "contracts/CollateralTracker.sol:1033,1040,1048",
+   "contracts/RiskEngine.sol:2161-2255"
+  ],
+  "assumes": "args (uint256 utilization WAD, MarketState); returns (uint128 avgRate per second WAD, uint256 endRateAtTarget fits 38 bits); callee reads marketEpoch from the passed state as 'last update time'",
+  "checked_against": "RiskEngine.sol:2203 uses marketEpoch << 2 (rounded down 0-3 s); MAX_RATE_AT_TARGET 6.3e10 < 2^38",
+  "holds": false,
+  "note": "time base mismatch, D-02"
+ },
+ {
+  "dependency": "RiskEngine -> CollateralTracker.assetsAndInterest",
+  "where": [
+   "contracts/RiskEngine.sol:1151-1152",
+   "contracts/CollateralTracker.sol:1091-1093"
+  ],
+  "assumes": "returns (assets of balance, interest owed) in token units; interest above balance is capped (known Nethermind item 2)",
+  "checked_against": "CollateralTracker.sol:1091-1106",
+  "holds": true
+ },
+ {
+  "dependency": "PanopticPool -> CollateralTracker.settleMint/settleBurn/delegate/revoke/refund/settleLiquidation",
+  "where": [
+   "contracts/PanopticPool.sol:790-812,918-937,1010-1011,1516-1590,1628-1661,1681-1702"
+  ],
+  "assumes": "int128 long/short/ammDelta/premium per token; actor = option owner; settleBurn collects owed interest before the borrow is removed",
+  "checked_against": "CollateralTracker.sol:1403 + 886-976: interest is collected only up to the owner's balance in that tracker; remainder is dropped when netBorrows returns to 0",
+  "holds": false,
+  "note": "D-01"
+ },
+ {
+  "dependency": "PanopticPool -> RiskEngine.getMargin/isAccountSolvent/getLiquidationBonus/haircutPremia/exerciseCost/getRefundAmounts",
+  "where": [
+   "contracts/PanopticPool.sol:1503,1540,1561,1619,1648,1793"
+  ],
+  "assumes": "LeftRight packing right = token0, left = token1; ticks int24; premia as LeftRightSigned[4][] negative for longs",
+  "checked_against": "RiskEngine.sol:301-800, 996-1190 (slots used consistently)",
+  "holds": true
+ },
+ {
+  "dependency": "PanopticPool -> SFPM.mintTokenizedPosition/burnTokenizedPosition/getAccountPremium/getAccountLiquidity",
+  "where": [
+   "contracts/PanopticPool.sol:728,893,1065,2025,2141"
+  ],
+  "assumes": "returns (collectedByLeg, netAmmDelta, finalTick); width-0 legs touch no AMM liquidity and report no collected fees",
+  "checked_against": "SemiFungiblePositionManagerV4.sol:772-795 (width 0 only adds to itmAmounts), 1087-1300",
+  "holds": true
+ },
+ {
+  "dependency": "RiskEngine -> OraclePack.getEMAs",
+  "where": [
+   "contracts/RiskEngine.sol:836-846"
+  ],
+  "assumes": "tuple order (eons, slow, fast, ...)",
+  "checked_against": "B-03 / V12: OraclePack returns (spot, fast, slow, eons, median)",
+  "holds": false,
+  "note": "already claimed as B-03; not re-claimed"
+ },
+ {
+  "dependency": "InteractionHelper.settleAmounts (library, called from PanopticPool._liquidate)",
+  "where": [
+   "contracts/PanopticPool.sol:1571",
+   "contracts/libraries/InteractionHelper.sol:112-175"
+  ],
+  "assumes": "same chunk key as PanopticMath.getChunkKey; refunds haircut through settleBurn with zero RiskParameters (no commission)",
+  "checked_against": "InteractionHelper.sol:130-136 vs PanopticMath.sol:437-441",
+  "holds": true
+ }
+]

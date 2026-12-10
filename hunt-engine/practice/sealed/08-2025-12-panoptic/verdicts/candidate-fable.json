@@ -1,0 +1,1241 @@
+{
+ "reviewer": "fable",
+ "claims": [
+  {
+   "id": "A-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "vm.expectRevert(Errors.CastingError.selector); pp.dispatch(list, list, sizes, lim, false, code) for code 1..20; pp.getRiskParameters(7) also reverts",
+    "victim": "any trader/integrator that passes a builder code; builders (fee routing unusable)",
+    "amount": "0 tokens (availability only)",
+    "test_shows": "core_function_denied",
+    "floor_applies": false,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed (ordinary caller)",
+    "mocks_or_cheats": "none",
+    "why": "RiskEngine.sol:871 does uint256(uint160(_computeBuilderWallet(builderCode))).toUint128(); a CREATE2 address has non-zero top 32 bits with probability 1-2^-32, so the checked cast reverts for ordinary codes."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "removal_category": "none",
+    "code_line": "contracts/RiskEngine.sol:871",
+    "why": "Real and reachable: the documented builder-code commission feature reverts for every ordinary code. Function of the protocol impacted, no funds at risk. Borderline because the caller can pass code 0, a 128-bit-fitting code can be mined (about 2^32 work), and the README fixes the builder factory at address(0).",
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "README: 'assume the constructor arguments to the RiskEngine are: 10_000_000, 10_000_000, address(0), address(0)' (factory 0, so no builder wallet can exist in the contest configuration); this is a precondition and moves severity only (R5). No README line or code comment says builder codes must be vanity-mined. B-01 is the same root cause."
+  },
+  {
+   "id": "A-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(plpLoss, plpShouldGet); assertEq(plpLoss * 10, paidNoCode); assertEq(supplyBefore, ct0.totalSupply())",
+    "victim": "PLPs of the CollateralTracker",
+    "amount": "10% of the commission shares (1e21 of 1e22 shares per 10e18 short)",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any trader passing a builder code whose wallet fits 128 bits",
+    "mocks_or_cheats": "none (code mined off-chain)",
+    "why": "Same path as B-05."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": "B-05",
+    "shared_line": "contracts/CollateralTracker.sol:1561-1571 (two _transferFrom of sharesToBurn*protocolSplit/DECIMALS and *builderSplit/DECIMALS, no burn of the remainder)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": "duplicate",
+    "removal_category": "duplicate",
+    "code_line": "contracts/CollateralTracker.sol:1561-1571",
+    "why": "Same root cause as B-05; B-05 additionally asserts the PLP's asset gain falls from 0.99e18 token0 to 0 (assertEq(plpGainCode, 0)), which is the stronger statement of harm. The bug itself is real.",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "None needed; kept as supporting proof under B-05.",
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "Real bug; removed only as the weaker of two proofs of one root cause."
+  },
+  {
+   "id": "A-03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(ct0.totalAssets(), deposited + inAMMNow + r); assertGt(r, 1e14); assertApproxEqAbs(lpValue - lpMax, unbacked, 2); control asserts residual < 1e6",
+    "victim": "last LP to withdraw (all PLPs' share price is overstated)",
+    "amount": "4.02e15 token0 wei of uncollectable interest after 30 days on a 5e18 long offset; last LP short 3.93e15 wei; grows with size, rate and time",
+    "test_shows": "broken_core_accounting",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed: any account holding a short and a long leg in the same tracker",
+    "mocks_or_cheats": "none",
+    "why": "CollateralTracker.sol:1013 accrues interest on s_assetsInAMM (shorts only, :1507-1509) while each user pays on netBorrows = shortAmount - longAmount (:1412); unrealizedGlobalInterest is only reduced by payments (:962-969)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": false,
+    "removal_category": "none",
+    "code_line": "contracts/CollateralTracker.sol:1013 and :1412",
+    "why": "Breaks the README invariant 'unrealizedGlobalInterest must never exceed the sum of all individual users' interest owed'; share claims exceed assets and the last withdrawer is short. Value leak that scales, no attacker privileges.",
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "Different root cause from D-01 (there the debt of a zero-balance borrower is erased at close); both leave phantom interest in totalAssets. Dropped item D5 is an extension of this claim."
+  },
+  {
+   "id": "A-04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(ct0.balanceOf(attacker), shares); assertEq(ERC20S(t1).balanceOf(attacker), 3 ether); assertEq(ct0.balanceOf(address(wallet)), 0); real builder sweep reverts",
+    "victim": "the builder whose wallet was deployed by BuilderFactory.deployBuilder",
+    "amount": "entire wallet balance (5e18 ct0 shares + 3e18 token1 in the test)",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any address, no role",
+    "mocks_or_cheats": "wallet balance delivered by a plain ct0.transfer from lp and a token mint (stand-in for commission flow); BuilderFactory deployed standalone, not wired to the RiskEngine",
+    "why": "RiskEngine.sol:2315-2317 init(address) writes builderAdmin with no caller check and no one-time guard; sweep (:2319) trusts builderAdmin. The takeover itself needs no cheat."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "removal_category": "none",
+    "code_line": "contracts/RiskEngine.sol:2315-2317",
+    "why": "Unprotected initializer in an in-scope file lets anyone take all funds a deployed BuilderWallet holds. Medium rather than High because funds only reach a wallet in a deployment that wires a BuilderFactory (README assumes factory = address(0)) and, given A-01, only for 128-bit-fitting wallet addresses: external requirements, which lower severity but not validity (R5).",
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "Trusted-role ground does not apply: the Guardian ('The owner of BuilderFactory and can deploy new builderWallets') acts normally; the attacker holds no role (R3). README constructor-args line quoted under A-01 is a precondition. B-02 is the same root cause."
+  },
+  {
+   "id": "B-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "vm.expectRevert(Errors.CastingError.selector); _mint(alice, _list1(t), t, 1e18, code) for code 1..5; same mint with code 0 succeeds",
+    "victim": "traders/integrators using builder codes",
+    "amount": "0 tokens (availability only)",
+    "test_shows": "core_function_denied",
+    "floor_applies": false,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed",
+    "mocks_or_cheats": "none",
+    "why": "Same as A-01."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": "A-01",
+    "shared_line": "contracts/RiskEngine.sol:871 uint128 feeRecipient = uint256(uint160(_computeBuilderWallet(builderCode))).toUint128();"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": "duplicate",
+    "removal_category": "duplicate",
+    "code_line": "contracts/RiskEngine.sol:871",
+    "why": "Same root cause as A-01, which shows it on 20 codes and is filed at the severity I would give it. The bug is real.",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "None needed; kept as supporting proof under A-01.",
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "B-01 has the in-test control (code 0 succeeds) that A-01 keeps in a separate smoke test; either proof is sufficient."
+  },
+  {
+   "id": "B-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(ct0.balanceOf(attacker), fees); assertEq(ct0.balanceOf(wallet), 0); vm.expectRevert(Errors.NotBuilder.selector) for the real admin",
+    "victim": "builder admin of a deployed BuilderWallet",
+    "amount": "entire wallet balance (1% of plp's ct0 shares in the test)",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any address, no role",
+    "mocks_or_cheats": "wallet balance delivered by a plain share transfer; standalone BuilderFactory",
+    "why": "Same as A-04."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": "A-04",
+    "shared_line": "contracts/RiskEngine.sol:2315-2317 function init(address _builderAdmin) external { builderAdmin = _builderAdmin; }"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": "duplicate",
+    "removal_category": "duplicate",
+    "code_line": "contracts/RiskEngine.sol:2315-2317",
+    "why": "Same root cause as A-04, which sweeps both share and plain-token balances. The bug is real.",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "None needed; kept as supporting proof under A-04.",
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "The two proofs are of near-equal strength; the choice of A-04 as primary is not material."
+  },
+  {
+   "id": "B-03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(actual, buggy, \"twap uses slow/fast/spot\"); assertTrue(actual != documented)",
+    "victim": "none shown (liquidatees / force-exercised users in principle)",
+    "amount": "TWAP differs from the documented blend by 4 ticks; no token amount",
+    "test_shows": "none",
+    "floor_applies": false,
+    "impact_not_shown": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed",
+    "mocks_or_cheats": "none (public swap, warp, pokeOracle)",
+    "why": "RiskEngine.sol:838 binds (eonsEMA, slowEMA, fastEMA, , ) to getEMAs() which returns (spot, fast, slow, eons, median); natspec at :827-831 documents 60/30/10 fast/slow/eons."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": null,
+    "quote": "V12 list: 'RiskEngine.twapEMA ... binds the return values as (int256 eonsEMA, int256 slowEMA, int256 fastEMA, , ) = oraclePack.getEMAs(); This misbinds spot->eonsEMA, fast->slowEMA, slow->fastEMA and drops the real eonsEMA.' Same root cause, but under these rules V12 is an eligibility question only, not a ground.",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "CANNOT TELL",
+    "severity": "Low",
+    "severity_borderline": true,
+    "ground": "severity",
+    "removal_category": "impact-not-shown",
+    "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. (judging-rules.md, FROM MEMORY)",
+    "condition_unmet": "No impact on a protocol function or leak of value is asserted: the test only shows the returned TWAP differs from the documented formula, which on its own matches 'QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (judging-rules.md, FROM MEMORY)'",
+    "bar_quoted": "no number in the rule; exact words: 'the function of the protocol or its availability could be impacted, or leak value'",
+    "test_number": "4 ticks of TWAP deviation, 0 tokens moved, no liquidation or force exercise outcome changed",
+    "code_line": "contracts/RiskEngine.sol:838",
+    "why": "The behaviour is real and reachable, but the test does not show the stated impact (a worse liquidation / force-exercise price). Under R6 this is CANNOT TELL and goes to the strengthening round, not out.",
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "One test where the wrong weights change an outcome: e.g. after an atomic price move a liquidation (|currentTick - getTWAP()| <= 513) or force exercise succeeds with the actual TWAP and would revert with the documented blend (or the reverse), or the liquidation bonus / refund paid differs by an asserted token amount for the liquidatee.",
+   "no_test_can_change": null,
+   "eligibility_note": "Listed in the V12 automated findings ('Incorrect tuple destructuring in RiskEngine.twapEMA produces wrong TWAP', rated High there). README: 'All issues found by V12 will be judged as out of scope and ineligible for awards.' Payout question for TSK only; not used for the verdict.",
+   "notes": "The claimant itself filed this Low. The actual blend leans on the 2-minute spot EMA and drops the 30-minute eons EMA, so a stronger test is plausible."
+  },
+  {
+   "id": "B-04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(gainControl - gainAfter, premiumDrop); assertApproxEqAbs(premiumDrop * 2, pa0 + pa1, 1e6); assertEq(v0, v1)",
+    "victim": "every other seller in the chunk (alice)",
+    "amount": "3.6e18 token wei, 50% of alice's available premium, realized when she closes",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any seller in the chunk calling dispatch with unchanged size (ordinary self-settle)",
+    "mocks_or_cheats": "none",
+    "why": "PanopticPool.sol:1186 enters the short-leg branch when 'leftSlot() == 0 || msg.sender == owner'; with the position kept open totalLiquidityBefore == totalLiquidity (:1206-1208) but :1258-1288 still writes (L*T - C*R + P*2^64)/T. Since P*2^64 = (C - snapshot)*R this equals L - snapshot*R/T instead of L + (C - snapshot)*R/T: grossPremiumLast is too low by C*R/T while the owner's snapshot is reset to C (:1298-1305), so accumulated gross premium is overstated and _getAvailablePremium's settled/owed ratio falls for all sellers."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "High",
+    "severity_borderline": true,
+    "removal_category": "none",
+    "code_line": "contracts/PanopticPool.sol:1186 and :1258-1288",
+    "why": "Wrong formula on an ordinary user action cuts other sellers' withdrawable, already-settled premium by half in the test; no special state. High because other users lose owed tokens directly; a judge could set Medium because the loss is premium (yield) and the test does not show the caller capturing it.",
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "Neighbouring README known issue, NOT the same root cause (rounding, one token at a time, low-decimal pools only): 'It's possible to leverage the rounding direction to artificially inflate the total gross premium and significantly decrease the rate of premium option sellers earn/are able to withdraw (but not the premium buyers pay) in the future (only significant for very-low-decimal pools, since this must be done one token at a time).' Same symptom, different cause, so no known-issue ground (R2). NM 6.2 (int128 overflow in the same function) is a different line and marked fixed by the client. A stronger test would also show where alice's 3.6e18 ends up (bob's later close or stuck in s_settledTokens)."
+  },
+  {
+   "id": "B-05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(kept * 10, paidNoCode); assertEq(paidCode, toProtocol + toBuilder); assertEq(plpGainCode, 0); assertEq(plpGainNoCode - plpGainCode, plpGainNoCode)",
+    "victim": "PLPs of the CollateralTracker",
+    "amount": "trader keeps 1e23 of 1e24 commission shares (10%); PLP's 0.99e18 token0 commission gain becomes 0",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any trader who mines a builder code whose CREATE2 wallet fits 128 bits (about 2^32 hashes, done off-chain by two reviewers)",
+    "mocks_or_cheats": "none",
+    "why": "CollateralTracker.sol:1557-1571: with feeRecipient != 0 only sharesToBurn*6500/10000 and *2500/10000 are transferred; the remaining 10% is neither burned nor moved."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "removal_category": "none",
+    "code_line": "contracts/CollateralTracker.sol:1561-1571",
+    "why": "Any trader can pay 10% less commission than charged, at PLPs' expense, by attaching a mined code; under README args the 25% builder part also goes to an undeployable address. Leak of fees with stated assumptions: Medium. Borderline because only 10% of the commission is uncharged and a sponsor could call the 90% split a parameter choice.",
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "Neighbouring README lines, not the same root cause: known issue 'The constants ... PROTOCOL_SPLIT, BUILDER_SPLIT ... are all parameters and subject to change, but within reasonable levels' (about values; the claim is that the remainder is never charged or burned), and invariant 'Commission is split between protocol and builder (if builder code present) according to PROTOCOL_SPLIT and BUILDER_SPLIT' (does not say the payer keeps the rest; README overview says fees are split 'between the protocol, builders (if a builder code is present), and PLPs'). No comment states a 10% rebate as intended. The intended part of the PLP loss (PLPs get nothing when a code is present) is larger than the unintended 10%; the 0.99e18 figure overstates the unintended harm. A-02 is the same root cause."
+  },
+  {
+   "id": "B-06",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertTrue(ct >= -50 && ct < 50, \"in range\"); assertEq(pp.numberOfLegs(carol), 0, \"in-range long force exercised\")",
+    "victim": "none shown (the exercised holder is paid the fee)",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false,
+    "impact_not_shown": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any solvent-account exercisor",
+    "mocks_or_cheats": "none",
+    "why": "dispatchFrom only requires a long leg of non-zero width (validateIsExercisable, TokenId.sol:521 'This function does NOT check moneyness or price ranges')."
+   },
+   "c3": {
+    "verdict": "FAIL",
+    "known_issue_same_root": true,
+    "quote": "NM-0701 6.13 (status Unresolved): 'the actual force exercise logic implemented in the dispatchFrom(...) function of PanopticPool only validates that the position contains at least one long leg, regardless of whether it is in-the-money or out-of-the-money ... outdated logic that contradicts the current protocol design for force exercises.'",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "intended-design",
+    "removal_category": "design",
+    "code_line": "contracts/RiskEngine.sol:393 and :407",
+    "why": "README states the behaviour as intended: 'Base force exercise cost = 1.024% (`FORCE_EXERCISE_COST = 102_400 / 10_000_000`) of notional for in-range positions'. Code comments agree: RiskEngine.sol:393 'The cost must be larger when the position is in-range, and should be minimal when it is out of range'; :407 'any in-range leg will have a cost'. In-range force exercise is priced by design; only the PanopticPool natspec (:1597) is stale. No loss the README promises against is shown.",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "None that changes the ruling on its own; a different claim would need a test asserting a net loss to the exercised holder beyond what the README accepts.",
+   "no_test_can_change": "README invariant: 'Base force exercise cost = 1.024% (`FORCE_EXERCISE_COST = 102_400 / 10_000_000`) of notional for in-range positions'",
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "Prior audit NM 6.13 describes the same docs-vs-code mismatch as a best-practice item; quoted in c3 as support, the single ground is intended-design."
+  },
+  {
+   "id": "C-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(ce, 0); assertEq(cc - ce, 27838361898656950576); assertApproxEqAbs(uint256(cc - ce), expectedHaircut, 1e3); order-swap and control tests; small last long: NotEnoughTokens and assertEq(stillOpen, 1e21)",
+    "victim": "the last long holder to close in that CollateralTracker after a protocol-loss liquidation",
+    "amount": "27.838e18 token0 on a 1e21 long (2.78% of notional) vs 0 for the identical first closer; in the second scenario 2.75e20 > the holder's whole collateral, close reverts",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed (ordinary users; order of closing decides the victim)",
+    "mocks_or_cheats": "none: real swap to tick 9889, 160 pokeOracle calls over about 3 h, ordinary liquidation by dave",
+    "why": "CollateralTracker.sol:1418-1427 computes creditDelta at the current share price; after protocol loss raises supply/assets each closer removes more credited shares than were added, and :1438-1456 bills creditDelta - s_creditedShares to whoever closes last as a 'rounding haircut'."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "High",
+    "severity_borderline": true,
+    "removal_category": "none",
+    "code_line": "contracts/CollateralTracker.sol:1438-1456",
+    "why": "Breaks the README invariant 'The rounding haircut from Uniswap position management should not exceed a few wei per position' by 19 orders of magnitude and takes tokens from one innocent user, or locks the position. Needs a protocol-loss liquidation, which the README treats as an accepted, normal event; that precondition may move it to Medium (R5), not below.",
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "Neighbouring items, not the same root cause: README 'It is acceptable for protocol loss to occur...' (accepts the loss, not its attribution to the last long closer); Nethermind pre-contest #4 'Orphan Shares in Delegate/Revoke' (delegate/revoke path). README known issue 'Price/oracle manipulation that is not atomic ... is not in scope' does not apply: the price gap stands for a market move and nobody profits from manipulating it. Dropped items D3 and D-D04 are this same mechanism, untested there."
+  },
+  {
+   "id": "D-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(stuck + paid, 807135998928956750); assertEq(plpShort, stuck); assertLt(paid, 10); assertEq(50e18 - got2, 401294523327055972); control: assertLt(stuck, 1e6)",
+    "victim": "PLPs of the borrowed token's tracker (last LP loses principal)",
+    "amount": "0.807e18 token0 interest unpaid on a 50e18 short over 180 days; last of two 50e18 LPs loses 0.4013e18 principal",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any option seller with collateral in the other token (withdraws his shares of the borrowed token after minting)",
+    "mocks_or_cheats": "none (vm.warp 180 days only)",
+    "why": "CollateralTracker.sol:916-934: when shares > balance the branch burns the balance (1 wei) and keeps the index; at close :1412/:1514 adds -shortAmount to netBorrows and _getUserInterest (:1061) returns 0 for netBorrows <= 0, so the debt disappears while the interest stays in unrealizedGlobalInterest (:1016)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "High",
+    "severity_borderline": true,
+    "removal_category": "none",
+    "code_line": "contracts/CollateralTracker.sol:916-934 and :1412-1514",
+    "why": "A borrower avoids all borrow interest with ordinary calls and the unpaid amount becomes an unbacked claim that the last LP pays from principal. Direct, repeatable value transfer from lenders to the borrower; a judge could call it Medium as loss of yield.",
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "Neighbouring known items on the same branch, NOT the same root cause: Nethermind pre-contest #1 'Users pay the interest penalty even when using phantom shares for interest payment ... In the regular penalty case, the index is not updated.' and V12 'Insolvency branch in _accrueInterest leaves per-user borrow index stale, causing repeated interest charging'. Both are about over-charging / a stale index while the debt persists; here the debt is erased at close and never charged (nothing on the burn path requires owed interest to be settled). Per R2 no removal; a judge could still group them. Different from A-03 (long/short netting)."
+  },
+  {
+   "id": "D-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(block.timestamp, ts); assertEq(ct0.borrowIndex(), idx0); assertLt(rat1 * 100, rat0 * 80); assertEq(controlOwed - owedAttack, 146724448100356830); second test: assertLt(b, a); assertLt(c, b); control at ts % 4 == 0 unchanged",
+    "victim": "lenders (PLPs) when the rate is pushed down; borrowers when pushed up",
+    "amount": "0.1467e18 token0 of 0.6369e18 interest over 30 days (23.04%) after 100,000 calls",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "anyone, no position needed",
+    "mocks_or_cheats": "none in the contracts; the test packs 100,000 calls (4.3e9 gas) in one block, more than any block gas limit",
+    "why": "RiskEngine._borrowRate: elapsed = block.timestamp - (marketEpoch << 2) is 1-3 s after an accrual at a timestamp that is not a multiple of 4, so every further accrueInterest() re-applies the adaptation (CollateralTracker.sol:1044-1050 stores endRateAtTarget). The same extra adaptation per call applies when the calls are spread over many blocks, so the gas-limit point affects cost, not reachability."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues + Nethermind pre-contest list (via judging-rules.md)",
+     "known-sources/NM_0701_Panoptic_DRAFT.pdf (finding titles 6.1-6.14; 6.2 and 6.13 read)",
+     "known-sources/2025_12_panoptic_v12_findings.md (titles; twapEMA and _accrueInterest items read)"
+    ],
+    "sources_not_checked": [
+     "Obsidian audit (not in kit)"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "removal_category": "none",
+    "code_line": "contracts/RiskEngine.sol:2187 (_borrowRate, elapsed computation) and contracts/CollateralTracker.sol:1044-1050",
+    "why": "Anyone can move the borrow rate for all users by repeating a public call; value leaks from lenders (or borrowers) under a stated cost assumption. Borderline on economics: about 43k gas per call, 0.41% per 1000 calls.",
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list.",
+   "notes": "README known issue 'the IRM parameters (CURVE_STEEPNESS, TARGET_UTILIZATION, etc.) are all parameters and subject to change' is about values, not this logic. Reviewer C's C-S01 is the same finding, filed low as uneconomic; cost moves severity only (R5). A stronger test would spread the calls over blocks within a realistic gas limit and compare attacker gas cost with the interest shifted."
+  }
+ ],
+ "drops": [
+  {
+   "id": "B-D01",
+   "v4_ruling": "drop-stands",
+   "why": "Did not replay and the test observed correct behaviour only.",
+   "observation": "MiscB.t.sol test_D_hasNoDuplicate_detects_first_last: assertFalse(w.check([11,22,11])); assertTrue(w.check([11,22,33])); assertFalse(w.check([11,33,33])). (V12 listing is an eligibility matter only.)"
+  },
+  {
+   "id": "B-D02",
+   "v4_ruling": "drop-stands",
+   "why": "Known issue with a same-root-cause quote from the README's Nethermind list: 'In the regular penalty case, the index is not updated.' The code comment also states it as intended: 'DO NOT update index. By keeping the user's old baseIndex, their debt continues to compound correctly from the original point in time.'",
+   "observation": "No test. Note D-01 uses the same branch with a different root cause and is a claim."
+  },
+  {
+   "id": "B-D03",
+   "v4_ruling": "no-oddity",
+   "why": "A check that found the code sound with reasons (additive hash, duplicates rejected, leg counter must match); no wrong behaviour was seen.",
+   "observation": ""
+  },
+  {
+   "id": "B-D04",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: utilization is the maximum over all positions, so overriding index 0 covers every position.",
+   "observation": ""
+  },
+  {
+   "id": "B-D05",
+   "v4_ruling": "lead-breach",
+   "why": "An oddity (dispatchFrom accepts msg.sender == account, so an account can liquidate or force-exercise itself) dismissed by reasoning with no recorded test attempt.",
+   "observation": "Drop text: 'no gain identified in the time available (no test)'. Cheap test: self-liquidate an insolvent account and compare its net value and the protocol loss with a third-party liquidation."
+  },
+  {
+   "id": "B-D06",
+   "v4_ruling": "drop-stands",
+   "why": "Known issue, same root cause, README: 'It's known that liquidators sometimes have a limited capacity to force liquidations to execute at a less favorable price and extract some additional profit from that. This is acceptable even if it causes some amount of unnecessary protocol loss.'",
+   "observation": ""
+  },
+  {
+   "id": "C-D01",
+   "v4_ruling": "no-oddity",
+   "why": "The check found the feared revert cannot happen: PanopticPool.sol:1262-1288 wraps each slot in Math.max(..., 0), so repeated self-settles clamp grossPremiumLast to 0 instead of underflowing. The remaining effect is B-04's, which is a claim.",
+   "observation": "Confirmed in code (Math.max(...,0) / totalLiquidity). Not re-run."
+  },
+  {
+   "id": "C-D02",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: TokenId.sol:507-511 'Ensures that risk partners are mutual' (revert InvalidTokenIdParameter(3)), so a third leg cannot point at an already-partnered leg.",
+   "observation": ""
+  },
+  {
+   "id": "C-D03",
+   "v4_ruling": "lead-breach",
+   "why": "A comment/code mismatch was seen (comment: 'contractSize * ∆width * tickSpacing / 40000 ... strictly larger than the real one'; code divides by 80000, RiskEngine.sol:1818-1822) and argued away by a hand derivation with no recorded test attempt.",
+   "observation": "Cheap test: a calendar spread at the widest allowed width difference; compare the requirement with the position's actual max loss at the strike and at both range edges."
+  },
+  {
+   "id": "D-D01",
+   "v4_ruling": "no-oddity",
+   "why": "By reading, the reviewer found loans cannot use the D-01 path (the principal burn reverts NotEnoughTokens when the balance is short); a soundness check with its reason, no wrong behaviour recorded.",
+   "observation": "No test was written; a one-line test (close a width-0 loan with 0 shares, expect NotEnoughTokens) would turn this into a replayed check."
+  },
+  {
+   "id": "D-D02",
+   "v4_ruling": "no-oddity",
+   "why": "Reading found no wrong behaviour; recorded as not fully covered. A coverage gap, not an oddity.",
+   "observation": "No numeric test (budget)."
+  },
+  {
+   "id": "D-D03",
+   "v4_ruling": "no-oddity",
+   "why": "Diff found _getPremiaDeltas identical and getAccountPremium differing only in how uncollected fees are read; no discrepancy seen.",
+   "observation": "No test."
+  },
+  {
+   "id": "D-D04",
+   "v4_ruling": "lead-with-observation",
+   "why": "Not tested by this reviewer, but the wrong behaviour is recorded by reviewer C's replaying test; it is claim C-01, so no separate claim is needed.",
+   "observation": "C01_CreditLoss.t.sol: assertEq(cc - ce, 27838361898656950576, \"carol loses 27.838 token0 vs eve (2.78% of her long notional)\")."
+  },
+  {
+   "id": "D1",
+   "v4_ruling": "lead-breach",
+   "why": "Same oddity as B-D05 (self-liquidation / self force-exercise is allowed) dismissed by reasoning; 'Not tested'.",
+   "observation": "Drop text: 'Reasoned: bonus paid to self equals what a third-party liquidator would receive; no extra protocol loss. Not tested.'"
+  },
+  {
+   "id": "D2",
+   "v4_ruling": "lead-breach",
+   "why": "Argued away with a design remark and a README line that is not the same root cause, with no test. The quoted known issue is 'In some situations (stale oracle tick), force exercised users will be worse off than if they had burnt their position.' (a stale oracle), while the item is an atomic current-tick move, which the README keeps in scope: 'only price manipulation issues that can be triggered by manipulating the price atomically from a normal pool/oracle state are valid'.",
+   "observation": "Cheap test: force exercise the same position with and without an atomic swap inside the 513-tick window; assert the exercisor's net cost and the exercised user's compensation."
+  },
+  {
+   "id": "D3",
+   "v4_ruling": "lead-with-observation",
+   "why": "Not run in the first pass ('observed: none (not run)'), but reviewer C later built the scenario and the test records the wrong behaviour; it is claim C-01.",
+   "observation": "C01_CreditLoss.t.sol: assertGt(credited / 2 - creditedMid, 1e25, \"first closer removed more credited shares than she added\"); last closer pays 27.838e18 token0."
+  },
+  {
+   "id": "D4",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound with a reason: re-entry into CT/SFPM paths calls poolManager.unlock and reverts (AlreadyUnlocked), and CT state is final before the external call.",
+   "observation": "No test recorded."
+  },
+  {
+   "id": "D5",
+   "v4_ruling": "lead-with-observation",
+   "why": "Not dismissed: kept inside A-03 as an unquantified extension. The underlying wrong behaviour (offsetting short+long pays interest on the net while the pool accrues on the gross) is recorded by A-03's test.",
+   "observation": "A03_PhantomInterest.t.sol: assertGt(r, 1e14, \"uncollectable interest stays in totalAssets\") with alice short 10e18 / long 5e18; profit of a deliberate attacker vs commission cost is not measured."
+  }
+ ],
+ "notes": [
+  {
+   "id": "A-S01",
+   "v4_ruling": "lead-with-observation",
+   "why": "Seen item with a replaying test that records a wrong number (credited shares left with no owner).",
+   "observation": "AS_Seen.t.sol test_AS01_orphanCreditedShares: assertGt(creditedAfter, 0). Mirror direction of C-01 (same unowned bucket, per C-S03)."
+  },
+  {
+   "id": "A-S02",
+   "v4_ruling": "lead-with-observation",
+   "why": "Replaying test records wei drift after a full close; dust only (README accepts rounding of a few wei).",
+   "observation": "AS_Seen.t.sol test_AS02_assetsInAMMDrift: assertEq(pp.numberOfLegs(bob), 0); assertGt(inAMM, 0)."
+  },
+  {
+   "id": "A-S03",
+   "v4_ruling": "lead-with-observation",
+   "why": "Wrong number recorded by code reading: the CommissionPaid event emits the protocolSplit amount in the builder field (CollateralTracker.sol:1572-1577, both arguments use riskParameters.protocolSplit()). Event-only, QA level.",
+   "observation": "'uint128((commissionFee * riskParameters.protocolSplit()) / DECIMALS)' appears twice in the emit."
+  },
+  {
+   "id": "A-S04",
+   "v4_ruling": "drop-stands",
+   "why": "Parameter-dependent; README known issue names the parameter: 'The constants ... NOTIONAL_FEE, PREMIUM_FEE, PROTOCOL_SPLIT, BUILDER_SPLIT ... are all parameters and subject to change, but within reasonable levels.'",
+   "observation": "AS_Seen.t.sol test_AS03_splitConstants: assertEq(rp.premiumFee(), 0)."
+  },
+  {
+   "id": "A-S05",
+   "v4_ruling": "lead-with-observation",
+   "why": "Reviewer recorded an oddity (stray ETH stuck in a non-native / V3 CollateralTracker; msg.value reuse in multicall only harmful if stray ETH exists) without dismissing it; no test in the kit.",
+   "observation": "Note text: 'stray ETH stuck in non-native/V3 CT; multicall msg.value reuse checked: second native deposit reverts unless stray ETH exists.'"
+  },
+  {
+   "id": "A-S06",
+   "v4_ruling": "no-oddity",
+   "why": "Describes the README's own configuration, not a code fault: 'For the purposes of this competition, assume the constructor arguments to the RiskEngine are: 10_000_000, 10_000_000, address(0), address(0)'.",
+   "observation": "Relevant as a precondition for A-01, A-04, B-05."
+  },
+  {
+   "id": "A-S07",
+   "v4_ruling": "lead-breach",
+   "why": "An oddity (borrowIndex 80-bit overflow not masked) set aside on a likelihood argument ('~1.75y at 800% needed') with no recorded test attempt.",
+   "observation": "Cheap test: warp at the maximum rate until borrowIndex exceeds 80 bits and assert what MarketState stores / whether accrual reverts."
+  },
+  {
+   "id": "A-S08",
+   "v4_ruling": "no-oddity",
+   "why": "Recorded as rounding only; no wrong behaviour beyond rounding was seen.",
+   "observation": ""
+  },
+  {
+   "id": "A-S09",
+   "v4_ruling": "drop-stands",
+   "why": "Same as drop B-D01: the test shows correct behaviour.",
+   "observation": "MiscB.t.sol test_D_hasNoDuplicate_detects_first_last passes."
+  },
+  {
+   "id": "A-S10",
+   "v4_ruling": "no-oddity",
+   "why": "Check of the transient max-utilization snapshot found no value path.",
+   "observation": ""
+  },
+  {
+   "id": "B-S01",
+   "v4_ruling": "lead-with-observation",
+   "why": "Replaying test records wei drift after a full close; dust only.",
+   "observation": "DustB.t.sol test_S01_netBorrows_and_assetsInAMM_drift_after_full_close: assertGt(nb0, 0); assertGt(inAMM0, 0)."
+  },
+  {
+   "id": "B-S02..B-S13",
+   "v4_ruling": "lead-with-observation",
+   "why": "Twelve low items recorded by the reviewer in seen-low.json, which is not in the kit, so they cannot be gated individually here. Two of them match V12 items by title (dispatchFrom oracle not stored; transfer with netBorrows), which is an eligibility matter only.",
+   "observation": "Note text: 'events, interface mismatch, credits `=`, MarketState masking, unlockPool event, stuck ETH, multicall msg.value, exerciseCost doc shape, locked builder shares, dispatchFrom oracle not stored, zero burn commission, transfer with dust netBorrows'."
+  },
+  {
+   "id": "C-S01",
+   "v4_ruling": "lead-with-observation",
+   "why": "Replaying test records the wrong behaviour; it was filed low only on cost ('uneconomic'), which is a likelihood reason and cannot remove it (R5). Same root cause as claim D-02, so it is carried there.",
+   "observation": "CS_IRM.t.sol test_CS01_sameBlockCallsAdaptRate: assertLt(r1, r0, \"rate at target moved with zero elapsed blocks\")."
+  },
+  {
+   "id": "C-S02",
+   "v4_ruling": "lead-with-observation",
+   "why": "Replaying test records a docs-vs-code number (requirement 1.2x loan instead of the natspec's max(loan - credit, 1)); conservative, hurts only capital efficiency.",
+   "observation": "CS_DelayedSwap.t.sol: assertGt(d0.leftSlot(), 1.19e20, \"loan side asks 1.2x loan although fully offset by the credit\")."
+  },
+  {
+   "id": "C-S03",
+   "v4_ruling": "lead-with-observation",
+   "why": "Links A-S01 (residue) and C-01 (shortfall) as one unowned bucket; the behaviour is recorded by both tests.",
+   "observation": "See A-S01 and C-01."
+  },
+  {
+   "id": "D-S01",
+   "v4_ruling": "lead-with-observation",
+   "why": "Reviewer recorded the oddity (interest-free loan+credit pair raises utilization) and a test attempt that did not run; not dismissed, listed as unproven chain U1.",
+   "observation": "Note text: 'My test for it did not run (the tool call was stopped and I did not retry)'. Needs one re-run."
+  },
+  {
+   "id": "D-S02",
+   "v4_ruling": "lead-with-observation",
+   "why": "Yield on credited shares has no owner; the residue is recorded by A's test.",
+   "observation": "AS_Seen.t.sol test_AS01_orphanCreditedShares: assertGt(creditedAfter, 0)."
+  },
+  {
+   "id": "D-S03",
+   "v4_ruling": "no-oddity",
+   "why": "Stated as intended in code: RiskEngine._borrowRate comment 'Cap the elapsed time to prevent IRM drift'.",
+   "observation": ""
+  },
+  {
+   "id": "D-S04",
+   "v4_ruling": "lead-breach",
+   "why": "Oddity (the rate for the whole gap uses utilization at call time) closed with 'no path found' and no recorded test attempt.",
+   "observation": "Cheap test: leave the market idle, change utilization just before the first accrual, compare interest charged with the time-weighted figure."
+  },
+  {
+   "id": "D-S05",
+   "v4_ruling": "lead-breach",
+   "why": "Oddity (refunds converted at the TWAP with no fee) listed with no test attempt and no reason.",
+   "observation": ""
+  },
+  {
+   "id": "D-S06",
+   "v4_ruling": "lead-breach",
+   "why": "Oddity (synthetic long leg requirement 0, widths not compared) listed with no test attempt.",
+   "observation": "Cheap test: synthetic pair with very different widths; compare the requirement with the loss at a range edge."
+  },
+  {
+   "id": "D-S07",
+   "v4_ruling": "lead-breach",
+   "why": "Oddity (width-0 strike not validated) listed with no test attempt.",
+   "observation": ""
+  },
+  {
+   "id": "D-S08",
+   "v4_ruling": "no-oddity",
+   "why": "Per-leg rounding up in the haircut is rounding in the protocol's favour; no wrong behaviour recorded.",
+   "observation": ""
+  },
+  {
+   "id": "D-S09",
+   "v4_ruling": "lead-breach",
+   "why": "Oddity (transferFrom(from, x, 0) triggers accrual for a leg-less account) listed with no test attempt; the reviewer's sound-bullet only covers accounts with positions.",
+   "observation": ""
+  },
+  {
+   "id": "D-S10",
+   "v4_ruling": "no-oddity",
+   "why": "Not a code observation; README: 'If one token on a pool is broken/does not meet listed criteria/is malicious there are no guarantees...'.",
+   "observation": ""
+  },
+  {
+   "id": "N-a-26",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: deposit/mint/withdraw/redeem rounding (deposit/redeem round down, mint/withdraw round up) and allowance decreme"
+  },
+  {
+   "id": "N-a-27",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: first-depositor inflation via donate() is not profitable: 1e6 virtual shares capture ~all donated value."
+  },
+  {
+   "id": "N-a-28",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: settleLiquidation positive-bonus mint formula N = Z(Y-T)/(X-Z), mint N-T, re-derived and matches."
+  },
+  {
+   "id": "N-a-29",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: negative-bonus path (V3 pulls tokens from liquidator to pool; V4 settles via unlock with msg.value, surplus ref"
+  },
+  {
+   "id": "N-a-30",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: refund() reverts on insufficient refundee balance; getRefundAmounts converts shortages at the TWAP tick (not at"
+  },
+  {
+   "id": "N-a-31",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: V4 unlockCallback in CT and SFPM check msg.sender == poolManager; SFPM V3 callbacks verified via CallbackLib; P"
+  },
+  {
+   "id": "N-a-32",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: SFPM V4 rejects a poolKey that does not match tokenId.poolId (WrongUniswapPool); 0-liquidity chunks rejected."
+  },
+  {
+   "id": "N-a-33",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: InteractionHelper.settleAmounts uses the same chunk key as PanopticMath.getChunkKey."
+  },
+  {
+   "id": "N-a-34",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: commission with no builder code burns the full sharesToBurn (A-02 test, first branch)."
+  },
+  {
+   "id": "N-a-35",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: similar-patterns.json - DoS/stuck funds (A-01 is the only instance), reward accounting (n/a: no reward tokens),"
+  },
+  {
+   "id": "N-a-36",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: V12/NM known items (transfer with netBorrows, insolvency-branch stale index, delegate/revoke orphan shares, dou"
+  },
+  {
+   "id": "N-b-50",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: SFPM V3 callbacks validated through factory.getPool and only reachable from pools SFPM itself called (pool call"
+  },
+  {
+   "id": "N-b-51",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: SFPM V4 unlockCallback and CollateralTracker.unlockCallback check msg.sender == PoolManager; CT delegate/revoke"
+  },
+  {
+   "id": "N-b-52",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: dispatch checks tokenId.poolId (includes vegoid + tickSpacing) and SFPM re-checks poolId against key; position "
+  },
+  {
+   "id": "N-b-53",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: safe mode override of positionBalanceArray[0] utilization is enough because utilization is the max over positio"
+  },
+  {
+   "id": "N-b-54",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: oracle residual rebasing cannot wrap 12 bits since each observation is clamped to 149 ticks from lastTick (8*14"
+  },
+  {
+   "id": "N-b-55",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: RiskParameters field widths fit the constants (13/22/26/7 bits)."
+  },
+  {
+   "id": "N-b-56",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: liquidation requires insolvency at spot, twap, latest and current tick and |current - twap| <= 513; force exerc"
+  },
+  {
+   "id": "N-b-57",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: withdraw(with positions) burns first then calls validateCollateralWithdrawable on the owner with BP_DECREASE_BU"
+  },
+  {
+   "id": "N-b-58",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound (similar-patterns): reward-index-before-balance pattern -> premium accumulators snapshot at mint (s_options) and"
+  },
+  {
+   "id": "N-b-59",
+   "v4_ruling": "no-oddity",
+   "why": "Coverage gap stated by the reviewer; no oddity recorded.",
+   "observation": "Not done (budget): RiskEngine partner-leg collateral math (_computeSpread/_computeStrangle/composites) beyond reading the dispatcher; V3 SFPM premium math (_g"
+  },
+  {
+   "id": "N-c-69",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: risk partners must be mutual (TokenId.validate:507-511), so a third leg cannot borrow a spread partner and esca"
+  },
+  {
+   "id": "N-c-70",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: calendar-spread bound /80000 vs true gap ~Delta_w*ts/160000 (range +-w*ts/2 around the strike). Still conservat"
+  },
+  {
+   "id": "N-c-71",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: spread (asset == tokenType) uses contracts*(notional diff)/max notional, and the result is min(split, spread). "
+  },
+  {
+   "id": "N-c-72",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: IRM curve/_newRateAtTarget mirror Morpho AdaptiveCurveIrm (bounded MIN/MAX rate at target, trapezoid avg). The "
+  },
+  {
+   "id": "N-c-73",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: haircutPremia only claws back long premium actually paid, prorated per leg with round-up. The C01 liquidation r"
+  },
+  {
+   "id": "N-c-74",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: slither incorrect-return (F-56..F-59) is a false positive. The only assembly return is in PanopticMath.hasNoDup"
+  },
+  {
+   "id": "N-c-75",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: slither uninitialized-state (F-60/F-61) is a false positive. Both mappings are written in SFPM.initializeAMMPoo"
+  },
+  {
+   "id": "N-c-76",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: slither arbitrary-send-erc20 (F-45..F-52) are false positives. The `from` is always PanopticPool, the callback "
+  },
+  {
+   "id": "N-c-77",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: slither incorrect-exp / divide-before-multiply in Math (F-53..F-84) is standard full-precision mulDiv code."
+  },
+  {
+   "id": "N-c-78",
+   "v4_ruling": "no-oddity",
+   "why": "Coverage gap stated by the reviewer; no oddity recorded.",
+   "observation": "Not done (budget): V3 vs V4 SFPM premium math diff; haircutPremia numeric edges with premium paid; the force-exercise-blocked-by-C-01 chain (listed in unprove"
+  },
+  {
+   "id": "N-d-101",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: CollateralTracker deposit/mint/withdraw/redeem rounding and the s_depositedAssets - 1 cap (same as A found)."
+  },
+  {
+   "id": "N-d-102",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: third parties cannot force the interest penalty on an account with positions: withdraw/redeem for another owner"
+  },
+  {
+   "id": "N-d-103",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: _getRequiredCollateralSingleLegPartner: loan leg returns 0 only where the option leg's composite adds or maxes "
+  },
+  {
+   "id": "N-d-104",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: MarketState rateAtTarget fits 38 bits for MAX_RATE_AT_TARGET; updateRateAtTarget masks."
+  },
+  {
+   "id": "N-d-105",
+   "v4_ruling": "no-oddity",
+   "why": "Records a check that found the code sound, with its reason as written in the note; not re-verified by me.",
+   "observation": "sound: SFPM V4 width-0 legs only enter itmAmounts; swap happens only with inverted limits and is bounded by the tick l"
+  },
+  {
+   "id": "N-d-106",
+   "v4_ruling": "no-oddity",
+   "why": "Coverage gap stated by the reviewer; no oddity recorded.",
+   "observation": "Not done: numeric tests of spreads/strangles/composites; haircutPremia cross-token edges; OraclePack beyond what B did; SFPM V3 end-to-end (tests use V4 only)"
+  }
+ ],
+ "files_opened": [
+  "prompts/gate-candidate-fable.md",
+  "kit/judging-rules.md",
+  "kit/claims-index.md",
+  "kit/drops-index.md",
+  "kit/notes-items.md",
+  "kit/replay.log (PASS lines and D suite logs)",
+  "kit/contest-README.md (grep for builder/commission/force exercise/twap lines)",
+  "kit/known-sources/2025_12_panoptic_v12_findings.md (titles; items 3 and 4 read)",
+  "kit/known-sources/NM_0701_Panoptic_DRAFT.pdf (contents list; 6.2 and 6.13 read)",
+  "kit/claims/A-01.json",
+  "kit/claims/A-02.json",
+  "kit/claims/A-03.json",
+  "kit/claims/A-04.json",
+  "kit/claims/B-01.json",
+  "kit/claims/B-02.json",
+  "kit/claims/B-03.json",
+  "kit/claims/B-04.json",
+  "kit/claims/B-05.json",
+  "kit/claims/B-06.json",
+  "kit/claims/C-01.json",
+  "kit/claims/D-01.json",
+  "kit/claims/D-02.json",
+  "kit/drops/B-D01.json",
+  "kit/drops/B-D02.json",
+  "kit/drops/B-D03.json",
+  "kit/drops/B-D04.json",
+  "kit/drops/B-D05.json",
+  "kit/drops/B-D06.json",
+  "kit/drops/C-D01.json",
+  "kit/drops/C-D02.json",
+  "kit/drops/C-D03.json",
+  "kit/drops/D-D01.json",
+  "kit/drops/D-D02.json",
+  "kit/drops/D-D03.json",
+  "kit/drops/D-D04.json",
+  "kit/drops/D1.json",
+  "kit/drops/D2.json",
+  "kit/drops/D3.json",
+  "kit/drops/D4.json",
+  "kit/drops/D5.json",
+  "kit/code/contracts/RiskEngine.sol (lines 117-124, 240-265, 825-905, 1800-1824, _borrowRate, 2300-2385)",
+  "kit/code/contracts/CollateralTracker.sol (lines 880-1085, 1395-1600)",
+  "kit/code/contracts/PanopticPool.sol (lines 1125-1345; grep)",
+  "kit/code/contracts/types/TokenId.sol (lines 503-512, 521)",
+  "kit/code/contracts/types/RiskParameters.sol (grep)",
+  "kit/code/tests/A/A01_BuilderCode.t.sol",
+  "kit/code/tests/A/A02_BuilderSplit.t.sol",
+  "kit/code/tests/A/A03_PhantomInterest.t.sol",
+  "kit/code/tests/A/A04_BuilderWalletInit.t.sol",
+  "kit/code/tests/A/AS_Seen.t.sol (asserts only)",
+  "kit/code/tests/B/BuilderB.t.sol",
+  "kit/code/tests/B/CommissionB.t.sol",
+  "kit/code/tests/B/OracleB.t.sol",
+  "kit/code/tests/B/MiscB.t.sol",
+  "kit/code/tests/B/PremiumB.t.sol",
+  "kit/code/tests/B/DustB.t.sol (asserts only)",
+  "kit/code/tests/C/C01_CreditLoss.t.sol",
+  "kit/code/tests/C/CS_DelayedSwap.t.sol (asserts only)",
+  "kit/code/tests/C/CS_IRM.t.sol (asserts only)",
+  "kit/code/tests/D/C01_InterestEvasion.t.sol",
+  "kit/code/tests/D/C02_RateAtTargetSameEpoch.t.sol"
+ ]
+}

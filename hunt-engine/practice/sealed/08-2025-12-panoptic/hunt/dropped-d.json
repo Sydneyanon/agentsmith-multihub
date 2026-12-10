@@ -1,0 +1,26 @@
+[
+ {
+  "id": "D-D01",
+  "title": "Loan repayment could also skip interest by holding 0 shares",
+  "where": "CollateralTracker.sol:1474-1488",
+  "reason": "did-not-replay (by reading, no test). observed: closing a loan needs tokenToPay = loan amount in shares; the accrual before it burns the interest first when balance >= interest, and with a smaller balance the burn of the principal reverts NotEnoughTokens. So D-01 applies to option shorts (tokens return from the AMM), not to width-0 loans."
+ },
+ {
+  "id": "D-D02",
+  "title": "Partner-leg collateral (spread, strangle, loan/credit composites, delayed swap) under-counts risk",
+  "where": "RiskEngine.sol:1561-2040",
+  "reason": "not found by reading: every unmatched combination falls through to the unpartnered requirement; loan leg returns 0 only when the option leg's composite includes the loan requirement; spread = min(split, max loss + width term); strangle halves only the base ratio, the in-the-money term still goes to 100%. No numeric test written (budget). Left as not fully covered."
+ },
+ {
+  "id": "D-D03",
+  "title": "V3 vs V4 position-manager premium math differs",
+  "where": "SemiFungiblePositionManager.sol / SemiFungiblePositionManagerV4.sol _getPremiaDeltas, getAccountPremium",
+  "reason": "diffed: _getPremiaDeltas is identical; getAccountPremium differs only in how uncollected fees are read (V3 FeesCalc minus s_accountFeesBase; V4 feeGrowthInside minus the position's last growth with salt = positionKey, same salt as modifyLiquidity). No discrepancy found; no test."
+ },
+ {
+  "id": "D-D04",
+  "title": "F-36 last long closer pays the credited-shares shortfall after a protocol loss",
+  "where": "CollateralTracker.sol:1438-1456",
+  "reason": "not tested: needs a protocol-loss liquidation to lower the share price; scenario not built. Listed in unproven_chains."
+ }
+]

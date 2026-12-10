@@ -1,0 +1,75 @@
+[
+ {
+  "id": "A-03",
+  "title": "Interest accrues globally on all shorts (s_assetsInAMM) but users only pay on shorts minus longs; the gap stays in totalAssets forever and the last withdrawer is short",
+  "contract": "CollateralTracker",
+  "functions": [
+   "_accrueInterest",
+   "_calculateCurrentInterestState",
+   "_updateBalancesAndSettle",
+   "totalAssets",
+   "maxWithdraw"
+  ],
+  "severity": "Medium",
+  "condition": "Any account holds long legs (or 0-width credits) in the same CollateralTracker while it, or another account, has short legs; no admin action, ordinary dispatch use",
+  "root_cause": "_calculateCurrentInterestState adds interestOwed = s_assetsInAMM * rate to unrealizedGlobalInterest, and s_assetsInAMM grows by shortAmount only. Each user pays interest on netBorrows = shorts - longs (_updateBalancesAndSettle adds short-long). For a user with both shorts and longs, interest accrues on the shorts but is collected on the net, so sum(paid) < sum(accrued). unrealizedGlobalInterest is only reduced by payments, so the difference is never removed and is counted in totalAssets()/share price. Test: alice short 10 + long 5 (bob short 10), 30 days: 4.0e15 wei of interest remains after every position is closed and every account settled; share claims exceed tracked assets and the last LP can withdraw 3.9e15 less than his shares are worth. Control without the long leaves 0.",
+  "promise_id": "A01",
+  "test_file": "test/A03_PhantomInterest.t.sol",
+  "test_name": "test_A03_longsLeaveUncollectableInterest",
+  "property_sketch": "/// claim A-03: after all positions are closed and every account has called accrueInterest, ct.unrealizedGlobalInterest() <= dust AND sum_u convertToAssets(balanceOf[u]) <= s_depositedAssets + s_assetsInAMM (+dust). Equivalently at every step: d(unrealizedInterest)/accrual == sum_u max(netBorrows_u,0) * rate (not s_assetsInAMM * rate).",
+  "harm": "added - added: last LP max withdraw is 3.93e15 token0 wei below share value == unbacked claims (claims - deposited, +-2 wei); totalAssets == deposited + inAMM + 4.02e15 phantom interest"
+ },
+ {
+  "id": "A-02",
+  "title": "With a builder code only 90% of the commission is charged: protocolSplit + builderSplit = 9000 bps and the PLP remainder is never burned",
+  "contract": "CollateralTracker",
+  "functions": [
+   "settleMint",
+   "settleBurn"
+  ],
+  "severity": "Medium",
+  "condition": "dispatch is called with a builder code whose wallet address fits 128 bits (a mined code; or every code once A-01 is fixed)",
+  "root_cause": "When riskParameters.feeRecipient() != 0, settleMint/settleBurn transfer sharesToBurn*protocolSplit/1e4 to the RiskEngine and sharesToBurn*builderSplit/1e4 to the builder (6500+2500 = 9000) and do nothing with the remaining 10%. Without a builder code the whole sharesToBurn is burned for PLPs. The README says commissions are split between protocol, builders and PLPs; the PLP share is never taken, so the payer keeps it. Test: same 10e18 short; no code -> 1e22 shares paid and burned; with code -> 9e21 paid (6.5e21 RE, 2.5e21 builder), 0 burned.",
+  "promise_id": "A-FEE-SPLIT",
+  "test_file": "test/A02_BuilderSplit.t.sol",
+  "test_name": "test_A02_builderCommissionNotFullyCharged",
+  "property_sketch": "/// claim A-02: for every settleMint/settleBurn, shares leaving optionOwner for commission == mulDivRoundingUp(commissionFee, supply, assets) regardless of feeRecipient; and (burned + toProtocol + toBuilder) == sharesToBurn.",
+  "harm": "added - added: PLPs lose exactly 10% of the commission (1e21 of 1e22 shares, 1e15 token0 wei per 10e18 short), kept by the trader; assertEq"
+ },
+ {
+  "id": "A-04",
+  "title": "BuilderWallet.init has no access control or one-time guard: anyone can make themselves builderAdmin and sweep the builder's fees",
+  "contract": "BuilderWallet (RiskEngine.sol)",
+  "functions": [
+   "init",
+   "sweep"
+  ],
+  "severity": "Medium",
+  "condition": "A BuilderWallet deployed by BuilderFactory.deployBuilder holds tokens (commission shares or any ERC20)",
+  "root_cause": "init(address) writes builderAdmin unconditionally and can be called by anyone at any time (siblings: sweep checks msg.sender == builderAdmin, deployBuilder is onlyOwner). An attacker calls init(attacker) then sweep(token, attacker). K07 pattern.",
+  "promise_id": "K07",
+  "test_file": "test/A04_BuilderWalletInit.t.sol",
+  "test_name": "test_A04_anyoneCanReinitAndSweep",
+  "property_sketch": "/// claim A-04: after deployBuilder(code, admin), for any caller c != factory, wallet.init(x) reverts; builderAdmin never changes after deployment; only admin can move wallet balances.",
+  "harm": "asserted - asserted: attacker sweeps the wallet exactly (assertEq 5e18 ct0 shares and 3e18 token1); builder locked out"
+ },
+ {
+  "id": "A-01",
+  "title": "Any non-zero builder code makes dispatch revert: the 160-bit builder wallet address is downcast to the 128-bit feeRecipient field with a checked toUint128",
+  "contract": "RiskEngine",
+  "functions": [
+   "getRiskParameters",
+   "_computeBuilderWallet",
+   "PanopticPool.dispatch",
+   "PanopticPool.getRiskParameters"
+  ],
+  "severity": "Medium",
+  "condition": "Always, for any builderCode whose CREATE2 wallet has a non-zero top 32 bits (probability 1 - 2^-32 per code)",
+  "root_cause": "getRiskParameters does uint256(uint160(_computeBuilderWallet(builderCode))).toUint128(); toUint128 reverts on overflow, and RiskParameters only reserves 128 bits for feeRecipient. Builder fee distribution (a documented commission feature) is unusable; integrators passing a code get every dispatch reverted. Test: codes 1..20 all revert with CastingError; code 0 works.",
+  "promise_id": "X01",
+  "test_file": "test/A01_BuilderCode.t.sol",
+  "test_name": "test_A01_anyBuilderCodeReverts",
+  "property_sketch": "/// claim A-01: for any builderCode whose wallet has deployed code (BuilderFactory.deployBuilder), dispatch(…, builderCode) succeeds whenever dispatch(…, 0) succeeds, and feeRecipient() == the full 160-bit wallet address.",
+  "harm": "availability_only - none in amounts (availability only): every dispatch with a non-zero builder code reverts with CastingError; no funds at stake"
+ }
+]

@@ -1,0 +1,679 @@
+{
+ "claims": {
+  "A-01": {
+   "list": "PROBABLE",
+   "doubt": "fable: INVALID (severity) Real behaviour, but it only disables an optional parameter and leaves every core flow available; no loss, no stuck funds.",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in V12 or NM list. Under README constructor args (builder factory = address(0)) no builder wallet can be deployed anyway, which a judge may use to lower impact.",
+    "Not on the V12 list. README: an H/M downgraded to QA is ineligible for awards."
+   ]
+  },
+  "A-02": {
+   "list": "PROBABLE",
+   "doubt": "fable: INVALID (duplicate) Same root cause as B-05. B-05's test additionally asserts the PLP's asset gain goes from 0.99e18 to exactly 0 and derives the wallet address",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in V12/NM. Depends on a mined code surviving A-01; a judge may group with A-01 or B-05.",
+    "Not on the V12 list. README lists PROTOCOL_SPLIT and BUILDER_SPLIT as parameters 'subject to change, but within reasonable levels'; that is about values, not about the missing remainder."
+   ]
+  },
+  "A-03": {
+   "list": "PROBABLE",
+   "doubt": "opus: known-issue source not checked; fable: known-issue source not checked; fable: eligibility: Not on the V12 list, not in README known issues.",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in V12/NM.",
+    "Not on the V12 list, not in README known issues."
+   ]
+  },
+  "A-04": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; opus: known-issue source not checked; fable: severity borderline; fable: known-issue source not checked; fable: eligibility: Not on the V12 list. A judge may lean on 'assume the constructor arguments to the RiskEngine are: 10_000_000, 10_000_000",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in V12/NM.",
+    "Not on the V12 list. A judge may lean on 'assume the constructor arguments to the RiskEngine are: 10_000_000, 10_000_000, address(0), address(0)' to call the impact nil in the contest configuration."
+   ]
+  },
+  "B-01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Filed Low by the hunter; valid as a duplicate of A-01.",
+    "Not on the V12 list. Filed Low: QA only."
+   ]
+  },
+  "B-02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Valid as a duplicate of A-04.",
+    "Not on the V12 list. Same README constructor-args caveat as A-04."
+   ]
+  },
+  "B-03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "CANNOT TELL",
+    "severity"
+   ],
+   "eligibility": [
+    "Found by V12 ('Incorrect tuple destructuring in RiskEngine.twapEMA'): out of scope / ineligible for awards per README, independent of this verdict.",
+    "Listed on the V12 list ('Incorrect tuple destructuring in RiskEngine.twapEMA produces wrong TWAP'); README says V12 findings are out of scope and ineligible. Not used as a ground."
+   ]
+  },
+  "B-04": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; opus: known-issue source not checked; fable: severity borderline; fable: known-issue source not checked; fable: eligibility: Not on the V12 list.",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in V12 or README; NM 6.2 is a different (fixed) overflow.",
+    "Not on the V12 list."
+   ]
+  },
+  "B-05": {
+   "list": "PROBABLE",
+   "doubt": "opus: INVALID (duplicate) Same root cause as A-02 (10% remainder never burned). Its 'PLP loses full commission gain' metric counts the 90% that goes to protocol/build",
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Valid as a duplicate of A-02.",
+    "Not on the V12 list. README lists PROTOCOL_SPLIT and BUILDER_SPLIT as parameters subject to change; that covers the values, not the unburned remainder."
+   ]
+  },
+  "B-06": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "Docs-vs-code mismatch, QA at most.",
+    "Filed Low by its author; QA at most (comment mismatch)."
+   ]
+  },
+  "C-01": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; opus: known-issue source not checked; fable: severity borderline; fable: known-issue source not checked; fable: eligibility: Not on the V12 list. Claimed High; the README makes an H/M downgraded to QA ineligible, but a High to Medium change is n",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in V12/NM/README known list. Drops D3 and D-D04 describe the same root cause untested.",
+    "Not on the V12 list. Claimed High; the README makes an H/M downgraded to QA ineligible, but a High to Medium change is not a downgrade to QA."
+   ]
+  },
+  "D-01": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; opus: known-issue source not checked; opus: eligibility: Touches the branch named in NM #1 and the V12 stale-index item; a judge could group them, but the root cause stated ther; fable: severity borderline; fable: known-issue source not checked; fable: eligibility: Touches the branch named in the V12 item 'Insolvency branch in _accrueInterest leaves per-user borrow index stale, causi",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Touches the branch named in NM #1 and the V12 stale-index item; a judge could group them, but the root cause stated there is different. V12 'Transfer allows collateral escape while netBorrows remain' is related in spirit (collateral moved away while debt remains) but via transfer, not withdraw/close.",
+    "Touches the branch named in the V12 item 'Insolvency branch in _accrueInterest leaves per-user borrow index stale, causing repeated interest charging and accounting desynchronization' and in the README Nethermind item 1. Whether that makes it unpaid is for TSK; not a ground."
+   ]
+  },
+  "D-02": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; opus: known-issue source not checked; fable: severity borderline; fable: known-issue source not checked; fable: eligibility: Not on the V12 list. README lists the IRM parameters as subject to change; that is about values, not this mechanism.",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in V12/NM. Same observation recorded as notes C-S01 (rated Low there).",
+    "Not on the V12 list. README lists the IRM parameters as subject to change; that is about values, not this mechanism."
+   ]
+  }
+ },
+ "reopened_drops": {},
+ "drop_rulings": {
+  "B-D01": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "MiscB test_D_hasNoDuplicate_detects_first_last: [11,22,11] and [11,33,33] rejected, [11,22,33] accepted.",
+   "fable_obs": "none"
+  },
+  "B-D02": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": "not tested; the related but different effect (debt forgiven on close) is claim D-01"
+  },
+  "B-D03": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "B-D04": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "B-D05": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "B-D06": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "C-D01": {
+   "opus": "no-oddity",
+   "fable": "lead-with-observation",
+   "opus_obs": "grossPremiumLast clamps toward 0 on repeated self-settles (part of B-04).",
+   "fable_obs": "'the new grossPremiumLast is Math.max(...,0) per slot, so repeated self-settles clamp to 0 instead of reverting; impact stays B-04's (premium redistribution)'"
+  },
+  "C-D02": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "C-D03": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "Comment says /40000, code uses /80000.",
+   "fable_obs": "'Calendar-spread requirement uses /80000 while the comment's bound is /40000'"
+  },
+  "D-D01": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "D-D02": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "D-D03": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "D-D04": {
+   "opus": "drop-stands",
+   "fable": "lead-with-observation",
+   "opus_obs": "See C-01 test (27.8e18 last-closer haircut).",
+   "fable_obs": "replay.log C01_CreditLoss: 'eve close cost, token0 wei (first closer): 0' / 'carol close cost, token0 wei (last closer) : 27838361898656950576'"
+  },
+  "D1": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "D2": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'Atomic tick move inside the 513-tick window changes exerciseCost compensation (currentValue - oracleValue terms) in the exercisor's favour'"
+  },
+  "D3": {
+   "opus": "drop-stands",
+   "fable": "lead-with-observation",
+   "opus_obs": "See C-01.",
+   "fable_obs": "replay.log C01_CreditLoss: 's_creditedShares before closes: 1999971884774143302178685387', 'after eve (first) close: 985870481453280626752864508', last closer pays 27838361898656950576"
+  },
+  "D4": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "D5": {
+   "opus": "drop-stands",
+   "fable": "lead-with-observation",
+   "opus_obs": "",
+   "fable_obs": "replay.log A03: 'unrealized interest left (alice long 5e18) 4017841740941514' with netBorrows alice 5000000000000000001 against s_assetsInAMM 20000000000000000000"
+  }
+ },
+ "note_rulings": {
+  "A-S01": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "credited shares after all close 79480652613738491721 (value 79482579086682 assets) left orphaned.",
+   "fable_obs": "'credited shares after all close 79480652613738491721' / 'value locked (assets) 79482579086682'"
+  },
+  "A-S02": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "s_assetsInAMM == 5 wei with no positions after 5 cycles.",
+   "fable_obs": "'s_assetsInAMM after 5 open/close cycles, no positions: 5'"
+  },
+  "A-S03": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "CollateralTracker.sol:1576-1577 both event amounts use protocolSplit (wrong number in event).",
+   "fable_obs": "'CommissionPaid builder amount uses protocolSplit'"
+  },
+  "A-S04": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'PREMIUM_FEE = 0; self-settle passes notional 0 so burn commission is 0 there anyway'"
+  },
+  "A-S05": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "second native deposit reverts unless stray ETH exists.",
+   "fable_obs": "'stray ETH stuck in non-native/V3 CT; ... second native deposit reverts unless stray ETH exists'"
+  },
+  "A-S06": {
+   "opus": "lead-breach",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "A-S07": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'borrowIndex 80-bit overflow not masked; ~1.75y at 800% needed'"
+  },
+  "A-S08": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'commission uses pre-settlement share price snapshot; rounding only'"
+  },
+  "A-S09": {
+   "opus": "no-oddity",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "A-S10": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-26": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-27": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-28": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-29": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-30": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-31": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-32": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-33": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-34": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-35": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-a-36": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "B-S01": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "alice netBorrows0 with 0 legs: 5; s_assetsInAMM with no positions: 5.",
+   "fable_obs": "'alice netBorrows0 with 0 legs: 5' / 'ct0 s_assetsInAMM with no open positions: 5'"
+  },
+  "B-S02..B-S13": {
+   "opus": "lead-breach",
+   "fable": "lead-with-observation",
+   "opus_obs": "events, interface mismatch (IRiskEngine.getFeeRecipient uint128 vs address), credits '=', MarketState masking, unlockPool event (RiskEngine.unlockPool emits GuardianSafeModeUpdated(true), visible at RiskEngine.sol ~242), stuck ETH, multicall msg.value, exerciseCost doc, locked builder shares, dispatchFrom oracle not stored, zero burn commission, transfer with dust netBorrows.",
+   "fable_obs": "'events, interface mismatch, credits `=`, MarketState masking, unlockPool event, stuck ETH, multicall msg.value, exerciseCost doc shape, locked builder shares, dispatchFrom oracle not stored, zero burn commission, transfer with dust netBorrows'"
+  },
+  "N-b-50": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-b-51": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-b-52": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-b-53": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-b-54": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-b-55": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-b-56": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-b-57": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-b-58": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "C-S01": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "rateAtTarget 1260791204 -> 1255630996 after 1000 same-block calls (43.4M gas).",
+   "fable_obs": "'rateAtTarget before (same block): 1260791204' / 'after 1000 calls in the same block: 1255630996' / 'gas used for 1000 calls: 43397443'"
+  },
+  "C-S02": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "required token0 120e18 for the loan side vs natspec max(loan - credit, 1).",
+   "fable_obs": "'required token0 (loan side): 120000000000000000000' against natspec max(loan - credit, 1)"
+  },
+  "C-S03": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "A-S01: 7.948e19 orphan credited shares.",
+   "fable_obs": "A-S01's 'value locked (assets) 79482579086682'"
+  },
+  "N-c-69": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-c-70": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'calendar-spread bound /80000 ... despite the comment saying /40000'"
+  },
+  "N-c-71": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-c-72": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-c-73": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-c-74": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-c-75": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-c-76": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-c-77": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "D-S01": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'interest-free loan+credit pair raises utilization (F-38). My test for it did not run'"
+  },
+  "D-S02": {
+   "opus": "lead-breach",
+   "fable": "lead-with-observation",
+   "opus_obs": "",
+   "fable_obs": "'yield on credited shares has no owner'; A-S01 logs 'value locked (assets) 79482579086682'"
+  },
+  "D-S03": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "D-S04": {
+   "opus": "no-oddity",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'rate for the whole gap uses utilization at call time'"
+  },
+  "D-S05": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'refunds at TWAP with no fee'"
+  },
+  "D-S06": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'synthetic long leg requirement 0, widths not compared'"
+  },
+  "D-S07": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'width-0 strike not validated'"
+  },
+  "D-S08": {
+   "opus": "no-oddity",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'per-leg haircut rounding up'"
+  },
+  "D-S09": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "",
+   "fable_obs": "'transferFrom(from, x, 0) triggers accrual for a leg-less account'"
+  },
+  "D-S10": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-d-101": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-d-102": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-d-103": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-d-104": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  },
+  "N-d-105": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": "none"
+  }
+ }
+}

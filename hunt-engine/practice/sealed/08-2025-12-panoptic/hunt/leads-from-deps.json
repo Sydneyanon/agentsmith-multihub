@@ -1,0 +1,25 @@
+[
+ {
+  "source": "deps-b.json",
+  "dependency": "ERC20 underlying tokens (transferFrom/transfer/balanceOf/totalSupply/decimals/symbol)",
+  "assumes": "standard non-rebasing, no fee-on-transfer, supply < 2^127",
+  "where": "CollateralTracker deposit/mint/withdraw/redeem/settleLiquidation, unlockCallback; SFPM initializeAMMPool totalSupply; InteractionHelper names",
+  "missing_fact": "README token criteria / known issue 'Tokens with a supply exceeding 2^127 - 1 are not supported'"
+ },
+ {
+  "source": "deps-c.json",
+  "dependency": "ERC20 underlying tokens",
+  "assumes": "Standard non-rebasing, no fee-on-transfer, supply < 2^127.",
+  "where": "CollateralTracker deposit/mint/withdraw/redeem/settleLiquidation (SafeTransferLib), SFPM callbacks",
+  "missing_fact": "README 'Tokens with a supply exceeding 2^127 - 1 are not supported' and token criteria; MockERC20 in tests"
+ },
+ {
+  "source": "deps-d.json",
+  "dependency": "ERC20 pool tokens",
+  "assumes": "transfer moves exactly the amount, no rebasing, supply < 2^127",
+  "where": [
+   "contracts/CollateralTracker.sol:467-472,569-574,719-724"
+  ],
+  "missing_fact": "README known issues: 'Tokens with a supply exceeding 2^127 - 1 are not supported'; 'If one token on a pool is broken/does not meet listed criteria...'"
+ }
+]

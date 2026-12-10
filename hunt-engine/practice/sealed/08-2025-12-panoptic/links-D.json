@@ -1,0 +1,678 @@
+{
+ "facts": [
+  {
+   "id": "F-01",
+   "next": "Hold longs/credits against shorts and leave interest nobody pays in totalAssets",
+   "combines_with": "D-01 (same end state from a different cause); ordinary LP exits",
+   "last_in_line": "Last LP: shares worth more than can be withdrawn",
+   "repeat": "Grows with every accrual while such positions exist"
+  },
+  {
+   "id": "F-02",
+   "next": "Pay 10% less commission by passing a builder code",
+   "combines_with": "F-04 blocks it for normal codes; needs a mined 128-bit address",
+   "last_in_line": "PLPs receive no commission burn",
+   "repeat": "Every trade of that user"
+  },
+  {
+   "id": "F-03",
+   "next": "Take over any deployed builder wallet and sweep it",
+   "combines_with": "Builder fees arriving (needs F-04 fixed or mined code)",
+   "last_in_line": "Builder loses fees",
+   "repeat": "Repeatable after every fee payment"
+  },
+  {
+   "id": "F-04",
+   "next": "Nothing new for an attacker; builder codes unusable",
+   "combines_with": "Integrator passing a code: all its dispatches revert",
+   "last_in_line": "Integrator's users cannot trade through it",
+   "repeat": "Always"
+  },
+  {
+   "id": "F-05",
+   "next": "Self-settle to cut other sellers' withdrawable premium",
+   "combines_with": "Any second seller in the chunk",
+   "last_in_line": "Other sellers closing later get less premium",
+   "repeat": "Repeated self-settles push grossPremiumLast to 0"
+  },
+  {
+   "id": "F-06",
+   "next": "Same as F-02",
+   "combines_with": "F-04",
+   "last_in_line": "PLPs",
+   "repeat": "Every trade"
+  },
+  {
+   "id": "F-07",
+   "next": "Same as F-03",
+   "combines_with": "Same as F-03",
+   "last_in_line": "Builder",
+   "repeat": "Repeatable"
+  },
+  {
+   "id": "F-08",
+   "next": "Same as F-04",
+   "combines_with": "Same as F-04",
+   "last_in_line": "Integrator's users",
+   "repeat": "Always"
+  },
+  {
+   "id": "F-09",
+   "next": "Liquidation/force-exercise price leans on slow and 2-minute spot EMAs",
+   "combines_with": "A price move; README excludes multi-block manipulation",
+   "last_in_line": "Liquidatee or liquidator at a worse price",
+   "repeat": "Every dispatchFrom"
+  },
+  {
+   "id": "F-10",
+   "next": "Force exercise positions with in-range longs",
+   "combines_with": "A long holder with collateral shortage in one token (refund at TWAP, D-S05)",
+   "last_in_line": "Exercised buyer",
+   "repeat": "Any time"
+  },
+  {
+   "id": "F-11",
+   "next": "Leave ownerless credited shares after closing a long/credit",
+   "combines_with": "Share price growth; large width-0 credits (D-S02)",
+   "last_in_line": "LPs: yield accrues to shares nobody can redeem",
+   "repeat": "Grows with credit size and time"
+  },
+  {
+   "id": "F-12",
+   "next": "Leave wei of s_assetsInAMM with no borrower",
+   "combines_with": "F-01",
+   "last_in_line": "Last LP by wei",
+   "repeat": "1 wei per cycle; gas-bound"
+  },
+  {
+   "id": "F-13",
+   "next": "None (event only)",
+   "combines_with": "Off-chain accounting",
+   "last_in_line": "None on-chain",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-14",
+   "next": "Settle premium with notional 0",
+   "combines_with": "Only if PREMIUM_FEE is raised (parameter)",
+   "last_in_line": "PLPs lose burn commission then",
+   "repeat": "Every settle"
+  },
+  {
+   "id": "F-15",
+   "next": "None",
+   "combines_with": "User mistake",
+   "last_in_line": "Sender loses ETH",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-16",
+   "next": "None for an attacker",
+   "combines_with": "F-02",
+   "last_in_line": "Protocol fees uncollectable under README args",
+   "repeat": "Every builder trade"
+  },
+  {
+   "id": "F-17",
+   "next": "None in realistic time",
+   "combines_with": "~1.75 years at 800% (D-02 could hold the rate high but still years)",
+   "last_in_line": "All users: interest math reverts",
+   "repeat": "Not reachable in practice"
+  },
+  {
+   "id": "F-18",
+   "next": "None",
+   "combines_with": "Rounding only",
+   "last_in_line": "None",
+   "repeat": "Wei"
+  },
+  {
+   "id": "F-19",
+   "next": "None (not a bug)",
+   "combines_with": "-",
+   "last_in_line": "-",
+   "repeat": "-"
+  },
+  {
+   "id": "F-20",
+   "next": "Cannot use utilization within a block, but rateAtTarget still adapts on repeat accruals",
+   "combines_with": "timestamp % 4 != 0 -> D-02",
+   "last_in_line": "Borrowers or lenders, depending on direction",
+   "repeat": "Each call compounds up to 3 s of adaptation"
+  },
+  {
+   "id": "F-21",
+   "next": "Same as F-12",
+   "combines_with": "F-01",
+   "last_in_line": "Last LP by wei",
+   "repeat": "1 wei per cycle"
+  },
+  {
+   "id": "F-22",
+   "next": "None",
+   "combines_with": "Off-chain",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-23",
+   "next": "None in protocol",
+   "combines_with": "Integrator decoding uint128",
+   "last_in_line": "Integrator call reverts",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-24",
+   "next": "None (under-counts own credit)",
+   "combines_with": "-",
+   "last_in_line": "User needs more collateral",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-25",
+   "next": "Same as F-17",
+   "combines_with": "Same",
+   "last_in_line": "Same",
+   "repeat": "Same"
+  },
+  {
+   "id": "F-26",
+   "next": "None",
+   "combines_with": "Off-chain monitoring",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-27",
+   "next": "None",
+   "combines_with": "User mistake",
+   "last_in_line": "Sender",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-28",
+   "next": "Harvest ETH stranded earlier",
+   "combines_with": "F-15/F-27",
+   "last_in_line": "Earlier mistaken sender",
+   "repeat": "Once per stranded amount"
+  },
+  {
+   "id": "F-29",
+   "next": "None",
+   "combines_with": "Docs mismatch",
+   "last_in_line": "Exercisor/exercised fee differs from docs",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-30",
+   "next": "None",
+   "combines_with": "F-02",
+   "last_in_line": "25% of commission locked",
+   "repeat": "Every builder trade"
+  },
+  {
+   "id": "F-31",
+   "next": "Oracle stays stale after dispatchFrom",
+   "combines_with": "pokeOracle/any dispatch refreshes it",
+   "last_in_line": "None found",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-32",
+   "next": "None",
+   "combines_with": "Parameter",
+   "last_in_line": "PLPs get no burn fee on close",
+   "repeat": "Every close"
+  },
+  {
+   "id": "F-33",
+   "next": "Transfer shares while netBorrows dust remains",
+   "combines_with": "With 0 legs netBorrows is only dust; D-01 leaves 1 wei too",
+   "last_in_line": "None beyond dust",
+   "repeat": "Wei"
+  },
+  {
+   "id": "F-34",
+   "next": "Self-liquidate",
+   "combines_with": "No extra gain found; untested",
+   "last_in_line": "-",
+   "repeat": "-"
+  },
+  {
+   "id": "F-35",
+   "next": "Move tick within 513 before force exercise",
+   "combines_with": "README known (stale oracle)",
+   "last_in_line": "Exercised user",
+   "repeat": "Per exercise"
+  },
+  {
+   "id": "F-36",
+   "next": "Early long closers remove more credited shares after a share-price fall",
+   "combines_with": "A protocol-loss liquidation",
+   "last_in_line": "Last long/credit closer pays the shortfall",
+   "repeat": "Per loss event; unproven (U2)"
+  },
+  {
+   "id": "F-37",
+   "next": "None",
+   "combines_with": "Re-entry reverts",
+   "last_in_line": "-",
+   "repeat": "-"
+  },
+  {
+   "id": "F-38",
+   "next": "Raise utilization with offsetting legs at no interest",
+   "combines_with": "F-01 root cause + D-02 to speed the rate",
+   "last_in_line": "Other borrowers pay a higher rate; unproven (U1)",
+   "repeat": "Position can be held indefinitely"
+  },
+  {
+   "id": "F-39",
+   "next": "None (disproved)",
+   "combines_with": "-",
+   "last_in_line": "-",
+   "repeat": "-"
+  },
+  {
+   "id": "F-40",
+   "next": "Accrual burns only the owner's balance in that tracker and keeps the index",
+   "combines_with": "Owner holds 0 shares there (cross-margin) and closes -> D-01",
+   "last_in_line": "Last LP loses principal",
+   "repeat": "Any seller, any size, any duration"
+  },
+  {
+   "id": "F-41",
+   "next": "None",
+   "combines_with": "Infeasible",
+   "last_in_line": "-",
+   "repeat": "-"
+  },
+  {
+   "id": "F-42",
+   "next": "None (sound)",
+   "combines_with": "-",
+   "last_in_line": "-",
+   "repeat": "-"
+  },
+  {
+   "id": "F-43",
+   "next": "Same as F-34",
+   "combines_with": "-",
+   "last_in_line": "-",
+   "repeat": "-"
+  },
+  {
+   "id": "F-44",
+   "next": "Push liquidation price within 513 ticks",
+   "combines_with": "README known",
+   "last_in_line": "Liquidatee/protocol",
+   "repeat": "Per liquidation"
+  },
+  {
+   "id": "F-45",
+   "next": "None: 'from' is msg.sender, the PanopticPool, or decoded from a callback only the pool manager / a factory-verified pool can call",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-46",
+   "next": "None: 'from' is msg.sender, the PanopticPool, or decoded from a callback only the pool manager / a factory-verified pool can call",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-47",
+   "next": "None: 'from' is msg.sender, the PanopticPool, or decoded from a callback only the pool manager / a factory-verified pool can call",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-48",
+   "next": "None: 'from' is msg.sender, the PanopticPool, or decoded from a callback only the pool manager / a factory-verified pool can call",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-49",
+   "next": "None: 'from' is msg.sender, the PanopticPool, or decoded from a callback only the pool manager / a factory-verified pool can call",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-50",
+   "next": "None: 'from' is msg.sender, the PanopticPool, or decoded from a callback only the pool manager / a factory-verified pool can call",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-51",
+   "next": "None: 'from' is msg.sender, the PanopticPool, or decoded from a callback only the pool manager / a factory-verified pool can call",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-52",
+   "next": "None: 'from' is msg.sender, the PanopticPool, or decoded from a callback only the pool manager / a factory-verified pool can call",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-53",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-54",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-55",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-56",
+   "next": "None: tool false positive on assembly return in helper",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-57",
+   "next": "None: tool false positive on assembly return in helper",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-58",
+   "next": "None: tool false positive on assembly return in helper",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-59",
+   "next": "None: tool false positive on assembly return in helper",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-60",
+   "next": "None: mappings written in initializeAMMPool",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-61",
+   "next": "None: mappings written in initializeAMMPool",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-62",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-63",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-64",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-65",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-66",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-67",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-68",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-69",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-70",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-71",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-72",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-73",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-74",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-75",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-76",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-77",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-78",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-79",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-80",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-81",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-82",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-83",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-84",
+   "next": "None: standard full-precision mulDiv / tick math pattern (xor and divide-then-multiply are intended)",
+   "combines_with": "None",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-85",
+   "next": "Exercised in D-01/D-02 tests through dispatch: settleBurn drops unpaid interest when netBorrows returns to 0",
+   "combines_with": "F-40 -> D-01",
+   "last_in_line": "Last LP",
+   "repeat": "Every close by a zero-balance borrower"
+  },
+  {
+   "id": "F-86",
+   "next": "Exercised in D-01/D-02 tests through dispatch: settleBurn drops unpaid interest when netBorrows returns to 0",
+   "combines_with": "F-40 -> D-01",
+   "last_in_line": "Last LP",
+   "repeat": "Every close by a zero-balance borrower"
+  },
+  {
+   "id": "F-87",
+   "next": "V3 callbacks / SFPM mint-burn entry: V4 path exercised by all C tests; V3 path only read (callback sender verified via factory)",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-88",
+   "next": "V3 callbacks / SFPM mint-burn entry: V4 path exercised by all C tests; V3 path only read (callback sender verified via factory)",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-89",
+   "next": "V3 callbacks / SFPM mint-burn entry: V4 path exercised by all C tests; V3 path only read (callback sender verified via factory)",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-90",
+   "next": "V3 callbacks / SFPM mint-burn entry: V4 path exercised by all C tests; V3 path only read (callback sender verified via factory)",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-91",
+   "next": "V3 callbacks / SFPM mint-burn entry: V4 path exercised by all C tests; V3 path only read (callback sender verified via factory)",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  },
+  {
+   "id": "F-92",
+   "next": "V3 callbacks / SFPM mint-burn entry: V4 path exercised by all C tests; V3 path only read (callback sender verified via factory)",
+   "combines_with": "None found",
+   "last_in_line": "None",
+   "repeat": "n/a"
+  }
+ ],
+ "unproven_chains": [
+  {
+   "id": "U1",
+   "links": [
+    "F-01",
+    "F-38",
+    "D-02"
+   ],
+   "chain": "Open a width-0 loan and an equal width-0 credit in the same token: netBorrows 0, no interest, but s_assetsInAMM and utilization rise. Other borrowers' rate follows utilization; D-02 can then push rateAtTarget up quickly. End: borrowers over-pay, much of it accruing to ownerless credited shares.",
+   "failed_link": "No test: the test file for this chain was not written because the tool call was stopped and I did not retry. By hand, utilization is capped near 62.5% with same-token collateral and by the cross-buffer (0 at 90%) with cross collateral; profit after 0.2% commission not shown."
+  },
+  {
+   "id": "U2",
+   "links": [
+    "F-36",
+    "F-11"
+   ],
+   "chain": "Protocol-loss liquidation lowers the share price; early credit/long closers remove more credited shares than they added; the last closer is charged the shortfall as tokenToPay.",
+   "failed_link": "Could not build a protocol-loss liquidation in budget."
+  },
+  {
+   "id": "U3",
+   "links": [
+    "F-10",
+    "D-S05"
+   ],
+   "chain": "Force exercise or settle premium on a buyer short of one token; the refund converts the shortage at TWAP with no fee, caller keeps the TWAP/spot gap.",
+   "failed_link": "Gain bounded by shortage x gap (<= ~5%) and overlaps the README stale-oracle known issue; not tested."
+  }
+ ]
+}
