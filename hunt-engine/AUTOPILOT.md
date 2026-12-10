@@ -330,6 +330,10 @@ re-opened, outcome) is sealed with the run.
 check, every surviving claim's test is extended to assert the amount lost, mis-accounted or locked (and, for a lock,
 that no public way out works), then replayed. No claim is dropped here and no rule file changes; it applies to every
 arm alike, and `run.json` gets `"assert_harm_step": true`. Count its tokens separately in the run record.
+If a safety check stops this step, do not relaunch or reword it and do not wait for TSK: mark every claim it had not
+finished `harm: not shown (step blocked)`, leave those tests as they are, set `"assert_harm_step": "blocked"` in
+`run.json`, say so in the summary, and go on (TSK's choice on 10 Dec 2026, Ekubo run). Such a run is not compared
+like-for-like with runs where the step finished.
 
     python3 hunt-engine/tools/breach_check.py <run>/hunt     # repair every line, then record its output in the seal
 
