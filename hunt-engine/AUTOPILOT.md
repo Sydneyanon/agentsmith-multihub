@@ -20,8 +20,13 @@ and is pushed. (This version replaces the 8 Dec file; the older text is in git h
    drop rule, validity gate and judge prompt. Every stage reads what it names and nothing else.
 5. **Library entries fold automatically after validation; rules change only by measurement** (TSK, 9 Dec 2026).
    Step 7 and step 9. One candidate rule change at a time; never tuned and tested on the same contest.
-6. **Budget** (TSK, 9 Dec 2026): one hunt per night, about 2M tokens. Scope over about 8,000 lines: fix a sub-scope from
-   metadata before opening code (as `rust-track/runs/k2/SELECTION.json`).
+6. **Budget** (TSK, 9 Dec 2026): one hunt per night. **No token cap** (TSK, 9 Dec 2026: "Don't worry about token usage
+   for now"; the "about 2M tokens" first written here is lifted, rewritten 10 Dec 2026 after the Panoptic run skipped its
+   strengthening round for that cap). Tokens are still counted per step and reported. Reading and searching the code
+   (first pass, re-assigned areas, sweep rounds, proofs of carried items) and the strengthening round are **never cut**
+   for tokens. If the night would still be running at 18:00 UTC the next day, cut in this order: information arms,
+   then the judge exam, then practice report packages; never the search. Scope over about 8,000 lines: fix a sub-scope
+   from metadata before opening code (as `rust-track/runs/k2/SELECTION.json`).
 7. **Blind scorecard by rule** (TSK, 9 Dec 2026): only truly unseen graded runs count (shadow or hold-out, sealed
    before its judged results existed; or a **hack replay**, TSK 9 Dec 2026 "Yes count hack replays": a hack after the
    model cutoff, hunted on the code as it stood before the exploit with the hack note withheld, scored as "exploited
@@ -54,7 +59,8 @@ and is pushed. (This version replaces the 8 Dec file; the older text is in git h
 - `rules_current.py` exits 1 (a named rule file or section is missing, or two candidates are registered).
 - `pick_target.py` exits 3 (the pick matches the hub's bounty list), 4 (no bounty list was ever pulled) or 5 (no
   eligible target: say "no eligible target tonight").
-- The token count passes 2.2M before the seal: seal what exists, mark the run `budget-stopped` in its run record.
+- The night would still be running at 18:00 UTC the next day (time, not tokens: hard rule 6) after the cuts of hard
+  rule 6: seal what exists, mark the run `budget-stopped` in its run record and say what was not reached.
 - Any step would need an account, a login, a payment, a paid service, a submission, or a site on the never list.
 - An answer (finding, judging or discussion page of tonight's target) was seen before the seal: the run is spoiled;
   seal nothing, record it as spoiled, never grade it.
@@ -195,19 +201,38 @@ model cutoff, GitHub link to the vulnerable code, a kind we hunt, not on the bou
 - Honest limits, to repeat in the summary: one hack is one yes or no, not a payout; the orchestrating session may have
   seen the note while folding the inbox, which is why only fresh reviewers hunt and it passes them nothing.
 
-## 4. Hunt (about 2M tokens in all, including the gate)
+## 4. Hunt (no token cap: hard rule 6)
 Run folder: `hunt-engine/runs/<date>-<platform>-<contest>/` (Solidity) or `hunt-engine/rust-track/runs/<contest>/`.
 Copy the output of `rules_current.py --json` into `run.json` before any reviewer starts. Every reviewer and judge gets
 the prompts named in RULES-CURRENT.json, nothing older.
 - Prep: `tools/practice_prep.sh <clone> <name> <exclude-fragment>` (it also writes `lessons.md` and
   `recent-hacks.md`; for a shadow run set `HACKS_BEFORE=<today>`; for a past contest `HACKS_BEFORE=<its end date>`).
+- **Search plan: reviewers scale with the code (10 Dec 2026, after Panoptic; staffing, no rule file changes).** Before
+  the first pass:
+
+      python3 hunt-engine/tools/search_plan.py plan <run>/workspace <run>/stage1/scope.json <run>/coverage/search-plan.json
+
+  It counts the in-scope code lines from the run's own scope file, splits them into subsystems, gives math and library
+  code its own owner, and staffs the first pass so that no reviewer owns more than 2,000 code lines (the basis is in the
+  tool's docstring) and every in-scope file is owned; exit 1 if a scope file is missing (fix the scope, never skip it).
+  First-pass reviewers are lettered A, B, E, F, ... (C and D stay the chain pair's folders). Each reviewer gets the
+  current first-pass prompt plus `search_plan.py brief <plan> <letter>` (its areas and line ranges) and writes
+  `areas.json` in its folder. After the first pass, `search_plan.py check <plan> <run>/ai-tasks/review --write
+  <run>/coverage/reassign.json`: every area not reported done (a "Not done (budget)" note included) goes to a FRESH
+  reviewer with its brief, BEFORE the chain step; repeat until `check` exits 0 or three re-assign rounds have run.
 - First pass (Opus), chain step by an independent Opus + Fable pair, outside-dependencies step, short fuzz confirm.
   Between the two chain reviewers, move the first one's files aside and delete `workspace/out*` and `workspace/cache*`.
 - Every claim needs a proof that replays. The drop rule and the notes rule are the current ones (DROP-RULE.md v4).
 - **Candidate arm** (every night while a candidate is registered in RULES-CURRENT.json, step 9; changed 9 Dec 2026
   from "shadow nights only" so no unseen run is ever missed): a gate, judge, drop or sorting change is applied to the
   same claims as a second sorting; a hunt-prompt change runs as a second reviewer arm with the same models and an equal
-  share of the reviewer budget. **Both arms are judged blind:** fresh judges per arm, each given only its own arm's
+  share of the reviewer budget. **Verdict reuse (10 Dec 2026):** before an arm's judges start, run
+  `python3 hunt-engine/tools/verdict_reuse.py decide <arm id> --current <current kit> --arm <arm kit> --current-prompts
+  <prompts as sent> --arm-prompts <prompts as sent> --models <m> --arm-models <m>`. Only on `reuse` (the arm does not
+  touch the judge step AND its judges would get byte-identical claims, proofs, prompts and models) copy the verdicts
+  with `verdict_reuse.py copy` instead of judging again; `rejudge` (the registered RC-20261209-judge-reasons replaces
+  the judge prompt, so it is always re-judged) and `own-rule` (gate candidates that already reuse the two verdicts by
+  their own text) change nothing. **Both arms are judged blind:** fresh judges per arm, each given only its own arm's
   prompt, neither told that another arm exists or shown the other arm's verdicts, and no answer opened before both are
   sealed. **Both arms are sealed in the same commit** (`seal_predictions.py` once, both arms' lists inside it); the
   run record carries the current arm in `lists` and the candidate's in `candidate_arm` {candidate_id, lists}. On a
@@ -239,6 +264,22 @@ the prompts named in RULES-CURRENT.json, nothing older.
 
 ## 5. Prove, check, gate, sort, seal
 
+**4b. Nothing seen dies as a note (10 Dec 2026, after Panoptic H-03 / M-09 / M-02; enforces DROP-RULE.md v1-v4, no rule
+file changes).** After the chain step and sweep rounds, before 5a:
+
+    python3 hunt-engine/tools/breach_check.py <run>/hunt > <run>/hunt/breach-check.txt
+    python3 hunt-engine/tools/carry_forward.py carry <run>/hunt --breach-log <run>/hunt/breach-check.txt
+
+Every seen item with a test, every seen item with no recorded test attempt, every dropped suspicion with no test,
+every did-not-replay that observed something wrong, every item with a proof sketch, every dismissing notes bullet and
+every item a chain reviewer or the orchestrator flags (`<run>/hunt/flags*.json`) goes to `to-prove.json`. A fresh
+prover (Opus, model named) writes or replays each test; record each result with `carry_forward.py record <hunt> <id>
+replayed --test <file>::<name>` or `did-not-replay --observed "<what it showed>"`. Replayed items become ordinary
+claims (`claims-carried.json`, judge's-call tier) and go through 5a, the breach check, both judges and the same list
+rules as any claim: nothing is placed on a list by this step and no bar moves. `carry_forward.py status` must exit 0
+before the gate starts. `drop-ledger.json` (every drop: item, who dropped it, reason, allowed or not, carried,
+re-opened, outcome) is sealed with the run.
+
 **5a. Assert the harm in numbers (every night from 9 Dec 2026; `prompts/05b-assert-harm.md`).** Before the breach
 check, every surviving claim's test is extended to assert the amount lost, mis-accounted or locked (and, for a lock,
 that no public way out works), then replayed. No claim is dropped here and no rule file changes; it applies to every
@@ -246,14 +287,26 @@ arm alike, and `run.json` gets `"assert_harm_step": true`. Count its tokens sepa
 
     python3 hunt-engine/tools/breach_check.py <run>/hunt     # repair every line, then record its output in the seal
 
-Then the validity gate named in RULES-CURRENT.json (both judges, one strengthening round), the three lists CERTAIN /
-PROBABLE / LEADS, and the seal with `tools/seal_predictions.py`: commit and push at once, with everything AUTOPILOT v3
+Then the validity gate named in RULES-CURRENT.json (both judges, one strengthening round; the round is never skipped
+for tokens, hard rule 6). Right after the judges' first rulings:
+
+    python3 hunt-engine/tools/carry_forward.py after-gate <run>/hunt <lists or verdict files of every arm>
+
+Any judge's `lead-breach` on a drop or note that is not already a gated claim sends that item back ONCE: prove it
+(`record`), 5a, and gate it with fresh judges of the same arm, before the lists are final (exit 1 until done; a second
+breach ruling leaves it a lead, written in the ledger). Then the three lists CERTAIN / PROBABLE / LEADS,
+`python3 hunt-engine/tools/search_plan.py seal-check <run>/coverage/search-plan.json` (exit 1 = an in-scope area is
+unowned or not done: the run may be sealed only if the daily summary STARTS with the NOT COVERED line it prints, and
+step 10 runs `summary-check`), and the seal with `tools/seal_predictions.py`: commit and push at once, with everything AUTOPILOT v3
 step 6 asked for (every reviewer's claims, seen lists, drops, leads, deps, tests, replay logs, gate verdicts,
 strengthening files, the three lists, run.json, scope, README copy, prompts as sent; no build output or vendored code).
 A run whose claims and tests are not in the sealed commit does not count in any trend or study.
 
 **5b. Report packages for CERTAIN claims (practice and live; wired 9 Dec 2026).** After the seal, for each CERTAIN
-claim of the current-rules arm, and in PRACTICE mode also for each PROBABLE claim (TSK, 9 Dec 2026: CERTAIN was empty
+claim of the current-rules arm, and in PRACTICE mode also for at most the TOP 2 PROBABLE claims (10 Dec 2026: on
+Panoptic 9 packages cost 256k tokens and 7 were for claims matching nothing; `python3 hunt-engine/tools/live_package.py
+select <run>` prints the ids, ranked by first-ruling VALIDs, severity, harm asserted, id, and `prepare` refuses any
+other PROBABLE claim; TSK, 9 Dec 2026: CERTAIN was empty
 on K2 under rules v3 and v4, so a CERTAIN-only writer would never be exercised or graded; the package's `TIER.txt`
 says which list the claim was on, and a PROBABLE package is graded but is never a "ready to send" item; in LIVE mode
 only CERTAIN is packaged). If CERTAIN is empty, say so in the first lines of the daily summary:
@@ -359,6 +412,8 @@ our judges normally see, from public contests the models may remember, and rejec
 only (checked 9 Dec 2026: the dev and test sets are unchanged); the frozen files are never rebuilt.
 
 ## 10. Daily summary for TSK (at most 10 plain-English lines), then commit and push
+If `search_plan.py seal-check` printed a NOT COVERED line, the summary STARTS with it, and
+`python3 hunt-engine/tools/search_plan.py summary-check <plan> <summary file>` must exit 0 before the commit.
 Mode; what the pull brought (ticks, hack notes, library loads); what was graded and the score; tonight's pick and why
 (or "no hunt: <stop reason>"); the lists with counts; report packages (CERTAIN claims: written / stopped, rubric
 score; practice: never sent; live: posted to the hub or not); outcomes of sent reports (counts only, from the

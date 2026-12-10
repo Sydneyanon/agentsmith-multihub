@@ -1,0 +1,33 @@
+{
+ "id": "RC-20261210-extreme-input-fuzz",
+ "status": "QUEUED, not registered: the candidate slot is one at a time. Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261210-extreme-input-fuzz/PROPOSAL.json",
+ "weakness": "Pure and math functions are read but never driven to extreme inputs. In the Panoptic practice (run 2026-12-09-c4-2025-12-panoptic, graded) five judged bugs were single-function arithmetic, boundary, packing or rounding faults (an unsigned underflow, an overwritten accumulator, a missing bit mask in a packed type whose sibling had the same fault found, a division by zero at the smallest legal spacing, a revert at a wide range) and 10 of 22 judged bugs sat in risk math one reviewer left 'Not done'; the engine's own fuzz stages ran about 20 seconds each and left every top promise unbound. 'Looked at, not suspected' is the step losing the most payout in the practice ledger.",
+ "honest_limits": "Written after Panoptic's answers were open (the autopsy of 10 Dec 2026), so 2025-12-panoptic is in tuned_on and can never be this candidate's test; Panoptic's numbers here are a motivation, not evidence. The method is general (nothing in the version file names a protocol, a contract or a bug of that contest). An added reviewer adds claims, so precision in CERTAIN+PROBABLE can fall: the fixed condition measures both payout and precision.",
+ "source": "the autopsy of the Panoptic practice hunt (10 Dec 2026, scratch file panoptic-autopsy.md, section 5) and the owner's instruction of 10 Dec 2026 to queue it as a rule candidate, not adopt it",
+ "from_run": "2026-12-09-c4-2025-12-panoptic",
+ "from_run_kind": "past (practice): where the candidate was tuned, never its test",
+ "tuned_on": [
+  "2025-12-panoptic"
+ ],
+ "tuned_on_note": "motivated by 2025-12-panoptic; it can never be measured on that contest",
+ "replaces": {
+  "solidity_first_pass": {
+   "path": "hunt-engine/rule-proposals/RC-20261210-extreme-input-fuzz/01b-review-v5-extreme-input-candidate.md",
+   "version": "5-candidate",
+   "section": "## Version 5 candidate: extreme-input pass over pure and math functions"
+  }
+ },
+ "changes": "Adds one first-pass reviewer per run that exposes every pure/view/internal library function through a test harness and fuzzes it at boundaries, packing round trips, rounding direction and unexpected reverts. Faults are seen items under the drop rule. No drop rule, gate, judge prompt or list rule changes.",
+ "arms": "NESTED arms from one hunt: current arm = the current first pass (and everything after it) without the extreme-input reviewer; candidate arm = the same plus the extreme-input reviewer's claims. Each arm deduped, proven and judged separately by fresh blind judges; both lists sealed in the same commit.",
+ "cost_per_run_tokens_estimate": "about +150k-300k per run plus machine time (one reviewer writing harnesses and fuzz tests; proofs and gate for its new claims)",
+ "expected": "unknown. One run's misses suggest it; that is a fit, not a measurement.",
+ "measure": "Fixed 10 Dec 2026, before any arm has run. DECIDES: the condition below, both arms on the same sealed run. REPORTED BESIDE IT for each arm, deciding nothing: judged Highs/Mediums lost at 'examined_not_suspected' (count, Highs, payout; tools/miss_breakdown.py rows); claims the added reviewer contributed, how many replayed, how many matched a judged bug and in which list; precision of CERTAIN, of PROBABLE and of CERTAIN+PROBABLE; the added reviewer's tokens.",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring (fixed 9 Dec 2026, before any candidate); copied, not rewritten",
+ "written_on": "2026-12-10",
+ "adoption": "by the fixed condition only (rule_candidate.py decide on an unseen graded run), like every candidate; nothing switches it on before that",
+ "targets_stage": [
+  "examined_not_suspected"
+ ],
+ "overlaps": "RC-20261209-no-hints, RC-20261209-repeat-rounds and the other two 10 Dec 2026 search candidates (RC-20261210-stated-behaviour, RC-20261210-extreme-input-fuzz, RC-20261210-known-issue-scope) also replace solidity_first_pass; whichever is adopted first, the others are rewritten on top of it as new candidate versions, not edited."
+}

@@ -340,6 +340,33 @@ class LibraryFold(unittest.TestCase):
         for w in ("duplicate", "hold-out", "study line", "missing"):
             self.assertIn(w, errs)
 
+    def lessons(self, n, same_check):
+        out = []
+        for i in range(n):
+            out.append(dict(GOOD, id=f"L-k2-M-{i:02d}", finding_id=f"M-{i:02d}", title=f"bug {i}", what_went_wrong=f"missed path {i}",
+                            fact_lacked=f"fact {i}", check="Add the function to the coverage ledger sweep." if i < same_check else f"check number {i}"))
+        return out
+
+    def test_batch_with_one_repeated_check_is_refused(self):
+        batch = self.lessons(9, 4)                                                   # 4 of 9 share a check: more than a third
+        batch[1]["check"] = "  add the FUNCTION to the coverage-ledger sweep "        # the same text once normalised
+        (self.lib / "inbox/lessons/rep.jsonl").write_text("".join(json.dumps(x) + "\n" for x in batch))
+        before = self.digest()
+        self.assertEqual(self.run_fold(), 1)
+        self.assertEqual(self.digest(), before)                                       # library untouched
+        self.assertTrue((self.lib / "inbox/lessons/rejected/rep.jsonl").exists())
+        row = [json.loads(l) for l in (self.lib / "auto/fold-log.jsonl").read_text().splitlines() if '"lessons"' in l][-1]
+        self.assertIn("repeated check: 4 of 9", " ".join(row["errors"]))
+        self.assertEqual(sorted(row["duplicates"][0]["ids"]), ["L-k2-M-00", "L-k2-M-01", "L-k2-M-02", "L-k2-M-03"])
+
+    def test_batch_with_a_third_or_less_repeated_folds_and_reports(self):
+        batch = self.lessons(9, 3)                                                   # exactly a third: allowed, reported
+        (self.lib / "inbox/lessons/ok.jsonl").write_text("".join(json.dumps(x) + "\n" for x in batch))
+        self.assertEqual(self.run_fold(), 0)
+        self.assertEqual(len((self.lib / "lessons.jsonl").read_text().splitlines()), 9)
+        row = [json.loads(l) for l in (self.lib / "auto/fold-log.jsonl").read_text().splitlines() if '"lessons"' in l][-1]
+        self.assertEqual(row["result"], "folded"); self.assertEqual(len(row["duplicates"][0]["ids"]), 3)
+
     def test_hack_notes_validated(self):
         good = {"links": ["https://x.com/a/1"], "date": "2026-12-01", "protocol": "Acme", "what_went_wrong": "admin setter changed fee mid period"}
         bad = {"links": [], "date": "2027-01-01", "protocol": "", "what_went_wrong": ""}
