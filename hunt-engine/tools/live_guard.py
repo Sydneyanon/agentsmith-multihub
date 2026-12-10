@@ -2,13 +2,13 @@
 
   python3 hunt-engine/tools/live_guard.py start [--slug <bounty slug>] [--programme "<name>"]   live only: make the run
           folder hunt-engine/live-runs/<live-YYYYMMDD-xxxxxxxx>/ (git-ignored) with RUN-MODE.json; prints its path
-  python3 hunt-engine/tools/live_guard.py check [--run <run dir>]          before EVERY git commit on a live night
+  python3 hunt-engine/tools/live_guard.py check [--run <run dir>]          before EVERY git commit, live or practice night
   python3 hunt-engine/tools/live_guard.py check --push [<sha> ...] [--run <run dir>]   before EVERY git push
   python3 hunt-engine/tools/live_guard.py msg <commit message file>        a commit message (the commit-msg hook)
   python3 hunt-engine/tools/live_guard.py daily <YYYY-MM-DD> --step <name>=<status> ... [--packages W,S,P]
           [--outcomes N] [--tokens N] [--minutes N] [--held L,P]           live only: write the detail-free daily summary
           (--held: how many lessons and rule proposals of the night are held privately; live_learning.py count)
-  python3 hunt-engine/tools/live_guard.py install-hooks                    git hooks for this checkout (pre-commit,
+  python3 hunt-engine/tools/live_guard.py install-hooks                    every night (step 0): git hooks for this checkout (pre-commit,
           commit-msg, pre-push all call this tool; they never need --no-verify and must never get it)
 
 Exit 0 = clean; 2 = REFUSED with ONE plain line naming the class of path (never the path's content, never a term).
@@ -50,11 +50,30 @@ each of those must be in a fixed shape that has no room for free text:
 Everything else is refused as "a path outside the live allow-list": hunt-library/ (lessons, hack-note folds, inbox,
 auto), rule-proposals/, autopilot notes, selections and the weakness ledger, grade files, practice records, PROGRESS.md,
 tools, prompts, this runbook. What a practice night would have committed there waits for the next practice night.
-Live-run learning has a private home instead (tools/live_learning.py). Practice mode is unchanged."""
+Live-run learning has a private home instead (tools/live_learning.py).
+
+WHAT A LIVE RUN TAUGHT NEVER BECOMES PUBLIC, IN EITHER MODE (12 Dec 2026; AUTOPILOT.md hard rule 12; the origin rule
+is tools/provenance.py). An outcome of a live run can come back on a practice night, in a container that never held
+the run. So in BOTH modes the guard also:
+  - reads the hub's term file (autopilot/private-outcomes/live-terms.json, written by hub_lessons.py at step 0 from the
+    hub's lessons: bounty slugs and programme names as whole words, package keys and claim titles anywhere in a line)
+    and the names in any outcome record on disk. If the file is missing or older than yesterday the check still runs
+    on what the machine has, exits as before, and its ONE line says the live term list is missing or stale: a practice
+    night is never stopped because the hub could not be reached. Hub slugs and programme names are not looked for in
+    the bounty-list files, autopilot/selections/, the hack feed (inbox/x-hacks.jsonl, hacks/) or the bulk-loaded
+    contest findings (findings-v2/, findings.jsonl, auto/): tools write those from public sources that name protocols.
+  - refuses any added line, or commit message, that repeats 12 or more consecutive words of a privately held lesson
+    (the pulled hub lessons, the outcome records' lessons, the live-learning store), whitespace, case and edge
+    punctuation ignored. The matching text is never printed.
+  - refuses, on a practice night, a line added to hunt-library/lessons.jsonl or hunt-library/inbox/lessons/, a
+    rule-proposal folder or a new QUEUE.json entry that says origin live, says no origin or names a live run or a
+    private folder (proposals written before 12 Dec 2026 are listed in provenance.py and need no origin field).
+Otherwise practice mode is unchanged."""
 import datetime as D, json, os, re, secrets, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(__file__))
 import apcommon as C
+import provenance as PV
 
 ALWAYS = [("live run folder", re.compile(r"^hunt-engine/live-runs/|(^|/)runs/live-[^/]+/")),
           ("package or private seal", re.compile(r"^hunt-engine/bounties/packages/")),
@@ -75,6 +94,13 @@ SCORECARD_RE = re.compile(r"^hunt-engine/autopilot/scorecard\.json$")
 LEDGER_RE = re.compile(r"^hunt-engine/autopilot/outcome-ledger\.json$")
 HUB_LIST_RE = re.compile(r"^hunt-engine/bounties/(selected|hub-bounty-list)\.json$")
 LIVE_ALLOW = (SEAL_PUB_RE, RECORD_RE, DAILY_RE, INDEX_RE, SCORECARD_RE, LEDGER_RE, HUB_LIST_RE)   # each content-checked
+# public feeds written by tools from public sources, which name protocols by design: the hub's slugs and programme names are
+# not looked for there (its package keys and claim titles, a live run folder's terms and the copy check still are)
+HUB_NAMES_NOT_SCANNED = re.compile(r"^hunt-engine/(bounties/(selected|hub-bounty-list|ranked|also-known-as)\.json|autopilot/selections/[^/]+\.json)$"
+                                   r"|^hunt-library/(inbox/x-hacks\.jsonl|hacks/|findings-v2/|findings\.jsonl|auto/|proposals/[^/]*-hacks\.jsonl)")
+LESSON_FILE_RE = re.compile(r"^hunt-library/(lessons\.jsonl|inbox/lessons/.+\.jsonl)$")
+PROPOSAL_DIR_RE = re.compile(r"^hunt-engine/rule-proposals/([^/]+)/")
+QUEUE_RE = re.compile(r"^hunt-engine/rule-proposals/QUEUE\.json$")
 OUTSIDE = "path outside the live allow-list"
 MIN_TERM = 5
 LIVE_ID_RE = re.compile(r"^live-\d{8}-[0-9a-f]{8}$")
@@ -193,6 +219,12 @@ def terms(he, runs):
             names.append(slug.name)
             for cj in slug.glob("*/claim.json"):
                 t += claim_terms(read_json(cj) or {})
+    po = he / "autopilot/private-outcomes"   # an outcome pulled tonight (possibly on a practice night): its programme, key and title
+    if po.is_dir():
+        for rp in sorted(po.glob("*.json")):
+            if rp.name in ("lessons.json", PV.TERM_FILE): continue
+            o = (read_json(rp) or {}).get("outcome")
+            if isinstance(o, dict): names += [o.get("programme")]; t += [o.get("title"), o.get("package_key")]
     out = Terms()
     for x in t + names:
         if isinstance(x, str) and len(x.strip()) >= MIN_TERM: out.add(" ".join(x.split()).lower())
@@ -200,6 +232,15 @@ def terms(he, runs):
         x = " ".join(x.split()).lower() if isinstance(x, str) else ""
         if x and len(x) < MIN_TERM and re.search(r"[a-z0-9]", x): out.short.add(x)
     return out
+
+
+def hub_terms(he):
+    """(Terms, state) from the hub's term file: names match as whole words whatever their length; state is None when
+    the file is fresh, else the words for the output line"""
+    names, long, state = PV.read_term_file(he)
+    norm = lambda x: " ".join(x.split()).lower()
+    out = Terms((norm(x) for x in long if len(x.strip()) >= MIN_TERM), (norm(x) for x in names if re.search(r"[a-z0-9]", x.lower())))
+    return out, state
 
 
 def has_term(text, ts):
@@ -336,6 +377,38 @@ def seal_pub_ok(text):
     except ValueError: return False
 
 
+# ---------- origin of lessons and proposals staged by hand (practice nights; a live night refuses these paths whole) ----------
+def origin_class(path, lines, show, base_show):
+    """None, or the refusal class for a lesson line, a rule-proposal folder or a queue entry without a public origin"""
+    if LESSON_FILE_RE.match(path):
+        for l in lines:
+            if not l.strip(): continue
+            try: e = json.loads(l)
+            except ValueError: e = None
+            if PV.origin_problem(e): return "lesson without a public origin (practice, shadow or hack-note)"
+        return None
+    if QUEUE_RE.match(path):
+        try: new = json.loads(show(path)); old = json.loads(base_show(path) or "{}")
+        except ValueError: return "rule-proposal queue that cannot be read"
+        had = [json.dumps(e, sort_keys=True) for e in ((old.get("queue") if isinstance(old, dict) else None) or [])]
+        for e in ((new.get("queue") if isinstance(new, dict) else None) or []):
+            if json.dumps(e, sort_keys=True) in had: continue
+            if PV.origin_problem(e, grandfathered=isinstance(e, dict) and e.get("id") in PV.GRANDFATHERED):
+                return "rule-proposal queue entry without a public origin"
+        return None
+    m = PROPOSAL_DIR_RE.match(path)
+    if m:
+        try: d = json.loads(show(f"hunt-engine/rule-proposals/{m.group(1)}/PROPOSAL.json") or "null")
+        except ValueError: d = None
+        if PV.origin_problem(d, grandfathered=isinstance(d, dict) and d.get("id") == m.group(1) and m.group(1) in PV.GRANDFATHERED):
+            return "rule proposal without a public origin (practice, shadow or hack-note)"
+    return None
+
+
+def note(state):
+    return "" if state is None else f"; live term list {state}: names of live runs this machine never held are not checked"
+
+
 # ---------- the check ----------
 def path_class(path, status, live, root, rev):
     for name, rx in ALWAYS:
@@ -419,6 +492,8 @@ def check(run=None, push=False, shas=None, he=None, today=None):
     sets = changes_push(root, shas) if push else changes_staged(root)
     if sets is None: return refuse("cannot list the commits to push")
     ts = terms(he, runs)   # both modes: a later practice night must not carry a live run's terms either
+    hts, state = hub_terms(he)   # the hub's term file: what a fresh container cannot read from a run folder
+    copies = PV.Copies(he)
     where = "in a commit to push" if push else "staged for commit"
     for items, patch, show, base, msg in sets:
         for path, status in items:
@@ -428,20 +503,30 @@ def check(run=None, push=False, shas=None, he=None, today=None):
             if status.startswith("D"): continue
             k = content_class(path, show(path), live, show(path, base if push else "HEAD"), he) if live else None
             if k: return refuse(f"{k} ({where})")
-        if ts.any():
-            for path, lines in added_lines(patch).items():
-                if NOT_SCANNED.match(path): continue
-                if has_term("\n".join(lines), ts): return refuse(f"an added line {where} carries a term of a live run")
-            if msg and has_term(msg, ts): return refuse("a commit message to push carries a term of a live run")
-    return 0, f"live guard: clean (mode {mode})"
+        added = added_lines(patch)
+        for path, lines in added.items():
+            text = "\n".join(lines)
+            if not NOT_SCANNED.match(path):
+                if ts.any() and has_term(text, ts): return refuse(f"an added line {where} carries a term of a live run")
+                if has_term(text, Terms(hts, ()) if HUB_NAMES_NOT_SCANNED.match(path) else hts): return refuse(f"an added line {where} carries a term of a live run")
+                if copies.hit(text): return refuse(f"an added line {where} repeats the text of a private live lesson")
+            if not live:
+                at = (lambda p, b=base: show(p, b)) if push else (lambda p: show(p, "HEAD"))
+                k = origin_class(path, lines, show, at)
+                if k: return refuse(f"{k} {where}")
+        if msg and (has_term(msg, ts) or has_term(msg, hts)): return refuse("a commit message to push carries a term of a live run")
+        if msg and copies.hit(msg): return refuse("a commit message to push repeats the text of a private live lesson")
+    return 0, f"live guard: clean (mode {mode}{note(state)})"
 
 
 def check_msg(text, he=None, today=None):
     he = Path(he or C.HE)
     mode, runs, why = modes(he, None, today)
     if why: return refuse(why)
-    if has_term(text, terms(he, runs)): return refuse("the commit message carries a term of a live run")
-    return 0, "live guard: message clean"
+    hts, state = hub_terms(he)
+    if has_term(text, terms(he, runs)) or has_term(text, hts): return refuse("the commit message carries a term of a live run")
+    if PV.Copies(he).hit(text): return refuse("the commit message repeats the text of a private live lesson")
+    return 0, "live guard: message clean" + note(state)
 
 
 # ---------- start a live run ----------

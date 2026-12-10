@@ -14,12 +14,26 @@ Validation: schema (required fields and types), duplicates (same id, same contes
 in the library or twice in the batch), study line (the contest must be graded: a graded run record, holdout/graded.json,
 or an end date on or before bulk_load.CUTOFF; never a date after today), hold-out names (no hold-out, excluded or
 reserved name unless graded), and the source grade file must exist.
-This changes the library's lessons and notes only. RULES (prompts, drop rule, gate) are never changed here."""
+This changes the library's lessons and notes only. RULES (prompts, drop rule, gate) are never changed here.
+
+ORIGIN (12 Dec 2026; hunt-engine/AUTOPILOT.md hard rule 12; hunt-engine/tools/provenance.py). The public library learns
+only from public contests and public hacks. Before anything else, in BOTH modes, every lesson line must carry
+`origin` practice, shadow or hack-note; a batch with a line that says origin live, says no origin, names a live run or a
+private folder, carries a term of a live run or repeats 12 consecutive words of a private live lesson is REFUSED whole:
+it is moved OUT of the repository into the git-ignored hunt-engine/autopilot/private-live/quarantine/, the library is
+left byte-identical and the log line holds only the batch's fingerprint and the class of the refusal (never its name
+or text). A hack note that says an origin other than hack-note, or fails the same text checks, is never folded and is
+recorded in hacks/rejected.jsonl by fingerprint only. If the origin rule cannot be loaded, nothing is folded (exit 2)."""
 import sys, json, re, shutil, hashlib, datetime as D
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent.parent / "hunt-engine" / "tools"))
+try:
+    import provenance as PV      # the origin rule; without it nothing is folded (fail closed)
+except ImportError:
+    PV = None
 LESSON_FIELDS = {"id": str, "kind": str, "contest": str, "platform": str, "contest_end": str, "finding_id": str, "severity": str,
                  "title": str, "what_went_wrong": str, "fact_lacked": str, "check": str, "source": str, "run_id": str}
 KINDS = {"miss", "false-claim", "lost-to-drop", "hack-shape"}
@@ -38,6 +52,7 @@ class Guards:
     """study line and names, from bulk_load (the loader's own guard) and the runs index"""
     def __init__(self, lib, today):
         self.lib, self.today = lib, today
+        self.he, self.pv = lib.parent / "hunt-engine", {}      # where the private folders are; the origin rule's cache
         import bulk_load as BL
         self.cutoff, self.excluded, self.reserved, self.hold_words = BL.CUTOFF, BL.EXCLUDED, BL.RESERVED_TOKENS, BL.HOLD_WORDS
         g = lib / "holdout/graded.json"
@@ -79,6 +94,12 @@ def check_lesson(e, G, have_ids, have_pairs, have_titles):
     return errs
 
 
+def private_origin(item, G, need_origin=True, only=None):
+    """None, or the class of the origin-rule refusal for this item (never its content)"""
+    if only and isinstance(item, dict) and item.get("origin") not in (None, only): return f"its origin is not {only}"
+    return PV.refuse_reason(item, G.he, need_origin=need_origin, cache=G.pv, hub_names=only != "hack-note")
+
+
 def check_hack(n, G):
     errs = []
     links = n.get("links") or ([n["source_url"]] if n.get("source_url") else [])
@@ -106,6 +127,13 @@ def fold_lessons(lib, G, log, dry):
             entries, errs = [], [f"not JSON lines: {ex}"]
         else:
             errs = [] if entries else ["empty batch"]
+        refused = sorted({w for w in (private_origin(e, G) for e in entries) if w}) if entries else (["not JSON lines: no origin can be read"] if errs != ["empty batch"] else [])
+        if refused:      # never folded, never left where git can see it, never named in the log
+            log.append({"at": G.today, "batch": "inbox/lessons/(name withheld)", "kind": "lessons", "entries": len(entries),
+                        "sha256": hashlib.sha256(batch.read_bytes()).hexdigest()[:16],
+                        "result": "REFUSED: origin rule; library untouched; batch moved out of the repository", "errors": refused})
+            if not dry: PV.quarantine(batch, G.he)
+            continue
         b_ids, b_pairs, b_titles = set(ids), set(pairs), set(titles)
         for i, e in enumerate(entries, 1):
             for x in check_lesson(e, G, b_ids, b_pairs, b_titles): errs.append(f"line {i}: {x}")
@@ -140,6 +168,9 @@ def fold_hacks(lib, G, log, dry):
             n = json.loads(l); errs = check_hack(n, G)
         except ValueError:
             n, errs = {}, ["not JSON"]
+        if n:
+            why = private_origin(n, G, need_origin=False, only="hack-note")
+            if why: n, errs = {}, ["origin rule: " + why]      # the note's protocol and text go nowhere
         (bad if errs else good).append((sha, n, errs))
     row = {"at": G.today, "batch": "inbox/x-hacks.jsonl", "kind": "hack-notes", "entries": len(good) + len(bad), "valid": len(good), "rejected_now": len(bad),
            "errors": [f"{(n.get('protocol') or '?')[:40]}: {'; '.join(e)}" for _, n, e in bad][:20]}
@@ -163,7 +194,7 @@ def fold_hacks(lib, G, log, dry):
 
 def lessons_md(lib, exclude):
     """the lessons reviewers read at the start of a hunt (tools/practice_prep.sh); the target contest's own are left out"""
-    rows = [e for e in load(lib / "lessons.jsonl") if not (exclude and exclude.lower() in e["contest"].lower())]
+    rows = [e for e in load(lib / "lessons.jsonl") if e.get("origin") != "live" and not (exclude and exclude.lower() in e["contest"].lower())]
     print(f"# Lessons from graded runs ({len(rows)})\nEach is a judged bug we missed or lost, the fact we lacked, and the check that would have caught it.\n")
     for e in rows: print(f"- [{e['contest']} {e['finding_id']}] {e['title']}: {e['fact_lacked']} Check: {e['check']}")
 
@@ -174,6 +205,8 @@ def main(argv):
     lib = Path(argv[argv.index("--lib") + 1]).resolve() if "--lib" in argv else HERE.parent
     today = argv[argv.index("--today") + 1] if "--today" in argv else D.date.today().isoformat()
     dry = "--dry" in argv
+    if PV is None:
+        print("REFUSED: the origin rule (hunt-engine/tools/provenance.py) could not be loaded; nothing folded"); return 2
     G = Guards(lib, today); log = []
     n_l = fold_lessons(lib, G, log, dry)
     n_h = fold_hacks(lib, G, log, dry) if "--no-hacks" not in argv else 0
@@ -181,8 +214,9 @@ def main(argv):
         with open(lib / "auto/fold-log.jsonl", "a") as f:
             for r in log: f.write(json.dumps(r) + "\n")
     for r in log: print(json.dumps(r))
-    print(f"lessons folded: {n_l}; hack notes folded: {n_h}; rejected batches: {sum(1 for r in log if str(r.get('result','')).startswith('REJECTED'))}")
-    return 1 if any(str(r.get("result", "")).startswith("REJECTED") for r in log) else 0
+    print(f"lessons folded: {n_l}; hack notes folded: {n_h}; rejected batches: {sum(1 for r in log if str(r.get('result','')).startswith('REJECTED'))}"
+          f"; refused by the origin rule: {sum(1 for r in log if str(r.get('result','')).startswith('REFUSED'))}")
+    return 1 if any(str(r.get("result", "")).startswith(("REJECTED", "REFUSED")) for r in log) else 0
 
 
 if __name__ == "__main__":

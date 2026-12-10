@@ -16,7 +16,10 @@ the full record only in the git-ignored hunt-engine/autopilot/private-live/recor
 from it) and writes to records/ the redacted shape `redact()` makes: the opaque run id (`live-YYYYMMDD-xxxxxxxx`, from
 live_guard.py start), mode and kind live, the seal time, the grade state and the rules version; nothing else (no
 programme, platform, repo, dates, lines, counts, lists, payouts, lessons or sources). A live record whose run id is not
-opaque is refused."""
+opaque is refused.
+Origin rule (12 Dec 2026; AUTOPILOT.md hard rule 12; tools/provenance.py): a record that is NOT a live run's is written
+in full where git can see it, so `add` refuses one that says origin live, names a live run or a private folder, carries
+a term of a live run or repeats a private live lesson (its `lessons`, `notes` and every other string are checked)."""
 import json, re, sys
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 import apcommon as C
@@ -137,10 +140,14 @@ def index():
     return len(rows), len(counted)
 
 
-def add(path, records=None, private=None):
+def add(path, records=None, private=None, he=None):
     r = json.loads(open(path).read()); p = problems(r)
     if p: return p
     if r.get("redacted"): return ["add the full live record; the redacted one is written from it"]
+    if not is_live(r):
+        import provenance as PV
+        why = PV.refuse_reason(r, he or C.HE, need_origin=False)
+        if why: return [f"origin rule: {why}; a practice record is public and carries nothing from a live run"]
     records = records or C.RUNS_INDEX / "records"
     if is_live(r):
         C.write_json((private or PRIVATE_LIVE) / f"{r['run_id']}.json", r)

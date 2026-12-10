@@ -1,6 +1,7 @@
 """Rule changes are adopted only by measurement (TSK, 9 Dec 2026; AUTOPILOT.md step 9).
 
   python3 hunt-engine/tools/rule_candidate.py register <hunt-engine/rule-proposals/<id>/PROPOSAL.json>
+  python3 hunt-engine/tools/rule_candidate.py queue <hunt-engine/rule-proposals/<id>/PROPOSAL.json>
   python3 hunt-engine/tools/rule_candidate.py decide <run record.json> [--dry]
   python3 hunt-engine/tools/rule_candidate.py status
 
@@ -17,11 +18,20 @@ candidate's tuned_on list, both arms sealed in the same commit:
 (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward).
 Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged
 High/Medium in the hunted scope the result is "no contest": the candidate waits for the next unseen graded run.
-A practice run never decides: it can only be where a candidate was tuned."""
+A practice run never decides: it can only be where a candidate was tuned.
+
+ORIGIN (12 Dec 2026; AUTOPILOT.md hard rule 12; tools/provenance.py). The public queue takes proposals from public
+contests and public hacks only. `register` and `queue` (which appends the proposal to rule-proposals/QUEUE.json; the
+queue is no longer edited by hand) REFUSE, in both modes, a PROPOSAL.json that says origin live, says no origin
+(`origin`: practice, shadow or hack-note; the proposals written before 12 Dec 2026 are listed in provenance.py), names
+a live run or a private folder, or whose text or files carry a term of a live run or repeat a private live lesson.
+A proposal that came from a live run or its outcome is held with live_learning.py and read by TSK in the hub."""
 import json, sys
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 import apcommon as C
 import run_record as RR
+import provenance as PV
+from pathlib import Path
 
 
 def cp(arm):
@@ -48,9 +58,38 @@ def decide(cand, rec):
     return "fail", detail
 
 
+def proposal_problem(p, path, he=None):
+    """None, or why this proposal may not enter the public slot or queue (the origin rule; a class, never its text)"""
+    he = Path(he or C.HE); root = he.parent
+    why = PV.origin_problem(p, grandfathered=isinstance(p, dict) and p.get("id") in PV.GRANDFATHERED)
+    if why: return why
+    files = [f for f in sorted(Path(path).parent.glob("*")) if f.is_file() and f.suffix in (".md", ".json", ".txt", ".jsonl", ".py")]
+    files += [root / v["path"] for v in (p.get("replaces") or {}).values() if isinstance(v, dict) and isinstance(v.get("path"), str)]
+    text = "\n".join(f.read_text(errors="replace") for f in dict.fromkeys(files) if f.is_file() and f.stat().st_size < 2_000_000)
+    return PV.text_problem("\n".join(PV.strings(p)) + "\n" + text, he)
+
+
+def queue(path, queue_file=None, he=None, today=None):
+    """append a proposal to the waiting queue, after the origin rule; (exit code, line)"""
+    try: p = json.loads(Path(path).read_text())
+    except (OSError, ValueError): return 1, "REFUSED: the proposal cannot be read"
+    why = proposal_problem(p, path, he)
+    if why: return 2, f"REFUSED: origin rule: {why}; a proposal from a live run is held with live_learning.py, never queued"
+    if not p.get("id"): return 1, "REFUSED: id missing"
+    qf = Path(queue_file or C.HE / "rule-proposals/QUEUE.json"); q = C.load_json(qf, {}) or {}
+    if any(e.get("id") == p["id"] for e in q.get("queue") or []): return 1, f"REFUSED: {p['id']} is already in the queue"
+    try: rel = Path(path).resolve().relative_to(C.ROOT).as_posix()
+    except ValueError: rel = str(path)
+    q.setdefault("queue", []).append({"id": p["id"], "proposal": rel, "queued_on": today or C.today(), "origin": p.get("origin") or "practice"})
+    C.write_json(qf, q)
+    return 0, f"queued {p['id']}"
+
+
 def main(argv):
     r = C.rules()
     cmd = argv[0] if argv else "status"
+    if cmd == "queue" and len(argv) == 2:
+        code, line = queue(argv[1]); print(line); return code
     if cmd == "status":
         print(json.dumps({"rules_version": r.get("rules_version"), "candidate": r.get("candidate")}, indent=1)); return 0
     if cmd == "register":
@@ -59,6 +98,8 @@ def main(argv):
         miss = [k for k in ("id", "weakness", "from_run", "tuned_on", "replaces", "condition") if not p.get(k)]
         miss += [f"{k}: {v.get('path')} missing" for k, v in (p.get("replaces") or {}).items() if k not in r["current"] or not (C.ROOT / v.get("path", "")).exists()]
         if miss: print("REFUSED: " + "; ".join(miss)); return 1
+        why = proposal_problem(p, argv[1])
+        if why: print(f"REFUSED: origin rule: {why}; a proposal from a live run is held with live_learning.py, never registered"); return 2
         r["candidate"] = {**{k: p[k] for k in ("id", "weakness", "from_run", "tuned_on", "replaces", "condition")}, "proposal": argv[1], "registered_on": C.today(), "tries": 0}
         C.write_json(C.RULES_FILE, r); print(f"registered {p['id']}"); return 0
     if cmd == "decide":

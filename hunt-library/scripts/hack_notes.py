@@ -8,7 +8,10 @@
       The "recent hacks" list reviewers read at the start of a hunt. For a sealed blind run pass --before <the day the
       contest ended>: a hack that happened after the contest would leak hindsight into the score.
 A note is free text: {"links": [...], "date": "YYYY-MM-DD", "protocol", "loss_usd", "what_went_wrong", "guessed_type",
-"code_kind": [...], "vulnerable_ref"}; the older inbox keys (source_url, date_of_incident, root_cause) are read too."""
+"code_kind": [...], "vulnerable_ref"}; the older inbox keys (source_url, date_of_incident, root_cause) are read too.
+Origin rule (12 Dec 2026; hunt-engine/tools/provenance.py): a note that says an origin other than hack-note, names a
+live run or a private folder, carries a term of a live run or repeats a private live lesson is never folded (counted
+as `refused`); if the rule cannot be loaded, nothing is folded."""
 import sys, json, re, datetime as D
 from pathlib import Path
 LIB = Path(__file__).resolve().parent.parent
@@ -35,9 +38,15 @@ def slug(s): return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
 def load(p): return [json.loads(l) for l in open(p) if l.strip()] if p.exists() else []
 
 def fold():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "hunt-engine" / "tools"))
+    try: import provenance as PV
+    except ImportError: sys.exit("REFUSED: the origin rule (hunt-engine/tools/provenance.py) could not be loaded; nothing folded")
+    he, cache, refused = LIB.parent / "hunt-engine", {}, 0
     cards = json.loads((LIB / "findings-v2/patterns.json").read_text())["patterns"]
     have = {n["key"]: n for n in load(NOTES)}; new, shapes = 0, []
     for raw in load(INBOX):
+        if not isinstance(raw, dict) or raw.get("origin") not in (None, "hack-note") or PV.refuse_reason(raw, he, need_origin=False, cache=cache, hub_names=False):
+            refused += 1; continue
         n = norm(raw)
         if not n["key"]: continue
         if n["key"] in have:
@@ -52,7 +61,7 @@ def fold():
     NOTES.parent.mkdir(exist_ok=True); NOTES.write_text("".join(json.dumps(n) + "\n" for n in sorted(have.values(), key=lambda x: x["date"])))
     if shapes:
         with open(LIB / f"proposals/{D.date.today().isoformat()}-hacks.jsonl", "a") as f: f.write("".join(json.dumps(s) + "\n" for s in shapes))
-    print(json.dumps({"notes": len(have), "new": new, "new_shape_proposals": len(shapes)}))
+    print(json.dumps({"notes": len(have), "new": new, "new_shape_proposals": len(shapes), "refused": refused}))
 
 def recent(before, days):
     end = D.date.fromisoformat(before) if before else D.date.today(); start = end - D.timedelta(days=days)

@@ -16,6 +16,7 @@ import run_record as RR
 import hub_outcomes as O
 import hub_submissions as S
 import hub_pull as HP
+import hub_lessons as HLS
 import test_live_seal as T
 
 TODAY, RUN_ID, LIVE_MODE, PRACTICE_MODE = T.TODAY, T.RUN_ID, T.LIVE_MODE, T.PRACTICE_MODE
@@ -42,6 +43,8 @@ class Base(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root, self.he = T.make_repo(self.tmp.name, self.mode)
         if self.mode is LIVE_MODE: self.run = T.make_live_run(self.he)
+        # an ordinary night: step 0 pulled the hub's lessons, so the term file is fresh (here: no lessons yet)
+        C.write_json(self.he / "autopilot/private-outcomes/live-terms.json", {"pulled_at": TODAY + "T21:30:00Z", "names": [], "terms": []})
 
     def tearDown(self): self.tmp.cleanup()
 
@@ -177,7 +180,12 @@ class PracticeNightUnchanged(Base):
     mode = PRACTICE_MODE
 
     def test_every_learning_path_may_be_committed_and_pushed(self):
-        for rel in FREE_TEXT_PATHS: self.stage(rel, PARAPHRASE)
+        # 12 Dec 2026: a lesson line, a rule proposal and a queue entry must say where they come from (hard rule 12)
+        lesson = json.dumps({"id": "L-sample-1", "origin": "practice", "what_went_wrong": PARAPHRASE}) + "\n"
+        gated = {"hunt-library/inbox/lessons/2026-12-11-sample.jsonl": lesson, "hunt-library/lessons.jsonl": lesson,
+                 "hunt-engine/rule-proposals/RC-20261211-sample/PROPOSAL.json": json.dumps({"id": "RC-20261211-sample", "origin": "practice", "weakness": PARAPHRASE}),
+                 "hunt-engine/rule-proposals/QUEUE.json": json.dumps({"queue": [{"id": "RC-20261211-sample", "origin": "practice"}]})}
+        for rel in FREE_TEXT_PATHS: self.stage(rel, gated.get(rel, PARAPHRASE))
         self.assertEqual(self.chk(), (0, "live guard: clean (mode practice)"))
         git(self.root, "commit", "-q", "-m", "Nightly: lessons folded"); self.assertEqual(self.chk(push=True)[0], 0)
 
@@ -207,8 +215,9 @@ class ShortNames(unittest.TestCase):
     def tearDown(self): self.tmp.cleanup()
 
     def staged(self, text):
-        p = self.root / "hunt-library/lessons.jsonl"; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
-        git(self.root, "add", "hunt-library/lessons.jsonl")
+        # free text is staged in the progress file: a line of lessons.jsonl must now be a lesson with an origin (hard rule 12)
+        p = self.root / "hunt-engine/PROGRESS.md"; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
+        git(self.root, "add", "hunt-engine/PROGRESS.md")
         return G.check(he=self.he, today=TODAY)
 
     def test_whole_word_any_case(self):
@@ -340,7 +349,7 @@ class ToTheHub(unittest.TestCase):
         self.assertEqual((method, path), ("POST", "/v1/council/participant/outcomes/ack"))
         self.assertEqual(set(body), {"items"}); self.assertEqual(set(body["items"][0]), {"package_key", "lesson_text"})   # the hub API is unchanged
         text = body["items"][0]["lesson_text"]
-        self.assertTrue(text.startswith("SAMPLE night lesson: read the known issues first.\n\n" + LL.HEAD)); self.assertLessEqual(len(text), O.MAX_LESSON)
+        self.assertTrue(text.startswith("SAMPLE night lesson: read the known issues first.\n\n" + HLS.terms_block(None, "t") + "\n\n" + LL.HEAD)); self.assertLessEqual(len(text), O.MAX_LESSON)
         self.assertEqual([(i["kind"], i["text"]) for i in LL.parse(text)[RUN_ID]], [("lesson", LESSON), ("rule-proposal", PROPOSAL)])
         self.assertNotIn("secret_hex", text)                                   # the seal block is not part of the lesson
         # the next night: hub_lessons.py brings the lesson back and `restore` rebuilds the private file
@@ -359,7 +368,7 @@ class ToTheHub(unittest.TestCase):
         O.hubhttp.call = lambda m, p, b=None: (sent.append(b), (True, {"acknowledged": [i["package_key"] for i in b["items"]]}))[1]
         self.assertEqual(O.ack(priv, self.d / "nowhere")[:2], (2, 0))
         got = {i["package_key"]: i["lesson_text"] for i in sent[0]["items"]}
-        self.assertEqual(got["sample-a.c-01"], "SAMPLE plain"); self.assertEqual(got["sample-b.c-01"], "L" * (O.MAX_LESSON - 20))
+        self.assertEqual(got["sample-a.c-01"], "SAMPLE plain\n\n" + HLS.terms_block(None, "t"));   # 12 Dec: the title, for the guard's term list self.assertEqual(got["sample-b.c-01"], "L" * (O.MAX_LESSON - 20))
 
 
 class LedgerMoney(unittest.TestCase):
