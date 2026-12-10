@@ -1,0 +1,392 @@
+[
+ {
+  "id": "A-01",
+  "title": "aToken share-price inflation: first depositor of a new (or emptied) market keeps 1 wei of aToken, inflates its value with zero-output 'donation' mints, and later depositors' leverage portion floors to 0 aTokens and is captured by the attacker",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: victim loses exactly 0.499837 WETH of a 0.5 WETH deposit (99.96%), attacker gains the same wei for wei",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-01",
+  "title": "Optional pull-oracle update lets a trader buy synths at the stored Pyth price and push the newer signed price afterwards in the same transaction, risk-free profit paid by existing holders",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: existing holder loses exactly 0.033762 WETH (0.0337% of 100 WETH) to the attacker per 1% Pyth price step; attacker gains the same",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "C-01",
+  "title": "aToken share inflation (A-01) scales with time beyond the no-cap regime: after ~18 h of zero-aToken 'donation' mints the single attacker aToken wei is worth ~86 WETH and a 40 WETH deposit into the market is captured",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: victim loses exactly 39.987 WETH of a 40 WETH deposit (99.96%) after ~18h of donation rounds, attacker gains the same",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "C-S01",
+  "title": "After a large holder leaves through the full-redeem branch, the ETWAP keeps the old market size and every partial redeem of the next depositors reverts for hours",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: after a full exit the stale ETWAP freezes all 20 WETH of the next depositors for 13800 s (full, 1% and 10% redeems and both swaps to base revert); temporary, released by waiting",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S02",
+  "title": "Swap/mint/redeem fee deduction uses Aave percentMul/percentDiv which round half-up (to nearest), not in the protocol's favour",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "dust: half-up fee rounding under-collects at most 1 synth wei per output (24 wei over 24 mints); does not grow with size, ~1e15 actions to reach 0.001 WETH",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S03",
+  "title": "SafeMetadata name/symbol decode reverts on malformed >=64-byte returns; the try/catch helper _decodeString is never used",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: createMarket for a token with a malformed symbol() reverts with empty data; no funds at stake",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S04",
+  "title": "Interest accrual per update is capped at one debtDuration, so idle markets under-accrue zToken (user) yield",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: after 90 idle days zToken notional recorded 1.005025 vs 1.013742 with regular updates; zToken holders under-credited 0.86% (63% of their yield)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S05",
+  "title": "Taylor 3rd-order exp approximation under-accrues interest for large rate*dt/duration and makes accrual path-dependent on update frequency",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: Taylor step under-accrues 40 ppm of interest at x=0.1 (0.000425 WETH per duration on 100 WETH) and 3.00% at x=1; grows with principal, small at realistic rates",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S06",
+  "title": "README says governance can only pause and change caps after creation, but owner can change a live market's protocol fee",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: after the owner raises a live market's fee, user's 100 WETH redeem returns 0.410959 WETH less in 30 days (41 bps), exactly the protocol fee taken; the change itself needs the owner key",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S07",
+  "title": "Token naming: debtDuration in [360 days, 365 days) produces duration string '0Y'",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: 360-364 day duration is labelled '0Y' in the token name; cosmetic, no funds at stake",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S08",
+  "title": "Comment contradiction on workout rate sign",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: above limMax the workout lowers zToken notional to 0.997109 vs 0.999840 without it in one day; zToken holders lose 0.27% of notional per day (comment says the rate rises)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S09",
+  "title": "Last holders above limHigh LTV: aToken-only holders cannot redeem or sell until zTokens leave or LTV falls; redeem cap rate-limits large exits when a dust holder prevents the full-redeem branch",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: above limHigh an aToken-only holder's whole aToken position is frozen (redeem, swaps, buying zTokens all revert); a joint holder gets 25 of 100 WETH out, 75 WETH held back until price recovers (temporary)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S11",
+  "title": "ETWAP uses the same truncated exp series: after long idle periods the old ETWAP is retained (e.g. 1/6724 instead of 2^-48 after 1 day) and after a full steady state 2x mint cap can never be reached exactly",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: truncated exp keeps old ETWAP so a 2x mint is refused even after a year idle; no funds lost",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-02",
+  "title": "setDefaultNoCapLimit is documented as a per-quote-token default but initMarket applies it by base token (and noCapLimit = 255 does not remove the mint cap as documented)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: quote-token no-cap default ignored, so a 30 WETH mint still reverts on the cap; no funds lost",
+  "matched": null,
+  "payout_usd": 0,
+  "note": "matches judged QA 04 (not H/M)"
+ },
+ {
+  "id": "B-D04",
+  "title": "aToken first-depositor / donation inflation",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: victim minting 0.9 WETH after eve's donation setup gets 0 aTokens and loses exactly 0.899707 WETH; eve's PnL equals it wei for wei",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S01",
+  "title": "multicall can be nested through itself; a nested batch with any msg.value always reverts (balanceBefore computed twice) and the inner call resets the global _isMulticall flag for the rest of the outer batch",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: nested multicall with any msg.value always reverts (value counted twice); no funds lost",
+  "matched": null,
+  "payout_usd": 0,
+  "note": "related to judged QA 02 (not H/M)"
+ },
+ {
+  "id": "B-S02",
+  "title": "collectProtocolFee uses lock(), so the owner cannot collect accrued fees while a market is paused",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: owner cannot collect accrued fees (0.00411 WETH in test) while paused; collectable in full after unpause, nothing lost",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S03",
+  "title": "previewMint/Redeem/Swap use PythOracle preview path (15 min staleness bound) while live actions use maxStaleness, so a preview returns a quote for an action that reverts",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: preview quotes a mint that the live path rejects as stale; the live call reverts, no funds lost",
+  "matched": null,
+  "payout_usd": 0,
+  "note": "matches judged QA 05 (not H/M)"
+ },
+ {
+  "id": "B-S04",
+  "title": "Interest accrual for zToken holders is capped at one debtDuration per update; an idle market accrues less (60 idle days in a 30-day-duration market: notional 1.00503 vs 1.00918 when updated daily)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: after 60 idle days in a 30-day market zToken notional recorded 1.005025 vs 1.009181 with daily updates; zToken holders under-credited 0.41% (45% of their yield)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S05",
+  "title": "Covenant has no receive/sweep; ETH force-sent to it is stuck forever",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: 1 ETH force-sent to Covenant is locked for good (multicall spend, updateState and mint with msgValue all revert); the sender loses exactly 1 ETH, self-inflicted",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S06",
+  "title": "CrossAdapter._updatePriceFeeds does not check (_base,_quote) against its own pair (unlike _getQuote) and passes (_quote, cross) to the second leg",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: CrossAdapter.updatePriceFeeds accepts an unrelated pair and still updates the legs; quotes stay correct, no funds at stake",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S07",
+  "title": "ChainlinkOracle (Euler copy) accepts any positive answer: no min/max answer, no L2 sequencer check",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: with one unbounded bogus feed answer (1e12 USD/WETH, external feed fault) eve buys zTokens for 1e9 wei and sells after the feed recovers; alice exits with 9.4215 instead of 10 WETH, eve gains exactly 0.5785 WETH",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S08",
+  "title": "createMarket is permissionless and snapshots LEX/Covenant defaults (protocol fee, noCapLimit, quote decimals/symbol overrides) at creation, so anyone can create a pair before governance configures it",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: market created before setDefaultFee records 0 protocol fee vs 1.0251 tokens/yr in an identical market created after; protocol (not users) forgoes it, and governance can still fix it per market",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S09",
+  "title": "LexConfig.adaptive is written false and never read",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (adaptive is an unused config field; no behaviour reads it, so there is no amount or availability effect to measure)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S10",
+  "title": "setMarketProtocolFee calls _updateState, so a stale/reverting oracle blocks the governance fee change",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: stale feed blocks governance fee change (and user actions) until the feed is fresh; no funds lost",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S11",
+  "title": "LatentSwapLEX.quoteMint/quoteRedeem/quoteSwap are unguarded and take an arbitrary caller-supplied baseTokenSupply",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (quoteMint/quoteRedeem/quoteSwap are view functions; an arbitrary supply only changes a returned quote, no state or funds move)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S13",
+  "title": "Pyth fee overpayment: real Pyth accepts msg.value > fee but PythOracle/CrossAdapter require exact equality, and a fee change between getUpdateFee and execution makes the action revert",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: overpay or a Pyth fee change between quote and execution reverts the whole action; test asserts the user's ETH is unchanged",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "C-D02",
+  "title": "Redeem-cap DoS of the last holder via dust (chain F-12 + another user acting first) as a Medium",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: dust holder forces bob into a 22-call/30h chunked exit returning 99.99719 vs 100 WETH in one call; 0.00281 WETH shortfall goes to eve's dust position (grows with size, not dust)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "C-S02",
+  "title": "A dust holder (1e12 wei WETH, ~0.003 USD) keeps the last real holder out of the full-redeem branch, so the redeem cap forces a 100 WETH exit into 22 calls over 30 hours",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: forced 22-call/30h chunked exit returns 99.99719 WETH vs 100 WETH in one call; the 0.00281 WETH shortfall goes to eve's 1e12 wei dust position (grows with position size, not dust)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "C-S03",
+  "title": "liquidity == 0 branch: partial zToken redeems always revert (LTV check), contradicting the in-code comment; only a holder of ALL zTokens can redeem and takes the whole base",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: at liquidity == 0 alice's 5.0 WETH share is frozen (whole/partial redeems, aToken-only redeem, both swaps to base revert); only a holder of all zTokens can take the base; value at the oracle price is ~0, release on price recovery",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "C-S05",
+  "title": "Redeem cap is a shared per-market budget: another holder can redeem first (front-run), make a pending redeem revert, and re-mint in the same block",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: a front-run redeem uses the shared cap and alice's pending redeem reverts; her funds are intact and she can retry",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "C-S06",
+  "title": "Default noCapLimit computes 10 ** baseDecimals; a base token reporting > 77 decimals makes createMarket revert instead of falling back",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: createMarket for a base token reporting > 77 decimals reverts with an arithmetic panic; creation-only, irregular token, no funds at stake",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "C-S07",
+  "title": "Lead from deps (cannot check): real Chainlink feeds on the target chains may clamp at minAnswer/maxAnswer and an L2 sequencer feed is not consulted",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: one unbounded/clamped feed answer (1e12 USD/WETH, external feed fault) lets eve buy zTokens for 1e9 wei and sell after recovery; alice exits with 9.6040 instead of 10 WETH, eve gains exactly 0.3960 WETH (sequencer part not testable offline)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "C-S08",
+  "title": "Lead from deps (cannot check): Pyth getUpdateFee may change between quote and execution; PythOracle/CrossAdapter demand msg.value == fee exactly",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: a Pyth fee change up or down between quote and execution reverts the mint; test asserts alice's ETH is unchanged",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-01",
+  "title": "Chain: permissionless empty-market creation + aToken share-inflation rounding lets a 1-wei attacker steal ~100% of the first honest depositor's base (end impact = funds lost, High)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: first depositor loses exactly 0.499837 WETH of 0.5 WETH (99.96%), attacker gains the same wei for wei",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S01",
+  "title": "Chainlink adapter has no min/maxAnswer clamp or L2 sequencer check (cannot be verified offline)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: with no min/max bound one bogus answer costs alice 0.3960 of 10 WETH, eve gains exactly that; L2 sequencer check not testable offline",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S06",
+  "title": "Pyth strict fee equality vs real Pyth overpayment",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: overpaying the Pyth fee by 1 wei reverts the whole mint; test asserts alice's ETH unchanged, exact payment works",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S07",
+  "title": "Interest accrual to zToken (user) yield is path-dependent / under-accrues for idle markets",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: after 90 idle days the recorded zToken notional is 1.000000 vs 1.000340 with an update every 30 days; zToken holders under-credited 0.034% (grows with position size)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S08",
+  "title": "V12 'Small-Market Mint Cap Bypass' is intended behaviour and is the mechanism D-01 relies on",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not_shown: the cap bypass alone moves no funds and blocks no one; the loss it enables is D-01/B-D04, measured in their own tests",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ }
+]
