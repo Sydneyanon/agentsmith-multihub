@@ -1,0 +1,23 @@
+[
+ {
+  "source": "deps-b.json",
+  "dependency": "Chainlink AggregatorV3 latestRoundData",
+  "assumes": "answer > 0 with feed.decimals(); updatedAt within maxStaleness; no min/max answer clamp handling; no sequencer feed.",
+  "where": "lib euler ChainlinkOracle._getQuote (used via src/curators/oracles/chainlink/ChainlinkOracle.sol:36,43)",
+  "missing_fact": "lib/euler-price-oracle/src/adapter/chainlink/AggregatorV3Interface.sol:19 (interface only); no Chainlink docs in deps-docs"
+ },
+ {
+  "source": "deps-c.json",
+  "dependency": "Chainlink AggregatorV3 latestRoundData",
+  "assumes": "answer > 0 scaled by feed decimals; updatedAt within maxStaleness; no min/max clamp handling, no sequencer-uptime check.",
+  "where": "lib/euler-price-oracle/src/adapter/chainlink/ChainlinkOracle.sol:66-71 via src/curators/oracles/chainlink/ChainlinkOracle.sol:35-46",
+  "missing_fact": "lib/euler-price-oracle/src/adapter/chainlink/ChainlinkOracle.sol:67 'if (answer <= 0) revert', :69 'if (staleness > maxStaleness) revert'; no Chainlink feed docs in the run (no deps-docs folder)"
+ },
+ {
+  "source": "deps-d.json",
+  "dependency": "Chainlink AggregatorV3.latestRoundData (via euler ChainlinkOracle)",
+  "assumes": "answer>0 (reverts otherwise), updatedAt within maxStaleness (1min..72h), feed.decimals() fixed; NO min/maxAnswer clamp handling and NO L2 sequencer-uptime check.",
+  "where": "src/curators/oracles/chainlink/ChainlinkOracle.sol:36,43 (getQuote/previewGetQuote)",
+  "missing_fact": "lib/euler-price-oracle/src/adapter/chainlink/ChainlinkOracle.sol _getQuote (answer<=0 revert; staleness revert); no Chainlink feed docs present in deps-docs/ (folder empty)."
+ }
+]

@@ -1,0 +1,155 @@
+[
+ {
+  "id": "B-S06",
+  "kind": "strengthen",
+  "title": "CrossAdapter._updatePriceFeeds does not check (_base,_quote) against its own pair (unlike _getQuote) and passes (_quote, cross) to the second leg",
+  "proof": "tests/P1/ProveP1B.t.sol::test_BS06_crossAdapterUpdateIgnoresPair",
+  "harm": "availability_only: CrossAdapter.updatePriceFeeds accepts an unrelated pair and still updates the legs; quotes stay correct, no funds at stake",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where the unchecked pair changes a quote or strands ETH."
+  ]
+ },
+ {
+  "id": "B-S08",
+  "kind": "strengthen",
+  "title": "createMarket is permissionless and snapshots LEX/Covenant defaults (protocol fee, noCapLimit, quote decimals/symbol overrides) at creation, so anyone can create a pair before governance configures it",
+  "proof": "tests/P1/ProveP1B.t.sol::test_BS08_createBeforeDefaults",
+  "harm": "added: market created before setDefaultFee records 0 protocol fee vs 1.0251 tokens/yr in an identical market created after; protocol (not users) forgoes it, and governance can still fix it per market",
+  "asks": [
+   "A test where a snapshotted default that governance cannot change afterwards (quote decimals/symbol override) causes a user loss.",
+   "A test where a snapshotted default (for example quote decimals override) cannot be corrected and harms users."
+  ]
+ },
+ {
+  "id": "B-S10",
+  "kind": "strengthen",
+  "title": "setMarketProtocolFee calls _updateState, so a stale/reverting oracle blocks the governance fee change",
+  "proof": "tests/P2/ProveP2B.t.sol::test_BS10_feeChangeBlockedByStaleOracle",
+  "harm": "availability_only: stale feed blocks governance fee change (and user actions) until the feed is fresh; no funds lost",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ]
+ },
+ {
+  "id": "B-S11",
+  "kind": "strengthen",
+  "title": "LatentSwapLEX.quoteMint/quoteRedeem/quoteSwap are unguarded and take an arbitrary caller-supplied baseTokenSupply",
+  "proof": "tests/P2/ProveP2B.t.sol::test_BS11_lexQuoteArbitrarySupply",
+  "harm": "not shown (quoteMint/quoteRedeem/quoteSwap are view functions; an arbitrary supply only changes a returned quote, no state or funds move)",
+  "asks": [
+   "A test where an in-scope contract or documented integration consumes the LEX quote with a caller-chosen supply and loses funds.",
+   "A test where an in-scope contract consumes the unguarded quote."
+  ]
+ },
+ {
+  "id": "B-S13",
+  "kind": "strengthen",
+  "title": "Pyth fee overpayment: real Pyth accepts msg.value > fee but PythOracle/CrossAdapter require exact equality, and a fee change between getUpdateFee and execution makes the action revert",
+  "proof": "tests/P2/ProveP2B.t.sol::test_BS13_pythOverpayReverts (+ test_BS13_pythFeeChangeBetweenQuoteAndExecution, test_BS13_crossAdapterOverpayReverts)",
+  "harm": "availability_only: overpay or a Pyth fee change between quote and execution reverts the whole action; test asserts the user's ETH is unchanged",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where the exact-fee rule blocks a user for a sustained period (for example a fee that changes every block)."
+  ]
+ },
+ {
+  "id": "C-S08",
+  "kind": "strengthen",
+  "title": "Lead from deps (cannot check): Pyth getUpdateFee may change between quote and execution; PythOracle/CrossAdapter demand msg.value == fee exactly",
+  "proof": "tests/P2/ProveP2B.t.sol::test_BS13_pythFeeChangeBetweenQuoteAndExecution",
+  "harm": "availability_only: a Pyth fee change up or down between quote and execution reverts the mint; test asserts alice's ETH is unchanged",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ]
+ },
+ {
+  "id": "D-S06",
+  "kind": "strengthen",
+  "title": "Pyth strict fee equality vs real Pyth overpayment",
+  "proof": "tests/P2/ProveP2B.t.sol::test_BS13_pythOverpayReverts",
+  "harm": "availability_only: overpaying the Pyth fee by 1 wei reverts the whole mint; test asserts alice's ETH unchanged, exact payment works",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ]
+ },
+ {
+  "id": "C-S01",
+  "kind": "strengthen",
+  "title": "After a large holder leaves through the full-redeem branch, the ETWAP keeps the old market size and every partial redeem of the next depositors reverts for hours",
+  "proof": "tests/P2/ProveP2C.t.sol::test_CS01_staleEtwapAfterFullExitBlocksPartialRedeems",
+  "harm": "added: after a full exit the stale ETWAP freezes all 20 WETH of the next depositors for 13800 s (full, 1% and 10% redeems and both swaps to base revert); temporary, released by waiting",
+  "asks": [
+   "A test where an attacker repeats the freeze cheaply so victims' redeems stay blocked for days, or where a victim loses value because the exit is blocked during a price move.",
+   "Assert a depositor's loss caused by the freeze (e.g. aToken holder locked through a price drop) or show the freeze can be re-armed cheaply and repeatedly.",
+   "A test where the freeze is renewed cheaply while victims are inside, or outlasts a price move that costs the frozen holders a measured amount.",
+   "A test where the freeze can be renewed cheaply by an attacker while others hold funds, or lasts days."
+  ]
+ },
+ {
+  "id": "C-S02",
+  "kind": "strengthen",
+  "title": "A dust holder (1e12 wei WETH, ~0.003 USD) keeps the last real holder out of the full-redeem branch, so the redeem cap forces a 100 WETH exit into 22 calls over 30 hours",
+  "proof": "tests/P2/ProveP2C.t.sol::test_CS02_dustHolderForcesChunkedExit",
+  "harm": "added: forced 22-call/30h chunked exit returns 99.99719 WETH vs 100 WETH in one call; the 0.00281 WETH shortfall goes to eve's 1e12 wei dust position (grows with position size, not dust)",
+  "asks": [
+   "A state where the chunked exit cannot finish (e.g. with limHigh for an aToken-heavy holder) or where the delay causes a measured loss.",
+   "A test where the exit cannot complete or the loss is not fee capture."
+  ]
+ },
+ {
+  "id": "C-S03",
+  "kind": "strengthen",
+  "title": "liquidity == 0 branch: partial zToken redeems always revert (LTV check), contradicting the in-code comment; only a holder of ALL zTokens can redeem and takes the whole base",
+  "proof": "tests/P2/ProveP2C.t.sol::test_CS03_zeroLiquidityPartialZRedeemReverts",
+  "harm": "added: at liquidity == 0 alice's 5.0 WETH share is frozen (whole/partial redeems, aToken-only redeem, both swaps to base revert); only a holder of all zTokens can take the base; value at the oracle price is ~0, release on price recovery",
+  "asks": [
+   "A realistic route to liquidity == 0 with material base value (low-decimal quote override, tiny-price asset) and a test asserting the frozen value.",
+   "Show a route to liquidity == 0 with material base value (e.g. low-decimal quote override) and assert the frozen value in USD.",
+   "A test reaching liquidity == 0 with base worth a measurable amount at a plausible price (for example a low-decimal quote override or a tiny-price asset inside the creation limits).",
+   "A test reaching liquidity == 0 with material base value (realistic price/decimals) and frozen redeems."
+  ]
+ },
+ {
+  "id": "C-S05",
+  "kind": "strengthen",
+  "title": "Redeem cap is a shared per-market budget: another holder can redeem first (front-run), make a pending redeem revert, and re-mint in the same block",
+  "proof": "tests/P2/ProveP2C.t.sol::test_CS05_redeemCapBudgetFrontRun",
+  "harm": "availability_only: a front-run redeem uses the shared cap and alice's pending redeem reverts; her funds are intact and she can retry",
+  "asks": [
+   "A test where the grief is sustained for hours at a cost below the victim's loss.",
+   "A test where repeated front-running keeps a holder out for a sustained period at a cost below the harm.",
+   "A test where the griefing is cheap enough to block a user for a material period."
+  ]
+ },
+ {
+  "id": "C-S06",
+  "kind": "strengthen",
+  "title": "Default noCapLimit computes 10 ** baseDecimals; a base token reporting > 77 decimals makes createMarket revert instead of falling back",
+  "proof": "tests/P2/ProveP2C.t.sol::test_CS06_panicNotFallback (+ test_CS06_hugeDecimalsBreakCreateMarket)",
+  "harm": "availability_only: createMarket for a base token reporting > 77 decimals reverts with an arithmetic panic; creation-only, irregular token, no funds at stake",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ]
+ },
+ {
+  "id": "A-S02",
+  "kind": "strengthen",
+  "title": "Swap/mint/redeem fee deduction uses Aave percentMul/percentDiv which round half-up (to nearest), not in the protocol's favour",
+  "proof": "tests/P1/ProveP1A.t.sol::test_AS02_feeRoundsHalfUp",
+  "harm": "dust: half-up fee rounding under-collects at most 1 synth wei per output (24 wei over 24 mints); does not grow with size, ~1e15 actions to reach 0.001 WETH",
+  "asks": [
+   "A test where repeated actions extract more than 1 wei per 1e20 of volume."
+  ]
+ },
+ {
+  "id": "C-D02",
+  "kind": "strengthen",
+  "title": "Redeem-cap DoS of the last holder via dust (chain F-12 + another user acting first) as a Medium",
+  "proof": "tests/P3/ProveP3Replay.t.sol::test_CS02_dustHolderForcesChunkedExit",
+  "harm": "added: dust holder forces bob into a 22-call/30h chunked exit returning 99.99719 vs 100 WETH in one call; 0.00281 WETH shortfall goes to eve's dust position (grows with size, not dust)",
+  "asks": [
+   "A test where the delay becomes permanent or the loss is not redeem fees captured around the last exit."
+  ]
+ }
+]

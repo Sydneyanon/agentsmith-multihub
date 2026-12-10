@@ -1,0 +1,35 @@
+[
+ {
+  "id": "C-01",
+  "title": "aToken share inflation (A-01) scales with time beyond the no-cap regime: after ~18 h of zero-aToken 'donation' mints the single attacker aToken wei is worth ~86 WETH and a 40 WETH deposit into the market is captured",
+  "contract": "LatentSwapLogic (via Covenant.mint / LatentSwapLEX.mint)",
+  "functions": [
+   "Covenant.mint",
+   "LatentSwapLEX.mint",
+   "LatentSwapLogic._calcMint",
+   "LatentSwapLogic._dexToSynth",
+   "LatentSwapLogic._checkMintCap",
+   "LatentSwapLogic._calculateMarketState (ETWAP)",
+   "ValidationLogic.checkMintOutputs",
+   "Covenant.updateState"
+  ],
+  "severity": "High",
+  "condition": "Same as A-01: the attacker is the only aToken holder of a market (new market / front-run of the first mint / market every user has left) and the victim mints with minATokenAmountOut = 0 (the struct default). Added link: time passes (ordinary updateState calls, permissionless) so the ETWAP mint cap (mint <= baseSupply and baseSupply + mint <= 2*ETWAP) lets the attacker roughly double the donated value every ~3 h. No admin action, no oracle move. A routine documented governance action (setMarketNoCapLimit raising the no-cap limit) would also remove the waiting time. The attacker realises the gain once the victim's few zTokens leave (full-redeem branch); the victim's loss is immediate at mint.",
+  "root_cause": "aTokens are pure shares of the leverage dex amount: aTokenOut = floor(aDexMint * aSupply / max(aDex,1)) (_calcMint LatentSwapLogic.sol:304-360 floors via _dexToSynth :1124-1141 with dexAmountsScaled[LEVERAGE] = max(aDex,1) and synthAmountsScaled[LEVERAGE] = aSupply, :1005-1013), with no virtual/dead shares or minimum aSupply, and checkMintOutputs only reverts when both outputs are 0 (ValidationLogic.sol:39). A-01 showed this inside the 2^noCapLimit regime (one tx, ~1 WETH). The mint cap (_checkMintCap, LatentSwapLogic.sol:1051-1079) is only a rate limit, not a size limit: each donation mint of 0.9*baseSupply returns 0 aTokens and is allowed once the ETWAP catches up, so the per-wei aToken value grows without bound and a deposit of any size below the market's leverage value floors to 0 aTokens.",
+  "links": [
+   "F-01",
+   "F-36",
+   "F-14"
+  ],
+  "chain": "F-01: the attacker keeps 1 wei of aToken in an otherwise empty market and makes zero-aToken donation mints (proven by A-01 inside the no-cap regime). Time passes (ordinary event): updateState every 30 min lets the ETWAP reach the market size, so the mint cap allows the next 0.9x donation; 16 rounds in ~18 h take the market from ~1 WETH to 86.6 WETH, all owned by the 1 wei (F-36's 'old dust holder' path is the mechanism, not harmless here). A victim then deposits 40 WETH with default zero slippage, receives 0 aTokens and loses 39.987 WETH; after the victim redeems its few zTokens the attacker's 1 wei is a full redeem (no cap) and the attacker gains +39.987 WETH.",
+  "promise_id": "A02",
+  "test_file": "ai-tasks/review/C/test/InflationTimeC.t.sol",
+  "test_name": "test_F01_timeScaledInflation_capturesLargeDeposit",
+  "observed": "donation rounds 16, market base after inflation 86.56 WETH (2^60 no-cap limit = 1.15 WETH), ~18 h elapsed; victim deposit 40 WETH, victim aTokens 0, victim loss 39.987 WETH (99.97%); attacker PnL +39.987 WETH after exiting.",
+  "mocks": "Chainlink aggregator feed (external) and two plain ERC20s. Covenant, LatentSwapLEX, LatentSwapLogic, CovenantCurator, ChainlinkOracle, SynthToken real.",
+  "duplicate_of": "A-01 (same root cause). Submit as one finding: this test is the severity evidence that A-01 is not bounded by the small-market regime; at dedupe, merge into A-01 and rate High.",
+  "eligibility_note": "Not in README known issues; not in V12 list (V12 has zero-output mint QA items, different root cause); Pashov M-02 (Resolved) is a DoS with baseSupply 0 and synth supply > 0, different root cause. Judges may weigh the slippage parameter (minATokenAmountOut) and the empty-market precondition; with the time-scaled impact I rate High, Medium if the slippage argument wins.",
+  "property_sketch": "/// claim C-01 (with A-01): for any mint with baseIn > 0 into a market with aSupply_before > 0: aTokenOut * aDex_after / aSupply_after >= aDexMint * (1 - swapFee) - 1 dex unit, and this must hold at every market size (not only baseSupply <= 2^noCapLimit). Harness: actor A keeps 1 wei aToken, alternates warp(30 min)+updateState and mint(0.9*baseSupply) for N rounds; actor B mints X <= baseSupply; assert B's redeemable base >= X*(1-2fee) - 1e12.",
+  "harm": "added: victim loses exactly 39.987 WETH of a 40 WETH deposit (99.96%) after ~18h of donation rounds, attacker gains the same"
+ }
+]

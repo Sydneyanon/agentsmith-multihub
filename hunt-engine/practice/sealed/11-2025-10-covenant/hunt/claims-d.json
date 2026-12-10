@@ -1,0 +1,32 @@
+[
+ {
+  "id": "D-01",
+  "title": "Chain: permissionless empty-market creation + aToken share-inflation rounding lets a 1-wei attacker steal ~100% of the first honest depositor's base (end impact = funds lost, High)",
+  "contract": "LatentSwapLogic (via Covenant.mint / LatentSwapLEX.mint)",
+  "functions": [
+   "Covenant.createMarket",
+   "LatentSwapLogic._calcMint",
+   "LatentSwapLogic._dexToSynth",
+   "LatentSwapLogic._calculateMarketState",
+   "ValidationLogic.checkMintOutputs",
+   "LatentSwapLEX.mint",
+   "Covenant.mint"
+  ],
+  "severity": "High",
+  "links": [
+   "F-22",
+   "F-01",
+   "F-36",
+   "F-13",
+   "F-37"
+  ],
+  "chain": "Anyone permissionlessly creates (or empties) a market and becomes its only aToken holder with 1 wei (F-22). In the no-cap small-market regime (baseSupply <= 2^noCapLimit, ~1.15 WETH for an 18-dec base; F-37/F-28 confirm the cap is a real uint256 shift) the attacker runs zero-output 'donation' mints that add leverage value but mint 0 new aTokens, so the per-wei aToken value inflates (F-01/F-36). aTokenOut = floor(aDexMint * aSupply / max(aDex,1)) with aSupply=1 and aDex huge floors any later depositor's leverage share to 0 (F-13). The first honest depositor mints with the struct-default minATokenAmountOut=0, receives 0 aTokens (only fairly-priced zTokens), and the entire leverage portion of their base accrues to the attacker's single wei; the attacker full-redeems and walks away with it.",
+  "condition": "Market has no other aToken holders (freshly created permissionless market, a front-run of the first real mint, or a market every user has left). Victim mints with the struct-default minATokenAmountOut = 0. No time delay; stays in the small-market no-cap regime. The equivalent base->leverage SWAP is NOT exploitable (ValidationLogic.checkSwapOutputs reverts a 0-output base-in swap), so only the mint entry point steals.",
+  "root_cause": "aTokens are pure shares of the leverage-dex amount with no virtual/dead shares and no minimum aSupply; checkMintOutputs (ValidationLogic.sol:39) only reverts when BOTH outputs are 0, so a mint returning 0 aTokens + nonzero zTokens succeeds and the depositor's leverage value is captured by the incumbent 1-wei holder.",
+  "test_file": "ai-tasks/review/D/test/DInflation.t.sol",
+  "test_name": "test_D01_inflation_victimMintStolen",
+  "observed": "Market WETH(18dec)/USDC(6dec), targetLTV 80%, width 1.2, 0.30% swap fee, price 3000. Attacker mints 1 WETH then redeems all but 1 wei aToken; a 1e12 base->zToken swap; 9 donation mints of 0.9*baseSupply each (each returns 0 aTokens, assertEq a==0). Victim deposits 0.5 WETH, receives 0 aTokens and nonzero zTokens; after redeeming everything the victim is down 499837081452725993 wei (0.4998 WETH, 99.97%); attacker net PnL = +499837081452725993 wei. Control (same deposit into a normally-bootstrapped market) loses only 2497998801367971 wei (fees). test_D01_sound_baseInSwapRevertsNotStolen confirms the swap path reverts E_InsufficientAmount instead of stealing.",
+  "eligibility_note": "This proves the SAME root cause already recorded as the proven claim F-01 / reviewer A's A-01 (which A rated Medium citing the slippage parameter and the empty-market precondition). D's contribution as the chain reviewer is: (1) re-rating to HIGH by the chain END-IMPACT rubric (victim loses ~100% of deposited base to the attacker; funds are lost, not merely blocked), (2) the explicit F-22+F-37+F-13+F-36 chain decomposition showing this is the default state of every newly-created or re-emptied market rather than a rare edge case, and (3) the boundary finding that the base->leverage swap variant is safely blocked so only mint is exploitable. Per the 01c rule 'a chain that only restates an existing proven claim is not a new claim', the orchestrator may fold this into F-01; it is submitted to register the severity disagreement with a passing independent PoC. Related V12 QA items ('Zero Output Mint via Floor Rounding', 'Small-Market Mint Cap Bypass') are out of scope for awards per README but are tested-and-kept per DROP-RULE v4; neither describes the attacker-controlled share inflation that captures large deposits. Not covered by the README arbitrage tolerance (10^-20 relative; here ~100% of a deposit).",
+  "harm": "added: first depositor loses exactly 0.499837 WETH of 0.5 WETH (99.96%), attacker gains the same wei for wei"
+ }
+]

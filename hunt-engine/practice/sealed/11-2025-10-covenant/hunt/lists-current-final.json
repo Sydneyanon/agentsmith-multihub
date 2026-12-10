@@ -1,0 +1,999 @@
+{
+ "claims": {
+  "C-01": {
+   "list": "PROBABLE",
+   "doubt": "fable: INVALID (duplicate) Same root cause as A-01 (the claim says so itself). A-01 is kept: its proof is atomic, needs no time or third actor, and has a control. C-01",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Kept claim of the inflation cluster (A-01, D-01, B-D04 duplicates; merge A-01's one-transaction front-run path into the write-up). V12 QA 'Zero Output Mint via Floor Rounding' and 'Small-Market Mint Cap Bypass' touch the same functions but describe tiny deposits / cap logic, not attacker share inflation; if a judge maps it to the V12 item it would be ineligible but still a real bug.",
+    "V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground."
+   ]
+  },
+  "A-01": {
+   "list": "PROBABLE",
+   "doubt": "opus: INVALID (duplicate) Same root cause as C-01 (aToken share inflation with no dead shares + zero-aToken mint allowed); C-01's proof is stronger (40 WETH captured ",
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Merge into C-01. This claim shows the one-transaction front-run path (strongest realism argument) and should be cited in the merged finding.",
+    "V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground."
+   ]
+  },
+  "D-01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Merge into C-01. Restates the A-01/C-01 chain.",
+    "V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground."
+   ]
+  },
+  "B-D04": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Merge into C-01. Restates the A-01/C-01 chain.",
+    "V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground."
+   ]
+  },
+  "B-01": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; fable: severity borderline",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in V12 (getPriceUnsafe item is a different root cause). Risk that a judge reads README 'Oracle Misbehaviours' as covering lag arbitrage.",
+    "Not in the V12 list (V12 'Use of getPriceUnsafe Bypasses Pyth's Integrity Checks' is a different root cause)."
+   ]
+  },
+  "B-02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 'Unbounded Owner-Controlled No-Cap Limit' is a different root cause.",
+    "V12 QA 'Unbounded Owner-Controlled No-Cap Limit Configuration in LatentSwapLEX' is a different root cause."
+   ]
+  },
+  "A-S02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 has several rounding QA items.",
+    "V12 QA 'Systematic Undercharging from Truncating Integer Divisions in Financial Calculations' is nearby (TSK to decide)."
+   ]
+  },
+  "A-S03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Also V12 QA 'Unchecked and Unbounded ABI Decoding in SafeMetadata' and 'Potential Denial of Service via Malformed Dynamic String'.",
+    "V12 QA 'Potential Denial of Service via Malformed Dynamic String' and 'Unchecked and Unbounded ABI Decoding in SafeMetadata' describe this (TSK)."
+   ]
+  },
+  "A-S04": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "A-S05": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "A-S06": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "trusted-role"
+   ],
+   "fable": [
+    "INVALID",
+    "trusted-role"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "A-S07": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 QA 'Off-by-One Duration Labeling Bug'.",
+    "V12 QA 'Off-by-One Duration Labeling Bug' is this item (TSK)."
+   ]
+  },
+  "A-S08": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "A-S09": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "A-S11": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "B-S01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "B-S02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "B-S03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "B-S04": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "B-S05": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "B-S06": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "B-S07": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "known-issue"
+   ],
+   "fable": [
+    "INVALID",
+    "known-issue"
+   ],
+   "eligibility": [
+    "V12 lists oracle-validation items.",
+    null
+   ]
+  },
+  "B-S08": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 QA 'Unrestricted Market Creation in Covenant'.",
+    "V12 QA 'Unrestricted Market Creation in Covenant' is nearby (TSK)."
+   ]
+  },
+  "B-S09": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "B-S10": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "B-S11": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 QA on unchecked preview/quote calls.",
+    null
+   ]
+  },
+  "B-S13": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "C-D02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "known-issue"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "C-S01": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; fable: severity borderline; fable: eligibility: V12 list has no item on a stale ETWAP after a full redeem or on the redeem cap blocking later depositors (closest: 'Miss",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in the V12 list or the 4naly3er report as far as grep shows (V12 only mentions the mint-cap '<' boundary). Pashov M-03 is a related ETWAP redeem DoS but different root cause and Resolved; a platform judge might still group it with other ETWAP/redeem-cap DoS submissions.",
+    "V12 list has no item on a stale ETWAP after a full redeem or on the redeem cap blocking later depositors (closest: 'Missing Swap Fee on Full and Undercollateralized Redemptions', QA, about fees; 'Small-Market Mint Cap Bypass' and 'Off-by-One Overflow Guard Bypass in _checkMintCap', about the mint cap). 4naly3er report is an empty placeholder. Pashov M-03/L-06 are Resolved findings in the same mechanism; a judge might still be asked whether this is a regression of the L-06 fix, which is a payout question for TSK."
+   ]
+  },
+  "C-S02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "known-issue"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "C-S03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "C-S05": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "C-S06": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 QA 'Improper Handling and Validation of External Token Decimals'.",
+    "V12 QA 'Exponentiation Overflow Leading to DOS' / 'Unbounded Token Metadata and Decimal Handling in getInitMarketInfo' are nearby (TSK)."
+   ]
+  },
+  "C-S07": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "known-issue"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "C-S08": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "D-S01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "known-issue"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "D-S06": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "D-S07": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    null
+   ]
+  },
+  "D-S08": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "V12 QA 'Small-Market Mint Cap Bypass Due to Logical Conjunction Error'.",
+    "V12 QA 'Small-Market Mint Cap Bypass Due to Logical Conjunction Error' is this item (TSK)."
+   ]
+  }
+ },
+ "reopened_drops": {},
+ "drop_rulings": {
+  "A-D01": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "Mint > supply passes at 1.1e18 and reverts at 1.2e18; redeem cap switches on above 2^60 as designed.",
+   "fable_obs": "Supply 1.1e18: a 2e18 mint is accepted; supply 1.2e18: the same mint reverts E_LEX_MintCapExceeded."
+  },
+  "A-D02": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "'her last 301.23 aTokens (worth 0.119 WETH, 0.12%) were blocked for 20 days at 6-hour intervals: full and 1/5 a-redeems reverted E_LEX_ActionNotAllowedGivenLTVlimit' (the documented A-S09 LTV lock; nothing stranded).",
+   "fable_obs": "'her last 301.23 aTokens (worth 0.119 WETH, 0.12%) were blocked for 20 days at 6-hour intervals: full and 1/5 a-redeems reverted E_LEX_ActionNotAllowedGivenLTVlimit'. Same behaviour as claim A-S09 (ruled intended-design)."
+  },
+  "A-D03": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "A-D04": {
+   "opus": "drop-stands",
+   "fable": "lead-with-observation",
+   "opus_obs": "Isolated effect +0.0084 WETH (30 days idle) within carry approximation; push-down variant loses 0.061 WETH.",
+   "fable_obs": "'With 30 days idle and no other activity (30-day market), the isolated effect is +0.0084 WETH (+0.085%)' for an aToken-heavy holder who sells before the idle period."
+  },
+  "A-D05": {
+   "opus": "no-oddity",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "A-S01": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "test_AS01_guardExpressionWrong: guard 'returns true for q.hi==b.hi,q.lo>b.lo and for q.hi>b.hi,q.lo<b.lo' (LatentMath.sol:108). Also V12 Low and Pashov L-12 (marked Resolved yet still present).",
+   "fable_obs": "'The guard expression at LatentMath.sol:108 is logically wrong as written (test_AS01_guardExpressionWrong: returns true for q.hi==b.hi,q.lo>b.lo and for q.hi>b.hi,q.lo<b.lo)'. Pashov L-12 is marked Resolved although the line is still 'if ((vars.qX192_1 == vars.b2X192_1 || vars.qX192_0 < vars.b2X192_0) || vars.qX192_1 < vars.b2X192_1)'; V12 Low lists it (eligibility only)."
+  },
+  "A-S10": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "B-D01": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "B-D02": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "B-D03": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "'re-enters updateState(m4, msgValue 1 ETH) with msg.value 0; this passes _checkPayment because _isMulticall is true. Call 2 then lacks ETH, so the whole batch reverts' (needs a governance-configured malicious oracle).",
+   "fable_obs": "'the oracle callee re-enters updateState(m4, msgValue 1 ETH) with msg.value 0; this passes _checkPayment because _isMulticall is true. Call 2 then lacks ETH, so the whole batch reverts'. Needs a curator-approved oracle that calls out, so a trusted-role precondition."
+  },
+  "B-D05": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "B-S12": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "C-D01": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "Pashov L-17: 'When a market is paused for an extended period and then un-paused, the very first transaction will calculate and apply interest and fees for the entire duration of the pause.'",
+   "fable_obs": "SeenC test_CS04: 5% of base charged after a 365-day pause (from the notes; replay.log passed)."
+  },
+  "C-D03": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "push-up -0.0059 WETH, push-down -0.0256 WETH.",
+   "fable_obs": "'in the push-up world the notional falls below 1 in one day' (covered by A-S08)."
+  },
+  "D-D01": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "'At answer 1 (1e-8 USD ...liquidity == 0): both holders' z redeems revert E_LEX_ActionNotAllowedGivenLTVlimit and 0.6 WETH stays in the market'; with 19 WETH all z redeems fail for 10 days (C-S03 remnant at dust value).",
+   "fable_obs": "'at answer 1 (1e-8 USD, market value < 1 USDC wei, liquidity == 0): both holders' z redeems revert E_LEX_ActionNotAllowedGivenLTVlimit and 0.6 WETH stays in the market'; 'With 19 WETH all z redeems fail for 10 days'. Same as claim C-S03."
+  },
+  "D-D02": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "D-D03": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": "A mint held one block raises the ETWAP 0.41% only."
+  },
+  "D-D04": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "D-S02": {
+   "opus": "lead-with-observation",
+   "fable": "drop-stands",
+   "opus_obs": "'alice's 0.5 WETH MINT returns 0 aTokens (the D-01 theft, already a claim)' - covered by kept claim C-01.",
+   "fable_obs": "'alice's 0.5 WETH MINT returns 0 aTokens (the D-01 theft, already a claim)'."
+  },
+  "D-S03": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "D-S04": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "'alice's 91%-of-supply z redeem reverts E_LEX_RedeemCapExceeded and bob's 1%-of-supply z redeem reverts E_LEX_ActionNotAllowedGivenLTVlimit (same as C-S03); 11 WETH ... stays in the market in every config.'",
+   "fable_obs": "'alice's 91%-of-supply z redeem reverts E_LEX_RedeemCapExceeded and bob's 1%-of-supply z redeem reverts E_LEX_ActionNotAllowedGivenLTVlimit (same as C-S03); 11 WETH (or equivalent) stays in the market in every config'."
+  },
+  "D-S05": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "'after it, a 4.8% price drop blocks every honest 0.01 WETH mint (E_LEX_ActionNotAllowedGivenLTVlimit, LTV > limMax) versus 14.3% in the control market' at ~0.3% cost to eve.",
+   "fable_obs": "'a 50% swap is accepted and brings the market to just under limHigh; after it, a 4.8% price drop blocks every honest 0.01 WETH mint ... versus 14.3% in the control market'. Eve's cost ~0.3%. Test uses its own limHigh/limMax placement; mint blocking above limMax is itself stated design (LatentSwapLogic.sol:316-318). Pashov M-05 is Resolved, so not a ground-4 source."
+  },
+  "N-notes-a.md:15": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-notes-a.md:16": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "0.119 WETH aToken tail delayed by the LTV lock (A-S09), freed later; nothing stranded.",
+   "fable_obs": "0.119 WETH aToken tail delayed by the LTV lock above limHigh (A-S09 behaviour)."
+  },
+  "N-notes-a.md:17": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-notes-c.md:13": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-notes-d.md:15": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "",
+   "fable_obs": null
+  }
+ },
+ "note_rulings": {
+  "N-A-21": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-A-22": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-A-23": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-A-24": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-A-25": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-A-26": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-A-27": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-A-28": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-A-29": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-A-30": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-B-52": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-B-53": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-B-54": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-B-55": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-B-56": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-B-57": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-B-58": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-B-59": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-B-60": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-B-61": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-C-79": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-C-80": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-C-81": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-C-82": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-C-83": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-C-84": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-C-85": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-D-105": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-D-106": {
+   "opus": "lead-breach",
+   "fable": "lead-breach",
+   "opus_obs": "Code :1073 uses '<' for eTWAPBaseTokenSupply < (type(uint256).max >> 1); argued to need eTWAP ~2^255, no test.",
+   "fable_obs": "sound: V12 found only Low/QA (no High/Critical). The QA items that looked exploitable (small-market mint-cap, off-by-one overflow guard, SynthToken unused baseAsset_) are either intended-by-comment, unreachable at realistic FDV (needs eTWAP ~ 2^255), or cosmetic. V12 items are kept-and-tested per DR"
+  },
+  "N-D-107": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-D-108": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-D-109": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-D-110": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "",
+   "fable_obs": null
+  },
+  "N-C-01b": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "",
+   "fable_obs": null
+  }
+ }
+}

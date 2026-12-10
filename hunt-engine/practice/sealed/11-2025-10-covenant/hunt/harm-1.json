@@ -1,0 +1,122 @@
+{
+ "batch": 1,
+ "batches": [
+  {
+   "claims": [
+    "A-01",
+    "B-01",
+    "B-02",
+    "C-01",
+    "D-01",
+    "A-S02",
+    "A-S03",
+    "A-S04",
+    "A-S05",
+    "A-S06"
+   ],
+   "outcome": "done"
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "A-01",
+   "harm": "added",
+   "amount": "499837081452725993",
+   "unit": "wei WETH",
+   "share_of": "9996 bps of victim's 0.5 WETH deposit",
+   "test_file": "test/review/A/InflationA.t.sol",
+   "replay_log": "hunt/harm-1-A.log",
+   "note": "added: victim loses exactly 0.499837 WETH of a 0.5 WETH deposit (99.96%), attacker gains the same wei for wei"
+  },
+  {
+   "claim_id": "B-01",
+   "harm": "added",
+   "amount": "33762245147382047",
+   "unit": "wei WETH",
+   "share_of": "337 ppm of existing holder's 100 WETH position (675 ppm of attacker's 50 WETH round trip) per 1% price step",
+   "test_file": "test/review/B/PythArbB.t.sol",
+   "replay_log": "hunt/harm-1-B.log",
+   "note": "added: existing holder loses exactly 0.033762 WETH (0.0337% of 100 WETH) to the attacker per 1% Pyth price step; attacker gains the same"
+  },
+  {
+   "claim_id": "B-02",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/B/NoCapB.t.sol",
+   "replay_log": "hunt/harm-1-B.log",
+   "note": "none in amounts (availability only): quote-token no-cap default ignored, so a 30 WETH mint still reverts on the cap; no funds lost"
+  },
+  {
+   "claim_id": "C-01",
+   "harm": "added",
+   "amount": "39987090358463992950",
+   "unit": "wei WETH",
+   "share_of": "9996 bps of victim's 40 WETH deposit",
+   "test_file": "test/review/C/InflationTimeC.t.sol",
+   "replay_log": "hunt/harm-1-C.log",
+   "note": "added: victim loses exactly 39.987 WETH of a 40 WETH deposit (99.96%) after ~18h of donation rounds, attacker gains the same"
+  },
+  {
+   "claim_id": "D-01",
+   "harm": "added",
+   "amount": "499837081452725993",
+   "unit": "wei WETH",
+   "share_of": "9996 bps of victim's 0.5 WETH deposit",
+   "test_file": "test/review/D/DInflation.t.sol",
+   "replay_log": "hunt/harm-1-D.log",
+   "note": "added: first depositor loses exactly 0.499837 WETH of 0.5 WETH (99.96%), attacker gains the same wei for wei"
+  },
+  {
+   "claim_id": "A-S02",
+   "harm": "dust",
+   "amount": "24",
+   "unit": "synth wei (fee under-collected)",
+   "share_of": "1 wei per rounded output; 24 of 48 outputs on ~1 WETH mints",
+   "test_file": "test/review/P1/ProveP1A.t.sol",
+   "replay_log": "hunt/harm-1-P1.log",
+   "note": "dust: half-up fee rounding under-collects at most 1 synth wei per output (24 wei over 24 mints); does not grow with size, ~1e15 actions to reach 0.001 WETH"
+  },
+  {
+   "claim_id": "A-S03",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProveP1A.t.sol",
+   "replay_log": "hunt/harm-1-P1.log",
+   "note": "none in amounts (availability only): createMarket for a token with a malformed symbol() reverts with empty data; no funds at stake"
+  },
+  {
+   "claim_id": "A-S04",
+   "harm": "added",
+   "amount": "8716489549124843",
+   "unit": "WAD zToken notional price per 1.0",
+   "share_of": "8598 ppm (0.86%) of the should-be notional; 63.43% of the 90-day zToken yield",
+   "test_file": "test/review/P1/ProveP1B.t.sol",
+   "replay_log": "hunt/harm-1-P1.log",
+   "note": "added: after 90 idle days zToken notional recorded 1.005025 vs 1.013742 with regular updates; zToken holders under-credited 0.86% (63% of their yield)"
+  },
+  {
+   "claim_id": "A-S05",
+   "harm": "added",
+   "amount": "4251408980958145041160",
+   "unit": "RAY growth factor per 1.0 principal (x=0.1)",
+   "share_of": "40 ppm of the interest at x=0.1 (3.00% at x=1); 0.000425 WETH on 100 WETH per duration",
+   "test_file": "test/review/P1/ProveP1Lib.t.sol",
+   "replay_log": "hunt/harm-1-P1.log",
+   "note": "added: Taylor step under-accrues 40 ppm of interest at x=0.1 (0.000425 WETH per duration on 100 WETH) and 3.00% at x=1; grows with principal, small at realistic rates"
+  },
+  {
+   "claim_id": "A-S06",
+   "harm": "added",
+   "amount": "410958904113927410",
+   "unit": "wei WETH",
+   "share_of": "41 bps of user's 100 WETH deposit over 30 days",
+   "test_file": "test/review/P1/ProveP1A.t.sol",
+   "replay_log": "hunt/harm-1-P1.log",
+   "note": "added: after the owner raises a live market's fee, user's 100 WETH redeem returns 0.410959 WETH less in 30 days (41 bps), exactly the protocol fee taken; the change itself needs the owner key"
+  }
+ ]
+}

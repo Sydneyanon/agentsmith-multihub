@@ -1,0 +1,155 @@
+[
+ {
+  "claim_id": "N-A-25",
+  "kind": "reopened-note",
+  "ask": "- sound: scaled-liquidity branch (divScaleFactorX96) scales BASE and DEBT identically, so price is unchanged by the rescale.",
+  "result": "did-not-replay",
+  "new_test": "test/review/R1/NotesR1.t.sol::test_NA25_scaledBranchPriceNeutral",
+  "what_the_test_shows": "WBTC-like 8-dec base / 18-dec quote: divScaleFactorX96 crosses Q96 between feed answers 140052378938963 and 140052378938964 (~1.4M quote per base). With 100 WBTC minted, moving the price 1 ppb below to 1 ppb above the threshold (unscaled to scaled branch) gives sqrtPriceX96 79228162514264337593543950287 vs 79228162489089988097004839605 (difference <1 ppb), and the same 10% redeem pays 999999999 in both branches (0 wei difference). The rescale is price-neutral at the boundary; no other wrong behaviour seen.",
+  "claim": null
+ },
+ {
+  "claim_id": "N-B-57",
+  "kind": "reopened-note",
+  "ask": "- sound: createMarket reentrancy (slither lead). initMarket only does staticcall metadata/oracle reads and deploys synths, so there is no reentry surface.",
+  "result": "did-not-replay",
+  "new_test": "test/review/R1/NotesR1.t.sol::test_NB57_metadataReentryBlocked",
+  "what_the_test_shows": "Base token whose name() calls Covenant.updateState on a live market: called directly it re-enters (returns 'REENTERED'). Through createMarket the call is made with staticcall, the re-entry reverts inside the token, and the market is created with aToken name 'BLOCKED x5 Leverage Coin (USDC/1M)'. No re-entry surface; no other wrong behaviour seen.",
+  "claim": null
+ },
+ {
+  "claim_id": "N-C-82",
+  "kind": "reopened-note",
+  "ask": "- sound: interest accrual uses min(elapsed, duration), and fee accrual is capped at base/8 per update, so a long idle period cannot underflow baseSupply.",
+  "result": "did-not-replay",
+  "new_test": "test/review/R1/NotesR1.t.sol::test_NC82_longIdleMaxFee",
+  "what_the_test_shows": "Max fee (30% yield, 5% tvl), 100 WETH, 100 years idle then one update: fee = 12.5 WETH exactly (base/8 cap; linear would be 500%), baseSupply 87.5. After two more 100-year idle updates: total fee 23.4375 WETH, baseSupply 76.5625 (the third update charged 0 fee; the cause was not checked). The last holder's full redeem pays 76.5625 WETH; redeem + fees = 100 WETH exactly; Covenant holds exactly the fee. No underflow. The only oddity is that the cap undercharges the protocol, which the README accepts.",
+  "claim": null
+ },
+ {
+  "claim_id": "N-D-106",
+  "kind": "reopened-note",
+  "ask": "- sound: V12 found only Low/QA (no High/Critical). The QA items that looked exploitable (small-market mint-cap, off-by-one overflow guard, SynthToken unused baseAsset_) are either intended-by-comment, unreachable at realistic FDV (needs eTWAP ~ 2^255), or cosmetic. V12 items are kept-and-tested per DROP-RULE v4, not dropped; none yields a new High/Medium beyond A-01/B-01.",
+  "result": "did-not-replay",
+  "new_test": "test/review/R1/NotesR1.t.sol::test_ND106_smallMarketBigMint",
+  "what_the_test_shows": "Small-market branch (supply 0.5 WETH <= 2^60): eve mints 1e27 wei (2e9 x the market) in one call and redeems it. Alice's redeem afterwards is 500000000714899871 vs 500000000000000000 in the control (she gains 714899871 wei); eve loses 714899871 wei. The big mint is allowed, as the code comment says, and harms no one. The off-by-one guard (needs eTWAP ~ 2^255) and SynthToken's unused baseAsset_ were not tested (unreachable / cosmetic).",
+  "claim": null
+ },
+ {
+  "claim_id": "B-02",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where the wrong key causes a user loss or a denial governance cannot undo.",
+   "A test where a non-governance user loses funds or is permanently blocked because of the base-vs-quote key."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R1/StrengthBR1.t.sol::test_B02_noLossAndUndoable",
+  "what_the_test_shows": "With the quote-key default ignored (noCapLimit 60), the 30 WETH mint on 10 WETH reverts as in the proof. (a) With no governance action, the same 30 WETH goes in as 9+9+9+3 WETH mints 6 h apart (baseSupply 40 WETH), and alice redeems exactly 40 WETH: no loss. (b) Governance undoes it on the live market with setMarketNoCapLimit(id,255), after which the 30 WETH mint goes through in one call. No user loss and no denial that cannot be undone.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S03",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where a token named in the README as in scope (DAI, USDT, SNX style) cannot get a market."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R1/StrengthBR1.t.sol::test_AS03_oldTokensGetMarkets",
+  "what_the_test_shows": "README old-style tokens get markets: a token with bytes32 name/symbol (SAI/MKR style) and no-bool transfer/transferFrom (USDT style) as base, with a DAI-like quote. createMarket succeeds ('Old Token x2 Leverage Coin (DAI/1M)', 'DAI.b.OLD'), alice mints 10 and redeems exactly 10 tokens. The same token as quote also gets a market ('OLD.b.WETH'). Only non-standard malformed ABI strings (>=64 bytes, bad length) revert, as in the proof. No user funds are at stake.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S05",
+  "kind": "strengthen",
+  "ask": [
+   "A market-level test where an actor chooses update frequency to move a material amount between zToken and aToken holders, net of costs."
+  ],
+  "result": "could not produce",
+  "new_test": "test/review/R1/StrengthAR1.t.sol::test_AS05_updateFrequencyMarketLevel",
+  "what_the_test_shows": "Market-level test: 100 WETH market at a high-LTV price (2700), alice holds the aTokens and bob the 245,221 USDC of zTokens. If bob calls updateState hourly for 30 days (720 calls, ~124.8M gas with test overhead), the notional ends at 0.995288880733620142, against 0.995213655323742261 with one update. Bob gains 18.45 USDC = 0.00683 WETH (75 ppm of his position) from the aToken holder. Most of this comes from the stale rate in a single update, not from the Taylor truncation. The amount is not material and costs more than it gains unless gas is below about 0.055 gwei.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S08",
+  "kind": "strengthen",
+  "ask": [
+   "A test where an attacker pushes a market above limMax cheaply and profits from the negative accrual net of costs."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R1/StrengthAR1.t.sol::test_AS08_cannotTradeAboveLimHigh",
+  "what_the_test_shows": "At a fixed oracle price, eve buys zTokens with base (an LTV-raising trade), each hour the largest amount any cap allows, for 24 hours. She spends 100.3 WETH and the sqrtPrice stops at 80633945890470917632742752561, just below limHigh 80634041529051731144532501102 (limMax 81336981036445427920026776485). A further 1 WETH buy, and an aToken sale, revert with E_LEX_ActionNotAllowedGivenLTVlimit. One day later at the same price the market has drifted down (80631651077513082215244148672). No trade can reach limMax, so the workout rate cannot be triggered by an attacker.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S09",
+  "kind": "strengthen",
+  "ask": [
+   "A test where an attacker can hold a market above limHigh at low cost so victims' aTokens stay frozen while the oracle price is unchanged.",
+   "A state where the aToken lock cannot end (no price recovery path and zToken holders cannot leave either)."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R1/StrengthAR1.t.sol::test_AS08_cannotTradeAboveLimHigh + test/review/R1/StrengthAR1.t.sol::test_AS09_lockEndsWhenZHoldersLeave",
+  "what_the_test_shows": "Ask 1: at a fixed price, trading stops below limHigh even after 100.3 WETH of LTV-raising buys over 24 h (test_AS08), so an attacker cannot hold a market above limHigh while the oracle price is unchanged. Ask 2: with a price-induced lock at 2700 (alice's aToken-only redeem reverts), the zToken holder bob redeems zTokens only (18.25 WETH out in hourly steps). The sqrtPrice falls to 80342005782652458616415293025, below limHigh, at the same oracle price, and alice's aToken-only redeem then pays 0.8787 WETH. zToken holders can leave, so the lock can end without a price recovery.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S11",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where the retained ETWAP blocks a user action that has no smaller working variant."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R1/StrengthAR1.t.sol::test_AS11_smallerVariantWorks",
+  "what_the_test_shows": "After 1 day, the exact doubling (100 WETH on 100 WETH) is refused, but 99.970264924604403728 WETH (2*ETWAP - supply) is accepted in the same block, missing only 0.0297 WETH (0.03%). That remainder is accepted 30 minutes later, so baseSupply reaches exactly 2x. There is a smaller working variant and the full amount goes in within 30 minutes; no user action stays blocked.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S01",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where a third party's batch is affected."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R1/StrengthBR1.t.sol::test_BS01_thirdPartyBatchUnaffected",
+  "what_the_test_shows": "After alice's nested batch (inner multicall + mint), bob's separate value-carrying multicall (a mint and an updateState, each paying a 1 wei Pyth fee, msg.value 2) succeeds. Covenant holds 0 ETH. A direct (non-multicall) value mismatch from bob still reverts with E_IncorrectPayment, so _isMulticall is not left set. The flag reset only affects the nesting caller's own transaction; no third party's batch is affected.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S02",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R1/StrengthBR1.t.sol::test_BS02_noLossFromPause",
+  "what_the_test_shows": "Market with 5% tvl fee, 100 WETH, 30 days. No pause: fee 0.410958904109589041 collected, alice gets 99.589041095890410959; sum 100 WETH. Paused for 7 days: collect reverts while paused, then after unpause the owner collects the same 0.410958904109589041. Alice's redeem pays 99.493544755113529744 (the 7 extra days' tvl fee is 0.095496340776881215, from time passing, not the pause), and alice + protocol = 100 WETH exactly. No user loss and nothing stuck.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S03",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R1/StrengthBR1.t.sol::test_BS03_liveMintWorksWithUpdateData",
+  "what_the_test_shows": "With the 1-minute maxStaleness Pyth market 5 minutes stale, the plain live mint reverts (PriceOracle_InvalidAnswer) as in the proof. The same mint carrying fresh Pyth update data (fee 1 wei, msgValue 1) succeeds and returns exactly the previewed amounts (a 999999999999999999999, z 999999419845075697930). The pull-oracle update path is the workaround, so no user action stays reverting.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S05",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where a normal user path leaves ETH in Covenant."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R1/StrengthBR1.t.sol::test_BS05_noUserPathLeavesEth",
+  "what_the_test_shows": "Every user value path tried is exact or reverts. A mint with value on a push-oracle market reverts (E_LEX_Overdeposit), as does value with no update data. Overpaying the Pyth fee reverts (PriceOracle_IncorrectPayment), and a multicall sending more than its calls use reverts (E_IncorrectPayment). Exact payments via multicall, mint and updateState go through, and Covenant, LEX, curator and oracle all hold 0 ETH afterwards. Only a forced send (selfdestruct) can leave ETH, which is self-inflicted.",
+  "claim": null
+ }
+]

@@ -1,0 +1,27 @@
+# Reviewer B notes (lens A: value flows; areas S01 S02 S04 S05 S06 S07 S08 S26)
+
+- B-01: optional Pyth update per action -> swap at stored price, push newer signed price, swap back, all in one tx. 50 WETH round trip, +1% move, 0.3% fee per leg: attacker +0.0338 WETH, existing holder's exit -0.0338 WETH (exact transfer). Doubt: README "Oracle Misbehaviours" accepts lags. Pyth is a mock that follows IPyth natspec (store newer only, fee per update).
+- B-02: setDefaultNoCapLimit natspec says quote token, initMarket reads tokenNoCapLimit[baseToken]; also noCapLimit=255 does not lift the >2^96 mint cap as documented. Low/QA.
+- B-S01: nested multicall with value always reverts; inner call clears _isMulticall for the outer batch. Self-inflicted only.
+- B-S02: collectProtocolFee blocked while paused (lock). Owner-only.
+- B-S03: previews use 15 min Pyth staleness, live uses maxStaleness. By design (natspec).
+- B-S04: interest accrual capped at one debtDuration per update; idle 60 days gives 0.50% instead of 0.92%. Documented in code, so out of scope.
+- B-S05: force-sent ETH stuck in Covenant (no receive/sweep).
+- B-S06: CrossAdapter update path does not validate the pair; harmless.
+- B-S07: Chainlink adapter has no min/max/sequencer checks; README trusts oracles. Real-feed clamp facts cannot be checked offline.
+- B-S08: permissionless createMarket snapshots defaults; can be front-run before governance sets fee/overrides. V12 lists unrestricted creation.
+- B-S09: LexConfig.adaptive unused.
+- B-S10: fee change needs a fresh oracle.
+- B-S11: LEX quote* take any baseTokenSupply (view).
+- B-S12: redeem checks amountOut but not amountOut+fees against baseSupply; checked arithmetic covers it.
+- B-S13: PythOracle/CrossAdapter demand exact fee, unlike real Pyth, which accepts overpayment.
+- sound: silo between markets that share a base token. Balance == sum(baseSupply+protocolFeeGrowth) held through mint/swap/redeem/fees/price drop, and was 0 after the last redeemers and fee collection (SoundB.test_sound_siloAndLastRedeemer).
+- sound: last redeemer of a market exits with everything left and baseSupply goes to 0. Fees on (10% yield, 1% tvl, 0.3% swap) and no revert.
+- sound: K07 sweep. lexMint/lexBurn, LEX mint/redeem/swap/updateState/initMarket/setMarketProtocolFee, setMarketPause/setMarketPauseAddress all reject an outsider.
+- sound: marketParams are bound to the marketId by a hash check in every entry point, so a caller cannot route an id through another curator or LEX.
+- sound: msg.value. Overpay outside multicall reverts and overpay inside multicall reverts. The LEX forwards all value to the oracle or reverts. The curator, Pyth and CrossAdapter forward exact amounts. ETH is conserved.
+- sound: createMarket reentrancy (slither lead). initMarket only does staticcall metadata/oracle reads and deploys synths, so there is no reentry surface.
+- sound: slither "msg-value-in-nonpayable" on BaseAdapter/CrossAdapter is a false positive, because updatePriceFeeds is payable.
+- sound: `1 << noCapLimit` is a uint256 shift (checked in solc 0.8.30 bytecode). It is not truncated to uint8.
+- sound: similar-patterns check. O01/O02 apply only as B-S07/B-S03, O03 as B-01, and A01 holds (silo test). D01: scaleDecimals is handled per market. G07: lock per market. Cross-chain (B01-B05, X-*), voting (V01-V03), liquidation (L05) do not apply: the code has no bridge, no voting, no liquidations. F01: fees taken on every path (swap/mint/redeem), with fee-free full/undercollateralized redeems documented in code. T01: covered by B-01. recent-hacks list is empty.
+- sound: I do not recall this contest's judged findings and did not look them up. Nothing here comes from memory of results.

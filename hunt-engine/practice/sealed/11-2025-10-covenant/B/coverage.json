@@ -1,0 +1,513 @@
+[
+ {
+  "stone": "Covenant.sol::Covenant.constructor",
+  "verdict": "sound",
+  "why": "Checked that the owner becomes the default pause address and NoDelegateCall records the original address correctly.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.getIdToMarketParams",
+  "verdict": "sound",
+  "why": "Plain storage getter of market params with no side effects, checked it returns the stored struct.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.getMarketState",
+  "verdict": "sound",
+  "why": "Plain storage getter of the market state struct, used by tests to verify the silo invariant.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setEnabledLEX",
+  "verdict": "sound",
+  "why": "Owner-only toggle; checked existing markets keep working because Covenant never re-checks isLexEnabled after creation.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setEnabledCurator",
+  "verdict": "sound",
+  "why": "Owner-only toggle; checked it only gates createMarket and the event name mismatch is cosmetic.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setDefaultFee",
+  "verdict": "sound",
+  "why": "Owner-only, validates yield fee <= 30% and tvl fee <= 5% via checkProtocolFee and applies only to new markets.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setMarketProtocolFee",
+  "verdict": "sound",
+  "why": "Owner-only, accrues state at the old fee before switching (L-13 fix present); blocked by a stale oracle (B-S10).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.collectProtocolFee",
+  "verdict": "sound",
+  "why": "Owner-only, clamps to protocolFeeGrowth which is excluded from baseSupply; blocked while paused (B-S02).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setMarketPause",
+  "verdict": "sound",
+  "why": "Only the market pause address can pause or unpause, lockView keeps it from running mid-action; outsider rejected in SoundB.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setDefaultPauseAddress",
+  "verdict": "sound",
+  "why": "Owner-only setter for the pause address copied into new markets; zero address case is a V12 item.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setMarketPauseAddress",
+  "verdict": "sound",
+  "why": "Owner or current pause address only; outsider call rejected in SoundB.test_sound_callerChecks.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.createMarket",
+  "verdict": "sound",
+  "why": "Permissionless creation with enabled lex and curator, id binds base/quote/curator/lex, snapshots defaults (B-S08).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.mint",
+  "verdict": "sound",
+  "why": "Traced mint value flow: baseSupply += in - fees, synths minted by LEX, transferFrom after; silo invariant tested.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.redeem",
+  "verdict": "sound",
+  "why": "Traced redeem: amountOut bounded by baseSupply, synths burned from msg sender, last redeemer exit tested with fees on.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.swap",
+  "verdict": "sound",
+  "why": "Traced all three swap shapes and fee bookkeeping; base in/out paths keep balance equal to supply plus fees.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.updateState",
+  "verdict": "claim",
+  "why": "Permissionless accrual plus optional oracle push; the optional push enables the stale-then-update ordering in B-01.",
+  "by": "B",
+  "claim_id": "B-01"
+ },
+ {
+  "stone": "Covenant.sol::Covenant.previewMint",
+  "verdict": "sound",
+  "why": "View path with lockView and the same validation; uses preview oracle staleness bound (B-S03).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.previewRedeem",
+  "verdict": "sound",
+  "why": "View path mirroring redeem validation; returns oracle update fee, no state change.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.previewSwap",
+  "verdict": "sound",
+  "why": "View path mirroring swap validation and output checks; no state change.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.multicall",
+  "verdict": "sound",
+  "why": "Delegatecall batch with exact msg.value balance check; overpay reverts, nested batches with value revert (B-S01).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.constructor",
+  "verdict": "sound",
+  "why": "Rejects a zero governor and sets the owner; nothing else to initialise.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.govSetConfig",
+  "verdict": "sound",
+  "why": "Owner-only, sorted pair key, rejects base == quote; curator governance trusted per README.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.govSetResolvedVault",
+  "verdict": "sound",
+  "why": "Owner-only, reads vault.asset(); ERC4626 mispricing out of scope per README.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.govSetFallbackOracle",
+  "verdict": "sound",
+  "why": "Owner-only fallback resolver setter, no value handling.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.getQuote",
+  "verdict": "sound",
+  "why": "Resolves pair, vault conversion, base==quote identity; units follow Euler router semantics.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.getQuotes",
+  "verdict": "sound",
+  "why": "Same resolution as getQuote returning bid/ask from the adapter; unused by LEX.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.getConfiguredOracle",
+  "verdict": "sound",
+  "why": "Pure sorted-key lookup, symmetric in base and quote.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.resolveOracle",
+  "verdict": "sound",
+  "why": "Recursive vault resolution identical to Euler router; cyclic vault config is admin risk (V12).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.previewGetQuote",
+  "verdict": "sound",
+  "why": "Same resolution routed to adapter previewGetQuote; looser staleness for Pyth (B-S03).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.previewGetQuotes",
+  "verdict": "sound",
+  "why": "Same resolution routed to adapter previewGetQuotes; view only.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.updatePriceFeeds",
+  "verdict": "sound",
+  "why": "Permissionless forwarder of msg.value to the resolved adapter; rejects value for identity pairs.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.getUpdateFee",
+  "verdict": "sound",
+  "why": "Resolves with inAmount 0 and returns the adapter fee; consistent with updatePriceFeeds routing.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/BaseAdapter.sol::BaseAdapter.previewGetQuote",
+  "verdict": "sound",
+  "why": "Defaults to the live quote unless overridden; checked CrossAdapter override chains previews.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/BaseAdapter.sol::BaseAdapter.previewGetQuotes",
+  "verdict": "sound",
+  "why": "Returns the preview quote as both bid and ask; view only.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/BaseAdapter.sol::BaseAdapter.updatePriceFeeds",
+  "verdict": "sound",
+  "why": "Default implementation rejects any msg.value, so push adapters cannot trap ETH.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/BaseAdapter.sol::BaseAdapter.getUpdateFee",
+  "verdict": "sound",
+  "why": "Default returns zero fee; matches the default update that accepts no value.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/CrossAdapter.sol::CrossAdapter.constructor",
+  "verdict": "sound",
+  "why": "Stores immutables without validation (V12 item); quote chaining direction checked in _getQuote.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/chainlink/ChainlinkOracle.sol::ChainlinkOracle.constructor",
+  "verdict": "sound",
+  "why": "Passes through to Euler constructor with staleness bounds 1 min to 72 h and decimal scale.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/chainlink/ChainlinkOracle.sol::ChainlinkOracle.previewGetQuote",
+  "verdict": "sound",
+  "why": "Preview equals live quote for push feeds; checked same staleness checks apply.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/chainlink/ChainlinkOracle.sol::ChainlinkOracle.previewGetQuotes",
+  "verdict": "sound",
+  "why": "Returns live quote as both bid and ask; view only.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/chainlink/ChainlinkOracle.sol::ChainlinkOracle.updatePriceFeeds",
+  "verdict": "sound",
+  "why": "Rejects any msg.value and does nothing, so no ETH can be stranded in the adapter.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/chainlink/ChainlinkOracle.sol::ChainlinkOracle.getUpdateFee",
+  "verdict": "sound",
+  "why": "Always zero, consistent with updatePriceFeeds rejecting value.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/pyth/PythOracle.sol::PythOracle.constructor",
+  "verdict": "sound",
+  "why": "Euler constructor bounds maxStaleness <= 15 min and conf width 10..500 bps; decimals cached.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/pyth/PythOracle.sol::PythOracle.previewGetQuote",
+  "verdict": "sound",
+  "why": "Same scaling as live quote but 15 min staleness bound; checked math matches Euler _getQuote (B-S03).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/pyth/PythOracle.sol::PythOracle.previewGetQuotes",
+  "verdict": "sound",
+  "why": "Returns the preview quote as bid and ask; view only.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/pyth/PythOracle.sol::PythOracle.updatePriceFeeds",
+  "verdict": "claim",
+  "why": "Permissionless push with exact fee; any newer signed price accepted which enables B-01 ordering.",
+  "by": "B",
+  "claim_id": "B-01"
+ },
+ {
+  "stone": "curators/oracles/pyth/PythOracle.sol::PythOracle.getUpdateFee",
+  "verdict": "sound",
+  "why": "Decodes bytes[] and returns Pyth fee cast to uint128 with SafeCast.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.constructor",
+  "verdict": "sound",
+  "why": "Checked price ordering, edge bounds, min ratio, rate bias and duration validation plus maxLTV limit.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.setDefaultNoCapLimit",
+  "verdict": "claim",
+  "why": "Owner-only default keyed by token; natspec says quote token but initMarket reads base token (B-02).",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.setMarketNoCapLimit",
+  "verdict": "claim",
+  "why": "Owner-only per-market cap override with existence check; 255 does not lift the mint cap as documented (B-02).",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.setQuoteTokenDecimalsOverrideForNewMarkets",
+  "verdict": "sound",
+  "why": "Owner-only override capped at 18 decimals, read only at market creation.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.setQuoteTokenSymbolOverrideForNewMarkets",
+  "verdict": "sound",
+  "why": "Owner-only symbol override read at market creation for synth names.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.getProtocolFee",
+  "verdict": "sound",
+  "why": "Getter of the per-market fee used by Covenant event emission.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.getSynthTokens",
+  "verdict": "sound",
+  "why": "Getter of the two synth addresses per market.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.getLexParams",
+  "verdict": "sound",
+  "why": "Getter of immutables packed into LexParams.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.getLexState",
+  "verdict": "sound",
+  "why": "Unprotected view of lexState; may be mid-update during reentrancy but holds no value.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.getLexConfig",
+  "verdict": "sound",
+  "why": "Getter of LexConfig; adaptive field unused (B-S09).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.initMarket",
+  "verdict": "claim",
+  "why": "Only Covenant; deploys synths, reads oracle, snapshots noCap from tokenNoCapLimit[baseToken] (B-02).",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.setMarketProtocolFee",
+  "verdict": "sound",
+  "why": "Only Covenant, which validates the fee and accrues first.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.mint",
+  "verdict": "sound",
+  "why": "Only Covenant; oracle push optional, mints both synths to recipient, writes new state.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.redeem",
+  "verdict": "sound",
+  "why": "Only Covenant; burns exact input amounts from the forwarded sender, writes state.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.swap",
+  "verdict": "claim",
+  "why": "Only Covenant; burns input and mints output with fee; runs on stored oracle price unless data sent (B-01).",
+  "by": "B",
+  "claim_id": "B-01"
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.updateState",
+  "verdict": "sound",
+  "why": "Only Covenant; optional oracle push then accrual and state write; returns fees for Covenant to book.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.quoteMint",
+  "verdict": "sound",
+  "why": "Unguarded view with caller-chosen baseTokenSupply (B-S11); no state.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.quoteRedeem",
+  "verdict": "sound",
+  "why": "Unguarded view with caller-chosen baseTokenSupply (B-S11); no state.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.quoteSwap",
+  "verdict": "sound",
+  "why": "Unguarded view with caller-chosen baseTokenSupply (B-S11); no state.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.constructor",
+  "verdict": "sound",
+  "why": "Stores immutables and name/symbol/decimals passed by the LEX; no base asset stored (unused param).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.decimals",
+  "verdict": "sound",
+  "why": "Returns the LEX-chosen synth decimals (quote decimals or override).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.getCovenantCore",
+  "verdict": "sound",
+  "why": "Getter of the immutable Covenant address.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.getMarketId",
+  "verdict": "sound",
+  "why": "Getter of the immutable market id.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.getSynthType",
+  "verdict": "sound",
+  "why": "Getter of the immutable synth type.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.lexMint",
+  "verdict": "sound",
+  "why": "onlyLexCore guard; outsider mint reverts in SoundB.test_sound_callerChecks.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.lexBurn",
+  "verdict": "sound",
+  "why": "onlyLexCore guard; outsider burn of another holder reverts in SoundB.test_sound_callerChecks.",
+  "by": "B",
+  "claim_id": null
+ }
+]

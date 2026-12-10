@@ -1,0 +1,632 @@
+[
+ {
+  "stone": "Covenant.sol::Covenant.constructor",
+  "verdict": "sound",
+  "why": "Sets owner and default pause address only; no value, checked in every C setUp.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.getIdToMarketParams",
+  "verdict": "sound",
+  "why": "Plain storage getter of market params; no state change, no value moved.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.getMarketState",
+  "verdict": "sound",
+  "why": "Plain storage getter; used by C tests to read baseSupply and protocolFeeGrowth.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setEnabledLEX",
+  "verdict": "out",
+  "why": "onlyOwner allowlist of LEX implementations; admin configuration is out of scope per README.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setEnabledCurator",
+  "verdict": "out",
+  "why": "onlyOwner allowlist of curators; admin configuration is out of scope per README.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setDefaultFee",
+  "verdict": "out",
+  "why": "onlyOwner, bounded by checkProtocolFee (30% yield / 5% TVL); admin scope.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setMarketProtocolFee",
+  "verdict": "sound",
+  "why": "onlyOwner; accrues state first then changes fee; used in SeenC.test_CS04 and behaves as written.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.collectProtocolFee",
+  "verdict": "sound",
+  "why": "onlyOwner, clamps to accrued fees, transfers from the market's own fee bucket; silo held in B tests.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setMarketPause",
+  "verdict": "sound",
+  "why": "Pause address only; pause/unpause exercised in SeenC.test_CS04 (fee accrual during pause is known Pashov L-17, C-D01).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setDefaultPauseAddress",
+  "verdict": "out",
+  "why": "onlyOwner config of the default pause address for new markets; admin scope.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setMarketPauseAddress",
+  "verdict": "out",
+  "why": "Owner or current pause address only; admin scope, no user funds.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.createMarket",
+  "verdict": "sound",
+  "why": "Permissionless but validated (enabled LEX/curator, no duplicate); creator front-running the first mint is the C-01/A-01 precondition, tracked there.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.mint",
+  "verdict": "claim",
+  "why": "Entry point of C-01: victim mint with minATokenAmountOut = 0 into a time-inflated market returns 0 aTokens (InflationTimeC).",
+  "by": "C",
+  "claim_id": "C-01"
+ },
+ {
+  "stone": "Covenant.sol::Covenant.redeem",
+  "verdict": "sound",
+  "why": "Exercised in all C tests; redeem cap/ETWAP side effects are seen-low C-S01/C-S02, zero-liquidity LTV revert C-S03.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.swap",
+  "verdict": "sound",
+  "why": "BASE->DEBT and LEVERAGE->DEBT exercised (InflationTimeC, RateC); BASE->LEVERAGE with inflated aToken returns 0 and reverts, so swap is safe from C-01.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.updateState",
+  "verdict": "sound",
+  "why": "Permissionless accrual used throughout C tests; it only advances time-based state, it is the time link of C-01 but not a bug itself.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.previewMint",
+  "verdict": "sound",
+  "why": "View with lockView; mirrors mint through quoteMint and validates outputs (no state).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.previewRedeem",
+  "verdict": "sound",
+  "why": "View with lockView; mirrors redeem through quoteRedeem (no state change).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.previewSwap",
+  "verdict": "sound",
+  "why": "View with lockView; mirrors swap through quoteSwap (no state change).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.multicall",
+  "verdict": "sound",
+  "why": "Delegatecall batch with strict ETH balance equality; reviewed in deps (self-call) and B msg.value tests.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.constructor",
+  "verdict": "sound",
+  "why": "Sets governor and rejects the zero address; no value handled.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.govSetConfig",
+  "verdict": "out",
+  "why": "Curator governance sets oracles; README puts curator misconfiguration out of scope.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.govSetResolvedVault",
+  "verdict": "out",
+  "why": "Curator governance ERC4626 config; README puts governance-approved vault mispricing out of scope.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.govSetFallbackOracle",
+  "verdict": "out",
+  "why": "Curator governance fallback config; admin scope per README.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.getQuote",
+  "verdict": "sound",
+  "why": "Euler router logic; linear quote checked in deps (ScaleUtils fullMulDiv); used in every action.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.getQuotes",
+  "verdict": "sound",
+  "why": "Same resolution as getQuote returning bid/ask equal; view only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.getConfiguredOracle",
+  "verdict": "sound",
+  "why": "Sorted-pair lookup getter; view only, no value.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.resolveOracle",
+  "verdict": "sound",
+  "why": "Euler resolution order (config, vault, fallback); view, checked in deps entry for ERC4626.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.previewGetQuote",
+  "verdict": "sound",
+  "why": "Routes to adapter preview (15 min Pyth bound); view only (F-17 seen by B).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.previewGetQuotes",
+  "verdict": "sound",
+  "why": "Routes to adapter preview quotes; view only, no state change.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.updatePriceFeeds",
+  "verdict": "sound",
+  "why": "Forwards exact msg.value to the resolved adapter or rejects value; permissionless push is intended (B-01 covers ordering).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/CovenantCurator.sol::CovenantCurator.getUpdateFee",
+  "verdict": "sound",
+  "why": "Routes the fee query to the resolved adapter; view only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/BaseAdapter.sol::BaseAdapter.previewGetQuote",
+  "verdict": "sound",
+  "why": "Default preview equals the live quote; view only, no state change.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/BaseAdapter.sol::BaseAdapter.previewGetQuotes",
+  "verdict": "sound",
+  "why": "Default preview quotes equal the live quote; view only, no state change.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/BaseAdapter.sol::BaseAdapter.updatePriceFeeds",
+  "verdict": "sound",
+  "why": "Payable wrapper; default rejects value (slither msg-value lead is a false positive).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/BaseAdapter.sol::BaseAdapter.getUpdateFee",
+  "verdict": "sound",
+  "why": "Default update fee is 0; view only, no state change.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/CrossAdapter.sol::CrossAdapter.constructor",
+  "verdict": "sound",
+  "why": "Stores immutable legs; config only, legs must be bidirectional (deps).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/chainlink/ChainlinkOracle.sol::ChainlinkOracle.constructor",
+  "verdict": "sound",
+  "why": "Euler adapter constructor with staleness bounds; config only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/chainlink/ChainlinkOracle.sol::ChainlinkOracle.previewGetQuote",
+  "verdict": "sound",
+  "why": "Same as live quote for push feeds; view only (no min/max checks is lead C-S07).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/chainlink/ChainlinkOracle.sol::ChainlinkOracle.previewGetQuotes",
+  "verdict": "sound",
+  "why": "Same as the live quotes for push feeds; view only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/chainlink/ChainlinkOracle.sol::ChainlinkOracle.updatePriceFeeds",
+  "verdict": "sound",
+  "why": "Rejects any msg.value and does nothing; cannot trap ETH.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/chainlink/ChainlinkOracle.sol::ChainlinkOracle.getUpdateFee",
+  "verdict": "sound",
+  "why": "Always returns 0 for push feeds; view only, no state change.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/pyth/PythOracle.sol::PythOracle.constructor",
+  "verdict": "sound",
+  "why": "Euler Pyth constructor with maxStaleness <= 15 min; config only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/pyth/PythOracle.sol::PythOracle.previewGetQuote",
+  "verdict": "sound",
+  "why": "Preview with the 15 min staleness upper bound; view only (F-17).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/pyth/PythOracle.sol::PythOracle.previewGetQuotes",
+  "verdict": "sound",
+  "why": "Preview quotes with the 15 min upper bound; view only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/pyth/PythOracle.sol::PythOracle.updatePriceFeeds",
+  "verdict": "sound",
+  "why": "Requires msg.value == Pyth fee and forwards it; strictness only (F-27/C-S08).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "curators/oracles/pyth/PythOracle.sol::PythOracle.getUpdateFee",
+  "verdict": "sound",
+  "why": "Pyth fee query cast to uint128 (SafeCast); view only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.constructor",
+  "verdict": "sound",
+  "why": "Validates edge/limit ordering, LTV <= 99.99%, duration >= 1 day; immutables only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.setDefaultNoCapLimit",
+  "verdict": "out",
+  "why": "LEX owner config (base-vs-quote doc mismatch is B-02); admin scope.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.setMarketNoCapLimit",
+  "verdict": "out",
+  "why": "Documented governance cap change; raising it removes the waiting time in C-01, the setter itself is admin configuration.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.setQuoteTokenDecimalsOverrideForNewMarkets",
+  "verdict": "out",
+  "why": "Owner override for new markets only, <= 18; admin scope.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.setQuoteTokenSymbolOverrideForNewMarkets",
+  "verdict": "out",
+  "why": "Owner symbol override for new markets; cosmetic admin config.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.getProtocolFee",
+  "verdict": "sound",
+  "why": "Getter of the market protocol fee; view only, no value.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.getSynthTokens",
+  "verdict": "sound",
+  "why": "Getter of the synth token addresses; view only, no value.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.getLexParams",
+  "verdict": "sound",
+  "why": "Getter of the LEX immutables; view only, no value.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.getLexState",
+  "verdict": "sound",
+  "why": "Getter used by C tests to read ETWAP, notional and stored price.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.getLexConfig",
+  "verdict": "sound",
+  "why": "Getter of the per-market config; view only, no value.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.initMarket",
+  "verdict": "sound",
+  "why": "onlyCovenantCore; deploys synths, snapshots config; base decimals > 77 revert is C-S06 (irregular token).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.setMarketProtocolFee",
+  "verdict": "sound",
+  "why": "onlyCovenantCore setter; Covenant accrues state before calling it.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.mint",
+  "verdict": "claim",
+  "why": "C-01: _calcMint floors aToken shares with no virtual shares; time lets donations inflate beyond the no-cap regime.",
+  "by": "C",
+  "claim_id": "C-01"
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.redeem",
+  "verdict": "sound",
+  "why": "onlyCovenantCore; burns caller's synths; branch behaviour probed in C-S01/C-S02/C-S03.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.swap",
+  "verdict": "sound",
+  "why": "onlyCovenantCore; burns input synths and mints outputs; exercised in C tests.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.updateState",
+  "verdict": "sound",
+  "why": "onlyCovenantCore time accrual; it is the time link of C-01, not a bug itself.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.quoteMint",
+  "verdict": "sound",
+  "why": "Unguarded view with arbitrary supply (F-25), no state change.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.quoteRedeem",
+  "verdict": "sound",
+  "why": "Unguarded view with arbitrary supply (F-25), no state change.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.quoteSwap",
+  "verdict": "sound",
+  "why": "Unguarded view with arbitrary supply (F-25), no state change.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.mintLogic",
+  "verdict": "claim",
+  "why": "Wraps _calcMint whose share floor is the C-01/A-01 root cause.",
+  "by": "C",
+  "claim_id": "C-01"
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.redeemLogic",
+  "verdict": "sound",
+  "why": "Wraps _calcRedeem; zero-liquidity LTV revert C-S03 and dust/ETWAP delays C-S01/C-S02 are seen-low.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.swapLogic",
+  "verdict": "sound",
+  "why": "Wraps _calcSwap; BASE->LEVERAGE zero output reverts; checked in C tests.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.readBasePriceAndCalculateLiqRatio",
+  "verdict": "sound",
+  "why": "Linear oracle read with MIN_LIQRATIOX96 floor; very low prices yield liquidity 0 (C-S03).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.calculateMarketState",
+  "verdict": "sound",
+  "why": "Time accrual and ETWAP; interest manipulation via stored price refuted by RateC (C-D03).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.calcRatio",
+  "verdict": "sound",
+  "why": "Pure price ratio helper; positive denominators at both edges checked by hand.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.getDebtPriceDiscount",
+  "verdict": "sound",
+  "why": "Pure discount helper used for the rate; no division by zero within edges.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.computeMaxLTVandTargetdXdL",
+  "verdict": "sound",
+  "why": "Pure constructor helper; validated by LEX constructor bounds.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.getInitMarketInfo",
+  "verdict": "sound",
+  "why": "Metadata/noCap defaults; 10**decimals overflow for > 77 decimals is C-S06.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/TokenData.sol::TokenData.assetDecimals",
+  "verdict": "sound",
+  "why": "Override or ERC20 decimals with 18 fallback; matches Euler adapter for standard tokens (deps).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/TokenData.sol::TokenData.assetSymbol",
+  "verdict": "sound",
+  "why": "Override or ERC20 symbol with empty fallback; cosmetic view.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/TokenData.sol::TokenData.assetName",
+  "verdict": "sound",
+  "why": "Override or ERC20 name with empty fallback; cosmetic view.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/Uint512.sol::Uint512.sub512x512",
+  "verdict": "sound",
+  "why": "Called only when beta^2 > q (A fuzzed), pure arithmetic.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/Uint512.sol::Uint512.sqrt512",
+  "verdict": "sound",
+  "why": "Floor-correct sqrt on random 512-bit inputs (A LibFuzzA).",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "libraries/NoDelegateCall.sol::NoDelegateCall.constructor",
+  "verdict": "sound",
+  "why": "Stores self address for delegatecall guard; standard pattern.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "periphery/DataProvider.sol::DataProvider.getMarketDetails",
+  "verdict": "out",
+  "why": "Periphery is out of scope per README file list.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "periphery/DataProvider.sol::DataProvider.getMarketsDetails",
+  "verdict": "out",
+  "why": "Periphery is out of scope per README file list.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.constructor",
+  "verdict": "sound",
+  "why": "Immutables for core, LEX, market and decimals; no value.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.decimals",
+  "verdict": "sound",
+  "why": "Returns quote-derived synth decimals; view only, no value.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.getCovenantCore",
+  "verdict": "sound",
+  "why": "Immutable getter of the core address; view only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.getMarketId",
+  "verdict": "sound",
+  "why": "Immutable getter of the market id; view only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.getSynthType",
+  "verdict": "sound",
+  "why": "Immutable getter of the synth type; view only.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.lexMint",
+  "verdict": "sound",
+  "why": "onlyLexCore; B swept outsider calls; mints exactly what the LEX computed.",
+  "by": "C",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.lexBurn",
+  "verdict": "sound",
+  "why": "onlyLexCore; burns from the caller forwarded by Covenant; reverts on insufficient balance.",
+  "by": "C",
+  "claim_id": null
+ }
+]

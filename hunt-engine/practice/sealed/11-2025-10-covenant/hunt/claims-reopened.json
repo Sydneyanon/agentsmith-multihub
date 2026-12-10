@@ -1,0 +1,64 @@
+{
+ "items": [
+  {
+   "id": "N-A-25",
+   "title": null,
+   "where": null,
+   "source": "gate rulings",
+   "by": "N",
+   "needs": "test",
+   "why": "judge breach ruling (candidate-fable): DROP-RULE v4 rule 4, reopened for a test",
+   "test_file": null,
+   "round": 1,
+   "outcome": "lead-with-observation",
+   "test": "test/review/R1/NotesR1.t.sol::test_NA25_scaledBranchPriceNeutral",
+   "observed": "WBTC-like 8-dec base / 18-dec quote: divScaleFactorX96 crosses Q96 between feed answers 140052378938963 and 140052378938964 (~1.4M quote per base). With 100 WBTC minted, moving the price 1 ppb below to 1 ppb above the threshold (unscaled to scaled branch) gives sqrtPriceX96 79228162514264337593543950287 vs 79228162489089988097004839605 (difference <1 ppb), and the same 10% redeem pays 999999999 in",
+   "replay_log": "runs/2025-10-covenant-20261210-155007/hunt/strengthen-1-replay.log"
+  },
+  {
+   "id": "N-B-57",
+   "title": null,
+   "where": null,
+   "source": "gate rulings",
+   "by": "N",
+   "needs": "test",
+   "why": "judge breach ruling (candidate-fable): DROP-RULE v4 rule 4, reopened for a test",
+   "test_file": null,
+   "round": 1,
+   "outcome": "lead-with-observation",
+   "test": "test/review/R1/NotesR1.t.sol::test_NB57_metadataReentryBlocked",
+   "observed": "Base token whose name() calls Covenant.updateState on a live market: called directly it re-enters (returns 'REENTERED'). Through createMarket the call is made with staticcall, the re-entry reverts inside the token, and the market is created with aToken name 'BLOCKED x5 Leverage Coin (USDC/1M)'. No re-entry surface; no other wrong behaviour seen.",
+   "replay_log": "runs/2025-10-covenant-20261210-155007/hunt/strengthen-1-replay.log"
+  },
+  {
+   "id": "N-C-82",
+   "title": null,
+   "where": null,
+   "source": "gate rulings",
+   "by": "N",
+   "needs": "test",
+   "why": "judge breach ruling (candidate-fable): DROP-RULE v4 rule 4, reopened for a test",
+   "test_file": null,
+   "round": 1,
+   "outcome": "lead-with-observation",
+   "test": "test/review/R1/NotesR1.t.sol::test_NC82_longIdleMaxFee",
+   "observed": "Max fee (30% yield, 5% tvl), 100 WETH, 100 years idle then one update: fee = 12.5 WETH exactly (base/8 cap; linear would be 500%), baseSupply 87.5. After two more 100-year idle updates: total fee 23.4375 WETH, baseSupply 76.5625 (the third update charged 0 fee; the cause was not checked). The last holder's full redeem pays 76.5625 WETH; redeem + fees = 100 WETH exactly; Covenant holds exactly the ",
+   "replay_log": "runs/2025-10-covenant-20261210-155007/hunt/strengthen-1-replay.log"
+  },
+  {
+   "id": "N-D-106",
+   "title": null,
+   "where": null,
+   "source": "gate rulings",
+   "by": "N",
+   "needs": "test",
+   "why": "judge breach ruling (candidate-fable, candidate-opus, current-fable, current-opus): DROP-RULE v4 rule 4, reopened for a test",
+   "test_file": null,
+   "round": 1,
+   "outcome": "lead-with-observation",
+   "test": "test/review/R1/NotesR1.t.sol::test_ND106_smallMarketBigMint",
+   "observed": "Small-market branch (supply 0.5 WETH <= 2^60): eve mints 1e27 wei (2e9 x the market) in one call and redeems it. Alice's redeem afterwards is 500000000714899871 vs 500000000000000000 in the control (she gains 714899871 wei); eve loses 714899871 wei. The big mint is allowed, as the code comment says, and harms no one. The off-by-one guard (needs eTWAP ~ 2^255) and SynthToken's unused baseAsset_ wer",
+   "replay_log": "runs/2025-10-covenant-20261210-155007/hunt/strengthen-1-replay.log"
+  }
+ ]
+}

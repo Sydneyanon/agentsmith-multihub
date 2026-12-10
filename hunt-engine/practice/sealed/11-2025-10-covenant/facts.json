@@ -1,0 +1,514 @@
+[
+ {
+  "id": "F-01",
+  "source": "proven claim",
+  "fact": "aToken share-price inflation: first depositor of a new (or emptied) market keeps 1 wei of aToken, inflates its value with zero-output 'donation' mints, and later depositors' leverage portion floors to 0 aTokens and is captured by the attacker | condition: Market has no other aToken holders (newly created market, front-run of the first mint, or a market every user has left); victim mints with minATokenAmountOut = 0 (the struct default). Attack needs no time to pass and stays in the no-cap small-market regime (baseSupply <= 2^noCapLimit), so it can be done in one transaction.",
+  "ref": "A-01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-02",
+  "source": "proven claim",
+  "fact": "Optional pull-oracle update lets a trader buy synths at the stored Pyth price and push the newer signed price afterwards in the same transaction, risk-free profit paid by existing holders | condition: Market priced through a Pyth pull feed (the README's setup for volatile assets); a newer signed price exists that differs from the stored one while the stored one is still within maxStaleness (<= 15 min). Attacker is an ordinary user. Doubt: the README 'Oracle Misbehaviours' section accepts oracle lags ('DEX actions can compensate (up-to a point) for oracle mispricing or lags'), so judges may tre",
+  "ref": "B-01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-03",
+  "source": "proven claim",
+  "fact": "setDefaultNoCapLimit is documented as a per-quote-token default but initMarket applies it by base token (and noCapLimit = 255 does not remove the mint cap as documented) | condition: LEX governance configures the default per the interface natspec (ILatentSwapLEX.sol: 'sets default noCapDecimals for a quote token', '@param token the quote token address', 'for markets with this quote token'). No attacker needed; markets created afterwards get the wrong cap.",
+  "ref": "B-02",
+  "severity": "Low"
+ },
+ {
+  "id": "F-04",
+  "source": "seen, judged low",
+  "fact": "computeLiquidity 512-bit 'beta^2 > q' guard is logically wrong (accepts q >= beta^2 when high words are equal, or when q1 > b1 and q0 < b0) | Correct check is b1 > q1 || (b1 == q1 && b0 > q0). The wrong branches would call sub512x512 with a negative result (it wraps) and add a huge sqrt to L, but q < beta^2 always holds mathematically (discriminant = ((Y - X*Pa*Pb)^2 + 4XY*Pa^2)/(4pd^2) > 0, margin >= q*Pa/pd, far above rounding), so the bad branch is unreachable; LibFuzzA.testFuzz_computeLiquidity_invariant and testFuzz_computeRedeem_noDilution (10000 runs each) pass. Code-quality / defensive",
+  "where": "src/lex/latentswap/libraries/LatentMath.sol:108"
+ },
+ {
+  "id": "F-05",
+  "source": "seen, judged low",
+  "fact": "Swap/mint/redeem fee deduction uses Aave percentMul/percentDiv which round half-up (to nearest), not in the protocol's favour | percentMul(value, 1e4-fee) = (value*(1e4-fee)+5000)/1e4 can round the user's output up by < 1 wei; percentDiv for exactOut input rounds half-up so the input can be < exact by < 1 wei. At most 1 wei per action, inside the README tolerance ('ok if value_out is bigger than value_in for smaller amounts'). Round-trip fuzzes (RoundTripA, ParamFuzzA) found no net profit.",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:359-360, 491, 657-659"
+ },
+ {
+  "id": "F-06",
+  "source": "seen, judged low",
+  "fact": "SafeMetadata name/symbol decode reverts on malformed >=64-byte returns; the try/catch helper _decodeString is never used | Comment says 'separate to allow try/catch' but no try/catch exists, so a base token with a malformed name/symbol return makes createMarket revert instead of returning (false, \"\"). Only affects market creation for broken tokens (DoS of creation, no funds). Test LibFuzzA.test_safeMetadata_bytes32_and_bad shows the revert.",
+  "where": "src/libraries/SafeMetadata.sol:44,57-59"
+ },
+ {
+  "id": "F-07",
+  "source": "seen, judged low",
+  "fact": "Interest accrual per update is capped at one debtDuration, so idle markets under-accrue zToken (user) yield | elapsedTime is clamped to debtDuration (min 1 day). If no one touches a 1-day-duration market for 3 days, zToken holders receive ~1 day of interest. Documented in code ('this limits interest accrual for inactive markets') and anyone can call updateState permissionlessly to avoid it; in-code comments supersede docs per README. Low.",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:791-797"
+ },
+ {
+  "id": "F-08",
+  "source": "seen, judged low",
+  "fact": "Taylor 3rd-order exp approximation under-accrues interest for large rate*dt/duration and makes accrual path-dependent on update frequency | exp(x) ~ 1+x+x^2/2+x^3/6 (error ~x^4/24). For realistic rates and dt<=duration, x <= ~0.6 so under-accrual <= ~0.5% of one period's interest; in favour of aToken holders. Documented ('output will always be <= exact').",
+  "where": "src/lex/latentswap/libraries/DebtMath.sol:85-99"
+ },
+ {
+  "id": "F-09",
+  "source": "seen, judged low",
+  "fact": "README says governance can only pause and change caps after creation, but owner can change a live market's protocol fee | Docs mismatch ('Once a market is created, the only thing governance can do is pause/unpause the market, and change mint/redeem caps'); bounded (<=30% yield, <=5% TVL) and needs the trusted owner, which the README places out of scope (admin risk). Test GovFeeA.test_ownerCanChangeLiveMarketFee.",
+  "where": "src/Covenant.sol:134-150 with ValidationLogic.checkProtocolFee (src/libraries/ValidationLogic.sol:128-134)"
+ },
+ {
+  "id": "F-10",
+  "source": "seen, judged low",
+  "fact": "Token naming: debtDuration in [360 days, 365 days) produces duration string '0Y' | months = d/30days = 12 so the 'Y' branch runs with d/365days = 0. Cosmetic symbol/name only. Test GovFeeA.test_durStr_zeroYears.",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:293-296"
+ },
+ {
+  "id": "F-11",
+  "source": "seen, judged low",
+  "fact": "Comment contradiction on workout rate sign | Comment says the workout 'creates ever higher positive interest rates', while NEG_WORKOUT_LN_RATE is subtracted from the ln-rate bias (negative funding, zTokens pay aTokens), which matches the _calcSwap comment and the constant's own comment. Documentation only.",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:773-788 vs :41"
+ },
+ {
+  "id": "F-12",
+  "source": "seen, judged low",
+  "fact": "Last holders above limHigh LTV: aToken-only holders cannot redeem or sell until zTokens leave or LTV falls; redeem cap rate-limits large exits when a dust holder prevents the full-redeem branch | Design (code comments: markets above MAX_LIMIT_LTV return via negative funding / zToken redeems; caps are intentional). Exits remain possible over time; no loss shown. See InvariantA exit probe.",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:487-489, 1081-1099"
+ },
+ {
+  "id": "F-13",
+  "source": "seen, judged low",
+  "fact": "Minted aTokens use floored aDex (min 1) as the share denominator, so buyers of aTokens when aDex is tiny receive up to 1 dex unit of value too much (dilution of existing aToken holders) | One dex unit is about 1/concentration of a quote-token wei (L = base*liqRatio/Q96), i.e. far below the README 10^-20-relative tolerance in value terms; only matters in near-undercollateralized markets where aTokens are near-worthless.",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:1001-1010"
+ },
+ {
+  "id": "F-14",
+  "source": "seen, judged low",
+  "fact": "ETWAP uses the same truncated exp series: after long idle periods the old ETWAP is retained (e.g. 1/6724 instead of 2^-48 after 1 day) and after a full steady state 2x mint cap can never be reached exactly | Rate-limit tuning only (mint of exactly marketBaseTokenSupply after a long wait reverts E_LEX_MintCapExceeded because ETWAP < base by 1/inv). No funds at risk; seen while seeding ParamFuzzA.",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:877-887, 1051-1079"
+ },
+ {
+  "id": "F-15",
+  "source": "seen, judged low",
+  "fact": "multicall can be nested through itself; a nested batch with any msg.value always reverts (balanceBefore computed twice) and the inner call resets the global _isMulticall flag for the rest of the outer batch | Self-inflicted revert only; no value can move because the outer balance check still holds. Test: SeenB.test_S01_nestedMulticallWithValueReverts (reverts E_IncorrectPayment).",
+  "where": "src/Covenant.sol:507-524"
+ },
+ {
+  "id": "F-16",
+  "source": "seen, judged low",
+  "fact": "collectProtocolFee uses lock(), so the owner cannot collect accrued fees while a market is paused | Owner-only, temporary, owner can re-assign pause address; no user funds at risk. Test: SeenB.test_S02_collectFeeBlockedWhenPaused.",
+  "where": "src/Covenant.sol:153-175"
+ },
+ {
+  "id": "F-17",
+  "source": "seen, judged low",
+  "fact": "previewMint/Redeem/Swap use PythOracle preview path (15 min staleness bound) while live actions use maxStaleness, so a preview returns a quote for an action that reverts | Documented in ICovenantPriceOracle natspec ('Preview ... with a longer lookback window to avoid quote blocking'); view only. Test: SeenB.test_S03_previewQuotesWhatLiveRejects.",
+  "where": "src/curators/oracles/pyth/PythOracle.sol:97-169; LatentSwapLogic._readBasePriceAndCalculateLiqRatio"
+ },
+ {
+  "id": "F-18",
+  "source": "seen, judged low",
+  "fact": "Interest accrual for zToken holders is capped at one debtDuration per update; an idle market accrues less (60 idle days in a 30-day-duration market: notional 1.00503 vs 1.00918 when updated daily) | User yield is in scope, but the cap is documented in code ('limits interest accrual for inactive markets') and README says in-code comments supersede; anyone can call updateState to avoid it. Test: SeenB.test_S04_idleMarketInterestCap.",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:785-797 (reached via LatentSwapLEX/Covenant.updateState)"
+ },
+ {
+  "id": "F-19",
+  "source": "seen, judged low",
+  "fact": "Covenant has no receive/sweep; ETH force-sent to it is stuck forever | Only donated ETH; multicall keeps working since it compares against balance - msg.value. Test: SeenB.test_S05_strayEthStuck.",
+  "where": "src/Covenant.sol (no receive), multicall:513"
+ },
+ {
+  "id": "F-20",
+  "source": "seen, judged low",
+  "fact": "CrossAdapter._updatePriceFeeds does not check (_base,_quote) against its own pair (unlike _getQuote) and passes (_quote, cross) to the second leg | Pyth/Chainlink legs ignore the addresses; pushing a valid signed update is permissionless anyway. Test: SeenB.test_S06_crossAdapterUpdateIgnoresPair.",
+  "where": "src/curators/oracles/CrossAdapter.sol:88-131"
+ },
+ {
+  "id": "F-21",
+  "source": "seen, judged low",
+  "fact": "ChainlinkOracle (Euler copy) accepts any positive answer: no min/max answer, no L2 sequencer check | README: protocol trusts curator-governed oracle prices and the adapters are direct Euler copies (Oracle Misbehaviours). Test: SeenB.test_S07_chainlinkNoBounds (answer 1 accepted).",
+  "where": "lib euler ChainlinkOracle._getQuote via src/curators/oracles/chainlink/ChainlinkOracle.sol"
+ },
+ {
+  "id": "F-22",
+  "source": "seen, judged low",
+  "fact": "createMarket is permissionless and snapshots LEX/Covenant defaults (protocol fee, noCapLimit, quote decimals/symbol overrides) at creation, so anyone can create a pair before governance configures it | Fee and noCap can be fixed per market afterwards by governance; synth decimals cannot but that does not lose funds. V12 lists 'Unrestricted Market Creation'. Test: SeenB.test_S08_createBeforeDefaults.",
+  "where": "src/Covenant.sol:212-238; src/lex/latentswap/LatentSwapLEX.sol:198-276"
+ },
+ {
+  "id": "F-23",
+  "source": "seen, judged low",
+  "fact": "LexConfig.adaptive is written false and never read | Dead field, informational. Test: SeenB.test_S09_adaptiveUnused.",
+  "where": "src/lex/latentswap/LatentSwapLEX.sol:264"
+ },
+ {
+  "id": "F-24",
+  "source": "seen, judged low",
+  "fact": "setMarketProtocolFee calls _updateState, so a stale/reverting oracle blocks the governance fee change | Governance-only, recovers when oracle is fresh (anyone can push data). Test: SeenB.test_S10_feeChangeNeedsFreshOracle.",
+  "where": "src/Covenant.sol:134-150"
+ },
+ {
+  "id": "F-25",
+  "source": "seen, judged low",
+  "fact": "LatentSwapLEX.quoteMint/quoteRedeem/quoteSwap are unguarded and take an arbitrary caller-supplied baseTokenSupply | View functions; misleading only to integrators that call the LEX directly instead of Covenant.preview*. Test: SeenB.test_S11_quoteArbitrarySupply.",
+  "where": "src/lex/latentswap/LatentSwapLEX.sol:442-519"
+ },
+ {
+  "id": "F-26",
+  "source": "seen, judged low",
+  "fact": "Covenant.redeem bounds amountOut <= baseSupply but not amountOut + protocolFees; the subtraction at line 328 reverts with a panic instead of a named error if ever exceeded | LEX computes amountOut from fee-reduced supply so the case does not arise with LatentSwapLEX; checked arithmetic protects the silo. Covered by SoundB.test_sound_siloAndLastRedeemer (fees on, last redeemer exits).",
+  "where": "src/Covenant.sol:313,328"
+ },
+ {
+  "id": "F-27",
+  "source": "seen, judged low",
+  "fact": "Pyth fee overpayment: real Pyth accepts msg.value > fee but PythOracle/CrossAdapter require exact equality, and a fee change between getUpdateFee and execution makes the action revert | Strictness only (no ETH loss): Covenant.multicall reverts on mismatch. Covered by SoundB.test_sound_msgValue (overpay reverts).",
+  "where": "src/curators/oracles/pyth/PythOracle.sol:110-115; CrossAdapter.sol:101-108"
+ },
+ {
+  "id": "F-28",
+  "source": "suspicion dropped unproven",
+  "fact": "1 << noCapLimit evaluated in uint8 (literal mobile type), disabling the small-market no-cap branch | Disproved: probe test showed (1 << n) with uint8 n=60 inside unchecked yields 1152921504606846976 (uint256), so the branch works as intended.",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:1064, 1090"
+ },
+ {
+  "id": "F-29",
+  "source": "suspicion dropped unproven",
+  "fact": "Base stranded: holders cannot fully exit after random activity (redeem cap / LTV / undercollateralized) | First invariant run left 113 WETH unredeemed; replay (ReplayA.test_replay) showed it was the harness redeeming exactly 25% of base per step, which sits on the redeem-cap boundary (base-out < 0.75*ETWAP with ETWAP slightly > base). With 20% steps every 6h all holders exit (InvariantA afterInvariant passes, base left <= 1e15). Undercollateralized markets correctly route all base to zTokens.",
+  "where": "LatentSwapLogic._calcRedeem / _checkRedeemCap"
+ },
+ {
+  "id": "F-30",
+  "source": "suspicion dropped unproven",
+  "fact": "Circular mint/swap/redeem arbitrage beyond the README 1e-20 tolerance | Not found: RoundTripA (4 fuzz tests x 10000 runs, swapFee 0) and ParamFuzzA (1500 random markets: base/quote decimals 6/8/18, LTV 50-90%, width 1.01-1.41, price 0.01-1e6) never ended with more base than deposited beyond 1 wei + x/1e20.",
+  "where": "LatentMath.computeSwap/computeRedeem, LatentSwapLogic._calcSwap/_calcRedeem"
+ },
+ {
+  "id": "F-31",
+  "source": "suspicion dropped unproven",
+  "fact": "Interest-rate manipulation by leaving the stored lastSqrtPriceX96 at an extreme before an idle period | Interest for the elapsed period uses the price stored by the last action, so a trader can choose the rate applied until the next action, but moving the price costs swap fees/slippage and anyone (arbitrageurs, updateState) resets it; no atomic profit and no test showing net gain. Economic design, not proven.",
+  "where": "LatentSwapLogic._calculateMarketState:761-797"
+ },
+ {
+  "id": "F-32",
+  "source": "suspicion dropped unproven",
+  "fact": "Fee-cap / uint96 truncation of accrued protocol fee | fee is clamped to uint96 max and to base/8 before the unchecked cast/subtraction, so no truncation or underflow; under-accrual favours users and is a README known issue (fee handling).",
+  "where": "LatentSwapLogic.sol:858-868"
+ },
+ {
+  "id": "F-33",
+  "source": "suspicion dropped unproven",
+  "fact": "Cross-market drain via shared base token (two markets on WETH) | Every outflow is bounded by the market's own baseSupply (checkRedeemOutputs / checkSwapOutputs and checked subtraction); test SoundB.test_sound_siloAndLastRedeemer keeps balance == sum(baseSupply + protocolFeeGrowth) across two WETH markets through mint/swap/redeem/fees and ends at 0 after fee collection. observed: invariant held.",
+  "where": "src/Covenant.sol mint/redeem/swap/_updateState"
+ },
+ {
+  "id": "F-34",
+  "source": "suspicion dropped unproven",
+  "fact": "Reentrancy through malicious base token / oracle into the same or another market | Per-market lock blocks same-market reentry and preview reads (lockView); reentry into another market only moves the reentering party's own funds; metadata reads are staticcalls. No test exploit found; observed: SoundB caller-check test shows LEX/synth hooks reject outsiders.",
+  "where": "src/Covenant.sol lock modifier; LatentSwapLEX._updateOraclePrice"
+ },
+ {
+  "id": "F-35",
+  "source": "suspicion dropped unproven",
+  "fact": "Spending another user's ETH inside multicall via _isMulticall flag during an external call | Covenant never holds ETH between calls and the final balance check forces total spend == msg.value; a reentrant spend can only make the batch revert. observed: SoundB.test_sound_msgValue overpay reverts.",
+  "where": "src/Covenant.sol:507-559"
+ },
+ {
+  "id": "F-36",
+  "source": "suspicion dropped unproven",
+  "fact": "aToken first-depositor / donation inflation | Covenant uses internal baseSupply (no balanceOf donation); after a full exit the leftover-aToken path gives the next minter aDex*oldSupply aTokens so old dust holders keep ~1/(aDex+1). Math library is reviewer A's area; no profitable sequence found by hand. Not tested further.",
+  "where": "LatentSwapLEX.mint -> LatentSwapLogic._calcMint"
+ },
+ {
+  "id": "F-37",
+  "source": "suspicion dropped unproven",
+  "fact": "Inflated 1 << noCapLimit computed in uint8 | Compiled with solc 0.8.30: bytecode is PUSH1 1, SHL without masking, i.e. uint256 shift; caps behave as intended (observed in NoCapB: 60 cap applies at 10 WETH).",
+  "where": "LatentSwapLogic._checkMintCap/_checkRedeemCap"
+ },
+ {
+  "id": "F-38",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-eth: Covenant.swap(SwapParams) (src/Covenant.sol#341-395) sends eth to arbitrary user",
+  "where": "src/Covenant.sol:341",
+  "tool": "slither"
+ },
+ {
+  "id": "F-39",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-eth: Covenant.redeem(RedeemParams) (src/Covenant.sol#292-336) sends eth to arbitrary user",
+  "where": "src/Covenant.sol:292",
+  "tool": "slither"
+ },
+ {
+  "id": "F-40",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-eth: Covenant.mint(MintParams) (src/Covenant.sol#242-288) sends eth to arbitrary user",
+  "where": "src/Covenant.sol:242",
+  "tool": "slither"
+ },
+ {
+  "id": "F-41",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-eth: Covenant._updateState(MarketId,MarketParams,bytes,uint256) (src/Covenant.sol#529-554) sends eth to arbitrary user",
+  "where": "src/Covenant.sol:529",
+  "tool": "slither"
+ },
+ {
+  "id": "F-42",
+  "source": "static tool lead",
+  "fact": "weak-prng: LatentSwapLogic._calculateMarketState(MarketParams,LexParams,LexConfig,LexState,uint256,bool) (src/lex/latentswap/libraries/LatentSwapLogic.sol#724-1017) uses a weak PRNG: \"(vars.feeX96 % FixedPoint.Q",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:724",
+  "tool": "slither"
+ },
+ {
+  "id": "F-43",
+  "source": "static tool lead",
+  "fact": "msg-value-in-nonpayable: BaseAdapter._updatePriceFeeds(address,address,bytes) (src/curators/oracles/BaseAdapter.sol#47-50) uses msg.value but is not reachable from any payable function",
+  "where": "src/curators/oracles/BaseAdapter.sol:47",
+  "tool": "slither"
+ },
+ {
+  "id": "F-44",
+  "source": "static tool lead",
+  "fact": "msg-value-in-nonpayable: CrossAdapter._updatePriceFeeds(address,address,bytes) (src/curators/oracles/CrossAdapter.sol#88-109) uses msg.value but is not reachable from any payable function",
+  "where": "src/curators/oracles/CrossAdapter.sol:88",
+  "tool": "slither"
+ },
+ {
+  "id": "F-45",
+  "source": "static tool lead",
+  "fact": "reentrancy-eth: Reentrancy in Covenant.mint(MintParams) (src/Covenant.sol#242-288):",
+  "where": "src/Covenant.sol:242",
+  "tool": "slither"
+ },
+ {
+  "id": "F-46",
+  "source": "static tool lead",
+  "fact": "reentrancy-eth: Reentrancy in Covenant._updateState(MarketId,MarketParams,bytes,uint256) (src/Covenant.sol#529-554):",
+  "where": "src/Covenant.sol:529",
+  "tool": "slither"
+ },
+ {
+  "id": "F-47",
+  "source": "static tool lead",
+  "fact": "reentrancy-eth: Reentrancy in Covenant.swap(SwapParams) (src/Covenant.sol#341-395):",
+  "where": "src/Covenant.sol:341",
+  "tool": "slither"
+ },
+ {
+  "id": "F-48",
+  "source": "static tool lead",
+  "fact": "reentrancy-eth: Reentrancy in LatentSwapLEX.redeem(RedeemParams,address,uint256) (src/lex/latentswap/LatentSwapLEX.sol#328-364):",
+  "where": "src/lex/latentswap/LatentSwapLEX.sol:328",
+  "tool": "slither"
+ },
+ {
+  "id": "F-49",
+  "source": "static tool lead",
+  "fact": "reentrancy-eth: Reentrancy in LatentSwapLEX.mint(MintParams,address,uint256) (src/lex/latentswap/LatentSwapLEX.sol#287-323):",
+  "where": "src/lex/latentswap/LatentSwapLEX.sol:287",
+  "tool": "slither"
+ },
+ {
+  "id": "F-50",
+  "source": "static tool lead",
+  "fact": "reentrancy-eth: Reentrancy in Covenant.redeem(RedeemParams) (src/Covenant.sol#292-336):",
+  "where": "src/Covenant.sol:292",
+  "tool": "slither"
+ },
+ {
+  "id": "F-51",
+  "source": "static tool lead",
+  "fact": "reentrancy-eth: Reentrancy in LatentSwapLEX.swap(SwapParams,address,uint256) (src/lex/latentswap/LatentSwapLEX.sol#367-410):",
+  "where": "src/lex/latentswap/LatentSwapLEX.sol:367",
+  "tool": "slither"
+ },
+ {
+  "id": "F-52",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: LatentSwapLogic._calculateMarketState(MarketParams,LexParams,LexConfig,LexState,uint256,bool) (src/lex/latentswap/libraries/LatentSwapLogic.sol#724-1017) uses a dangerous strict equality:",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:724",
+  "tool": "slither"
+ },
+ {
+  "id": "F-53",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: LatentSwapLogic._calcRedeem(LexParams,LatentSwapLogic.LexFullState,uint256,uint256) (src/lex/latentswap/libraries/LatentSwapLogic.sol#364-497) uses a dangerous strict equality:",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:364",
+  "tool": "slither"
+ },
+ {
+  "id": "F-54",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: LatentSwapLogic._calcRedeem(LexParams,LatentSwapLogic.LexFullState,uint256,uint256) (src/lex/latentswap/libraries/LatentSwapLogic.sol#364-497) uses a dangerous strict equality:",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:364",
+  "tool": "slither"
+ },
+ {
+  "id": "F-55",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: LatentSwapLogic._calcRedeem(LexParams,LatentSwapLogic.LexFullState,uint256,uint256) (src/lex/latentswap/libraries/LatentSwapLogic.sol#364-497) uses a dangerous strict equality:",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:364",
+  "tool": "slither"
+ },
+ {
+  "id": "F-56",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: LatentSwapLogic._calcSwap(LexParams,LatentSwapLogic.LexFullState,uint256,AssetType,AssetType,bool) (src/lex/latentswap/libraries/LatentSwapLogic.sol#509-662) uses a dangerous strict equality:",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:509",
+  "tool": "slither"
+ },
+ {
+  "id": "F-57",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: LatentSwapLogic._calcSwap(LexParams,LatentSwapLogic.LexFullState,uint256,AssetType,AssetType,bool) (src/lex/latentswap/libraries/LatentSwapLogic.sol#509-662) uses a dangerous strict equality:",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:509",
+  "tool": "slither"
+ },
+ {
+  "id": "F-58",
+  "source": "static tool lead",
+  "fact": "locked-ether: Contract locking ether found:",
+  "where": "src/curators/oracles/BaseAdapter.sol:12",
+  "tool": "slither"
+ },
+ {
+  "id": "F-59",
+  "source": "static tool lead",
+  "fact": "locked-ether: Contract locking ether found:",
+  "where": "src/curators/oracles/chainlink/ChainlinkOracle.sol:15",
+  "tool": "slither"
+ },
+ {
+  "id": "F-60",
+  "source": "static tool lead",
+  "fact": "locked-ether: Contract locking ether found:",
+  "where": "src/curators/oracles/CrossAdapter.sol:14",
+  "tool": "slither"
+ },
+ {
+  "id": "F-61",
+  "source": "static tool lead",
+  "fact": "locked-ether: Contract locking ether found:",
+  "where": "src/curators/oracles/pyth/PythOracle.sol:12",
+  "tool": "slither"
+ },
+ {
+  "id": "F-62",
+  "source": "static tool lead",
+  "fact": "reentrancy-no-eth: Reentrancy in Covenant.createMarket(MarketParams,bytes) (src/Covenant.sol#212-238):",
+  "where": "src/Covenant.sol:212",
+  "tool": "slither"
+ },
+ {
+  "id": "F-63",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: SqrtPriceMath.getNextSqrtPriceFromAmount0(uint160,uint160,uint256,bool,Math.Rounding).product_scope_0 (src/lex/latentswap/libraries/SqrtPriceMath.sol#52) is a local variable never initialized",
+  "where": "src/lex/latentswap/libraries/SqrtPriceMath.sol:52",
+  "tool": "slither"
+ },
+ {
+  "id": "F-64",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: SqrtPriceMath.getNextSqrtPriceFromAmount0(uint160,uint160,uint256,bool,Math.Rounding).product (src/lex/latentswap/libraries/SqrtPriceMath.sol#38) is a local variable never initialized",
+  "where": "src/lex/latentswap/libraries/SqrtPriceMath.sol:38",
+  "tool": "slither"
+ },
+ {
+  "id": "F-65",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: LatentSwapLogic._calculateMarketState(MarketParams,LexParams,LexConfig,LexState,uint256,bool).vars (src/lex/latentswap/libraries/LatentSwapLogic.sol#732) is a local variable never initialized",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:732",
+  "tool": "slither"
+ },
+ {
+  "id": "F-66",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: LatentMath.computeLiquidity(uint160,uint160,uint256,uint256).vars (src/lex/latentswap/libraries/LatentMath.sol#66) is a local variable never initialized",
+  "where": "src/lex/latentswap/libraries/LatentMath.sol:66",
+  "tool": "slither"
+ },
+ {
+  "id": "F-67",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: LatentSwapLogic._calcSwap(LexParams,LatentSwapLogic.LexFullState,uint256,AssetType,AssetType,bool).vars (src/lex/latentswap/libraries/LatentSwapLogic.sol#538) is a local variable never initialized",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:538",
+  "tool": "slither"
+ },
+ {
+  "id": "F-68",
+  "source": "static tool lead",
+  "fact": "unused-return: LatentSwapLEX.initMarket(MarketId,MarketParams,uint32,bytes) (src/lex/latentswap/LatentSwapLEX.sol#198-276) ignores return value by (currentBasePrice,None) = LatentSwapLogic.readBasePriceAndCalculateL",
+  "where": "src/lex/latentswap/LatentSwapLEX.sol:198",
+  "tool": "slither"
+ },
+ {
+  "id": "F-69",
+  "source": "static tool lead",
+  "fact": "reentrancy: Possible reentrancy in `Covenant.createMarket(struct MarketParams,bytes)`",
+  "where": "src/Covenant.sol:223",
+  "tool": "wake"
+ },
+ {
+  "id": "F-70",
+  "source": "static tool lead",
+  "fact": "reentrancy: Possible reentrancy in `Covenant.mint(struct MintParams)`",
+  "where": "src/Covenant.sol:263",
+  "tool": "wake"
+ },
+ {
+  "id": "F-71",
+  "source": "static tool lead",
+  "fact": "reentrancy: Possible reentrancy in `Covenant.redeem(struct RedeemParams)`",
+  "where": "src/Covenant.sol:308",
+  "tool": "wake"
+ },
+ {
+  "id": "F-72",
+  "source": "static tool lead",
+  "fact": "reentrancy: Possible reentrancy in `Covenant.swap(struct SwapParams)`",
+  "where": "src/Covenant.sol:357",
+  "tool": "wake"
+ },
+ {
+  "id": "F-73",
+  "source": "static tool lead",
+  "fact": "reentrancy: Possible reentrancy in `Covenant._updateState(MarketId,struct MarketParams,bytes,uint256)`",
+  "where": "src/Covenant.sol:542",
+  "tool": "wake"
+ },
+ {
+  "id": "F-74",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'Covenant', 'function': 'collectProtocolFee', 'file': 'src/Covenant.sol', 'line': 153, 'access_controlled': True, 'flows': ['token_out']}"
+ },
+ {
+  "id": "F-75",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'Covenant', 'function': 'redeem', 'file': 'src/Covenant.sol', 'line': 292, 'access_controlled': True, 'flows': ['token_out']}"
+ },
+ {
+  "id": "F-76",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'Covenant', 'function': 'swap', 'file': 'src/Covenant.sol', 'line': 341, 'access_controlled': True, 'flows': ['token_out', 'token_in']}"
+ },
+ {
+  "id": "F-77",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'Covenant', 'function': 'multicall', 'file': 'src/Covenant.sol', 'line': 507, 'access_controlled': False, 'flows': ['raw_call']}"
+ },
+ {
+  "id": "F-78",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'LatentSwapLEX', 'function': 'initMarket', 'file': 'src/lex/latentswap/LatentSwapLEX.sol', 'line': 198, 'access_controlled': True, 'flows': ['raw_call', 'raw_call']}"
+ },
+ {
+  "id": "F-79",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'SynthToken', 'function': 'lexMint', 'file': 'src/synths/SynthToken.sol', 'line': 79, 'access_controlled': True, 'flows': ['internal__mint']}"
+ },
+ {
+  "id": "F-80",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'SynthToken', 'function': 'lexBurn', 'file': 'src/synths/SynthToken.sol', 'line': 86, 'access_controlled': True, 'flows': ['internal__burn']}"
+ }
+]

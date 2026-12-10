@@ -1,0 +1,84 @@
+[
+ {
+  "id": "A-S01",
+  "title": "computeLiquidity 512-bit 'beta^2 > q' guard is logically wrong (accepts q >= beta^2 when high words are equal, or when q1 > b1 and q0 < b0)",
+  "where": "src/lex/latentswap/libraries/LatentMath.sol:108",
+  "why": "Correct check is b1 > q1 || (b1 == q1 && b0 > q0). The wrong branches would call sub512x512 with a negative result (it wraps) and add a huge sqrt to L, but q < beta^2 always holds mathematically (discriminant = ((Y - X*Pa*Pb)^2 + 4XY*Pa^2)/(4pd^2) > 0, margin >= q*Pa/pd, far above rounding), so the bad branch is unreachable; LibFuzzA.testFuzz_computeLiquidity_invariant and testFuzz_computeRedeem_noDilution (10000 runs each) pass. Code-quality / defensive.",
+  "eligibility_note": "Also V12 Low 'Incorrect 512-bit comparison ... computeLiquidity' and Pashov L-12 (marked Resolved, but the current condition is still not the correct lexicographic compare).",
+  "test": "LibFuzzA.testFuzz_computeLiquidity_invariant / testFuzz_computeRedeem_noDilution (show unreachable)"
+ },
+ {
+  "id": "A-S02",
+  "title": "Swap/mint/redeem fee deduction uses Aave percentMul/percentDiv which round half-up (to nearest), not in the protocol's favour",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:359-360, 491, 657-659",
+  "why": "percentMul(value, 1e4-fee) = (value*(1e4-fee)+5000)/1e4 can round the user's output up by < 1 wei; percentDiv for exactOut input rounds half-up so the input can be < exact by < 1 wei. At most 1 wei per action, inside the README tolerance ('ok if value_out is bigger than value_in for smaller amounts'). Round-trip fuzzes (RoundTripA, ParamFuzzA) found no net profit.",
+  "test": "RoundTripA.*, ParamFuzzA.testFuzz_param_cycle (no net profit)"
+ },
+ {
+  "id": "A-S03",
+  "title": "SafeMetadata name/symbol decode reverts on malformed >=64-byte returns; the try/catch helper _decodeString is never used",
+  "where": "src/libraries/SafeMetadata.sol:44,57-59",
+  "why": "Comment says 'separate to allow try/catch' but no try/catch exists, so a base token with a malformed name/symbol return makes createMarket revert instead of returning (false, \"\"). Only affects market creation for broken tokens (DoS of creation, no funds). Test LibFuzzA.test_safeMetadata_bytes32_and_bad shows the revert.",
+  "eligibility_note": "Also V12 QA 'Unchecked and Unbounded ABI Decoding in SafeMetadata' / 'Potential Denial of Service via Malformed Dynamic String'.",
+  "test": "LibFuzzA.test_safeMetadata_bytes32_and_bad"
+ },
+ {
+  "id": "A-S04",
+  "title": "Interest accrual per update is capped at one debtDuration, so idle markets under-accrue zToken (user) yield",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:791-797",
+  "why": "elapsedTime is clamped to debtDuration (min 1 day). If no one touches a 1-day-duration market for 3 days, zToken holders receive ~1 day of interest. Documented in code ('this limits interest accrual for inactive markets') and anyone can call updateState permissionlessly to avoid it; in-code comments supersede docs per README. Low.",
+  "test": "none (documented design; reasoning only)"
+ },
+ {
+  "id": "A-S05",
+  "title": "Taylor 3rd-order exp approximation under-accrues interest for large rate*dt/duration and makes accrual path-dependent on update frequency",
+  "where": "src/lex/latentswap/libraries/DebtMath.sol:85-99",
+  "why": "exp(x) ~ 1+x+x^2/2+x^3/6 (error ~x^4/24). For realistic rates and dt<=duration, x <= ~0.6 so under-accrual <= ~0.5% of one period's interest; in favour of aToken holders. Documented ('output will always be <= exact').",
+  "test": "LibFuzzA.testFuzz_approxExp_monotone"
+ },
+ {
+  "id": "A-S06",
+  "title": "README says governance can only pause and change caps after creation, but owner can change a live market's protocol fee",
+  "where": "src/Covenant.sol:134-150 with ValidationLogic.checkProtocolFee (src/libraries/ValidationLogic.sol:128-134)",
+  "why": "Docs mismatch ('Once a market is created, the only thing governance can do is pause/unpause the market, and change mint/redeem caps'); bounded (<=30% yield, <=5% TVL) and needs the trusted owner, which the README places out of scope (admin risk). Test GovFeeA.test_ownerCanChangeLiveMarketFee.",
+  "eligibility_note": "Admin is trusted per README; listed only as a doc mismatch.",
+  "test": "GovFeeA.test_ownerCanChangeLiveMarketFee"
+ },
+ {
+  "id": "A-S07",
+  "title": "Token naming: debtDuration in [360 days, 365 days) produces duration string '0Y'",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:293-296",
+  "why": "months = d/30days = 12 so the 'Y' branch runs with d/365days = 0. Cosmetic symbol/name only. Test GovFeeA.test_durStr_zeroYears.",
+  "eligibility_note": "Also V12 QA 'Off-by-One Duration Labeling Bug'.",
+  "test": "GovFeeA.test_durStr_zeroYears"
+ },
+ {
+  "id": "A-S08",
+  "title": "Comment contradiction on workout rate sign",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:773-788 vs :41",
+  "why": "Comment says the workout 'creates ever higher positive interest rates', while NEG_WORKOUT_LN_RATE is subtracted from the ln-rate bias (negative funding, zTokens pay aTokens), which matches the _calcSwap comment and the constant's own comment. Documentation only.",
+  "test": "none (comment only)"
+ },
+ {
+  "id": "A-S09",
+  "title": "Last holders above limHigh LTV: aToken-only holders cannot redeem or sell until zTokens leave or LTV falls; redeem cap rate-limits large exits when a dust holder prevents the full-redeem branch",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:487-489, 1081-1099",
+  "why": "Design (code comments: markets above MAX_LIMIT_LTV return via negative funding / zToken redeems; caps are intentional). Exits remain possible over time; no loss shown. See InvariantA exit probe.",
+  "eligibility_note": "Pashov L-06 'ETWAP check blocks the last user from immediate full withdrawal' (Resolved) is the same area; residual behaviour only with a dust holder.",
+  "test": "InvariantA.afterInvariant + ReplayA.test_replay"
+ },
+ {
+  "id": "A-S10",
+  "title": "Minted aTokens use floored aDex (min 1) as the share denominator, so buyers of aTokens when aDex is tiny receive up to 1 dex unit of value too much (dilution of existing aToken holders)",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:1001-1010",
+  "why": "One dex unit is about 1/concentration of a quote-token wei (L = base*liqRatio/Q96), i.e. far below the README 10^-20-relative tolerance in value terms; only matters in near-undercollateralized markets where aTokens are near-worthless.",
+  "test": "none (bounded by reasoning; see A-01 for the exploitable extreme)"
+ },
+ {
+  "id": "A-S11",
+  "title": "ETWAP uses the same truncated exp series: after long idle periods the old ETWAP is retained (e.g. 1/6724 instead of 2^-48 after 1 day) and after a full steady state 2x mint cap can never be reached exactly",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:877-887, 1051-1079",
+  "why": "Rate-limit tuning only (mint of exactly marketBaseTokenSupply after a long wait reverts E_LEX_MintCapExceeded because ETWAP < base by 1/inv). No funds at risk; seen while seeding ParamFuzzA.",
+  "test": "observed while seeding ParamFuzzA (E_LEX_MintCapExceeded on an exact doubling)"
+ }
+]

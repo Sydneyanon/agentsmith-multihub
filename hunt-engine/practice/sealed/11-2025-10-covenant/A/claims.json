@@ -1,0 +1,24 @@
+[
+ {
+  "id": "A-01",
+  "title": "aToken share-price inflation: first depositor of a new (or emptied) market keeps 1 wei of aToken, inflates its value with zero-output 'donation' mints, and later depositors' leverage portion floors to 0 aTokens and is captured by the attacker",
+  "contract": "LatentSwapLogic (via Covenant.mint / LatentSwapLEX.mint)",
+  "functions": [
+   "LatentSwapLogic._calcMint",
+   "LatentSwapLogic._dexToSynth",
+   "LatentSwapLogic._calculateMarketState",
+   "ValidationLogic.checkMintOutputs",
+   "Covenant.mint"
+  ],
+  "severity": "Medium",
+  "condition": "Market has no other aToken holders (newly created market, front-run of the first mint, or a market every user has left); victim mints with minATokenAmountOut = 0 (the struct default). Attack needs no time to pass and stays in the no-cap small-market regime (baseSupply <= 2^noCapLimit), so it can be done in one transaction.",
+  "root_cause": "aTokens are pure shares of the leverage dex amount: aTokenOut = floor(aDexMint * aSupply / max(aDex,1)) (LatentSwapLogic.sol:1001-1010, 1137-1141). There are no virtual/dead shares and no minimum aSupply, and checkMintOutputs only reverts when BOTH outputs are 0 (ValidationLogic.sol:39). With aSupply = 1 wei, every mint whose aDexMint < aDex mints 0 aTokens while its leverage value is added to aDex owned by the 1 wei, so the attacker can double the per-wei value with each own mint (base 3e15 -> 9.7e17 in 9 mints) and then any victim deposit whose leverage part is below that value receives 0 aTokens. Near the low price edge (attacker leaves almost no debt) a deposit is almost all leverage value.",
+  "promise_id": "A02",
+  "test_file": "test/review/A/InflationA.t.sol",
+  "test_name": "test_A01_aTokenInflation_victimDepositStolen",
+  "observed": "Victim deposits 0.5 WETH, receives 0 aTokens and 584505 zTokens (0.58 USDC notional); redeeming everything returns 0.000163 WETH: loss 0.499837 WETH (99.97%). Attacker PnL +0.499837 WETH after fully redeeming. Control test (same deposit, no attacker setup) loses only 0.0025 WETH in fees.",
+  "eligibility_note": "Related automated items (README says V12 items are out of scope): V12 QA 'Zero Output Mint via Floor Rounding' (tiny deposits get 0 outputs) and V12 QA 'Zero-output Exact-in Swap for Non-base Asset Allowed' (user burns own input). Neither describes an attacker inflating the aToken share value so that large deposits are captured; prior audit Pashov M-02 suggested dead shares for a different root cause (DoS when synth supply > 0 and base == 0). Not in README known issues (the arbitrage tolerance covers 10^-20 relative, here ~100% of a deposit). Judges may weigh the slippage parameter (user can set minATokenAmountOut) and the empty-market precondition: Medium rather than High.",
+  "property_sketch": "/// claim A-01: for every successful mint(baseIn) the depositor's share of leverage value is not floored away: if aSupply_before > 0 then aTokenOut * aDex_after / aSupply_after >= aDexMint * (1 - swapFee) - 1 dex unit; equivalently redeeming all tokens received immediately returns >= baseIn * (1 - 2*swapFee) - dust. Harness: actor A mints, redeems to 1 wei aToken, mints repeatedly; actor B mints X; assert B's redeemable base >= X*(1-2fee) - 1e12.",
+  "harm": "added: victim loses exactly 0.499837 WETH of a 0.5 WETH deposit (99.96%), attacker gains the same wei for wei"
+ }
+]

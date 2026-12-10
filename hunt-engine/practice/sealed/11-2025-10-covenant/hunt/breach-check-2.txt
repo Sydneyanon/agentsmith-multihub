@@ -1,0 +1,10 @@
+NOTES-BREACH notes-a.md:15: A-D01: dropped. The uint8 literal-shift theory was disproved by a probe.
+NOTES-BREACH notes-a.md:16: A-D02: dropped. "Stranded base" came from the harness redeeming exactly at the 25% cap boundary; exits succeed with 20% steps.
+NOTES-BREACH notes-a.md:17: A-D03: dropped. No circular arbitrage found (fee 0, 1500 random market configs).
+NOTES-BREACH notes-c.md:13: C-D03: stored-price interest steering. RateC: pushing the price up lowered the notional, and the pusher lost 0.0059 WETH.
+NOTES-BREACH notes-d.md:15: D-D04: dropped - circular arbitrage beyond README tolerance: not found (reviewer A fuzz); re-read rounding directions, all protocol-favourable except <=1 wei ha
+DEPS-LEAD deps-b.json: Chainlink AggregatorV3 latestRoundData
+DEPS-LEAD deps-c.json: Chainlink AggregatorV3 latestRoundData
+DEPS-LEAD deps-d.json: Chainlink AggregatorV3.latestRoundData (via euler ChainlinkOracle)
+SUMMARY breaches=5 to_read=3 deps_leads=3
+ORCHESTRATOR NOTE: the 5 NOTES-BREACH lines are the notes bullets carried to prove batch 3 as N-notes-a.md:15/16/17, N-notes-c.md:13, N-notes-d.md:15; each now has a recorded test attempt (prove-3-results.json, did-not-replay with observation) and goes to the judges as a drop item. The 3 DEPS-LEAD lines (Chainlink bounds/sequencer) are carried as claims B-S07, C-S07, D-S01 with tests.

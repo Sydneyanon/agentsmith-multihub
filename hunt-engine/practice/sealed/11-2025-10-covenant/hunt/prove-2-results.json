@@ -1,0 +1,247 @@
+[
+ {
+  "id": "B-S09",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2B.t.sol::test_BS09_adaptiveAlwaysFalse",
+  "observed": "getLexConfig(id).adaptive is false at creation and stays false after mint, updateState and setMarketProtocolFee; the only write in src is `adaptive: false` (LatentSwapLEX.sol:264) and no code reads it.",
+  "claim": {
+   "title": "LexConfig.adaptive is dead state (always false, never read)",
+   "severity": "Low",
+   "contract": "LatentSwapLEX",
+   "functions": "initMarket, getLexConfig",
+   "condition": "always",
+   "root_cause": "field kept in LexConfig but the adaptive discount feature is not implemented",
+   "harm": "informational: integrators reading adaptive get a constant false; no funds affected (0 wei)"
+  }
+ },
+ {
+  "id": "B-S10",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2B.t.sol::test_BS10_feeChangeBlockedByStaleOracle",
+  "observed": "Chainlink feed 2 h old (maxStaleness 1 h): setMarketProtocolFee reverts (and so does a user mint); after the feed is refreshed the same fee change succeeds (fee = encodeFee(0,100)).",
+  "claim": {
+   "title": "Governance cannot change a market's protocol fee while its oracle is stale or reverting",
+   "severity": "Low",
+   "contract": "Covenant",
+   "functions": "setMarketProtocolFee -> _updateState -> LEX.updateState",
+   "condition": "oracle price older than maxStaleness or oracle reverting",
+   "root_cause": "fee change first accrues state through _updateState, which needs a live oracle price",
+   "harm": "fee change blocked until the oracle is fresh (2 h stale feed -> revert); temporary, no user funds lost"
+  }
+ },
+ {
+  "id": "B-S11",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2B.t.sol::test_BS11_lexQuoteArbitrarySupply",
+  "observed": "Market with 10 WETH: Covenant.previewMint(1 WETH) = 994.009e18 a / 994.009e18 z; anyone calling lex.quoteMint with supply 3x gets 331.336e18 / 331.336e18, with supply 123 it reverts E_LEX_ActionNotAllowedUnderCollateralized; with the real supply it matches the preview. View-only.",
+  "claim": {
+   "title": "LatentSwapLEX quote* views are unguarded and trust a caller-supplied baseTokenSupply, returning wrong quotes to direct integrators",
+   "severity": "Low",
+   "contract": "LatentSwapLEX",
+   "functions": "quoteMint, quoteRedeem, quoteSwap",
+   "condition": "an integrator calls the LEX quote functions directly instead of Covenant.preview*",
+   "root_cause": "baseTokenSupply is a parameter instead of being read from Covenant state; no onlyCovenantCore guard on views",
+   "harm": "quote off by 3x (994e18 vs 331e18 aTokens for 1 WETH) for a wrong supply argument; no state change"
+  }
+ },
+ {
+  "id": "B-S12",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/ProveP2B.t.sol::testFuzz_BS12_redeemNeverPanics",
+  "observed": "300 fuzz runs with max protocol fee (30% yield / 5% TVL), idle gaps up to 3 years, partial (1-100%) then full redeems by both holders: every successful redeem had amountOut + protocolFees <= baseSupply, no Panic(0x11) ever, and Covenant WETH balance == baseSupply + protocolFeeGrowth at the end. LEX computes amountOut from the fee-reduced supply (fee also capped at supply/8), so the subtraction at Covenant.sol:328 cannot underflow with LatentSwapLEX. No other wrong behaviour seen.",
+  "claim": null
+ },
+ {
+  "id": "B-S13",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2B.t.sol::test_BS13_pythOverpayReverts (+ test_BS13_pythFeeChangeBetweenQuoteAndExecution, test_BS13_crossAdapterOverpayReverts)",
+  "observed": "With a Pyth mock that accepts overpayment like real Pyth (direct 5 wei for a 1 wei fee accepted): Covenant.mint with msgValue 2 for a quoted fee of 1 reverts PriceOracle_IncorrectPayment, exact 1 wei works; after quoting fee 1, a Pyth fee change to 2 or to 0 makes the mint with the quoted value revert; CrossAdapter.updatePriceFeeds with 3 wei for a 2 wei fee reverts. Alice's ETH unchanged, Covenant holds 0 ETH: no loss.",
+  "claim": {
+   "title": "PythOracle/CrossAdapter require msg.value == Pyth fee exactly, so overpaying or a Pyth fee change between quote and execution reverts the user's mint/redeem/swap",
+   "severity": "Low",
+   "contract": "PythOracle, CrossAdapter",
+   "functions": "PythOracle.updatePriceFeeds, CrossAdapter._updatePriceFeeds (via Covenant.mint/redeem/swap with data)",
+   "condition": "pull-oracle market; user sends more than getUpdateFee, or Pyth governance changes the fee between the user's quote and execution",
+   "root_cause": "strict `msg.value != fee` check where real Pyth only requires msg.value >= fee",
+   "harm": "the action reverts (1 wei overpay or a 1->2 / 1->0 wei fee change reverts a 1 WETH mint); no ETH or base is lost"
+  }
+ },
+ {
+  "id": "C-S01",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2C.t.sol::test_CS01_staleEtwapAfterFullExitBlocksPartialRedeems",
+  "observed": "ETWAP 999.74 WETH after eve held 1000 WETH for 6 h; eve exits in full (no cap); alice and bob deposit 10 WETH each (ETWAP still 995.13 WETH); alice's 10% redeem reverts E_LEX_RedeemCapExceeded and only passes after 13800 s (3 h 50 min) with updates every 10 min; control in a fresh market passes at once. Cheap repetition by a non-holder-of-all was not attempted/shown.",
+  "claim": {
+   "title": "Stale ETWAP after a full-redeem exit blocks every partial redeem of new depositors for hours",
+   "severity": "Low",
+   "contract": "LatentSwapLogic (via Covenant.redeem)",
+   "functions": "_calcRedeem (full-redeem branch skips cap), _checkRedeemCap, _calculateMarketState (ETWAP update)",
+   "condition": "a large sole holder leaves via the full-redeem branch, new users deposit right after",
+   "root_cause": "full redeem skips the redeem cap but ETWAP keeps the old large supply, so (supply - out) < ETWAP*(1-2^-cap) for any out",
+   "harm": "a 10% redeem of a 10 WETH position is blocked for 13800 s (3.8 h); no loss of base"
+  }
+ },
+ {
+  "id": "C-S02",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2C.t.sol::test_CS02_dustHolderForcesChunkedExit",
+  "observed": "bob holds 100 WETH; eve mints 1e12 wei (~0.003 USD) so bob's full exit is no longer the full-redeem branch: it reverts E_LEX_RedeemCapExceeded; bob needs 22 successful redeem calls over 30 hours and gets 99.997189 WETH back. Delay only; no permanent block found.",
+  "claim": {
+   "title": "A 1e12-wei dust position defeats the full-redeem cap exemption and forces the last real holder to exit in ~22 chunks over 30 h",
+   "severity": "Low",
+   "contract": "LatentSwapLogic (via Covenant.redeem)",
+   "functions": "_calcRedeem, _checkRedeemCap",
+   "condition": "any other holder keeps a non-dust-free position (1e12 wei suffices)",
+   "root_cause": "cap exemption only for exact full redeem; any third-party dust makes the redeem partial and capped",
+   "harm": "100 WETH exit delayed 30 h across 22 calls (griefer cost ~0.003 USD); bob receives 99.997 WETH"
+  }
+ },
+ {
+  "id": "C-S03",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2C.t.sol::test_CS03_zeroLiquidityPartialZRedeemReverts",
+  "observed": "10 WETH market, alice transfers half to bob; feed answer 1 -> updateState sets lastSqrtPriceX96 = Q96 (liquidity 0); alice's 20%-of-her-zTokens redeem and bob's both revert E_LEX_ActionNotAllowedGivenLTVlimit; after bob buys all of alice's zTokens he redeems and takes the whole 10 WETH (baseSupply 0). Also reproduced in ProveP2D.t.sol::test_DS04 (bob 1% z redeem reverts 0x2ab66638 at answer 1 for 4 decimal configs).",
+  "claim": {
+   "title": "In a zero-liquidity market every partial zToken redeem reverts; only a holder of all zTokens can withdraw the base",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "_calcRedeem (liquidity==0 branch), _calculateMarketState (price set to Q96), _checkLTV",
+   "condition": "liquidity == 0 with zSupply > 0 (base price collapses to the bottom of the oracle range)",
+   "root_cause": "before-price forced to Q96 while a partial z redeem sets next price to edge B, so next > before triggers the limHigh LTV check",
+   "harm": "10 WETH locked for all but a holder of 100% of zTokens (partial 10%-of-supply redeems revert) until the price recovers"
+  }
+ },
+ {
+  "id": "C-S05",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2C.t.sol::test_CS05_redeemCapBudgetFrontRun",
+  "observed": "Alone, alice's redeem of 40% of her position (20% of market) passes; after eve redeems 20% of the market first, alice's identical call reverts E_LEX_RedeemCapExceeded; eve re-mints in the same block; round trip cost eve 1471815 aToken wei and 6588751 zToken wei.",
+  "claim": {
+   "title": "Shared per-market redeem-cap budget lets any holder front-run and revert another holder's redeem, then re-mint in the same block",
+   "severity": "Low",
+   "contract": "LatentSwapLogic (via Covenant.redeem/mint)",
+   "functions": "_checkRedeemCap, _checkMintCap",
+   "condition": "redeem cap active (supply > 2^noCapLimit); attacker holds a position",
+   "root_cause": "redeem cap is a single ETWAP-based budget consumed first-come-first-served, and minting back is allowed immediately",
+   "harm": "victim's 20%-of-market redeem reverts until the ETWAP decays; griefer pays only ~1.5e6/6.6e6 synth wei in fees"
+  }
+ },
+ {
+  "id": "C-S06",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2C.t.sol::test_CS06_panicNotFallback (+ test_CS06_hugeDecimalsBreakCreateMarket)",
+  "observed": "createMarket for a base token with decimals() = 80 reverts with Panic(0x11) (arithmeticError: 10 ** 80 overflows) instead of falling back to the default noCapLimit 60.",
+  "claim": {
+   "title": "createMarket reverts with an arithmetic panic for base tokens reporting more than 77 decimals",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "getInitMarketInfo (noCapLimit default), Covenant.createMarket",
+   "condition": "baseTokenNoCapLimit not set and base decimals() > 77",
+   "root_cause": "FixedPointMathLib.log2(10 ** baseDecimals) evaluated with checked exponentiation",
+   "harm": "market creation for such a token reverts (no funds at risk; irregular token)"
+  }
+ },
+ {
+  "id": "C-S07",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2C.t.sol::test_CS07_chainlinkAcceptsAnyPositiveAnswer",
+  "observed": "With a 10 WETH market, feed answer 1 (1e-8 USD/WETH) is accepted: getQuote(1e26 WETH) = 1e6 (1 USDC), updateState succeeds and sets sqrtPrice Q96 (zero-liquidity state of C-S03); answer 1e20 (1e12 USD/WETH) also accepted (getQuote(1 WETH) = 1e18 USDC units). No sequencer input exists; real feed clamp values cannot be checked offline.",
+  "claim": {
+   "title": "Chainlink adapter accepts any positive answer (no min/max-answer bound, no L2 sequencer check), so markets keep operating on clamped or nonsensical prices",
+   "severity": "Low",
+   "contract": "ChainlinkOracle (Euler copy) via CovenantCurator",
+   "functions": "_getQuote (getQuote), LatentSwapLogic._readBasePriceAndCalculateLiqRatio",
+   "condition": "feed returns a clamped minAnswer/maxAnswer or a stale-during-sequencer-downtime answer that is still positive and within maxStaleness",
+   "root_cause": "adapter only checks answer > 0 and staleness; no bounds or sequencer-uptime feed",
+   "harm": "answer 1 (1e-8 USD/WETH) accepted: 1e8 WETH quotes 1 USDC, market updates to sqrtPrice Q96 with 10 WETH inside; answer 1e20 (1e12 USD/WETH) equally accepted"
+  }
+ },
+ {
+  "id": "C-S08",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2B.t.sol::test_BS13_pythFeeChangeBetweenQuoteAndExecution",
+  "observed": "Same mechanism as B-S13: previewMint quotes oracleUpdateFee 1; Pyth fee set to 2 -> mint with msgValue 1 reverts PriceOracle_IncorrectPayment; fee set to 0 -> mint with msgValue 1 also reverts (real Pyth would accept). No ETH lost.",
+  "claim": {
+   "title": "PythOracle/CrossAdapter require msg.value == Pyth fee exactly, so overpaying or a Pyth fee change between quote and execution reverts the user's mint/redeem/swap",
+   "severity": "Low",
+   "contract": "PythOracle, CrossAdapter",
+   "functions": "PythOracle.updatePriceFeeds, CrossAdapter._updatePriceFeeds (via Covenant.mint/redeem/swap with data)",
+   "condition": "pull-oracle market; user sends more than getUpdateFee, or Pyth governance changes the fee between the user's quote and execution",
+   "root_cause": "strict `msg.value != fee` check where real Pyth only requires msg.value >= fee",
+   "harm": "the action reverts (1 wei overpay or a 1->2 / 1->0 wei fee change reverts a 1 WETH mint); no ETH or base is lost"
+  }
+ },
+ {
+  "id": "D-S01",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2C.t.sol::test_CS07_chainlinkAcceptsAnyPositiveAnswer",
+  "observed": "Same as C-S07: adapter accepts any positive answer from 1 to 1e20 with no bound, and the market keeps operating on it; no sequencer-uptime check exists in code. Whether target-chain feeds clamp is still not checkable offline.",
+  "claim": {
+   "title": "Chainlink adapter accepts any positive answer (no min/max-answer bound, no L2 sequencer check), so markets keep operating on clamped or nonsensical prices",
+   "severity": "Low",
+   "contract": "ChainlinkOracle (Euler copy) via CovenantCurator",
+   "functions": "_getQuote (getQuote), LatentSwapLogic._readBasePriceAndCalculateLiqRatio",
+   "condition": "feed returns a clamped minAnswer/maxAnswer or a stale-during-sequencer-downtime answer that is still positive and within maxStaleness",
+   "root_cause": "adapter only checks answer > 0 and staleness; no bounds or sequencer-uptime feed",
+   "harm": "answer 1 (1e-8 USD/WETH) accepted: 1e8 WETH quotes 1 USDC, market updates to sqrtPrice Q96 with 10 WETH inside; answer 1e20 (1e12 USD/WETH) equally accepted"
+  }
+ },
+ {
+  "id": "D-S02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/ProveP2D.t.sol::test_DS02_baseToLeverageSwapBlocked",
+  "observed": "In the inflated market (1 aToken wei, 9 zero-output donation mints) alice's 0.5 WETH base->leverage exactIn swap reverts E_InsufficientAmount and an exactOut swap for 1 aToken wei reverts E_LEX_OperationNotAllowed; alice's WETH unchanged. So the swap path is safe as stated. OTHER wrong behaviour in the same state: alice's 0.5 WETH MINT returns 0 aTokens (the D-01 theft, already a claim).",
+  "claim": null
+ },
+ {
+  "id": "D-S03",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/ProveP2D.t.sol::test_DS03_zHoldersExitUndercollateralized",
+  "observed": "Fees on (10%/1%), 30 days, price 2000->1200 (undercollateralized): alice (477937011 z) gets 0.303622 WETH, bob (465749617 z) 0.295879 WETH, proportional to zTokens within 0.1%; residual baseSupply 0, balance == baseSupply + feeGrowth, owner collects fees; 210803520 aTokens left worthless (expected for leverage). No stuck base. (Note: at an extreme answer of 1 the zero-liquidity case C-S03 does block partial exits.)",
+  "claim": null
+ },
+ {
+  "id": "D-S04",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/ProveP2D.t.sol::test_DS04_liqRatioFloorAtLowPrices",
+  "observed": "Price stepped 3000 -> 1000 -> 100 -> 1 -> 1e-4 -> 1e-7 -> 1e-8 USD for (base,quote) decimals (18,6),(18,18),(6,18),(8,6): updateState never reverted E_LEX_OraclePriceTooLowForMarket. OTHER wrong behaviour at answer 1: holders cannot get the base out partially: alice's 91%-of-supply z redeem reverts E_LEX_RedeemCapExceeded and bob's 1%-of-supply z redeem reverts E_LEX_ActionNotAllowedGivenLTVlimit (same as C-S03); 11 WETH (or equivalent) stays in the market in every config.",
+  "claim": null
+ },
+ {
+  "id": "D-S05",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/ProveP2D.t.sol::test_DS05_ltvPushShrinksMintDosMargin (+ test_DS05_control_noPush)",
+  "observed": "The large push is blocked as stated: eve's aToken->zToken swap of 99%..51% of her aTokens reverts E_LEX_ActionNotAllowedGivenLTVlimit. OTHER behaviour that keeps it alive: a 50% swap is accepted and brings the market to just under limHigh; after it, a 4.8% price drop blocks every honest 0.01 WETH mint (E_LEX_ActionNotAllowedGivenLTVlimit, LTV > limMax) versus 14.3% in the control market without the push. Eve's cost: full redeem returns 0.498529 of her 0.5 WETH (~0.3%). Test config: limHigh/limMax at 1/2 and 3/4 of the sqrt-price range to edge B.",
+  "claim": null
+ },
+ {
+  "id": "D-S06",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2B.t.sol::test_BS13_pythOverpayReverts",
+  "observed": "Same as B-S13: overpaying the Pyth update fee by 1 wei through Covenant.mint reverts PriceOracle_IncorrectPayment although the Pyth mock (like real Pyth) accepts overpayment; ETH is never stranded (Covenant balance 0, alice's ETH unchanged).",
+  "claim": {
+   "title": "PythOracle/CrossAdapter require msg.value == Pyth fee exactly, so overpaying or a Pyth fee change between quote and execution reverts the user's mint/redeem/swap",
+   "severity": "Low",
+   "contract": "PythOracle, CrossAdapter",
+   "functions": "PythOracle.updatePriceFeeds, CrossAdapter._updatePriceFeeds (via Covenant.mint/redeem/swap with data)",
+   "condition": "pull-oracle market; user sends more than getUpdateFee, or Pyth governance changes the fee between the user's quote and execution",
+   "root_cause": "strict `msg.value != fee` check where real Pyth only requires msg.value >= fee",
+   "harm": "the action reverts (1 wei overpay or a 1->2 / 1->0 wei fee change reverts a 1 WETH mint); no ETH or base is lost"
+  }
+ },
+ {
+  "id": "D-S07",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProveP2D.t.sol::test_DS07_idleMarketUnderAccrues",
+  "observed": "30-day-duration market: one update after 90 idle days gives notional 1.000000000000000000, identical to one update after 30 days, while updating every 30 days gives 1.000340284995403281; the 60 extra idle days accrue nothing for zToken holders (documented in-code cap).",
+  "claim": {
+   "title": "zToken interest accrual is capped at one debtDuration per update, so idle markets under-pay zToken holders",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "_calculateMarketState (elapsedTime clamped to debtDuration)",
+   "condition": "no state update for longer than one debtDuration",
+   "root_cause": "elapsedTime clamped to debtDuration before DebtMath.accrueInterest",
+   "harm": "90 idle days accrue the same as 30 (notional 1.0 vs 1.00034 with 30-day updates); anyone can avoid it by calling updateState"
+  }
+ }
+]

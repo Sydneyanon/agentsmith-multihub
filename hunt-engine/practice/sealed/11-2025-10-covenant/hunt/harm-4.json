@@ -1,0 +1,111 @@
+{
+ "batch": 4,
+ "batches": [
+  {
+   "claims": [
+    "C-S06",
+    "C-S07",
+    "C-S08",
+    "D-S01",
+    "D-S06",
+    "D-S07",
+    "D-S08",
+    "B-D04",
+    "C-D02"
+   ],
+   "outcome": "done"
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "C-S06",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProveP2C.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "none in amounts (availability only): createMarket for a base token reporting > 77 decimals reverts with an arithmetic panic; creation-only, irregular token, no funds at stake"
+  },
+  {
+   "claim_id": "C-S07",
+   "harm": "added",
+   "amount": "395984463045524988",
+   "unit": "wei WETH",
+   "share_of": "3.96% of alice's 10 WETH deposit; eve gains the same for 1e9 wei paid",
+   "test_file": "test/review/P2/ProveP2C.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "added: one unbounded/clamped feed answer (1e12 USD/WETH, external feed fault) lets eve buy zTokens for 1e9 wei and sell after recovery; alice exits with 9.6040 instead of 10 WETH, eve gains exactly 0.3960 WETH (sequencer part not testable offline)"
+  },
+  {
+   "claim_id": "C-S08",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProveP2B.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "none in amounts (availability only): a Pyth fee change up or down between quote and execution reverts the mint; test asserts alice's ETH is unchanged"
+  },
+  {
+   "claim_id": "D-S01",
+   "harm": "added",
+   "amount": "395984463045524988",
+   "unit": "wei WETH",
+   "share_of": "3.96% of alice's 10 WETH deposit; eve gains the same for 1e9 wei paid",
+   "test_file": "test/review/P2/ProveP2C.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "added (same test as C-S07): with no min/max bound one bogus answer costs alice 0.3960 of 10 WETH, eve gains exactly that; L2 sequencer check not testable offline"
+  },
+  {
+   "claim_id": "D-S06",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProveP2B.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "none in amounts (availability only): overpaying the Pyth fee by 1 wei reverts the whole mint; test asserts alice's ETH unchanged, exact payment works"
+  },
+  {
+   "claim_id": "D-S07",
+   "harm": "added",
+   "amount": "340284995403281",
+   "unit": "notional per 1e18 (zToken debt notional price)",
+   "share_of": "0.034% of zToken notional, i.e. all of the 90-day accrual (30-day market, test amounts)",
+   "test_file": "test/review/P2/ProveP2D.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "added: after 90 idle days the recorded zToken notional is 1.000000 vs 1.000340 with an update every 30 days; zToken holders under-credited 0.034% (grows with position size)"
+  },
+  {
+   "claim_id": "D-S08",
+   "harm": "not_shown",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P3/ProveP3Caps.t.sol",
+   "replay_log": "hunt/harm-4-P3.log",
+   "note": "not shown (the cap bypass alone moves no funds and blocks no one; the loss it enables is D-01/B-D04, measured in their own tests)"
+  },
+  {
+   "claim_id": "B-D04",
+   "harm": "added",
+   "amount": "899706748591448859",
+   "unit": "wei WETH",
+   "share_of": "99.97% of alice's 0.9 WETH deposit; eve gains the same",
+   "test_file": "test/review/P3/ProveP3Replay.t.sol",
+   "replay_log": "hunt/harm-4-P3.log",
+   "note": "added: victim minting 0.9 WETH after eve's donation setup gets 0 aTokens and loses exactly 0.899707 WETH; eve's PnL equals it wei for wei"
+  },
+  {
+   "claim_id": "C-D02",
+   "harm": "added",
+   "amount": "2810933564413619",
+   "unit": "wei WETH",
+   "share_of": "28 ppm of bob's 100 WETH; eve's 1e12 wei dust position gains the same",
+   "test_file": "test/review/C/EtwapC.t.sol (run via test/review/P3/ProveP3Replay.t.sol:ProveP3Etwap)",
+   "replay_log": "hunt/harm-4-P3.log",
+   "note": "added: dust holder forces bob into a 22-call/30h chunked exit returning 99.99719 vs 100 WETH in one call; 0.00281 WETH shortfall goes to eve's dust position (grows with size, not dust)"
+  }
+ ]
+}

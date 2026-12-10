@@ -1,0 +1,271 @@
+[
+ {
+  "id": "A-S01",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/ProveP1Lib.t.sol::testFuzz_AS01_qNeverReachesBeta2",
+  "observed": "The guard expression at LatentMath.sol:108 is logically wrong as written (test_AS01_guardExpressionWrong: returns true for q.hi==b.hi,q.lo>b.lo and for q.hi>b.hi,q.lo<b.lo), but recomputing beta^2 and q exactly as computeLiquidity does over 20000 fuzz runs (LTV 50-95%, width 1.004-1.6, balances 0..2^150) and 20000 small-balance runs (uint16) never produced q > beta^2, so the wrong branch (wrapped sub512 + huge sqrt) is never taken. No other wrong behaviour seen.",
+  "claim": null
+ },
+ {
+  "id": "A-S02",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1A.t.sol::test_AS02_feeRoundsHalfUp",
+  "observed": "Identical first mints in a 0-fee and a 30-bps market: the fee market's outputs equal (out*9970+5000)/10000 exactly (half-up); 24 of 48 synth outputs were rounded up by 1 wei vs floor. PercentageMath.percentMul(1,9970)=1, so a 1-wei pre-fee output is not charged at all.",
+  "claim": {
+   "title": "Swap fee deduction rounds half-up, giving users up to 1 wei per output in their favour",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "_calcMint, _calcRedeem, _calcSwap (percentMul/percentDiv on fee)",
+   "condition": "swapFee > 0, any mint/redeem/swap",
+   "root_cause": "Aave PercentageMath.percentMul/percentDiv round to nearest instead of in the protocol's favour",
+   "harm": "<=1 wei of synth/base per output (24 of 48 sampled mint outputs got +1 wei); fees on 1-wei outputs are zero"
+  }
+ },
+ {
+  "id": "A-S03",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1A.t.sol::test_AS03_malformedSymbolRevertsCreateMarket",
+  "observed": "createMarket for a base token whose symbol() returns a malformed 64-byte ABI string reverts with empty revert data (raw abi.decode failure) instead of E_LEX_BaseAssetNotERC20; SafeMetadata.tryGetSymbol itself reverts (test/review/P1/ProveP1Lib.t.sol::test_AS03_libRevert). _decodeString is never used in a try/catch.",
+  "claim": {
+   "title": "SafeMetadata 'try' getters revert on malformed string returns, so createMarket reverts with no error for such base tokens",
+   "severity": "Low",
+   "contract": "SafeMetadata / LatentSwapLogic",
+   "functions": "_tryStringOrBytes32, tryGetName, tryGetSymbol, getInitMarketInfo, Covenant.createMarket",
+   "condition": "base token name()/symbol() returns >=64 bytes that are not a valid ABI string",
+   "root_cause": "abi.decode(data,(string)) called directly; the try/catch helper _decodeString is unused",
+   "harm": "market creation for that token reverts with empty data (no funds at risk)"
+  }
+ },
+ {
+  "id": "A-S04",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1B.t.sol::test_AS04_idleAccrualCap",
+  "observed": "30-day-duration market (rate bias 5.01e15): one update after 90 idle days gives notional 1.005025123769102590, exactly equal to one update after 30 days; updating every 30 days gives 1.013741613318227433. zToken holders of an idle market get 1/3 of the interest.",
+  "claim": {
+   "title": "Idle market accrues at most one debtDuration of interest per update, so zToken holders lose yield",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "_calculateMarketState (via Covenant.updateState/mint/redeem/swap)",
+   "condition": "no update for longer than debtDuration",
+   "root_cause": "elapsedTime clamped to debtDuration before DebtMath.accrueInterest",
+   "harm": "90 idle days: notional +0.50% instead of +1.37% (zToken yield lost ~0.87% of notional)"
+  }
+ },
+ {
+  "id": "A-S05",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1Lib.t.sol::test_AS05_taylorUnderAccrualAndPathDependence",
+  "observed": "calculateApproxExponentialUpdate at x=1: 2.666667 vs exp(1)=2.718282 (-1.9%); two half steps 2.708767; 30 daily steps 2.718278 -> accrual depends on update frequency. At x=0.1: 1.1051667 vs 1.1051709 (under by 4.25e-6 RAY-relative).",
+  "claim": {
+   "title": "3rd-order Taylor exp under-accrues interest and makes accrual path-dependent on update frequency",
+   "severity": "Low",
+   "contract": "DebtMath",
+   "functions": "calculateApproxExponentialUpdate, accrueInterest",
+   "condition": "large lnRate*dt/duration (infrequent updates / high rates)",
+   "root_cause": "exp truncated after x^3/6",
+   "harm": "x=1: 2.6667 vs 2.7183 (-1.9% of growth factor); x=0.1: -4.25e-6 relative"
+  }
+ },
+ {
+  "id": "A-S06",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1A.t.sol::test_AS06_ownerChangesLiveFee",
+  "observed": "Owner calls setMarketProtocolFee on a live market (0 -> 30% yield / 5% TVL); after 30 days alice redeems 99.589041095886072590 base instead of 100; protocol takes 0.410958904113927410 base. Contradicts README 'only pause and caps after creation' (needs owner, which README treats as trusted).",
+  "claim": {
+   "title": "Governance can raise a live market's protocol fee, contrary to README, charging existing depositors",
+   "severity": "Low",
+   "contract": "Covenant",
+   "functions": "setMarketProtocolFee",
+   "condition": "owner acts after users deposited",
+   "root_cause": "no restriction on fee changes for existing markets (only bound checks in ValidationLogic.checkProtocolFee)",
+   "harm": "alice loses 0.411 of 100 base (0.41%) over 30 days at max fee"
+  }
+ },
+ {
+  "id": "A-S07",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1A.t.sol::test_AS07_durStrZeroYears",
+  "observed": "debtDuration 360 days -> aToken name 'WETH x5 Leverage Coin (USDC/0Y)'.",
+  "claim": {
+   "title": "Synth token names show '0Y' for durations in [360d,365d)",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "getInitMarketInfo",
+   "condition": "debtDuration in [360 days, 365 days)",
+   "root_cause": "months>=12 switches to years using /365 days, which floors to 0",
+   "harm": "cosmetic: name/symbol suffix '0Y'"
+  }
+ },
+ {
+  "id": "A-S08",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1A.t.sol::test_AS08_workoutRateIsNegative",
+  "observed": "Above limMax (price 2520) the zToken notional falls 1.0 -> 0.997109474769271473 in one day; between limHigh and limMax (price 2700, no workout) it falls only to 0.999840084923515251. The workout pushes the rate more negative (~0.27%/day extra), i.e. the code matches the NEG_WORKOUT_LN_RATE comment and contradicts the 'ever higher positive interest rates' comment at LatentSwapLogic.sol:773-776.",
+  "claim": {
+   "title": "In-code comment says workout raises interest rates but it lowers them (zTokens pay aTokens)",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "_calculateMarketState (workout block)",
+   "condition": "sqrtPrice > limMaxSqrtPriceX96",
+   "root_cause": "misleading comment; NEG_WORKOUT_LN_RATE is subtracted from the ln-rate bias",
+   "harm": "documentation only; observed extra -0.27%/day on zToken notional when workout active"
+  }
+ },
+ {
+  "id": "A-S09",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1A.t.sol::test_AS09_highLtvExitBlocked",
+  "observed": "Price 3000->2700 (LTV above limHigh): alice's aToken-only redeem and aToken->base swap revert E_LEX_ActionNotAllowedGivenLTVlimit; with a 1e15 dust holder (bob) her full (a,z) redeem of a 100e18 position reverts E_LEX_RedeemCapExceeded; one call can take only 1/4 (24.999999998905262164 base). After price recovers, aToken-only redeems work again.",
+  "claim": {
+   "title": "Above limHigh, aToken holders cannot exit; with a dust holder present, the redeem cap blocks a full exit of the remaining holder",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "_calcRedeem, _calcSwap, _checkLTV, _checkRedeemCap",
+   "condition": "LTV above limHigh; or another holder keeps dust so the full-redeem branch is skipped",
+   "root_cause": "LTV check on actions that raise LTV; redeem cap based on ETWAP applies unless all supply is redeemed",
+   "harm": "temporary lock: 100e18 holder can exit only ~25e18 per call/period; aToken-only exits blocked until LTV falls"
+  }
+ },
+ {
+  "id": "A-S10",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/ProveP1A.t.sol::test_AS10_tinyMarketGrid",
+  "observed": "Near the edge (where aDex would be tiny) every mint reverts: above limHigh E_LEX_ActionNotAllowedGivenLTVlimit, beyond the edge E_LEX_ActionNotAllowedUnderCollateralized, so buyers cannot mint at tiny aDex. In tiny markets below limHigh (alice seeds 3/10/100/1000 wei, prices 2750-3100, eve mints 1 wei / seed / 1e6 then redeems): 64 of 96 cycles completed, eve never gained (max gain 0 wei), alice's redeem value never dropped vs control (max loss 0 wei). No dilution observed.",
+  "claim": null
+ },
+ {
+  "id": "A-S11",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1A.t.sol::test_AS11_etwapRetentionAndExactDouble",
+  "observed": "Taylor ETWAP factor for 1 day idle = 6726 (retains 1/6726 instead of 2^-48). Market of 100e18: ETWAP after 1 day 99.985132462302201864e18, after another year 99.999999999999950202e18 (< supply); minting exactly baseSupply reverts E_LEX_MintCapExceeded both times; a mint of bs-2*(bs-etwap) succeeds.",
+  "claim": {
+   "title": "Truncated exp in ETWAP keeps old values far too long, so the documented 2x mint cap is never reachable",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "_calculateMarketState (ETWAP), _checkMintCap",
+   "condition": "any mint equal to current base supply",
+   "root_cause": "ETWAP decay uses 3rd-order Taylor exp; ETWAP never equals supply",
+   "harm": "doubling a 100e18 market reverts even after 1 year idle (ETWAP short by 4.98e4 wei); rate-limit only"
+  }
+ },
+ {
+  "id": "B-S01",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1B.t.sol::test_BS01_nestedMulticall",
+  "observed": "multicall([multicall([mint])]) is accepted with no value; the same nested batch with msg.value=1 reverts E_IncorrectPayment (balanceBefore computed twice). Flag-reset effect on later outer calls not separately exercised.",
+  "claim": {
+   "title": "Nested multicall is allowed; nested batches with ETH always revert and the inner call clears _isMulticall",
+   "severity": "Low",
+   "contract": "Covenant",
+   "functions": "multicall, _updateState (msgValue check)",
+   "condition": "user nests multicall inside multicall and sends ETH",
+   "root_cause": "no reentrancy guard on multicall; global _isMulticall flag and balanceBefore recomputed per level",
+   "harm": "self-DoS only: 1 wei batch reverts; no funds move"
+  }
+ },
+ {
+  "id": "B-S02",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1B.t.sol::test_BS02_collectFeeBlockedWhenPaused",
+  "observed": "Accrued fee 4109589041095890 wei; while paused collectProtocolFee reverts E_MarketPaused; after unpause the same call transfers the full amount.",
+  "claim": {
+   "title": "Protocol fees cannot be collected while a market is paused",
+   "severity": "Low",
+   "contract": "Covenant",
+   "functions": "collectProtocolFee",
+   "condition": "market paused",
+   "root_cause": "lock(marketId) modifier also guards fee collection",
+   "harm": "owner temporarily cannot collect 4.11e15 wei of fees; no user loss"
+  }
+ },
+ {
+  "id": "B-S03",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1B.t.sol::test_BS03_previewQuotesWhatLiveRejects",
+  "observed": "PythOracle maxStaleness 1 min, price 5 min old: previewMint returns aOut 999.99e18 / zOut 999.99e18 while mint with the same params reverts PriceOracle_InvalidAnswer.",
+  "claim": {
+   "title": "Preview functions quote actions that the live path rejects as stale",
+   "severity": "Low",
+   "contract": "PythOracle / Covenant",
+   "functions": "previewMint/previewRedeem/previewSwap, _previewFetchPriceStruct",
+   "condition": "Pyth price older than maxStaleness but < 15 min",
+   "root_cause": "preview path uses MAX_STALENESS_UPPER_BOUND instead of maxStaleness",
+   "harm": "preview shows ~1000e18 synth output for a mint that reverts (view only)"
+  }
+ },
+ {
+  "id": "B-S04",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1B.t.sol::test_BS04_idleMarketInterestCap",
+  "observed": "60 idle days in a 30-day-duration market: notional 1.005025123769102590 vs 1.009181431245431238 with daily updates.",
+  "claim": {
+   "title": "Idle market under-accrues zToken interest (one duration per update)",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "_calculateMarketState via Covenant.updateState",
+   "condition": "no update for > debtDuration",
+   "root_cause": "elapsedTime clamped to debtDuration",
+   "harm": "60 idle days: +0.50% vs +0.92% notional (zToken holders lose ~0.41% of notional)"
+  }
+ },
+ {
+  "id": "B-S05",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1B.t.sol::test_BS05_strayEthStuck",
+  "observed": "1 ether force-sent via selfdestruct stays in Covenant; plain ETH transfer is rejected (no receive); a multicall afterwards works and the balance is still exactly 1 ether; no function sends it out.",
+  "claim": {
+   "title": "ETH force-sent to Covenant is permanently stuck",
+   "severity": "Low",
+   "contract": "Covenant",
+   "functions": "multicall (no receive/sweep)",
+   "condition": "ETH arrives via selfdestruct/coinbase",
+   "root_cause": "no sweep function",
+   "harm": "1 ether stuck in test (only donated ETH)"
+  }
+ },
+ {
+  "id": "B-S06",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1B.t.sol::test_BS06_crossAdapterUpdateIgnoresPair",
+  "observed": "CrossAdapter.updatePriceFeeds(0xdead,0xbeef,...) with 2 wei succeeds and updates both legs (getQuote WETH/USD = 2000e18), while getQuote(0xdead,0xbeef) reverts: update path does not validate the pair.",
+  "claim": {
+   "title": "CrossAdapter.updatePriceFeeds does not validate the (base, quote) pair",
+   "severity": "Low",
+   "contract": "CrossAdapter",
+   "functions": "_updatePriceFeeds, _getUpdateFee",
+   "condition": "caller passes any addresses",
+   "root_cause": "missing pair check (present in _getQuote)",
+   "harm": "none beyond permissionless feed pushes (2 wei fee paid)"
+  }
+ },
+ {
+  "id": "B-S07",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1B.t.sol::test_BS07_chainlinkNoBounds",
+  "observed": "Aggregator answer 1 (1e-8 USD/WETH) is accepted: getQuote(1e18 WETH) = 1e10.",
+  "claim": {
+   "title": "ChainlinkOracle accepts any positive answer (no min/max or sequencer check)",
+   "severity": "Low",
+   "contract": "ChainlinkOracle (Euler)",
+   "functions": "_getQuote",
+   "condition": "feed returns extreme value / L2 sequencer down",
+   "root_cause": "no answer bounds or sequencer uptime check",
+   "harm": "1 WETH priced at 1e-8 USD (1e10 wei of 18-dec quote)"
+  }
+ },
+ {
+  "id": "B-S08",
+  "outcome": "replayed",
+  "test": "test/review/P1/ProveP1B.t.sol::test_BS08_createBeforeDefaults",
+  "observed": "eve creates a market for a newly configured pair while the default fee is 0; governance then sets default fee (10%/1%) but the market keeps fee 0; re-creating the same pair reverts.",
+  "claim": {
+   "title": "Anyone can create a market before governance sets defaults, freezing creation-time defaults",
+   "severity": "Low",
+   "contract": "Covenant / LatentSwapLEX",
+   "functions": "createMarket, initMarket",
+   "condition": "curator configured a pair before default fee/noCap/quote overrides are set",
+   "root_cause": "defaults snapshotted at creation; creation permissionless",
+   "harm": "market created with fee 0 instead of 10% yield / 1% TVL until gov calls setMarketProtocolFee"
+  }
+ }
+]

@@ -1,0 +1,180 @@
+{
+ "cfg": {
+  "target": "/home/user/agentsmith-multihub/hunt-engine/targets/2025-10-covenant",
+  "protocol_type": null,
+  "budget_minutes": 12,
+  "harness": "auto",
+  "harness_dir": null,
+  "library": "/home/user/agentsmith-multihub/hunt-engine/../hunt-library",
+  "new_stages": "none",
+  "disable_stage": null,
+  "enable_tools": [],
+  "new_stage_share": 0.3,
+  "resources": {
+   "nproc": 4,
+   "mem_avail_gb": 15,
+   "disk_free_gb": 51
+  },
+  "t_static": 300
+ },
+ "started": "2026-12-10T15:50:07+00:00",
+ "stages": {
+  "stage0": {
+   "status": "ok",
+   "seconds": 5.5
+  },
+  "stage1": {
+   "status": "ok",
+   "seconds": 29.8
+  },
+  "stage2-harness": {
+   "status": "ok",
+   "seconds": 7.9
+  },
+  "stage2": {
+   "status": "ok",
+   "seconds": 450.1
+  },
+  "stage3": {
+   "status": "ok",
+   "seconds": 83.6
+  },
+  "stage4": {
+   "status": "ok",
+   "seconds": 0.0
+  }
+ },
+ "tools": {
+  "moneymap": {
+   "status": "ok",
+   "seconds": 5.3,
+   "money_functions": 10,
+   "inherited_lib_folded": 2,
+   "contracts": 26
+  },
+  "slither": {
+   "status": "ok",
+   "seconds": 5.0,
+   "findings": 74,
+   "in_scope": 58
+  },
+  "aderyn": {
+   "status": "not installed (see install-logs/aderyn.log)"
+  },
+  "wake": {
+   "status": "ok",
+   "seconds": 11.5,
+   "findings": 19,
+   "in_scope": 16,
+   "cfg_dot_files": 15
+  },
+  "xchain": {
+   "status": "ok",
+   "seconds": 0.05,
+   "leads": 0
+  }
+ },
+ "notes": [
+  "harness leaves 20/20 top promises unbound and undeclared: A06, X02, L01, O01, L06, S03, G11, A03, L02, G01, G04, G08, P01, A01, X03, X01, L05, S02, A02, T01",
+  "coverage gate: 7/10 money functions are never exercised by the harness: Covenant.collectProtocolFee, Covenant.redeem, Covenant.swap, Covenant.multicall, LatentSwapLEX.initMarket, SynthToken.lexMint, SynthToken.lexBurn"
+ ],
+ "versions": {
+  "forge": "forge Version: 1.10.1",
+  "medusa": "medusa version 1.5.1",
+  "echidna": "Echidna 2.4.0",
+  "ityfuzz": "ityfuzz 35b7f08962fdd0c2e02df7ef8a43164913d514d9[\"cmp,dataflow,evm,force_cache,full_trace,print_txn_corpus,real_balance,",
+  "halmos": "halmos 0.3.3",
+  "slither": "0.11.6",
+  "aderyn": "MISSING/ERR rc=127",
+  "wake": "5.0.0",
+  "crytic-compile": "0.4.2",
+  "solc-select": "No solc version installed. Run `solc-select install --help` for more information",
+  "z3": "Z3 version 4.12.6 - 64 bit",
+  "certora": "MISSING/ERR rc=2"
+ },
+ "new_stages_enabled": [],
+ "halmos_libs": 2,
+ "echidna_linking": {
+  "autolink": "FAILED: Unlinked libraries detected in bytecode of contract /home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/workspace/src/lex/latentswap/LatentSwapLEX.sol:LatentSwapLEX",
+  "deploy": [
+   [
+    "0xf01",
+    "LatentSwapLogic"
+   ],
+   [
+    "0xf02",
+    "Uint512"
+   ]
+  ],
+  "workaround": "predeployed 2 libraries via deployContracts + FOUNDRY_PROFILE=hunt_echidna libraries=[...]"
+ },
+ "halmos_prebuild": {
+  "rc": 0,
+  "seconds": 7.3,
+  "library_workaround": "2 libraries linked at fixed addresses (profile hunt_halmos) and etched in HuntHalmos.setUp"
+ },
+ "finished": "2026-12-10T15:59:54+00:00",
+ "rules_current": {
+  "rules_version": "v4",
+  "files": {
+   "drop_rule": {
+    "path": "hunt-engine/DROP-RULE.md",
+    "version": "4",
+    "sha256": "fe04b88b79068ff2752c212fd265178cdaa0bdcce072e4e835dd8b66084c649a"
+   },
+   "validity_gate": {
+    "path": "hunt-engine/VALIDITY-GATE.md",
+    "version": "4",
+    "sha256": "8254062c91b8ac16d15647b9d6cc336fb903d437b07fa25799ac7b35ef018616"
+   },
+   "gate_judge_prompt": {
+    "path": "hunt-engine/prompts/07-gate-judge-v4.md",
+    "version": "4",
+    "sha256": "8c6c16b678b3be152b85e6c1f19a531272ab9c947b1d2102eeec4ee48c64c1c8"
+   },
+   "breach_check": {
+    "path": "hunt-engine/tools/breach_check.py",
+    "version": "4",
+    "sha256": "0ea87fee2dcd07addd69e45c2347b7434581cc63b75ffc5cc9a63b4e235fe7f8"
+   },
+   "solidity_first_pass": {
+    "path": "hunt-engine/prompts/01b-review.md",
+    "version": "4",
+    "sha256": "85714c5c132e76d09bbcabfd2c847552759e08f6dd218323c9ff19e6cda17e6a"
+   },
+   "solidity_chain": {
+    "path": "hunt-engine/prompts/01c-chain.md",
+    "version": "4",
+    "sha256": "084470edd80becf4f1d4300115e4e9cf10d7ca9ee0ec6d54963784bd5d294f27"
+   },
+   "rust_first_pass": {
+    "path": "hunt-engine/rust-track/prompts/first-pass.md",
+    "version": "4",
+    "sha256": "b0132a6d4a706c5abe3e6ba92fbcdd3178d123d4c1e9177fb7ed8686cbf6cb08"
+   },
+   "rust_chain": {
+    "path": "hunt-engine/rust-track/prompts/chain.md",
+    "version": "3 (text; rust drop-rule 4 pasted with it)",
+    "sha256": "2a60db0f5908b8d6ac1b341a65ec98d1eb6c7cf8c3cdd9088de95d7b4684a4ae"
+   },
+   "rust_drop_rule": {
+    "path": "hunt-engine/rust-track/prompts/drop-rule.md",
+    "version": "4",
+    "sha256": "55d44200a61b93684e6325255cffd08c1ac64e3e5ba2cc7efadeb6c560944649"
+   }
+  },
+  "candidate": "RC-20261209-judge-reasons",
+  "problems": []
+ },
+ "assert_harm_step": true,
+ "harm_prompt": "943f81e",
+ "kind": "past",
+ "night": "2026-12-10 extra run 5 (TSK word)",
+ "scope_commit": "d5ebe44",
+ "library_lookup": {
+  "exclude": "2025-10-covenant",
+  "rule": "hunt-library/scripts/contest_match.py",
+  "own_contest_entries": 0,
+  "checked": "raw and contest_match on similar-patterns.json and lessons.md before any reviewer"
+ }
+}

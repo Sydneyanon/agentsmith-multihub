@@ -1,0 +1,122 @@
+{
+ "batch": 3,
+ "batches": [
+  {
+   "claims": [
+    "B-S07",
+    "B-S08",
+    "B-S09",
+    "B-S10",
+    "B-S11",
+    "B-S13",
+    "C-S01",
+    "C-S02",
+    "C-S03",
+    "C-S05"
+   ],
+   "outcome": "done"
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "B-S07",
+   "harm": "added",
+   "amount": "578512276496365602",
+   "unit": "wei WETH",
+   "share_of": "5.79% of alice's 10 WETH deposit; eve gains the same for 1e9 wei paid",
+   "test_file": "test/review/P1/ProveP1B.t.sol",
+   "replay_log": "hunt/harm-3-P1.log",
+   "note": "added: with one unbounded bogus feed answer (1e12 USD/WETH, external feed fault) eve buys zTokens for 1e9 wei and sells after the feed recovers; alice exits with 9.4215 instead of 10 WETH, eve gains exactly 0.5785 WETH"
+  },
+  {
+   "claim_id": "B-S08",
+   "harm": "added",
+   "amount": "1025125618845512950",
+   "unit": "wei base token per year",
+   "share_of": "1.03% of 100 tokens deposited, per year (protocol fee revenue forgone until governance calls setMarketProtocolFee)",
+   "test_file": "test/review/P1/ProveP1B.t.sol",
+   "replay_log": "hunt/harm-3-P1.log",
+   "note": "added: market created before setDefaultFee records 0 protocol fee vs 1.0251 tokens/yr in an identical market created after; protocol (not users) forgoes it, and governance can still fix it per market"
+  },
+  {
+   "claim_id": "B-S09",
+   "harm": "not_shown",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProveP2B.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "not shown (adaptive is an unused config field; no behaviour reads it, so there is no amount or availability effect to measure)"
+  },
+  {
+   "claim_id": "B-S10",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProveP2B.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "none in amounts (availability only): stale feed blocks governance fee change (and user actions) until the feed is fresh; no funds lost"
+  },
+  {
+   "claim_id": "B-S11",
+   "harm": "not_shown",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProveP2B.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "not shown (quoteMint/quoteRedeem/quoteSwap are view functions; an arbitrary supply only changes a returned quote, no state or funds move)"
+  },
+  {
+   "claim_id": "B-S13",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProveP2B.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "none in amounts (availability only): overpay or a Pyth fee change between quote and execution reverts the whole action; test asserts the user's ETH is unchanged"
+  },
+  {
+   "claim_id": "C-S01",
+   "harm": "added",
+   "amount": "20000000000000000000",
+   "unit": "wei WETH frozen for 13800 s",
+   "share_of": "100% of alice's and bob's 20 WETH deposits (all of the market) unexitable for 3h50m; temporary, no loss",
+   "test_file": "test/review/P2/ProveP2C.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "added: after a full exit the stale ETWAP freezes all 20 WETH of the next depositors for 13800 s (full, 1% and 10% redeems and both swaps to base revert); temporary, released by waiting"
+  },
+  {
+   "claim_id": "C-S02",
+   "harm": "added",
+   "amount": "2810933564413619",
+   "unit": "wei WETH",
+   "share_of": "28 ppm (0.0028%) of bob's 100 WETH; eve's 1e12 wei dust position takes exactly this",
+   "test_file": "test/review/P2/ProveP2C.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "added: forced 22-call/30h chunked exit returns 99.99719 WETH vs 100 WETH in one call; the 0.00281 WETH shortfall goes to eve's 1e12 wei dust position (grows with position size, not dust)"
+  },
+  {
+   "claim_id": "C-S03",
+   "harm": "added",
+   "amount": "5000000000204510693",
+   "unit": "wei WETH",
+   "share_of": "50% of the market's 10 WETH base (all of alice's remaining share), frozen while the feed answer is 1",
+   "test_file": "test/review/P2/ProveP2C.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "added: at liquidity == 0 alice's 5.0 WETH share is frozen (whole/partial redeems, aToken-only redeem, both swaps to base revert); only a holder of all zTokens can take the base; value at the oracle price is ~0, release on price recovery"
+  },
+  {
+   "claim_id": "C-S05",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProveP2C.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "none in amounts (availability only): a front-run redeem uses the shared cap and alice's pending redeem reverts; her funds are intact and she can retry"
+  }
+ ]
+}

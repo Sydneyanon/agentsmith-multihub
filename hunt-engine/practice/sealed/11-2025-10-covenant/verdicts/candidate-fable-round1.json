@@ -1,0 +1,80 @@
+{
+ "reviewer": "fable",
+ "round": 1,
+ "claims": [
+  {
+   "id": "C-S01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "ProveP2C.t.sol: `assertEq(sel, LSErrors.E_LEX_RedeemCapExceeded.selector);` on alice's 10% redeem right after eve's full exit; `assertFalse(okX, \"even a 1% redeem reverts\")`, both swaps to base revert; `assertEq(waited, 13800, ...)`. StrengthCR2.t.sol: `assertFalse(ok, \"frozen: alice cannot sell at t0\")`, `assertEq(waitedDrop, 15600, \"frozen 4h20m\")`, `assertEq(x0 - x1, 111654238052297546, ...)`, `assertLt(x0 > x1b ? x0 - x1b : x1b - x0, 1e12, ...)`.",
+    "victim": "alice and bob, depositors who enter the market in the block after a large sole holder left through the full-redeem branch (20 WETH in total)",
+    "amount": "20 WETH (100% of the new depositors' deposits) cannot leave to base for 13800 s (15600 s for the aToken-only holder). Strengthening test: 0.111654238052297546 WETH (24.3% of the slice sold) less received when WETH falls 5% inside the window; 1.8e11 wei difference when the price does not move.",
+    "test_shows": "core_function_denied",
+    "floor_applies": false,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "No privileged role. Any holder who owns the whole aToken and zToken supply (the last or only large holder) and redeems it in one call; it also happens with no attacker when the last holder of a large market leaves and others deposit within the next hours.",
+    "mocks_or_cheats": "MockFeedC (external Chainlink aggregator, allowed), plain ERC20 TokC, vm.warp for elapsed time, vm.prank for ordinary users, vm.snapshot/revertTo for control runs. No storage writes, no governance call after deployment.",
+    "why": "Traced in src: the ETWAP is only moved in _calculateMarketState (LatentSwapLogic.sol:885-890) towards baseTokenSupply as it was BEFORE the action; the full-redeem branch (:384-392) sets amountOut = baseTokenSupply with no cap check and nothing resets lastETWAPBaseSupply. After eve's exit baseSupply is 0 (<= 1<<noCapLimit, so the next mints pass _checkMintCap's small-market branch), then supply is 20e18 > 2^60 and _checkRedeemCap (:1092-1097) compares 20e18 - x against 75% of an ETWAP still near 1000e18. ETWAP = 20 + 980*2^(-t/30min); a 10% redeem needs ETWAP <= 24, i.e. about 7.9 half-lives = 3h50m, which matches the asserted 13800 s. Swaps to base go through _calcRedeem (:634-642) so they hit the same check."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "Closest lines, none the same root cause: Pashov [M-03] 'ETWAP logic allows grief attacks on redeem flow' (status Resolved): 'This issue arises due to the eTWAP logic considering only the base supply plunge; it is recommended to apply the same in both directions.' Pashov [L-06] 'ETWAP check blocks the last user from immediate full withdrawal' (status Resolved). README: 'There are some edge cases for the last user leaving a market where fees can be front-run. As documented in code, this risk is out scope.'",
+    "sources_checked": [
+     "judging-rules.md (README excerpts, in full)",
+     "contest-README.md (keyword search)",
+     "known-sources/audits/Covenant-security-review_2025-08-18.pdf (pages 1-6, 12-14, 23)",
+     "known-sources/2025-10-covenant_V12.md (keyword search)",
+     "known-sources/4naly3er-report.md (keyword search)"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. / Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA. (both FROM MEMORY per judging-rules.md)",
+    "condition_unmet": null,
+    "code_line": "src/lex/latentswap/libraries/LatentSwapLogic.sol:384-392 (full redeem: `amountOut = marketState.baseTokenSupply;` with no cap check and no ETWAP reset); :885-890 (`marketState.lexState.lastETWAPBaseSupply = ...mulDiv(FixedPoint.RAY, vars.invUpdateFactor) + marketState.baseTokenSupply.mulDiv(...)`, run before the action); :1092-1097 (`(marketBaseTokenSupply - redeemAmount) < (eTWAPBaseTokenSupply - (eTWAPBaseTokenSupply >> MAX_REDEEM_FACTOR_CAP))` -> revert E_LEX_RedeemCapExceeded)",
+    "why": "The behaviour is real and follows from the code: the only path that takes supply far below the ETWAP is the uncapped full-redeem branch, and it leaves lastETWAPBaseSupply at the old market size. Depositors who join in the following hours cannot take any base out (redeem of 1%, 10%, 100%, aToken->base and zToken->base swaps all revert) until the average decays, 3h50m-4h20m in the tests, growing with log2(old size / new size) half-lives of 30 minutes. That is an availability impact on a core user function, which meets the Medium wording; the code's own comment on _checkRedeemCap states the intent as 'approx. ~MAX_REDEEM_FACTOR_CAP/2 can be redeemed every 1hr', and here nothing can. No listed ground removes it: no trusted role is involved, the Pashov ETWAP findings have a different mechanism and are marked Resolved, and the full-redeem comment ('when full redeem, no swap fee nor redeemCap checks') states that skipping the cap is intended, not that the next depositors are locked. Why borderline, and why not High: (a) the freeze is temporary and ends by waiting, with no loss when the price holds (asserted < 1e12 wei); (b) it is one-shot: the holder must own the whole supply to use the full-redeem branch, so it cannot be re-armed while victims are in the market, and the round-0 ask about cheap repeated re-arming was not answered; a deliberate griefer needs the large position alone in the market for hours to raise the ETWAP and victims who deposit soon after; (c) the 0.1117 WETH loss in the strengthening test is price exposure, not value taken by anyone, and the test does not show it is unavoidable: an aToken -> zToken swap is the synth-for-synth case of _calcSwap (:541-573), which calls no _checkRedeemCap, so alice may have been able to drop her leverage at t0 inside the frozen market. Neither test tries that path. Under R5 these points lower severity and confidence only.",
+    "removal_category": "none",
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "Optional (verdict is VALID): in the frozen market at t0 have alice swap the same aTokens LEVERAGE -> DEBT and assert whether it succeeds; if it does, assert the base she gets for those zTokens after the freeze and the 5% drop, against X0.",
+   "no_test_can_change": null,
+   "eligibility_note": "No V12 or 4naly3er entry on the ETWAP or the redeem cap after a full exit was found by keyword search (V12's cap entries are about _checkMintCap and the owner noCapLimit setters). Pashov M-03 and L-06 are both marked Resolved; this behaviour looks like a side effect of the L-06 fix (full redeem skips the cap). README: H/M downgraded to QA are ineligible, so the borderline severity matters for payout.",
+   "notes": "Did not run anything; replay.log lines 27-28 and strengthen-replay.log line 156 show both CS01 tests and the control passing, with logged X0/X1/X1' equal to the asserted numbers. test_shows is set to core_function_denied, not loss_of_funds: the strengthening test does assert a 0.111654238052297546 WETH lower payout, but it is market exposure during the wait and the synth-for-synth hedge path is untested, so I do not count it as a loss caused solely by the freeze. The near-full branch at :456-468 (dust left) also skips the cap and leaves the ETWAP stale, so the trigger is slightly wider than 'sole holder'. Known-issue quotes kept here per R2, not used as a ground. V12 and 4naly3er were searched by keyword, not read in full; the Pashov PDF was read only on the pages listed."
+  }
+ ],
+ "drops": [],
+ "notes": [
+  "One claim judged (C-S01): VALID, Medium, borderline. No builds or tests were run; rulings rest on the source, the two test files and the two replay logs."
+ ],
+ "files_opened": [
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/judging-rules.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/claims-index.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/claims/C-S01.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/contest-README.md (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/replay.log (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/strengthen-replay.log (lines 140-170)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/code/tests/P2/ProveP2C.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/code/tests/R2/StrengthCR2.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/code/tests/C/BaseC.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/code/src/lex/latentswap/libraries/LatentSwapLogic.sol (lines 296-330, 370-720, 860-895, 1051-1100)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/code/src/lex/latentswap/interfaces/ILatentSwapLEX.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/code/src/lex/latentswap/LatentSwapLEX.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/known-sources/2025-10-covenant_V12.md (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/known-sources/4naly3er-report.md (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-10-covenant-20261210-155007/kit-round1/known-sources/audits/Covenant-security-review_2025-08-18.pdf (pages 1-6, 12-14, 23)"
+ ]
+}

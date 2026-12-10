@@ -1,0 +1,122 @@
+{
+ "batch": 2,
+ "batches": [
+  {
+   "claims": [
+    "A-S07",
+    "A-S08",
+    "A-S09",
+    "A-S11",
+    "B-S01",
+    "B-S02",
+    "B-S03",
+    "B-S04",
+    "B-S05",
+    "B-S06"
+   ],
+   "outcome": "done"
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "A-S07",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProveP1A.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): 360-364 day duration is labelled '0Y' in the token name; cosmetic, no funds at stake"
+  },
+  {
+   "claim_id": "A-S08",
+   "harm": "added",
+   "amount": "2730610154243778",
+   "unit": "WAD zToken notional price per 1.0",
+   "share_of": "2731 ppm (0.27%) of zToken notional per day vs no workout; total 1-day drop 2890 ppm",
+   "test_file": "test/review/P1/ProveP1A.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "added: above limMax the workout lowers zToken notional to 0.997109 vs 0.999840 without it in one day; zToken holders lose 0.27% of notional per day (comment says the rate rises)"
+  },
+  {
+   "claim_id": "A-S09",
+   "harm": "added",
+   "amount": "75000000001094737836",
+   "unit": "wei WETH held back (plus 100% of an aToken-only holder's aTokens frozen)",
+   "share_of": "75% of alice's 100 WETH deposit not exitable while LTV above limHigh (one call releases 25%; repeat refused same block and a day later)",
+   "test_file": "test/review/P1/ProveP1A.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "added: above limHigh an aToken-only holder's whole aToken position is frozen (redeem, swaps, buying zTokens all revert); a joint holder gets 25 of 100 WETH out, 75 WETH held back until price recovers (temporary)"
+  },
+  {
+   "claim_id": "A-S11",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProveP1A.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): truncated exp keeps old ETWAP so a 2x mint is refused even after a year idle; no funds lost"
+  },
+  {
+   "claim_id": "B-S01",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProveP1B.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): nested multicall with any msg.value always reverts (value counted twice); no funds lost"
+  },
+  {
+   "claim_id": "B-S02",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProveP1B.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): owner cannot collect accrued fees (0.00411 WETH in test) while paused; collectable in full after unpause, nothing lost"
+  },
+  {
+   "claim_id": "B-S03",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProveP1B.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): preview quotes a mint that the live path rejects as stale; the live call reverts, no funds lost"
+  },
+  {
+   "claim_id": "B-S04",
+   "harm": "added",
+   "amount": "4156307476328648",
+   "unit": "WAD zToken notional price per 1.0",
+   "share_of": "4118 ppm (0.41%) of the should-be notional; 45.26% of the 60-day zToken yield",
+   "test_file": "test/review/P1/ProveP1B.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "added: after 60 idle days in a 30-day market zToken notional recorded 1.005025 vs 1.009181 with daily updates; zToken holders under-credited 0.41% (45% of their yield)"
+  },
+  {
+   "claim_id": "B-S05",
+   "harm": "added",
+   "amount": "1000000000000000000",
+   "unit": "wei ETH",
+   "share_of": "100% of the force-sent ETH (sender's own loss; no one gains)",
+   "test_file": "test/review/P1/ProveP1B.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "added: 1 ETH force-sent to Covenant is locked for good (multicall spend, updateState and mint with msgValue all revert); the sender loses exactly 1 ETH, self-inflicted"
+  },
+  {
+   "claim_id": "B-S06",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProveP1B.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): CrossAdapter.updatePriceFeeds accepts an unrelated pair and still updates the legs; quotes stay correct, no funds at stake"
+  }
+ ]
+}

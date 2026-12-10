@@ -1,0 +1,159 @@
+[
+ {
+  "id": "D-S08",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProveP3Caps.t.sol::test_DS08_smallMarketMintCapBypass",
+  "observed": "noCapLimit=60. Supply 1e15 wei: one mint of 100e18 is accepted in the same block (ETWAP 0), so supply goes 1e15 -> 100.001e18 (100,000x). Once supply > 2^60 a mint of supply+1 reverts E_LEX_MintCapExceeded. This is the regime the D-01/A-01 donation mints use (DInflation replay passes in ProveP3Inflation).",
+  "claim": {
+   "title": "Small-market no-cap branch lets one mint grow a market by any factor up to 2^60/Q96, which enables the first-depositor share inflation",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "_checkMintCap (via LatentSwapLEX.mint / Covenant.mint)",
+   "condition": "market baseSupply <= 2^noCapLimit (about 1 token for 18 decimals)",
+   "root_cause": "`(mintAmount > Q96) && (mintAmount > supply)` applies no ETWAP or size bound below 2^noCapLimit (intended per the in-code comment)",
+   "harm": "1e15 -> 100.001e18 supply in one call; no direct loss alone, but it is the mechanism of D-01 (victim loses 0.4998 of 0.5 WETH)"
+  }
+ },
+ {
+  "id": "A-D01",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Caps.t.sol::test_AD01_noCapShiftIsUint256_below",
+  "observed": "Shift is evaluated as 2^60 (uint256), not in uint8. Supply 1.1e18 (< 2^60 = 1.1529e18): a 2e18 mint (> supply) is accepted. Supply 1.2e18: the same mint reverts E_LEX_MintCapExceeded (test_AD01_noCapShiftIsUint256_above). Redeem side: a 95% partial redeem passes at 1.1e18 and reverts E_LEX_RedeemCapExceeded at 2.3e18 (test_AD01_noCapShift_redeemSide). No other wrong behaviour.",
+  "claim": null
+ },
+ {
+  "id": "A-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Caps.t.sol::test_AD02_holderCannotFullyExit",
+  "observed": "The 25% step itself succeeded. Setup: dust holder, alice 100 WETH, bob swaps 1 WETH base->zTokens. Alice got 99.88 WETH out, but her last 301.23 aTokens (worth 0.119 WETH, 0.12%) were blocked for 20 days at 6-hour intervals: full and 1/5 a-redeems reverted E_LEX_ActionNotAllowedGivenLTVlimit, because aToken redeems raise LTV above limHigh while bob's zTokens dominate. A 1/10 a-redeem passed after 1 week, and the full tail redeems at once after bob leaves. So this is a delay of a small aToken tail (the known A-S09 LTV lock). No base is stranded.",
+  "claim": null
+ },
+ {
+  "id": "A-D04",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Replay.t.sol::test_AD04_rateEffectIsolated_aHeavySellA",
+  "observed": "Setup: aToken-heavy eve (9.88 WETH) sells 50% of her aTokens in the pool before the idle period and buys back after it. Over 7 days the notional is 1.000566 vs 1.001549 in the control. Her raw gain of +0.0166 WETH is the carry of the de-levered position (0.0310 WETH), so the rate effect net of fees is -0.0144 WETH. With 30 days idle and no other activity (30-day market), the isolated effect is +0.0084 WETH (+0.085%, test_AD04_rateEffectIsolated_aHeavySellA_30d). That is within the linear mark-price carry approximation. The push-down variant loses 0.061 WETH. No clear profit.",
+  "claim": null
+ },
+ {
+  "id": "B-D01",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Caps.t.sol::test_BD01_sharedBaseSilo",
+  "observed": "Two WETH markets. In market 2 eve mints 1 WETH, swaps half her aTokens to zTokens, crashes market 2's feed to 1, then redeems. She gets exactly 1e18 (her deposit), never more. Covenant WETH balance == sum over markets of (baseSupply + protocolFeeGrowth). Alice redeems her full 1e18 from market 1.",
+  "claim": null
+ },
+ {
+  "id": "B-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Reentry.t.sol::test_BD02_reentryBlockedSameMarket_otherMarketOwnFundsOnly",
+  "observed": "A gov-configured mock pull oracle whose updatePriceFeeds calls an attacker contract, triggered during a victim mint in market 3. Re-entry into market 3 (updateState) and previewMint both revert E_MarketLocked (0x8a7ede1f). Re-entry into another market (mint) succeeds but only moves the attacker's own 1e18 base. The balance == sum(baseSupply + fees) invariant holds.",
+  "claim": null
+ },
+ {
+  "id": "B-D03",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Reentry.t.sol::test_BD03_multicallEthSpend",
+  "observed": "Victim multicall [updateState(m3, fee 1 ETH), updateState(m4, fee 1 ETH)] with msg.value 2 ETH. During call 1 the oracle callee re-enters updateState(m4, msgValue 1 ETH) with msg.value 0; this passes _checkPayment because _isMulticall is true. Call 2 then lacks ETH, so the whole batch reverts FailedCall (0xd6bda275): the victim keeps 10 ETH and the oracle gets 0. In a single-call batch Covenant has already forwarded the ETH before the callee runs, so the reentrant spend fails (test_BD03_reentrantSpendObservedInside). Control batch: both fees paid, Covenant ETH 0.",
+  "claim": null
+ },
+ {
+  "id": "B-D04",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProveP3Replay.t.sol::test_BD04_firstDepositorDonationInflation",
+  "observed": "Attacker keeps 1 wei aToken, makes a 1e12 base->zToken swap, then 9 zero-aToken donation mints with supply kept <= 2^60. A victim mint of 0.9 WETH (minATokenAmountOut 0) returns 0 aTokens. The victim loses 0.89971 WETH and the attacker nets +0.89971 WETH. D's test_D01_inflation_victimMintStolen also replays (0.4998 of 0.5 WETH).",
+  "claim": {
+   "title": "aToken share inflation in an empty market: the first honest minter receives 0 aTokens and the attacker takes their deposit",
+   "severity": "Medium",
+   "contract": "LatentSwapLEX / LatentSwapLogic, Covenant",
+   "functions": "Covenant.mint -> LatentSwapLEX.mint -> LatentSwapLogic._calcMint; ValidationLogic.checkMintOutputs",
+   "condition": "fresh or emptied market; attacker holds 1 wei aToken; victim mints with minATokenAmountOut = 0",
+   "root_cause": "aToken shares floor to 0 against a floored aDex denominator, and checkMintOutputs accepts 0 aTokens when zTokens > 0; the no-cap small-market regime allows donation mints",
+   "harm": "victim deposit 0.9 WETH -> loss 0.89971 WETH to the attacker (about 99.97%)"
+  }
+ },
+ {
+  "id": "C-D02",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProveP3Replay.t.sol::test_CS02_dustHolderForcesChunkedExit",
+  "observed": "Replay of C's EtwapC (inherited unchanged). A 1e12 wei dust holder makes bob's 100 WETH full redeem revert E_LEX_RedeemCapExceeded. Bob needs 30 hours and 22 calls to exit and recovers 99.99719 WETH (0.0028 WETH paid as partial-redeem fees that the full-redeem branch would skip). Delay only; no stuck amount.",
+  "claim": {
+   "title": "Dust position held by another user forces the last real holder into a capped, chunked exit (delay plus redeem fees)",
+   "severity": "Low",
+   "contract": "LatentSwapLogic",
+   "functions": "_calcRedeem, _checkRedeemCap",
+   "condition": "another address keeps a dust position, so the last holder's redeem is not a full-market redeem",
+   "root_cause": "the redeem cap is skipped only when amountOut >= baseSupply; a dust holder keeps that from being true",
+   "harm": "100 WETH exit delayed 30 h over 22 calls; 0.0028 WETH extra fees; no loss of principal"
+  }
+ },
+ {
+  "id": "C-D03",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Replay.t.sol::test_CD03_rateEffectIsolated_balancedSellZ",
+  "observed": "Untested direction (sell 50% zTokens for aTokens, push down, 3 days idle): the notional rises (1.000313 vs 1.000020) and eve ends 0.0256 WETH worse; the isolated rate effect net of fees is -0.0252 WETH. Push-up replays C exactly (test_CD03_ratePush_attack): notional 0.99996823, eve 9.94280 -> 9.93692 WETH (-0.0059); isolated -0.0110 WETH. Other behaviour (already seen as A-S08): in the push-up world the notional falls below 1 in one day, so zToken holders get negative accrual.",
+  "claim": null
+ },
+ {
+  "id": "D-D01",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Caps.t.sol::test_DD01_priceScan",
+  "observed": "updateState never reverted. Two holders (0.3 WETH each): a full-z exit works at every feed answer from 3000 USD down to 0.0001 USD. Other wrong behaviour at answer 1 (1e-8 USD, market value < 1 USDC wei, liquidity == 0): both holders' z redeems revert E_LEX_ActionNotAllowedGivenLTVlimit and 0.6 WETH stays in the market (test_DD01_priceCrashToOne_partialZHoldersBlocked). With 19 WETH all z redeems fail for 10 days (RedeemCap, then LTV) and resume once the price returns to 1 USD (test_DD01_priceCrashToOne_large_blockedUntilRecovery). This is the C-S03 remnant at dust value.",
+  "claim": null
+ },
+ {
+  "id": "D-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Caps.t.sol::test_DD02_swapToBaseRespectsRedeemCap",
+  "observed": "Alice holds 100 WETH. Redeeming all her zTokens reverts E_LEX_RedeemCapExceeded, and so does the zToken->BASE exactIn swap of the same amount. ExactOut base-out reverts E_LEX_OperationNotAllowed (0x82a547cd). A z/10 swap to base works. The M-04 fix holds.",
+  "claim": null
+ },
+ {
+  "id": "D-D03",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Caps.t.sol::test_DD03_flashMintSameBlock",
+  "observed": "Same-block flash (bob mints 90 WETH and fully redeems 89.588 WETH) leaves ETWAP unchanged at 99.99999e18. A mint held for one block raises ETWAP 0.41% (to 100.41e18), after which bob exits. Alice's 24% redeem passes in the control, after the flash and after the one-block mint (test_DD03_control / test_DD03_oneBlockMint).",
+  "claim": null
+ },
+ {
+  "id": "D-D04",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Replay.t.sol::testFuzz_fee_mintSwapCycle",
+  "observed": "A's RoundTripA replayed (4 fuzz x 10000 runs, fee 0, ProveP3RoundTrip) and a new variant (fee 30 bps, 90% LTV, width 1.1, 18/18 decimals, 30-day duration, 4 x 3000 runs, ProveP3RoundTripFee). No mint/redeem, mint-swap-swap-redeem, base-swap or split-redeem cycle ended with more base than it started with.",
+  "claim": null
+ },
+ {
+  "id": "N-notes-a.md:15",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Caps.t.sol::test_AD01_noCapShiftIsUint256_below",
+  "observed": "Same as A-D01: 1<<60 acts as 2^60. Mint > supply passes at 1.1e18 and reverts at 1.2e18; the redeem cap switches on above 2^60.",
+  "claim": null
+ },
+ {
+  "id": "N-notes-a.md:16",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Caps.t.sol::test_AD02_holderCannotFullyExit",
+  "observed": "Same as A-D02: the 25% step passed. After other activity, only a 0.119 WETH aToken tail is delayed (LTV lock above limHigh). It is freed by a 1/10 step after 1 week, or at once when the zToken holder leaves. Nothing is stranded.",
+  "claim": null
+ },
+ {
+  "id": "N-notes-a.md:17",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Replay.t.sol::testFuzz_mintSwapCycle",
+  "observed": "RoundTripA replayed, 4 x 10000 runs, all pass, no cycle profit. The fee-30 variant (4 x 3000) also passes.",
+  "claim": null
+ },
+ {
+  "id": "N-notes-c.md:13",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Replay.t.sol::test_CD03_ratePush_attack",
+  "observed": "Replays C's note exactly: push-up notional 0.99996823 (control 1.0000066), eve 9.94280167 -> 9.93691573 WETH (-0.0059). Opposite direction also loses (-0.0256 raw, -0.0252 isolated). The negative one-day accrual in the push-up world is the A-S08 behaviour.",
+  "claim": null
+ },
+ {
+  "id": "N-notes-d.md:15",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProveP3Replay.t.sol::testFuzz_fee_mintRedeem",
+  "observed": "Same as D-D04: A's fuzz replayed (fee 0, 4 x 10000) plus the fee-30, 90% LTV variant (4 x 3000). No round-trip profit.",
+  "claim": null
+ }
+]

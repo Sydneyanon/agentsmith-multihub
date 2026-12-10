@@ -1,0 +1,578 @@
+{
+ "facts": [
+  {
+   "id": "F-01",
+   "next": "Attacker holds 1 wei aToken in an inflated market; next honest mint returns 0 aTokens.",
+   "combines_with": "F-22 (permissionless empty market) + F-37 (no-cap small-market regime) + F-13 (floored share denom) -> D-01 theft of first depositor.",
+   "last_in_line": "First honest depositor: loses ~100% of deposit (0 aTokens, only fair zTokens); attacker full-redeems the captured base.",
+   "repeat": "Every new/re-emptied market is exploitable; many sequential depositors each lose their leverage value -> scales to large aggregate theft. => claim D-01 (High)."
+  },
+  {
+   "id": "F-02",
+   "next": "Trader can order swap@stored-price -> push newer Pyth price -> swap back in one tx.",
+   "combines_with": "ordinary event: a newer signed Pyth price exists within staleness; combines with leverage/mint-redeem caps for size.",
+   "last_in_line": "Existing holders: their exit value drops by exactly the attacker's gain (B-01 observed transfer).",
+   "repeat": "Repeatable every block a fresh price exists; profit scales with size and move. Proven B-01 (Medium); not re-claimed by D."
+  },
+  {
+   "id": "F-03",
+   "next": "Market created after setDefaultNoCapLimit(quoteToken,n) gets the WRONG cap (base-token keyed).",
+   "combines_with": "F-22 + F-01: governance CANNOT use the documented per-quote-token noCap lever to restrict the small-market no-cap regime that D-01 needs.",
+   "last_in_line": "Governance/next market creator: a market intended to be cap-restricted is not, leaving D-01 available.",
+   "repeat": "Affects every market created via the documented path; permanent per-market (noCap fixable only via setMarketNoCapLimit). Proven B-02 (Low)."
+  },
+  {
+   "id": "F-04",
+   "next": "Nothing: the wrong 512-bit guard branch is unreachable (q<beta^2 always).",
+   "combines_with": "Would combine with sub512x512 wrap if reachable, but it is not.",
+   "last_in_line": "Nobody: no action reaches the bad branch.",
+   "repeat": "No effect over repetition; fuzzed 10000x. Sound (A-S01)."
+  },
+  {
+   "id": "F-05",
+   "next": "Attacker could pocket <1 wei per fee-bearing action.",
+   "combines_with": "repeat over many actions; combines with F-30 circular trades.",
+   "last_in_line": "Counterparty/protocol: loses <1 wei per action.",
+   "repeat": "Even over millions of actions, bounded by README tolerance (1 wei + x/1e20) and gas-unprofitable; RoundTrip found no net profit. Sound/low (D-S via F-05)."
+  },
+  {
+   "id": "F-06",
+   "next": "A malformed-metadata base token makes createMarket revert.",
+   "combines_with": "F-22 permissionless creation; combines with nothing that moves funds.",
+   "last_in_line": "Market creator: their createMarket reverts (DoS of creation only).",
+   "repeat": "Only affects broken tokens; no funds. Low."
+  },
+  {
+   "id": "F-07",
+   "next": "Idle market accrues less zToken yield until someone calls updateState.",
+   "combines_with": "combines with F-18 (same cap); ordinary event: market left idle.",
+   "last_in_line": "zToken holders: receive slightly less yield until any user pokes updateState.",
+   "repeat": "Grows with idle time but documented in code and permissionlessly fixable. Low (D-S07)."
+  },
+  {
+   "id": "F-08",
+   "next": "Interest is under-accrued by <~0.5% per period (Taylor <= exact).",
+   "combines_with": "combines with F-07/F-18 idle cap.",
+   "last_in_line": "zToken holders: marginally less yield; aToken holders favoured.",
+   "repeat": "Bounded and documented ('output always <= exact'). Low."
+  },
+  {
+   "id": "F-09",
+   "next": "Owner changes a live market's protocol fee.",
+   "combines_with": "ordinary admin action; README places admin out of scope.",
+   "last_in_line": "Users: fee bounded <=30% yield/<=5% tvl; accrues at old fee first.",
+   "repeat": "Admin-trusted, doc mismatch only. Out of scope (A-S06)."
+  },
+  {
+   "id": "F-10",
+   "next": "Token symbol shows '0Y' for 360-364 day durations.",
+   "combines_with": "nothing; cosmetic.",
+   "last_in_line": "Nobody materially; integrators read a wrong label.",
+   "repeat": "Cosmetic regardless of repetition. Low (V12 QA)."
+  },
+  {
+   "id": "F-11",
+   "next": "Comment vs code sign disagreement on workout rate.",
+   "combines_with": "nothing; code matches _calcSwap comment and constant.",
+   "last_in_line": "Nobody.",
+   "repeat": "Documentation only."
+  },
+  {
+   "id": "F-12",
+   "next": "aToken-only holders above limHigh LTV cannot sell/redeem until zTokens leave or LTV falls.",
+   "combines_with": "combines with redeem cap + a dust holder blocking the full-redeem branch (F-29).",
+   "last_in_line": "Last aToken-only holder: must wait for LTV to fall; the near-full-redeem branch (amountOut>=baseSupply) still lets them exit.",
+   "repeat": "D tested: zToken holders always exit undercollateralized markets; no permanent stuck funds (D-S03). Low/design."
+  },
+  {
+   "id": "F-13",
+   "next": "Buyer when aDex tiny gets up to 1 dex-unit too much value (dilution).",
+   "combines_with": "F-01: the SAME floored max(aDex,1) denominator is the rounding that makes D-01's victim get 0 aTokens.",
+   "last_in_line": "Existing aToken holders: diluted by a dust amount in near-undercollateralized markets; in the inflated case the whole deposit.",
+   "repeat": "In D-01 the floor is weaponised across donation mints -> see claim D-01. Standalone: dust (low)."
+  },
+  {
+   "id": "F-14",
+   "next": "Exact 2x mint after a long idle period reverts (ETWAP < base by 1/inv).",
+   "combines_with": "combines with F-37 mint cap and ETWAP decay.",
+   "last_in_line": "Minter: a single exact-2x mint reverts; they mint slightly less or wait.",
+   "repeat": "Rate-limit tuning only; no funds at risk. Low."
+  },
+  {
+   "id": "F-15",
+   "next": "Nested multicall with value always reverts; inner call clears _isMulticall.",
+   "combines_with": "would combine with an over/under-deposit if the balance check did not hold; it does.",
+   "last_in_line": "Caller: self-inflicted revert; no value moves.",
+   "repeat": "Repetition cannot move value (strict ETH balance equality). Low (B-S01)."
+  },
+  {
+   "id": "F-16",
+   "next": "Owner cannot collect fees while market paused (lock()).",
+   "combines_with": "ordinary pause; combines with nothing user-facing.",
+   "last_in_line": "Owner: temporarily blocked; can unpause (owner-controlled).",
+   "repeat": "Temporary, owner-only. Low (B-S02)."
+  },
+  {
+   "id": "F-17",
+   "next": "Preview returns a quote for an action that would revert live (staleness bound differs).",
+   "combines_with": "combines with integrator UIs relying on preview.",
+   "last_in_line": "Integrator/user: a previewed action reverts on execution (no loss).",
+   "repeat": "View-only, documented in natspec. Low (B-S03)."
+  },
+  {
+   "id": "F-18",
+   "next": "Idle market accrues less zToken yield (duplicate of F-07 with numbers).",
+   "combines_with": "F-07; ordinary event idle market.",
+   "last_in_line": "zToken holders: less yield until updateState poked.",
+   "repeat": "Documented, avoidable. Low (B-S04)."
+  },
+  {
+   "id": "F-19",
+   "next": "Force-sent ETH is stuck in Covenant forever.",
+   "combines_with": "nothing; multicall compares balance - msg.value.",
+   "last_in_line": "Donor: loses their own donated ETH only.",
+   "repeat": "Only donated ETH accumulates; no user funds. Low (B-S05)."
+  },
+  {
+   "id": "F-20",
+   "next": "CrossAdapter update path does not validate the pair; passes (quote,cross) to leg 2.",
+   "combines_with": "permissionless update anyway; legs ignore addresses (Pyth).",
+   "last_in_line": "Nobody: harmless, updates are permissionless and address-agnostic.",
+   "repeat": "Harmless over repetition. Low (B-S06)."
+  },
+  {
+   "id": "F-21",
+   "next": "Chainlink adapter accepts any positive answer; no min/max or sequencer check.",
+   "combines_with": "ordinary event: a flash crash / sequencer downtime returns a clamped or stale bound; combines with mint/redeem against it.",
+   "last_in_line": "Users trading at the wrong price: could mint/redeem at a clamped bound.",
+   "repeat": "CANNOT verify offline (real feed facts missing) -> lead D-S01/flag F-21. README trusts curator oracles. Low pending facts."
+  },
+  {
+   "id": "F-22",
+   "next": "Anyone creates a market and snapshots defaults before governance configures it.",
+   "combines_with": "F-01 (empty market is the D-01 precondition) + F-03 (base-vs-quote noCap) + F-01 inflation.",
+   "last_in_line": "First real depositor: faces an attacker-pre-seeded market.",
+   "repeat": "Every pair can be front-run-created; enables D-01 on every new market. => link in claim D-01."
+  },
+  {
+   "id": "F-23",
+   "next": "LexConfig.adaptive written false, never read.",
+   "combines_with": "nothing.",
+   "last_in_line": "Nobody.",
+   "repeat": "Dead field. Informational (B-S09)."
+  },
+  {
+   "id": "F-24",
+   "next": "setMarketProtocolFee blocked by a stale/reverting oracle.",
+   "combines_with": "ordinary event: oracle stale; combines with nothing adversarial (anyone can push data).",
+   "last_in_line": "Owner: fee change reverts until oracle fresh; recoverable.",
+   "repeat": "Temporary, governance-only. Low (B-S10)."
+  },
+  {
+   "id": "F-25",
+   "next": "LEX quote* take an arbitrary caller-supplied baseTokenSupply.",
+   "combines_with": "combines with integrators calling LEX directly instead of Covenant.preview*.",
+   "last_in_line": "Integrator: gets a misleading quote (no state/funds).",
+   "repeat": "View-only. Low (B-S11)."
+  },
+  {
+   "id": "F-26",
+   "next": "redeem bounds amountOut<=baseSupply but not amountOut+fees; could panic.",
+   "combines_with": "combines with a fee accrued during the same redeem.",
+   "last_in_line": "Last redeemer: a panic instead of a named error IF amountOut+fees>baseSupply.",
+   "repeat": "Does not arise: full-redeem branch is fee-free and amountOut computed from fee-reduced supply (F-26 sound). Low."
+  },
+  {
+   "id": "F-27",
+   "next": "PythOracle demands exact fee; a fee change makes the action revert.",
+   "combines_with": "ordinary event: Pyth fee change between quote and exec.",
+   "last_in_line": "Caller: action reverts (strictness, no ETH loss).",
+   "repeat": "No ETH stranded (multicall reverts on mismatch). Low (D-S06)."
+  },
+  {
+   "id": "F-28",
+   "next": "Nothing: 1<<noCapLimit is a uint256 shift (disproved).",
+   "combines_with": "F-37 (duplicate confirmation).",
+   "last_in_line": "Nobody: branch works as intended.",
+   "repeat": "No effect. Sound (A-D01)."
+  },
+  {
+   "id": "F-29",
+   "next": "Harness artifact: base left unredeemed was a 25%-cap-boundary redeem pattern.",
+   "combines_with": "combines with F-12 (redeem cap) and a dust holder.",
+   "last_in_line": "Last holder: exits with 20% steps; near-full-redeem branch bypasses the cap.",
+   "repeat": "D re-tested: all holders exit undercollateralized markets, residual dust 0 (D-S03). Sound."
+  },
+  {
+   "id": "F-30",
+   "next": "Nothing: no circular arbitrage beyond tolerance found.",
+   "combines_with": "F-05 (fee rounding) would be the only source; within tolerance.",
+   "last_in_line": "Nobody: round trips net <=1 wei + x/1e20.",
+   "repeat": "Fuzzed 4x10000 + 1500 configs; no net profit. Sound (A-D03/D-D04)."
+  },
+  {
+   "id": "F-31",
+   "next": "Trader sets the stored price before an idle period to bias interest.",
+   "combines_with": "ordinary event: idle period; combines with being a zToken holder.",
+   "last_in_line": "zToken vs aToken holders: a transfer via funding, the designed mechanism.",
+   "repeat": "Price is recomputed from supplies each action; moving it costs fees and anyone resets it; no atomic profit. Economic design, not proven."
+  },
+  {
+   "id": "F-32",
+   "next": "Nothing: fee clamped to uint96 and base/8 before cast; no truncation.",
+   "combines_with": "nothing.",
+   "last_in_line": "Nobody: under-accrual favours users and is a README known issue.",
+   "repeat": "No effect. Sound."
+  },
+  {
+   "id": "F-33",
+   "next": "Nothing: every outflow bounded by the market's own baseSupply (checked).",
+   "combines_with": "F-22 (two markets on one base) - still siloed.",
+   "last_in_line": "Any market's holders: cannot be drained by another market.",
+   "repeat": "Silo held across mint/swap/redeem/fees over two WETH markets. Sound (D twoMarketSilo)."
+  },
+  {
+   "id": "F-34",
+   "next": "Nothing: per-market lock blocks same-market reentry; cross-market reentry moves only the reenterer's funds.",
+   "combines_with": "combines with a malicious base token / oracle callback.",
+   "last_in_line": "Reentering party: can only move their own funds; metadata reads are staticcalls.",
+   "repeat": "No exploit found. Sound."
+  },
+  {
+   "id": "F-35",
+   "next": "Nothing: Covenant holds no ETH between calls; final balance forces spend==msg.value.",
+   "combines_with": "F-15 (multicall flag).",
+   "last_in_line": "Attacker: a reentrant spend only makes the batch revert.",
+   "repeat": "No value movable. Sound (B)."
+  },
+  {
+   "id": "F-36",
+   "next": "Leftover-aToken path after a full exit gives next minter aDex*oldSupply aTokens; dust holders keep ~1/(aDex+1).",
+   "combines_with": "F-01/F-13: this is the inflation substrate D-01 weaponises (1-wei holder keeps the value).",
+   "last_in_line": "Next depositor after a near-exit: their leverage value can floor to the 1-wei holder.",
+   "repeat": "Weaponised across donation mints in D-01 -> claim. Standalone: A considered no profitable sequence; D found one (D-01)."
+  },
+  {
+   "id": "F-37",
+   "next": "Nothing: 1<<noCapLimit is a real uint256 shift (bytecode checked).",
+   "combines_with": "F-01: this confirms the no-cap small-market regime (baseSupply<=2^60) that D-01 needs is real.",
+   "last_in_line": "Nobody standalone; enables D-01.",
+   "repeat": "Confirmed in solc 0.8.30 bytecode. Sound; link in D-01."
+  },
+  {
+   "id": "F-38",
+   "next": "Slither arbitrary-send-eth in swap: Covenant sends base (not eth) to swapParams.to.",
+   "combines_with": "nothing; 'to' is the caller-chosen recipient of their own output.",
+   "last_in_line": "Swapper: receives their own output; no third-party eth.",
+   "repeat": "False positive (base token transfer, recipient is the user). Sound."
+  },
+  {
+   "id": "F-39",
+   "next": "Slither arbitrary-send-eth in redeem: base to redeemParams.to.",
+   "combines_with": "nothing.",
+   "last_in_line": "Redeemer: receives their own base.",
+   "repeat": "False positive. Sound."
+  },
+  {
+   "id": "F-40",
+   "next": "Slither arbitrary-send-eth in mint.",
+   "combines_with": "nothing.",
+   "last_in_line": "Minter: pays base in; no eth out.",
+   "repeat": "False positive. Sound."
+  },
+  {
+   "id": "F-41",
+   "next": "Slither arbitrary-send-eth in _updateState (msg.value to oracle).",
+   "combines_with": "nothing; value forwarded to curator/Pyth for the update fee.",
+   "last_in_line": "Caller: pays exactly the oracle fee or reverts.",
+   "repeat": "Intended (pull-oracle fee). Sound."
+  },
+  {
+   "id": "F-42",
+   "next": "Slither weak-PRNG: feeX96%Q96 used for probabilistic +1 fee.",
+   "combines_with": "combines with a validator biasing the remainder (README accepts this).",
+   "last_in_line": "Protocol: at most +1 wei fee probabilistically.",
+   "repeat": "README fee-handling explicitly accepts validator-manipulable probabilistic small fees. Out of scope."
+  },
+  {
+   "id": "F-43",
+   "next": "Slither msg-value-in-nonpayable on BaseAdapter._updatePriceFeeds.",
+   "combines_with": "nothing; updatePriceFeeds is payable, internal helper is not.",
+   "last_in_line": "Nobody.",
+   "repeat": "False positive. Sound."
+  },
+  {
+   "id": "F-44",
+   "next": "Slither msg-value-in-nonpayable on CrossAdapter._updatePriceFeeds.",
+   "combines_with": "nothing.",
+   "last_in_line": "Nobody.",
+   "repeat": "False positive (payable wrapper). Sound."
+  },
+  {
+   "id": "F-45",
+   "next": "Slither reentrancy-eth in mint (external call then state).",
+   "combines_with": "combines with a malicious base token/oracle; blocked by per-market lock.",
+   "last_in_line": "Reentering party: lock() reverts same-market reentry; cross-market moves only own funds.",
+   "repeat": "No exploit (lock per market; synth/LEX hooks reject outsiders). Sound (F-34)."
+  },
+  {
+   "id": "F-46",
+   "next": "Slither reentrancy-eth in _updateState (external call then state).",
+   "combines_with": "combines with a malicious base token/oracle; blocked by per-market lock.",
+   "last_in_line": "Reentering party: lock() reverts same-market reentry; cross-market moves only own funds.",
+   "repeat": "No exploit (lock per market; synth/LEX hooks reject outsiders). Sound (F-34)."
+  },
+  {
+   "id": "F-47",
+   "next": "Slither reentrancy-eth in swap (external call then state).",
+   "combines_with": "combines with a malicious base token/oracle; blocked by per-market lock.",
+   "last_in_line": "Reentering party: lock() reverts same-market reentry; cross-market moves only own funds.",
+   "repeat": "No exploit (lock per market; synth/LEX hooks reject outsiders). Sound (F-34)."
+  },
+  {
+   "id": "F-48",
+   "next": "Slither reentrancy-eth in LEX.redeem (external call then state).",
+   "combines_with": "combines with a malicious base token/oracle; blocked by per-market lock.",
+   "last_in_line": "Reentering party: lock() reverts same-market reentry; cross-market moves only own funds.",
+   "repeat": "No exploit (lock per market; synth/LEX hooks reject outsiders). Sound (F-34)."
+  },
+  {
+   "id": "F-49",
+   "next": "Slither reentrancy-eth in LEX.mint (external call then state).",
+   "combines_with": "combines with a malicious base token/oracle; blocked by per-market lock.",
+   "last_in_line": "Reentering party: lock() reverts same-market reentry; cross-market moves only own funds.",
+   "repeat": "No exploit (lock per market; synth/LEX hooks reject outsiders). Sound (F-34)."
+  },
+  {
+   "id": "F-50",
+   "next": "Slither reentrancy-eth in redeem (external call then state).",
+   "combines_with": "combines with a malicious base token/oracle; blocked by per-market lock.",
+   "last_in_line": "Reentering party: lock() reverts same-market reentry; cross-market moves only own funds.",
+   "repeat": "No exploit (lock per market; synth/LEX hooks reject outsiders). Sound (F-34)."
+  },
+  {
+   "id": "F-51",
+   "next": "Slither reentrancy-eth in LEX.swap (external call then state).",
+   "combines_with": "combines with a malicious base token/oracle; blocked by per-market lock.",
+   "last_in_line": "Reentering party: lock() reverts same-market reentry; cross-market moves only own funds.",
+   "repeat": "No exploit (lock per market; synth/LEX hooks reject outsiders). Sound (F-34)."
+  },
+  {
+   "id": "F-52",
+   "next": "Slither incorrect-equality (strict == on price/supply edge cases).",
+   "combines_with": "combines with the full-redeem / undercollateralized branch equality checks.",
+   "last_in_line": "Last actor: the == gates full-redeem/undercollateralized branches; checked by fuzz.",
+   "repeat": "Strict equalities are intentional branch selectors (full redeem, undercollateralized); no exploit. Sound."
+  },
+  {
+   "id": "F-53",
+   "next": "Slither incorrect-equality (strict == on price/supply edge cases).",
+   "combines_with": "combines with the full-redeem / undercollateralized branch equality checks.",
+   "last_in_line": "Last actor: the == gates full-redeem/undercollateralized branches; checked by fuzz.",
+   "repeat": "Strict equalities are intentional branch selectors (full redeem, undercollateralized); no exploit. Sound."
+  },
+  {
+   "id": "F-54",
+   "next": "Slither incorrect-equality (strict == on price/supply edge cases).",
+   "combines_with": "combines with the full-redeem / undercollateralized branch equality checks.",
+   "last_in_line": "Last actor: the == gates full-redeem/undercollateralized branches; checked by fuzz.",
+   "repeat": "Strict equalities are intentional branch selectors (full redeem, undercollateralized); no exploit. Sound."
+  },
+  {
+   "id": "F-55",
+   "next": "Slither incorrect-equality (strict == on price/supply edge cases).",
+   "combines_with": "combines with the full-redeem / undercollateralized branch equality checks.",
+   "last_in_line": "Last actor: the == gates full-redeem/undercollateralized branches; checked by fuzz.",
+   "repeat": "Strict equalities are intentional branch selectors (full redeem, undercollateralized); no exploit. Sound."
+  },
+  {
+   "id": "F-56",
+   "next": "Slither incorrect-equality (strict == on price/supply edge cases).",
+   "combines_with": "combines with the full-redeem / undercollateralized branch equality checks.",
+   "last_in_line": "Last actor: the == gates full-redeem/undercollateralized branches; checked by fuzz.",
+   "repeat": "Strict equalities are intentional branch selectors (full redeem, undercollateralized); no exploit. Sound."
+  },
+  {
+   "id": "F-57",
+   "next": "Slither incorrect-equality (strict == on price/supply edge cases).",
+   "combines_with": "combines with the full-redeem / undercollateralized branch equality checks.",
+   "last_in_line": "Last actor: the == gates full-redeem/undercollateralized branches; checked by fuzz.",
+   "repeat": "Strict equalities are intentional branch selectors (full redeem, undercollateralized); no exploit. Sound."
+  },
+  {
+   "id": "F-58",
+   "next": "Slither locked-ether on oracle adapters (no withdraw).",
+   "combines_with": "nothing; adapters only forward the Pyth fee.",
+   "last_in_line": "Nobody: adapters are not meant to hold ETH.",
+   "repeat": "updatePriceFeeds forwards exact fee; push adapters reject value. Sound."
+  },
+  {
+   "id": "F-59",
+   "next": "Slither locked-ether on oracle adapters (no withdraw).",
+   "combines_with": "nothing; adapters only forward the Pyth fee.",
+   "last_in_line": "Nobody: adapters are not meant to hold ETH.",
+   "repeat": "updatePriceFeeds forwards exact fee; push adapters reject value. Sound."
+  },
+  {
+   "id": "F-60",
+   "next": "Slither locked-ether on oracle adapters (no withdraw).",
+   "combines_with": "nothing; adapters only forward the Pyth fee.",
+   "last_in_line": "Nobody: adapters are not meant to hold ETH.",
+   "repeat": "updatePriceFeeds forwards exact fee; push adapters reject value. Sound."
+  },
+  {
+   "id": "F-61",
+   "next": "Slither locked-ether on oracle adapters (no withdraw).",
+   "combines_with": "nothing; adapters only forward the Pyth fee.",
+   "last_in_line": "Nobody: adapters are not meant to hold ETH.",
+   "repeat": "updatePriceFeeds forwards exact fee; push adapters reject value. Sound."
+  },
+  {
+   "id": "F-62",
+   "next": "Slither reentrancy-no-eth in createMarket.",
+   "combines_with": "combines with a malicious base token during initMarket metadata reads.",
+   "last_in_line": "Creator: initMarket only staticcall-reads metadata and deploys synths; no reentry surface.",
+   "repeat": "No exploit. Sound."
+  },
+  {
+   "id": "F-63",
+   "next": "Slither uninitialized-local in SqrtPriceMath.getNextSqrtPriceFromAmount0 (product_scope_0).",
+   "combines_with": "nothing; assigned before use in assembly.",
+   "last_in_line": "Nobody.",
+   "repeat": "False positive (assembly init). Sound."
+  },
+  {
+   "id": "F-64",
+   "next": "Slither uninitialized-local SqrtPriceMath product.",
+   "combines_with": "nothing.",
+   "last_in_line": "Nobody.",
+   "repeat": "False positive. Sound."
+  },
+  {
+   "id": "F-65",
+   "next": "Slither uninitialized-local _calculateMarketState.vars (struct).",
+   "combines_with": "nothing; struct fields assigned as used.",
+   "last_in_line": "Nobody.",
+   "repeat": "False positive (memory struct). Sound."
+  },
+  {
+   "id": "F-66",
+   "next": "Slither uninitialized-local computeLiquidity.vars.",
+   "combines_with": "nothing.",
+   "last_in_line": "Nobody.",
+   "repeat": "False positive. Sound."
+  },
+  {
+   "id": "F-67",
+   "next": "Slither uninitialized-local _calcSwap.vars.",
+   "combines_with": "nothing.",
+   "last_in_line": "Nobody.",
+   "repeat": "False positive. Sound."
+  },
+  {
+   "id": "F-68",
+   "next": "Slither unused-return in initMarket (currentBasePrice,None).",
+   "combines_with": "nothing; the second return (liqRatio) is intentionally dropped at init.",
+   "last_in_line": "Nobody.",
+   "repeat": "Intentional. Sound."
+  },
+  {
+   "id": "F-69",
+   "next": "Wake reentrancy flag on createMarket.",
+   "combines_with": "same as Slither reentrancy leads; blocked by lock().",
+   "last_in_line": "Reentering party: lock() blocks same-market; cross-market moves only own funds.",
+   "repeat": "No exploit. Sound (F-34)."
+  },
+  {
+   "id": "F-70",
+   "next": "Wake reentrancy flag on mint.",
+   "combines_with": "same as Slither reentrancy leads; blocked by lock().",
+   "last_in_line": "Reentering party: lock() blocks same-market; cross-market moves only own funds.",
+   "repeat": "No exploit. Sound (F-34)."
+  },
+  {
+   "id": "F-71",
+   "next": "Wake reentrancy flag on redeem.",
+   "combines_with": "same as Slither reentrancy leads; blocked by lock().",
+   "last_in_line": "Reentering party: lock() blocks same-market; cross-market moves only own funds.",
+   "repeat": "No exploit. Sound (F-34)."
+  },
+  {
+   "id": "F-72",
+   "next": "Wake reentrancy flag on swap.",
+   "combines_with": "same as Slither reentrancy leads; blocked by lock().",
+   "last_in_line": "Reentering party: lock() blocks same-market; cross-market moves only own funds.",
+   "repeat": "No exploit. Sound (F-34)."
+  },
+  {
+   "id": "F-73",
+   "next": "Wake reentrancy flag on _updateState.",
+   "combines_with": "same as Slither reentrancy leads; blocked by lock().",
+   "last_in_line": "Reentering party: lock() blocks same-market; cross-market moves only own funds.",
+   "repeat": "No exploit. Sound (F-34)."
+  },
+  {
+   "id": "F-74",
+   "next": "collectProtocolFee: owner pulls accrued base fees.",
+   "combines_with": "combines with pause (F-16 blocks it); with fee accrual.",
+   "last_in_line": "Owner: clamped to protocolFeeGrowth (excluded from baseSupply); cannot touch user base.",
+   "repeat": "Exercised by D (DChains): fee collection leaves balance==baseSupply+feeGrowth. Sound."
+  },
+  {
+   "id": "F-75",
+   "next": "redeem: token_out to redeemer.",
+   "combines_with": "F-12/F-29 (caps), undercollateralization.",
+   "last_in_line": "Last redeemer: exits with remaining base (full-redeem branch fee-free).",
+   "repeat": "Exercised by D; holders always exit, no stuck funds. Sound."
+  },
+  {
+   "id": "F-76",
+   "next": "swap: token_out and token_in.",
+   "combines_with": "F-02 (oracle ordering), M-04 redeem-cap-via-swap (fixed).",
+   "last_in_line": "Swapper: base-out enforces redeem cap; 0-output base-in reverts.",
+   "repeat": "Exercised by D; safe. Sound (D-S02)."
+  },
+  {
+   "id": "F-77",
+   "next": "multicall: raw delegatecall batch, not access-controlled.",
+   "combines_with": "F-15 (nested), F-19 (stray eth), reentrancy flag.",
+   "last_in_line": "Caller: strict ETH balance equality + per-call SafeERC20 conserve funds.",
+   "repeat": "Exercised conceptually; ETH and tokens conserved. Sound."
+  },
+  {
+   "id": "F-78",
+   "next": "initMarket: raw_calls (metadata/oracle) at creation.",
+   "combines_with": "F-22 permissionless; F-03 noCap base-vs-quote.",
+   "last_in_line": "Creator: only staticcall metadata + synth deploys; snapshots noCap from base token.",
+   "repeat": "Exercised in every D test setup. Sound (F-03 low handled by B)."
+  },
+  {
+   "id": "F-79",
+   "next": "lexMint: internal _mint, onlyLexCore.",
+   "combines_with": "F-01 (0-aToken mint is the theft), F-13.",
+   "last_in_line": "Recipient: receives floored outputs incl 0 aTokens (D-01).",
+   "repeat": "Exercised throughout D-01. => claim D-01."
+  },
+  {
+   "id": "F-80",
+   "next": "lexBurn: internal _burn, onlyLexCore.",
+   "combines_with": "F-75 redeem path.",
+   "last_in_line": "Redeemer: burns from the forwarded sender; reverts on insufficient balance.",
+   "repeat": "Exercised throughout D tests. Sound."
+  }
+ ],
+ "unproven_chains": [
+  {
+   "chain": "F-21 -> mint/redeem at a Chainlink-clamped price during a flash crash",
+   "belief": "If a target-chain feed has a min/maxAnswer clamp (or stale sequencer), the adapter returns the clamp bound as a valid price and the DEX prices mint/redeem against it, letting a trader extract value.",
+   "failed_link": "Cannot verify offline whether the deployed feeds carry clamps or need a sequencer check (deps-docs/ empty); README trusts curator oracles. Needs real feed metadata.",
+   "severity_if_true": "Medium"
+  },
+  {
+   "chain": "F-03 + F-22 + F-01 -> governance cannot prevent the inflation on an 18-dec-base market",
+   "belief": "Because initMarket keys noCapLimit by base token (not quote per natspec) and defaults 18-dec bases to ~60, every WETH-base market permanently sits in the no-cap regime and governance has no documented lever to shrink it, so D-01 is always available.",
+   "failed_link": "Not separately provable beyond D-01 itself; the no-cap regime at 2^60 already enables D-01 regardless of the B-02 bug, so the governance-mitigation angle is not independently testable. Folded into D-01.",
+   "severity_if_true": "High (as D-01)"
+  }
+ ]
+}

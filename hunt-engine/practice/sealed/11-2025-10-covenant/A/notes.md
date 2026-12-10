@@ -1,0 +1,27 @@
+# Reviewer A notes (lens A: value flows; areas S03, S09-S25)
+
+- A-01: aToken share inflation in an empty/new market. 1 wei aToken + zero-aToken "donation" mints raise per-wei value to ~0.97 WETH in one tx (small-market no-cap regime); a 0.5 WETH victim mint gets 0 aTokens and loses 99.97%; attacker +0.4998 WETH. Test InflationA.test_A01_aTokenInflation_victimDepositStolen (+ control). Medium (slippage param + empty-market precondition).
+- A-S01: computeLiquidity 512-bit compare is wrong, but q < beta^2 always holds so it is unreachable (also V12 Low, Pashov L-12 "Resolved").
+- A-S02: Aave percentMul/percentDiv round half-up on fees (<1 wei per action, within README tolerance).
+- A-S03: SafeMetadata reverts on malformed long name/symbol returns; _decodeString unused.
+- A-S04: interest per update capped at one debtDuration (documented in code).
+- A-S05: Taylor exp under-accrual, documented.
+- A-S06: README says governance can only pause/caps; owner can change live protocol fee (trusted admin, so not claimed).
+- A-S07: '0Y' duration label for 360-364 day durations (also V12 QA).
+- A-S08: workout comment says "positive" rates; the code applies negative funding.
+- A-S09: aToken-only holders above limHigh must wait; redeem cap rate-limits exits.
+- A-S10: aToken denominator floor (max(aDex,1)) gives dust-level dilution in near-undercollateralized markets.
+- A-S11: ETWAP Taylor approximation means an exact 2x mint after a steady state reverts.
+- A-D01: dropped. The uint8 literal-shift theory was disproved by a probe.
+- A-D02: dropped. "Stranded base" came from the harness redeeming exactly at the 25% cap boundary; exits succeed with 20% steps.
+- A-D03: dropped. No circular arbitrage found (fee 0, 1500 random market configs).
+- sound: Uint512.sqrt512 is floor-correct on 10000 random 512-bit inputs; SaturatingMath matches OZ mulDiv/mulShr or saturates.
+- sound: rounding direction in computeSwap is protocol-favourable on all four paths (exactIn/out x DEBT/LEVERAGE). Checked against SqrtPriceMath callers.
+- sound: Covenant base balance == baseSupply + protocolFeeGrowth over 48x60 random calls (InvariantA), including undercollateralized states after price drops.
+- sound: the undercollateralized path sends all base to zTokens pro rata, and aTokens are blocked. Exits remain possible.
+- sound: scaled-liquidity branch (divScaleFactorX96) scales BASE and DEBT identically, so price is unchanged by the rescale.
+- sound: multicall msg.value reuse is bounded by the strict balance equality check.
+- sound: no K07 gaps. SynthToken lexMint/lexBurn are onlyLexCore and LEX actions are onlyCovenantCore; library externals are view/pure.
+- sound: similar-patterns check. Oracle staleness is in the Euler adapter (holds). Decimals are normalised via scaleDecimals. Fee paths are consistent. No DoS loops in my areas. Reentrancy is out of my areas (lock per market). Bridges and governance patterns do not apply.
+- sound: memory statement. I have no recollection of this contest's judged findings and used none. I read the V12 list and the Pashov PDF only as known-issue sources.
+- sound: tooling note. Plain `forge test` in testbed fails because the symlinked src resolves outside allowed paths and creates duplicate source units. I ran with `FOUNDRY_ALLOW_PATHS='["<RUN>/workspace"]' forge test --remappings "src/=<RUN>/workspace/src/" --match-path 'test/review/A/*' -vv` (see replay.log header).

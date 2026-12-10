@@ -1,0 +1,169 @@
+[
+ {
+  "claim_id": "B-S06",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where the unchecked pair changes a quote or strands ETH."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthBR2.t.sol::test_BS06_unrelatedPairChangesNoQuoteStrandsNoEth",
+  "what_the_test_shows": "Same two signed Pyth updates (1900 USD per MID-leg, 1.01): pushed via CrossAdapter with the real pair, via CrossAdapter with an unrelated pair (0xdead/0xbeef), or straight to the two Pyth contracts with no adapter. All three give WETH->USD 1919e18 and USD->WETH(1919e18) = 1e18. The caller pays exactly 2 wei, both reach Pyth, and adapter + both PythOracle legs hold 0 ETH. getUpdateFee is equal for the unrelated and the real pair. The unchecked pair (and the (_quote, cross) argument order) only lets a caller do what anyone can already do on Pyth: no quote change and no stranded ETH.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S08",
+  "kind": "strengthen",
+  "ask": [
+   "A test where a snapshotted default that governance cannot change afterwards (quote decimals/symbol override) causes a user loss.",
+   "A test where a snapshotted default (for example quote decimals override) cannot be corrected and harms users."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthBR2.t.sol::test_BS08_preOverrideMarketSameValue + test/review/R2/StrengthBR2.t.sol::test_BS08_isoQuoteNeedsSymbolOverrideFirst",
+  "what_the_test_shows": "Market created by eve before governance sets the quote decimals/symbol override (synth decimals 18, scaleDecimals 0) vs an identical market created after it (override 6, scaleDecimals 12). Same history in both (alice and bob mint 1 each, bob swaps 20% of his zTokens into aTokens, 7 days, price 2000->1800, 20% redeems). alice gets 201865944022931048 vs 201865941961806150 wei, and bob 197007095624988655 vs 197007094216355850 wei. The early market pays slightly MORE (+2.06e9 and +1.41e9 wei, 7-10 ppb, from finer synth units). The snapshotted decimals change units and names, not value. A non-ERC20 quote, the case the overrides exist for, cannot get a market before the symbol override (createMarket reverts E_LEX_QuoteAssetHasNoSymbol). No user loss.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S10",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthBR2.t.sol::test_BS10_workaroundAndNoLoss",
+  "what_the_test_shows": "(a) Pyth market with the feed 2 h stale: setMarketProtocolFee with no data reverts, but the same call with fresh update data and msgValue 1 succeeds at once, and user mints work after that. (b) Chainlink market: alice's 20% redeem reverts while the feed is 3 h stale. After the next feed update it pays 199699549323985979 wei, exactly what it pays with a feed that never went stale. Temporary, with a workaround on pull feeds and no loss.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S11",
+  "kind": "strengthen",
+  "ask": [
+   "A test where an in-scope contract or documented integration consumes the LEX quote with a caller-chosen supply and loses funds.",
+   "A test where an in-scope contract consumes the unguarded quote."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthBR2.t.sol::test_BS11_noConsumerOfArbitraryQuote",
+  "what_the_test_shows": "The only in-scope callers of quoteMint/quoteRedeem/quoteSwap are Covenant.previewMint/Redeem/Swap (grep over src), and they pass the stored baseSupply: previewMint and previewSwap equal lex.quoteX(..., realSupply) exactly. Quotes with 50x the supply leave the LEX state, the market state and Covenant's WETH balance unchanged (same hash). lex.mint/redeem/swap/updateState called by eve with a chosen supply all revert E_LEX_OnlyCovenantCanCall. Nothing consumes an arbitrary-supply quote.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S13",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where the exact-fee rule blocks a user for a sustained period (for example a fee that changes every block)."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthBR2.t.sol::test_BS13_feeChangingEveryBlockNoBlock",
+  "what_the_test_shows": "Pyth fee changes every block (1..5 wei, 60 blocks). alice mints every block through her own helper contract that reads the fee via Covenant.previewMint and sends exactly that fee in the same transaction (refunding the rest): 60/60 mints succeed, she pays 173 wei = the sum of the 60 per-block fees, and Covenant and the helper hold 0 ETH. A fee change cannot fall between quote and payment inside one transaction, so there is no sustained block and no loss. A mint with no update data also works once anyone has pushed a fresh price. The overpay and fee-change reverts in the proof are refused actions with an atomic workaround.",
+  "claim": null
+ },
+ {
+  "claim_id": "C-S08",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthBR2.t.sol::test_BS13_feeChangingEveryBlockNoBlock",
+  "what_the_test_shows": "Pyth fee changes every block (1..5 wei, 60 blocks). alice mints every block through her own helper contract that reads the fee via Covenant.previewMint and sends exactly that fee in the same transaction (refunding the rest): 60/60 mints succeed, she pays 173 wei = the sum of the 60 per-block fees, and Covenant and the helper hold 0 ETH. A fee change cannot fall between quote and payment inside one transaction, so there is no sustained block and no loss. A mint with no update data also works once anyone has pushed a fresh price. The overpay and fee-change reverts in the proof are refused actions with an atomic workaround.",
+  "claim": null
+ },
+ {
+  "claim_id": "D-S06",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthBR2.t.sol::test_BS13_feeChangingEveryBlockNoBlock",
+  "what_the_test_shows": "Pyth fee changes every block (1..5 wei, 60 blocks). alice mints every block through her own helper contract that reads the fee via Covenant.previewMint and sends exactly that fee in the same transaction (refunding the rest): 60/60 mints succeed, she pays 173 wei = the sum of the 60 per-block fees, and Covenant and the helper hold 0 ETH. A fee change cannot fall between quote and payment inside one transaction, so there is no sustained block and no loss. A mint with no update data also works once anyone has pushed a fresh price. The overpay and fee-change reverts in the proof are refused actions with an atomic workaround. Overpaying is the user's own choice. The helper pays exactly the quoted fee, and its refund returns any excess, so the overpay revert costs nothing and has a workaround.",
+  "claim": null
+ },
+ {
+  "claim_id": "C-S01",
+  "kind": "strengthen",
+  "ask": [
+   "A test where an attacker repeats the freeze cheaply so victims' redeems stay blocked for days, or where a victim loses value because the exit is blocked during a price move.",
+   "Assert a depositor's loss caused by the freeze (e.g. aToken holder locked through a price drop) or show the freeze can be re-armed cheaply and repeatedly.",
+   "A test where the freeze is renewed cheaply while victims are inside, or outlasts a price move that costs the frozen holders a measured amount.",
+   "A test where the freeze can be renewed cheaply by an attacker while others hold funds, or lasts days."
+  ],
+  "result": "produced",
+  "new_test": "test/review/R2/StrengthCR2.t.sol::test_CS01_leveragedHolderLockedThroughPriceDrop",
+  "what_the_test_shows": "Victim loss from the freeze during a price move. alice holds aTokens only (10 WETH minted, zTokens passed to bob) and wants to sell 1/4 of them (1365350170 aTokens). Control at the same t0 in a market without the earlier large holder: the sale pays X0 = 0.458709033010270098 WETH. In the proof's frozen market (eve's 1000 WETH exited the block before), the sale reverts at t0. WETH drops 5% (3000->2850) 30 minutes later, and the sale goes through only after 15600 s (4h20m), for X1 = 0.347054794957972552 WETH. Loss = 0.111654238052297546 WETH (24.3% of the slice, ~318 USD at 2850). With the same wait and no price move she gets X1' = 0.458708855509040868 (within 1.8e11 wei of X0), so the loss is caused by being held through the drop. Caveats: the loss is leveraged price exposure that she could not de-risk; the freeze comes from any large holder's full exit (no attacker gains the loss); and it needs the price move to fall inside the freeze window.",
+  "claim": null
+ },
+ {
+  "claim_id": "C-S02",
+  "kind": "strengthen",
+  "ask": [
+   "A state where the chunked exit cannot finish (e.g. with limHigh for an aToken-heavy holder) or where the delay causes a measured loss.",
+   "A test where the exit cannot complete or the loss is not fee capture."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthCR2.t.sol::test_CS02_chunkedExitThroughPriceDrop",
+  "what_the_test_shows": "bob (100 WETH, aToken-heavy after swapping 30% of his zTokens into aTokens) is held in a chunked exit by eve's 1e12 dust while WETH drops 15% (3000->2550) 2 h into the exit. The exit finishes in 28 h with 57 calls; bob is left with 0 a and 0 z. He gets 99.997199422357172517 WETH vs 100 WETH for a one-call exit (no dust) at the same final time and price. The shortfall 0.002800577642827483 WETH equals eve's dust gain exactly (her 1e12 redeems for 2801577642827483) and is the same size as without the drop (0.00281). The exit cannot be made permanent this way, and the only loss is the redeem fees going to the dust holder.",
+  "claim": null
+ },
+ {
+  "claim_id": "C-S03",
+  "kind": "strengthen",
+  "ask": [
+   "A realistic route to liquidity == 0 with material base value (low-decimal quote override, tiny-price asset) and a test asserting the frozen value.",
+   "Show a route to liquidity == 0 with material base value (e.g. low-decimal quote override) and assert the frozen value in USD.",
+   "A test reaching liquidity == 0 with base worth a measurable amount at a plausible price (for example a low-decimal quote override or a tiny-price asset inside the creation limits).",
+   "A test reaching liquidity == 0 with material base value (realistic price/decimals) and frozen redeems."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthCR2.t.sol::test_CS03_maxFrozenValueLowDecimalQuote",
+  "what_the_test_shows": "Low-decimal quote route (2-decimal GUSD-style ERC20 quote, 10 WETH market split alice/bob as in the proof). Binary search over the feed answer: liquidity == 0 (sqrtPrice reset to Q96, partial zToken redeem reverts E_LEX_ActionNotAllowedGivenLTVlimit) is reached only at answers <= 19436 (0.00019436 USD per WETH). There the whole market is worth 0.0019436 USD and alice's frozen half 0.00097 USD. The cap is structural: liquidity == 0 needs base value < targetXvsL/Q96 = 0.194361 synth units, and a synth unit is 10^-synthDecimals quote tokens (overrides are 1..18; 0 falls back to 18). So the frozen value is at most ~0.019 quote tokens even with a 1-decimal override, i.e. cents for USD quotes. Material value would need governance to put a tiny decimals override on a valuable quote token (admin misconfiguration, out of scope). Not material.",
+  "claim": null
+ },
+ {
+  "claim_id": "C-S05",
+  "kind": "strengthen",
+  "ask": [
+   "A test where the grief is sustained for hours at a cost below the victim's loss.",
+   "A test where repeated front-running keeps a holder out for a sustained period at a cost below the harm.",
+   "A test where the griefing is cheap enough to block a user for a material period."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthCR2.t.sol::test_CS05_sustainedSandwich",
+  "what_the_test_shows": "Sustained grief reproduced: every 30 min for 12 h (24 rounds), eve redeems the largest amount the shared cap allows (binary-searched), and alice's 40%, 10% and 1% redeems all revert (0/24 got through); eve then re-mints the base. But the cost is above the victim's loss. At the end, 1% probe redeems vs the same 12 h with no sandwich: eve's position is worth 426356531566744 wei less per 1% (~0.0426 WETH, 4.3% of her 1 WETH), and alice's is worth 426355885637963 wei MORE per 1% (~0.0426 WETH). The redeem/mint fees eve pays go to the holders, so the victim ends richer by what the attacker pays. Her funds are intact and she can leave once eve stops. Cost below harm is impossible here.",
+  "claim": null
+ },
+ {
+  "claim_id": "C-S06",
+  "kind": "strengthen",
+  "ask": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthCR2.t.sol::test_CS06_noAdapterPricesHugeDecimals",
+  "what_the_test_shows": "For an 80-decimal base, the ChainlinkOracle constructor reverts PriceOracle_Overflow, and a PythOracle deploys but its getQuote reverts PriceOracle_Overflow (ScaleUtils MAX_EXPONENT 38). With the 10**80 line bypassed through the documented knob (governance setDefaultNoCapLimit(big, 255)), createMarket still reverts PriceOracle_Overflow. No in-scope adapter can price such a token, so no market, user or funds can ever sit behind the panic.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S02",
+  "kind": "strengthen",
+  "ask": [
+   "A test where repeated actions extract more than 1 wei per 1e20 of volume."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthCR2.t.sol::test_AS02_tinyRoundTripsExtractNothing",
+  "what_the_test_shows": "Tiny actions whose 30 bps fee rounds to 0 (outputs <= 166 synth wei). 300 zToken->aToken->zToken round trips of 150 z-wei (45000 z-wei volume): eve's zTokens change by -900 and her aTokens by 0. 300 mint+redeem round trips of 6e10 wei (1.8e13 wei volume, fee-free mints): eve's base changes by -500562037418 wei. Rounding in the other legs costs more than the skipped fee, so repeated actions extract nothing (net <= 0), let alone more than 1 wei per 1e20 of volume.",
+  "claim": null
+ },
+ {
+  "claim_id": "C-D02",
+  "kind": "strengthen",
+  "ask": [
+   "A test where the delay becomes permanent or the loss is not redeem fees captured around the last exit."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/R2/StrengthCR2.t.sol::test_CS02_chunkedExitThroughPriceDrop",
+  "what_the_test_shows": "Same test as C-S02: with a 15% price drop during the exit and bob aToken-heavy, the forced chunked exit still finishes (28 h, 57 calls, 0 a/z left). The shortfall vs a one-call exit at the same final time and price is 0.002800577642827483 WETH, exactly eve's dust gain (redeem fees), the same size as without the drop. The delay is not permanent and the loss is only redeem fees captured around the last exit.",
+  "claim": null
+ }
+]

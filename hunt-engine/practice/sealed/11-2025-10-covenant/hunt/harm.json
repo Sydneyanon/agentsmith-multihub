@@ -1,0 +1,392 @@
+[
+ {
+  "claim_id": "A-01",
+  "harm": "added",
+  "amount": "499837081452725993",
+  "unit": "wei WETH",
+  "share_of": "9996 bps of victim's 0.5 WETH deposit",
+  "test_file": "test/review/A/InflationA.t.sol",
+  "replay_log": "hunt/harm-1-A.log",
+  "note": "added: victim loses exactly 0.499837 WETH of a 0.5 WETH deposit (99.96%), attacker gains the same wei for wei"
+ },
+ {
+  "claim_id": "B-01",
+  "harm": "added",
+  "amount": "33762245147382047",
+  "unit": "wei WETH",
+  "share_of": "337 ppm of existing holder's 100 WETH position (675 ppm of attacker's 50 WETH round trip) per 1% price step",
+  "test_file": "test/review/B/PythArbB.t.sol",
+  "replay_log": "hunt/harm-1-B.log",
+  "note": "added: existing holder loses exactly 0.033762 WETH (0.0337% of 100 WETH) to the attacker per 1% Pyth price step; attacker gains the same"
+ },
+ {
+  "claim_id": "B-02",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/B/NoCapB.t.sol",
+  "replay_log": "hunt/harm-1-B.log",
+  "note": "none in amounts (availability only): quote-token no-cap default ignored, so a 30 WETH mint still reverts on the cap; no funds lost"
+ },
+ {
+  "claim_id": "C-01",
+  "harm": "added",
+  "amount": "39987090358463992950",
+  "unit": "wei WETH",
+  "share_of": "9996 bps of victim's 40 WETH deposit",
+  "test_file": "test/review/C/InflationTimeC.t.sol",
+  "replay_log": "hunt/harm-1-C.log",
+  "note": "added: victim loses exactly 39.987 WETH of a 40 WETH deposit (99.96%) after ~18h of donation rounds, attacker gains the same"
+ },
+ {
+  "claim_id": "D-01",
+  "harm": "added",
+  "amount": "499837081452725993",
+  "unit": "wei WETH",
+  "share_of": "9996 bps of victim's 0.5 WETH deposit",
+  "test_file": "test/review/D/DInflation.t.sol",
+  "replay_log": "hunt/harm-1-D.log",
+  "note": "added: first depositor loses exactly 0.499837 WETH of 0.5 WETH (99.96%), attacker gains the same wei for wei"
+ },
+ {
+  "claim_id": "A-S02",
+  "harm": "dust",
+  "amount": "24",
+  "unit": "synth wei (fee under-collected)",
+  "share_of": "1 wei per rounded output; 24 of 48 outputs on ~1 WETH mints",
+  "test_file": "test/review/P1/ProveP1A.t.sol",
+  "replay_log": "hunt/harm-1-P1.log",
+  "note": "dust: half-up fee rounding under-collects at most 1 synth wei per output (24 wei over 24 mints); does not grow with size, ~1e15 actions to reach 0.001 WETH"
+ },
+ {
+  "claim_id": "A-S03",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P1/ProveP1A.t.sol",
+  "replay_log": "hunt/harm-1-P1.log",
+  "note": "none in amounts (availability only): createMarket for a token with a malformed symbol() reverts with empty data; no funds at stake"
+ },
+ {
+  "claim_id": "A-S04",
+  "harm": "added",
+  "amount": "8716489549124843",
+  "unit": "WAD zToken notional price per 1.0",
+  "share_of": "8598 ppm (0.86%) of the should-be notional; 63.43% of the 90-day zToken yield",
+  "test_file": "test/review/P1/ProveP1B.t.sol",
+  "replay_log": "hunt/harm-1-P1.log",
+  "note": "added: after 90 idle days zToken notional recorded 1.005025 vs 1.013742 with regular updates; zToken holders under-credited 0.86% (63% of their yield)"
+ },
+ {
+  "claim_id": "A-S05",
+  "harm": "added",
+  "amount": "4251408980958145041160",
+  "unit": "RAY growth factor per 1.0 principal (x=0.1)",
+  "share_of": "40 ppm of the interest at x=0.1 (3.00% at x=1); 0.000425 WETH on 100 WETH per duration",
+  "test_file": "test/review/P1/ProveP1Lib.t.sol",
+  "replay_log": "hunt/harm-1-P1.log",
+  "note": "added: Taylor step under-accrues 40 ppm of interest at x=0.1 (0.000425 WETH per duration on 100 WETH) and 3.00% at x=1; grows with principal, small at realistic rates"
+ },
+ {
+  "claim_id": "A-S06",
+  "harm": "added",
+  "amount": "410958904113927410",
+  "unit": "wei WETH",
+  "share_of": "41 bps of user's 100 WETH deposit over 30 days",
+  "test_file": "test/review/P1/ProveP1A.t.sol",
+  "replay_log": "hunt/harm-1-P1.log",
+  "note": "added: after the owner raises a live market's fee, user's 100 WETH redeem returns 0.410959 WETH less in 30 days (41 bps), exactly the protocol fee taken; the change itself needs the owner key"
+ },
+ {
+  "claim_id": "A-S07",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P1/ProveP1A.t.sol",
+  "replay_log": "hunt/harm-2-P1.log",
+  "note": "none in amounts (availability only): 360-364 day duration is labelled '0Y' in the token name; cosmetic, no funds at stake"
+ },
+ {
+  "claim_id": "A-S08",
+  "harm": "added",
+  "amount": "2730610154243778",
+  "unit": "WAD zToken notional price per 1.0",
+  "share_of": "2731 ppm (0.27%) of zToken notional per day vs no workout; total 1-day drop 2890 ppm",
+  "test_file": "test/review/P1/ProveP1A.t.sol",
+  "replay_log": "hunt/harm-2-P1.log",
+  "note": "added: above limMax the workout lowers zToken notional to 0.997109 vs 0.999840 without it in one day; zToken holders lose 0.27% of notional per day (comment says the rate rises)"
+ },
+ {
+  "claim_id": "A-S09",
+  "harm": "added",
+  "amount": "75000000001094737836",
+  "unit": "wei WETH held back (plus 100% of an aToken-only holder's aTokens frozen)",
+  "share_of": "75% of alice's 100 WETH deposit not exitable while LTV above limHigh (one call releases 25%; repeat refused same block and a day later)",
+  "test_file": "test/review/P1/ProveP1A.t.sol",
+  "replay_log": "hunt/harm-2-P1.log",
+  "note": "added: above limHigh an aToken-only holder's whole aToken position is frozen (redeem, swaps, buying zTokens all revert); a joint holder gets 25 of 100 WETH out, 75 WETH held back until price recovers (temporary)"
+ },
+ {
+  "claim_id": "A-S11",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P1/ProveP1A.t.sol",
+  "replay_log": "hunt/harm-2-P1.log",
+  "note": "none in amounts (availability only): truncated exp keeps old ETWAP so a 2x mint is refused even after a year idle; no funds lost"
+ },
+ {
+  "claim_id": "B-S01",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P1/ProveP1B.t.sol",
+  "replay_log": "hunt/harm-2-P1.log",
+  "note": "none in amounts (availability only): nested multicall with any msg.value always reverts (value counted twice); no funds lost"
+ },
+ {
+  "claim_id": "B-S02",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P1/ProveP1B.t.sol",
+  "replay_log": "hunt/harm-2-P1.log",
+  "note": "none in amounts (availability only): owner cannot collect accrued fees (0.00411 WETH in test) while paused; collectable in full after unpause, nothing lost"
+ },
+ {
+  "claim_id": "B-S03",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P1/ProveP1B.t.sol",
+  "replay_log": "hunt/harm-2-P1.log",
+  "note": "none in amounts (availability only): preview quotes a mint that the live path rejects as stale; the live call reverts, no funds lost"
+ },
+ {
+  "claim_id": "B-S04",
+  "harm": "added",
+  "amount": "4156307476328648",
+  "unit": "WAD zToken notional price per 1.0",
+  "share_of": "4118 ppm (0.41%) of the should-be notional; 45.26% of the 60-day zToken yield",
+  "test_file": "test/review/P1/ProveP1B.t.sol",
+  "replay_log": "hunt/harm-2-P1.log",
+  "note": "added: after 60 idle days in a 30-day market zToken notional recorded 1.005025 vs 1.009181 with daily updates; zToken holders under-credited 0.41% (45% of their yield)"
+ },
+ {
+  "claim_id": "B-S05",
+  "harm": "added",
+  "amount": "1000000000000000000",
+  "unit": "wei ETH",
+  "share_of": "100% of the force-sent ETH (sender's own loss; no one gains)",
+  "test_file": "test/review/P1/ProveP1B.t.sol",
+  "replay_log": "hunt/harm-2-P1.log",
+  "note": "added: 1 ETH force-sent to Covenant is locked for good (multicall spend, updateState and mint with msgValue all revert); the sender loses exactly 1 ETH, self-inflicted"
+ },
+ {
+  "claim_id": "B-S06",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P1/ProveP1B.t.sol",
+  "replay_log": "hunt/harm-2-P1.log",
+  "note": "none in amounts (availability only): CrossAdapter.updatePriceFeeds accepts an unrelated pair and still updates the legs; quotes stay correct, no funds at stake"
+ },
+ {
+  "claim_id": "B-S07",
+  "harm": "added",
+  "amount": "578512276496365602",
+  "unit": "wei WETH",
+  "share_of": "5.79% of alice's 10 WETH deposit; eve gains the same for 1e9 wei paid",
+  "test_file": "test/review/P1/ProveP1B.t.sol",
+  "replay_log": "hunt/harm-3-P1.log",
+  "note": "added: with one unbounded bogus feed answer (1e12 USD/WETH, external feed fault) eve buys zTokens for 1e9 wei and sells after the feed recovers; alice exits with 9.4215 instead of 10 WETH, eve gains exactly 0.5785 WETH"
+ },
+ {
+  "claim_id": "B-S08",
+  "harm": "added",
+  "amount": "1025125618845512950",
+  "unit": "wei base token per year",
+  "share_of": "1.03% of 100 tokens deposited, per year (protocol fee revenue forgone until governance calls setMarketProtocolFee)",
+  "test_file": "test/review/P1/ProveP1B.t.sol",
+  "replay_log": "hunt/harm-3-P1.log",
+  "note": "added: market created before setDefaultFee records 0 protocol fee vs 1.0251 tokens/yr in an identical market created after; protocol (not users) forgoes it, and governance can still fix it per market"
+ },
+ {
+  "claim_id": "B-S09",
+  "harm": "not_shown",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P2/ProveP2B.t.sol",
+  "replay_log": "hunt/harm-3-P2.log",
+  "note": "not shown (adaptive is an unused config field; no behaviour reads it, so there is no amount or availability effect to measure)"
+ },
+ {
+  "claim_id": "B-S10",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P2/ProveP2B.t.sol",
+  "replay_log": "hunt/harm-3-P2.log",
+  "note": "none in amounts (availability only): stale feed blocks governance fee change (and user actions) until the feed is fresh; no funds lost"
+ },
+ {
+  "claim_id": "B-S11",
+  "harm": "not_shown",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P2/ProveP2B.t.sol",
+  "replay_log": "hunt/harm-3-P2.log",
+  "note": "not shown (quoteMint/quoteRedeem/quoteSwap are view functions; an arbitrary supply only changes a returned quote, no state or funds move)"
+ },
+ {
+  "claim_id": "B-S13",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P2/ProveP2B.t.sol",
+  "replay_log": "hunt/harm-3-P2.log",
+  "note": "none in amounts (availability only): overpay or a Pyth fee change between quote and execution reverts the whole action; test asserts the user's ETH is unchanged"
+ },
+ {
+  "claim_id": "C-S01",
+  "harm": "added",
+  "amount": "20000000000000000000",
+  "unit": "wei WETH frozen for 13800 s",
+  "share_of": "100% of alice's and bob's 20 WETH deposits (all of the market) unexitable for 3h50m; temporary, no loss",
+  "test_file": "test/review/P2/ProveP2C.t.sol",
+  "replay_log": "hunt/harm-3-P2.log",
+  "note": "added: after a full exit the stale ETWAP freezes all 20 WETH of the next depositors for 13800 s (full, 1% and 10% redeems and both swaps to base revert); temporary, released by waiting"
+ },
+ {
+  "claim_id": "C-S02",
+  "harm": "added",
+  "amount": "2810933564413619",
+  "unit": "wei WETH",
+  "share_of": "28 ppm (0.0028%) of bob's 100 WETH; eve's 1e12 wei dust position takes exactly this",
+  "test_file": "test/review/P2/ProveP2C.t.sol",
+  "replay_log": "hunt/harm-3-P2.log",
+  "note": "added: forced 22-call/30h chunked exit returns 99.99719 WETH vs 100 WETH in one call; the 0.00281 WETH shortfall goes to eve's 1e12 wei dust position (grows with position size, not dust)"
+ },
+ {
+  "claim_id": "C-S03",
+  "harm": "added",
+  "amount": "5000000000204510693",
+  "unit": "wei WETH",
+  "share_of": "50% of the market's 10 WETH base (all of alice's remaining share), frozen while the feed answer is 1",
+  "test_file": "test/review/P2/ProveP2C.t.sol",
+  "replay_log": "hunt/harm-3-P2.log",
+  "note": "added: at liquidity == 0 alice's 5.0 WETH share is frozen (whole/partial redeems, aToken-only redeem, both swaps to base revert); only a holder of all zTokens can take the base; value at the oracle price is ~0, release on price recovery"
+ },
+ {
+  "claim_id": "C-S05",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P2/ProveP2C.t.sol",
+  "replay_log": "hunt/harm-3-P2.log",
+  "note": "none in amounts (availability only): a front-run redeem uses the shared cap and alice's pending redeem reverts; her funds are intact and she can retry"
+ },
+ {
+  "claim_id": "C-S06",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P2/ProveP2C.t.sol",
+  "replay_log": "hunt/harm-4-P2.log",
+  "note": "none in amounts (availability only): createMarket for a base token reporting > 77 decimals reverts with an arithmetic panic; creation-only, irregular token, no funds at stake"
+ },
+ {
+  "claim_id": "C-S07",
+  "harm": "added",
+  "amount": "395984463045524988",
+  "unit": "wei WETH",
+  "share_of": "3.96% of alice's 10 WETH deposit; eve gains the same for 1e9 wei paid",
+  "test_file": "test/review/P2/ProveP2C.t.sol",
+  "replay_log": "hunt/harm-4-P2.log",
+  "note": "added: one unbounded/clamped feed answer (1e12 USD/WETH, external feed fault) lets eve buy zTokens for 1e9 wei and sell after recovery; alice exits with 9.6040 instead of 10 WETH, eve gains exactly 0.3960 WETH (sequencer part not testable offline)"
+ },
+ {
+  "claim_id": "C-S08",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P2/ProveP2B.t.sol",
+  "replay_log": "hunt/harm-4-P2.log",
+  "note": "none in amounts (availability only): a Pyth fee change up or down between quote and execution reverts the mint; test asserts alice's ETH is unchanged"
+ },
+ {
+  "claim_id": "D-S01",
+  "harm": "added",
+  "amount": "395984463045524988",
+  "unit": "wei WETH",
+  "share_of": "3.96% of alice's 10 WETH deposit; eve gains the same for 1e9 wei paid",
+  "test_file": "test/review/P2/ProveP2C.t.sol",
+  "replay_log": "hunt/harm-4-P2.log",
+  "note": "added (same test as C-S07): with no min/max bound one bogus answer costs alice 0.3960 of 10 WETH, eve gains exactly that; L2 sequencer check not testable offline"
+ },
+ {
+  "claim_id": "D-S06",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P2/ProveP2B.t.sol",
+  "replay_log": "hunt/harm-4-P2.log",
+  "note": "none in amounts (availability only): overpaying the Pyth fee by 1 wei reverts the whole mint; test asserts alice's ETH unchanged, exact payment works"
+ },
+ {
+  "claim_id": "D-S07",
+  "harm": "added",
+  "amount": "340284995403281",
+  "unit": "notional per 1e18 (zToken debt notional price)",
+  "share_of": "0.034% of zToken notional, i.e. all of the 90-day accrual (30-day market, test amounts)",
+  "test_file": "test/review/P2/ProveP2D.t.sol",
+  "replay_log": "hunt/harm-4-P2.log",
+  "note": "added: after 90 idle days the recorded zToken notional is 1.000000 vs 1.000340 with an update every 30 days; zToken holders under-credited 0.034% (grows with position size)"
+ },
+ {
+  "claim_id": "D-S08",
+  "harm": "not_shown",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P3/ProveP3Caps.t.sol",
+  "replay_log": "hunt/harm-4-P3.log",
+  "note": "not shown (the cap bypass alone moves no funds and blocks no one; the loss it enables is D-01/B-D04, measured in their own tests)"
+ },
+ {
+  "claim_id": "B-D04",
+  "harm": "added",
+  "amount": "899706748591448859",
+  "unit": "wei WETH",
+  "share_of": "99.97% of alice's 0.9 WETH deposit; eve gains the same",
+  "test_file": "test/review/P3/ProveP3Replay.t.sol",
+  "replay_log": "hunt/harm-4-P3.log",
+  "note": "added: victim minting 0.9 WETH after eve's donation setup gets 0 aTokens and loses exactly 0.899707 WETH; eve's PnL equals it wei for wei"
+ },
+ {
+  "claim_id": "C-D02",
+  "harm": "added",
+  "amount": "2810933564413619",
+  "unit": "wei WETH",
+  "share_of": "28 ppm of bob's 100 WETH; eve's 1e12 wei dust position gains the same",
+  "test_file": "test/review/C/EtwapC.t.sol (run via test/review/P3/ProveP3Replay.t.sol:ProveP3Etwap)",
+  "replay_log": "hunt/harm-4-P3.log",
+  "note": "added: dust holder forces bob into a 22-call/30h chunked exit returning 99.99719 vs 100 WETH in one call; 0.00281 WETH shortfall goes to eve's dust position (grows with size, not dust)"
+ }
+]

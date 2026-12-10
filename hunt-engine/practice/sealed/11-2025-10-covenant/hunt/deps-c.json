@@ -1,0 +1,104 @@
+[
+ {
+  "dependency": "Pyth contract (IPyth.getPriceUnsafe / updatePriceFeeds / getUpdateFee)",
+  "where": "src/curators/oracles/pyth/PythOracle.sol:54,56,61,89; lib/euler-price-oracle/src/adapter/pyth/PythOracle.sol:116 (_fetchPriceStruct)",
+  "assumes": "getPriceUnsafe returns the stored price (price, conf, expo, publishTime); live reads reject publishTime older than maxStaleness (<= 15 min) or > 1 min ahead; updatePriceFeeds charges exactly getUpdateFee(data) and stores only newer prices; anyone may push.",
+  "checked_against": "lib/euler-price-oracle/lib/pyth-sdk-solidity/IPyth.sol:81-83 'Prices will be updated if they are more recent than the current stored prices. The call will succeed even if the update is not the most recent.' '@dev Reverts if the transferred fee is not sufficient'",
+  "holds": true,
+  "note": "Units/staleness hold. The optional, caller-chosen update ordering is what B-01 exploits; 'not sufficient' means real Pyth accepts overpayment while PythOracle demands equality (F-27/C-S08)."
+ },
+ {
+  "dependency": "Chainlink AggregatorV3 latestRoundData",
+  "where": "lib/euler-price-oracle/src/adapter/chainlink/ChainlinkOracle.sol:66-71 via src/curators/oracles/chainlink/ChainlinkOracle.sol:35-46",
+  "assumes": "answer > 0 scaled by feed decimals; updatedAt within maxStaleness; no min/max clamp handling, no sequencer-uptime check.",
+  "checked_against": "lib/euler-price-oracle/src/adapter/chainlink/ChainlinkOracle.sol:67 'if (answer <= 0) revert', :69 'if (staleness > maxStaleness) revert'; no Chainlink feed docs in the run (no deps-docs folder)",
+  "holds": "cannot check",
+  "note": "Missing fact: target chain and whether its feeds clamp at minAnswer/maxAnswer or need a sequencer feed. Lead C-S07 (README Oracle Misbehaviours trusts curators)."
+ },
+ {
+  "dependency": "ERC4626 vault convertToAssets / asset() (curator resolved vaults)",
+  "where": "src/curators/CovenantCurator.sol:73,143",
+  "assumes": "convertToAssets(shares) returns underlying units; asset() fixed; the LEX passes inAmount = Q96-scaled liquidity concentration, not a real share amount, so convertToAssets must be linear.",
+  "checked_against": "lib/forge-std/src/interfaces/IERC4626.sol:49-52 'MAY NOT reflect the per-user price-per-share... should reflect the average-user's price-per-share'",
+  "holds": true,
+  "note": "Linear for standard vaults; README puts governance-approved ERC4626 mispricing out of scope."
+ },
+ {
+  "dependency": "Base ERC20 token transfer/transferFrom/metadata",
+  "where": "src/Covenant.sol:171,285,332,383,389; src/lex/latentswap/libraries/LatentSwapLogic.sol:249-276 (tryGetName/Symbol/Decimals)",
+  "assumes": "Exact-amount transfers (no fee-on-transfer/rebase), optional bool return; metadata as string or bytes32; decimals <= 77 for the default noCap computation 10**decimals.",
+  "checked_against": "lib/openzeppelin-contracts/contracts/token/ERC20/utils/SafeERC20.sol:33-42 (_callOptionalReturn); src/libraries/SafeMetadata.sol:25-36; README 'Irregular ERC20s are out of scope'",
+  "holds": true,
+  "note": "decimals > 77 makes createMarket revert (C-S06, irregular token)."
+ },
+ {
+  "dependency": "Quote token decimals/symbol (TokenData overrides) vs Euler adapter decimals",
+  "where": "src/lex/latentswap/LatentSwapLEX.sol:212-213,253,263; src/lex/latentswap/libraries/TokenData.sol:121-130; lib/euler-price-oracle/src/adapter/BaseAdapter.sol:37-41",
+  "assumes": "scaleDecimals = real quote decimals (as the oracle prices it) - synth decimals; both sides read the same decimals for the quote token.",
+  "checked_against": "Euler _getDecimals: 'success && data.length == 32 ? abi.decode(data,(uint8)) : 18' and 18 for addresses <= 0xffffffff; SafeMetadata.tryGetDecimals accepts length >= 32 and value <= 255, else 18 fallback",
+  "holds": true,
+  "note": "Agree for standard tokens and for code-less ISO addresses (both 18). They differ only for tokens returning > 32 bytes, an irregular case."
+ },
+ {
+  "dependency": "block.timestamp / block.prevrandao (validator-controlled)",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:757-759 (elapsed time), :846-858 (probabilistic +1 fee)",
+  "assumes": "timestamps monotonic; prevrandao only biases a +1 wei fee for fees < 100",
+  "checked_against": "README Fee Handling: 'design choices to accrue small amounts probabilistically that could be manipulated by validators, but we chose to accept this risk'",
+  "holds": true
+ },
+ {
+  "dependency": "IN-SCOPE Covenant -> LatentSwapLEX (initMarket/mint/redeem/swap/updateState/quote*/getProtocolFee/setMarketProtocolFee)",
+  "where": "src/Covenant.sol:147-148,223,263,308,357,434,461,496,542",
+  "assumes": "Covenant forwards _msgSender() as the burn source and passes its stored baseSupply (uint256); LEX returns uint128 protocolFees already removed from its baseSupply view, amountOut <= baseSupply - fees; LEX forwards msg.value to the curator or reverts on overdeposit; ETWAP, caps and lastSqrtPrice are cached LEX state per market.",
+  "checked_against": "src/lex/latentswap/LatentSwapLEX.sol:298-322,339-363,378-409,420-435,543-552; LatentSwapLogic.sol:858-868 (fee <= base/8, removed from marketState.baseTokenSupply)",
+  "holds": true,
+  "note": "No swallowed errors. Fee uint96 widened to uint128. The full-redeem branch returns exactly baseSupply - fee so Covenant's subtraction ends at 0 (tested by B)."
+ },
+ {
+  "dependency": "IN-SCOPE LatentSwapLEX -> Covenant (caller check, reverse direction)",
+  "where": "src/lex/latentswap/LatentSwapLEX.sol:73-76 (onlyCovenantCore) on :198,279,287,328,367,413",
+  "assumes": "Only the immutable Covenant core calls state-changing LEX functions; Covenant has bound marketParams to marketId by hash before calling.",
+  "checked_against": "src/libraries/ValidationLogic.sol:17-30,42-45,62-65 (id check); src/libraries/MarketParams.sol:146-151",
+  "holds": true
+ },
+ {
+  "dependency": "IN-SCOPE LatentSwapLEX -> LatentSwapLogic (external library via delegatecall)",
+  "where": "src/lex/latentswap/LatentSwapLEX.sol:111,206,250,303,344,383,423,459,482,510",
+  "assumes": "view library; returns the new LexState (lastSqrtPriceX96, ETWAP, notional, timestamp) that the LEX writes back; amounts in synth decimals; aToken amounts are shares of max(aDex,1).",
+  "checked_against": "src/lex/latentswap/libraries/LatentSwapLogic.sol:78-180,724-1017,1005-1013",
+  "holds": true,
+  "note": "Share semantics without virtual shares are the root of A-01/C-01."
+ },
+ {
+  "dependency": "IN-SCOPE LatentSwapLEX -> SynthToken (lexMint/lexBurn/totalSupply)",
+  "where": "src/lex/latentswap/LatentSwapLEX.sol:316-317,357-358,397-404; LatentSwapLogic.sol:741-742",
+  "assumes": "Only this LEX mints/burns; burn reverts on insufficient balance; totalSupply is the share denominator (transfers allowed, so a third party can hold dust).",
+  "checked_against": "src/synths/SynthToken.sol:203-206,264-273; OZ ERC20._burn",
+  "holds": true,
+  "note": "Free transferability lets any holder keep dust that disables the full-redeem branch (C-S02)."
+ },
+ {
+  "dependency": "IN-SCOPE LatentSwapLogic/LatentSwapLEX -> CovenantCurator (getQuote/previewGetQuote/updatePriceFeeds/getUpdateFee)",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:1157-1182; src/lex/latentswap/LatentSwapLEX.sol:546,560",
+  "assumes": "getQuote(inAmount = Q96*concentration scaled to synth decimals, base, quote) returns quote units linearly; >= 1e9 else revert; preview uses up to 15 min staleness; update consumes exactly msg.value.",
+  "checked_against": "src/curators/CovenantCurator.sol:87-100,166-198; lib euler ScaleUtils.calcOutAmount (fullMulDiv, linear)",
+  "holds": true,
+  "note": "Very low prices give liquidity == 0 with base > 0 (C-S03)."
+ },
+ {
+  "dependency": "IN-SCOPE CovenantCurator -> adapters; CrossAdapter -> leg oracles",
+  "where": "src/curators/CovenantCurator.sol:91,99,170,178,189,197; src/curators/oracles/CrossAdapter.sol:52-131",
+  "assumes": "legs bidirectional; fees additive and forwarded exactly; update addresses only route",
+  "checked_against": "src/curators/oracles/CrossAdapter.sol:100-108; PythOracle.updatePriceFeeds ignores addresses; ChainlinkOracle.updatePriceFeeds rejects value",
+  "holds": true,
+  "note": "CrossAdapter update path does not validate the pair (F-20), harmless."
+ },
+ {
+  "dependency": "IN-SCOPE Covenant.multicall -> Covenant (delegatecall to self)",
+  "where": "src/Covenant.sol:507-524, src/libraries/MultiCall.sol:178-183",
+  "assumes": "each sub-call sees the same msg.value; _isMulticall disables per-call payment checks; final balance equality bounds total ETH spent",
+  "checked_against": "src/Covenant.sol:513,521,556-560",
+  "holds": true,
+  "note": "Nested multicall resets the flag (F-15), self-inflicted."
+ }
+]

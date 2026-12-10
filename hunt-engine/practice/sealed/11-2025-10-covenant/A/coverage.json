@@ -1,0 +1,198 @@
+[
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.mintLogic",
+  "verdict": "claim",
+  "why": "Traced _calculateMarketState then _calcMint: LTV/undercollateral/mint-cap checks, floor rounding of liquidity and synth outputs; aToken output floors to 0 when aSupply is tiny, which A-01 exploits.",
+  "by": "A",
+  "claim_id": "A-01"
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.redeemLogic",
+  "verdict": "sound",
+  "why": "Checked _calcRedeem branches (full, near-full, undercollateralized proportional, zero-liquidity, invariant path with computeRedeem), fee after cap, LTV check on price increase; fuzzed computeRedeem no-dilution and mint/redeem round trips with no profit.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.swapLogic",
+  "verdict": "sound",
+  "why": "Checked _calcSwap synth-synth exactIn/exactOut rounding directions, base-in mint+swap path, synth-out-to-base via _calcRedeem, LTV and supply checks; swap cycle fuzzes (fee 0) show no profit.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.readBasePriceAndCalculateLiqRatio",
+  "verdict": "sound",
+  "why": "Checked scaleDecimals branches, oracle getQuote/previewGetQuote use, MIN_LIQRATIOX96 revert and price derivation units against the Euler Chainlink adapter.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.calculateMarketState",
+  "verdict": "sound",
+  "why": "Checked accrual (interest capped at one duration, fee split, probabilistic +1, base/8 cap), ETWAP update, liquidity scaling consistency for BASE and DEBT, undercollateralized detection; accounting invariant holds over random calls.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.calcRatio",
+  "verdict": "sound",
+  "why": "Checked dex price formulas for DEBT/LEVERAGE vs BASE and synth conversion; only used for event token prices, cannot revert for in-range prices.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.getDebtPriceDiscount",
+  "verdict": "sound",
+  "why": "Verified get_XvsL(DEBT) is strictly positive on [A,B] (min 1/A-1/B) so the discount is positive and lnWad cannot revert.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.computeMaxLTVandTargetdXdL",
+  "verdict": "sound",
+  "why": "Checked computeLTV and targetXvsL arithmetic bounds for constructor inputs within MAX/MIN sqrt price limits.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/LatentSwapLogic.sol::LatentSwapLogic.getInitMarketInfo",
+  "verdict": "sound",
+  "why": "Checked metadata reads, synth decimals defaulting, noCapLimit derivation via log2(10**decimals)+1 and name strings; only cosmetic '0Y' label issue (A-S07).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/TokenData.sol::TokenData.assetDecimals",
+  "verdict": "sound",
+  "why": "Checked override-then-token fallback with 18 default on failure and the 18-decimal override cap.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/TokenData.sol::TokenData.assetSymbol",
+  "verdict": "sound",
+  "why": "Checked override-then-token fallback via SafeMetadata, bytes32 symbols decode, empty string on failure.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/TokenData.sol::TokenData.assetName",
+  "verdict": "sound",
+  "why": "Checked override-then-token fallback via SafeMetadata for name, malformed long returns revert (A-S03).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/Uint512.sol::Uint512.sub512x512",
+  "verdict": "sound",
+  "why": "Assembly borrow logic is correct; only reachable with minuend >= subtrahend because beta^2 > q always (A-S01).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/libraries/Uint512.sol::Uint512.sqrt512",
+  "verdict": "sound",
+  "why": "Fuzzed 10000 random 512-bit inputs: result s satisfies s^2 <= x < (s+1)^2.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "libraries/NoDelegateCall.sol::NoDelegateCall.constructor",
+  "verdict": "sound",
+  "why": "Immutable originalAddress set once; modifier compares address(this) so delegatecall from multicall to self still passes as intended.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.mint",
+  "verdict": "claim",
+  "why": "Entry point of A-01: checkMintOutputs only rejects both-zero outputs, so a 0-aToken mint with nonzero zTokens succeeds and the deposit is captured.",
+  "by": "A",
+  "claim_id": "A-01"
+ },
+ {
+  "stone": "Covenant.sol::Covenant.redeem",
+  "verdict": "sound",
+  "why": "Checked baseSupply update (local - out - fees), output checks against local supply, burn from msg.sender and transfer to 'to'.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.swap",
+  "verdict": "sound",
+  "why": "Checked base in/out accounting with protocol fees, pull after state update, synth-only fee path; accounting invariant holds.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.updateState",
+  "verdict": "sound",
+  "why": "Permissionless accrual; fees moved from baseSupply to protocolFeeGrowth; invariant balance == baseSupply + protocolFeeGrowth holds.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.multicall",
+  "verdict": "sound",
+  "why": "Delegatecall to self with msg.value shared; strict balance equality after the batch prevents spending stray ETH or over/under deposit.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.setMarketProtocolFee",
+  "verdict": "out",
+  "why": "Owner-only fee change on live markets accrues first and is bounded by checkProtocolFee; admin trusted per README (doc mismatch kept as A-S06).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Covenant.sol::Covenant.createMarket",
+  "verdict": "sound",
+  "why": "Permissionless creation gated by enabled LEX/curator and unique id; relevant to A-01 because anyone can be first depositor of a new market.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.mint",
+  "verdict": "claim",
+  "why": "Writes back lexState and mints the floored aToken/zToken outputs computed by mintLogic, including 0 aTokens (A-01).",
+  "by": "A",
+  "claim_id": "A-01"
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.redeem",
+  "verdict": "sound",
+  "why": "Burns exactly the input amounts from sender after redeemLogic; onlyCovenantCore enforced.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.swap",
+  "verdict": "sound",
+  "why": "Burns input (exactIn amount or calculated) and mints output to 'to'; onlyCovenantCore enforced.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "lex/latentswap/LatentSwapLEX.sol::LatentSwapLEX.updateState",
+  "verdict": "sound",
+  "why": "Recomputes state and returns accrued fee; onlyCovenantCore enforced.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.lexMint",
+  "verdict": "sound",
+  "why": "onlyLexCore check present; supply can only change through LEX actions.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "synths/SynthToken.sol::SynthToken.lexBurn",
+  "verdict": "sound",
+  "why": "onlyLexCore check present; OZ _burn reverts on insufficient balance.",
+  "by": "A",
+  "claim_id": null
+ }
+]

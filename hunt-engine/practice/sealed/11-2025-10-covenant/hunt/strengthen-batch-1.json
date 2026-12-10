@@ -1,0 +1,133 @@
+[
+ {
+  "id": "N-A-25",
+  "kind": "reopened-note",
+  "text": "- sound: scaled-liquidity branch (divScaleFactorX96) scales BASE and DEBT identically, so price is unchanged by the rescale.",
+  "task": "prove or observe (prover rules): write the smallest test of the dismissed oddity"
+ },
+ {
+  "id": "N-B-57",
+  "kind": "reopened-note",
+  "text": "- sound: createMarket reentrancy (slither lead). initMarket only does staticcall metadata/oracle reads and deploys synths, so there is no reentry surface.",
+  "task": "prove or observe (prover rules): write the smallest test of the dismissed oddity"
+ },
+ {
+  "id": "N-C-82",
+  "kind": "reopened-note",
+  "text": "- sound: interest accrual uses min(elapsed, duration), and fee accrual is capped at base/8 per update, so a long idle period cannot underflow baseSupply.",
+  "task": "prove or observe (prover rules): write the smallest test of the dismissed oddity"
+ },
+ {
+  "id": "N-D-106",
+  "kind": "reopened-note",
+  "text": "- sound: V12 found only Low/QA (no High/Critical). The QA items that looked exploitable (small-market mint-cap, off-by-one overflow guard, SynthToken unused baseAsset_) are either intended-by-comment, unreachable at realistic FDV (needs eTWAP ~ 2^255), or cosmetic. V12 items are kept-and-tested per DROP-RULE v4, not dropped; none yields a new High/Medium beyond A-01/B-01.",
+  "task": "prove or observe (prover rules): write the smallest test of the dismissed oddity"
+ },
+ {
+  "id": "B-02",
+  "kind": "strengthen",
+  "title": "setDefaultNoCapLimit is documented as a per-quote-token default but initMarket applies it by base token (and noCapLimit = 255 does not remove the mint cap as documented)",
+  "proof": "tests/B/NoCapB.t.sol::test_B02_quoteTokenDefaultIgnored_baseTokenUsed",
+  "harm": "availability_only: quote-token no-cap default ignored, so a 30 WETH mint still reverts on the cap; no funds lost",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where the wrong key causes a user loss or a denial governance cannot undo.",
+   "A test where a non-governance user loses funds or is permanently blocked because of the base-vs-quote key."
+  ]
+ },
+ {
+  "id": "A-S03",
+  "kind": "strengthen",
+  "title": "SafeMetadata name/symbol decode reverts on malformed >=64-byte returns; the try/catch helper _decodeString is never used",
+  "proof": "tests/P1/ProveP1A.t.sol::test_AS03_malformedSymbolRevertsCreateMarket",
+  "harm": "availability_only: createMarket for a token with a malformed symbol() reverts with empty data; no funds at stake",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where a token named in the README as in scope (DAI, USDT, SNX style) cannot get a market."
+  ]
+ },
+ {
+  "id": "A-S05",
+  "kind": "strengthen",
+  "title": "Taylor 3rd-order exp approximation under-accrues interest for large rate*dt/duration and makes accrual path-dependent on update frequency",
+  "proof": "tests/P1/ProveP1Lib.t.sol::test_AS05_taylorUnderAccrualAndPathDependence",
+  "harm": "added: Taylor step under-accrues 40 ppm of interest at x=0.1 (0.000425 WETH per duration on 100 WETH) and 3.00% at x=1; grows with principal, small at realistic rates",
+  "asks": [
+   "A market-level test where an actor chooses update frequency to move a material amount between zToken and aToken holders, net of costs."
+  ]
+ },
+ {
+  "id": "A-S08",
+  "kind": "strengthen",
+  "title": "Comment contradiction on workout rate sign",
+  "proof": "tests/P1/ProveP1A.t.sol::test_AS08_workoutRateIsNegative",
+  "harm": "added: above limMax the workout lowers zToken notional to 0.997109 vs 0.999840 without it in one day; zToken holders lose 0.27% of notional per day (comment says the rate rises)",
+  "asks": [
+   "A test where an attacker pushes a market above limMax cheaply and profits from the negative accrual net of costs."
+  ]
+ },
+ {
+  "id": "A-S09",
+  "kind": "strengthen",
+  "title": "Last holders above limHigh LTV: aToken-only holders cannot redeem or sell until zTokens leave or LTV falls; redeem cap rate-limits large exits when a dust holder prevents the full-redeem branch",
+  "proof": "tests/P1/ProveP1A.t.sol::test_AS09_highLtvExitBlocked",
+  "harm": "added: above limHigh an aToken-only holder's whole aToken position is frozen (redeem, swaps, buying zTokens all revert); a joint holder gets 25 of 100 WETH out, 75 WETH held back until price recovers (temporary)",
+  "asks": [
+   "A test where an attacker can hold a market above limHigh at low cost so victims' aTokens stay frozen while the oracle price is unchanged.",
+   "A state where the aToken lock cannot end (no price recovery path and zToken holders cannot leave either)."
+  ]
+ },
+ {
+  "id": "A-S11",
+  "kind": "strengthen",
+  "title": "ETWAP uses the same truncated exp series: after long idle periods the old ETWAP is retained (e.g. 1/6724 instead of 2^-48 after 1 day) and after a full steady state 2x mint cap can never be reached exactly",
+  "proof": "tests/P1/ProveP1A.t.sol::test_AS11_etwapRetentionAndExactDouble",
+  "harm": "availability_only: truncated exp keeps old ETWAP so a 2x mint is refused even after a year idle; no funds lost",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where the retained ETWAP blocks a user action that has no smaller working variant."
+  ]
+ },
+ {
+  "id": "B-S01",
+  "kind": "strengthen",
+  "title": "multicall can be nested through itself; a nested batch with any msg.value always reverts (balanceBefore computed twice) and the inner call resets the global _isMulticall flag for the rest of the outer batch",
+  "proof": "tests/P1/ProveP1B.t.sol::test_BS01_nestedMulticall",
+  "harm": "availability_only: nested multicall with any msg.value always reverts (value counted twice); no funds lost",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where a third party's batch is affected."
+  ]
+ },
+ {
+  "id": "B-S02",
+  "kind": "strengthen",
+  "title": "collectProtocolFee uses lock(), so the owner cannot collect accrued fees while a market is paused",
+  "proof": "tests/P1/ProveP1B.t.sol::test_BS02_collectFeeBlockedWhenPaused",
+  "harm": "availability_only: owner cannot collect accrued fees (0.00411 WETH in test) while paused; collectable in full after unpause, nothing lost",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ]
+ },
+ {
+  "id": "B-S03",
+  "kind": "strengthen",
+  "title": "previewMint/Redeem/Swap use PythOracle preview path (15 min staleness bound) while live actions use maxStaleness, so a preview returns a quote for an action that reverts",
+  "proof": "tests/P1/ProveP1B.t.sol::test_BS03_previewQuotesWhatLiveRejects",
+  "harm": "availability_only: preview quotes a mint that the live path rejects as stale; the live call reverts, no funds lost",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround."
+  ]
+ },
+ {
+  "id": "B-S05",
+  "kind": "strengthen",
+  "title": "Covenant has no receive/sweep; ETH force-sent to it is stuck forever",
+  "proof": "tests/P1/ProveP1B.t.sol::test_BS05_strayEthStuck",
+  "harm": "added: 1 ETH force-sent to Covenant is locked for good (multicall spend, updateState and mint with msgValue all revert); the sender loses exactly 1 ETH, self-inflicted",
+  "asks": [
+   "A test asserting a non-attacker's token loss, or a core user action that stays reverting with no workaround.",
+   "A test where a normal user path leaves ETH in Covenant."
+  ]
+ }
+]

@@ -1,0 +1,77 @@
+{
+  "reviewer": "fable",
+  "round": 1,
+  "claims": [
+    {
+      "id": "C-S01",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "Proof (tests/P2/ProveP2C.t.sol): after eve's full redeem `assertEq(_baseSupply(), 0)`; alice's 10% redeem: `assertFalse(ok); assertEq(sel, LSErrors.E_LEX_RedeemCapExceeded.selector);` with `assertEq(_baseSupply(), 20e18, ...)`; alice full-position, bob full-position, 1% redeem, aToken->base and zToken->base swaps all `assertFalse(okX, ...)`; `assertEq(waited, 13800, ...)`. Strengthening (tests/R2/StrengthCR2.t.sol): `assertTrue(ok, \"control: alice sells at t0\")`, `assertFalse(ok, \"frozen: alice cannot sell at t0\")`, `assertEq(waitedDrop, 15600, \"frozen 4h20m\")`, `assertEq(x0 - x1, 111654238052297546, ...)`, `assertLt(x0 > x1b ? x0 - x1b : x1b - x0, 1e12, ...)`.",
+        "victim": "alice and bob: ordinary depositors who mint into the market in the block after a large sole holder left through the full-redeem branch",
+        "amount": "20 WETH (100% of the two victims' deposits) cannot leave by any public path for 13800 s (redeem of 1%, 10%, 100% of a position; aToken->base and zToken->base swaps). Strengthening: an aToken-only holder cannot sell 1365350170 aTokens for 15600 s and receives 0.347054794957972552 WETH instead of 0.458709033010270098 WETH (0.111654238052297546 WETH less, 24.3%) when the feed moves -5% inside the window; with no price move the difference is under 1e12 wei.",
+        "test_shows": "core_function_denied",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "No privileged party. Any holder who owns the whole aToken and zToken supply of a market (a sole large depositor, honest or a griefer who seeds an empty market and leaves just before the first real deposits) triggers it with one ordinary cov.redeem call. The victims only call cov.mint.",
+        "mocks_or_cheats": "vm.warp via _tick (time passing only); vm.prank for ordinary users; MockFeedC.set (external Chainlink feed: refreshed at the same price in the proof, moved 3000->2850 in the strengthening test); vm.snapshot/revertTo for control branches. No governance call after setUp, no storage write, no role.",
+        "why": "The state is reached with public calls only: mint 1000e18 into an empty market (allowed: _checkMintCap small-market branch, supply 0 <= 1<<noCapLimit), updateState over 6 h, then a redeem of the full a+z supply, which takes the branch at LatentSwapLogic.sol:389-396 (`// @dev - when full redeem, no swap fee nor redeemCap checks, set to target price`). Nothing resets lexState.lastETWAPBaseSupply when baseTokenSupply goes to 0; it only decays in the update at :885-890. The next depositors' supply (20e18) is above 1<<60, so _checkRedeemCap (:1092-1097) requires supply - redeemAmount >= 0.75 * ETWAP, which is false for every redeemAmount > 0 while 0.75 * ETWAP > supply. The swap-to-base paths apply the same cap (the proof asserts both swaps fail). The 5% price move in the strengthening test is an external condition, not a cheat; the freeze itself needs none. Limits I checked: the trigger needs the leaver to hold the entire a+z supply (or to hit the near-full branch at :459-471), so it cannot be re-armed while the victims are still in the market; it is one freeze per emptied market, and its length grows with log2(old size / new size) half-lives of 30 min."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "Closest sources, none the same root cause and both marked Resolved in the Pashov summary table: [M-03] 'ETWAP logic allows grief attacks on redeem flow' - 'This issue arises due to the eTWAP logic considering only the base supply plunge; it is recommended to apply the same in both directions.' (root: ETWAP jumped up instantly on a same-transaction flash mint+redeem; the in-scope code now averages in both directions and does not move with elapsedTime 0). [L-06] 'ETWAP check blocks the last user from immediate full withdrawal' - 'Consider skipping the redeem cap check when the operation is a full withdrawal that empties the market.' (this is the fix that created the path used here; the finding does not describe the ETWAP being left stale for the next depositors). README: 'There are some edge cases for the last user leaving a market where fees can be front-run. As documented in code, this risk is out scope.' (fees, not the redeem cap). README: 'the only thing governance can do is pause/unpause the market, and change mint/redeem caps ... or the risk that caps are removed' (governance risk, not this).",
+        "sources_checked": [
+          "contest-README.md (publicly known issues, areas of concern, trusted roles; via judging-rules.md verbatim excerpts plus a keyword search of the file)",
+          "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, findings table pp.2-6; M-03 pp.12-13; M-04 p.14; L-06 pp.23-24; L-11 p.28)",
+          "known-sources/2025-10-covenant_V12.md (heading list and keyword search: etwap, redeem cap, full redeem, noCap, stale)",
+          "known-sources/4naly3er-report.md (placeholder, empty)",
+          "in-code comments at LatentSwapLogic.sol:34-37, :389-396, :459-471, :1087-1090"
+        ],
+        "sources_not_checked": []
+      },
+      "c4": {
+        "duplicate_of": null,
+        "shared_line": null
+      },
+      "c5": {
+        "verdict": "VALID",
+        "severity": "Medium",
+        "severity_borderline": true,
+        "ground": null,
+        "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. / Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA. (both FROM MEMORY per judging-rules.md)",
+        "condition_unmet": null,
+        "code_line": "src/lex/latentswap/libraries/LatentSwapLogic.sol:389-396 (full redeem: `amountOut = marketState.baseTokenSupply; nextSqrtPriceX96 = uint160(FixedPoint.Q96);` with no cap check and no ETWAP reset); :885-890 (ETWAP only decays with elapsed time); :1092-1097 (`(marketBaseTokenSupply - redeemAmount) < (eTWAPBaseTokenSupply - (eTWAPBaseTokenSupply >> MAX_REDEEM_FACTOR_CAP))` -> E_LEX_RedeemCapExceeded)",
+        "why": "I tried each ground and none holds. behaviour-not-real: both tests assert the reverts with the cap selector and the exact wait, and the code path matches. not-reachable: public mint/redeem/updateState only; time and an external feed are the only inputs. trusted-role: none involved. known-issue: Pashov M-03 and L-06 touch the same mechanism but are a different root cause and are marked Resolved, so ground 4 does not apply. intended-design: the comments state the redeem rate limit ('approx. ~MAX_REDEEM_FACTOR_CAP/2 can be redeemed every 1hr') and the full-redeem skip as intended, but no comment or README line says a market that was emptied should refuse every redeem (even 1%) of new depositors; that contradicts the stated allowance. severity: the Medium rule's availability condition is met - redeem and swap-to-base, the core exit functions, revert for 100% of the victims' funds for 3h50m-4h20m in the tests, the victim has no action that releases it (only waiting, or all holders pooling their tokens in one address to use the full-redeem branch), and the strengthening test shows the lock is material for a leveraged holder (0.1117 WETH less on a 0.4587 WETH sale through a 5% move). It is borderline because the freeze is temporary and self-healing, bounded to hours (about 30 min per halving of the size ratio), nobody gains, the loss is market exposure that needs a price move inside the window, and it only occurs in a market that was just fully emptied by one holder and cannot be re-armed while victims remain. A judge could place it at QA on 'temporary and self-recovering'; I put it at Medium because the denial is total, costs the trigger nothing but capital time, and the README lists 'Can a Covenant market be bricked' as an area of concern."
+      },
+      "evidence_ask": null,
+      "no_test_can_change": null,
+      "eligibility_note": "V12 list has no item on a stale ETWAP after a full redeem or on the redeem cap blocking later depositors (closest: 'Missing Swap Fee on Full and Undercollateralized Redemptions', QA, about fees; 'Small-Market Mint Cap Bypass' and 'Off-by-One Overflow Guard Bypass in _checkMintCap', about the mint cap). 4naly3er report is an empty placeholder. Pashov M-03/L-06 are Resolved findings in the same mechanism; a judge might still be asked whether this is a regression of the L-06 fix, which is a payout question for TSK.",
+      "notes": "Not shown by either test: a deliberate attacker run (seed an empty market, front-run the first depositors with the full exit) with its cost, or the freeze length when nobody calls updateState (the cubic approximation in DebtMath.calculateApproxExponentialUpdate decays more slowly for one long gap than for many 10-minute updates, so the tests' 10-minute cadence is likely the favourable case for the victim). The tests use a 365-day, 80% LTV, 18-decimal market; the noCapLimit for 18 decimals is 60 (2^60 wei, about 1.15 WETH), so positions below that are not affected. The 0.1117 WETH figure is price exposure, not tokens taken by anyone; I did not count it as loss_of_funds for the floor. Skimmed only: the Pashov PDF outside the pages listed, the V12 file outside keyword hits and headings, _calcSwap (relied on the proof's swap assertions for the swap-to-base cap)."
+    }
+  ],
+  "drops": [],
+  "notes": [
+    "No build or test was run; replay.log and strengthen-replay.log show test_CS01_staleEtwapAfterFullExitBlocksPartialRedeems, test_CS01_control_freshMarket and test_CS01_leveragedHolderLockedThroughPriceDrop as PASS, with logged values matching the claim (X0 458709033010270098, X1 347054794957972552, X1' 458708855509040868, 15600 s).",
+    "I listed the names of the files in the verdicts directory to confirm it exists; I opened none of them."
+  ],
+  "files_opened": [
+    "prompts/gate-current-fable-round1.md",
+    "kit-round1/claims/C-S01.json",
+    "kit-round1/claims-index.md",
+    "kit-round1/judging-rules.md",
+    "kit-round1/contest-README.md (keyword search)",
+    "kit-round1/replay.log",
+    "kit-round1/strengthen-replay.log",
+    "kit-round1/code/tests/P2/ProveP2C.t.sol",
+    "kit-round1/code/tests/R2/StrengthCR2.t.sol",
+    "kit-round1/code/tests/C/BaseC.sol",
+    "kit-round1/code/src/lex/latentswap/libraries/LatentSwapLogic.sol",
+    "kit-round1/code/src/lex/latentswap/libraries/DebtMath.sol (calculateApproxExponentialUpdate)",
+    "kit-round1/code/src/lex/latentswap/LatentSwapLEX.sol (keyword search)",
+    "kit-round1/known-sources/2025-10-covenant_V12.md (headings and keyword search)",
+    "kit-round1/known-sources/4naly3er-report.md",
+    "kit-round1/known-sources/audits/Covenant-security-review_2025-08-18.pdf (pp.1-6, 12-14, 23-24, 28)"
+  ]
+}

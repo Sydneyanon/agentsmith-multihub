@@ -1,0 +1,25 @@
+[
+ {
+  "id": "C-D01",
+  "title": "Routine pause charges the TVL fee for the whole paused period (users cannot exit), while zToken interest is capped at one debtDuration",
+  "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:812-821 (fee uses uncapped elapsedTime), :791-797 (interest capped); Covenant.setMarketPause",
+  "reason": "known-issue: Pashov audit (cited in README 'Previous audits') L-17 'Market pause does not stop interest and fee accrual' is marked Acknowledged (not fixed): 'When a market is paused for an extended period and then un-paused, the very first transaction will calculate and apply interest and fees for the entire duration of the pause.' Same root cause.",
+  "observed": "test_CS04_tvlFeeChargedForPausedPeriod: 2 WETH market, 5%/yr TVL fee, paused 365 days: 0.1 WETH (5%) fee taken on unpause; redeem reverted while paused.",
+  "test": "ai-tasks/review/C/test/SeenC.t.sol::test_CS04_tvlFeeChargedForPausedPeriod"
+ },
+ {
+  "id": "C-D02",
+  "title": "Redeem-cap DoS of the last holder via dust (chain F-12 + another user acting first) as a Medium",
+  "where": "LatentSwapLogic._calcRedeem / _checkRedeemCap",
+  "reason": "not-a-bug at Medium: test shows a 30 h delay but full recovery (99.997 WETH of 100), so it stays seen-low C-S02; Pashov L-06 (Resolved) covers the last-user case and the dust variant only delays.",
+  "observed": "see C-S02: 22 calls over 30 hours, no loss."
+ },
+ {
+  "id": "C-D03",
+  "title": "Interest-rate manipulation via stored lastSqrtPriceX96 before an idle period (F-31) chained with stale Pyth pushes (F-02)",
+  "where": "LatentSwapLogic._calculateMarketState:761-797",
+  "reason": "did-not-replay: tested. Pushing the stored DEX price up before an idle day lowered the accrued notional instead of raising it and the attacker lost value; B-01 already captures the oracle-ordering profit.",
+  "observed": "RateC: 30-day-duration market, 100 WETH + eve 10 WETH. Control: eve value 9.94280167 -> 9.94280167 WETH after 1 idle day, notional 1.0000066. Attack (eve sells all aTokens for zTokens first, stored sqrtPrice 79445651526750136503610862366 vs Q96 79228162514264337593543950336): notional 0.99996823, eve value 9.94280167 -> 9.93691573 WETH (-0.0059). No wrong behaviour seen.",
+  "test": "ai-tasks/review/C/test/RateC.t.sol::test_CD03_ratePush_attack (+ control)"
+ }
+]

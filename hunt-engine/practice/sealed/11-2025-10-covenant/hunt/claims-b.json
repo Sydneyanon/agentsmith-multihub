@@ -1,0 +1,48 @@
+[
+ {
+  "id": "B-01",
+  "title": "Optional pull-oracle update lets a trader buy synths at the stored Pyth price and push the newer signed price afterwards in the same transaction, risk-free profit paid by existing holders",
+  "contract": "LatentSwapLEX / Covenant / PythOracle",
+  "functions": [
+   "LatentSwapLEX._updateOraclePrice",
+   "LatentSwapLEX.swap",
+   "Covenant.swap",
+   "Covenant.updateState",
+   "Covenant.multicall",
+   "PythOracle.updatePriceFeeds"
+  ],
+  "severity": "Medium",
+  "condition": "Market priced through a Pyth pull feed (the README's setup for volatile assets); a newer signed price exists that differs from the stored one while the stored one is still within maxStaleness (<= 15 min). Attacker is an ordinary user. Doubt: the README 'Oracle Misbehaviours' section accepts oracle lags ('DEX actions can compensate (up-to a point) for oracle mispricing or lags'), so judges may treat this as known design.",
+  "root_cause": "LatentSwapLEX._updateOraclePrice only pushes a price when the caller supplies data, so every action may run on the stored Pyth price; real Pyth stores any update newer than the stored one ('The call will succeed even if the update is not the most recent', IPyth.sol:81-82). A caller can therefore order: swap at old stored price -> updateState(newer signed price) -> swap back at new price, atomically.",
+  "promise_id": "O03",
+  "test_file": "ai-tasks/review/B/test/PythArbB.t.sol",
+  "test_name": "test_B01_staleThenUpdateArbitrage",
+  "observed": "50 WETH round trip (BASE->LEVERAGE at stored 2000, push 2020 (+1%), LEVERAGE->BASE) with 0.30% swap fee per leg: attacker +0.03376 WETH; the existing holder's full exit drops from 100.0 to 99.96624 WETH, exactly the attacker's gain. Control with no price move: attacker loses (fees). Profit scales with leverage, size (bounded by mint/redeem caps) and the price move within the staleness window.",
+  "mocks": "Pyth contract (external dependency) is a test mock PythB that mirrors IPyth semantics (store update only if newer, fee per update). All protocol contracts (Covenant, LatentSwapLEX, LatentSwapLogic, CovenantCurator, PythOracle, SynthToken) are real.",
+  "eligibility_note": "Not in V12 list (V12 'Use of getPriceUnsafe' is a different root cause: trust in the Pyth contract). README Oracle Misbehaviours may be read as covering it; kept per 'in doubt, keep it'.",
+  "property_sketch": "/// claim B-01: for any sequence [swap(no data) ; updateState(data) ; swap back(no data)] by one actor within one block, actor's base balance after <= before (no profit from ordering an oracle update between own trades); equivalently aliceExit(attack) == aliceExit(no attack) +/- 10e-20 relative.",
+  "harm": "added: existing holder loses exactly 0.033762 WETH (0.0337% of 100 WETH) to the attacker per 1% Pyth price step; attacker gains the same"
+ },
+ {
+  "id": "B-02",
+  "title": "setDefaultNoCapLimit is documented as a per-quote-token default but initMarket applies it by base token (and noCapLimit = 255 does not remove the mint cap as documented)",
+  "contract": "LatentSwapLEX",
+  "functions": [
+   "LatentSwapLEX.setDefaultNoCapLimit",
+   "LatentSwapLEX.initMarket",
+   "LatentSwapLEX.setMarketNoCapLimit",
+   "LatentSwapLogic._checkMintCap"
+  ],
+  "severity": "Low",
+  "condition": "LEX governance configures the default per the interface natspec (ILatentSwapLEX.sol: 'sets default noCapDecimals for a quote token', '@param token the quote token address', 'for markets with this quote token'). No attacker needed; markets created afterwards get the wrong cap.",
+  "root_cause": "LatentSwapLEX.initMarket passes tokenNoCapLimit[marketParams.baseToken] (LatentSwapLEX.sol:211) while the setter and its event are documented for the quote token. Separately the natspec says 'setting noCapLimit = 255 removes mint / redeem restriction', but _checkMintCap still reverts any mint > 2^96 and > baseTokenSupply when supply <= 2^255.",
+  "promise_id": "X01",
+  "test_file": "ai-tasks/review/B/test/NoCapB.t.sol",
+  "test_name": "test_B02_quoteTokenDefaultIgnored_baseTokenUsed",
+  "observed": "setDefaultNoCapLimit(USDC, 255) then createMarket(WETH/USDC): noCapLimit = 60 (base-decimals default); a second LEX with setDefaultNoCapLimit(WETH, 255) gets 255. A 30 WETH mint into a 10 WETH market still reverts E_LEX_MintCapExceeded. test_B02b: with market noCapLimit 255 a mint of 2^96+1 still reverts E_LEX_MintCapExceeded.",
+  "mocks": "Chainlink aggregator mocked (external). Protocol contracts real.",
+  "eligibility_note": "Admin configuration path; README puts admin misconfiguration out of scope, but here the admin follows the documentation and the code does something else. Likely QA. V12 'Unbounded Owner-Controlled No-Cap Limit' is a different root cause (missing bounds).",
+  "property_sketch": "/// claim B-02: after setDefaultNoCapLimit(q, n) and createMarket(base, q, ...), getLexConfig(id).noCapLimit == n (per natspec), and with noCapLimit == 255 no mint reverts with E_LEX_MintCapExceeded.",
+  "harm": "availability_only: quote-token no-cap default ignored, so a 30 WETH mint still reverts on the cap; no funds lost"
+ }
+]
