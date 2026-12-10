@@ -1,0 +1,19 @@
+{
+ "id": "A-01",
+ "title": "Any non-zero builder code makes dispatch revert: the 160-bit builder wallet address is downcast to the 128-bit feeRecipient field with a checked toUint128",
+ "contract": "RiskEngine",
+ "functions": [
+  "getRiskParameters",
+  "_computeBuilderWallet",
+  "PanopticPool.dispatch",
+  "PanopticPool.getRiskParameters"
+ ],
+ "severity": "Medium",
+ "condition": "Always, for any builderCode whose CREATE2 wallet has a non-zero top 32 bits (probability 1 - 2^-32 per code)",
+ "root_cause": "getRiskParameters does uint256(uint160(_computeBuilderWallet(builderCode))).toUint128(); toUint128 reverts on overflow, and RiskParameters only reserves 128 bits for feeRecipient. Builder fee distribution (a documented commission feature) is unusable; integrators passing a code get every dispatch reverted. Test: codes 1..20 all revert with CastingError; code 0 works.",
+ "promise_id": "X01",
+ "test_file": "test/A01_BuilderCode.t.sol",
+ "test_name": "test_A01_anyBuilderCodeReverts",
+ "property_sketch": "/// claim A-01: for any builderCode whose wallet has deployed code (BuilderFactory.deployBuilder), dispatch(…, builderCode) succeeds whenever dispatch(…, 0) succeeds, and feeRecipient() == the full 160-bit wallet address.",
+ "harm": "availability_only - none in amounts (availability only): every dispatch with a non-zero builder code reverts with CastingError; no funds at stake"
+}

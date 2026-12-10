@@ -1,0 +1,24 @@
+{
+ "id": "D-02",
+ "title": "rateAtTarget adapts once per accrual call, not per elapsed time: inside one 4-second epoch every extra accrueInterest() re-applies up to 3 s of adaptation, so anyone can move the borrow rate by looping calls",
+ "contract": "RiskEngine / CollateralTracker",
+ "functions": [
+  "RiskEngine._borrowRate",
+  "RiskEngine.updateInterestRate",
+  "CollateralTracker._updateInterestRate",
+  "CollateralTracker._accrueInterest",
+  "CollateralTracker.accrueInterest"
+ ],
+ "severity": "Medium",
+ "condition": "block.timestamp % 4 != 0 (true for every Ethereum mainnet block: timestamps are 1606824023 + 12*slot, i.e. % 4 == 3; 3 of 4 blocks on 1-second chains) and utilization != target. Cost is gas only: ~43k gas per call cold in the test, 100k calls move the rate 23%. Cheap on L2s, expensive on mainnet.",
+ "root_cause": "_borrowRate computes elapsed = block.timestamp - (marketEpoch << 2). marketEpoch is block.timestamp >> 2, so after an accrual at a timestamp that is not a multiple of 4 the stored 'previous time' is 1-3 s in the past. The next accrual in the same block (deltaTime == 0, no interest accrued) still sees elapsed = 1..3 s, computes endRateAtTarget = start * exp(speed * elapsed) and _updateInterestRate stores it. Each call compounds again. Test: at utilization 30% (below target) 100,000 accrueInterest() calls by an account with no position, same timestamp, borrow index unchanged: rateAtTarget 1.268e9 -> 0.976e9 (-23%), borrow rate -23%; the borrower then owes 0.490e18 instead of 0.637e18 over the next 30 days. With utilization above target the same loop raises the rate (up to MAX_RATE_AT_TARGET, x4 on the curve). A second test shows one extra call already changes rateAtTarget, and none does when timestamp % 4 == 0.",
+ "links": [
+  "F-20"
+ ],
+ "chain": "F-20 said the transient utilization cannot be used because deltaTime is 0 after the first accrual in a block. The rate-at-target adaptation does not use deltaTime; it uses the timestamp minus the rounded epoch, which is non-zero. Looping accrueInterest() in that block moves rateAtTarget with no time passing. The moved rate then applies to all borrowers for the following period (adaptation per later accrual is capped at 4096 s, so it does not quickly revert): borrowers under-pay lenders, or are over-charged.",
+ "promise_id": "README Interest Rate Model invariants (rate adapts with time elapsed and utilization)",
+ "test_file": "test/C02_RateAtTargetSameEpoch.t.sol",
+ "test_name": "test_C02_loopAccrueMovesRateWithNoTimeElapsed, test_C02_oneExtraCallAddsThreeSeconds",
+ "property_sketch": "/// claim D-02: two accruals at the same block.timestamp leave rateAtTarget unchanged after the first; more generally rateAtTarget(t1) == rateAtTarget(t0) * exp(speed * (t1 - t0)) independent of the number of calls.",
+ "harm": "added - added: lenders lose 0.1467e18 token0 of 0.6369e18 interest over 30 days after 100k same-block calls (assertEq)"
+}

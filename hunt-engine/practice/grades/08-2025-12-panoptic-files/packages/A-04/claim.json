@@ -1,0 +1,17 @@
+{
+ "id": "A-04",
+ "title": "BuilderWallet.init has no access control or one-time guard: anyone can make themselves builderAdmin and sweep the builder's fees",
+ "contract": "BuilderWallet (RiskEngine.sol)",
+ "functions": [
+  "init",
+  "sweep"
+ ],
+ "severity": "Medium",
+ "condition": "A BuilderWallet deployed by BuilderFactory.deployBuilder holds tokens (commission shares or any ERC20)",
+ "root_cause": "init(address) writes builderAdmin unconditionally and can be called by anyone at any time (siblings: sweep checks msg.sender == builderAdmin, deployBuilder is onlyOwner). An attacker calls init(attacker) then sweep(token, attacker). K07 pattern.",
+ "promise_id": "K07",
+ "test_file": "test/A04_BuilderWalletInit.t.sol",
+ "test_name": "test_A04_anyoneCanReinitAndSweep",
+ "property_sketch": "/// claim A-04: after deployBuilder(code, admin), for any caller c != factory, wallet.init(x) reverts; builderAdmin never changes after deployment; only admin can move wallet balances.",
+ "harm": "asserted - asserted: attacker sweeps the wallet exactly (assertEq 5e18 ct0 shares and 3e18 token1); builder locked out"
+}

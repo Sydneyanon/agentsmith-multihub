@@ -1,0 +1,17 @@
+{
+ "id": "A-02",
+ "title": "With a builder code only 90% of the commission is charged: protocolSplit + builderSplit = 9000 bps and the PLP remainder is never burned",
+ "contract": "CollateralTracker",
+ "functions": [
+  "settleMint",
+  "settleBurn"
+ ],
+ "severity": "Medium",
+ "condition": "dispatch is called with a builder code whose wallet address fits 128 bits (a mined code; or every code once A-01 is fixed)",
+ "root_cause": "When riskParameters.feeRecipient() != 0, settleMint/settleBurn transfer sharesToBurn*protocolSplit/1e4 to the RiskEngine and sharesToBurn*builderSplit/1e4 to the builder (6500+2500 = 9000) and do nothing with the remaining 10%. Without a builder code the whole sharesToBurn is burned for PLPs. The README says commissions are split between protocol, builders and PLPs; the PLP share is never taken, so the payer keeps it. Test: same 10e18 short; no code -> 1e22 shares paid and burned; with code -> 9e21 paid (6.5e21 RE, 2.5e21 builder), 0 burned.",
+ "promise_id": "A-FEE-SPLIT",
+ "test_file": "test/A02_BuilderSplit.t.sol",
+ "test_name": "test_A02_builderCommissionNotFullyCharged",
+ "property_sketch": "/// claim A-02: for every settleMint/settleBurn, shares leaving optionOwner for commission == mulDivRoundingUp(commissionFee, supply, assets) regardless of feeRecipient; and (burned + toProtocol + toBuilder) == sharesToBurn.",
+ "harm": "added - added: PLPs lose exactly 10% of the commission (1e21 of 1e22 shares, 1e15 token0 wei per 10e18 short), kept by the trader; assertEq"
+}

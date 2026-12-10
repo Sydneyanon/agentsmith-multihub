@@ -1,0 +1,26 @@
+{
+ "id": "D-01",
+ "title": "A seller who keeps no shares in the borrowed token's CollateralTracker pays no borrow interest; the unpaid interest stays in totalAssets and the last LP loses principal",
+ "contract": "CollateralTracker",
+ "functions": [
+  "_accrueInterest",
+  "_updateBalancesAndSettle",
+  "settleBurn",
+  "withdraw(uint256,address,address,TokenId[],bool)"
+ ],
+ "severity": "High",
+ "condition": "Always: any option seller whose collateral sits in the other token's tracker (ordinary cross-margin). After minting he withdraws his shares from the borrowed token's tracker in the same block (allowed while solvent). No admin, no price move.",
+ "root_cause": "_accrueInterest can only collect interest by burning the owner's shares in that same tracker. When shares needed > balance it burns the balance (0 here) and leaves the index unchanged. Closing the position then adds -shortAmount to netBorrows, and _getUserInterest returns 0 for netBorrows <= 0, so the debt is erased without ever being paid; nothing on the burn path requires the owed interest to be settled or charges it to the other tracker. The interest was already added to unrealizedGlobalInterest, which is only reduced by payments, so it remains in totalAssets()/share price with no payer. Test: 50e18 short held 180 days; control borrower's interest is collected and 0 is left unrealized; evader pays 1 wei, 0.807e18 stays in unrealizedGlobalInterest, the LP's shares are worth 100.81e18 but only 100.0045e18 can be withdrawn. Two equal LPs: first redeems 50.406e18, the last gets 49.599e18 for a 50e18 deposit and keeps unredeemable shares.",
+ "links": [
+  "F-40",
+  "F-01",
+  "F-33"
+ ],
+ "chain": "F-40: the penalty branch of _accrueInterest burns only what the owner holds in that tracker and keeps the old index. Ordinary event: the seller withdraws his shares of that token (cross-margin keeps him solvent), so each accrual burns 0. Closing sets netBorrows to 0, which drops the unpaid debt. F-01 end state: the interest stays in unrealizedGlobalInterest forever, early LPs are paid it from real deposits and the last LP redeems less than he deposited.",
+ "promise_id": "README Interest Accrual invariants / CollateralTracker asset accounting",
+ "test_file": "test/C01_InterestEvasion.t.sol",
+ "test_name": "test_C01_zeroBalanceBorrowerPaysNoInterest, test_C01_chain_lastLpLosesPrincipal (control: test_C01_control_borrowerPaysInterest)",
+ "eligibility_note": "Touches the same branch as README Nethermind item 1 ('In the regular penalty case, the index is not updated') and V12 'Insolvency branch ... stale index'. Those describe double charging / stale index; this claim is the opposite effect (debt forgiven on close, phantom interest left in totalAssets). Judged as a different root cause, but a judge could group them.",
+ "property_sketch": "/// claim D-01: after settleBurn brings netBorrows(owner) to <= 0, interest accrued on the closed borrow has either been burned from the owner or removed from unrealizedGlobalInterest; with no open positions unrealizedGlobalInterest <= dust.",
+ "harm": "added - added: unpaid interest 0.807e18 token0 == owed - paid, PLP shortfall == that amount; last LP loses 0.4013e18 principal (assertEq)"
+}

@@ -1,0 +1,18 @@
+{
+ "id": "B-05",
+ "title": "With a builder code only 65% (protocol) + 25% (builder) of the commission is moved and nothing is burned: the trader keeps 10% of the fee and PLPs receive none of it",
+ "contract": "CollateralTracker",
+ "functions": [
+  "settleMint",
+  "settleBurn"
+ ],
+ "severity": "Medium",
+ "condition": "Trader passes a builder code whose CREATE2 wallet address fits in 128 bits (see B-01). Such a code is found off-chain with ~2^32 keccak work (done in this review: 0x1000000000dd0bec6 for factory address(0)); no admin action needed.",
+ "root_cause": "When feeRecipient != 0, settleMint/settleBurn do two _transferFrom calls of sharesToBurn*protocolSplit/DECIMALS and sharesToBurn*builderSplit/DECIMALS (6500+2500 of 10000) and never burn or move the remaining (10000-6500-2500)/10000 of sharesToBurn. Without a code the whole commission is burned (accrues to PLPs). README says commission is split 'between the protocol, builders (if a builder code is present), and PLPs'.",
+ "promise_id": "commission: trader pays the full notional fee; PLPs receive their share",
+ "test_file": "test/review/B/CommissionB.t.sol",
+ "test_name": "test_B05_builder_commission_remainder_kept_by_trader",
+ "property_sketch": "For every settleMint/settleBurn with commission shares S: shares leaving the option owner == S (+-1) regardless of builder code, and (S - protocolPart - builderPart) is burned (totalSupply decreases by it).",
+ "eligibility_note": "Not in README known issues, V12 list or NM audit. Under the README constructor args (builder factory = address(0)) the 25% builder part also goes to an address nobody can ever deploy, so those shares are locked forever (seen B-S10).",
+ "harm": "added - added: trader keeps exactly 10% of the commission (1e23 of 1e24 shares) and the PLP loses its whole 0.99e18 token0 commission gain (assertEq)"
+}

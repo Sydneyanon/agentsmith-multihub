@@ -1,0 +1,20 @@
+{
+ "id": "A-03",
+ "title": "Interest accrues globally on all shorts (s_assetsInAMM) but users only pay on shorts minus longs; the gap stays in totalAssets forever and the last withdrawer is short",
+ "contract": "CollateralTracker",
+ "functions": [
+  "_accrueInterest",
+  "_calculateCurrentInterestState",
+  "_updateBalancesAndSettle",
+  "totalAssets",
+  "maxWithdraw"
+ ],
+ "severity": "Medium",
+ "condition": "Any account holds long legs (or 0-width credits) in the same CollateralTracker while it, or another account, has short legs; no admin action, ordinary dispatch use",
+ "root_cause": "_calculateCurrentInterestState adds interestOwed = s_assetsInAMM * rate to unrealizedGlobalInterest, and s_assetsInAMM grows by shortAmount only. Each user pays interest on netBorrows = shorts - longs (_updateBalancesAndSettle adds short-long). For a user with both shorts and longs, interest accrues on the shorts but is collected on the net, so sum(paid) < sum(accrued). unrealizedGlobalInterest is only reduced by payments, so the difference is never removed and is counted in totalAssets()/share price. Test: alice short 10 + long 5 (bob short 10), 30 days: 4.0e15 wei of interest remains after every position is closed and every account settled; share claims exceed tracked assets and the last LP can withdraw 3.9e15 less than his shares are worth. Control without the long leaves 0.",
+ "promise_id": "A01",
+ "test_file": "test/A03_PhantomInterest.t.sol",
+ "test_name": "test_A03_longsLeaveUncollectableInterest",
+ "property_sketch": "/// claim A-03: after all positions are closed and every account has called accrueInterest, ct.unrealizedGlobalInterest() <= dust AND sum_u convertToAssets(balanceOf[u]) <= s_depositedAssets + s_assetsInAMM (+dust). Equivalently at every step: d(unrealizedInterest)/accrual == sum_u max(netBorrows_u,0) * rate (not s_assetsInAMM * rate).",
+ "harm": "added - added: last LP max withdraw is 3.93e15 token0 wei below share value == unbacked claims (claims - deposited, +-2 wei); totalAssets == deposited + inAMM + 4.02e15 phantom interest"
+}

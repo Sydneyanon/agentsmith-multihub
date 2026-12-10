@@ -1,0 +1,194 @@
+[
+ {
+  "judged_id": "H-01",
+  "severity": "High",
+  "payout_usd": 0,
+  "lost_at": "caught",
+  "why": "A-04 (PROBABLE) and B-02 (LEADS, duplicate): BuilderWallet.init unprotected and re-initialisable.",
+  "claim_id": "A-04"
+ },
+ {
+  "judged_id": "H-02",
+  "severity": "High",
+  "payout_usd": 578,
+  "lost_at": "stone_unturned",
+  "why": "No reviewer looked at reentrancy between liquidation delegate/revoke and phantom shares; no note mentions it."
+ },
+ {
+  "judged_id": "H-03",
+  "severity": "High",
+  "payout_usd": 1273,
+  "lost_at": "suspected_dropped",
+  "why": "A-S04 and B-S12 saw that settle paths pass notional 0 so the burn commission min(...) is 0, and judged it low as parameter-dependent (PREMIUM_FEE = 0)."
+ },
+ {
+  "judged_id": "M-01",
+  "severity": "Medium",
+  "payout_usd": 44,
+  "lost_at": "examined_not_suspected",
+  "why": "Liquidation bonus code read (deps/notes), the unsigned underflow in getLiquidationBonus not suspected."
+ },
+ {
+  "judged_id": "M-02",
+  "severity": "Medium",
+  "payout_usd": 8,
+  "lost_at": "examined_not_suspected",
+  "why": "Partner-leg collateral math read branch by branch by the chain reviewers (D-D02) and found sound; the missing credit accumulation across legs was not seen."
+ },
+ {
+  "judged_id": "M-03",
+  "severity": "Medium",
+  "payout_usd": 8,
+  "lost_at": "proven_judged_out",
+  "why": "B-03 proved the twapEMA tuple order; both judges ruled it below Medium (no harm shown) and it went to LEADS. Judged Medium; V12 also had it.",
+  "claim_id": "B-03"
+ },
+ {
+  "judged_id": "M-04",
+  "severity": "Medium",
+  "payout_usd": 37,
+  "lost_at": "examined_not_suspected",
+  "why": "OraclePack read; reviewers flagged a different missing mask (MarketState borrowIndex), not UPPER_118BITS_MASK."
+ },
+ {
+  "judged_id": "M-05",
+  "severity": "Medium",
+  "payout_usd": 17,
+  "lost_at": "examined_not_suspected",
+  "why": "tickSpacing checks noted as sound (B notes); the division by zero for tickSpacing == 1 in the long-leg requirement was not seen."
+ },
+ {
+  "judged_id": "M-06",
+  "severity": "Medium",
+  "payout_usd": 378,
+  "lost_at": "examined_not_suspected",
+  "why": "StaleOracle path read (A notes, D seen) but spot manipulation to block dispatchFrom was not suspected."
+ },
+ {
+  "judged_id": "M-07",
+  "severity": "Medium",
+  "payout_usd": 779,
+  "lost_at": "stone_unturned",
+  "why": "No note on settleBurn's tokenPaid / netPaid feeding the liquidation bonus."
+ },
+ {
+  "judged_id": "M-08",
+  "severity": "Medium",
+  "payout_usd": 1299,
+  "lost_at": "examined_not_suspected",
+  "why": "Wide-range short legs and InvalidTick not suspected in RiskEngine single-leg requirement."
+ },
+ {
+  "judged_id": "M-09",
+  "severity": "Medium",
+  "payout_usd": 172,
+  "lost_at": "suspected_dropped",
+  "why": "C-S02 tested exactly this (delayed swap takes max(1.2*loan, credit) instead of netting, against the natspec) and judged it Low as over-conservative."
+ },
+ {
+  "judged_id": "M-10",
+  "severity": "Medium",
+  "payout_usd": 1299,
+  "lost_at": "examined_not_suspected",
+  "why": "maxWithdraw rounding marked sound (A notes); PLPs withdrawing liquidity longs need was not considered."
+ },
+ {
+  "judged_id": "M-11",
+  "severity": "Medium",
+  "payout_usd": 1299,
+  "lost_at": "examined_not_suspected",
+  "why": "pokeOracle / epoch logic read; README's known-issue line on non-atomic manipulation led reviewers away."
+ },
+ {
+  "judged_id": "M-12",
+  "severity": "Medium",
+  "payout_usd": 525,
+  "lost_at": "examined_not_suspected",
+  "why": "Self-settlement studied (B-04, refunds in deps) but the self-refund via dispatchFrom with delegate phantom shares was not suspected."
+ },
+ {
+  "judged_id": "M-13",
+  "severity": "Medium",
+  "payout_usd": 779,
+  "lost_at": "caught",
+  "why": "D-02 (PROBABLE): rateAtTarget re-adapts on every same-epoch accrual; also seen as C-S01.",
+  "claim_id": "D-02"
+ },
+ {
+  "judged_id": "M-14",
+  "severity": "Medium",
+  "payout_usd": 779,
+  "lost_at": "examined_not_suspected",
+  "why": "Liquidation flow read; stale asset valuation vs fresh debt not suspected."
+ },
+ {
+  "judged_id": "M-15",
+  "severity": "Medium",
+  "payout_usd": 525,
+  "lost_at": "stone_unturned",
+  "why": "Commission burn with builderCode == 0 studied only for the builder split (A-02/B-05); JIT capture of the burn not considered."
+ },
+ {
+  "judged_id": "M-16",
+  "severity": "Medium",
+  "payout_usd": 1299,
+  "lost_at": "examined_not_suspected",
+  "why": "exerciseCost read (B notes, deps); missing caller-side bound not suspected."
+ },
+ {
+  "judged_id": "M-17",
+  "severity": "Medium",
+  "payout_usd": 1299,
+  "lost_at": "examined_not_suspected",
+  "why": "isSafeMode read (B dropped: safe-mode override sound); unreachable highDivergence branch not seen."
+ },
+ {
+  "judged_id": "M-18",
+  "severity": "Medium",
+  "payout_usd": 1299,
+  "lost_at": "examined_not_suspected",
+  "why": "getSolvencyTicks listed in deps; the norm-gate blind spot not suspected."
+ },
+ {
+  "judged_id": "M-19",
+  "severity": "Medium",
+  "payout_usd": 1299,
+  "lost_at": "examined_not_suspected",
+  "why": "Loss socialisation studied for longs (C-01) but LP withdrawal timing before bad debt not considered."
+ },
+ {
+  "claim_id": "A-01",
+  "lost_at": "false_in_list",
+  "why": "builder code makes dispatch revert (uint128 cast): not among judged H/M."
+ },
+ {
+  "claim_id": "A-02",
+  "lost_at": "false_in_list",
+  "why": "builder-code 10% commission remainder not burned: not among judged H/M."
+ },
+ {
+  "claim_id": "A-03",
+  "lost_at": "false_in_list",
+  "why": "interest on shorts minus longs leaves uncollectable interest: not among judged H/M."
+ },
+ {
+  "claim_id": "B-04",
+  "lost_at": "false_in_list",
+  "why": "self-settle deflates other sellers' premium: not among judged H/M (M-12 is a different root cause)."
+ },
+ {
+  "claim_id": "B-05",
+  "lost_at": "false_in_list",
+  "why": "duplicate of A-02: not among judged H/M."
+ },
+ {
+  "claim_id": "C-01",
+  "lost_at": "false_in_list",
+  "why": "last long closer pays the credited-shares shortfall after protocol loss: not among judged H/M (M-19 is LP timing)."
+ },
+ {
+  "claim_id": "D-01",
+  "lost_at": "false_in_list",
+  "why": "seller with no shares in the borrowed tracker pays no interest: not among judged H/M."
+ }
+]

@@ -1,0 +1,21 @@
+{
+ "id": "B-04",
+ "title": "Owner self-settle (dispatch with unchanged size) applies the burn-time grossPremiumLast update to a still-open short leg, inflating the chunk's owed premium and cutting every other seller's withdrawable premium",
+ "contract": "PanopticPool",
+ "functions": [
+  "dispatch",
+  "_settleOptions",
+  "_updateSettlementPostBurn",
+  "_getAvailablePremium",
+  "dispatchFrom (settle branch when msg.sender == account)"
+ ],
+ "severity": "High",
+ "condition": "Always: two or more sellers share a chunk and one of them collects their own short premium with dispatch(positionSize == stored size). No price manipulation, no admin, no special token. The more premium the self-settler has accrued (or the larger the accumulator C at the time), the larger the loss; repeated self-settles clamp grossPremiumLast toward 0.",
+ "root_cause": "In _updateSettlementPostBurn the short-leg branch now also runs when leftSlot != 0 && msg.sender == owner (keep-open autocollect). It still writes s_grossPremiumLast = (L*Tbefore - C*R + P*2^64)/T with Tbefore = T (position stays open). That is the burn formula: it removes the position's R*C term but the position is NOT removed (R stays in T and its s_options snapshot is reset to C). Correct keep-open update is (L*T + P*2^64)/T. Result: total accumulated premium (C - L)*T is inflated by R*C/2^64 while settledTokens drop by P, so the settled/accumulated ratio used by _getAvailablePremium falls for everyone in the chunk. In the test (two equal sellers, fully settled chunk) the other seller's withdrawable premium halves (3.6e18 -> 1.8e18 per token) and she receives 3.6e18 less when she closes.",
+ "promise_id": "premium settlement: a seller can withdraw premium backed by settled tokens; one seller's action must not reduce another seller's entitlement",
+ "test_file": "test/review/B/PremiumB.t.sol",
+ "test_name": "test_B04_selfSettle_deflates_other_sellers_premium; test_B04_realized_loss_on_close (control: test_B04_control)",
+ "property_sketch": "For any chunk with sellers A and B: after B calls dispatch([t],[...t...],[sizeB]) (self-settle), (C - grossPremiumLast)*totalLiquidity/2^64 must decrease by exactly B's realized premium (+-rounding), and A's getAccumulatedFeesAndPositionsData(A,false) short premium must not decrease by more than rounding. Equivalently: available premium of a third seller is invariant under another seller's self-settle.",
+ "eligibility_note": "Not in README known issues: the known rounding-based 'inflate the total gross premium ... one token at a time / very-low-decimal pools' item has a different root cause (rounding), this is a wrong formula hit on every self-settle in any pool. Not in V12 list. Not the NM 6.2 overflow (fixed, different line).",
+ "harm": "added - added: alice's realized loss on close == drop in her available premium caused by bob's self-settle, 3.600e18 (assertEq), = 50% of her premium"
+}

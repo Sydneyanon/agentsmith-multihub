@@ -1,0 +1,132 @@
+[
+ {
+  "id": "A-03",
+  "title": "Interest accrues globally on all shorts (s_assetsInAMM) but users only pay on shorts minus longs; the gap stays in totalAssets forever and the last withdrawer is short",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: 3930330425826034 token0 wei",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-02",
+  "title": "With a builder code only 90% of the commission is charged: protocolSplit + builderSplit = 9000 bps and the PLP remainder is never burned",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: 1000000000000000000000 ct0 shares per 10e18 mint (=1e15 token0 wei)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-04",
+  "title": "BuilderWallet.init has no access control or one-time guard: anyone can make themselves builderAdmin and sweep the builder's fees",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "asserted: 5000000000000000000 ct0 shares + 3000000000000000000 token1 shares/token wei",
+  "matched": "H-01",
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-01",
+  "title": "Any non-zero builder code makes dispatch revert: the 160-bit builder wallet address is downcast to the 128-bit feeRecipient field with a checked toUint128",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "availability_only: None",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-04",
+  "title": "Owner self-settle (dispatch with unchanged size) applies the burn-time grossPremiumLast update to a still-open short leg, inflating the chunk's owed premium and cutting every other seller's withdrawab",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: 3600035248057433481 token0+token1 wei (tick 0, price 1)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-05",
+  "title": "With a builder code only 65% (protocol) + 25% (builder) of the commission is moved and nothing is burned: the trader keeps 10% of the fee and PLPs receive none of it",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: 990099990198010097 token0 wei of PLP asset gain (1e23 commission shares kept by trader)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-02",
+  "title": "BuilderWallet.init has no access control and no one-time guard: anyone can overwrite builderAdmin of any deployed builder wallet and sweep its accrued commission",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "asserted: ct0.balanceOf(plp)/100 ct0 shares",
+  "matched": "H-01",
+  "payout_usd": 0,
+  "note": "duplicate of A-04"
+ },
+ {
+  "id": "B-01",
+  "title": "Any ordinary builder code makes dispatch revert: the CREATE2 wallet address is forced into uint128 (RiskParameters.feeRecipient)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: None",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-03",
+  "title": "RiskEngine.twapEMA binds getEMAs() outputs in the wrong order: liquidation TWAP is 60% slow / 30% fast / 10% spot instead of the documented 60% fast / 30% slow / 10% eons",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not_shown: -4 ticks",
+  "matched": "M-03",
+  "payout_usd": 8,
+  "note": null
+ },
+ {
+  "id": "B-06",
+  "title": "Force exercise accepts positions whose long legs are all IN range, contradicting the natspec/README that only out-of-range long positions can be force exercised",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not_shown: None",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "C-01",
+  "title": "After any protocol-loss liquidation, the last long closer in that CollateralTracker pays every long's share of the loss through the s_creditedShares 'rounding haircut' (tens to hundreds of tokens inst",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: 27838361898656950576 token0 wei",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-01",
+  "title": "A seller who keeps no shares in the borrowed token's CollateralTracker pays no borrow interest; the unpaid interest stays in totalAssets and the last LP loses principal",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: 807135998928956749 token0 wei",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-02",
+  "title": "rateAtTarget adapts once per accrual call, not per elapsed time: inside one 4-second epoch every extra accrueInterest() re-applies up to 3 s of adaptation, so anyone can move the borrow rate by loopin",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: 146724448100356830 token0 wei",
+  "matched": "M-13",
+  "payout_usd": 779,
+  "note": null
+ }
+]
