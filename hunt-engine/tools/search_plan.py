@@ -26,7 +26,8 @@ WHAT `plan` DOES (deterministic, from the run's own scope file and the code):
   functions) in its own `math` subsystem, which only math owners get;
 - cuts a file longer than the ceiling into consecutive line ranges at function starts; packs areas into reviewers in
   subsystem order, never more than MAX_LINES each; every in-scope file is owned by at least one reviewer;
-- names first-pass reviewers A, B, E, F, G, ... (C and D are the chain pair's folders in prompts/01c-chain.md) and
+- names first-pass reviewers A, B, E, F, G, ... (C and D are the chain pair's folders in prompts/01c-chain.md; K, P and
+  X are left to the queued search candidates' added reviewers) and
   rotates the lens (A, B, C of prompts/01b-review.md); math owners take lens A (value flows) on their math;
 - at least `--min-reviewers` (default 2, as before) first-pass reviewers: on a small scope the second one reads the
   same areas with another lens, as today.
@@ -46,7 +47,7 @@ from coverage_ledger import strip_comments
 
 MAX_LINES = 2000
 TOKENS_PER_REVIEWER = 300_000          # Panoptic A 320k, B 297k; Cap first pass 254k; Monetrix/K2 similar per reviewer
-LETTERS = [c for c in "ABEFGHIJKLMNOPQRSTUVWXYZ"]   # C and D are the chain pair's folders (prompts/01c-chain.md)
+LETTERS = [c for c in "ABEFGHIJLMNOQRSTUVWYZ"]   # C and D are the chain pair's folders (prompts/01c-chain.md); K, P, X are the queued search candidates' ids
 LENSES = ["A", "B", "C"]
 MATH_DIRS = {"libraries", "library", "libs", "lib_", "math", "types", "utils", "helpers"}
 MATH_NAME = re.compile(r"(math|fixedpoint|fixed|lib|library|tick|packing|bits|safecast|constants|decimal|wad|ray)", re.I)

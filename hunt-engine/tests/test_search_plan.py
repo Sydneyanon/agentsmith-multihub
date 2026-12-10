@@ -102,7 +102,7 @@ class SearchPlan(unittest.TestCase):
         new = json.loads((self.d / "reassign.json").read_text())
         self.assertEqual(new[0]["areas"], [first])
         self.assertNotIn(new[0]["letter"], {r["letter"] for r in doc["reviewers"]})   # fresh, never the first owner
-        self.assertNotIn(new[0]["letter"], ("C", "D"))
+        self.assertNotIn(new[0]["letter"], ("C", "D", "K", "P", "X"))
         self.assertIn(first, new[0]["brief"])
         self.assertEqual(self.q("seal-check", self.plan)[0], 1)
         summary = self.d / "summary.md"
