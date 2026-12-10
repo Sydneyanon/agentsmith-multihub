@@ -10,6 +10,7 @@ import hubhttp
 import hub_submissions as S
 import hub_outcomes as O
 import hub_lessons as L
+import hub_progress as P
 
 FAKE_TOKEN = "cpt1_FAKE_TOKEN_FOR_TESTS_ONLY"
 REPORT = "# Last withdrawer is short-paid\nSAMPLE-REPORT-SECRET withdraw() rounds down in SampleVault.sol:88\n"
@@ -213,6 +214,14 @@ class Submissions(unittest.TestCase):
                           "bounty_program_id": "00000000-0000-4000-8000-000000000001", "bug_class": "rounding", "amount_at_risk_usd": 48000.0})
         self.assertEqual((body["report_text"], body["proof_text"]), (REPORT, PROOF))
         self.assertNotIn("SECRET", json.dumps(S.shown(body)))
+        self.assertIsNone(body["run_key"])  # no --run: posted without a run key
+
+    def test_run_key(self):
+        # the run folder name, normalised exactly as hub_progress.py and hub_results.py do, so the hub can link package and run
+        body, _ = S.build(package(self.tmp.name), {"run": "2026-12-10.SAMPLE Lantern"}, mode_code=10, selected=self.sel)
+        self.assertEqual(body["run_key"], "2026-12-10.sample-lantern")
+        self.assertEqual(S.run_key_of("2026-12-10.SAMPLE Lantern"), P.body_from(["--run", "2026-12-10.SAMPLE Lantern", "--stage", "seal", "--message", "m"])["run_key"])
+        for bad in (None, "", "ab", "--"): self.assertIsNone(S.run_key_of(bad))
 
     def test_refusals(self):
         for code in (0, 2):
@@ -231,8 +240,9 @@ class Submissions(unittest.TestCase):
             with patched(FakeHub()) as hub: code, out = quiet(S.main, [str(p)])
             self.assertEqual(code, 2); self.assertIn("REFUSED", out); self.assertEqual(hub.calls, [])
             S.MC.check = lambda m, t: (10, "mode: live")
-            with patched(FakeHub()) as hub: code, out = quiet(S.main, [str(p), "--platform", "SampleBounty"])
+            with patched(FakeHub()) as hub: code, out = quiet(S.main, [str(p), "--platform", "SampleBounty", "--run", "2026-12-10.sample-lantern"])
             self.assertEqual(code, 0); self.assertIn("package posted", out); self.assertEqual(hub.calls[0][2]["report_text"], REPORT)
+            self.assertEqual(hub.calls[0][2]["run_key"], "2026-12-10.sample-lantern")
             with patched(lambda *a, **k: (False, "HTTP 409 package_not_ready: sample")): code, out2 = quiet(S.main, [str(p)])
             self.assertEqual(code, 0); self.assertIn("already recorded", out2)
             with patched(FakeHub()): code, out3 = quiet(S.main, [str(p), "--dry"])

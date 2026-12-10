@@ -1,13 +1,15 @@
 """Post a finished LIVE report package to the hub's Submissions list (AUTOPILOT.md live step L4; built 9 Dec 2026).
 
-  python3 hunt-engine/tools/hub_submissions.py <package dir> [--platform P] [--bug-class K] [--summary "<one line>"]
-                                               [--at-risk USD] [--bounty-id UUID] [--dry]
+  python3 hunt-engine/tools/hub_submissions.py <package dir> --run <run folder name> [--platform P] [--bug-class K]
+                                               [--summary "<one line>"] [--at-risk USD] [--bounty-id UUID] [--dry]
 
 The package is the folder `live_package.py prepare` wrote and the writer filled (bounties/packages/<slug>/<claim id>/).
 The hub keeps it private for TSK, who sends it himself and records what happened; the worker never submits to any
 platform. The body: package_key `<slug>.<claim id>`, programme and bounty id (from bounties/selected.json, the tick
 whose `key` is the slug), platform, title, one-line summary, bug class, amount at risk, REPORT.md as the report text and
-PROOF.md as the proof text, mode "live".
+PROOF.md as the proof text, mode "live", and the run key of the run that made it (--run: the same run folder name
+hub_progress.py and hub_results.py send, normalised the same way), so the hub's Today film can show that run's package
+counts and outcome. Without --run (or with one that is not a valid key) the package is posted without a run key.
 
 REFUSED (exit 2, nothing sent) unless MODE.json is live (mode_check exit 10), SEND.json says live and not sent, and
 `live_package.py check` passes with a REPORT.md (a STOP.md package is never posted). The hub takes the same package
@@ -41,6 +43,13 @@ def bug_class_of(claim, given=None):
     raw = given or claim.get("bug_class") or claim.get("class") or claim.get("category") or claim.get("type") or "other"
     k = re.sub(r"[^a-z0-9_-]+", "-", str(raw).lower()).strip("-_")[:60]
     return k if CLASS_RE.match(k or "") else "other"
+
+
+def run_key_of(run):
+    """the run folder name as the hub's run key (hub_progress.py and hub_results.py normalise it the same way); None if unusable"""
+    if not run: return None
+    k = re.sub(r"[^a-z0-9._-]+", "-", str(run).lower()).strip("-.")[:120]
+    return k if KEY_RE.match(k) else None
 
 
 def tick_for(slug, selected):
@@ -84,7 +93,7 @@ def build(pkg, opts=None, mode_code=None, selected=None):
     title = one_line(claim.get("title") or cid, 200)
     body = {"mode": "live", "package_key": key, "programme": one_line(tick.get("project") or slug, 120),
             "platform": one_line(opts.get("platform") or tick.get("platform") or "unknown", 40),
-            "bounty_program_id": bid if bid and UUID_RE.match(str(bid)) else None, "title": title,
+            "bounty_program_id": bid if bid and UUID_RE.match(str(bid)) else None, "run_key": run_key_of(opts.get("run")), "title": title,
             "summary": one_line(opts.get("summary") or claim.get("summary") or claim.get("impact") or title, 300),
             "bug_class": bug_class_of(claim, opts.get("bug_class")), "amount_at_risk_usd": None,
             "report_text": report, "proof_text": proof}
@@ -116,7 +125,7 @@ def post(body):
 def main(argv):
     if not argv or argv[0].startswith("--"): print(__doc__); return 0
     def val(flag): return argv[argv.index(flag) + 1] if flag in argv and argv.index(flag) + 1 < len(argv) else None
-    opts = {"platform": val("--platform"), "bug_class": val("--bug-class"), "summary": val("--summary"),
+    opts = {"run": val("--run"), "platform": val("--platform"), "bug_class": val("--bug-class"), "summary": val("--summary"),
             "at_risk": val("--at-risk"), "bounty_id": val("--bounty-id")}
     try:
         body, why = build(argv[0], opts)

@@ -58,6 +58,8 @@ each batch of files, each judge), send one status line:
 Stage per step: 3 = pick; prep = prepare; first pass = hunt; chain and outside dependencies = chain; proofs and fuzz
 confirm = prove; 5a = harm; breach check and gate = gate; seal and 5b = seal; 2 and 6 = grade; 7 = learn. End the
 night with `--stage done` (or `stopped` with the reason) and `--next-run <tomorrow 21:23 UTC as ISO>`.
+In a LIVE run add `--mode live` to every line (the tool's default is practice): the hub's film shows a live run in the
+real-bounty doors (Choose, Scope, Search, Prove, Check, Package, Reply, Learn) only when the line says so.
 The line is a status, never a finding: counts, step names and file names only; no bug description, no function named
 as vulnerable. The tool never fails the night: if the hub refuses or has no feed yet it prints that and exits 0.
 
@@ -338,12 +340,14 @@ ledger); lessons folded or rejected; candidate rule status; scorecard line; toke
   `bounties/packages/<slug>/<claim id>/` (git-ignored: a live package is an unfixed bug and is never committed). The run
   then ends by posting each checked package to the hub instead of committing packages with the grade:
 
-      python3 hunt-engine/tools/hub_submissions.py hunt-engine/bounties/packages/<slug>/<claim id> --platform <platform> \
-          [--bug-class <short key>] [--summary "<one line>"] [--at-risk <USD>]
+      python3 hunt-engine/tools/hub_submissions.py hunt-engine/bounties/packages/<slug>/<claim id> --run <run folder name> \
+          --platform <platform> [--bug-class <short key>] [--summary "<one line>"] [--at-risk <USD>]
 
   It refuses unless MODE.json is live and the package passed `check` with a REPORT.md (a STOP.md package is never
-  posted); it never prints the report. The hub keeps the package private under Bounties > Submissions for TSK; a
-  re-post replaces it only while it is still "ready to send". The worker never submits to any platform.
+  posted); it never prints the report. `--run` is the same run folder name the progress lines use, so the hub can show
+  that run's package counts and outcome (never their text) in the film. The hub keeps the package private under
+  Bounties > Submissions for TSK; a re-post replaces it only while it is still "ready to send". The worker never
+  submits to any platform.
   **HOOK(winning-reports), wired 9 Dec 2026:** the writer prompt landed and was renumbered `prompts/08-write-report.md`
   (07 is the gate judge); templates in `templates/reports/`, rubric `REPORT-RUBRIC.md`. PROBABLE claims and LEADS are
   listed for TSK in the summary, never packaged as reports.
