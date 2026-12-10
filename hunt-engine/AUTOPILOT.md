@@ -194,6 +194,12 @@ are kept as information and never adopt or fail the candidate.
 
     python3 hunt-engine/tools/pick_target.py           # writes hunt-engine/autopilot/selections/<date>.json
 
+Before a past contest is confirmed the picker reads ONE thing from its judged results: how many High and Medium
+findings were judged (`apcommon.judged_hm_counts`: counts only; the text is dropped in that function). A contest with
+none is skipped (TSK, 10 Dec 2026, "Yes", after Sequence and Covenant both had 0 H/M). Nobody reads anything else
+from the results before the seal. The picker also skips contests whose code repository cannot be cloned and prefers
+ones outside the library (`hunt-library/scripts/contest_match.py`).
+
 PRACTICE (MODE.json `practice`): metadata only. Candidates are Code4rena and Sherlock contests; never private, never a
 mitigation review, never an unsupported language (Solidity, and Rust on CosmWasm / Soroban / Solana), never a name on
 the hold-out, excluded, reserved, spent or already-run lists, never a banned platform+type.

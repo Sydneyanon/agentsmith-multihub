@@ -114,6 +114,13 @@ class PickTarget(unittest.TestCase):
         self.assertEqual(r["pick"]["results_url"], "https://code4rena.com/reports/2026-03-delta-long-name")
         self.assertLess(names.index("2026-03-alpha"), names.index("2025-01-beta"))
 
+    def test_contest_with_no_judged_high_or_medium_never_picked(self):
+        f = fixture(); f["hm"] = {"2026-03-delta-long-name": {"high": 0, "medium": 0}}
+        r = PT.choose(PT.Fixture(f), "2026-12-09", {"bounties": []}, shadow_recent=True, banned_types={})
+        self.assertNotIn("2026-03-delta", [c["contest"] for c in r["past"]])
+        self.assertTrue(any("no judged High or Medium" in x for c in r["rejected"] for x in c["rejected"]))
+        self.assertEqual(r["pick"]["judged_hm"], {"high": 1, "medium": 1})
+
     def test_private_code_repository_never_picked(self):
         f = fixture(); f["clonable"] = {"https://github.com/code-423n4/2026-03-delta": False}
         r = PT.choose(PT.Fixture(f), "2026-12-09", {"bounties": []}, shadow_recent=True, banned_types={})

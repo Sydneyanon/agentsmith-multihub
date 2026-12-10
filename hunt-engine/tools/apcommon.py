@@ -63,6 +63,32 @@ def c4_results_public(repo_name):
     return True if code == 200 else False if code == 404 else None
 
 
+_C4_ID = re.compile(r"\[([HM])-(\d{1,3})\]")
+_SH_ID = re.compile(r"Issue ([HM])-(\d{1,3})\b")
+
+
+def _hm_count(text, rx):
+    ids = {(m.group(1), int(m.group(2))) for m in rx.finditer(text or "")}
+    return {"high": len({n for s, n in ids if s == "H"}), "medium": len({n for s, n in ids if s == "M"})}
+
+
+def judged_hm_counts(platform, name_or_id):
+    """TSK, 10 Dec 2026 ("Yes"): before a pick, read ONE thing from the judged results: how many High and Medium
+    findings were judged. Only the two counts leave this function; the page text is dropped here, never written,
+    printed or logged. Returns {"high": n, "medium": n} or None (could not tell)."""
+    if platform == "Code4rena":
+        code, body = curl(f"https://code4rena.com/reports/{name_or_id}")
+        out = _hm_count(body, _C4_ID) if code == 200 else None
+    else:
+        code, body = curl(f"https://audits.sherlock.xyz/api/contests/{name_or_id}")
+        try:
+            out = _hm_count(json.loads(body).get("report") or "", _SH_ID) if code == 200 else None
+        except ValueError:
+            out = None
+    del body
+    return out
+
+
 def sherlock_results_public(contest_id):
     """Sherlock's contest API carries the judged report in its `report` field once published. The probe keeps ONLY
     whether that field is non-empty; the text is dropped in this function, never written or printed.

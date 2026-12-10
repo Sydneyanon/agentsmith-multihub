@@ -66,6 +66,9 @@ class Live:
     def c4_public(self, repo_name):
         return C.c4_results_public(repo_name)
 
+    def hm_counts(self, platform, name_or_id):
+        return C.judged_hm_counts(platform, name_or_id)
+
     def repo_clonable(self, url):
         """True / False / None (could not tell). A Sherlock template repo is often private (Neutrl, 10 Dec 2026)."""
         import subprocess
@@ -97,6 +100,7 @@ class Fixture(Live):
     def sherlock_public(self, cid): return self.d.get("sherlock_public", {}).get(str(cid), (None, {}))
     def c4_lines(self, url): return self.d.get("c4_lines", {}).get(url)
     def repo_clonable(self, url): return self.d.get("clonable", {}).get(url, True)
+    def hm_counts(self, platform, key): return self.d.get("hm", {}).get(str(key), {"high": 1, "medium": 1})
 
 
 def readme_total_lines(md):
@@ -321,6 +325,12 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
         if c.get("repo") and src.repo_clonable(c["repo"]) is False:
             rejected.append({**c, "rejected": ["code repository not publicly clonable"]}); continue
         if c["results_public"]:
+            # TSK, 10 Dec 2026: read ONLY the judged High/Medium counts; a contest with none teaches nothing
+            # (Sequence and Covenant both paid $0). Counts only; never titles or text.
+            hm = src.hm_counts(c["platform"], c["id"] if c["platform"] == "Sherlock" else (c.get("results_url") or "").rsplit("/", 1)[-1] or c["contest"])
+            c["judged_hm"] = hm
+            if hm is not None and hm["high"] + hm["medium"] == 0:
+                rejected.append({**c, "rejected": ["no judged High or Medium (counts only were read)"]}); continue
             confirmed.append(c)
         elif c["results_public"] is False and after_cutoff(c) and today <= C.add_days(c["end"], DUE_DAYS[c["platform"]]):
             # ended after the cutoff, judging not public yet, still inside the platform's usual judging time: unseen
@@ -368,7 +378,7 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
 
 
 def brief(c):
-    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "in_library", "results_public", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
+    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "in_library", "results_public", "judged_hm", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
     return {k: c.get(k) for k in keys if c.get(k) is not None}
 
 
