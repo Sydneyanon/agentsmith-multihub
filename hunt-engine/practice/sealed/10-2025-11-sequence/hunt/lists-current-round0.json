@@ -1,0 +1,657 @@
+{
+ "claims": {
+  "A-01": {
+   "list": "PROBABLE",
+   "doubt": "fable: INVALID (duplicate) Same root cause as A-02 (direct callers run arbitrary calls in the singleton router's context). A-02 proves it through the real wallet -> sh",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in V12 list or 4naly3er (placeholder). Not in Quantstamp. Kept claim for the 'router value-moving entry points have no caller restriction' root cause (B-01, D-01 grouped here).",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "A-02": {
+   "list": "PROBABLE",
+   "doubt": "opus: INVALID (duplicate) Same root cause as A-S02 (fee remainder stranded in the shared router by pullAndExecute and then taken by an outsider). A-S02 proves it more",
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "V12 'Locked Ether in ERC-20 Branch of pullAndExecute' is a different mechanism (unrefunded msg.value); eligibility only.",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "B-01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in V12/4naly3er.",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "D-01": {
+   "list": "PROBABLE",
+   "doubt": "opus: INVALID (duplicate) Same root cause as A-01: anyone can make the singleton router execute arbitrary calls as itself. Different impact (allowance poisoning DoS f",
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in V12/4naly3er.",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "A-S01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in V12.",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "A-S02": {
+   "list": "PROBABLE",
+   "doubt": "fable: INVALID (duplicate) Same stranding and same drain as A-02 (10e6 remainder there, 5e6 fee here), run through the same leg. The added fact (fee sweep collects 0) ",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in V12/4naly3er; Quantstamp lists the opposite as an assumption only.",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "A-S05": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 zero-address item is about router transfers, not this.",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "A-S07": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "B-S01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "Same as V12 Low #1 (zero-address burns): would be ineligible.",
+    "V12 lists it: 'Missing Zero-Address Validation Leading to Irreversible Token/ETH Burns' (Low). Eligibility only, not the ground."
+   ]
+  },
+  "B-S03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "B-S04": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Close to V12 FoT Low.",
+    "V12 lists it: 'Blind Reliance on safeTransfer without Post-Transfer Balance Verification Leading to Fee-on-Transfer Token Misaccounting' and 'Inaccurate Sweep Event Logging for Fee-On-Transfer Tokens' (Low). Eligibility only."
+   ]
+  },
+  "B-S05": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "B-S06": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "B-S07": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "Same as V12 Low #5: would be ineligible.",
+    "V12 lists it: 'Unhandled Transfer Failures Enable Denial-of-Service in Sweep and Refund Operations' (Low). Eligibility only."
+   ]
+  },
+  "B-S08": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "D-S01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "D-S02": {
+   "list": "PROBABLE",
+   "doubt": "opus: CANNOT TELL (not-reachable) The on-chain behaviour is real (an early run with zero balance succeeds and burns the single-use nonce; README area C asks exactly whether d",
+   "opus": [
+    "CANNOT TELL",
+    "not-reachable"
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in V12/4naly3er.",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "D-S03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "D-S04": {
+   "list": "PROBABLE",
+   "doubt": "opus: INVALID (intended-design) README economic invariant: 'On origin failure, the user is refunded on origin (funds never bridged), and fees\u2014if collected\u2014come only from re",
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "D-S05": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "Related to V12 'Unhandled Transfer Failures' (eligibility only).",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "D-S06": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "D-S07": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "D-S08": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  },
+  "D-S09": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "",
+    "Not in the V12 list; 4naly3er file is an empty placeholder."
+   ]
+  }
+ },
+ "reopened_drops": {},
+ "drop_rulings": {
+  "A-D01": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "none",
+   "fable_obs": "ASentinel.t.sol tests in replay.log pass (testFuzz_sound_successSlot, test_sound_successSlot_matchesComment)."
+  },
+  "A-D02": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "none",
+   "fable_obs": "No wrong behaviour recorded. Note D-S09: a payload author can set their own wallet's sentinel with any successful router call; that stays inside their wallet."
+  },
+  "A-D03": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "none",
+   "fable_obs": "Reviewer tried offsets 0, length-31, length and a wrong placeholder; all revert. The 0/0 skip of the check is intended ('Native ETH: No injection needed (amountOffset=0, placeholder=0)') and is used in B-01."
+  },
+  "A-S03": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "test asserts assertEq(address(router).balance, 0, \"no ETH left in router\")",
+   "fable_obs": "test_AS03_BS02_ethWithErc20Branch_revertsNotLocked: `vm.expectRevert(); router.pullAndExecute{value: 1 ether}(address(usdc), _mc(m));` and `assertEq(address(router).balance, 0, \"no ETH left in router\")`. Multicall3 (delegatecalled) enforces msg.value == sum of call values, so unallocated ETH reverts. ETH that a sub-call's target refunds to the router is the A-02/B-01 case, not this one."
+  },
+  "A-S04": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "assertEq(usdc.balanceOf(feeCollector), 0, \"no over-sweep\")",
+   "fable_obs": "test_AS04_refundAndSweep_capped_noOverSweep: `assertEq(usdc.balanceOf(feeCollector), 0, \"no over-sweep\")` when balance < refund; `assertEq(usdc.balanceOf(feeCollector), 50e6, \"only the excess is swept\")` otherwise."
+  },
+  "A-S06": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "test comment and assert: 'amount + feeAmount wraps inside `unchecked`, so PermitAmountMismatch is bypassed' ; assertEq(permitAmount, amount - 50); then expectRevert ERC20InsufficientAllowance",
+   "fable_obs": "test_AS06_uncheckedSumWraps_butTransferReverts: `assertEq(permitAmount, amount - 50);` then the call reverts with ERC20InsufficientAllowance, not PermitAmountMismatch (src/TrailsIntentEntrypoint.sol:105-107 unchecked). A wrapped sum is always below `amount`, so the following transfer cannot succeed with a standard permit token; the only open angle is a token whose permit() is a silent no-op with a prior allowance and feeCollector == 0, where the user signed the absurd fee themselves. QA at most."
+  },
+  "A-S08": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "none",
+   "fable_obs": "test_AS08_multicallFailureCannotBeSilent: `vm.expectRevert(abi.encodeWithSelector(TrailsRouter.AllowFailureMustBeFalse.selector, 0));`, dirty bool (2) reverts, failing sub-call reverts."
+  },
+  "B-D01": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "none for pullAndExecute/injectSweepAndCall",
+   "fable_obs": "test_sound_pullAndExecute_cannot_steal_standing_approval and test_NB12: `vm.expectRevert(TrailsRouter.NoTokensToPull.selector);`. The standing-approval theft is real through execute() instead (claim A-01), so the title's harm is not gone, only these two paths."
+  },
+  "B-D02": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "none",
+   "fable_obs": "test_AS08: allowFailure word set to 2 -> `vm.expectRevert(); router.execute(data);`. The same bytes are validated and then passed to Multicall3, so both decoders read the same offsets. No dedicated test for odd offsets (overlapping/unsorted elements); low value, since allowFailure=true would only hurt the caller's own operation (SEQ-3, fixed)."
+  },
+  "B-D03": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "none",
+   "fable_obs": "test_sound_walletSlot0_untouched: `assertEq(vm.load(w, bytes32(0)), bytes32(0));` before and after an intent run; test_AS07_BS08 asserts the same on the sstore-fallback build."
+  },
+  "B-D04": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "none",
+   "fable_obs": "B entrypoint tests pass (test_sound_replay_blocked)."
+  },
+  "B-S02": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "assertEq(address(router).balance, 0, \"surplus ETH cannot be smuggled/stranded through the ERC20 branch\")",
+   "fable_obs": "test_AS03_BS02_ethWithErc20Branch_revertsNotLocked and test_NB11: `assertEq(address(router).balance, 0, \"surplus ETH cannot be smuggled/stranded through the ERC20 branch\")`."
+  },
+  "D-D01": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "none",
+   "fable_obs": "test_sound_walletSlot0_untouched passes."
+  },
+  "D-D02": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "assertFalse(ok2, \"the same opHash/payload cannot be executed twice (BadNonce) -> no sentinel reuse\")",
+   "fable_obs": "test_DD02_sameOpHash_notReusable_nonceConsumed: `assertFalse(ok2, \"the same opHash/payload cannot be executed twice (BadNonce) -> no sentinel reuse\")`."
+  },
+  "D-D03": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "assertEq(user.balance, dep, \"forced-fallback always refunds the deposit; no stuck funds\")",
+   "fable_obs": "test_DD03_gasStarvation_neverStuck: `assertEq(user.balance, dep, \"forced-fallback always refunds the deposit; no stuck funds\")`."
+  },
+  "D-D04": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "vm.prank(attacker); router.execute(_mc(p)); // attacker leaves a router->bridge allowance via the public execute()",
+   "fable_obs": "test_DD04_allowanceBackdoor_noMidFlightTheft: `vm.prank(attacker); router.execute(_mc(p));` with approve(bridge, 1_000e6) succeeds. Already used by claim D-01 (allowance poisoning). Untested angle: an attacker-controlled spender approved for a token, combined with a victim leg that calls into attacker-reachable code or a hook token while the router holds funds; plus anything left in the router after a leg (A-02)."
+  },
+  "D-S10": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "assertEq(usdc.balanceOf(user), DEPOSIT, \"user refunded on origin (fail-closed)\")",
+   "fable_obs": "test_DS10_multicall3Absent_failsClosed: `assertEq(usdc.balanceOf(user), DEPOSIT, \"user refunded on origin (fail-closed)\")`. (With deposit+fee funded the fee would be taken on that path, which is the documented failure flow.)"
+  },
+  "N-notes-b.md:11": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "test_NB11: assertEq(usdc.balanceOf(feeCollector), 777e6, \"fee sweep takes the entire remaining balance (no on-chain cap)\")",
+   "fable_obs": "test_NB11_erc20BranchSurplusEthRevertsAnd_wholeBalanceFeeSweep: (a) locked-ETH does not replay; (b) `assertEq(usdc.balanceOf(feeCollector), 777e6, \"fee sweep takes the entire remaining balance (no on-chain cap)\")` (documented design, see B-S03)."
+  },
+  "N-notes-b.md:12": {
+   "opus": "drop-stands",
+   "fable": "no-oddity",
+   "opus_obs": "none (theft via execute() is A-01)",
+   "fable_obs": "The same harm is reachable through execute() (A-01); the note's scope is only the two pull functions."
+  },
+  "N-notes-b.md:14": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": "none",
+   "fable_obs": ""
+  },
+  "N-notes-d.md:15": {
+   "opus": "drop-stands",
+   "fable": "no-oddity",
+   "opus_obs": "assertFalse(ok2, ...BadNonce...)",
+   "fable_obs": "test_DD02_sameOpHash_notReusable_nonceConsumed."
+  },
+  "N-notes-d.md:16": {
+   "opus": "drop-stands",
+   "fable": "no-oddity",
+   "opus_obs": "assertEq(user.balance, dep, ...)",
+   "fable_obs": "test_DD03_gasStarvation_neverStuck."
+  },
+  "N-notes-d.md:17": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "attacker router.execute succeeds and leaves allowance",
+   "fable_obs": "test_DD04: `router.execute(_mc(p));` by the attacker leaves allowance(router, bridge) = 1_000e6."
+  }
+ },
+ "note_rulings": {
+  "N-a-13": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-a-14": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-a-15": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-a-16": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-a-17": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-b-4": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none beyond A-01",
+   "fable_obs": null
+  },
+  "N-b-5": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-b-6": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-b-7": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-b-8": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-b-9": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-b-10": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-b-13": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-c-1": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-d-11": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "README: 'Fee payments (payFee, payFeeWithPermit) can only move feeAmount ...'; no such functions in TrailsIntentEntrypoint.sol",
+   "fable_obs": null
+  },
+  "N-d-12": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "assertEq(feeCollector.balance, bal - 0.4 ether, ...)",
+   "fable_obs": null
+  },
+  "N-d-14": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-d-18": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-d-19": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-d-20": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  },
+  "N-d-21": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": "none",
+   "fable_obs": null
+  }
+ }
+}

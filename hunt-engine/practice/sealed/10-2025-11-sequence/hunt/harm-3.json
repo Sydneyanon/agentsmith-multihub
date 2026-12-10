@@ -1,0 +1,38 @@
+[
+ {
+  "claim_id": "D-S06",
+  "harm": "added",
+  "amount": "1000000000000000000",
+  "unit": "wei (native ETH)",
+  "share_of": "100% of the wallet's native asset (1 ether); user owed 1 ether refund, got 0; re-exec, rescue payloads and direct router calls all revert",
+  "test_file": "test/review/P2/PChain.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-3-P2.log"
+ },
+ {
+  "claim_id": "D-S07",
+  "harm": "availability_only",
+  "amount": "0",
+  "unit": "none",
+  "share_of": "user pays exactly amount+fee (101e6) as signed; front-runner gains 0; intent completes via depositToIntent",
+  "test_file": "test/review/P2/PEntrypoint.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-3-P2.log"
+ },
+ {
+  "claim_id": "D-S08",
+  "harm": "asserted",
+  "amount": "1000000",
+  "unit": "USDC base units (leftover allowance, not a loss)",
+  "share_of": "1% of the 100e6 deposit; fee not taken, allowance not spendable without a new user signature",
+  "test_file": "test/review/P2/PEntrypoint.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-3-P2.log"
+ },
+ {
+  "claim_id": "D-S09",
+  "harm": "asserted",
+  "amount": "600000000000000000",
+  "unit": "wei (native ETH swept to feeCollector without any aggregate3Value call; 0.4 ether parked in router)",
+  "share_of": "60% of the 1 ether wallet balance; only the payload author picks the inner bytes, so no third-party victim shown",
+  "test_file": "test/review/P2/PChain.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-3-P2.log"
+ }
+]

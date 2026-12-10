@@ -1,0 +1,23 @@
+- A-S03 Native ETH sent with pullAndExecute/execute to the ERC20 branch is not refunded | outcome: lead-with-observation
+- A-S04 refundAndSweep over-sweeps to _sweepRecipient when refund is capped by balance | outcome: lead-with-observation
+- A-S06 unchecked amount+feeAmount in permit-amount check | outcome: lead-with-observation
+- A-S08 No success-flag check on Multicall3 Result[] after delegatecall | outcome: did-not-replay
+- B-S02 Locked ETH when pullAndExecute/pullAmountAndExecute is called in the ERC20 branch with msg.value>0 | outcome: lead-with-observation
+- D-S10 Multicall3 presence at 0xcA11... on every chain cannot be checked from the repo | outcome: lead-with-observation
+- A-D01 Sentinel slot collision with Sequence wallet storage (nonce/image-hash/reentrancy/implementation) | outcome: None
+- A-D02 Cross-wallet sentinel forgery to sweep another user's wallet | outcome: None
+- A-D03 Placeholder detection bypass / out-of-bounds write in _injectAndExecuteCall | outcome: None
+- B-D01 pullAndExecute/injectSweepAndCall steal a third party's standing approval to the router | outcome: None
+- B-D02 _validateRouterCall allowFailure check can be bypassed by an abi.decode vs calldata-decode divergence | outcome: None
+- B-D03 Tstorish _tstoreSupport (slot 0) collides with Sequence wallet storage during delegatecall | outcome: None
+- B-D04 Cross-function reentrancy in TrailsIntentEntrypoint via malicious token | outcome: None
+- D-D01 Tstorish _tstoreSupport (slot 0) colliding with wallet storage (F-25) | outcome: None
+- D-D02 Persistent sstore sentinel reused by a later operation (F-10/F-19) to pass validateOpHashAndSweep after a failed leg | outcome: lead-with-observation
+- D-D03 Gas starvation leaving the refund itself unexecuted while the nonce is consumed (stuck funds) | outcome: lead-with-observation
+- D-D04 Persistent router->attacker allowance (set through execute) used to take a later user's tokens mid-flight | outcome: lead-with-observation
+- N-notes-b.md:11 B-S (seen-low): zero-address burn, locked ETH in ERC20 branch, entire-balance fee sweep, FoT misaccounting, permit front-run DoS, destinatio | outcome: lead-with-observation
+- N-notes-b.md:12 dropped: third-party standing-approval theft via pullAndExecute/injectSweepAndCall is DISPROVEN (they pull from msg.sender's own balance); t | outcome: lead-with-observation
+- N-notes-b.md:14 memory check: I did not recall or use any judged report, findings list or discussion of this specific contest; analysis is from the code, th | outcome: lead-with-observation
+- N-notes-d.md:15 D-D02: stale sstore sentinel reuse: no path to a repeated opHash. | outcome: lead-with-observation
+- N-notes-d.md:16 D-D03: gas starvation leaving funds stuck: not observed in the scan, only full revert or completed refund. | outcome: lead-with-observation
+- N-notes-d.md:17 D-D04: router->attacker allowance backdoor for mid-flight theft: no callback in a committed payload; not tested. | outcome: lead-with-observation

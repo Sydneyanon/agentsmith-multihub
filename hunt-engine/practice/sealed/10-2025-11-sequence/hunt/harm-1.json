@@ -1,0 +1,102 @@
+[
+ {
+  "claim_id": "A-01",
+  "harm": "asserted",
+  "amount": "1000000000",
+  "unit": "USDC wei (1000e6)",
+  "share_of": "100% of the victim's 1000e6 balance approved to the router",
+  "test_file": "test/review/A/AClaims.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-1-A.log",
+  "note": "asserted: attacker takes the user's full 1000e6 USDC (100% of the approved balance) via router.execute"
+ },
+ {
+  "claim_id": "A-02",
+  "harm": "asserted",
+  "amount": "10000000",
+  "unit": "USDC wei (10e6)",
+  "share_of": "1% of the wallet's 1000e6 deposit (the whole fee remainder)",
+  "test_file": "test/review/A/AClaims.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-1-A.log",
+  "note": "asserted: outsider drains the 10e6 remainder stranded in the router (1% of the 1000e6 deposit)"
+ },
+ {
+  "claim_id": "B-01",
+  "harm": "asserted",
+  "amount": "1000000000",
+  "unit": "token wei (1000e6)",
+  "share_of": "100% of the router's 1000e6 token balance",
+  "test_file": "test/review/B/BRouter.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-1-B.log",
+  "note": "asserted: attacker EOA takes the router's full 1000e6 balance via injectAndCall"
+ },
+ {
+  "claim_id": "D-01",
+  "harm": "asserted",
+  "amount": "5000000",
+  "unit": "USDT wei (5e6) per victim intent",
+  "share_of": "5e6 of each victim's 1005e6 funding (~0.5%), 100% of the fee, charged with nothing bridged; 3 victims = 15e6",
+  "test_file": "test/review/D/DChain.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-1-D.log",
+  "note": "asserted: each later user pays the 5e6 fee (~0.5% of 1005e6) for a bridge that never happens; poison persists"
+ },
+ {
+  "claim_id": "A-S02",
+  "harm": "asserted",
+  "amount": "5000000",
+  "unit": "USDC wei (5e6) per intent",
+  "share_of": "100% of the 5e6 fee owed to the fee collector (~0.5% of the 1005e6 wallet funding)",
+  "test_file": "test/review/P1/P1Router.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-1-P1.log",
+  "note": "asserted: fee collector receives 0 of the 5e6 fee per intent; an outsider takes the 5e6"
+ },
+ {
+  "claim_id": "D-S02",
+  "harm": "added",
+  "amount": "1000000000",
+  "unit": "USDC wei (1000e6)",
+  "share_of": "100% of the user's 1000e6 deposit",
+  "test_file": "test/review/P1/P1Router.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-1-P1.log",
+  "note": "added: 1000e6 (100% of the deposit) locked in the consumed intent wallet; recovery payload, re-run, direct router sweep/refundAndSweep, selfExecute and updateImageHash all fail"
+ },
+ {
+  "claim_id": "A-S01",
+  "harm": "not_shown",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P1/P1Router.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-1-P1.log",
+  "note": "not shown (no loss in amounts: the direct caller only moves its own tokens; the test shows a victim's standing approval is not pulled; theft impact is A-01/A-02)"
+ },
+ {
+  "claim_id": "A-S05",
+  "harm": "asserted",
+  "amount": "1000000",
+  "unit": "token wei (1e6) per deposit",
+  "share_of": "1% of the 100e6 deposit (100% of the signed fee not collected)",
+  "test_file": "test/review/P1/P1Entrypoint.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-1-P1.log",
+  "note": "asserted: signed 1e6 fee (1% of the 100e6 deposit) not charged on each path; 1e6 allowance left on the entrypoint"
+ },
+ {
+  "claim_id": "A-S07",
+  "harm": "not_shown",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "test/review/P1/P1Router.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-1-P1.log",
+  "note": "not shown (no funds at stake: one leftover storage slot per intent; replay is blocked by the wallet nonce)"
+ },
+ {
+  "claim_id": "B-S01",
+  "harm": "asserted",
+  "amount": "1000000000000000000",
+  "unit": "wei (1 ether) per call",
+  "share_of": "100% of the intent wallet's 1 ether balance (2 ether across the two calls)",
+  "test_file": "test/review/P1/P1Router.t.sol",
+  "replay_log": "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013/hunt/harm-1-P1.log",
+  "note": "asserted: 1 ether (100% of the wallet balance) burned to address(0) per sweep/refund with a zero recipient"
+ }
+]

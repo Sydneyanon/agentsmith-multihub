@@ -1,0 +1,30 @@
+[
+ {
+  "source": "deps-b.json",
+  "dependency": "Multicall3 address presence on every target chain",
+  "assumes": "The canonical Multicall3 is deployed at 0xcA11... on every chain the router runs on; delegatecall to an address with no code returns success=true with empty returndata.",
+  "where": "TrailsRouter immutable MULTICALL3 line 27",
+  "missing_fact": "No in-repo guarantee. If Multicall3 is absent, MULTICALL3.delegatecall(data) succeeds (call to empty code returns true) and `abi.decode(returnData,(Result[]))` reverts on empty data; funds already pulled into the router would then be stranded (and drainable per B-01). Canonical Multicall3 is in fact deployed on all mainstream chains."
+ },
+ {
+  "source": "deps-b.json",
+  "dependency": "Tstorish (tstore/sstore abstraction)",
+  "assumes": "_setTstorish/_getTstorish write/read the same namespaced slot consistently, and the slot does not collide with Sequence wallet storage when run via delegatecall.",
+  "where": "TrailsRouterShim.handleSequenceDelegateCall _setTstorish line 61; TrailsRouter.validateOpHashAndSweep _getTstorish line 205",
+  "missing_fact": "lib/tstorish/src/Tstorish.sol: function pointers are immutables fixed at each contract's own deployment (same chain -> shim and router pick the same tstore-or-sstore mode). On non-Cancun chains the fallback path reads bool _tstoreSupport at storage slot 0 of the Tstorish layout, which in delegatecall is WALLET slot 0; whether that collides with wallet state is not verifiable in scope."
+ },
+ {
+  "source": "deps-d.json",
+  "dependency": "Multicall3 at 0xcA11bde05977b3631167028862bE2a173976CA11",
+  "assumes": "Deployed on every chain; aggregate3Value reverts on a failed sub-call with allowFailure=false and requires msg.value == sum(values).",
+  "where": "TrailsRouter.sol:27,61,97",
+  "missing_fact": "lib/forge-std/src/interfaces/IMulticall3.sol for the ABI; behaviour from the canonical source as copied in DBase.sol. Deployment per chain not in repo."
+ },
+ {
+  "source": "deps-d.json",
+  "dependency": "Relayer trigger and backend payload construction (off-chain)",
+  "assumes": "Relayer executes only after the real fill; backend sets approvals, gas limits and fallback flags safely.",
+  "where": "all flows",
+  "missing_fact": "Quantstamp report, Operational Considerations: 'The relayer needs to trigger execution of intent operations'; 'The backend is trusted to construct valid and user-favorable calldata'. No source."
+ }
+]

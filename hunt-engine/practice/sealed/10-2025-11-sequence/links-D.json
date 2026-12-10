@@ -1,0 +1,350 @@
+{
+ "by": "D",
+ "facts": [
+  {
+   "id": "F-01",
+   "next": "spend any allowance given to the router",
+   "combines_with": "intent wallets must approve the router for pulls; late funds reaching such a wallet",
+   "last_in_line": "the wallet owner whose late refund or second deposit is taken",
+   "repeat": "every wallet that ever approved stays exposed",
+   "result": "restates A-01"
+  },
+  {
+   "id": "F-02",
+   "next": "take any remainder left in the router",
+   "combines_with": "fee remainder or bridge refund after a pull leg",
+   "last_in_line": "fee collector or the user owed the refund",
+   "repeat": "every pull leg with a remainder",
+   "result": "restates A-02"
+  },
+  {
+   "id": "F-03",
+   "next": "run arbitrary calls as the router, including approve",
+   "combines_with": "USDT non-zero approve rule plus the documented approval step",
+   "last_in_line": "every later USDT user: origin leg fails, fee still taken",
+   "repeat": "poison survives failed attempts; can be re-set after a reset",
+   "result": "D-01"
+  },
+  {
+   "id": "F-04",
+   "next": "call the injector directly with own funds",
+   "combines_with": "nothing beyond F-03",
+   "last_in_line": "nobody else",
+   "repeat": "no growth",
+   "result": "no chain"
+  },
+  {
+   "id": "F-05",
+   "next": "fee stays in router on pull legs",
+   "combines_with": "F-02",
+   "last_in_line": "fee collector gets 0",
+   "repeat": "every ERC20 pull leg",
+   "result": "restates A-02"
+  },
+  {
+   "id": "F-06",
+   "next": "leave ETH in the router",
+   "combines_with": "F-02",
+   "last_in_line": "the sender of the stray value",
+   "repeat": "per mistake",
+   "result": "restates A-02; same as F-13"
+  },
+  {
+   "id": "F-07",
+   "next": "nothing new; recipients come from the payload",
+   "combines_with": "a second asset in the wallet (D-S06)",
+   "last_in_line": "user missing the second asset",
+   "repeat": "per failed two-asset leg",
+   "result": "seen D-S06"
+  },
+  {
+   "id": "F-08",
+   "next": "leftover allowance equal to the fee",
+   "combines_with": "needs a new user signature",
+   "last_in_line": "nobody",
+   "repeat": "no growth",
+   "result": "sound, test_DS08"
+  },
+  {
+   "id": "F-09",
+   "next": "nothing; transfer reverts",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-10",
+   "next": "stale sentinel in wallet storage",
+   "combines_with": "would need the same opHash twice; nonce prevents it",
+   "last_in_line": "nobody",
+   "repeat": "one slot per intent",
+   "result": "dropped D-D02"
+  },
+  {
+   "id": "F-11",
+   "next": "nothing; allowFailure=false enforced",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-12",
+   "next": "burn on zero address",
+   "combines_with": "backend mistake only",
+   "last_in_line": "the user",
+   "repeat": "per mistake",
+   "result": "no chain"
+  },
+  {
+   "id": "F-13",
+   "next": "same as F-06",
+   "combines_with": "F-02",
+   "last_in_line": "sender",
+   "repeat": "per mistake",
+   "result": "restates A-02"
+  },
+  {
+   "id": "F-14",
+   "next": "everything left in the wallet goes to the fee collector",
+   "combines_with": "any forced failure of the origin leg (D-01, D-S01, D-S04) still pays the fee",
+   "last_in_line": "the user: fee for nothing",
+   "repeat": "every forced failure",
+   "result": "link in D-01"
+  },
+  {
+   "id": "F-15",
+   "next": "under-delivery with FoT tokens",
+   "combines_with": "encoded amounts then fail and fall back",
+   "last_in_line": "user gets refund minus token fee",
+   "repeat": "per FoT intent",
+   "result": "no new chain"
+  },
+  {
+   "id": "F-16",
+   "next": "deposit tx reverts",
+   "combines_with": "intent still completable via depositToIntent",
+   "last_in_line": "relayer must resubmit",
+   "repeat": "per deposit",
+   "result": "seen D-S07"
+  },
+  {
+   "id": "F-17",
+   "next": "change the injected amount with dust",
+   "combines_with": "relayer executing on the dust alone",
+   "last_in_line": "user whose real fill is left behind",
+   "repeat": "per intent, 1 wei each",
+   "result": "seen D-S03 / D-S02"
+  },
+  {
+   "id": "F-18",
+   "next": "block a sweep with a reverting recipient",
+   "combines_with": "fee collector rejecting arms the refund on success",
+   "last_in_line": "fee collector",
+   "repeat": "per intent",
+   "result": "seen D-S05; link in D-01 (failure is surfaced, not handled)"
+  },
+  {
+   "id": "F-19",
+   "next": "same as F-10",
+   "combines_with": "same",
+   "last_in_line": "nobody",
+   "repeat": "same",
+   "result": "dropped D-D02"
+  },
+  {
+   "id": "F-20",
+   "next": "nothing without a keccak collision",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-21",
+   "next": "nothing; sentinel is per wallet",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-22",
+   "next": "nothing; bounds and placeholder checked",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-23",
+   "next": "pull only own funds",
+   "combines_with": "but execute can spend third-party approvals (A-01)",
+   "last_in_line": "see F-01",
+   "repeat": "see F-01",
+   "result": "restates A-01"
+  },
+  {
+   "id": "F-24",
+   "next": "nothing; same bytes decoded both sides",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-25",
+   "next": "nothing; wallet slot 0 is unused",
+   "combines_with": "checked in lib and by test",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "sound, dropped D-D01"
+  },
+  {
+   "id": "F-26",
+   "next": "nothing; guard plus state before calls",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-27",
+   "next": "move user tokens only as signed",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-28",
+   "next": "duplicate of F-27",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-29",
+   "next": "move user tokens only as signed, permit can be front-run",
+   "combines_with": "F-16",
+   "last_in_line": "relayer",
+   "repeat": "per deposit",
+   "result": "seen D-S07"
+  },
+  {
+   "id": "F-30",
+   "next": "duplicate of F-29",
+   "combines_with": "F-16",
+   "last_in_line": "relayer",
+   "repeat": "per deposit",
+   "result": "seen D-S07"
+  },
+  {
+   "id": "F-31",
+   "next": "ETH to payload-chosen recipients",
+   "combines_with": "rejecting fee collector (D-S05)",
+   "last_in_line": "fee collector",
+   "repeat": "per intent",
+   "result": "seen D-S05"
+  },
+  {
+   "id": "F-32",
+   "next": "pull depends on live balance",
+   "combines_with": "dust donation with exact approval",
+   "last_in_line": "user: leg fails",
+   "repeat": "1 wei per intent",
+   "result": "seen D-S01"
+  },
+  {
+   "id": "F-33",
+   "next": "zero balance reverts, any dust passes",
+   "combines_with": "dust-triggered execution",
+   "last_in_line": "user's real fill",
+   "repeat": "1 wei per intent",
+   "result": "seen D-S03"
+  },
+  {
+   "id": "F-34",
+   "next": "same as F-33 in wallet context",
+   "combines_with": "same",
+   "last_in_line": "same",
+   "repeat": "same",
+   "result": "seen D-S03"
+  },
+  {
+   "id": "F-35",
+   "next": "zero balance reverts",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-36",
+   "next": "selector stays zero for short data and reverts",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-37",
+   "next": "nothing; nonReentrant and state first",
+   "combines_with": "none",
+   "last_in_line": "nobody",
+   "repeat": "none",
+   "result": "no chain"
+  },
+  {
+   "id": "F-38",
+   "next": "aim router calls at any token",
+   "combines_with": "approve instead of transfer: persistent allowance state",
+   "last_in_line": "later users of that token",
+   "repeat": "standing until reset",
+   "result": "D-01"
+  }
+ ],
+ "chains": [
+  {
+   "claim": "D-01",
+   "links": [
+    "F-03",
+    "F-38",
+    "F-14",
+    "F-18"
+   ],
+   "end_impact": "origin leg of every later USDT intent blocked; fee taken for nothing",
+   "test": "test_D01_routerAllowancePoisoning_blocksUsdtOriginLeg_feeStillTaken",
+   "result": "PASS"
+  }
+ ],
+ "unproven_chains": [
+  {
+   "chain": "F-17 + F-33 + single-use nonce: dust makes the relayer execute early, real fill stranded",
+   "failed_link": "what the off-chain relayer treats as arrival of funds (not in scope, not documented); on-chain part passes in test_DS03",
+   "seen": "D-S03"
+  },
+  {
+   "chain": "zero-balance sweep + single-use nonce: outsider executes the destination payload before the fill",
+   "failed_link": "outsider obtaining the payload before the relayer broadcasts it; on-chain part passes in test_DS02",
+   "seen": "D-S02"
+  },
+  {
+   "chain": "F-32 + exact approval + F-14: 1-wei donation fails every ERC20 origin leg",
+   "failed_link": "whether the backend approves the exact deposit or max; passes under exact approval in test_DS01",
+   "seen": "D-S01"
+  },
+  {
+   "chain": "gas starvation + IGNORE + F-14: submitter forces the fee-charging refund path",
+   "failed_link": "needs a route of roughly 2M gas; fails (tx reverts) at about 0.5M in test_DS04",
+   "seen": "D-S04"
+  },
+  {
+   "chain": "F-10/F-19 stale sstore sentinel lets a fee sweep pass after a failed leg",
+   "failed_link": "no way to get the same opHash twice",
+   "seen": "D-D02"
+  }
+ ]
+}

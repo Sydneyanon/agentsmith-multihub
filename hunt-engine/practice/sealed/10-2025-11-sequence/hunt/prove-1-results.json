@@ -1,0 +1,232 @@
+[
+ {
+  "id": "A-S01",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Router.t.sol::test_AS01_injectSweepAndCall_directEoaCallSucceeds",
+  "observed": "A plain EOA calls router.injectSweepAndCall directly (ERC20 and native) and it executes: 500e6 USDC pulled from the caller and transferred to a chosen sink, 1 ETH forwarded; sweep reverts NotDelegateCall in the same setting. The entry only pulls balanceOf(msg.sender): a victim with a max approval to the router is NOT touched (reverts NoTokensToSweep). Original test_A03 also replayed.",
+  "claim": {
+   "title": "injectSweepAndCall lacks onlyDelegatecall, breaking the README invariant that direct router calls revert",
+   "severity": "Low",
+   "contract": "TrailsRouter",
+   "functions": "injectSweepAndCall",
+   "condition": "any EOA calls the singleton router directly",
+   "root_cause": "no onlyDelegatecall modifier on injectSweepAndCall (also execute/pullAndExecute/injectAndCall)",
+   "harm": "invariant broken; caller can only move its own funds via this entry (500e6 own USDC routed), theft impact belongs to A-01/A-02"
+  }
+ },
+ {
+  "id": "A-S02",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Router.t.sol::test_AS02_pullAndExecute_feeCollectorGetsZero_remainderStrandedAndTaken",
+  "observed": "Real wallet, FLOW.md origin leg with pullAndExecute (wallet approves router DEPOSIT+FEE, holds 1005e6, bridges 1000e6): tx succeeds, bridge gets 1000e6, validateOpHashAndSweep sweeps the now-empty wallet so feeCollector receives 0, 5e6 sits in the shared router and an outsider takes it with injectAndCall (attacker +5e6). Control with pullAmountAndExecute(DEPOSIT): collector receives 5e6.",
+  "claim": {
+   "title": "pullAndExecute moves the fee remainder into the shared router, so the success-path fee sweep collects 0 and the fee is taken by any outsider",
+   "severity": "Medium",
+   "contract": "TrailsRouter",
+   "functions": "pullAndExecute, validateOpHashAndSweep, sweep, injectAndCall",
+   "condition": "origin leg uses pullAndExecute (documented in FLOW.md) and the wallet's approval to the router covers its whole balance",
+   "root_cause": "pullAndExecute pulls balanceOf(wallet) into the router, while the fee sweep runs in wallet context and sweeps the wallet",
+   "harm": "fee collector receives 0 of a 5e6 fee per intent; the 5e6 is taken by an outsider"
+  }
+ },
+ {
+  "id": "A-S03",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/P1Router.t.sol::test_AS03_BS02_ethWithErc20Branch_revertsNotLocked",
+  "observed": "ETH sent with the ERC20 branch is not left in the router: Multicall3 is delegatecalled and sees the router's msg.value, so aggregate3Value's msg.value == sum(values) check reverts the whole call (direct pullAndExecute and pullAmountAndExecute both revert; via real wallet+shim with callValue 0.5 ETH the leg fails, refund path runs, 0.5 ETH stays in the wallet, router balance 0). ETH is only accepted when sub-calls consume it exactly. No other wrong behaviour seen (ETH in the router only arises from target refunds, already A-02).",
+  "claim": null
+ },
+ {
+  "id": "A-S04",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/P1Router.t.sol::test_AS04_refundAndSweep_capped_noOverSweep",
+  "observed": "balance 600e6 < refund 1000e6: user receives 600e6, sweep recipient 0. balance 150e6 > refund 100e6: user 100e6, sweep recipient only the 50e6 excess. No over-sweep.",
+  "claim": null
+ },
+ {
+  "id": "A-S05",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Entrypoint.t.sol::test_AS05_zeroCollector_feeSilentlySkipped",
+  "observed": "Signed intent with feeAmount 1e6 and feeCollector 0: depositToIntent and depositToIntentWithPermit both succeed, no fee charged, no FeePaid, and a 1e6 allowance to the entrypoint is left (permit path permits amount+fee).",
+  "claim": {
+   "title": "Signed nonzero fee silently skipped when feeCollector is zero, leaving a dangling allowance",
+   "severity": "Low",
+   "contract": "TrailsIntentEntrypoint",
+   "functions": "depositToIntent, depositToIntentWithPermit",
+   "condition": "intent signed with feeAmount>0 and feeCollector==address(0)",
+   "root_cause": "fee branch requires feeCollector!=0 but no revert on the inconsistent pair",
+   "harm": "fee of 1e6 not collected; 1e6 allowance left on the entrypoint (not spendable without a new user signature)"
+  }
+ },
+ {
+  "id": "A-S06",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/P1Entrypoint.t.sol::test_AS06_uncheckedSumWraps_butTransferReverts",
+  "observed": "amount 100e6, feeAmount 2^256-50: amount+fee wraps to 100e6-50, PermitAmountMismatch is bypassed, but permit() overwrites the allowance to the wrapped (smaller) value, so safeTransferFrom(amount) reverts ERC20InsufficientAllowance (with collector 0 and with a real collector, even with a pre-existing max approval). Nothing moves, intent nonce not consumed. Only effect: the mismatch check itself is bypassable; no harm.",
+  "claim": null
+ },
+ {
+  "id": "A-S07",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Router.t.sol::test_AS07_BS08_sstoreFallback_sentinelPersists",
+  "observed": "Router and shim deployed with evm=shanghai (Tstorish chooses sstore fallback); real-wallet native origin leg succeeds, fee 0.01 ETH collected, and successSlot(opHash) == 1 remains in the wallet's persistent storage after the tx (tstore build control: 0). Wallet slot 0 untouched. Re-running the payload fails on the nonce, so the stale sentinel was not reusable; no exploit found.",
+  "claim": {
+   "title": "Success sentinel persists in intent-wallet storage on chains without TSTORE",
+   "severity": "Low",
+   "contract": "TrailsRouterShim / TrailsRouter (Tstorish)",
+   "functions": "handleSequenceDelegateCall, validateOpHashAndSweep",
+   "condition": "router/shim deployed on a chain without TSTORE",
+   "root_cause": "_setTstorish falls back to SSTORE and nothing calls _clearTstorish",
+   "harm": "1 permanent storage slot per intent; no fund impact shown (replay blocked by wallet nonce)"
+  }
+ },
+ {
+  "id": "A-S08",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/P1Router.t.sol::test_AS08_multicallFailureCannotBeSilent",
+  "observed": "allowFailure=true rejected (AllowFailureMustBeFalse(0)); a non-canonical bool (2) in allowFailure is rejected by abi.decode in _validateRouterCall (call reverts although the sub-call fails, which a nonzero flag would have ignored in Multicall3); a failing sub-call with allowFailure=false reverts the whole execute. A failed sub-call cannot be silent.",
+  "claim": null
+ },
+ {
+  "id": "B-S01",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Router.t.sol::test_BS01_zeroRecipient_burnsNative",
+  "observed": "Real wallet: sweep(address(0), address(0)) succeeds and sends 1 ETH to address(0); refundAndSweep with refundRecipient 0 also burns 1 ETH. ERC20 (OZ) sweep to address(0) reverts ERC20InvalidReceiver and funds stay.",
+  "claim": {
+   "title": "Native sweep/refund to address(0) is accepted and burns the funds",
+   "severity": "Low",
+   "contract": "TrailsRouter",
+   "functions": "sweep, refundAndSweep, _transferNative",
+   "condition": "signed payload carries a zero recipient (backend/user mistake)",
+   "root_cause": "no recipient != address(0) check",
+   "harm": "1 ETH burned per call in the test"
+  }
+ },
+ {
+  "id": "B-S02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/P1Router.t.sol::test_AS03_BS02_ethWithErc20Branch_revertsNotLocked",
+  "observed": "Same as A-S03: pullAndExecute{value:1 ETH}(usdc,...) and pullAmountAndExecute{value:1 ETH}(usdc,...) revert (Multicall3 value-mismatch check runs on the router's msg.value via delegatecall); router balance stays 0; via wallet+shim the ETH stays in the wallet.",
+  "claim": null
+ },
+ {
+  "id": "B-S03",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Router.t.sol::test_BS03_feeSweepTakesWholeRemainder",
+  "observed": "Wallet over-funded with 1500e6 (deposit 1000e6 + fee 5e6 + 495e6 excess): bridge gets 1000e6, feeCollector receives 500e6 (fee + all excess), user 0.",
+  "claim": {
+   "title": "Success-path fee sweep has no cap: any over-funding of the intent address goes to the fee collector",
+   "severity": "Low",
+   "contract": "TrailsRouter",
+   "functions": "validateOpHashAndSweep, sweep",
+   "condition": "user (or anyone) sends more than deposit+fee to the origin intent address",
+   "root_cause": "fee = whole remaining wallet balance, no bound (documented design)",
+   "harm": "user loses 495e6 excess to the fee collector in the test"
+  }
+ },
+ {
+  "id": "B-S04",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Entrypoint.t.sol::test_BS04_feeOnTransfer_underDelivers_eventOverstates",
+  "observed": "1% FoT token: depositToIntent emits IntentDeposit(amount=100e6) while the intent address receives 99e6; collector receives 9.9e6 of a signed 10e6 fee; user debited 110e6.",
+  "claim": {
+   "title": "Fee-on-transfer tokens: intent under-funded and IntentDeposit overstates the amount",
+   "severity": "Low",
+   "contract": "TrailsIntentEntrypoint",
+   "functions": "depositToIntent, depositToIntentWithPermit",
+   "condition": "token charges a transfer fee",
+   "root_cause": "amounts are not measured by balance delta",
+   "harm": "intent receives 99e6 vs 100e6 emitted (1%)"
+  }
+ },
+ {
+  "id": "B-S05",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Entrypoint.t.sol::test_BS05_permitFrontRun_revertsDeposit",
+  "observed": "Attacker submits the user's permit first; depositToIntentWithPermit reverts, intent nonce not consumed, intent address 0; the same intent then completes through depositToIntent with the allowance the front-runner set.",
+  "claim": {
+   "title": "Permit front-run makes depositToIntentWithPermit revert",
+   "severity": "Low",
+   "contract": "TrailsIntentEntrypoint",
+   "functions": "depositToIntentWithPermit",
+   "condition": "observer replays the permit signature from the mempool",
+   "root_cause": "permit() call not wrapped in try/catch with allowance check",
+   "harm": "deposit tx reverts (gas lost); recoverable via depositToIntent, no funds lost"
+  }
+ },
+ {
+  "id": "B-S06",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Router.t.sol::test_BS06_dustChangesInjectedAmount_exactTargetFails_fallbackSweep",
+  "observed": "Destination payload injectAndCall(exact-price sale, 1000e6) + fallback sweep(user). Control: purchase made. After a 1-wei pre-send, injectAndCall injects 1000e6+1, the exact-price target reverts, fallback sweeps 1000e6+1 to the user; the intended action never happens.",
+  "claim": {
+   "title": "Dust pre-send to destination intent wallet changes the injected amount and makes exact-amount actions fail",
+   "severity": "Low",
+   "contract": "TrailsRouter",
+   "functions": "injectAndCall, _injectAndCallDelegated",
+   "condition": "destination target requires an exact amount; attacker sends 1 wei before execution",
+   "root_cause": "injected amount = live wallet balance",
+   "harm": "intended action (1000e6 purchase) fails for a 1-wei cost; user refunded on destination, no loss"
+  }
+ },
+ {
+  "id": "B-S07",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Router.t.sol::test_BS07_rejectingRecipient_blocksRefund_fundsStayInWallet",
+  "observed": "Refund recipient that rejects ETH + documented revert-on-error refundAndSweep fallback: whole intent tx reverts on every attempt and 1 ETH stays in the intent wallet. USDT-style no-return token sweeps fine (SafeERC20).",
+  "claim": {
+   "title": "Refund to a recipient that rejects ETH reverts the whole intent tx, leaving funds in the intent wallet",
+   "severity": "Low",
+   "contract": "TrailsRouter",
+   "functions": "refundAndSweep, _transferNative",
+   "condition": "refund recipient is a contract that cannot receive ETH (user-chosen)",
+   "root_cause": "native transfer failure reverts with no fallback",
+   "harm": "1 ETH stuck in the intent wallet in the test"
+  }
+ },
+ {
+  "id": "B-S08",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Router.t.sol::test_AS07_BS08_sstoreFallback_sentinelPersists",
+  "observed": "Same as A-S07: with the sstore fallback the sentinel slot stays 1 in wallet storage after the tx; replay blocked by nonce; no exploit.",
+  "claim": {
+   "title": "Success sentinel persists in intent-wallet storage on chains without TSTORE",
+   "severity": "Low",
+   "contract": "TrailsRouterShim / TrailsRouter (Tstorish)",
+   "functions": "handleSequenceDelegateCall, validateOpHashAndSweep",
+   "condition": "router/shim deployed on a chain without TSTORE",
+   "root_cause": "SSTORE fallback with no _clearTstorish",
+   "harm": "1 permanent storage slot per intent; no fund impact shown"
+  }
+ },
+ {
+  "id": "D-S01",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Router.t.sol::test_DS01_replay_dustDonation_breaksPullAndExecute_whenApprovalIsExact",
+  "observed": "Original test_DS01 replayed and reproduced in P1: with an exact DEPOSIT approval, a 1-wei donation makes pullAndExecute pull 1000e6+1 > allowance; bridge 0, user refunded 1000e6 on origin, the 1 wei goes to the fee collector. Control without donation bridges 1000e6.",
+  "claim": {
+   "title": "1-wei donation to origin intent wallet makes pullAndExecute fail when the router approval is exact",
+   "severity": "Low",
+   "contract": "TrailsRouter",
+   "functions": "pullAndExecute",
+   "condition": "wallet approves the router exactly the deposit; attacker donates 1 wei before execution",
+   "root_cause": "pullAndExecute pulls balanceOf(msg.sender) instead of an approved/committed amount",
+   "harm": "bridge of 1000e6 blocked for a 1-wei cost; user refunded on origin"
+  }
+ },
+ {
+  "id": "D-S02",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Router.t.sol::test_DS02_replay_executionBeforeFundsArrive_consumesIntent_lateFundsStay",
+  "observed": "Original test_DS02 replayed and reproduced in P1: destination payload executed (by anyone holding it) before the fill succeeds (injectAndCall NoTokensToSweep ignored, sweep of 0 is a no-op), nonce consumed; the 1000e6 that arrives later stays in the intent wallet and the payload reverts on re-execution; vault 0, user 0.",
+  "claim": {
+   "title": "Destination payload executed before the bridge fill consumes the single-use intent and strands the later funds",
+   "severity": "Medium",
+   "contract": "TrailsRouter",
+   "functions": "injectAndCall, sweep (handleSequenceDelegateCall)",
+   "condition": "executor holds the payload and runs it before the bridged funds arrive",
+   "root_cause": "zero balance makes injectAndCall fail under IGNORE and sweep a silent no-op, so the run succeeds and consumes the nonce",
+   "harm": "1000e6 stuck in the consumed intent wallet (recovery depends on out-of-scope wallet config)"
+  }
+ }
+]

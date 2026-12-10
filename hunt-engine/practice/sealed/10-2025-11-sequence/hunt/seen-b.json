@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Zero-address recipient/target in sweep, refundAndSweep, injectSweepAndCall burns funds",
+    "where": "TrailsRouter.sweep/refundAndSweep/_transferNative/_transferERC20",
+    "why": "Recipient/target are never checked != address(0). In the signed flow these come from user-authorized calldata, so loss requires a backend/user mistake. Reported by V12 (Low). Tested effect is irreversible burn; no attacker gain. Low."
+  },
+  {
+    "title": "Locked ETH when pullAndExecute/pullAmountAndExecute is called in the ERC20 branch with msg.value>0",
+    "where": "TrailsRouter.pullAndExecute line 67, pullAmountAndExecute line 85",
+    "why": "ERC20 branch ignores msg.value, leaving ETH in the router. It is then drainable by anyone (see B-01), so no permanent lock, but the accidental deposit is a user error. V12 Low."
+  },
+  {
+    "title": "Fee sweep takes the ENTIRE remaining balance, not a bounded fee amount",
+    "where": "TrailsRouter.validateOpHashAndSweep -> sweep(token, feeCollector)",
+    "why": "On the origin success path the whole wallet remainder is swept to feeCollector; there is no fee cap on-chain. Documented design ('fees are taken from whatever's left after bridging') and the sweep target is in the user-signed payload, so authorized. Checked -> within documented behaviour, Low/informational."
+  },
+  {
+    "title": "fee-on-transfer token under-delivers in depositToIntent / injectAndCall, events overstate amounts",
+    "where": "TrailsIntentEntrypoint.depositToIntent line 139, TrailsRouter._injectAndExecuteCall/sweep",
+    "why": "safeTransferFrom(user, intentAddress, amount) and sweep emit/assume the pre-transfer amount; FoT tokens deliver less, so downstream injected amount and emitted Sweep/IntentDeposit values are off. V12 Low; no direct attacker profit, only accounting drift."
+  },
+  {
+    "title": "ERC-2612 permit front-running griefs depositToIntentWithPermit",
+    "where": "TrailsIntentEntrypoint.depositToIntentWithPermit line 109",
+    "why": "An observer can submit the user's permit (user,entrypoint,permitAmount,deadline,v,r,s) directly to the token first; the inner permit() then reverts on the consumed nonce and the whole deposit reverts. Recoverable: the permit already set the allowance, so the user/relayer can fall back to depositToIntent. DoS-only, well-known permit pattern. Low."
+  },
+  {
+    "title": "Destination injectAndCall uses live wallet balance; a griefer can pre-send dust to change the injected amount",
+    "where": "TrailsRouter.injectAndCall / _injectAndCallDelegated line 319 (_getSelfBalance)",
+    "why": "Anyone can transfer extra tokens/ETH to the counterfactual destination intent wallet before execution, changing callerBalance so the injected amount no longer matches a swap minOut / exact-price mint, forcing the protocol call to revert and falling back to sweep(user). Funds are refunded on the destination chain (no loss), the intended action just fails. README area E flags destination non-atomicity/MEV as known. Low griefing."
+  },
+  {
+    "title": "DoS: a reverting recipient or non-standard token blocks sweep/refundAndSweep",
+    "where": "TrailsRouter._transferNative line 275, _transferERC20 line 281",
+    "why": "Transfers bubble up reverts with no fallback, so a malicious recipient contract or token can brick the sweep/refund step. In the signed flow the recipient is user-chosen; a wallet is single-use. V12 Low."
+  },
+  {
+    "title": "Sentinel written via SSTORE fallback is never cleared on non-Cancun chains",
+    "where": "TrailsRouterShim.handleSequenceDelegateCall line 61 (_setTstorish), TrailsRouter.validateOpHashAndSweep",
+    "why": "On chains without TSTORE, Tstorish falls back to SSTORE, so successSlot(opHash) persists in the wallet's storage after the tx. Harmless because each intent wallet is single-use and opHash is unique per payload, but it is unbounded persistent state. Checked -> sound given single-use wallets."
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "claim_id": "D-S02",
+    "ask": "show that the destination payload and signature are public (e.g. revealed on the origin chain) before the bridge fill, and that the production intent configuration has no user-recovery leaf",
+    "result": "could not produce",
+    "new_test": "test/review/R1/R1Strengthen.t.sol::test_DS02_R1_originChainRevealsOnlyDestAddress_notPayload",
+    "what_the_test_shows": "The production intent configuration appears nowhere in the code (src/), the sponsor docs (FLOW.md, README.md, SAPIENT_SIGNER.md, TrailsEntrypointV2.md), the contest README or the SDK guide. The only configuration available is the test's own single any-address-subdigest leaf, so we cannot show there is no recovery leaf. On the public-payload half, the evidence points the other way: in that model the signature is just the payload digest, so it needs no key, but the origin leg (1540 bytes of calldata, 9 logs) contains only the 20-byte destination intent address. It does not contain the destination digest, the packed payload, the injectAndCall data or the vault target, and the address is a hash commitment, so a variant payload maps to a different address. Nothing public before the fill reveals the destination payload."
+  },
+  {
+    "claim_id": "D-S04",
+    "ask": "assert a loss beyond the quoted fee, or show the forced failure cannot be avoided by resubmission",
+    "result": "met",
+    "new_test": "test/review/R1/R1Strengthen.t.sol::test_DS04_R1_forcedRefund_resubmissionCannotUndo_feeEqualsQuote",
+    "what_the_test_shows": "Met only on the second limb. With a 1730000 gas cap (bridge burn 5000), the attacker's run bridges 0, refunds 1 ether and charges the 0.01 ether fee. Afterwards both the honest relayer and the user resubmit with unlimited gas, both revert (payload nonce consumed) and the bridge never happens. The first limb is the opposite: the user is out exactly 0.01 ether, which equals the quoted fee an honest run charges (control run: 1 ether bridged, 0.01 ether fee), so the loss beyond the quoted fee is 0 wei."
+  }
+]

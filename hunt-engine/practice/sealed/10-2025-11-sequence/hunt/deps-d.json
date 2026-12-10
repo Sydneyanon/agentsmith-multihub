@@ -1,0 +1,85 @@
+[
+ {
+  "dependency": "ERC20 approve semantics of origin tokens (USDT)",
+  "where": "Multicall3 sub-call token.approve run in router context: TrailsRouter.sol:61,97",
+  "assumes": "An approval made by the router inside one user's multicall is independent of earlier state; approve(spender, amount) always succeeds.",
+  "checked_against": "README area B: 'Uses SafeERC20.forceApprove (for USDT-like tokens)' shows the team knows the non-zero->non-zero rule, but forceApprove is only used in _injectAndExecuteCall (TrailsRouter.sol:364); multicall approvals are raw. UsdtLike in DBase.sol reproduces the rule.",
+  "holds": false,
+  "note": "D-01"
+ },
+ {
+  "dependency": "Sequence v3 Calls._execute (errorFlag / onlyFallback / gas)",
+  "where": "lib/wallet-contracts-v3/src/modules/Calls.sol:62-122 calling TrailsRouter.handleSequenceDelegateCall:216 and TrailsRouterShim.handleSequenceDelegateCall:43",
+  "assumes": "A failed IGNORE call arms exactly the next onlyFallback call; failures only come from the protocol call itself; each call gets enough gas.",
+  "checked_against": "Calls.sol:66-73 'onlyFallback calls only apply when the immediately preceding transaction fails', errorFlag reset before each executed call; :75-78 gas is only checked when call.gasLimit != 0.",
+  "holds": false,
+  "note": "one fallback only (D-S06); a fee-sweep failure arms the refund (D-S05); gas starvation counts as failure (D-S04)"
+ },
+ {
+  "dependency": "Sequence v3 wallet storage layout",
+  "where": "Tstorish._tstoreSupport read in wallet context (TrailsRouter.sol:205, TrailsRouterShim.sol:61)",
+  "assumes": "Wallet slot 0 is never non-zero.",
+  "checked_against": "lib/wallet-contracts-v3/src/Wallet.sol:20-21 (sstore at address()), modules/Storage.sol:11,26 (hashed keys), modules/Implementation.sol:40.",
+  "holds": true
+ },
+ {
+  "dependency": "Sequence v3 nonce / single use",
+  "where": "lib/wallet-contracts-v3/src/modules/Nonce.sol _consumeNonce; Calls.sol:39",
+  "assumes": "A payload runs once, after the funds are in the wallet.",
+  "checked_against": "Nonce.sol: nonce consumed on any successful execute, with no balance condition; TrailsRouter.sweep:155 does nothing on zero balance.",
+  "holds": false,
+  "note": "D-S02, D-S03"
+ },
+ {
+  "dependency": "Multicall3 at 0xcA11bde05977b3631167028862bE2a173976CA11",
+  "where": "TrailsRouter.sol:27,61,97",
+  "assumes": "Deployed on every chain; aggregate3Value reverts on a failed sub-call with allowFailure=false and requires msg.value == sum(values).",
+  "checked_against": "lib/forge-std/src/interfaces/IMulticall3.sol for the ABI; behaviour from the canonical source as copied in DBase.sol. Deployment per chain not in repo.",
+  "holds": "cannot check",
+  "missing_fact": "list of target chains and whether Multicall3 exists on each (D-S10)"
+ },
+ {
+  "dependency": "ERC-2612 permit",
+  "where": "TrailsIntentEntrypoint.sol:109",
+  "assumes": "permit succeeds exactly once for the given signature inside this call.",
+  "checked_against": "lib/openzeppelin-contracts ERC20Permit: anyone may submit the permit first; nonce then mismatches.",
+  "holds": false,
+  "note": "D-S07, recoverable"
+ },
+ {
+  "dependency": "OpenZeppelin SafeERC20 / ECDSA",
+  "where": "TrailsRouter.sol:271,283,364; TrailsIntentEntrypoint.sol:110,114,139,143,204",
+  "assumes": "reverts on failed transfers; recover rejects malleable signatures.",
+  "checked_against": "lib/openzeppelin-contracts SafeERC20.sol and ECDSA.sol (s upper bound, v check).",
+  "holds": true
+ },
+ {
+  "dependency": "Relayer trigger and backend payload construction (off-chain)",
+  "where": "all flows",
+  "assumes": "Relayer executes only after the real fill; backend sets approvals, gas limits and fallback flags safely.",
+  "checked_against": "Quantstamp report, Operational Considerations: 'The relayer needs to trigger execution of intent operations'; 'The backend is trusted to construct valid and user-favorable calldata'. No source.",
+  "holds": "cannot check",
+  "missing_fact": "what the relayer treats as 'funds arrived', whether calls carry gasLimit, exact vs max approval to the router (D-S01, D-S03, D-S04)"
+ },
+ {
+  "dependency": "in-scope call: TrailsRouterShim -> TrailsRouter",
+  "where": "TrailsRouterShim.sol:76 ROUTER.call{value: callValue}(inner)",
+  "assumes": "inner is execute/pullAndExecute calldata (bytes), callValue uint256 forwarded as msg.value, wallet is msg.sender; failure bubbles as RouterCallFailed; router address is an immutable.",
+  "checked_against": "TrailsRouterShim.sol:55-67 and TrailsRouter.sol:59-100. No selector check in the shim (docs say there is one): D-S09. Errors are not swallowed.",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope call: wallet -> TrailsRouter.handleSequenceDelegateCall -> sweep/refundAndSweep/validateOpHashAndSweep/_injectAndCallDelegated",
+  "where": "TrailsRouter.sol:216-262",
+  "assumes": "opHash comes from the wallet; data decodes to the selector's argument types; the embedded opHash argument is ignored.",
+  "checked_against": "TrailsRouter.sol:256-257 uses _opHash; unknown selectors revert InvalidDelegatedSelector.",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope call: TrailsIntentEntrypoint -> intent wallet / router",
+  "where": "TrailsIntentEntrypoint.sol:110,139",
+  "assumes": "none: the entrypoint only transfers tokens to intentAddress; it never calls the router or shim.",
+  "checked_against": "TrailsIntentEntrypoint.sol whole file.",
+  "holds": true
+ }
+]

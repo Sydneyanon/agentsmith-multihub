@@ -1,0 +1,245 @@
+[
+ {
+  "id": "F-01",
+  "source": "proven claim",
+  "fact": "Permissionless router entry points let any caller spend allowances granted to the singleton TrailsRouter | condition: Holds whenever any address has a non-zero ERC20 allowance to the singleton TrailsRouter at rest (the documented pullAndExecute flow requires the intent wallet to approve the router; users/wallets commonly leave max or leftover approvals).",
+  "ref": "A-01",
+  "severity": "High"
+ },
+ {
+  "id": "F-02",
+  "source": "proven claim",
+  "fact": "Funds stranded in the singleton TrailsRouter during the documented pull/bridge flow are drained by any caller via injectAndCall | condition: Holds after any pullAndExecute/pullAmountAndExecute leg leaves a remainder in the router (fee remainder after bridging, bridge/relayer refund of over-estimated ETH, or swap output), which the documented FLOW.md origin leg (shim -> pullAndExecute) produces whenever the pulled balance exceeds what the downstream protocol consumes.",
+  "ref": "A-02",
+  "severity": "High"
+ },
+ {
+  "id": "F-03",
+  "source": "proven claim",
+  "fact": "Public injectAndCall/injectSweepAndCall/execute/pullAndExecute lack onlyDelegatecall and impose no target restriction, so anyone can drain any ETH/ERC20 the shared TrailsRouter holds | condition: The singleton TrailsRouter holds a non-zero ETH or ERC20 balance. Such balances accrue in normal operation: a bridge/DEX refunds surplus native value to msg.sender (= the router) during pullAndExecute's Multicall3 delegatecall, fee-on-transfer dust remains after a pull, or anyone transfers tokens to the router. Only `sweep`, `refundAndSweep` and `validateOpHashAndSweep` carry `onlyDelegatecall`; the v",
+  "ref": "B-01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-04",
+  "source": "seen, judged low",
+  "fact": "injectSweepAndCall callable directly by any EOA (no onlyDelegatecall) | Confirmed open entry point (test_A03). It pulls balanceOf(msg.sender), so a caller can only move their OWN tokens, not a victim's; the fund-theft impact is captured by A-01/A-02. Reported here as the shared root-cause symptom with a passing direct-call test.",
+  "where": "TrailsRouter.injectSweepAndCall (src/TrailsRouter.sol:107)"
+ },
+ {
+  "id": "F-05",
+  "source": "seen, judged low",
+  "fact": "Fee remainder can never be collected by the documented success-path sweep | sweep runs in wallet context and sweeps the wallet, but pullAndExecute moved the remainder into the router; so the fee collector receives 0 on the pull flow and the intended fee is never taken (and the remainder is instead stranded+stealable, A-02). Economic/accounting correctness issue beyond the theft.",
+  "where": "TrailsRouter.validateOpHashAndSweep/sweep (src/TrailsRouter.sol:199,153) vs pullAndExecute (67)"
+ },
+ {
+  "id": "F-06",
+  "source": "seen, judged low",
+  "fact": "Native ETH sent with pullAndExecute/execute to the ERC20 branch is not refunded | Matches V12 Low 'Locked Ether in ERC-20 branch of pullAndExecute'; msg.value is ignored and left in the router. Separately drainable via A-02, but low on its own.",
+  "where": "TrailsRouter.pullAndExecute ERC20 branch (src/TrailsRouter.sol:73-79)"
+ },
+ {
+  "id": "F-07",
+  "source": "seen, judged low",
+  "fact": "refundAndSweep over-sweeps to _sweepRecipient when refund is capped by balance | If current balance < _refundAmount, user gets actualRefund=current and remaining=0, so no over-sweep in that case; but refund and sweep recipients are fully attacker-chosen when the function is reachable only via the signed payload, so no independent harm. Logic is sound for the documented fallback; noted for completeness.",
+  "where": "TrailsRouter.refundAndSweep (src/TrailsRouter.sol:166)"
+ },
+ {
+  "id": "F-08",
+  "source": "seen, judged low",
+  "fact": "depositToIntent/withPermit silently skip fee when feeCollector==address(0) while feeAmount>0 | The signed intent commits to feeAmount+feeCollector (SEQ-1 fix present), so a zero collector is the user's own signed choice; deposit still succeeds. Informational.",
+  "where": "TrailsIntentEntrypoint.sol:113,142"
+ },
+ {
+  "id": "F-09",
+  "source": "seen, judged low",
+  "fact": "unchecked amount+feeAmount in permit-amount check | If amount+feeAmount overflows, the check wraps, but the subsequent safeTransferFrom(amount) of a ~2^256 value reverts, so no bypass with real tokens. Informational.",
+  "where": "TrailsIntentEntrypoint.depositToIntentWithPermit (src/TrailsIntentEntrypoint.sol:105-107)"
+ },
+ {
+  "id": "F-10",
+  "source": "seen, judged low",
+  "fact": "Sentinel written via sstore fallback on non-tstore chains is never cleared | On pre-Cancun chains the success sentinel persists in wallet storage permanently (no _clearTstorish call anywhere). opHash includes the consumed nonce so the op cannot be re-executed, and the slot is keccak-namespaced so it cannot collide; no exploit found, but the lingering slot is a latent correctness smell.",
+  "where": "TrailsRouterShim.handleSequenceDelegateCall (src/TrailsRouterShim.sol:467-468), Tstorish fallback"
+ },
+ {
+  "id": "F-11",
+  "source": "seen, judged low",
+  "fact": "No success-flag check on Multicall3 Result[] after delegatecall | _validateRouterCall enforces allowFailure=false for every Call3Value (SEQ-3 fix present), so Multicall3 itself reverts on any sub-call failure; the extra defense-in-depth Result scan Quantstamp suggested is absent but not required for correctness.",
+  "where": "TrailsRouter.execute/pullAmountAndExecute (src/TrailsRouter.sol:61-63,97-99)"
+ },
+ {
+  "id": "F-12",
+  "source": "seen, judged low",
+  "fact": "Zero-address recipient/target in sweep, refundAndSweep, injectSweepAndCall burns funds | Recipient/target are never checked != address(0). In the signed flow these come from user-authorized calldata, so loss requires a backend/user mistake. Reported by V12 (Low). Tested effect is irreversible burn; no attacker gain. Low.",
+  "where": "TrailsRouter.sweep/refundAndSweep/_transferNative/_transferERC20"
+ },
+ {
+  "id": "F-13",
+  "source": "seen, judged low",
+  "fact": "Locked ETH when pullAndExecute/pullAmountAndExecute is called in the ERC20 branch with msg.value>0 | ERC20 branch ignores msg.value, leaving ETH in the router. It is then drainable by anyone (see B-01), so no permanent lock, but the accidental deposit is a user error. V12 Low.",
+  "where": "TrailsRouter.pullAndExecute line 67, pullAmountAndExecute line 85"
+ },
+ {
+  "id": "F-14",
+  "source": "seen, judged low",
+  "fact": "Fee sweep takes the ENTIRE remaining balance, not a bounded fee amount | On the origin success path the whole wallet remainder is swept to feeCollector; there is no fee cap on-chain. Documented design ('fees are taken from whatever's left after bridging') and the sweep target is in the user-signed payload, so authorized. Checked -> within documented behaviour, Low/informational.",
+  "where": "TrailsRouter.validateOpHashAndSweep -> sweep(token, feeCollector)"
+ },
+ {
+  "id": "F-15",
+  "source": "seen, judged low",
+  "fact": "fee-on-transfer token under-delivers in depositToIntent / injectAndCall, events overstate amounts | safeTransferFrom(user, intentAddress, amount) and sweep emit/assume the pre-transfer amount; FoT tokens deliver less, so downstream injected amount and emitted Sweep/IntentDeposit values are off. V12 Low; no direct attacker profit, only accounting drift.",
+  "where": "TrailsIntentEntrypoint.depositToIntent line 139, TrailsRouter._injectAndExecuteCall/sweep"
+ },
+ {
+  "id": "F-16",
+  "source": "seen, judged low",
+  "fact": "ERC-2612 permit front-running griefs depositToIntentWithPermit | An observer can submit the user's permit (user,entrypoint,permitAmount,deadline,v,r,s) directly to the token first; the inner permit() then reverts on the consumed nonce and the whole deposit reverts. Recoverable: the permit already set the allowance, so the user/relayer can fall back to depositToIntent. DoS-only, well-known permit pattern. Low.",
+  "where": "TrailsIntentEntrypoint.depositToIntentWithPermit line 109"
+ },
+ {
+  "id": "F-17",
+  "source": "seen, judged low",
+  "fact": "Destination injectAndCall uses live wallet balance; a griefer can pre-send dust to change the injected amount | Anyone can transfer extra tokens/ETH to the counterfactual destination intent wallet before execution, changing callerBalance so the injected amount no longer matches a swap minOut / exact-price mint, forcing the protocol call to revert and falling back to sweep(user). Funds are refunded on the destination chain (no loss), the intended action just fails. README area E flags destination non-atomicity/MEV as known. Low griefing.",
+  "where": "TrailsRouter.injectAndCall / _injectAndCallDelegated line 319 (_getSelfBalance)"
+ },
+ {
+  "id": "F-18",
+  "source": "seen, judged low",
+  "fact": "DoS: a reverting recipient or non-standard token blocks sweep/refundAndSweep | Transfers bubble up reverts with no fallback, so a malicious recipient contract or token can brick the sweep/refund step. In the signed flow the recipient is user-chosen; a wallet is single-use. V12 Low.",
+  "where": "TrailsRouter._transferNative line 275, _transferERC20 line 281"
+ },
+ {
+  "id": "F-19",
+  "source": "seen, judged low",
+  "fact": "Sentinel written via SSTORE fallback is never cleared on non-Cancun chains | On chains without TSTORE, Tstorish falls back to SSTORE, so successSlot(opHash) persists in the wallet's storage after the tx. Harmless because each intent wallet is single-use and opHash is unique per payload, but it is unbounded persistent state. Checked -> sound given single-use wallets.",
+  "where": "TrailsRouterShim.handleSequenceDelegateCall line 61 (_setTstorish), TrailsRouter.validateOpHashAndSweep"
+ },
+ {
+  "id": "F-20",
+  "source": "suspicion dropped unproven",
+  "fact": "Sentinel slot collision with Sequence wallet storage (nonce/image-hash/reentrancy/implementation) | successSlot = keccak256(namespace||opHash) with namespace=keccak256('org.sequence.trails.router.sentinel'); wallet slots are fixed keccak constants or keccak(abi.encode(key,sub)). A collision needs a keccak256 preimage/collision; could not construct one, so unprovable.",
+  "where": "TrailsSentinelLib.successSlot vs wallet-contracts-v3 storage slots"
+ },
+ {
+  "id": "F-21",
+  "source": "suspicion dropped unproven",
+  "fact": "Cross-wallet sentinel forgery to sweep another user's wallet | An attacker can set the sentinel for any opHash, but only in their OWN wallet's (transient/storage) context, and validateOpHashAndSweep reads+sweeps that same wallet. No path makes one wallet's sentinel visible to another wallet's sweep, so no cross-user theft could be demonstrated.",
+  "where": "TrailsRouterShim.handleSequenceDelegateCall + TrailsRouter.validateOpHashAndSweep"
+ },
+ {
+  "id": "F-22",
+  "source": "suspicion dropped unproven",
+  "fact": "Placeholder detection bypass / out-of-bounds write in _injectAndExecuteCall | amountOffset+32 is bounds-checked against callData.length and the placeholder must match exactly before the 32-byte overwrite; tried offsets at 0, length-31, length (reverts AmountOffsetOutOfBounds) and a non-matching placeholder (reverts PlaceholderMismatch). No OOB write or silent mis-injection could be produced.",
+  "where": "TrailsRouter._injectAndExecuteCall (src/TrailsRouter.sol:332-370)"
+ },
+ {
+  "id": "F-23",
+  "source": "suspicion dropped unproven",
+  "fact": "pullAndExecute/injectSweepAndCall steal a third party's standing approval to the router | Disproven by test. Both pull balanceOf(msg.sender) FROM msg.sender, so they only ever move the caller's own funds; an attacker (zero balance) reverts NoTokensToPull/NoTokensToSweep even when a victim has max-approved the router. See test_sound_pullAndExecute_cannot_steal_standing_approval.",
+  "where": "TrailsRouter.pullAndExecute line 67, injectSweepAndCall line 107"
+ },
+ {
+  "id": "F-24",
+  "source": "suspicion dropped unproven",
+  "fact": "_validateRouterCall allowFailure check can be bypassed by an abi.decode vs calldata-decode divergence | Could not construct a payload where abi.decode(slice,(Call3Value[])) sees different allowFailure flags than Multicall3 executes. solc 0.8.30 bounds-checks both decoders identically. No divergence found; even if one existed the harm (silent partial failure of the caller's own op) is the already-fixed SEQ-3 class. Left as a lead only if a decoder divergence is later shown.",
+  "where": "TrailsRouter._validateRouterCall line 373 (abi.decode of data[4:]) vs Multicall3.aggregate3Value calldata decode"
+ },
+ {
+  "id": "F-25",
+  "source": "suspicion dropped unproven",
+  "fact": "Tstorish _tstoreSupport (slot 0) collides with Sequence wallet storage during delegatecall | Cannot confirm without the out-of-scope Sequence v3 wallet storage layout. successSlot is keccak(namespace,opHash) (not slot 0), and the sstore-fallback path reads wallet slot 0 to choose tstore-vs-sstore; both shim and router make the same per-deploy choice so they stay consistent within a wallet. A real collision needs the wallet to use slot 0, which is not in scope to verify. Recorded as a dependency lead (deps.json).",
+  "where": "Tstorish._tstoreSupport slot 0, read by _get/_setTstorishWithSstoreFallback in wallet (delegatecall) context on non-Cancun chains"
+ },
+ {
+  "id": "F-26",
+  "source": "suspicion dropped unproven",
+  "fact": "Cross-function reentrancy in TrailsIntentEntrypoint via malicious token | nonReentrant guards both externals, and usedIntents[digest]=true plus nonces[user]++ are set in _verifyAndMarkIntent BEFORE any token call, so a reentrant token cannot replay the intent or desync the nonce. No exploit.",
+  "where": "TrailsIntentEntrypoint.depositToIntent/WithPermit"
+ },
+ {
+  "id": "F-27",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: TrailsIntentEntrypoint.depositToIntent(address,address,uint256,address,uint256,uint256,uint256,address,uint8,bytes32,bytes32) (src/TrailsIntentEntrypoint.sol#122-148) uses arbitrary from in transferFr",
+  "where": "src/TrailsIntentEntrypoint.sol:122",
+  "tool": "slither"
+ },
+ {
+  "id": "F-28",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: TrailsIntentEntrypoint.depositToIntent(address,address,uint256,address,uint256,uint256,uint256,address,uint8,bytes32,bytes32) (src/TrailsIntentEntrypoint.sol#122-148) uses arbitrary from in transferFr",
+  "where": "src/TrailsIntentEntrypoint.sol:122",
+  "tool": "slither"
+ },
+ {
+  "id": "F-29",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20-permit: TrailsIntentEntrypoint.depositToIntentWithPermit(address,address,uint256,uint256,address,uint256,uint256,uint256,address,uint8,bytes32,bytes32,uint8,bytes32,bytes32) (src/TrailsIntentEntrypoint.sol#82",
+  "where": "src/TrailsIntentEntrypoint.sol:82",
+  "tool": "slither"
+ },
+ {
+  "id": "F-30",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20-permit: TrailsIntentEntrypoint.depositToIntentWithPermit(address,address,uint256,uint256,address,uint256,uint256,uint256,address,uint8,bytes32,bytes32,uint8,bytes32,bytes32) (src/TrailsIntentEntrypoint.sol#82",
+  "where": "src/TrailsIntentEntrypoint.sol:82",
+  "tool": "slither"
+ },
+ {
+  "id": "F-31",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-eth: TrailsRouter._transferNative(address,uint256) (src/TrailsRouter.sol#275-278) sends eth to arbitrary user",
+  "where": "src/TrailsRouter.sol:275",
+  "tool": "slither"
+ },
+ {
+  "id": "F-32",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: TrailsRouter.pullAndExecute(address,bytes) (src/TrailsRouter.sol#67-82) uses a dangerous strict equality:",
+  "where": "src/TrailsRouter.sol:67",
+  "tool": "slither"
+ },
+ {
+  "id": "F-33",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: TrailsRouter.injectAndCall(address,address,bytes,uint256,bytes32) (src/TrailsRouter.sol#129-146) uses a dangerous strict equality:",
+  "where": "src/TrailsRouter.sol:129",
+  "tool": "slither"
+ },
+ {
+  "id": "F-34",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: TrailsRouter._injectAndCallDelegated(address,address,bytes,uint256,bytes32) (src/TrailsRouter.sol#312-329) uses a dangerous strict equality:",
+  "where": "src/TrailsRouter.sol:312",
+  "tool": "slither"
+ },
+ {
+  "id": "F-35",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: TrailsRouter.injectSweepAndCall(address,address,bytes,uint256,bytes32) (src/TrailsRouter.sol#107-126) uses a dangerous strict equality:",
+  "where": "src/TrailsRouter.sol:107",
+  "tool": "slither"
+ },
+ {
+  "id": "F-36",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: TrailsRouter.handleSequenceDelegateCall(bytes32,uint256,uint256,uint256,uint256,bytes).selector (src/TrailsRouter.sol#228) is a local variable never initialized",
+  "where": "src/TrailsRouter.sol:228",
+  "tool": "slither"
+ },
+ {
+  "id": "F-37",
+  "source": "static tool lead",
+  "fact": "reentrancy: Possible reentrancy in `TrailsIntentEntrypoint.depositToIntentWithPermit(address,address,uint256,uint256,address,uint256,uint256,uint256,address,uint8,bytes32,bytes32,uint8,bytes32,bytes32)`",
+  "where": "src/TrailsIntentEntrypoint.sol:109",
+  "tool": "wake"
+ },
+ {
+  "id": "F-38",
+  "source": "static tool lead",
+  "fact": "CUSTODIAN-ARBCALL: TrailsRouter._injectAndExecuteCall (src/TrailsRouter.sol#332) low-level call to `target` with calldata `callData`, both from parameters, in a contract that custodies assets for others, no target allowlist: caller can aim it at a custodied token/NFT",
+  "where": "src/TrailsRouter.sol:332",
+  "tool": "xchain"
+ }
+]

@@ -1,0 +1,29 @@
+[
+ {
+  "id": "D-01",
+  "harm": "asserted: each later user pays the 5e6 fee (~0.5% of 1005e6) for a bridge that never happens; poison persists",
+  "title": "Anyone can poison the shared TrailsRouter's token allowances through the public execute(), blocking every Tether-style origin leg and pushing users into the fee-charging refund path",
+  "contract": "TrailsRouter",
+  "functions": [
+   "execute",
+   "pullAndExecute",
+   "pullAmountAndExecute",
+   "refundAndSweep"
+  ],
+  "severity": "Medium",
+  "condition": "The origin token forbids changing a non-zero allowance to another non-zero value (mainnet USDT rule) and the origin multicall contains a plain token.approve(spender, amount), which is the 'Token approvals' step FLOW.md documents (Multicall3 cannot forceApprove). Does not hold if the backend always emits approve(spender,0) before approve(spender,amount). The attacker can re-poison after any reset, or front-run single intents.",
+  "root_cause": "execute() (src/TrailsRouter.sol:59) is callable by anyone and delegatecalls Multicall3 in the context of the singleton router, so an outsider can write persistent state of the router that every later user's flow depends on: its ERC20 allowances. A 1-wei allowance router->bridge makes the approval step of every later pullAndExecute/pullAmountAndExecute multicall revert; allowFailure=false turns that into a failed origin leg, the wallet's IGNORE/onlyFallback sequence then runs refundAndSweep, which refunds the deposit and still sends the fee remainder to the fee collector. The poison is not consumed by failed attempts.",
+  "promise_id": "README area A: 'ensure approvals can't be stranded in a half-updated state'; economic invariant 'no user loss beyond quoted fees'",
+  "test_file": "test/review/D/DChain.t.sol",
+  "test_name": "test_D01_routerAllowancePoisoning_blocksUsdtOriginLeg_feeStillTaken",
+  "property_sketch": "No call by an address other than a wallet running its own intent can change allowance(router, x) for any token; equivalently, after any sequence of outsider calls, an origin leg that succeeded before still succeeds (bridged == deposit) for a fresh intent wallet.",
+  "links": [
+   "F-03",
+   "F-38",
+   "F-14",
+   "F-18"
+  ],
+  "chain": "F-03/F-38: execute() has no caller check and runs attacker calldata as the router, so the attacker sets allowance(router, bridge) = 1 wei of USDT. Outside rule: USDT reverts approve(non-zero) while the allowance is non-zero, so the documented approval step of the next user's multicall reverts and the shim call fails. F-14/flow 5: the ignored failure arms refundAndSweep, which returns only the deposit and sweeps the fee remainder to the fee collector. Repeat: the 1-wei allowance survives each failed attempt, so every later USDT intent ends the same way (test loops over 3 victims: bridged 0, deposit refunded, 5 USDT fee taken each).",
+  "eligibility_note": "Not in the V12 list (its DoS item is about reverting recipients/tokens in sweep/refundAndSweep, a different root cause) and not in the Quantstamp report. Shares the missing caller check with A-01/A-02/B-01 but the impact is different: no funds need to sit in the router and no user allowance to the router is needed; the harm is a standing denial of the origin leg plus a fee charged for nothing. Doubt: a judge may fold it into the same root cause as A-01/B-01, or call the plain approve a backend choice."
+ }
+]

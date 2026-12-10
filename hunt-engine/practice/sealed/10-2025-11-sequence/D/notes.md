@@ -1,0 +1,21 @@
+# Reviewer D notes (chain step)
+
+- D-01: execute() lets any caller run Multicall3 calls as the singleton router, so a 1-wei USDT allowance router->bridge can be set by anyone; the documented approval step of every later user's origin multicall then reverts, the leg falls back to refundAndSweep and the fee is still taken. test_D01 passes on unmodified code through a real Sequence v3 wallet (3 victims: bridged 0, deposit refunded, 5 USDT fee each). Medium. Does not hold if the backend always resets the allowance to 0 first.
+- D-S01: 1-wei donation fails pullAndExecute when the wallet approval is exact (test_DS01). Low, depends on backend approval size.
+- D-S02: destination payload executed with zero balance succeeds and burns the intent; later funds stay (test_DS02). Lead, needs early knowledge of the payload.
+- D-S03: dust-triggered execution deposits 1 wei and strands the real fill (test_DS03). Lead, needs the relayer trigger rule.
+- D-S04: gas starvation forces the refund path at a ~2.2M gas route, not at ~0.5M (test_DS04).
+- D-S05: failed fee sweep arms refundAndSweep after a successful leg; user gets the fee (test_DS05). Fee collector only.
+- D-S06: second onlyFallback is skipped, second asset left in the wallet (test_DS06).
+- D-S07: permit front-run reverts the permit deposit, intent completes through depositToIntent (test_DS07).
+- D-S08: zero collector leaves a fee-sized allowance, not spendable without a new signature (test_DS08); README names payFee/payFeeWithPermit, which are not in the code.
+- D-S09: shim has no inner selector check although FLOW.md says so; payload-author only.
+- D-S10: Multicall3 presence per chain cannot be checked; absence fails closed.
+- D-D01: Tstorish slot-0 collision (F-25) checked against the wallet source and by test: sound.
+- D-D02: stale sstore sentinel reuse: no path to a repeated opHash.
+- D-D03: gas starvation leaving funds stuck: not observed in the scan, only full revert or completed refund.
+- D-D04: router->attacker allowance backdoor for mid-flight theft: no callback in a committed payload; not tested.
+- sound: A-01, A-02 and B-01 were not re-claimed; F-01, F-02, F-05, F-06, F-13 and F-23 only lead back to them.
+- sound: known-issue check for D-01: README known-issues section has no matching item; V12 'Unhandled Transfer Failures' is about reverting recipients in sweep/refundAndSweep; Quantstamp SEQ-1..5 are different root causes. V12 overlap would be an eligibility note, not a drop.
+- sound: tests execute payloads with Calls.execute from plain EOAs; the wallet config is an any-address-subdigest leaf committing to the payload (Quantstamp: 'Callers of intent wallets can only execute predefined operations in the Merkle tree of actions'). No prank as the wallet.
+- sound: memory check: I did not look up, recall or use any judged report, findings list or discussion of this contest; no internet; nothing read outside the run folder; aside/, hunt/ and review/C were not opened.

@@ -1,0 +1,30 @@
+[
+ {
+  "id": "D-D01",
+  "title": "Tstorish _tstoreSupport (slot 0) colliding with wallet storage (F-25)",
+  "where": "lib/tstorish/src/Tstorish.sol:7 read in wallet context",
+  "reason": "checked-sound",
+  "observed": "lib/wallet-contracts-v3/src/Wallet.sol:20-21 stores the implementation at slot address(); Storage.sol uses keccak keys only; no plain slot-0 variable. test_sound_walletSlot0_untouched: slot 0 is zero before and after an intent. The sstore build therefore always reads false and stays on sstore in both shim and router."
+ },
+ {
+  "id": "D-D02",
+  "title": "Persistent sstore sentinel reused by a later operation (F-10/F-19) to pass validateOpHashAndSweep after a failed leg",
+  "where": "TrailsRouter.validateOpHashAndSweep:204",
+  "reason": "did-not-replay",
+  "observed": "Not testable on this toolchain (tstore build). By reading: opHash includes space and nonce (Payload.hash), execute consumes the nonce before running, a reverted tx reverts the sstore. In test_DS02 a second execution of the same payload reverts BadNonce. No path to the same opHash twice was found."
+ },
+ {
+  "id": "D-D03",
+  "title": "Gas starvation leaving the refund itself unexecuted while the nonce is consumed (stuck funds)",
+  "where": "Calls._execute + refundAndSweep",
+  "reason": "did-not-replay",
+  "observed": "In the test_DS04 scan every gas cap either reverted the whole tx or completed the refund; no cap gave success with user balance 0 (the wallet needs more gas after the last call than 1/64 of a starved fallback leaves). The forced-fallback behaviour that did show is kept as D-S04."
+ },
+ {
+  "id": "D-D04",
+  "title": "Persistent router->attacker allowance (set through execute) used to take a later user's tokens mid-flight",
+  "where": "TrailsRouter.execute:59",
+  "reason": "did-not-replay",
+  "observed": "No test written: it needs a callback to attacker code inside the victim's own multicall, which the committed payload does not contain. Residual balances after the tx are already covered by A-02/B-01."
+ }
+]

@@ -1,0 +1,107 @@
+[
+ {
+  "stone": "TrailsIntentEntrypoint.sol::TrailsIntentEntrypoint.constructor",
+  "verdict": "sound",
+  "why": "Domain separator built from name, version, chainid and address; nothing a caller can influence; no funds.",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsIntentEntrypoint.sol::TrailsIntentEntrypoint.depositToIntentWithPermit",
+  "verdict": "sound",
+  "why": "Permit front-run only reverts the call and the intent stays completable (test_DS07); leftover allowance with a zero collector is not spendable without a new signature (test_DS08).",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsIntentEntrypoint.sol::TrailsIntentEntrypoint.depositToIntent",
+  "verdict": "sound",
+  "why": "All value-moving fields are in the signed intent; completing a front-run permit deposit through this function gives the intended end state (test_DS07).",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsRouter.sol::TrailsRouter.receive",
+  "verdict": "sound",
+  "why": "Only lets ETH rest in the router; the drain of such balances is A-02/B-01, nothing new in chain.",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsRouter.sol::TrailsRouter.execute",
+  "verdict": "claim",
+  "why": "No caller check: an outsider sets router allowances through Multicall3 in router context and blocks later USDT origin legs (test_D01).",
+  "by": "D",
+  "claim_id": "D-01"
+ },
+ {
+  "stone": "TrailsRouter.sol::TrailsRouter.pullAndExecute",
+  "verdict": "claim",
+  "why": "Approval step of the documented multicall reverts once the router allowance is poisoned; also pulls the live balance so an exact approval fails on 1 wei of dust (D-S01).",
+  "by": "D",
+  "claim_id": "D-01"
+ },
+ {
+  "stone": "TrailsRouter.sol::TrailsRouter.pullAmountAndExecute",
+  "verdict": "claim",
+  "why": "The poisoned-allowance origin leg in test_D01 goes through this function and fails for every later user.",
+  "by": "D",
+  "claim_id": "D-01"
+ },
+ {
+  "stone": "TrailsRouter.sol::TrailsRouter.injectSweepAndCall",
+  "verdict": "sound",
+  "why": "Uses forceApprove so the allowance poisoning of D-01 does not apply; direct-call drain is already A-02/B-01.",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsRouter.sol::TrailsRouter.injectAndCall",
+  "verdict": "sound",
+  "why": "Delegated path accepts any non-zero balance (D-S03 dust execution) and uses forceApprove; judged low because it depends on the off-chain trigger.",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsRouter.sol::TrailsRouter.sweep",
+  "verdict": "sound",
+  "why": "Zero balance is a silent success, which lets an early execution consume the intent (test_DS02); low because the payload must be known early.",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsRouter.sol::TrailsRouter.refundAndSweep",
+  "verdict": "sound",
+  "why": "Refund capped at balance and remainder swept as coded; single token only, second fallback is skipped by the wallet (test_DS06); runs after a failed fee sweep (test_DS05). All low.",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsRouter.sol::TrailsRouter.validateOpHashAndSweep",
+  "verdict": "sound",
+  "why": "Sentinel read in wallet context matches the shim write; a failure here under IGNORE arms the refund on a successful leg (test_DS05), fee collector is the only loser.",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsRouter.sol::TrailsRouter.handleSequenceDelegateCall",
+  "verdict": "sound",
+  "why": "Dispatches four selectors, uses the wallet-provided opHash, reverts otherwise; exercised in every D flow test through a real v3 wallet.",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsRouterShim.sol::TrailsRouterShim.constructor",
+  "verdict": "sound",
+  "why": "Zero router rejected, router stored as immutable; nothing else.",
+  "by": "D",
+  "claim_id": null
+ },
+ {
+  "stone": "TrailsRouterShim.sol::TrailsRouterShim.handleSequenceDelegateCall",
+  "verdict": "sound",
+  "why": "Sets the sentinel only after the router call returns; no selector check despite FLOW.md (D-S09, low); wallet slot 0 stays zero so the Tstorish flag cannot collide (test_sound_walletSlot0_untouched).",
+  "by": "D",
+  "claim_id": null
+ }
+]

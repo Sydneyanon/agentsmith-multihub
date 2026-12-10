@@ -1,0 +1,9 @@
+[
+ {
+  "id": "N-b-13",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/P3ProcessOnce.t.sol::test_B01_originLeg_secondProcessingReverts",
+  "observed": "Cross-chain process-once (B01) holds in all five attempts on a real Sequence v3 intent wallet + real shim/router: (1) origin payload re-submitted after a second deposit reverts (BadNonce); bridge.bridged stays 1000e6 and the fee stays 5e6 (single processing); (2) destination payload replay reverts, vault credited exactly 1000e6 once; (3) the destination protocol re-entering wallet.execute with the same payload during injectAndCall is rejected (nonReentrant + nonce consumed first), credited once; (4) the chain-A payload/signature is rejected by the same-address wallet deployed on chain B (digest is chain-bound, packed calls never set noChainId) and the counterfactual intent address differs per chain; (5) a success sentinel from one wallet's shim never gates another wallet's fee sweep in the same tx (failed intent B: 0 bridged, user refunded 999.999999e6, no fee). Only side effect seen: the second deposit to an already-executed single-use intent address stays in that wallet (1000e6 in test 1), which is the already-recorded D-S02 behaviour, not a new process-once break. Other tests in file: test_B01_destLeg_secondProcessingReverts, test_B01_destLeg_reentrantReprocessingBlocked, test_B01_crossChain_payloadNotReplayableOnOtherChain, test_B01_sentinel_notSharedAcrossWallets. The 'fees F01 whole-remainder' half of the bullet was not separately tested (batch note scoped the attempt to process-once).",
+  "claim": null
+ }
+]

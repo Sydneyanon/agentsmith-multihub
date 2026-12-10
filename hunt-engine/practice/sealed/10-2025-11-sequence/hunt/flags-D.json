@@ -1,0 +1,32 @@
+[
+ {
+  "id": "D-S02",
+  "title": "Early execution consumes the intent; late funds stay in the wallet",
+  "where": "TrailsRouter.sweep:153 / injectAndCall:137",
+  "why": "README asks whether the destination leg can be griefed into a stuck state. The test shows the stuck state; the open question is how an outsider gets the payload early (simple sweep(user) payloads may be guessable)."
+ },
+ {
+  "id": "D-S03",
+  "title": "Dust-triggered execution strands the real bridge fill",
+  "where": "TrailsRouter._injectAndCallDelegated:319",
+  "why": "1 wei is enough if the relayer keys on balance; needs the relayer's trigger rule to confirm."
+ },
+ {
+  "id": "D-S01",
+  "title": "1-wei donation fails the origin leg under an exact approval",
+  "where": "TrailsRouter.pullAndExecute:77",
+  "why": "Cheap permissionless denial of every ERC20 origin intent if the backend approves the exact deposit; needs the real payload shape."
+ },
+ {
+  "id": "D-S04",
+  "title": "Gas starvation forces the fee-charging refund path",
+  "where": "Calls._execute -> shim -> router",
+  "why": "Works at about 2.2M gas routes in the test; worth a try against a realistic LiFi swap+bridge gas profile."
+ },
+ {
+  "id": "D-S06",
+  "title": "Second asset not refunded on origin failure",
+  "where": "TrailsRouter.refundAndSweep:166",
+  "why": "If any documented leg holds token plus native fee in the wallet, the native part is left behind on failure."
+ }
+]

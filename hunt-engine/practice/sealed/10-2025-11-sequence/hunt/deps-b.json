@@ -1,0 +1,65 @@
+[
+  {
+    "dependency": "Multicall3 (canonical, 0xcA11bde05977b3631167028862bE2a173976CA11)",
+    "where": "TrailsRouter.execute line 61, pullAndExecute line 97, pullAmountAndExecute line 97 (MULTICALL3.delegatecall(data))",
+    "assumes": "Code deployed at the hardcoded address is the canonical Multicall3 exposing aggregate3Value(Call3Value[]) with selector 0x174dea71; it iterates calls, requires msg.value == sum(values), reverts the whole batch when any allowFailure=false sub-call fails, and returns Result[].",
+    "checked_against": "lib/forge-std/src/interfaces/IMulticall3.sol confirms the Call3Value struct and aggregate3Value selector; canonical Multicall3 source requires `msg.value == valAccumulator` (reproduced in test BBase.sol Multicall3Copy, verified: excess msg.value through pullAndExecute reverts 'Multicall3: value mismatch').",
+    "holds": true
+  },
+  {
+    "dependency": "Multicall3 address presence on every target chain",
+    "where": "TrailsRouter immutable MULTICALL3 line 27",
+    "assumes": "The canonical Multicall3 is deployed at 0xcA11... on every chain the router runs on; delegatecall to an address with no code returns success=true with empty returndata.",
+    "checked_against": "No in-repo guarantee. If Multicall3 is absent, MULTICALL3.delegatecall(data) succeeds (call to empty code returns true) and `abi.decode(returnData,(Result[]))` reverts on empty data; funds already pulled into the router would then be stranded (and drainable per B-01). Canonical Multicall3 is in fact deployed on all mainstream chains.",
+    "holds": "cannot check"
+  },
+  {
+    "dependency": "SafeERC20 / IERC20 (OpenZeppelin) - safeTransferFrom, safeTransfer, forceApprove",
+    "where": "TrailsRouter._safeTransferFrom line 269, _transferERC20 line 281, _injectAndExecuteCall forceApprove line 364; TrailsIntentEntrypoint lines 110/114/139/143",
+    "assumes": "Transfers move exactly `amount` and revert on failure; forceApprove sets allowance handling zero-first tokens (USDT). No fee-on-transfer / rebasing.",
+    "checked_against": "lib/openzeppelin-contracts SafeERC20: correct for standard/USDT-style tokens. Fee-on-transfer breaks the exact-amount assumption (seen-low). SEQ-2 (Quantstamp) already moved the entrypoint to safeTransferFrom.",
+    "holds": true
+  },
+  {
+    "dependency": "ERC-2612 permit (IERC20Permit.permit)",
+    "where": "TrailsIntentEntrypoint.depositToIntentWithPermit line 109",
+    "assumes": "token.permit(user, this, permitAmount, deadline, v,r,s) sets allowance and reverts on bad sig/expiry; permitAmount == amount+feeAmount covers both transfers.",
+    "checked_against": "lib/openzeppelin-contracts IERC20Permit/ERC20Permit. permitAmount==amount+feeAmount is enforced (line 106). Permit nonce is the token's own; front-run griefing possible (seen-low). Non-permit tokens simply can't use this path.",
+    "holds": true
+  },
+  {
+    "dependency": "ECDSA.recover (OpenZeppelin, v/r/s overload)",
+    "where": "TrailsIntentEntrypoint._verifyAndMarkIntent line 204",
+    "assumes": "recover returns the signer and rejects malleable (high-s) / zero signatures, so a forged or mutated signature cannot recover to `user`.",
+    "checked_against": "lib/openzeppelin-contracts ECDSA: the (v,r,s) overload calls tryRecover which enforces s <= secp256k1n/2 and v in {27,28}, returning address(0) -> revert InvalidIntentSignature. Replay is separately blocked by usedIntents[digest] and nonce. Verified by test_sound_cannot_tamper_fee / replay_blocked.",
+    "holds": true
+  },
+  {
+    "dependency": "Tstorish (tstore/sstore abstraction)",
+    "where": "TrailsRouterShim.handleSequenceDelegateCall _setTstorish line 61; TrailsRouter.validateOpHashAndSweep _getTstorish line 205",
+    "assumes": "_setTstorish/_getTstorish write/read the same namespaced slot consistently, and the slot does not collide with Sequence wallet storage when run via delegatecall.",
+    "checked_against": "lib/tstorish/src/Tstorish.sol: function pointers are immutables fixed at each contract's own deployment (same chain -> shim and router pick the same tstore-or-sstore mode). On non-Cancun chains the fallback path reads bool _tstoreSupport at storage slot 0 of the Tstorish layout, which in delegatecall is WALLET slot 0; whether that collides with wallet state is not verifiable in scope.",
+    "holds": "cannot check"
+  },
+  {
+    "dependency": "Sequence v3 wallet Calls module (IN-SCOPE CONSUMER, out-of-scope code)",
+    "where": "lib/wallet-contracts-v3/src/modules/Calls.sol:85-98 delegatecalls handleSequenceDelegateCall on TrailsRouter (line 216) and TrailsRouterShim (line 43)",
+    "assumes": "The wallet always reaches delegatecall-only functions through handleSequenceDelegateCall(opHash, startingGas, index, numCalls, space, data) with a trustworthy opHash = Payload.hash(signed payload); onlyFallback+BEHAVIOR_IGNORE_ERROR gives the fallback refund semantics; a delegateCall=false path hits the onlyDelegatecall guard and reverts.",
+    "checked_against": "Calls._execute (lib/wallet-contracts-v3/.../Calls.sol:62-122): opHash is the signed payload hash, delegate calls are encoded exactly as assumed, errorFlag drives onlyFallback. TrailsRouter.handleSequenceDelegateCall uses the forwarded _opHash and DISCARDS the opHash inside validateOpHashAndSweep calldata (line 256), so opHash cannot be attacker-chosen. Modelled by SeqWalletStandIn in BBase.sol.",
+    "holds": true
+  },
+  {
+    "dependency": "In-scope cross-call: TrailsRouterShim -> TrailsRouter (regular CALL with value)",
+    "where": "TrailsRouterShim._forwardToRouter line 76 (ROUTER.call{value: callValue}(inner))",
+    "assumes": "Shim decodes data as (bytes inner, uint256 callValue); forwards inner verbatim to the router's PUBLIC functions (execute/pullAndExecute) via a normal call (msg.sender = wallet), and on success sets the sentinel for opHash. Router return bytes are returned verbatim.",
+    "checked_against": "TrailsRouterShim.sol lines 54-67: abi.decode((bytes,uint256)); ROUTER.call{value}; revert RouterCallFailed on failure; sentinel set AFTER success. The forwarded call targets the non-onlyDelegatecall router functions (that is why they are public) - the same functions B-01 shows are also reachable by anyone directly. Error handling bubbles reverts.",
+    "holds": true
+  },
+  {
+    "dependency": "In-scope cross-call: TrailsRouter -> Multicall3 targets (arbitrary bridge/DEX/protocol)",
+    "where": "Multicall3.aggregate3Value sub-calls executed in router/wallet context; TrailsRouter._injectAndExecuteCall target.call line 359/366",
+    "assumes": "target and inner callData are user-signed/backend-constructed and benign; the injected 32-byte amount at amountOffset lines up with the target's expected amount argument; the call consumes all pulled funds leaving the router/wallet empty.",
+    "checked_against": "No on-chain allowlist of targets (only selector 0x174dea71 and allowFailure=false are checked). Correctness relies entirely on the signed payload / trusted backend (Quantstamp 'Backend is trusted'). Any residual balance is drainable (B-01). Units/decimals of the injected amount are a backend concern (SEQ assumption).",
+    "holds": true
+  }
+]

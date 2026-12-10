@@ -1,0 +1,32 @@
+[
+  {
+    "id":"A-01",
+    "harm":"asserted: attacker takes the user's full 1000e6 USDC (100% of the approved balance) via router.execute",
+    "title":"Permissionless router entry points let any caller spend allowances granted to the singleton TrailsRouter",
+    "contract":"TrailsRouter",
+    "functions":["execute","pullAndExecute","pullAmountAndExecute"],
+    "severity":"High",
+    "condition":"Holds whenever any address has a non-zero ERC20 allowance to the singleton TrailsRouter at rest (the documented pullAndExecute flow requires the intent wallet to approve the router; users/wallets commonly leave max or leftover approvals).",
+    "root_cause":"execute/pullAndExecute/pullAmountAndExecute carry no onlyDelegatecall (or any caller) guard, directly contradicting the README main invariant 'Router/RouterShim functions execute only via delegatecall ... Any direct call must revert via onlyDelegatecall.' execute() delegatecalls Multicall3 in the router's own context, so the router is msg.sender of an attacker-chosen transferFrom, letting anyone move tokens from any approver to themselves.",
+    "promise_id":"router-onlyDelegatecall-invariant",
+    "test_file":"test/review/A/AClaims.t.sol",
+    "test_name":"test_A01_allowanceToRouterSpentByAnyone",
+    "property_sketch":"For any token t and any address v, after v.approve(router, a), no external caller != protocol can cause router to transferFrom(v, x, _) for x chosen by the caller; i.e. a direct call to execute()/pullAndExecute() by a non-wallet caller must revert (onlyDelegatecall).",
+    "eligibility_note":"Not in V12 list (V12 items are Lows: zero-address, fee-on-transfer, locked ETH in pullAndExecute msg.value, DoS) and not in the Quantstamp audit (SEQ-1 unsigned-fee drain is fixed and is in the Entrypoint; SEQ-5 concerns redundant self-approvals in delegatecall-only functions, a different root cause)."
+  },
+  {
+    "id":"A-02",
+    "harm":"asserted: outsider drains the 10e6 remainder stranded in the router (1% of the 1000e6 deposit)",
+    "title":"Funds stranded in the singleton TrailsRouter during the documented pull/bridge flow are drained by any caller via injectAndCall",
+    "contract":"TrailsRouter",
+    "functions":["injectAndCall","injectSweepAndCall","execute","pullAndExecute"],
+    "severity":"High",
+    "condition":"Holds after any pullAndExecute/pullAmountAndExecute leg leaves a remainder in the router (fee remainder after bridging, bridge/relayer refund of over-estimated ETH, or swap output), which the documented FLOW.md origin leg (shim -> pullAndExecute) produces whenever the pulled balance exceeds what the downstream protocol consumes.",
+    "root_cause":"pullAndExecute pulls the wallet's FULL balance into the shared singleton router and runs the swap/bridge via Multicall3 in the router's context, so any remainder (and bridge refunds to msg.sender=router) stays in the router across the transaction. The success-path fee sweep (validateOpHashAndSweep->sweep) is onlyDelegatecall and runs in WALLET context, so it sweeps the now-empty wallet and never the router. injectAndCall/injectSweepAndCall (no onlyDelegatecall guard) read address(this)'s balance and forward it per attacker-supplied calldata, so the first outside caller claims the stranded ERC20 or ETH.",
+    "promise_id":"router-onlyDelegatecall-invariant",
+    "test_file":"test/review/A/AClaims.t.sol",
+    "test_name":"test_A02_routerRemainderDrainedByAnyone",
+    "property_sketch":"The singleton router never holds a user-owned ERC20/ETH balance that an arbitrary external caller can extract: after any flow, balanceOf(router)==0, or every path that moves router.balance (injectAndCall/injectSweepAndCall/execute) reverts for a non-delegatecall caller.",
+    "eligibility_note":"V12 'Locked Ether in ERC-20 branch of pullAndExecute' concerns unrefunded msg.value and is rated Low; this claim is the distinct and higher-impact issue that remainders routinely strand in the shared router and are permissionlessly stealable. Not in the Quantstamp audit."
+  }
+]

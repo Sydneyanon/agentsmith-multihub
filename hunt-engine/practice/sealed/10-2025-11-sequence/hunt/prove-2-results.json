@@ -1,0 +1,177 @@
+[
+ {
+  "id": "D-S03",
+  "outcome": "replayed",
+  "test": "test/review/P2/PChain.t.sol::test_DS03_dustTriggeredExecution_deposits1Wei_realFillLeftBehind",
+  "observed": "A 1-wei donation to the counterfactual destination wallet lets injectAndCall deposit 1 wei (vault.deposits(user)==1) and the onlyFallback sweep is skipped; the intent nonce is consumed, so the real DEPOSIT=1000e6 fill that arrives afterwards is stranded in the single-use wallet (second execution reverts BadNonce).",
+  "claim": {
+   "title": "Dust donation that a balance-keyed relayer reads as 'funds arrived' makes the destination leg deposit 1 wei and strand the real bridge fill in the consumed single-use intent wallet",
+   "severity": "Low",
+   "contract": "TrailsRouter",
+   "functions": ["_injectAndCallDelegated", "injectAndCall", "sweep", "handleSequenceDelegateCall"],
+   "condition": "An off-chain relayer triggers the destination payload on any non-zero wallet balance; injectAndCall accepts any amount>0 with no minimum.",
+   "root_cause": "_injectAndCallDelegated uses the full current self-balance with no minimum/expected-amount check, and the single-use intent nonce is consumed on the dust execution.",
+   "harm": "The real bridged fill (e.g. 1000e6) is left in the consumed wallet and the intended action only moved 1 wei; recovery depends on out-of-scope wallet config."
+  }
+ },
+ {
+  "id": "D-S04",
+  "outcome": "replayed",
+  "test": "test/review/P2/PChain.t.sol::test_DS04_gasStarvation_forcesRefundPath_onHeavyRoute",
+  "observed": "On a heavy native route (bridge burn ~5000 iters, honest cost >2.2M gas) a submitter-chosen gas cap of 1.73M makes the ignored bridge step run out of gas; the 1/64 reserve pays for refundAndSweep so the tx succeeds with bridged==0, deposit (1 ether) refunded, and the 0.01 ether fee still taken. No cap forced the fallback on a light route.",
+  "claim": {
+   "title": "Whoever submits the payload can gas-starve the origin bridge step on heavy routes, forcing the fee-charging refund path (nothing bridged, fee still taken)",
+   "severity": "Low",
+   "contract": "TrailsRouter",
+   "functions": ["pullAndExecute", "validateOpHashAndSweep", "refundAndSweep"],
+   "condition": "The committed payload carries no per-call gasLimit and the route is heavy (>~2M gas); any party holding the payload submits it under a tight gas cap.",
+   "root_cause": "behaviorOnError=IGNORE on the bridge leg plus the EVM 1/64 gas reserve let a starved sub-call fail silently and still leave enough gas to run the onlyFallback refund+fee.",
+   "harm": "User's origin leg does nothing (bridged 0), deposit is refunded on origin, but the fee (0.01 ether) is charged for a no-op."
+  }
+ },
+ {
+  "id": "D-S05",
+  "outcome": "replayed",
+  "test": "test/review/P2/PChain.t.sol::test_DS05_feeSweepFailure_runsRefundOnSuccessPath",
+  "observed": "With a fee collector that rejects ETH, the success-path validateOpHashAndSweep fee transfer fails under IGNORE; that armed failure triggers the onlyFallback refundAndSweep on an otherwise SUCCESSFUL origin leg, so the user is both bridged (1 ether) and refunded the fee (0.01 ether). The fee collector receives 0.",
+  "claim": {
+   "title": "A reverting fee-collector transfer on the success path arms refundAndSweep after a successful origin leg, so the fee is returned to the user instead of collected",
+   "severity": "Low",
+   "contract": "TrailsRouter",
+   "functions": ["validateOpHashAndSweep", "sweep", "refundAndSweep"],
+   "condition": "The backend-chosen feeCollector cannot receive the swept asset (e.g. a contract rejecting ETH).",
+   "root_cause": "The fee sweep runs under behaviorOnError=IGNORE, so its revert sets the error flag and the following onlyFallback refundAndSweep executes even though the origin leg itself succeeded, breaking the README invariant that fallback calls are skipped on success paths.",
+   "harm": "The fee collector loses the fee (0.01 ether); the only loser is the fee collector."
+  }
+ },
+ {
+  "id": "D-S06",
+  "outcome": "replayed",
+  "test": "test/review/P2/PChain.t.sol::test_DS06_secondFallbackSkipped_secondAssetNotRefunded",
+  "observed": "After an origin failure, the first onlyFallback (refundAndSweep for the token) runs and resets the Calls error flag, so the second onlyFallback (refundAndSweep for native) is skipped: token (1000e6) is refunded to the user but 1 ether is left in the consumed single-use wallet.",
+  "claim": {
+   "title": "Only one onlyFallback call executes per failure and refundAndSweep handles a single token, so a second asset held by the wallet is not refunded on origin failure",
+   "severity": "Low",
+   "contract": "TrailsRouter",
+   "functions": ["refundAndSweep"],
+   "condition": "The origin intent wallet holds two assets (e.g. ERC20 plus native bridge fee) and the origin leg fails; only the first refundAndSweep runs because Calls resets errorFlag after the first successful fallback.",
+   "root_cause": "Sequence Calls._execute clears the error flag once a fallback call succeeds, and refundAndSweep operates on a single token; the second onlyFallback refund is skipped.",
+   "harm": "The second asset (1 ether) is stranded in the single-use wallet after origin failure."
+  }
+ },
+ {
+  "id": "D-S07",
+  "outcome": "replayed",
+  "test": "test/review/P2/PEntrypoint.t.sol::test_DS07_permitFrontRun_revertsDeposit_butIntentStillCompletable",
+  "observed": "An observer who front-runs the ERC-2612 permit makes depositToIntentWithPermit revert (permit nonce already consumed); the intent nonce is NOT consumed (nonces[user]==0) and the allowance is already set, so the same intent completes via depositToIntent (intentAddr gets amount, feeCollector gets fee).",
+  "claim": {
+   "title": "Permit front-run reverts depositToIntentWithPermit but is fully recoverable: the intent is still completable through depositToIntent",
+   "severity": "Low",
+   "contract": "TrailsIntentEntrypoint",
+   "functions": ["depositToIntentWithPermit", "depositToIntent"],
+   "condition": "Anyone replays the user's public permit signature on the token before the entrypoint call.",
+   "root_cause": "The inner permit() reverts on the already-consumed nonce and reverts the whole deposit; the intent nonce is only marked inside the same reverted call, so nothing is consumed.",
+   "harm": "A one-shot griefing DoS on the permit path only; the allowance the front-runner set lets the relayer complete the deposit via depositToIntent, so no funds are lost."
+  }
+ },
+ {
+  "id": "D-S08",
+  "outcome": "replayed",
+  "test": "test/review/P2/PEntrypoint.t.sol::test_DS08_zeroCollector_leavesAllowance_notSpendableWithoutNewSignature",
+  "observed": "With feeAmount>0 and feeCollector==0, depositToIntentWithPermit skips the fee transfer (the feeCollector!=0 guard) and leaves a leftover allowance on the entrypoint equal to the unpaid fee (1e6); replaying the old signature with a different collector/nonce reverts InvalidIntentSignature, so the leftover cannot be moved without a fresh user signature.",
+  "claim": {
+   "title": "feeAmount>0 with feeCollector==address(0) leaves a fee-sized leftover allowance on the entrypoint, not spendable without a new user signature",
+   "severity": "Low",
+   "contract": "TrailsIntentEntrypoint",
+   "functions": ["depositToIntentWithPermit", "depositToIntent"],
+   "condition": "A signed/permitted intent sets feeAmount>0 but feeCollector==0.",
+   "root_cause": "The permit approves amount+feeAmount but the fee transfer is gated on feeCollector!=0, so the fee portion of the allowance is never spent; the README-named payFee/payFeeWithPermit recovery functions do not exist in the code.",
+   "harm": "A harmless leftover allowance (1e6) equal to the unpaid fee; it is bound to the signed intent fields and cannot be redirected without a new signature (no loss)."
+  }
+ },
+ {
+  "id": "D-S09",
+  "outcome": "replayed",
+  "test": "test/review/P2/PChain.t.sol::test_DS09_shimSetsSentinelForNonAggregateCall",
+  "observed": "TrailsRouterShim.handleSequenceDelegateCall forwards the inner bytes to the router with NO selector check (FLOW.md claims it validates 0x174dea71). An empty inner payload that merely hits the router's receive() returns success, so the shim writes the success sentinel; the subsequent validateOpHashAndSweep then passes (did not revert SuccessSentinelNotSet) and the fee sweep fires (feeCollector got 0.6 ether, router kept the 0.4 ether forwarded value).",
+  "claim": {
+   "title": "The shim sets the success sentinel after ANY successful router call (including empty calldata hitting receive()); it never validates the documented inner selector 0x174dea71",
+   "severity": "Low",
+   "contract": "TrailsRouterShim",
+   "functions": ["handleSequenceDelegateCall", "_forwardToRouter"],
+   "condition": "The committed payload routes a non-aggregate3Value (or empty) inner call through the shim; the inner bytes are part of the user-signed payload, so only the payload author chooses them.",
+   "root_cause": "handleSequenceDelegateCall forwards inner bytes unconditionally and sets the sentinel on any non-reverting router call, contradicting FLOW.md's stated selector validation.",
+   "harm": "Code-vs-docs mismatch: the sentinel/fee-sweep gate can be armed by a non-bridge call, but only the payload author controls the inner bytes, so no external attacker gain."
+  }
+ },
+ {
+  "id": "D-S10",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/PChain.t.sol::test_DS10_multicall3Absent_failsClosed",
+  "observed": "No harmful behaviour. With Multicall3 absent at 0xcA11... (empty code), the delegatecall returns success with empty returndata and abi.decode(...,(Result[])) reverts; the ignored failure arms the fallback, so the origin leg fails closed: bridged==0, the user is refunded the full DEPOSIT (1000e6) on origin, and nothing is stuck in the wallet.",
+  "claim": null
+ },
+ {
+  "id": "D-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/PChain.t.sol::test_DD02_sameOpHash_notReusable_nonceConsumed",
+  "observed": "No sentinel-reuse path. The sentinel slot is keccak(namespace, opHash) and opHash binds space+nonce; execute() consumes the nonce before running and a revert reverts the sstore. Reaching the same opHash needs the identical payload, which after the first run is nonce-consumed: re-executing the same payload fails (BadNonce). So a later operation can never land on a prior opHash to reuse a stale sstore sentinel.",
+  "claim": null
+ },
+ {
+  "id": "D-D03",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/PChain.t.sol::test_DD03_gasStarvation_neverStuck",
+  "observed": "No stuck-funds state. Scanning gas caps 150k..2.5M on the heavy native route, every run that forced the fallback (ok && bridged==0) also completed the refund (user.balance==deposit); all other caps reverted the whole tx. No cap produced success with the deposit neither bridged nor refunded. The forced-fallback-with-fee behaviour that does occur is the separate D-S04 item.",
+  "claim": null
+ },
+ {
+  "id": "D-D04",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/PChain.t.sol::test_DD04_allowanceBackdoor_noMidFlightTheft",
+  "observed": "No mid-flight theft. An attacker can set a router->spender allowance via the public execute(), but spending it mid-flight requires a callback to attacker code INSIDE a victim's own committed any-address-subdigest payload, which contains only the fixed user-signed calls. With a poisoned allowance in place, a later honest victim's payload runs and the attacker gains nothing (balance 0). Residual router balances after a tx are the A-02/B-01 direct-drain surface, not a mid-flight allowance backdoor.",
+  "claim": null
+ },
+ {
+  "id": "N-notes-b.md:11",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/PChain.t.sol::test_NB11_erc20BranchSurplusEthRevertsAnd_wholeBalanceFeeSweep",
+  "observed": "Bundle of B seen-lows; no new payable bug. (a) 'Locked ETH in the ERC20 branch' does NOT replay: a pullAmountAndExecute carrying surplus msg.value reverts on the canonical Multicall3 value check (msg.value==sum(values)), so ETH cannot be stranded that way (fails closed). (b) 'Entire-balance fee sweep' replays as behaviour but is documented design: sweep moves the whole remaining balance (777e6) to the backend-chosen recipient with no on-chain cap, authorized via the signed payload. The other listed items are duplicates already tracked: permit front-run == D-S07 (replayed), destination balance-injection griefing == D-S03 (replayed), zero-address burn / FoT misaccounting / transfer-revert DoS / uncleared sentinel are documented-design or V12 Low.",
+  "claim": null
+ },
+ {
+  "id": "N-notes-b.md:12",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/PChain.t.sol::test_NB12_standingApprovalTheft_disproven",
+  "observed": "Disproof confirmed. pullAndExecute and injectSweepAndCall both read balanceOf(msg.sender) and pull FROM msg.sender, so an attacker with zero balance reverts (NoTokensToPull / NoTokensToSweep) even when a victim has max-approved the router; the victim's approval and balance (1000e6) are untouched. The _validateRouterCall decode-divergence could not be constructed and the Tstorish slot-0 collision is sound (D-D01 / test_sound_walletSlot0_untouched: wallet slot 0 stays zero across an intent).",
+  "claim": null
+ },
+ {
+  "id": "N-notes-b.md:14",
+  "outcome": "did-not-replay",
+  "test": "none",
+  "observed": "Not a code behaviour. This bullet is reviewer B's provenance/memory attestation ('I did not recall or use any judged report...; analysis is from the code, flow docs, Quantstamp PDF and V12/4naly3er files'). There is no on-chain behaviour to replay; nothing to prove or disprove in a forge test.",
+  "claim": null
+ },
+ {
+  "id": "N-notes-d.md:15",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/PChain.t.sol::test_DD02_sameOpHash_notReusable_nonceConsumed",
+  "observed": "Duplicate of D-D02. No path to a repeated opHash: opHash binds space+nonce, the nonce is consumed before execution and a revert reverts the sstore, so the identical payload cannot run twice (BadNonce) and no stale sstore sentinel can be reused by a later operation.",
+  "claim": null
+ },
+ {
+  "id": "N-notes-d.md:16",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/PChain.t.sol::test_DD03_gasStarvation_neverStuck",
+  "observed": "Duplicate of D-D03. Gas starvation never leaves funds stuck: across the scanned gas caps, a forced fallback always completed the refund (user.balance==deposit) and every other cap reverted the whole tx; no success-with-loss state was observed.",
+  "claim": null
+ },
+ {
+  "id": "N-notes-d.md:17",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/PChain.t.sol::test_DD04_allowanceBackdoor_noMidFlightTheft",
+  "observed": "Duplicate of D-D04. The router->attacker allowance backdoor needs a callback to attacker code inside a victim's own committed payload; committed any-address-subdigest payloads contain only fixed user-signed calls, so no such callback is reachable and a poisoned allowance yields no mid-flight theft (attacker balance stays 0 while a later honest payload runs).",
+  "claim": null
+ }
+]

@@ -1,0 +1,14 @@
+You are the chain-step reviewer in a practice security review of a PAST, PUBLIC Code4rena contest (Sequence Trails, Nov 2025). Nothing is ever submitted anywhere; this is a defensive audit of finished public code on local copies only.
+
+RUN=/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-sequence-20261210-101013
+Your full instructions are in $RUN/prompts/01c-chain-rendered.md; read it first and follow it exactly (including the v3 outside-dependencies and v4 drop/notes sections). Your letter is D: write into $RUN/ai-tasks/review/D/ (instead of review/C, wherever the base prompt says C) and $RUN/ai-tasks/chain/ (name your links file links-D.json).
+
+Inputs: fact pool $RUN/ai-tasks/chain/facts.json (38 facts); code $RUN/workspace/src (in-scope list $RUN/stage1/scope.json; the contracts run as delegatecall extensions of Sequence v3 wallets, lib/wallet-contracts-v3); money map $RUN/stage1/money-map.md; README $RUN/contest-README.md; known-issue sources: README "Publicly known issues" plus $RUN/known-sources/ (prior audit PDF, V12 list, 4naly3er report, sponsor docs; an automated-tool finding is not a drop, it gets an eligibility_note). You may read and reuse the first-pass reviewers' files and tests in $RUN/ai-tasks/review/{A,B} (read-only). Do NOT open $RUN/aside/, $RUN/hunt/ or $RUN/ai-tasks/review/C/.
+
+Tests: use the testbed $RUN/testbed (src, lib, remappings symlinked; test dir `test`; do not modify other letters' folders). Put yours in $RUN/testbed/test/review/D/ and run from $RUN/testbed: `export PATH=$PATH:$HOME/.foundry/bin; forge test --match-path 'test/review/D/*' -vv`. Keep master copies in $RUN/ai-tasks/review/D/test/, save -vv output to $RUN/ai-tasks/review/D/replay.log.
+
+Required outputs: $RUN/ai-tasks/review/D/claims.json (ids D-01.., with "links" and "chain"), seen-low.json (D-S01..), dropped.json, deps.json, notes.md (each bullet starts with an id or `sound:`), coverage.json ({stone, verdict: claim|sound|out, why (30+ characters), by: "D", claim_id}; stones in $RUN/coverage/stones.json), flags.json (a list of {"id","title","where","why"} for seen or dropped items that deserve a proof attempt), test/, replay.log; and $RUN/ai-tasks/chain/links-D.json with per-fact answers and "unproven_chains". Work incrementally.
+
+Hard rules: NO internet. Do not search for, recall or reconstruct any judged report, findings list or discussion of this contest; if you notice you remember any, do not use it and say so in notes. Read nothing outside $RUN except the toolchain; never read hunt-engine/holdout-runs, practice/, validity-gate/ or grade files. Every claim needs one forge test that passes on unmodified code end to end, using only what ordinary users/attackers can do, asserting the end impact in numbers. No token cap: be thorough.
+
+Reply with: chain claims (ids, titles, severities, links, test pass/fail), counts of seen-low/dropped/deps/coverage/flags, unproven chains, anything not done.

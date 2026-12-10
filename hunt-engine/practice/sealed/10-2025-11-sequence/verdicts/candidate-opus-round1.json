@@ -1,0 +1,64 @@
+{
+ "reviewer": "opus",
+ "round": 1,
+ "claims": [
+  {
+   "id": "D-S04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "R1 test: assertEq(bridge.bridged(user), 0, \"nothing bridged\"); assertEq(user.balance, dep, \"1 ether refunded on origin\"); assertEq(feeCollector.balance, fee, \"0.01 ether fee taken\"); assertFalse(okR, \"honest resubmission reverts (payload already consumed)\"); assertEq(lossBeyondQuote, 0, \"no loss beyond the quoted fee within this intent\")",
+    "victim": "user of the starved origin intent",
+    "amount": "0.01 ETH = exactly the quoted fee; 0 beyond it (R1 line 190); deposit 1 ETH refunded",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "whoever holds the committed payload and submits it first with a gas cap (1,730,000 in the R1 test)",
+    "mocks_or_cheats": "MockBridge with setBurn(5_000) to make the route heavy (~2M gas); real wallet/shim/router",
+    "why": "No per-call gasLimit in the payload; the 1/64 reserve lets the starved shim call fail under IGNORE and still run the onlyFallback refund."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md (via judging-rules.md)",
+     "judging-rules.md",
+     "known-sources/2025-11-sequence-v12-findings.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+     "known-sources/docs/FLOW.md"
+    ],
+    "sources_not_checked": [
+     "known-sources/docs/SAPIENT_SIGNER.md"
+    ]
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": true,
+    "ground": "intended-design",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/TrailsRouter.sol:166-196 refundAndSweep (fallback refund, then remaining balance to the fee recipient)",
+    "why": "The R1 test confirms the outcome falls within what the README allows: 'On origin failure, the user is refunded on origin (funds never bridged), and fees\u2014if collected\u2014come only from remaining balances after refund logic (no user loss beyond quoted fees).' R1 line 189-190 assert the user is out exactly the quoted fee and 0 beyond it. FLOW.md: 'We still collect fees even though the operation failed'. R1 lines 178-181 show that the same spent payload cannot be replayed. That is the wallet nonce working as designed (D-D02). They do not show that the user, who holds the refunded 1 ETH, cannot bridge through a new intent, or that the attacker can starve every new intent. So the forced failure is still a one-intent failure the user recovers from by starting a new intent, at the cost of the quoted fee the README permits.",
+    "removal_category": "design",
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "Show that a fresh intent from the same user (new payload/nonce) can also be starved repeatedly so the bridge can never complete, or that the user loses more than the quoted fee.",
+   "no_test_can_change": null,
+   "eligibility_note": "Not in V12 or Quantstamp.",
+   "notes": "Round 1: ask not met. The ask's second branch meant that the user cannot get the bridge done by submitting again, which means a new intent. The new test shows only that replaying the consumed payload reverts (lines 178-181), and the user has the 1 ETH back. Its first branch (loss beyond the quoted fee) is answered in the negative by line 190 (0 wei). The root cause sits mostly in the out-of-scope wallet gas handling and the backend payload (no gasLimit)."
+  }
+ ],
+ "ask_met": false,
+ "diff_line_named": null
+}

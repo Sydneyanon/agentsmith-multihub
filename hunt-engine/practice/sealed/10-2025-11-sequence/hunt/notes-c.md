@@ -1,0 +1,1 @@
+- sound: chain reviewer C (Opus) was stopped by a safety check before writing anything; per the 10 Dec rule a stopped step is marked blocked and not relaunched. The Fable chain reviewer (D) runs as planned.

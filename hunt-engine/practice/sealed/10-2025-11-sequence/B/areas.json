@@ -1,0 +1,10 @@
+[
+  {"area": "S01", "status": "done", "why": "Read every line of TrailsIntentEntrypoint.sol incl. internal _verifyAndMarkIntent and the assembly intentHash/digest; tested signature binding (feeAmount/feeCollector now signed), replay (usedIntents+nonce), deadline, permit path. Sound post-SEQ-1 fix."},
+  {"area": "S02", "status": "done", "why": "Read every line of TrailsRouter.sol incl. all internal helpers; found B-01 (missing onlyDelegatecall/target allowlist on value-moving functions) with 4 passing tests; verified sweep/refund/validateOpHashAndSweep guards hold."},
+  {"area": "S03", "status": "done", "why": "Read all of TrailsRouterShim.sol; analysed forward-to-router, sentinel set-after-success, opHash handling and the CALL-with-value boundary to the router's public functions."},
+  {"area": "S04", "status": "done", "why": "Read DelegatecallGuard.sol; confirmed onlyDelegatecall uses address(this)==_SELF, and that it is applied only to sweep/refundAndSweep/validateOpHashAndSweep/both handleSequenceDelegateCall, NOT to execute/pull*/inject* (root of B-01)."},
+  {"area": "S05", "status": "done", "why": "Read IMulticall3.sol; confirmed Call3Value struct and aggregate3Value selector (0x174dea71) match canonical and forge-std; used in router validation."},
+  {"area": "S06", "status": "done", "why": "Read ITrailsIntentEntrypoint.sol; events/views/function signatures match the implementation and the signed intent fields."},
+  {"area": "S07", "status": "done", "why": "Read ITrailsRouter.sol; natspec claims (e.g. 'For delegatecall context' on inject/sweep) vs the actual missing guard on inject functions corroborate B-01; events match."},
+  {"area": "S08", "status": "done", "why": "Read ITrailsRouterShim.sol; interface is just handleSequenceDelegateCall inherited from IDelegatedExtension, matches the shim."}
+]

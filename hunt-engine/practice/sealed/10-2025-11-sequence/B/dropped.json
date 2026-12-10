@@ -1,0 +1,22 @@
+[
+  {
+    "title": "pullAndExecute/injectSweepAndCall steal a third party's standing approval to the router",
+    "where": "TrailsRouter.pullAndExecute line 67, injectSweepAndCall line 107",
+    "reason": "Disproven by test. Both pull balanceOf(msg.sender) FROM msg.sender, so they only ever move the caller's own funds; an attacker (zero balance) reverts NoTokensToPull/NoTokensToSweep even when a victim has max-approved the router. See test_sound_pullAndExecute_cannot_steal_standing_approval."
+  },
+  {
+    "title": "_validateRouterCall allowFailure check can be bypassed by an abi.decode vs calldata-decode divergence",
+    "where": "TrailsRouter._validateRouterCall line 373 (abi.decode of data[4:]) vs Multicall3.aggregate3Value calldata decode",
+    "reason": "Could not construct a payload where abi.decode(slice,(Call3Value[])) sees different allowFailure flags than Multicall3 executes. solc 0.8.30 bounds-checks both decoders identically. No divergence found; even if one existed the harm (silent partial failure of the caller's own op) is the already-fixed SEQ-3 class. Left as a lead only if a decoder divergence is later shown."
+  },
+  {
+    "title": "Tstorish _tstoreSupport (slot 0) collides with Sequence wallet storage during delegatecall",
+    "where": "Tstorish._tstoreSupport slot 0, read by _get/_setTstorishWithSstoreFallback in wallet (delegatecall) context on non-Cancun chains",
+    "reason": "Cannot confirm without the out-of-scope Sequence v3 wallet storage layout. successSlot is keccak(namespace,opHash) (not slot 0), and the sstore-fallback path reads wallet slot 0 to choose tstore-vs-sstore; both shim and router make the same per-deploy choice so they stay consistent within a wallet. A real collision needs the wallet to use slot 0, which is not in scope to verify. Recorded as a dependency lead (deps.json)."
+  },
+  {
+    "title": "Cross-function reentrancy in TrailsIntentEntrypoint via malicious token",
+    "where": "TrailsIntentEntrypoint.depositToIntent/WithPermit",
+    "reason": "nonReentrant guards both externals, and usedIntents[digest]=true plus nonces[user]++ are set in _verifyAndMarkIntent BEFORE any token call, so a reentrant token cannot replay the intent or desync the nonce. No exploit."
+  }
+]

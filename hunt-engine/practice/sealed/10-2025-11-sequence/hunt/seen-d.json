@@ -1,0 +1,72 @@
+[
+ {
+  "id": "D-S01",
+  "title": "1-wei donation to the origin intent wallet breaks pullAndExecute when the wallet's approval to the router is exact",
+  "where": "TrailsRouter.pullAndExecute (src/TrailsRouter.sol:77) pulls balanceOf(msg.sender)",
+  "why": "Tested (test_DS01): bridge gets 0, user refunded the deposit on origin, dust goes to fee collector. Judged low because it needs the backend to approve exactly the deposit; with a max approval the donation is simply pulled along (and then the standing approval is the A-01 problem). Which approval the backend emits is not documented.",
+  "test": "test_DS01_dustDonation_breaksPullAndExecute_whenApprovalIsExact"
+ },
+ {
+  "id": "D-S02",
+  "title": "Destination payload executed before the bridged funds arrive succeeds silently and consumes the single-use intent",
+  "where": "TrailsRouter.sweep (153, amount==0 is a no-op) and injectAndCall NoTokensToSweep under IGNORE",
+  "why": "Tested (test_DS02): empty execution returns success, second execution reverts BadNonce, the later fill stays in the wallet. Judged low/lead because the executor must hold the payload before the fill lands; the payload is off-chain until the relayer broadcasts it. Recovery depends on the out-of-scope wallet configuration (Quantstamp: 'wallet must ensure that the user's EOA retains access').",
+  "test": "test_DS02_executionBeforeFundsArrive_consumesIntent_lateFundsStay"
+ },
+ {
+  "id": "D-S03",
+  "title": "A 1-wei donation that the relayer reads as 'funds arrived' makes injectAndCall deposit 1 wei, skip the fallback sweep and strand the real fill",
+  "where": "TrailsRouter._injectAndCallDelegated (319): any non-zero balance is accepted, no minimum",
+  "why": "Tested (test_DS03). Extends F-17 from 'action fails, user refunded' to 'action succeeds with dust, real funds left behind'. Low because it depends on the off-chain relayer trigger (out of scope, not documented).",
+  "test": "test_DS03_dustTriggeredExecution_deposits1Wei_realFillLeftBehind"
+ },
+ {
+  "id": "D-S04",
+  "title": "Gas starvation by whoever submits the payload forces the refund path on heavy routes",
+  "where": "wallet Calls._execute (no gasLimit in payload) -> TrailsRouterShim -> TrailsRouter.pullAndExecute; fallback TrailsRouter.refundAndSweep",
+  "why": "Tested (test_DS04): with a bridge step of about 2.2M gas a cap of 1.73M makes the tx succeed with bridged 0, deposit refunded and the 0.01 ETH fee taken. With a ~0.5M gas route no cap works (the 1/64 kept per frame cannot pay for refundAndSweep; the tx just reverts). Low: only very heavy routes, and the Sequence per-call gasLimit (backend) closes it.",
+  "test": "test_DS04_gasStarvation_forcesRefundPath_onHeavyRoute"
+ },
+ {
+  "id": "D-S05",
+  "title": "A failing success-path fee sweep arms refundAndSweep after a successful origin leg",
+  "where": "TrailsRouter.validateOpHashAndSweep (199) under IGNORE, then refundAndSweep (166) onlyFallback",
+  "why": "Tested (test_DS05): user is bridged and also receives the fee remainder. Breaks README invariant 'refundAndSweep only runs when the immediately previous step reverted ... on success paths fallback calls are skipped' in spirit, but the only loser is the fee collector and it needs the collector (backend-chosen) to reject the transfer. Low.",
+  "test": "test_DS05_feeSweepFailure_runsRefundOnSuccessPath"
+ },
+ {
+  "id": "D-S06",
+  "title": "Only one fallback call runs and refundAndSweep handles one token: a second asset is not refunded on origin failure",
+  "where": "TrailsRouter.refundAndSweep (166) with Calls.sol errorFlag reset (lib/wallet-contracts-v3/src/modules/Calls.sol:73)",
+  "why": "Tested (test_DS06): token refunded, 1 ETH left in the consumed wallet, second onlyFallback call skipped. Low: needs an origin wallet holding two assets (e.g. token plus native bridge fee) and the flow docs only show single-asset legs.",
+  "test": "test_DS06_secondFallbackSkipped_secondAssetNotRefunded"
+ },
+ {
+  "id": "D-S07",
+  "title": "Permit front-run reverts depositToIntentWithPermit; intent stays completable through depositToIntent",
+  "where": "TrailsIntentEntrypoint.depositToIntentWithPermit (109)",
+  "why": "Tested (test_DS07): revert, nonce not consumed, the same intent signature then completes through depositToIntent with the allowance the front-runner set. Chain with F-08/F-09 gives nothing more. Low, recoverable.",
+  "test": "test_DS07_permitFrontRun_revertsDeposit_butIntentStillCompletable"
+ },
+ {
+  "id": "D-S08",
+  "title": "feeAmount>0 with feeCollector==0 leaves a feeAmount allowance on the entrypoint",
+  "where": "TrailsIntentEntrypoint.sol:106-113",
+  "why": "Tested (test_DS08): leftover allowance equals the unpaid fee; it cannot be moved without a new user signature. The README's payFee/payFeeWithPermit 'leftover allowance' functions do not exist in the code (docs mismatch). Low.",
+  "test": "test_DS08_zeroCollector_leavesAllowance_notSpendableWithoutNewSignature"
+ },
+ {
+  "id": "D-S09",
+  "title": "Shim does not check the inner selector although FLOW.md says it validates 0x174dea71; any successful call to the router (even empty calldata hitting receive()) sets the success sentinel",
+  "where": "TrailsRouterShim.handleSequenceDelegateCall (src/TrailsRouterShim.sol:55-61)",
+  "why": "Code vs docs mismatch read in source; the inner bytes are part of the committed payload so only the payload author can use it. No test beyond the flows above (sentinel set after router call in every D test). Low.",
+  "test": "none (source reading)"
+ },
+ {
+  "id": "D-S10",
+  "title": "Multicall3 presence at 0xcA11... on every chain cannot be checked from the repo",
+  "where": "TrailsRouter.sol:27",
+  "why": "deps 'cannot check' lead. If absent, delegatecall returns success with empty data and abi.decode reverts, so the leg fails closed (tokens pulled in the same call are returned by the revert). Low.",
+  "test": "none"
+ }
+]

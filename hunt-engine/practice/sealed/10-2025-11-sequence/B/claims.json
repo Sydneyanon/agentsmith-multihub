@@ -1,0 +1,17 @@
+[
+  {
+    "id": "B-01",
+    "harm": "asserted: attacker EOA takes the router's full 1000e6 balance via injectAndCall",
+    "title": "Public injectAndCall/injectSweepAndCall/execute/pullAndExecute lack onlyDelegatecall and impose no target restriction, so anyone can drain any ETH/ERC20 the shared TrailsRouter holds",
+    "contract": "TrailsRouter",
+    "functions": ["injectAndCall", "injectSweepAndCall", "execute", "pullAndExecute", "pullAmountAndExecute", "_injectAndExecuteCall", "_validateRouterCall"],
+    "severity": "Medium",
+    "condition": "The singleton TrailsRouter holds a non-zero ETH or ERC20 balance. Such balances accrue in normal operation: a bridge/DEX refunds surplus native value to msg.sender (= the router) during pullAndExecute's Multicall3 delegatecall, fee-on-transfer dust remains after a pull, or anyone transfers tokens to the router. Only `sweep`, `refundAndSweep` and `validateOpHashAndSweep` carry `onlyDelegatecall`; the value-moving balance-injection and multicall functions do not.",
+    "root_cause": "injectAndCall (line 129), injectSweepAndCall (line 107), execute (line 59), pullAndExecute (line 67) and pullAmountAndExecute (line 85) are plain public/external payable functions with no onlyDelegatecall guard and no allowlist on `target`/inner multicall targets. When called directly (not via delegatecall) address(this) is the router itself, so injectAndCall uses `_getSelfBalance` = the router's own balance, forceApproves an attacker target and calls arbitrary calldata; execute delegatecalls Multicall3 in the router's context. An attacker sets target=token, callData=transfer(attacker, balance) (offset=0/placeholder=0 so no injection check runs) and the router moves its whole balance to the attacker. No signature, approval or delegatecall context is needed.",
+    "promise_id": "K07",
+    "test_file": "test/review/B/BRouter.t.sol",
+    "test_name": "test_B01_injectAndCall_drains_router_erc20_to_attacker",
+    "property_sketch": "After any external call sequence, no unprivileged direct caller can increase their own balance from funds held by the TrailsRouter: for all attacker a and token t, balanceOf(a) does not increase as a result of a direct call to injectAndCall/injectSweepAndCall/execute/pullAndExecute/pullAmountAndExecute that the attacker did not fund himself. Equivalently these value-moving entry points must be onlyDelegatecall, like their sweeper siblings.",
+    "eligibility_note": "Not listed by V12 or 4naly3er (V12's related item is 'Locked Ether in ERC-20 branch of pullAndExecute', Low, a different mechanism that does not note permissionless theft). The Quantstamp audit records 'the router does not hold any funds after executions' only as an Operational Consideration/assumption, not a finding, and does not cover the missing caller check on these functions; so this is tested and claimed under DROP-RULE v4.2."
+  }
+]
