@@ -1,6 +1,6 @@
 """Tell the hub where tonight's hunt is, so TSK sees it live on the Today page (TSK, 9 Dec 2026: "live animated data").
   python3 hunt-engine/tools/hub_progress.py --run <run_key> --target "<name>" --platform <Code4rena|Sherlock|...> --stage <stage> \\
-      --message "<one short line>" [--mode practice|live] [--claims N] [--proven N] [--certain N] [--probable N] [--leads N]
+      --message "<one short line>" [--mode practice|live (default: what MODE.json says)] [--claims N] [--proven N] [--certain N] [--probable N] [--leads N]
       [--tokens N] [--files-done N] [--files-total N] [--next-run <ISO time>]
 Stages: pick prepare hunt chain prove harm gate seal grade learn done stopped.
 The message is a status line, NEVER a finding: stage, counts and file or step names only. No bug description, no function
@@ -12,6 +12,14 @@ import sys, os, re, json, urllib.request, urllib.error
 STAGES = ("pick", "prepare", "hunt", "chain", "prove", "harm", "gate", "seal", "grade", "learn", "done", "stopped")
 COUNTS = ("claims", "proven", "certain", "probable", "leads", "tokens")
 
+def default_mode():
+    """without --mode: live only if MODE.json says live (10 Dec 2026: a forgotten flag never shows a live run as practice)"""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "MODE.json")) as fh:
+            return "live" if (json.loads(fh.read()) or {}).get("mode") == "live" else "practice"
+    except (OSError, ValueError, AttributeError):
+        return "practice"
+
 def body_from(argv):
     def val(flag):
         return argv[argv.index(flag) + 1] if flag in argv and argv.index(flag) + 1 < len(argv) else None
@@ -21,7 +29,7 @@ def body_from(argv):
     if len(run) < 3: raise ValueError("--run is too short")
     if stage not in STAGES: raise ValueError(f"--stage must be one of: {' '.join(STAGES)}")
     b = {"run_key": run, "target": (val("--target") or run)[:120], "platform": (val("--platform") or "unknown")[:40],
-         "mode": val("--mode") or "practice", "stage": stage, "message": " ".join(msg.split())[:200]}
+         "mode": val("--mode") or default_mode(), "stage": stage, "message": " ".join(msg.split())[:200]}
     if b["mode"] not in ("practice", "live"): raise ValueError("--mode must be practice or live")
     counts = {k: int(val("--" + k)) for k in COUNTS if val("--" + k) is not None}
     if any(v < 0 for v in counts.values()): raise ValueError("counts cannot be negative")

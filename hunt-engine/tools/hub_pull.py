@@ -24,7 +24,7 @@ def to_note(h):
 
 def to_selected(items, now):
     return {"source": "hub hunt ticks (TSK)", "pulled_at": now, "items": [
-        {"project": i.get("project"), "key": i.get("key"), "official_url": i.get("official_url"), "ticked_at": i.get("decided_at"), "note": i.get("note"),
+        {"project": i.get("project"), "key": i.get("key"), "program_id": i.get("program_id"), "official_url": i.get("official_url"), "ticked_at": i.get("decided_at"), "note": i.get("note"),
          "trust": i.get("trust_now"), "bond_required": bool(i.get("bond_required")), "bond_acknowledged": bool(i.get("bond_acknowledged")),
          "expected_profit_usd": i.get("expected_profit_usd"), "priority": i.get("priority")} for i in items]}
 

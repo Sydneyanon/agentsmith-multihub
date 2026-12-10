@@ -8,7 +8,9 @@ that changes mode, unseen or the seal time. It builds the body from the run reco
 (`candidate_arm`, `candidate_info`), its miss breakdown and coverage, and rule-proposals/QUEUE.json + RULES-CURRENT.json.
 `--claims` is a list of {id, title, list, proof_replays, harm_text?, matched?, payout_usd?, note?} for PRACTICE runs
 only: old public contests. A LIVE run never sends claims: they are unsubmitted bugs and stay in the hunt report; this
-tool drops them and says so (the hub also refuses them).
+tool drops them and says so (the hub also refuses them). A live run's row is still posted (mode live, kind live, no
+claims): the hub's real-bounty replay needs it. Given the redacted live record from runs-index/records/ (run_record.py),
+it posts from the full private copy in autopilot/private-live/records/ when that exists (the hub is private).
 It never stops a night: if the hub is unreachable, refuses, or the tab is not installed yet, it says so and exits 0.
 Needs HUB_URL (or COUNCIL_API_URL) and COUNCIL_TOKEN; the token is never printed."""
 import sys, os, re, json, urllib.request, urllib.error
@@ -97,11 +99,20 @@ def body_from(rec, claims=None, harm_stated=None, queue=None):
     return b, note
 
 
+def full_record(rec, private=None):
+    """a redacted live record -> its full private copy when there is one (the hub is private; the repository is not)"""
+    if isinstance(rec, dict) and rec.get("redacted") and re.fullmatch(r"live-\d{8}-[0-9a-f]{8}", str(rec.get("run_id") or "")):
+        full = C.load_json((private or C.AP / "private-live" / "records") / f"{rec['run_id']}.json")
+        if isinstance(full, dict) and full.get("run_id") == rec["run_id"]: return full
+    return rec
+
+
 def main(argv):
     if not argv or argv[0].startswith("--"): print(__doc__); return 0
     def val(flag): return argv[argv.index(flag) + 1] if flag in argv and argv.index(flag) + 1 < len(argv) else None
     try:
         with open(argv[0]) as fh: rec = json.loads(fh.read())
+        rec = full_record(rec)
         claims = json.loads(open(val("--claims")).read()) if val("--claims") else None
         body, note = body_from(rec, claims, int(val("--harm-stated")) if val("--harm-stated") else None)
     except (OSError, ValueError, KeyError, TypeError) as e:

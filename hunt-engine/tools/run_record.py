@@ -9,8 +9,15 @@ autopilot/scorecard.json (written by rule, never by judgment).
 
 Scorecard rule (TSK, 9 Dec 2026: "only truly unseen graded runs count; practice never counts"): a run counts iff
 kind is "shadow" or "holdout", grade_state is "graded", and it was sealed before its judged results were public
-(dates.sealed < dates.results_public). Every other run is listed with the reason it does not count."""
-import json, sys
+(dates.sealed < dates.results_public). Every other run is listed with the reason it does not count.
+
+LIVE runs (10 Dec 2026; the repository is public and a live run's target is a programme with unfixed bugs): `add` keeps
+the full record only in the git-ignored hunt-engine/autopilot/private-live/records/<run_id>.json (hub_results.py posts
+from it) and writes to records/ the redacted shape `redact()` makes: the opaque run id (`live-YYYYMMDD-xxxxxxxx`, from
+live_guard.py start), mode and kind live, the seal time, the grade state and the rules version; nothing else (no
+programme, platform, repo, dates, lines, counts, lists, payouts, lessons or sources). A live record whose run id is not
+opaque is refused."""
+import json, re, sys
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 import apcommon as C
 
@@ -28,12 +35,45 @@ TARGET_KEYS = ("platform", "contest", "repo")
 DATE_KEYS = ("hunt_start", "sealed", "results_public", "graded", "grade_due", "unscoreable_after")
 
 
+LIVE_ID_RE = re.compile(r"^live-\d{8}-[0-9a-f]{8}$")
+PRIVATE_LIVE = C.AP / "private-live" / "records"
+REDACTED = "live (private)"
+
+
+def is_live(r):
+    return r.get("mode") == "live" or r.get("kind") == "live"
+
+
+def redact(r):
+    """the only shape of a live run's record that is ever written where git can see it"""
+    return {"schema": SCHEMA, "run_id": r.get("run_id"), "redacted": True, "mode": "live", "kind": "live", "memory_risk": None,
+            "target": {"platform": REDACTED, "contest": REDACTED, "repo": None},
+            "dates": {k: ((r.get("dates") or {}).get("sealed") if k == "sealed" else None) for k in DATE_KEYS},
+            "lines": {}, "lists": {"scheme": REDACTED}, "claims": None, "judged_hm": None, "matched_judged": None,
+            "highs": {"judged": None, "found": None}, "payout_estimate_usd": {"certain_plus_probable": None, "all_lists": None, "hm_pool": None},
+            "grade_state": r.get("grade_state"), "counts_on_scorecard": False,
+            "scorecard_reason": "live bounty: recorded by TSK's outcomes, not the blind scorecard", "lessons": [],
+            "rules_version": r.get("rules_version"), "tokens": None, "minutes": None, "sources": [],
+            "notes": "live run: the details are in the hub only"}
+
+
+def detail_free(r):
+    """True iff r is a redacted live record and carries nothing else"""
+    return (isinstance(r, dict) and r.get("redacted") is True and bool(LIVE_ID_RE.match(str(r.get("run_id") or "")))
+            and r.get("grade_state") in STATES and isinstance(r.get("rules_version"), str) and r == redact(r))
+
+
 def problems(r):
     out = []
+    if isinstance(r, dict) and r.get("redacted"):
+        return [] if detail_free(r) else ["a redacted live record must be exactly the shape redact() writes"]
+    if isinstance(r, dict) and is_live(r) and not LIVE_ID_RE.match(str(r.get("run_id") or "")):
+        out.append("a live run's run_id must be the opaque id from live_guard.py start (live-YYYYMMDD-xxxxxxxx)")
     for k, t in REQUIRED.items():
         if k not in r: out.append(f"missing {k}")
         elif not isinstance(r[k], t) or (t is int and isinstance(r[k], bool)): out.append(f"{k} has type {type(r[k]).__name__}")
     if out: return out
+    if is_live(r) and (r["mode"], r["kind"]) != ("live", "live"): out.append("a live run has mode live and kind live")
     if r["schema"] != SCHEMA: out.append(f"schema is {r['schema']!r}, expected {SCHEMA}")
     if r["mode"] not in ("practice", "live"): out.append(f"mode {r['mode']!r}")
     if r["kind"] not in KINDS: out.append(f"kind {r['kind']!r}")
@@ -97,10 +137,17 @@ def index():
     return len(rows), len(counted)
 
 
-def add(path):
+def add(path, records=None, private=None):
     r = json.loads(open(path).read()); p = problems(r)
     if p: return p
-    C.write_json(C.RUNS_INDEX / "records" / f"{r['run_id']}.json", r); index(); return []
+    if r.get("redacted"): return ["add the full live record; the redacted one is written from it"]
+    records = records or C.RUNS_INDEX / "records"
+    if is_live(r):
+        C.write_json((private or PRIVATE_LIVE) / f"{r['run_id']}.json", r)
+        r = redact(r)
+    C.write_json(records / f"{r['run_id']}.json", r)
+    if records == C.RUNS_INDEX / "records": index()
+    return []
 
 
 # ---------- backfill: from committed grade files only ----------

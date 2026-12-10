@@ -28,12 +28,17 @@ and is pushed. (This version replaces the 8 Dec file; the older text is in git h
    bug found: yes or no", listed on its own line and never mixed into payout figures); practice never counts. `autopilot/scorecard.json` is written by
    `tools/run_record.py`, never by hand.
 8. **Live: build the path, do not enable it** (TSK, 9 Dec 2026). The worker never submits, never creates accounts,
-   never spends money; TSK sends every package himself and records the outcome.
+   never spends money; TSK sends every package himself and records the outcome in the hub (live step L5).
 9. Older guards that still hold (8 Dec 2026): answers are never opened before every tool and reviewer has stopped and
    the seal is pushed; "proven" means the proof replays; admin-only or documented behaviour is not a finding; no
    secrets in output (COUNCIL_TOKEN and others are never echoed); never fetch Immunefi, Cantina or Solodit; never read
    sealed folders except to grade their own run; never run `hunt-library/scripts/build.py` or `build_library_v2.py`
    by hand; frozen and hashed files stay byte-identical.
+10. **Live: only the fingerprint is ever public** (10 Dec 2026; the repository is public). In live mode nothing about a
+   claim, test, report or the programme is ever committed or pushed; only the fingerprint record
+   (`live-seals/<run id>.json`). A live run lives in `live-runs/<run id>/` (git-ignored) under an opaque id;
+   `tools/live_guard.py check` runs before every commit and `check --push` before every push of a live night, and a
+   refusal is never worked around (no `git add -f`, no `--no-verify`, no other branch).
 
 ## Stop and report (end the hunt part of the night, still do steps 1, 2, 8 and 10, say which one in the summary)
 - `mode_check.py` exits 2 (refused), or MODE.json changed during the run.
@@ -58,6 +63,8 @@ each batch of files, each judge), send one status line:
 Stage per step: 3 = pick; prep = prepare; first pass = hunt; chain and outside dependencies = chain; proofs and fuzz
 confirm = prove; 5a = harm; breach check and gate = gate; seal and 5b = seal; 2 and 6 = grade; 7 = learn. End the
 night with `--stage done` (or `stopped` with the reason) and `--next-run <tomorrow 21:23 UTC as ISO>`.
+In a LIVE run add `--mode live` to every line (the tool's default is practice): the hub's film shows a live run in the
+real-bounty doors (Choose, Scope, Search, Prove, Check, Package, Reply, Learn) only when the line says so.
 The line is a status, never a finding: counts, step names and file names only; no bug description, no function named
 as vulnerable. The tool never fails the night: if the hub refuses or has no feed yet it prints that and exits 0.
 
@@ -66,6 +73,13 @@ Check out `claude/hunt-engine-blind3`. Note the start commit: `START=$(git rev-p
 
     python3 hunt-engine/tools/mode_check.py --since $START     # 0 practice, 10 live, 2 refused
     python3 hunt-engine/tools/rules_current.py                 # prints rules version + sha256 of every rule file
+    python3 hunt-engine/tools/hub_lessons.py                   # every private lesson from sent reports -> autopilot/private-outcomes/
+
+The hunt reads `autopilot/private-outcomes/lessons.md` alongside `hunt-library/lessons.jsonl`: each reviewer's
+prompt names its path and the reviewer reads it; its text is never pasted into a prompt, a note or the run folder,
+because those are sealed and pushed. The folder is git-ignored and **nothing from it is ever committed, pushed or
+posted** (TSK, 9 Dec 2026: the repository is public; a lesson can describe a real programme's bug that is still
+live). It fails soft: "lessons not pulled" means hunt without them and say so in the summary.
 
 Hunting needs the tools: `hunt-engine/install/install-all.sh` (no Certora), `export PATH=$PATH:~/.foundry/bin`. Install
 only after step 3 has picked a target (a night with no hunt needs only python and curl).
@@ -80,6 +94,20 @@ only after step 3 has picked a target (a night with no hunt needs only python an
 but the bounty list keeps its old `pulled_at` and the summary says so. `library_fold.py` exit 1 means a batch was
 rejected and moved to `inbox/lessons/rejected/`; the library was not touched; name the batch in the summary.
 Commit and push what changed.
+
+**1b. Outcomes of sent reports (every night, both modes; TSK, 9 Dec 2026).** TSK records in the hub what happened to
+each package he sent (paid, duplicate, rejected) or kept back (not sent). Then:
+
+    python3 hunt-engine/tools/hub_outcomes.py pull     # full outcomes -> autopilot/private-outcomes/<key>.json (git-ignored); ledger
+    # for each new record: read its report, proof and reason, write its "lesson" field (what was sent, in general
+    # terms; what the platform said; what check would have caught a rejection or duplicate, or what to repeat if paid)
+    python3 hunt-engine/tools/hub_outcomes.py ack      # sends each lesson; the hub keeps it and wipes the report and proof
+
+A record left without a lesson gets the plain one (outcome, reason, title, summary). Rejected and duplicate outcomes
+are the lessons the next hunt reads at step 0 (`hub_lessons.py`); nothing from the private folder goes into
+`hunt-library/` or any committed file. The one committed output is `autopilot/outcome-ledger.json`: counts by outcome
+and bug class, money paid, and generic reason words; no programme name and no technical detail. A refused or failed
+pull or acknowledgement is one line in the summary; a record not acknowledged tonight is sent again tomorrow.
 
 ## 2. Grade sealed runs whose results are now public (shadow runs first)
 
@@ -304,19 +332,69 @@ only (checked 9 Dec 2026: the dev and test sets are unchanged); the frozen files
 ## 10. Daily summary for TSK (at most 10 plain-English lines), then commit and push
 Mode; what the pull brought (ticks, hack notes, library loads); what was graded and the score; tonight's pick and why
 (or "no hunt: <stop reason>"); the lists with counts; report packages (CERTAIN claims: written / stopped, rubric
-score; practice: never sent); lessons folded or rejected; candidate rule status; scorecard line; tokens and minutes;
-anything TSK must decide.
+score; practice: never sent; live: posted to the hub or not); outcomes of sent reports (counts only, from the
+ledger); lessons folded or rejected; candidate rule status; scorecard line; tokens and minutes; anything TSK must decide.
 
 ## Live mode (built 9 Dec 2026; OFF until MODE.json carries TSK's dated word)
+- L0. Before step 1 of a live night: `python3 hunt-engine/tools/live_guard.py install-hooks` (pre-commit, commit-msg
+  and pre-push then call the guard). Every commit and push of the night (steps 1, 1b, 2, L3, L6, 10) goes only after
+
+      python3 hunt-engine/tools/live_guard.py check [--run <live run>]         # before each commit
+      python3 hunt-engine/tools/live_guard.py check --push [--run <live run>]  # before each push
+
+  It reads MODE.json and the run's own RUN-MODE.json itself and refuses (exit 2, one line naming the class of path) if
+  they disagree or cannot be read, or if a live run folder, a package, a private seal, claims, lists, tests, reports,
+  private outcomes, a new practice seal folder, a non-redacted live record, a detailed daily summary, or any line or
+  commit message carrying a term of the live run (programme, slug, claim title, test name) is staged or about to be
+  pushed. On a refusal: unstage it, never force it; say the class in the summary.
 - L1. `hub_pull.py` must have pulled `bounties/selected.json` within the last day; otherwise hunt nothing live.
 - L2. `pick_target.py` takes the ticked bounty with the highest priority; a bond is hunted only with
-  `bond_acknowledged`. Every step of `LIVE-READINESS.md` applies before a claim is shown to TSK.
-- L3. Hunt, prove, breach check, gate and sort exactly as steps 4-5; nothing is ever sent to a live network.
-- L4. For each CERTAIN claim: `python3 hunt-engine/tools/live_package.py prepare <run> <claim id> <bounty slug>`, the
-  writer agent and `check`, exactly as step 5b, written to `bounties/packages/<slug>/<claim id>/` for TSK to send.
+  `bond_acknowledged`. Every step of `LIVE-READINESS.md` applies before a claim is shown to TSK. The pick is printed,
+  never written or committed. Then `python3 hunt-engine/tools/live_guard.py start --slug <tick key> --programme "<name>"`
+  makes the run folder `hunt-engine/live-runs/live-YYYYMMDD-xxxxxxxx/` (git-ignored; RUN-MODE.json inside records the
+  mode and the target privately) and prints it. That folder name is the run's only name everywhere: `--run` of
+  hub_progress, hub_submissions and hub_results, the run record's `run_id`, the seal.
+- L3. Hunt, prove, breach check, gate and sort exactly as steps 4-5, inside the live run folder; nothing is ever sent
+  to a live network. **The seal is different:** the practice form of `seal_predictions.py` refuses in live mode, and
+
+      python3 hunt-engine/tools/seal_predictions.py live <live run> --commit
+
+  copies the run (claims, lists, tests, logs, verdicts; no build output or cloned code) into the git-ignored
+  `bounties/packages/_seals/<run id>/contents/`, draws a fresh 32-byte secret, and computes HMAC-SHA256 over the
+  canonical list of those files (sorted paths with sizes and sha256; `tools/live_seal.py` defines it byte for byte).
+  The secret and the file list stay in `_seals/<run id>/SEAL-PRIVATE.json`; the repository gets only
+  `live-seals/<run id>.json` (run id, UTC time, fingerprint), committed by the tool after the guard as
+  `Live seal <run id>: fingerprint record only`. Push it at once (after `check --push`): the push time is the public
+  timestamp. To prove the time later: `seal_predictions.py verify-live <public record> <SEAL-PRIVATE.json> <contents>`
+  exits 0 only if the fingerprint matches.
+- L4. For each CERTAIN claim: `python3 hunt-engine/tools/live_package.py prepare <run> <claim id> <bounty slug>` (the
+  slug is the tick's `key` in `bounties/selected.json`), the writer agent and `check`, exactly as step 5b, written to
+  `bounties/packages/<slug>/<claim id>/` (git-ignored: a live package is an unfixed bug and is never committed). The run
+  then ends by posting each checked package to the hub instead of committing packages with the grade:
+
+      python3 hunt-engine/tools/hub_submissions.py hunt-engine/bounties/packages/<slug>/<claim id> --run <live run id> \
+          --platform <platform> [--bug-class <short key>] [--summary "<one line>"] [--at-risk <USD>]
+
+  It refuses unless MODE.json is live and the package passed `check` with a REPORT.md (a STOP.md package is never
+  posted); it never prints the report. It appends the run's private seal (secret and file list) to the proof text, so
+  the proof of time travels with the package to the private hub. `--run` is the same run folder name the progress lines use, so the hub can show
+  that run's package counts and outcome (never their text) in the film. The hub keeps the package private under
+  Bounties > Submissions for TSK; a re-post replaces it only while it is still "ready to send". The worker never
+  submits to any platform.
   **HOOK(winning-reports), wired 9 Dec 2026:** the writer prompt landed and was renumbered `prompts/08-write-report.md`
   (07 is the gate judge); templates in `templates/reports/`, rubric `REPORT-RUBRIC.md`. PROBABLE claims and LEADS are
   listed for TSK in the summary, never packaged as reports.
-- L5. TSK sends (or not) and records each outcome in `hunt-engine/bounties/outcomes.jsonl`
-  (`{date, bounty, claim_id, status: accepted | rejected | duplicate | paid, amount_usd, recorded_by: "TSK"}`).
-  Step 2 reads that file back as the live run's grade. Live runs never go on the blind scorecard.
+- L5. TSK sends (or not) and records each outcome in the hub (sent, more information asked, paid, duplicate,
+  rejected, not sending). Step 1b brings closed outcomes back every night as the live run's grade and as lessons.
+  Live runs never go on the blind scorecard.
+- L6. Record, results, progress and summary of a live run (each detail-free wherever git can see it):
+  - Run record: write the full record to `<live run>/record.json` (mode `live`, kind `live`, `run_id` the opaque id),
+    then `run_record.py add <live run>/record.json`. It keeps the full record in the git-ignored
+    `autopilot/private-live/records/` and writes to `runs-index/records/` only the redacted shape (run id, mode, kind,
+    seal time, grade state, rules version). `hub_results.py hunt-engine/runs-index/records/<run id>.json` posts the
+    row (mode live, kind live, no claims) from the private copy; `--claims` is never passed on a live run.
+  - Progress: every `hub_progress.py` line carries `--mode live` and `--run <run id>` (the hub is private).
+  - Daily summary (step 10 on a live night): written only by
+    `python3 hunt-engine/tools/live_guard.py daily <date> --step <name>=<status> ... --packages <written>,<stopped>,<posted> [--outcomes N] [--tokens N] [--minutes N]`:
+    step names and counts only; no programme, claim, file name, list count or amount. Everything else TSK needs is
+    in the hub.
