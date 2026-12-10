@@ -15,7 +15,12 @@ REFUSED (exit 2, nothing sent) unless MODE.json is live (mode_check exit 10), SE
 `live_package.py check` passes with a REPORT.md (a STOP.md package is never posted). The hub takes the same package
 again while it is still "ready to send" (it replaces it) and refuses it (409) once TSK has recorded it as sent.
 Everything else fails soft, like hub_results.py: unreachable, refused or not installed is one line and exit 0.
-It never prints the report, the proof or the token; --dry prints the body with the two texts replaced by their sizes."""
+It never prints the report, the proof or the token; --dry prints the body with the two texts replaced by their sizes.
+
+The live seal (10 Dec 2026): when --run names a live run that was sealed (`seal_predictions.py live`), its private seal
+(bounties/packages/_seals/<run>/SEAL-PRIVATE.json: run id, seal time, fingerprint, the secret and the file list) is
+appended to the proof text as one block, so the proof of WHEN the claim existed travels with the package to the
+private hub. The repository holds only the fingerprint (live-seals/<run>.json). The hub API is unchanged."""
 import json, re, sys
 from pathlib import Path
 sys.path.insert(0, __import__("os").path.dirname(__file__))
@@ -28,6 +33,23 @@ KEY_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,119}$")
 CLASS_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,59}$")
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 MAX_TEXT = 200000
+SEALS = C.HE / "bounties/packages/_seals"
+SEAL_HEAD = "---- live seal (private: proves when this run's claims were sealed) ----"
+
+
+def seal_block(run, seals=None):
+    """the run's private live seal as a text block, or None if the run has none"""
+    if not run or not re.fullmatch(r"live-\d{8}-[0-9a-f]{8}", str(run)): return None
+    d = C.load_json((seals or SEALS) / run / "SEAL-PRIVATE.json")
+    if not isinstance(d, dict) or d.get("run_id") != run: return None
+    head = [SEAL_HEAD, f"run_id: {d.get('run_id')}", f"sealed_at_utc: {d.get('sealed_at_utc')}", f"canon: {d.get('canon')}",
+            f"fingerprint_hmac_sha256: {d.get('fingerprint_hmac_sha256')}", f"secret_hex: {d.get('secret_hex')}",
+            f"public_record: {d.get('public_record')}", f"files: {len(d.get('files') or [])}"]
+    files = [f"{f.get('sha256')} {f.get('size')} {f.get('path')}" for f in d.get("files") or []]
+    tail = ["verify: python3 hunt-engine/tools/seal_predictions.py verify-live <public record> <SEAL-PRIVATE.json> <contents dir>",
+            "---- end of live seal ----"]
+    full = "\n".join(head + files + tail)
+    return full if len(full) < MAX_TEXT // 2 else "\n".join(head + ["(file list left out: too long; it is in SEAL-PRIVATE.json)"] + tail)
 
 
 def one_line(s, n):
@@ -86,6 +108,8 @@ def build(pkg, opts=None, mode_code=None, selected=None):
     if not key: return None, "REFUSED: no valid package key from the folder names"
     report = (pkg / "REPORT.md").read_text()
     proof = (pkg / "PROOF.md").read_text() if (pkg / "PROOF.md").exists() else None
+    sb = seal_block(opts.get("run"))
+    if sb: proof = (proof.rstrip("\n") + "\n\n" if proof else "") + sb + "\n"
     if len(report) > MAX_TEXT or (proof and len(proof) > MAX_TEXT):
         return None, f"REFUSED: report or proof over {MAX_TEXT} characters"
     tick = tick_for(slug, selected if selected is not None else C.load_json(C.HE / "bounties/selected.json", {}))
