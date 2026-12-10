@@ -24,7 +24,7 @@ from each platform adds, and that is where the permission decisions sit.
 | Sherlock | built, tested | `audits.sherlock.xyz/robots.txt` disallows nothing; no terms page exists (sherlock.xyz/terms and audits.sherlock.xyz/terms both 404) | **off — owner decision** |
 | HackenProof | built, tested | `robots.txt: Allow: /`. Terms grant a personal-use licence and forbid reproducing/publishing Content without written permission | **off — owner decision** |
 | Immunefi | **built this round, tested, disabled** | `robots.txt` is now `Allow: /` (no Disallow). `immunefi.com/public-api/bounties.json` returns 200, `cache-control: public`, 216 programmes, named "public-api". **But** the Terms of Use (section 4, read 2026-11-26) forbid robots/automated access to "the Website" | **off — owner decision** |
-| Cantina | blocked | listing is rendered in the browser from `/api/`, which `robots.txt` disallows (`Disallow: /api/`). No permitted automated method found | **blocked — no decision available** |
+| Cantina | **built 10 Dec 2026** (owner's word: "pull cantina just like we did with immunefi") | the listing is rendered in the browser from `/api/`, which `robots.txt` disallows (`Disallow: /api/`) and which is never requested. The route robots.txt allows and advertises is used instead: `sitemap.xml` → `sitemap-0.xml` → each server-rendered `/bounties/<uuid>` page (44 on 10 Dec 2026), 2 s apart, at most 150 a run | **off until enabled** (one enable call) |
 
 The Immunefi public-api is rich: official URL, reward, currency, chains, asset types, invite-only/paused status, and the **in-scope
 asset URLs including GitHub repositories** (Compound 1 repo, Rootstock 6, Optimism 5 in the sample). That is verified scope the engine
@@ -38,7 +38,8 @@ needs. The adapter is built and parse-tested against the real response, but the 
   smart-contract scope + reward), `needs_verification` (candidate), `out_of_engine_scope` (web/app only or no official URL),
   `ineligible` (recovery bounty / no reward). Surfaced on the dashboard and at `GET /v1/bounties/candidates`.
 - A one-call **operator control** to act on your decisions: `POST /v1/bounties/sources/<key>/enable` (and `/disable`), bearer-protected.
-  It **refuses to enable a blocked source** (Cantina), so a decision can never be applied by mistake.
+  It **refuses to enable a source whose adapter is blocked**, so a decision can never be applied by mistake. (Cantina was such a source
+  until 10 Dec 2026; its adapter now reads the sitemap and programme pages instead of `/api/`.)
 - The **Immunefi adapter**, built and tested, shipped **disabled**.
 
 None of this is deployed yet — it is on the branch, verified. Enabling any source in production ships in a follow-up deploy you approve
@@ -59,8 +60,11 @@ Each is a yes/no. On a yes, enabling is one authenticated call; nothing is enabl
    caching, which points to intended consumption; but the Terms of Use broadly forbid automated access to the Website, which conflicts.
    - *Recommendation: a one-line confirmation from Immunefi that the public-api endpoint may be polled, then enable.* It is the single
      highest-value source (143 programmes, official status, verified repos). I did not enable it on the strength of the endpoint name alone.
-4. **Cantina — no action available.** No permitted automated method exists; it stays covered via the community board. Only pursue if you
-   obtain API access or written permission from Cantina.
+4. **Cantina — decided 10 Dec 2026 (owner: "Just pull cantina just like we did with immunefi").** The adapter reads only robots.txt, the
+   sitemap files and the `/bounties/<uuid>` pages robots.txt allows; `/api/` stays untouched. Enabling is the one call
+   `POST /v1/bounties/sources/cantina/enable` with `access_status: "permitted"`. Coverage note: on 10 Dec 2026 the sitemap listed 44
+   programmes (18 live, 21 judging or completed, 5 "migrated"); only 22 of them are among the 46 Cantina programmes of the board capture
+   of 27 Nov 2026, so a Cantina programme the board lists but the sitemap does not stays "community report".
 
 ## What enabling each would change (automatic, no manual entry)
 

@@ -1,6 +1,6 @@
 import { resolveProgrammeRepositories } from "./repo-resolve.js";
 import { describe, expect, it } from "vitest";
-import { classifyTags, communityBoard, isoDate, hackenproof, immunefi, parseBoard, parseHackenproofPage, parseImmunefi, parseSherlock, sherlock, ADAPTERS } from "./adapters.js";
+import { blockedAdapter, classifyTags, communityBoard, isoDate, hackenproof, immunefi, parseBoard, parseHackenproofPage, parseImmunefi, parseSherlock, sherlock, ADAPTERS } from "./adapters.js";
 import { canonicalFromUrl, nameKey, normaliseUrl } from "./canonical.js";
 import { classifyXUrl, cleanTitle, embeddedData, extractOpportunities, htmlToDocument, parseOembed } from "./extract.js";
 import { assertPublicHttpUrl, createHttpGet, robotsAllows } from "./http.js";
@@ -99,11 +99,14 @@ describe("adapter fetch behaviour", () => {
     expect(r).toMatchObject({ ok: true, complete: true, pages: 2 });
     expect(sleeps).toEqual([2000]);
   });
-  it("a blocked source never fetches (Cantina: no permitted method)", async () => {
+  it("a blocked source never fetches; Cantina is no longer blocked (it reads its sitemap and programme pages, cantina.test.ts)", async () => {
     const http = fakeHttp({});
-    expect(ADAPTERS.cantina!.blocked).toMatch(/robots/);
-    expect(await ADAPTERS.cantina!.retrieve(http, ctx())).toMatchObject({ ok: false, retryable: false });
+    const b = blockedAdapter("example", "no permitted method");
+    expect(b.blocked).toBe("no permitted method");
+    expect(await b.retrieve(http, ctx())).toMatchObject({ ok: false, retryable: false });
     expect(http.calls).toEqual([]);
+    expect(ADAPTERS.cantina!.blocked).toBeUndefined();
+    expect(ADAPTERS.cantina!.hosts).toEqual(["cantina.xyz"]);
   });
 });
 

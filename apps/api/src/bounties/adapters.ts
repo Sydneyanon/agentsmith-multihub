@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { canonicalFromUrl, normaliseUrl } from "./canonical.js";
 import { checkRobots, type HttpGet } from "./http.js";
 import { amountsIn, tier } from "./money.js";
-import { emptyOpportunity, type ExtractedOpportunity, type SourceFetchResult } from "./types.js";
+import { githubRepoFromUrl } from "./repo-resolve.js";
+import { BountyError, emptyOpportunity, type ExtractedOpportunity, type SourceFetchResult } from "./types.js";
 
 /**
  * Source adapters. Adding a source means adding an adapter here and a row in bounty_sources; the pipeline (collect.ts) is unchanged.
@@ -323,9 +324,6 @@ export const hackenproof: SourceAdapter = {
 };
 
 // ---------------------------------------------------------------------------------------------------------------------------
-// Blocked sources: registered so their state is visible, never fetched.
-
-// ---------------------------------------------------------------------------------------------------------------------------
 // Immunefi: https://immunefi.com/public-api/bounties.json — a public JSON feed of every programme. robots.txt is `Allow: /` and the
 // response is `cache-control: public`. It carries official status, rewards, chains and the in-scope assets (GitHub/docs URLs), so it
 // confirms programmes and gives verified repositories. It is DISABLED by default and the registry keeps it off pending an owner decision
@@ -395,7 +393,293 @@ export const immunefi: SourceAdapter = {
   },
 };
 
-const blocked = (key: string, reason: string): SourceAdapter => ({ key, hosts: [], blocked: reason, retrieve: async () => ({ ok: false, httpStatus: null, error: reason, retryable: false, retryAfterSeconds: null }) });
-export const cantina = blocked("cantina", "Cantina's listing is built in the browser from /api/, which its robots.txt disallows; its listings arrive through the community board");
+// ---------------------------------------------------------------------------------------------------------------------------
+// Cantina (owner's word, 10 Dec 2026: "pull cantina just like we did with immunefi"). Cantina's listing is built in the browser from
+// /api/, which robots.txt disallows, and that is never touched. The route used is the one robots.txt allows and points crawlers to:
+// https://cantina.xyz/sitemap.xml (an index) -> its sitemap file(s) -> each https://cantina.xyz/bounties/<uuid> page, which is
+// server-rendered and carries the programme as a `"bounty":{...}` object in its React Server Components stream (the visible text is
+// read as a fallback). Competitions (/competitions/<uuid>) are out of scope. Requests are sequential, 2 s apart, at most
+// CANTINA_MAX_PAGES programme pages a run; robots.txt is read at the start of every run and the run stops if it disallows the route.
+
+export const CANTINA_ORIGIN = "https://cantina.xyz";
+export const CANTINA_SITEMAP_URL = `${CANTINA_ORIGIN}/sitemap.xml`;
+/** robots.txt's Disallow list as read on 2026-12-10, refused in code whatever robots.txt says later (a later Disallow is also honoured). */
+export const CANTINA_DISALLOWED_PREFIXES = ["/api/", "/api", "/code/", "/login", "/logout", "/signup", "/sow", "/cdn-cgi/"] as const;
+export const CANTINA_MAX_PAGES = 150;
+export const CANTINA_MAX_SITEMAPS = 5;
+/** Pause before every request after the first (robots.txt, sitemaps, pages). Never below 1.5 s. */
+export const CANTINA_GAP_MS = 2000;
+/** More page failures than this in one run stop the run (the source then backs off like any failed source). */
+export const CANTINA_MAX_PAGE_FAILURES = 5;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The only URLs the Cantina adapter may request: https://cantina.xyz/robots.txt, /sitemap.xml, /sitemap-<n>.xml and
+ * /bounties/<uuid>, with no query, fragment, credentials or port. Anything under a disallowed prefix is refused first.
+ */
+export function cantinaUrlAllowed(raw: string): boolean {
+  let u: URL;
+  try { u = new URL(raw); } catch { return false; }
+  if (u.protocol !== "https:" || u.hostname !== "cantina.xyz" || u.port || u.username || u.password || u.search || u.hash) return false;
+  let path: string;
+  try { path = decodeURIComponent(u.pathname).toLowerCase(); } catch { return false; }
+  if (path.includes("..") || path.includes("//")) return false;
+  if (CANTINA_DISALLOWED_PREFIXES.some((p) => path.startsWith(p))) return false;
+  if (path === "/robots.txt" || path === "/sitemap.xml" || /^\/sitemap-\d{1,3}\.xml$/.test(path)) return true;
+  const m = /^\/bounties\/([^/]+)$/.exec(path);
+  return !!m && UUID_RE.test(m[1]!);
+}
+
+/** The programme page for a Cantina bounty id, or null when the id is not a UUID. The adapter builds no other page URL. */
+export function cantinaBountyUrl(id: string): string | null {
+  return UUID_RE.test(id) ? `${CANTINA_ORIGIN}/bounties/${id.toLowerCase()}` : null;
+}
+
+const xmlUnescape = (s: string) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+
+/** A sitemap file: either an index (child sitemap files) or a URL set (Cantina programme page ids, in order, without duplicates). */
+export function parseCantinaSitemap(xml: string): { kind: "index" | "urlset" | "unknown"; sitemaps: string[]; bountyIds: string[]; otherUrls: number } {
+  const locs = [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((m) => xmlUnescape(m[1]!));
+  const kind = /<sitemapindex[\s>]/.test(xml) ? "index" : /<urlset[\s>]/.test(xml) ? "urlset" : "unknown";
+  if (kind === "index") return { kind, sitemaps: [...new Set(locs.filter((l) => cantinaUrlAllowed(l) && /\/sitemap(-\d+)?\.xml$/.test(l)))], bountyIds: [], otherUrls: 0 };
+  const ids: string[] = []; let other = 0;
+  for (const l of locs) {
+    const m = /^https:\/\/cantina\.xyz\/bounties\/([0-9a-f-]{36})\/?$/i.exec(l);
+    if (m && UUID_RE.test(m[1]!)) { const id = m[1]!.toLowerCase(); if (!ids.includes(id)) ids.push(id); } else other += 1;
+  }
+  return { kind, sitemaps: [], bountyIds: ids, otherUrls: other };
+}
+
+type CantinaRewardRow = { severity?: string; minReward?: string | number | null; maxReward?: string | number | null };
+type CantinaAssetGroup = { name?: string; description?: string; outOfScope?: boolean; hidden?: boolean; rewards?: CantinaRewardRow[]; assets?: Array<{ name?: string; reference?: string; description?: string; hidden?: boolean }>; subGroups?: CantinaAssetGroup[] };
+type CantinaBounty = { id?: string; name?: string; url?: string; company?: { name?: string; handle?: string; website?: string | null; github?: string | null; twitter?: string | null } | null;
+  timeframe?: { start?: string | null; end?: string | null } | null; status?: string; currencyCode?: string | null; totalRewardPot?: string | number | null; submissionFee?: string | number | null;
+  instructions?: string; kycRequired?: boolean | null; totalFindings?: number | null; kind?: string; assetGroups?: CantinaAssetGroup[] };
+
+/**
+ * Cantina's status words (page data or the visible badge) as a status claim. Every phase after "live" takes no new reports; "migrated"
+ * (seen on 5 programmes on 10 Dec 2026) is a programme moved elsewhere, so this page takes none either.
+ */
+export function cantinaStatus(raw: string | null | undefined): ExtractedOpportunity["statusClaim"] | undefined {
+  const s = (raw ?? "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+  if (!s) return undefined;
+  if (s === "live" || s === "active" || s === "open") return "active";
+  if (s === "paused" || s === "on_hold") return "paused";
+  if (/^(judging|escalations?|escalations_ended|reviewing_escalations|complete|completed|ended|closed|finished|retired|archived|migrated)$/.test(s)) return "closed";
+  return undefined; // a word not seen before: not guessed
+}
+
+const STABLE_ONLY = /^(usd|usdc|usdt|dai|usds|pyusd)$/i;
+const toAmount = (v: unknown): number | null => { const n = typeof v === "number" ? v : typeof v === "string" ? Number(v.replace(/,/g, "")) : NaN; return Number.isFinite(n) && n > 0 ? n : null; };
+const fmtAmount = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+/** "https://github.com/Owner/Repo/blob/x" -> "https://github.com/owner/repo" (repo-resolve.ts rules); null when it is not a repository link. */
+export function githubRepo(raw: string): string | null {
+  const r = githubRepoFromUrl(raw.trim());
+  return r ? `https://github.com/${r}` : null;
+}
+
+/** In-scope repositories: every link in a listed in-scope asset group, plus links in the text that belong to the project's own GitHub org. */
+function cantinaRepos(groups: CantinaAssetGroup[], text: string, org: string | null): string[] {
+  const out: string[] = [];
+  const walk = (gs: CantinaAssetGroup[]) => { for (const g of gs) { if (g.outOfScope || g.hidden) continue; for (const a of g.assets ?? []) { if (a.hidden) continue; const r = githubRepo(a.reference ?? "") ?? githubRepo(a.description ?? ""); if (r) out.push(r); } walk(g.subGroups ?? []); } };
+  walk(groups);
+  if (org) for (const m of text.matchAll(/https?:\/\/(?:www\.)?github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/gi)) { const r = githubRepo(m[0]); if (r && r.split("/")[3]!.toLowerCase() === org.toLowerCase()) out.push(r); }
+  return uniqCI(out).slice(0, 50);
+}
+
+function cantinaTiers(groups: CantinaAssetGroup[]): ExtractedOpportunity["tiers"] {
+  const out: ExtractedOpportunity["tiers"] = [];
+  for (const g of groups) {
+    if (g.outOfScope || g.hidden) continue;
+    for (const r of g.rewards ?? []) {
+      const max = toAmount(r.maxReward); const min = toAmount(r.minReward);
+      if (!r.severity || max === null) continue;
+      out.push(tier(r.severity, g.name ?? null, min !== null ? `$${fmtAmount(min)} - $${fmtAmount(max)}` : `Up to $${fmtAmount(max)}`));
+    }
+  }
+  return out.slice(0, 40);
+}
+
+/** The first paragraph of the programme's own text, without markdown headings or links' syntax, at most 600 characters. */
+function firstParagraph(md: string): string | null {
+  for (const para of md.split(/\n\s*\n/)) {
+    const t = para.split("\n").filter((l) => !/^\s*(#|\||[-*_]{3,}\s*$|!\[)/.test(l)).join(" ").replace(/\[![A-Z]+\]\s*/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`>]/g, "").replace(/\s+/g, " ").trim();
+    if (t.length >= 40) return t.slice(0, 600);
+  }
+  return null;
+}
+
+function applyReward(o: ExtractedOpportunity, amount: number | null, code: string | null): void {
+  o.maxReward = amount;
+  if (amount === null) { o.unresolved.push("maxReward"); return; }
+  o.rewardType = "up_to";
+  const c = (code ?? "").trim();
+  // As with Immunefi: a US-dollar or stablecoin pot is "USD". A pot stated with a token ("USDC + rEUL", "BOLD") keeps Cantina's own wording,
+  // which is also what the community board stores for these programmes, so the two never disagree over the same figure.
+  if (!c || STABLE_ONLY.test(c)) o.rewardCurrency = "USD";
+  else { o.rewardCurrency = c.slice(0, 40); o.rewardText = `${fmtAmount(amount)} ${c}`.slice(0, 120); }
+}
+
+function fromFlightBounty(b: CantinaBounty, id: string, texts: Map<string, string>): { item: ExtractedOpportunity; problems: string[] } {
+  const problems: string[] = [];
+  const company = b.company?.name?.trim() || null;
+  const name = typeof b.name === "string" && b.name.trim() ? b.name.trim() : null;
+  const o = emptyOpportunity(`cantina:${id}`, company ?? name ?? id);
+  o.programmeName = name ?? company; o.platform = "Cantina"; o.officialUrl = cantinaBountyUrl(id);
+  applyReward(o, toAmount(b.totalRewardPot), b.currencyCode ?? null);
+  const fee = toAmount(b.submissionFee);
+  o.submissionFee = fee !== null ? { amount: fee, note: "deposit per submission" } : null;
+  o.kycRequired = typeof b.kycRequired === "boolean" ? b.kycRequired : null;
+  o.findingsCount = typeof b.totalFindings === "number" && b.totalFindings >= 0 ? b.totalFindings : null;
+  o.launchedAt = typeof b.timeframe?.start === "string" && /^\d{4}-\d{2}-\d{2}/.test(b.timeframe.start) ? b.timeframe.start.slice(0, 10) : null;
+  const claim = cantinaStatus(b.status);
+  if (claim === undefined) { o.unresolved.push("status"); if (b.status) problems.push(`${id}: status "${String(b.status).slice(0, 40)}" not recognised; left unstated`); }
+  else o.statusClaim = claim;
+  const md = typeof b.instructions === "string" ? (/^\$[0-9a-f]+$/i.test(b.instructions) ? texts.get(b.instructions.slice(1)) ?? "" : b.instructions) : "";
+  const groups = Array.isArray(b.assetGroups) ? b.assetGroups : [];
+  o.otherUrls = cantinaRepos(groups, md, b.company?.github ?? null);
+  o.tiers = cantinaTiers(groups);
+  const scopeText = [md, ...groups.filter((g) => !g.outOfScope).map((g) => `${g.name ?? ""} ${g.description ?? ""}`)].join("\n");
+  const assetTypes: string[] = [];
+  if (o.otherUrls.length || /smart contracts?/i.test(scopeText)) assetTypes.push("Smart contract");
+  if (/web ?(application|app|interface)|website/i.test(scopeText)) assetTypes.push("Websites & apps");
+  o.assetTypes = assetTypes;
+  o.description = md ? firstParagraph(md) : null;
+  o.sourceTitle = company && name ? `${company} / ${name}` : (name ?? company);
+  return { item: o, problems };
+}
+
+const visibleSegments = (html: string): string[] =>
+  html.replace(/<script\b[\s\S]*?<\/script>/gi, " ").replace(/<style\b[\s\S]*?<\/style>/gi, " ").replace(/<!--[\s\S]*?-->/g, " ")
+    .split(/<[^>]+>/).map((s) => stripTags(s)).filter(Boolean);
+
+/** Fallback when the page data is missing: the server-rendered visible text ("Total reward", "Findings submitted", "Start date", the badge). */
+function fromVisibleText(html: string, id: string): { item: ExtractedOpportunity; problems: string[] } | null {
+  const title = stripTags(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "");
+  const t = /^(.+?)\s*\/\s*(.+?)\s+bounty\s*\|\s*Cantina$/i.exec(title);
+  if (!t) return null;
+  const seg = visibleSegments(html);
+  const after = (label: RegExp) => { const i = seg.findIndex((s) => label.test(s)); return i >= 0 ? seg[i + 1] ?? null : null; };
+  const o = emptyOpportunity(`cantina:${id}`, t[1]!.trim());
+  o.programmeName = t[2]!.trim(); o.platform = "Cantina"; o.officialUrl = cantinaBountyUrl(id); o.sourceTitle = `${t[1]!.trim()} / ${t[2]!.trim()}`;
+  const REWARD_LABEL = /^(total|maximum|max\.?) reward$/i;
+  const reward = after(REWARD_LABEL);
+  if (reward) {
+    const m = /^(?:up to\s*)?(\$|US\$)?\s*([\d][\d,]*(?:\.\d+)?)\s*(.*)$/i.exec(reward);
+    applyReward(o, m ? toAmount(m[2]) : null, m ? (m[1] ? "USD" : m[3]!.trim() || null) : null);
+    if (!m) o.rewardText = reward.slice(0, 120);
+  } else o.unresolved.push("maxReward");
+  const findings = after(/^Findings submitted$/i); o.findingsCount = findings && /^\d+$/.test(findings) ? Number(findings) : null;
+  o.launchedAt = isoDate(after(/^Start date$/i));
+  const deposit = after(/^Deposit required$/i); const fee = deposit ? amountsIn(deposit)[0] ?? null : null;
+  o.submissionFee = fee !== null ? { amount: fee, note: "deposit per submission" } : null;
+  o.kycRequired = seg.some((s) => /^KYC$/i.test(s)) ? /required/i.test(after(/^KYC$/i) ?? "") : null;
+  const badgeEnd = seg.findIndex((s) => REWARD_LABEL.test(s));
+  const badge = seg.slice(0, badgeEnd >= 0 ? badgeEnd : 40).map((s) => cantinaStatus(s)).find((c) => c !== undefined);
+  if (badge === undefined) o.unresolved.push("status"); else o.statusClaim = badge;
+  const body = html.replace(/<script\b[\s\S]*?<\/script>/gi, " ");
+  const org = [...body.matchAll(/href="https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9_.-]+)\/?"/gi)].map((m) => m[1]!)[0] ?? null;
+  o.otherUrls = cantinaRepos([], [...body.matchAll(/href="([^"]+)"/g)].map((m) => xmlUnescape(m[1]!)).join("\n"), org);
+  if (o.otherUrls.length) o.assetTypes = ["Smart contract"];
+  return { item: o, problems: [`${id}: page data not found; read from the visible text`] };
+}
+
+/**
+ * One Cantina programme page. Never throws: a page whose layout is not recognised gives { item: null } and a problem. Nothing of the page is
+ * kept but the extracted fields (no HTML is stored).
+ */
+export function parseCantinaBountyPage(html: string, id: string): { item: ExtractedOpportunity | null; via: "page-data" | "visible-text" | null; problems: string[] } {
+  try {
+    const flight = rscFlight(html);
+    const at = flight.indexOf(`"bounty":{"id":"${id.toLowerCase()}"`);
+    if (at >= 0) {
+      const b = jsonObjectAt(flight, at + '"bounty":'.length) as CantinaBounty;
+      const r = fromFlightBounty(b, id.toLowerCase(), flightTexts(flight));
+      return { item: r.item, via: "page-data", problems: r.problems };
+    }
+  } catch (e) { /* fall through to the visible text */ void e; }
+  try {
+    const r = fromVisibleText(html, id.toLowerCase());
+    if (r) return { item: r.item, via: "visible-text", problems: r.problems };
+  } catch (e) { return { item: null, via: null, problems: [`${id}: page not readable: ${(e as Error).message}`.slice(0, 200)] }; }
+  return { item: null, via: null, problems: [`${id}: page layout not recognised`] };
+}
+
+const BOT_CHECK = /<title>\s*(just a moment|attention required|access denied|security check)|cf-chl-|challenges\.cloudflare\.com|cf_chl_opt|<form[^>]+action="\/login/i;
+
+export const cantina: SourceAdapter = {
+  key: "cantina", hosts: ["cantina.xyz"],
+  async retrieve(get, ctx) {
+    let requests = 0;
+    // Every request goes through this guard: Cantina host and allowed paths only, never a redirect followed, 2 s between requests.
+    const guarded: HttpGet = async (url, o = {}) => {
+      if (!cantinaUrlAllowed(url)) throw new BountyError("cantina_path_refused", `refused to request ${url.slice(0, 120)}: not a Cantina sitemap or programme page`);
+      if (requests > 0) await ctx.sleep(Math.max(1500, CANTINA_GAP_MS));
+      requests += 1;
+      return get(url, { ...o, followRedirects: false });
+    };
+    const stop = (error: string, r?: { status: number; retryAfterSeconds: number | null }, retryable = true): SourceFetchResult =>
+      ({ ok: false, httpStatus: r?.status ?? null, error, retryable, retryAfterSeconds: r?.retryAfterSeconds ?? (retryable ? null : 86_400) });
+    const refusal = (r: { status: number; body: string; location?: string | null }) =>
+      r.status === 401 || r.status === 403 ? `HTTP ${r.status}` : r.status >= 300 && r.status < 400 && /\/(login|signup|sign-in|auth)/i.test(r.location ?? "") ? `redirect to ${r.location}` : BOT_CHECK.test(r.body.slice(0, 20_000)) && !r.body.includes('"bounty":{"id"') ? "a bot check or sign-in page" : null;
+
+    // 1. robots.txt, read afresh each run (the robots map is per run): the sitemap and /bounties/ must both be allowed.
+    for (const probe of [CANTINA_SITEMAP_URL, `${CANTINA_ORIGIN}/bounties/00000000-0000-0000-0000-000000000000`]) {
+      const robots = await checkRobots(guarded, probe, ctx.robots);
+      if (!robots.allowed) return stop(`blocked by robots.txt for ${new URL(probe).pathname.replace(/[0-9a-f-]{36}$/, "<id>")} (${robots.reason}); Cantina run stopped`, undefined, false);
+    }
+
+    // 2. Sitemap index -> sitemap files -> programme ids.
+    const sitemapQueue = [CANTINA_SITEMAP_URL]; const read = new Set<string>(); const ids: string[] = []; const shas: string[] = []; let bytes = 0; let pages = 0;
+    while (sitemapQueue.length && read.size < CANTINA_MAX_SITEMAPS) {
+      const url = sitemapQueue.shift()!; if (read.has(url)) continue; read.add(url);
+      if (!(await checkRobots(guarded, url, ctx.robots)).allowed) return stop(`blocked by robots.txt for ${new URL(url).pathname}; Cantina run stopped`, undefined, false);
+      const r = await guarded(url, { accept: "application/xml,text/xml;q=0.9,*/*;q=0.5", maxBytes: 4 * 1024 * 1024 });
+      const why = refusal(r); if (why) return stop(`${why} on ${new URL(url).pathname}; Cantina run stopped, nothing worked around`, r, false);
+      if (r.status === 429 || r.status >= 500) return stop(`HTTP ${r.status} on ${new URL(url).pathname}`, r);
+      if (r.status !== 200) return stop(`HTTP ${r.status} on ${new URL(url).pathname}`, r, false);
+      pages += 1; bytes += r.bytes; shas.push(r.sha256);
+      const sm = parseCantinaSitemap(r.body);
+      if (sm.kind === "index") sitemapQueue.push(...sm.sitemaps);
+      else if (sm.kind === "urlset") for (const id of sm.bountyIds) if (!ids.includes(id)) ids.push(id);
+      else return stop(`${new URL(url).pathname} is not a sitemap`, r, false);
+    }
+    const notes: string[] = [];
+    if (sitemapQueue.length) notes.push(`more than ${CANTINA_MAX_SITEMAPS} sitemap files; the rest were not read`);
+    if (!ids.length) return { ok: true, complete: false, httpStatus: 200, bytes, contentSha256: createHash("sha256").update(shas.join(",")).digest("hex"), pages, items: [], notes: ["the sitemap lists no /bounties/ pages", ...notes] };
+    const todo = ids.slice(0, CANTINA_MAX_PAGES);
+    if (ids.length > todo.length) notes.push(`the sitemap lists ${ids.length} programmes; only the first ${CANTINA_MAX_PAGES} were read this run`);
+
+    // 3. Each programme page, one at a time. A bad page is noted and skipped; it never fails the run.
+    const items: ExtractedOpportunity[] = []; let failed = 0; let gone = 0; let viaText = 0;
+    for (const id of todo) {
+      const url = cantinaBountyUrl(id); if (!url) continue;
+      if (!(await checkRobots(guarded, url, ctx.robots)).allowed) return stop("blocked by robots.txt for /bounties/<id>; Cantina run stopped", undefined, false);
+      let r;
+      try { r = await guarded(url, { maxBytes: 2 * 1024 * 1024 }); } catch (e) { failed += 1; notes.push(`${id}: ${(e as Error).message}`.slice(0, 200)); if (failed > CANTINA_MAX_PAGE_FAILURES) return stop(`${failed} programme pages failed; Cantina run stopped`); continue; }
+      const why = refusal(r); if (why) return stop(`${why} on /bounties/${id}; Cantina run stopped, nothing worked around`, r, false);
+      if (r.status === 429) return stop(`HTTP 429 on /bounties/${id}; Cantina run stopped`, r);
+      if (r.status === 404 || r.status === 410) { gone += 1; notes.push(`${id}: HTTP ${r.status} (listed in the sitemap, page gone)`); continue; }
+      if (r.status !== 200) { failed += 1; notes.push(`${id}: HTTP ${r.status}`); if (failed > CANTINA_MAX_PAGE_FAILURES) return stop(`${failed} programme pages failed; Cantina run stopped`, r); continue; }
+      pages += 1; bytes += r.bytes; shas.push(r.sha256);
+      const p = parseCantinaBountyPage(r.body, id);
+      notes.push(...p.problems);
+      if (!p.item) { failed += 1; if (failed > CANTINA_MAX_PAGE_FAILURES) return stop(`${failed} programme pages failed; Cantina run stopped`, r, false); continue; }
+      if (p.via === "visible-text") viaText += 1;
+      items.push(p.item);
+    }
+    // Complete (so a programme that left the sitemap is marked no longer listed, as for Immunefi) only when every listed page was read.
+    const complete = items.length > 0 && failed === 0 && ids.length === todo.length && !sitemapQueue.length;
+    if (failed) notes.unshift(`${failed} programme page(s) could not be read; the listing is treated as incomplete, so nothing is marked delisted`);
+    if (gone) notes.unshift(`${gone} sitemap programme page(s) answered 404/410`);
+    if (viaText) notes.unshift(`${viaText} page(s) read from the visible text (page data missing)`);
+    notes.unshift(`${requests} requests: robots.txt, ${read.size} sitemap file(s), ${todo.length} programme page(s)`);
+    return { ok: true, complete, httpStatus: 200, bytes, contentSha256: createHash("sha256").update(shas.join(",")).digest("hex"), pages, items, notes: notes.slice(0, 40) };
+  },
+};
+
+/** A source registered so its state is visible but never fetched (none at present; kept for a source that loses its permitted route). */
+export const blockedAdapter = (key: string, reason: string): SourceAdapter => ({ key, hosts: [], blocked: reason, retrieve: async () => ({ ok: false, httpStatus: null, error: reason, retryable: false, retryAfterSeconds: null }) });
 
 export const ADAPTERS: Record<string, SourceAdapter> = { "community-board": communityBoard, sherlock, hackenproof, immunefi, cantina };

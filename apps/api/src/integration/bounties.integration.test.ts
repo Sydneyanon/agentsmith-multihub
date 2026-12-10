@@ -5,7 +5,8 @@ import { runCollection } from "../bounties/collect.js";
 import { runImport } from "../bounties/import.js";
 import { health, publicFeed, researchCandidates } from "../bounties/queries.js";
 import { addCorrection, decideDuplicate, setBountySourceEnabled } from "../bounties/store.js";
-import { BOARD_JSON, fakeHttp, fixture, standardRoutes, type Route } from "../bounties/testing/fixtures.js";
+import { ADAPTERS } from "../bounties/adapters.js";
+import { BOARD_JSON, CANTINA_EULER_ID, CANTINA_PANOPTIC_ID, CANTINA_SITEMAP_0, fakeHttp, fixture, standardRoutes, type Route } from "../bounties/testing/fixtures.js";
 import { migratedTestDatabase, skipIntegration, type TestDatabase } from "./harness.js";
 
 // Fixture transport only: these tests exercise the whole pipeline (fetch -> extract -> match -> resolve -> store -> API) on real Postgres
@@ -304,10 +305,38 @@ describe.skipIf(skipIntegration)("bounty intelligence collection over real Postg
     await expect(decideDuplicate(db.pool, cand.id, "reject", "operator")).rejects.toMatchObject({ code: "invalid_state" });
   });
 
-  describe("resolving a source-access decision: enabling Immunefi collects from its public-api; a blocked source cannot be enabled", () => {
-    it("enabling a blocked source (Cantina) is refused", async () => {
+  describe("resolving a source-access decision: enabling Immunefi or Cantina collects them; a blocked source cannot be enabled", () => {
+    it("enabling a source whose adapter is blocked is refused (simulated on the Cantina row; Cantina's own adapter is no longer blocked)", async () => {
       await expect(setBountySourceEnabled(db.pool, "cantina", true, "operator", { adapterBlocked: true })).rejects.toMatchObject({ code: "source_blocked" });
       expect((await owner().query("SELECT enabled FROM bounty_sources WHERE source_key='cantina'")).rows[0].enabled).toBe(false);
+    });
+    it("once enabled, Cantina's programme pages are collected: board listings merge by programme URL, the rest are added, and a programme gone from the sitemap is no longer listed", async () => {
+      const r0 = await runCollection(db.pool, { trigger: "test", startedBy: "t", http: fakeHttp(standardRoutes()), now: at(22), force: true, sources: ["cantina"], sleep: async () => undefined });
+      expect(r0.checks[0]!.outcome).toBe("skipped_blocked"); // the shipped row stays off until the owner enables it
+      const en = await setBountySourceEnabled(db.pool, "cantina", true, "owner", { adapterBlocked: !!ADAPTERS.cantina!.blocked, accessStatus: "permitted", note: "owner: pull Cantina like Immunefi (sitemap and programme pages only)" });
+      expect(en).toMatchObject({ enabled: true, accessStatus: "permitted" });
+      const before = await count("SELECT count(*) AS n FROM bounty_programs");
+      const http = fakeHttp(standardRoutes());
+      const r = await runCollection(db.pool, { trigger: "test", startedBy: "t", http, now: at(23), force: true, sources: ["cantina"], sleep: async () => undefined });
+      expect(r.checks[0]).toMatchObject({ outcome: "fetched", listings: 3, added: 2, matched: 1, delisted: 0 });
+      expect(http.calls.every((u) => u.startsWith("https://cantina.xyz/") && !/\/api\//.test(u))).toBe(true);
+      expect(await count("SELECT count(*) AS n FROM bounty_programs")).toBe(before + 2); // Euler was already on the board: merged, not duplicated
+      const euler = (await owner().query(`SELECT id, verification, status, resolved FROM bounty_programs WHERE canonical_key = 'cantina:${CANTINA_EULER_ID}'`)).rows[0];
+      expect(euler.verification).toBe("official_confirmed"); expect(euler.status).toBe("active");
+      expect(euler.resolved.maxReward).toMatchObject({ value: 1500000, source: "cantina" });
+      expect(euler.resolved.otherUrls.value).toContain("https://github.com/euler-xyz/euler-vault-kit");
+      expect((await owner().query("SELECT source_key FROM bounty_observations WHERE program_id = $1 ORDER BY source_key", [euler.id])).rows.map((x) => x.source_key)).toEqual(["cantina", "community-board"]);
+      const panoptic = (await owner().query(`SELECT status, verification FROM bounty_programs WHERE canonical_key = 'cantina:${CANTINA_PANOPTIC_ID}'`)).rows[0];
+      expect(panoptic).toEqual({ status: "closed", verification: "official_confirmed" }); // "Judging": takes no new reports
+      // nothing of the page is stored: observation fields carry no HTML
+      expect(await count("SELECT count(*) AS n FROM bounty_observations WHERE source_key = 'cantina' AND fields::text ~* '<(div|script|html)'")).toBe(0);
+      // a second run where Panoptic has left the sitemap: it is marked no longer listed, the others are unchanged
+      const sitemap = CANTINA_SITEMAP_0().replace(new RegExp(`<url><loc>https://cantina\\.xyz/bounties/${CANTINA_PANOPTIC_ID}</loc>.*?</url>\\n?`), "");
+      const r2 = await runCollection(db.pool, { trigger: "test", startedBy: "t", http: fakeHttp({ ...standardRoutes(), "https://cantina.xyz/sitemap-0.xml": { body: sitemap } }), now: at(24), force: true, sources: ["cantina"], sleep: async () => undefined });
+      expect(r2.checks[0]).toMatchObject({ outcome: "fetched", listings: 2, unchanged: 2, delisted: 1 });
+      expect((await owner().query(`SELECT status FROM bounty_programs WHERE canonical_key = 'cantina:${CANTINA_PANOPTIC_ID}'`)).rows[0].status).toBe("no_longer_listed");
+      // restore the shipped default so later tests see the registry as deployed
+      await setBountySourceEnabled(db.pool, "cantina", false, "owner", { accessStatus: "blocked_robots" });
     });
     it("once enabled, Immunefi's public-api is collected, programmes are officially confirmed with in-scope repos, and they become research candidates", async () => {
       const r0 = await runCollection(db.pool, { trigger: "test", startedBy: "t", http: fakeHttp(standardRoutes()), now: at(20), force: true, sources: ["immunefi"], sleep: async () => undefined });

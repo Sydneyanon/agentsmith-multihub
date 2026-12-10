@@ -11,7 +11,7 @@ research run, scans or probes a target, submits anything, or calls an AI model.
 | Part | Where | State |
 |---|---|---|
 | Central data model: sources, observations, programmes, field history, duplicate candidates, versioned scores, collection runs and per-source checks, imports | `db/migrations/0011_bounty_intelligence.sql` | Written; applied locally only. Depends on nothing outside itself, so it applies to production's 0001–0007 **without 0008** (shown in section 4) |
-| Source adapters | `apps/api/src/bounties/adapters.ts` | Community board, Sherlock and HackenProof work on live data; Immunefi and Cantina are registered as blocked and never fetched |
+| Source adapters | `apps/api/src/bounties/adapters.ts` | Community board, Sherlock and HackenProof work on live data; Immunefi reads its public-api feed; Cantina (since 10 Dec 2026) reads its sitemap and programme pages. Each is fetched only once its registry row is enabled |
 | Pipeline: fetch, extract, normalise, match, resolve, store, delist, score | `collect.ts`, `store.ts`, `resolve.ts`, `rank.ts` | Working |
 | Manual import (URL and pasted text, X included) | `import.ts`, `extract.ts` | Working |
 | Operator API (bearer) | `GET /v1/bounties`, `/overview`, `/health`, `/imports`, `/duplicates`, `/:id`; `POST /v1/bounties/imports`, `/collect`, `/:id/corrections`, `/duplicates/:id/merge or reject` | Working |
@@ -28,7 +28,7 @@ research run, scans or probes a target, submits anything, or calls an AI model.
 | Sherlock | `GET audits.sherlock.xyz/bug-bounties` (reads the listing data embedded in the public page; 1 request) | robots.txt disallows nothing; no terms page found (404 at sherlock.xyz/terms and audits.sherlock.xyz/terms) | off, **owner decision** |
 | HackenProof | `GET hackenproof.com/programs?page=N` (35 pages, 2 s apart, every 6 h) | robots.txt `Allow: /`. The terms give a personal-use licence and forbid reproducing or publishing Content without written permission | off, **owner decision** (internal use looks acceptable; public display is the question) |
 | Immunefi | none | Terms of Use section 4 forbid robots and automated access | **blocked**; its programmes arrive through the community board and stay "community report" |
-| Cantina | none | The listing is built in the browser from `/api/`, which robots.txt disallows | **blocked**; its programmes arrive through the community board |
+| Cantina | `GET cantina.xyz/sitemap.xml` (index) → `sitemap-0.xml` → each `cantina.xyz/bounties/<uuid>` page (server-rendered; the programme is read from the page's embedded data, the visible text as fallback). Sequential, 2 s apart, at most 150 pages a run; about 47 requests a run on 10 Dec 2026 | The listing itself is built in the browser from `/api/`, which robots.txt disallows: **never requested** (the adapter refuses any URL but robots.txt, the sitemaps and `/bounties/<uuid>`). The sitemap and `/bounties/` are allowed; robots.txt is re-read every run and the run stops if either becomes disallowed. Owner's word, 10 Dec 2026: "pull cantina just like we did with immunefi" | adapter built; the shipped row stays `blocked_robots` until enabled with `POST /v1/bounties/sources/cantina/enable` |
 | X | pasted text (any post, thread or profile) | x.com robots.txt: `Disallow: /` for all crawlers. publish.x.com robots.txt: `Disallow: /oembed`. Threads and profiles need the paid API | Automatic retrieval **off**. The single-post oEmbed path is built and tested on a recorded response, but stays off unless the owner decides otherwise |
 
 Requests identify themselves with a generic agent string (`bounty-collector/1.0 …`); `BOUNTY_USER_AGENT` can add contact details.
@@ -48,7 +48,7 @@ Every fixed source honours robots.txt before fetching, per RFC 9309 (a 4xx answe
 - **Verification states:**
   - "Official · confirmed" means an official listing was seen by AgentSmith within 48 hours.
   - The other states are "official, check stale", "community report", "X post only", "unverified" and "sources disagree".
-  - Immunefi and Cantina programmes stay "community report", because AgentSmith does not fetch those platforms.
+  - A platform's programmes stay "community report" until its source is enabled (Immunefi: its public-api; Cantina: its programme pages).
 - **Status:**
   - Active, paused or closed is taken only from what an official listing states.
   - Community listings are labelled "Listed (community)".

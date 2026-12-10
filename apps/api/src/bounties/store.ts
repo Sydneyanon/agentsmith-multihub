@@ -258,7 +258,7 @@ export async function decideDuplicate(pool: Pool, candidateId: string, decision:
 
 /**
  * Enable or disable a collection source (operator action). Enabling a source whose adapter is blocked, or that has no adapter, is
- * refused — a blocked source (Cantina; Immunefi until its terms decision keeps it off) cannot be turned on by mistake. Enabling sets
+ * refused — a source whose adapter is blocked cannot be turned on by mistake. Enabling sets
  * access_status to the given value (default 'permitted') and records the actor; this is the one authenticated call that acts on an
  * owner's source-access decision, instead of a manual database edit.
  */
