@@ -17,6 +17,15 @@ hub_lessons.py.
 The one committed output is hunt-engine/autopilot/outcome-ledger.json: counts by outcome and by bug class, money paid,
 and rejection reasons folded into a short fixed list of generic words. No programme, package key, title, summary,
 platform reference, report or proof text ever goes in it (tests/test_hub_outcomes.py checks).
+Money in the ledger is coarse on purpose (11 Dec 2026): the file is rewritten every night and git keeps every version,
+so an exact total would show each payment's amount on the night it was recorded, next to the bug class whose count
+moved, and a programme that announces its payouts could be matched. The total is rounded DOWN to a whole $1,000 and is
+refreshed only once a calendar month (`paid_usd_as_of_month`); the exact figures are in the hub.
+
+Live learning (11 Dec 2026): what a live run taught (tools/live_learning.py) travels in the package's proof text. The
+hub wipes that text at the acknowledgement, so `ack` appends it again, with anything written since for the same run,
+as one delimited block after the lesson. If the hub's 20,000 characters cannot hold it all, the lesson comes first and
+the oldest items are left out (the block says how many).
 
 Idempotent: a record already acknowledged is never sent again; the hub answers a repeat as `already` and keeps the first
 lesson. The acknowledgement goes only after the private record and the ledger are written. Fails soft like
@@ -27,6 +36,7 @@ sys.path.insert(0, __import__("os").path.dirname(__file__))
 import apcommon as C
 import hubhttp
 import hub_lessons
+import live_learning as LL
 
 PRIVATE = hub_lessons.PRIVATE
 LEDGER = C.AP / "outcome-ledger.json"
@@ -34,6 +44,7 @@ OUTCOMES = ("paid", "duplicate", "rejected", "not_sending")
 KEY_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,119}$")
 CLASS_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
 MAX_LESSON = 20000
+PAID_STEP = 1000   # the committed total is rounded down to this, and moves at most once a month
 BATCH = 20
 # rejection and not-sending reasons, folded to generic words (first match wins); the reason text itself never leaves
 REASONS = (("known issue", r"\bknown\b|acknowledg|already (?:known|reported|listed)|listed in"),
@@ -107,11 +118,13 @@ def ledger(rows, today=None):
         if o == "paid": paid += float(r.get("paid_usd") or 0)
         if o == "rejected": w = generic_reason(r.get("reason")); reasons[w] = reasons.get(w, 0) + 1
         if o == "not_sending": w = generic_reason(r.get("reason")); held[w] = held.get(w, 0) + 1
+    today = today or C.today()
     return {"_rule": "Detail-free by design (TSK, 9 Dec 2026; the repository is public): counts by outcome and by bug class, money paid, "
                      "and generic reason words only. Written by tools/hub_outcomes.py, never by hand. Details stay on the hub and in "
-                     "the git-ignored autopilot/private-outcomes/.",
-            "schema": "outcome-ledger/1", "updated_on": today or C.today(), "closed": len(seen), "by_outcome": by_outcome,
-            "paid_usd": round(paid, 2), "by_bug_class": dict(sorted(by_class.items())),
+                     "the git-ignored autopilot/private-outcomes/. paid_usd is the total rounded down to a whole $1,000 and is "
+                     "refreshed once a calendar month, so a payment's exact amount and the day it was recorded cannot be read from this file's history.",
+            "schema": "outcome-ledger/1", "updated_on": today, "closed": len(seen), "by_outcome": by_outcome,
+            "paid_usd": int(paid // PAID_STEP) * PAID_STEP, "paid_usd_as_of_month": today[:7], "by_bug_class": dict(sorted(by_class.items())),
             "rejection_reasons": dict(sorted(reasons.items())), "not_sent_reasons": dict(sorted(held.items()))}
 
 
@@ -123,11 +136,17 @@ def ledger_rows(private=None):
     return rows
 
 
-def write_ledger(private=None, path=None):
+def write_ledger(private=None, path=None, today=None):
     d = private or PRIVATE
     if not (d / "lessons.json").exists():
         return False   # without every past lesson the counts would shrink; the ledger waits for a night with a pull
-    C.write_json(path or LEDGER, ledger(ledger_rows(d)))
+    new = ledger(ledger_rows(d), today)
+    try: old = C.load_json(path or LEDGER, {}) or {}
+    except ValueError: old = {}
+    if (isinstance(old, dict) and old.get("paid_usd_as_of_month") == new["paid_usd_as_of_month"]
+            and type(old.get("paid_usd")) in (int, float) and old["paid_usd"] % PAID_STEP == 0):
+        new["paid_usd"] = old["paid_usd"]   # same month: the total stays as it was first written this month
+    C.write_json(path or LEDGER, new)
     return True
 
 
@@ -139,7 +158,15 @@ def pull(private=None):
     return True, (len(items), write_records(items, private))
 
 
-def ack(private=None):
+def lesson_with_learning(r, learning=None):
+    """the record's lesson, then the live-learning block of its run if there is one (the lesson is never cut for it)"""
+    lesson = str(r["lesson"])[:MAX_LESSON]
+    try: b = LL.for_package(str((r.get("outcome") or {}).get("proof_text") or ""), learning, MAX_LESSON - len(lesson) - 2)
+    except (OSError, ValueError, TypeError): b = None
+    return lesson + "\n\n" + b if b else lesson
+
+
+def ack(private=None, learning=None):
     """(sent, already, reason or None); marks each record only after the hub answered"""
     sent = already = 0
     todo = [(p, r) for p, r in records(private) if not r.get("acked_at")]
@@ -148,7 +175,7 @@ def ack(private=None):
         for p, r in part:
             if not str(r.get("lesson") or "").strip():
                 r["lesson"] = plain_lesson(r["outcome"]); C.write_json(p, r)
-        body = {"items": [{"package_key": r["outcome"]["package_key"], "lesson_text": str(r["lesson"])[:MAX_LESSON]} for _, r in part]}
+        body = {"items": [{"package_key": r["outcome"]["package_key"], "lesson_text": lesson_with_learning(r, learning)} for _, r in part]}
         ok, data = hubhttp.call("POST", "/v1/council/participant/outcomes/ack", body)
         if not ok:
             return sent, already, data

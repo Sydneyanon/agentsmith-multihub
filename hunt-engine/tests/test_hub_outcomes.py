@@ -81,7 +81,7 @@ class Ignored(unittest.TestCase):
 
     def test_committed_ledger_is_detail_free(self):
         led = json.loads((C.AP / "outcome-ledger.json").read_text())
-        self.assertEqual(set(led), {"_rule", "schema", "updated_on", "closed", "by_outcome", "paid_usd", "by_bug_class", "rejection_reasons", "not_sent_reasons"})
+        self.assertEqual(set(led), {"_rule", "schema", "updated_on", "closed", "by_outcome", "paid_usd", "paid_usd_as_of_month", "by_bug_class", "rejection_reasons", "not_sent_reasons"})
         words = {w for w, _ in O.REASONS} | {"other"}
         self.assertTrue(set(led["rejection_reasons"]) <= words and set(led["not_sent_reasons"]) <= words)
 
@@ -104,7 +104,7 @@ class Outcomes(unittest.TestCase):
         self.assertFalse(any(c[0] == "POST" for c in hub.calls), "pull alone never acknowledges")
         led = json.loads(self.led.read_text()); text = json.dumps(led)
         self.assertEqual(led["by_outcome"], {"paid": 1, "duplicate": 0, "rejected": 1, "not_sending": 1})
-        self.assertEqual(led["paid_usd"], 2500); self.assertEqual(led["by_bug_class"]["oracle"]["rejected"], 1)
+        self.assertEqual(led["paid_usd"], 2000); self.assertEqual(led["by_bug_class"]["oracle"]["rejected"], 1)
         self.assertEqual(led["rejection_reasons"], {"known issue": 1}); self.assertEqual(led["not_sent_reasons"], {"out of scope": 1})
         for s in SENSITIVE: self.assertNotIn(s, text, f"ledger leaks {s!r}")
 

@@ -43,10 +43,17 @@ def make_repo(tmp, mode):
     (he / "MODE.json").write_text(json.dumps(mode))
     shutil.copy(HE / ".gitignore", he / ".gitignore")
     (he / "README.md").write_text("synthetic\n")
+    (he / "RULES-CURRENT.json").write_text(json.dumps({"rules_version": "v4", "history": [{"rules_version": "v3"}, {"rules_version": "v4"}]}))
     git(root, "init", "-q"); git(root, "config", "user.email", "t@example.invalid"); git(root, "config", "user.name", "t")
     git(root, "config", "commit.gpgsign", "false")
     git(root, "add", "-A"); git(root, "commit", "-q", "-m", "init")
+    git(root, "update-ref", "refs/remotes/origin/base", "HEAD")   # as on a worker: everything before tonight is already pushed
     return root, he
+
+
+def ledger_text(bug_class="other"):
+    import hub_outcomes as O
+    return json.dumps(O.ledger([{"package_key": "sample-a.c-01", "outcome": "rejected", "bug_class": bug_class, "reason": "known issue"}], TODAY))
 
 
 def make_live_run(he, run_id=RUN_ID, mode="live", started=TODAY):
@@ -260,8 +267,9 @@ class Guard(unittest.TestCase):
     def test_clean_tree_passes(self):
         self.assertEqual(self.chk()[0], 0); self.assertEqual(self.chk(run=self.run)[0], 0)
         self.assertEqual(self.chk(push=True)[0], 0)
+        # 11 Dec 2026: on a live night a free-text file is refused even when it carries no term (the live allow-list)
         self.stage("hunt-engine/autopilot/notes.md", "nothing from the run\n")
-        self.assertEqual(self.chk(run=self.run)[0], 0)
+        code, line = self.chk(run=self.run); self.assertEqual(code, 2); self.assertIn("allow-list", line)
 
     def test_refuses_staged_live_files_naming_only_the_class(self):
         cases = [(f"hunt-engine/live-runs/{RUN_ID}/hunt/claims-a.json", True, "live run folder"),
@@ -282,12 +290,17 @@ class Guard(unittest.TestCase):
         self.assertEqual(self.chk(run=self.run)[0], 0)
 
     def test_refuses_a_term_of_the_live_run_anywhere(self):
-        self.stage("hunt-engine/autopilot/notes.md", f"tonight: {PROGRAMME.upper()}\n")
+        # (11 Dec 2026: a free-text file is refused on a live night whatever it says, so the term is put in a file of the
+        # live allow-list that is in its fixed shape: the outcome ledger, whose bug-class key is the one open word)
+        led = "hunt-engine/autopilot/outcome-ledger.json"
+        self.stage(led, ledger_text(SLUG))
         code, line = self.chk(); self.assertEqual(code, 2); self.assertIn("term of a live run", line); no_secrets(self, line)
-        self.stage("hunt-engine/autopilot/notes.md", f"see {TEST_NAME}\n"); self.assertEqual(self.chk()[0], 2)
-        self.stage("hunt-engine/autopilot/notes.md", "generic\n"); self.assertEqual(self.chk()[0], 0)
+        self.stage(led, ledger_text(TEST_NAME)); self.assertEqual(self.chk()[0], 2)
+        self.stage(led, ledger_text("generic")); self.assertEqual(self.chk()[0], 0)
         # the hub's public bounty list is not scanned
-        self.stage("hunt-engine/bounties/selected.json", json.dumps({"items": [{"project": PROGRAMME}]})); self.assertEqual(self.chk()[0], 0)
+        import hub_pull as HP
+        self.stage("hunt-engine/bounties/selected.json", json.dumps(HP.to_selected([{"project": PROGRAMME}], "2026-12-11T21:30:00Z")))
+        self.assertEqual(self.chk()[0], 0)
 
     def test_commit_message_with_a_term_is_refused(self):
         self.assertEqual(G.check_msg(f"notes on {SLUG}", he=self.he, today=TODAY)[0], 2)
@@ -323,8 +336,11 @@ class Guard(unittest.TestCase):
     def test_an_old_live_runs_terms_are_still_refused_on_a_later_practice_night_and_on_a_long_live_hunt(self):
         rm = json.loads((self.run / "RUN-MODE.json").read_text())
         (self.run / "RUN-MODE.json").write_text(json.dumps(dict(rm, started_on="2026-11-01")))
-        self.stage("hunt-engine/autopilot/note.md", f"lesson from {PROGRAMME}\n")
+        self.stage("hunt-engine/autopilot/outcome-ledger.json", ledger_text(SLUG))
         code, line = self.chk(); self.assertEqual(code, 2); self.assertIn("term of a live run", line)   # live, run older than two days
+        git(self.root, "rm", "-q", "--cached", "hunt-engine/autopilot/outcome-ledger.json")
+        self.stage("hunt-engine/autopilot/note.md", f"lesson from {PROGRAMME}\n")
+        self.assertEqual(self.chk()[0], 2)                                                             # live: refused as free text
         (self.he / "MODE.json").write_text(json.dumps(PRACTICE_MODE))
         code, line = self.chk(); self.assertEqual(code, 2); self.assertIn("term of a live run", line)   # later practice night
         self.assertNotIn(PROGRAMME.lower(), line.lower())
@@ -347,6 +363,9 @@ class Guard(unittest.TestCase):
         full = live_record()
         self.stage(f"hunt-engine/runs-index/records/{RUN_ID}.json", json.dumps(full))
         code, line = self.chk(); self.assertEqual(code, 2); self.assertIn("record", line)
+        self.stage(f"hunt-engine/runs-index/records/{RUN_ID}.json", json.dumps(RR.redact(full)))   # redacted, but its rules version is free text
+        code, line = self.chk(); self.assertEqual(code, 2); self.assertIn("record", line)
+        full["rules_version"] = "v4"
         self.stage(f"hunt-engine/runs-index/records/{RUN_ID}.json", json.dumps(RR.redact(full))); self.assertEqual(self.chk()[0], 0)
         self.stage(f"hunt-engine/live-seals/{RUN_ID}.json", json.dumps({"run_id": RUN_ID, "programme": "x"}))
         self.assertEqual(self.chk()[0], 2)
