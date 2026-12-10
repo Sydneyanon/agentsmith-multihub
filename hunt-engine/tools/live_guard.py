@@ -25,7 +25,9 @@ is not in the live shape (`daily` writes it), a live run record that is not the 
 it), a live-seals/ file that is not the five-key public record, and any added line or commit message holding a term of
 a live run (its programme and slug, claim titles, test names, package folder names, the seal secret). The public
 bounty-list files the hub pull commits (bounties/selected.json, hub-bounty-list.json, ranked.json, also-known-as.json)
-are not scanned for terms: they hold the hub's public list, not a claim."""
+are not scanned for terms: they hold the hub's public list, not a claim.
+The term scan runs in BOTH modes and over every live run folder and package still on disk, whatever its age: a
+later practice night, or a live hunt that runs past two days, cannot carry a live run's terms into a commit."""
 import datetime as D, json, os, re, secrets, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(__file__))
@@ -116,10 +118,21 @@ def claim_terms(c):
     return out
 
 
+def live_runs(he):
+    """every live run folder still on disk, whatever its age (their terms are scanned in BOTH modes)"""
+    out = []
+    for d in run_dirs(he):
+        rm = read_json(d / "RUN-MODE.json")
+        if rm and rm.get("mode") == "live": out.append((d, rm))
+    return out
+
+
 def terms(he, runs):
     t = []
-    for d, rm in runs:
-        if rm.get("mode") != "live": continue
+    seen = set()
+    for d, rm in list(runs) + live_runs(he):
+        if rm.get("mode") != "live" or str(d) in seen: continue
+        seen.add(str(d))
         t += [rm.get("slug"), rm.get("programme"), rm.get("target")]
         for p in sorted((d / "hunt").glob("claims*.json")):
             j = None
@@ -266,7 +279,7 @@ def check(run=None, push=False, shas=None, he=None, today=None):
         if runrel and p.startswith(runrel): return refuse("the live run folder is tracked by git")
     sets = changes_push(root, shas) if push else changes_staged(root)
     if sets is None: return refuse("cannot list the commits to push")
-    ts = terms(he, runs) if live else set()
+    ts = terms(he, runs)   # both modes: a later practice night must not carry a live run's terms either
     where = "in a commit to push" if push else "staged for commit"
     for items, patch, show, base, msg in sets:
         for path, status in items:
@@ -276,7 +289,7 @@ def check(run=None, push=False, shas=None, he=None, today=None):
             if status.startswith("D"): continue
             k = content_class(path, show(path), live)
             if k: return refuse(f"{k} ({where})")
-        if live and ts:
+        if ts:
             for path, lines in added_lines(patch).items():
                 if NOT_SCANNED.match(path): continue
                 if has_term("\n".join(lines), ts): return refuse(f"an added line {where} carries a term of a live run")
@@ -288,7 +301,7 @@ def check_msg(text, he=None, today=None):
     he = Path(he or C.HE)
     mode, runs, why = modes(he, None, today)
     if why: return refuse(why)
-    if mode == "live" and has_term(text, terms(he, runs)): return refuse("the commit message carries a term of a live run")
+    if has_term(text, terms(he, runs)): return refuse("the commit message carries a term of a live run")
     return 0, "live guard: message clean"
 
 

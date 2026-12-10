@@ -320,6 +320,16 @@ class Guard(unittest.TestCase):
         (self.he / "MODE.json").write_text(json.dumps(PRACTICE_MODE))
         self.assertEqual(self.chk()[0], 0)
 
+    def test_an_old_live_runs_terms_are_still_refused_on_a_later_practice_night_and_on_a_long_live_hunt(self):
+        rm = json.loads((self.run / "RUN-MODE.json").read_text())
+        (self.run / "RUN-MODE.json").write_text(json.dumps(dict(rm, started_on="2026-11-01")))
+        self.stage("hunt-engine/autopilot/note.md", f"lesson from {PROGRAMME}\n")
+        code, line = self.chk(); self.assertEqual(code, 2); self.assertIn("term of a live run", line)   # live, run older than two days
+        (self.he / "MODE.json").write_text(json.dumps(PRACTICE_MODE))
+        code, line = self.chk(); self.assertEqual(code, 2); self.assertIn("term of a live run", line)   # later practice night
+        self.assertNotIn(PROGRAMME.lower(), line.lower())
+        self.assertEqual(G.check_msg(f"notes on {PROGRAMME}", he=self.he, today=TODAY)[0], 2)
+
     def test_practice_mode_still_refuses_force_added_private_folders(self):
         (self.he / "MODE.json").write_text(json.dumps(PRACTICE_MODE)); shutil.rmtree(self.he / "live-runs")
         self.stage("hunt-engine/runs/2026-12-11-practice/hunt/claims.json", "{}\n", force=True)
