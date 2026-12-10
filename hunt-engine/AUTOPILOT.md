@@ -433,8 +433,11 @@ Adoption is the one edit the worker makes to RULES-CURRENT.json, done by `rule_c
 **9a. The loop steers itself (TSK, 9 Dec 2026: "the system must be self improving").** After every grade run
 `python3 hunt-engine/tools/miss_breakdown.py steer`. It names the step that has lost the most payout (unseen runs if
 any carry a breakdown, practice runs otherwise) and then:
-- **Order.** The information arms (step 4) run in the `information_order` it prints: candidates aimed at that step
-  first. When the slot frees, register the first waiting candidate in that order that needs no word from TSK.
+- **Order.** The information arms (step 4) run in the `information_order` it prints: first the candidates TSK put in
+  front (`information_first` in QUEUE.json; TSK, 10 Dec 2026: the three search methods from the Panoptic autopsy), then
+  the candidates aimed at that step, then the rest. When the slot frees, register the first waiting candidate in
+  `register_order` (aimed at that step first, then first come first served) that needs no word from TSK:
+  `information_first` never changes which candidate is registered.
 - **Gap.** If it prints `propose: ...`, no candidate aims at the biggest loss: tonight's ONE rule proposal must target
   that step (`targets_stage` in PROPOSAL.json), written from the rows in `misses.json`, and is appended to QUEUE.json
   with `python3 hunt-engine/tools/rule_candidate.py queue <PROPOSAL.json>` (never by hand: the tool applies hard rule 12).

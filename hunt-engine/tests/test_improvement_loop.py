@@ -77,8 +77,22 @@ class Misses(unittest.TestCase):
     def test_real_queue_targets(self):
         L = {"top_loss": "proven_judged_out", "top_loss_basis": "t"}
         s = MB.steer(L, MB.C.rules(), MB.C.load_json(MB.C.HE / "rule-proposals/QUEUE.json", {}))
-        self.assertEqual(s["information_order"][:2], ["RC-20261210-certain-evidence", "RC-20261209-code-history"])
-        self.assertIn("RC-20261209-objection-loop", s["information_order"][:3])
+        self.assertEqual(s["register_order"][:2], ["RC-20261210-certain-evidence", "RC-20261209-code-history"])
+        self.assertIn("RC-20261209-objection-loop", s["register_order"][:3])
+        # TSK's information_first ids lead the comparison order; the rest keep the steered order
+        first = ["RC-20261210-stated-behaviour", "RC-20261210-extreme-input-fuzz", "RC-20261210-known-issue-scope"]
+        self.assertEqual(s["information_order"][:3], first)
+        self.assertEqual(s["information_order"][3:], [c for c in s["register_order"] if c not in first])
+        self.assertEqual(sorted(s["information_order"]), sorted(s["register_order"]))
+
+    def test_information_first_ignores_unknown_and_changes_nothing_when_absent(self):
+        L = {"top_loss": "proven_judged_out", "top_loss_basis": "t"}
+        q = MB.C.load_json(MB.C.HE / "rule-proposals/QUEUE.json", {})
+        q2 = dict(q); q2.pop("information_first", None)
+        s = MB.steer(L, MB.C.rules(), q2)
+        self.assertEqual(s["information_order"], s["register_order"])
+        q3 = dict(q); q3["information_first"] = ["RC-nope"]
+        self.assertEqual(MB.steer(L, MB.C.rules(), q3)["information_order"], s["register_order"])
 
 
 if __name__ == "__main__":
