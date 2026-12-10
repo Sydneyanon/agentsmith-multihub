@@ -1,0 +1,59 @@
+[
+ {
+  "judged_id": "M-01",
+  "severity": "Medium",
+  "payout_usd": 862,
+  "lost_at": "caught",
+  "claim_id": "B-02",
+  "why": "B-02 (PROBABLE; candidate CERTAIN): Oracle Counts/Snapshot slot collision for a token with 32 leading zero bits. Also A-04, A-S04, F-S10, B-D01 (same root cause)."
+ },
+ {
+  "judged_id": "M-02",
+  "severity": "Medium",
+  "payout_usd": 8236,
+  "lost_at": "caught",
+  "claim_id": "A-06",
+  "why": "A-06 (PROBABLE both arms): order with startTime == block.timestamp reads an unwritten reward-rate slot and takes historical proceeds. Judged Medium although our judges doubted mainnet reachability."
+ },
+ {
+  "judged_id": "M-03",
+  "severity": "Medium",
+  "payout_usd": 8236,
+  "lost_at": "caught",
+  "claim_id": "A-D01",
+  "why": "A-D01 (current PROBABLE): ceil-rounded refunds against floored execution leave the shared TWAMM saved balance short; carried-forward item from a first-pass drop. Same root cause as C-01, A-05, F-04 (Low/LEADS). The candidate arm put A-D01 and C-01 in LEADS."
+ },
+ {
+  "judged_id": "M-04",
+  "severity": "Medium",
+  "payout_usd": 4927,
+  "lost_at": "caught",
+  "claim_id": "S1-01",
+  "why": "S1-01 (PROBABLE both arms): single-hop exact-out swaps accept partial fills; found by the coverage sweep round."
+ },
+ {
+  "claim_id": "F-01",
+  "lost_at": "false_in_list",
+  "why": "MEVCapture extra fee credited to liquidity in range at the next accumulation (sniped by liquidity added after the swap): CERTAIN, matches no judged finding."
+ },
+ {
+  "claim_id": "A-01",
+  "lost_at": "false_in_list",
+  "why": "full TWAMM cancel forfeits uncollected proceeds: PROBABLE, matches no judged finding."
+ },
+ {
+  "claim_id": "A-02",
+  "lost_at": "false_in_list",
+  "why": "Positions.deposit can exceed maxAmount when TWAMM executes inside the lock: PROBABLE, matches no judged finding."
+ },
+ {
+  "claim_id": "E-01",
+  "lost_at": "false_in_list",
+  "why": "native ETH lost when Core.swap is a no-op at the price limit: PROBABLE, matches no judged finding."
+ },
+ {
+  "claim_id": "E-S10",
+  "lost_at": "false_in_list",
+  "why": "ETH sent with withdrawProtocolFees is sweepable (needs owner mistake): PROBABLE via severity floor, matches no judged finding."
+ }
+]

@@ -1,0 +1,21 @@
+{
+ "id": "A-06",
+ "title": "TWAMM order whose startTime equals block.timestamp is paid the pool's entire historical reward rate, stealing other sellers' proceeds and deposits",
+ "contract": "TWAMM",
+ "functions": [
+  "TWAMM.handleForwardData (callType 0)",
+  "TWAMM.getRewardRateInside",
+  "Orders.mintAndIncreaseSellAmount",
+  "Orders.collectProceeds"
+ ],
+ "severity": "High",
+ "condition": "Any TWAMM pool with accrued reward rate (any past sells). Attacker must place the order in a block whose timestamp is a multiple of 256 (start == now must pass isTimeValid). True regularly on chains with 1-2 s or irregular block timestamps; never on Ethereum mainnet (slot timestamps are 3 mod 4). Start time must not be an initialized time (attacker picks an unused one).",
+ "root_cause": "getRewardRateInside returns 0 when block.timestamp == startTime, so the order's reward snapshot is stored as 0, and because the order is treated as already started only the end time is registered (_updateTime is not called for startTime), poolRewardRatesBefore[startTime] stays 0. Later getRewardRateInside = rewardRateCurrent - 0, the cumulative rate since pool creation, so purchasedAmount = (whole history) * saleRate >> 128.",
+ "promise_id": "R04",
+ "test_file": "ai-tasks/review/A/test/AClaims.t.sol",
+ "test_name": "test_A06_startNowOrderStealsHistoricalProceeds",
+ "property_sketch": "For every order, collected proceeds <= value the pool executed for that order since its effective start: purchased(order) <= sum over virtual-execution periods inside [max(start, placement), now] of reward_i * saleRate / totalSaleRate_i (+1 wei per period). Equivalently TWAMM saved balance of each token >= sum of all orders' uncollected proceeds + remaining sell amounts.",
+ "observed": "Victim accrued 44.35e18 token0; attacker order (start=now, 256 s, ~0.39e18 token1 deposit) collected 44.28e18 token0 after 1 second, net +44.28e18 token0 for -5.4e15 token1; victim's collectProceeds then reverts with SavedBalanceOverflow.",
+ "eligibility_note": "Not in README known issues, V12 list, 4naly3er placeholder or Riley audit.",
+ "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+}

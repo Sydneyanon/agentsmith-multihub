@@ -1,0 +1,19 @@
+{
+ "id": "A-01",
+ "title": "Cancelling a TWAMM order (decreaseSaleRate to zero) silently forfeits all proceeds already purchased but not yet collected",
+ "contract": "TWAMM / Orders",
+ "functions": [
+  "TWAMM.handleForwardData (callType 0)",
+  "Orders.decreaseSaleRate"
+ ],
+ "severity": "Medium",
+ "condition": "Order owner decreases the sale rate by its full value before collecting proceeds (ordinary cancel); always holds.",
+ "root_cause": "When saleRateNext == 0 the reward snapshot is written as 0 (rewardRateSnapshotAdjusted multiplied by iszero(iszero(saleRateNext))) and purchasedAmount, computed just before, is neither paid nor kept; afterwards purchased = rewardRateInside * 0 = 0. Orders.decreaseSaleRate does not collect proceeds first. Tokens stay in TWAMM's saved balance with no owner.",
+ "promise_id": "R06",
+ "test_file": "ai-tasks/review/A/test/AClaims.t.sol",
+ "test_name": "test_A01_cancelForfeitsPurchasedProceeds",
+ "property_sketch": "For any order: proceeds collectable after decreaseSaleRate(x) == proceeds collectable before it (changing sale rate never changes accrued, uncollected proceeds).",
+ "observed": "0.4948e18 token1 accrued; after full cancel collectProceeds returns 0 and the 0.4948e18 remains stranded in TWAMM saved balance. Control (collect then cancel) receives 0.4948e18.",
+ "eligibility_note": "Not in known issues / V12 / Riley.",
+ "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+}

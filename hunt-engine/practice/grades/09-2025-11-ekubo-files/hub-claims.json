@@ -1,0 +1,962 @@
+[
+ {
+  "id": "A-01",
+  "title": "Cancelling a TWAMM order (decreaseSaleRate to zero) silently forfeits all proceeds already purchased but not yet collected",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-02",
+  "title": "Positions.deposit can pull more than maxAmount0/maxAmount1 because TWAMM's beforeUpdatePosition moves the price after deposit() computed liquidity",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-03",
+  "title": "TWAMM records amountSold for an order that has not started when it is modified twice before its start time",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-04",
+  "title": "Oracle Counts slot (token) overlaps snapshot slot (token<<32 | i) of another token: anyone can overwrite historical snapshots of tokens whose address has >= 32 leading zero bits via expandCapacity",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-01",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "A-05",
+  "title": "TWAMM rounds every refund up while virtual execution rounds the aggregate down: refunds + executed can exceed deposits and the last order to cancel reverts",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-03",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "A-06",
+  "title": "TWAMM order whose startTime equals block.timestamp is paid the pool's entire historical reward rate, stealing other sellers' proceeds and deposits",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-02",
+  "payout_usd": 8236,
+  "note": null
+ },
+ {
+  "id": "A-D01",
+  "title": "Crafted token0 orders over-refund (ceil) from the shared TWAMM pot so an innocent token1 seller's collectProceeds reverts",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-03",
+  "payout_usd": 8236,
+  "note": null
+ },
+ {
+  "id": "A-S01",
+  "title": "ExposedStorageLib reads on a target with no code return the call's own calldata as the storage value",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S03",
+  "title": "Core tick-search views accept tickSpacing 0 and return tick 0 in the wrong direction",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S04",
+  "title": "Anyone can freeze an Oracle pool (all withdrawals and swaps revert) by writing the victim token's Counts slot through expandCapacity of token B>>32",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-01",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "A-S05",
+  "title": "OrderConfig is not canonicalised: one economic order has many order ids",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S06",
+  "title": "Increasing a TWAMM order floors the rebased unclaimed proceeds, losing 1 wei per update",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S07",
+  "title": "Core.updatePosition floors the fee rebase (<=1 wei) and zeroes uncollected fees on full withdrawal",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S08",
+  "title": "maxLiquidity panics (division by zero) when the two bounds are equal",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S09",
+  "title": "liquidityDeltaToAmountDelta reverts when a single amount exceeds int128.max",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S13",
+  "title": "OracleLib reports the native token as having snapshots since time 0",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S14",
+  "title": "Scope bound for A-06: its start-time == block.timestamp precondition is unreachable on Ethereum mainnet",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-01",
+  "title": "TWAMM records 'amount sold' for time before an order starts when the order is modified before its start time; Orders reports more sold than was ever deposited",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-02",
+  "title": "Oracle storage layout collides for tokens with >=32 leading zero address bits: anyone can overwrite another token's price snapshots (e.g. TUSD) by creating the Oracle pool (ETH, (token<<32)|i)",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-01",
+  "payout_usd": 862,
+  "note": null
+ },
+ {
+  "id": "B-S01",
+  "title": "OrderConfig padding and isToken1 byte not canonicalised: same order, many ids",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S02",
+  "title": "Full withdrawal with withFees=false permanently forfeits the position's uncollected fees",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S03",
+  "title": "Position.fees silently truncates fees above uint128",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S04",
+  "title": "TWAMM order-change fees on a pool with zero liquidity are taken from the user and credited to nobody",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S05",
+  "title": "toSqrtRatio(x, roundUp) wraps to 0 for x within 3 of 2^256",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S06",
+  "title": "Stableswap centre tick silently rounded toward zero to a multiple of 16",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S07",
+  "title": "Drop owner can refund the unclaimed drop at any time, defeating pending claims",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S09",
+  "title": "Oracle beforeInitializePool takes the new token's capacity from a foreign snapshot word",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-01",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "C-01",
+  "title": "TWAMM shared per-pair saved balance + ceil-up refund rounding lets a one-sided griefer permanently strand an innocent opposite-side seller's ENTIRE collectProceeds (mainnet-viable, no timestamp precon",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-03",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "C-S01",
+  "title": "Griefer can strand the protocol's revenue-buyback proceeds through the shared TWAMM pot (C-01 applied to RevenueBuybacks)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-03",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "C-S02",
+  "title": "C-01 shortfall is a fixed wei deficit that persists until any fresh token0 inflow covers it",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-03",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "C-S03",
+  "title": "Floored reward-rate accumulation leaves a small token0 surplus in the TWAMM pot",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-D04",
+  "title": "startPayments records 0 when balanceOf succeeds with <32 bytes; completePayments then credits the entire Core balance of that token",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S03",
+  "title": "Ceil-rounded TWAMM refunds let one seller's cancel block a co-seller's full cancel",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-03",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "E-01",
+  "title": "Router exact-in native swap at a pool price equal to the caller's sqrtRatioLimit loses the whole msg.value (ETH stuck in Core)",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-02",
+  "title": "TokenWrapper allows unwrap at block.timestamp == UNLOCK_TIME although docs say only after the unlock time",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-03",
+  "title": "Full withdrawal with withFees=false permanently destroys the position's uncollected fees (stuck in Core)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-04",
+  "title": "getPositionFeesAndLiquidity returns garbage fees for stableswap pools with amplification > 0 (uses isFullRange instead of isStableswap)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-05",
+  "title": "TokenWrapper.transferFrom emits Transfer with the spender as `from`",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S01",
+  "title": "Any caller can sweep ETH left in Positions/Router/Orders via refundNativeToken",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S02",
+  "title": "Periphery pays native deposits from its own ETH balance, so a zero-value caller spends ETH left by others",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S04",
+  "title": "PositionsOwner.withdrawAndRoll inline comment says one configured token suffices but code requires both; fees of pairs with one unconfigured token cannot be rolled",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S05",
+  "title": "Native-token swap that becomes a no-op (price already at limit / amount 0) silently absorbs the swapper's ETH into Core",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S06",
+  "title": "Router single native swap through zero liquidity reverts DebtsNotZeroed instead of refunding the ETH",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S07",
+  "title": "Full withdrawal without collecting fees discards the position's accrued fees",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S08",
+  "title": "TokenWrapper: transferFrom to address(0) credits address(0) (transfer burns) and transferFrom emits Transfer with the spender as 'from'",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S09",
+  "title": "TokenWrapper self-transfer emits Transfer with no balance change",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S11",
+  "title": "Core.setExtraData writes to non-existent positions",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S12",
+  "title": "BaseNonfungibleToken.mint uses _mint (no receiver check)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S13",
+  "title": "Burned position NFT can be re-minted by the original minter and inherits the position",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S15",
+  "title": "Withdrawal protocol fee uses integer fee / denominator: pools with fee < denominator pay none, others are truncated",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "E-S18",
+  "title": "TokenWrapper transient coreBalance is never decremented when Core sends the wrapper out",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-01",
+  "title": "MEVCapture's extra swap fee is credited later to whoever is in range then: liquidity added right after a swap takes almost all of it",
+  "list": "CERTAIN",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-02",
+  "title": "TWAMM: cutting an order's sale rate to zero wipes the proceeds it has already bought, which can never be collected",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-03",
+  "title": "MEVCapture.beforeUpdatePosition / beforeCollectFees lack the onlyCore guard their sibling beforeInitializePool has (K07)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-04",
+  "title": "TWAMM rounding (per-order ceil on pay and refund, floor on the aggregate sold amount) leaves the saved balance 1 wei short, so the last full cancel reverts",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-03",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "F-D03",
+  "title": "Crafted token0 orders over-refund (ceil) from the shared TWAMM pot so an innocent token1 seller's collectProceeds reverts",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-03",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "F-S01",
+  "title": "MEVCapture.handleForwardData accepts foreign pool keys; extra fee is charged and stuck forever",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S02",
+  "title": "TWAMM reports amountSold > 0 for an order that has not started",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S03",
+  "title": "refundNativeToken pays the contract's whole ETH balance to any caller, so leftover ETH from non-multicall payable calls is stolen",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S04",
+  "title": "TWAP average tick rounds toward zero for negative averages",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S05",
+  "title": "MEVCapture NatSpec says fees depend on priority fee; code uses only tick movement",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S06",
+  "title": "IOracle.FullRangePoolOnly NatSpec is stale (check is isFullRange)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S07",
+  "title": "getAvailableHistoricalPeriodAverages reverts instead of returning empty data when less than one period is available",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S08",
+  "title": "getRealizedVolatilityOverPeriod overflows uint32 for very large windows",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S11",
+  "title": "Oracle default capacity 1: TWAP over any window before the latest snapshot reverts until someone expands capacity",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S12",
+  "title": "No-op swaps skip _updatePairDebtWithNative so msg.value is never credited and is lost in Core",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S13",
+  "title": "MEVCapture fee measured from block-start tick: same-block reversal swaps pay much less additional fee",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S14",
+  "title": "MEVCapture exact-out swaps revert when the additional fee approaches 100%",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "G-01",
+  "title": "QuoteDataFetcher.getQuoteData panics (assert) for any concentrated pool sitting at the minimum price when minBitmapsSearched == 0, reverting the whole batch",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "G-S01",
+  "title": "QuoteDataFetcher.getInitializedTicksInRange never terminates when fromTick < MIN_TICK",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "G-S02",
+  "title": "QuoteDataFetcher.getInitializedTicksInRange does not return for stableswap pool keys",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "G-S03",
+  "title": "TWAMMDataFetcher.getPoolState returns fabricated state for non-TWAMM/uninitialized pools",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "G-S04",
+  "title": "getQuoteData cost grows linearly with initialized ticks a griefer adds in the window",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "G-S05",
+  "title": "TokenDataFetcher silently drops reverting/EOA balances and non-32-byte allowances",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "G-S06",
+  "title": "One gas-burning token makes the whole TokenDataFetcher eth_call fail",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "N-notes-f.md:8",
+  "title": "startPayments records 0 when balanceOf succeeds with <32 bytes; completePayments then credits the entire Core balance of that token",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "N-notes-s1.md:1",
+  "title": "Router single-hop exact-out accepts partial fills; threshold bounds only the input, so a sandwich gives the victim dust for almost the whole max input",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-04",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "N-notes-s1.md:13",
+  "title": "Router single-hop exact-out accepts partial fills; threshold bounds only the input, so a sandwich gives the victim dust for almost the whole max input",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-04",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "N-notes-s1.md:2",
+  "title": "Exact-out single-hop swap larger than liquidity silently under-delivers instead of reverting",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "N-notes-s1.md:3",
+  "title": "RouteNode swap overload treats any token that is not token1 as token0",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "N-notes-s1.md:4",
+  "title": "ETH attached to payable burn/mint stays in Positions/Orders and anyone can sweep it with refundNativeToken",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "N-notes-s1.md:5",
+  "title": "TokenWrapper.approve accepts zero/Core spender and is a plain overwrite (no race protection)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "N-notes-s1.md:6",
+  "title": "TokenWrapper.transferFrom emits Transfer(msg.sender,...) and credits address(0); transfer to 0 burns without lowering totalSupply",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "N-notes-s1.md:7",
+  "title": "TokenWrapper name/symbol/decimals revert for underlying without ERC20 metadata",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "N-notes-s1.md:8",
+  "title": "tokenURI has no existence check and does not match its doc (returns chainid/address/id when baseUrl empty)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "S1-01",
+  "title": "Router single-hop exact-output swaps accept partial fills, so calculatedAmountThreshold does not protect the price: a sandwicher makes the victim pay ~the full max input for dust output",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-04",
+  "payout_usd": 4927,
+  "note": null
+ },
+ {
+  "id": "S1-S01",
+  "title": "Exact-out single-hop swap larger than liquidity silently under-delivers instead of reverting",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-04",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "S1-S02",
+  "title": "RouteNode swap overload treats any token that is not token1 as token0",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "S1-S04",
+  "title": "ETH attached to payable burn/mint stays in Positions/Orders and anyone can sweep it with refundNativeToken",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "S1-S05",
+  "title": "TokenWrapper.approve accepts zero/Core spender and is a plain overwrite (no race protection)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "S1-S06",
+  "title": "TokenWrapper.transferFrom emits Transfer(msg.sender,...) and credits address(0); transfer to 0 burns without lowering totalSupply",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "S1-S07",
+  "title": "TokenWrapper name/symbol/decimals revert for underlying without ERC20 metadata",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "S1-S08",
+  "title": "tokenURI has no existence check and does not match its doc (returns chainid/address/id when baseUrl empty)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "F-S10",
+  "title": "Oracle snapshot of a token with 32 leading zero address bits can be overwritten by creating an oracle pool for address (token<<32)|i, corrupting its TWAP",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-01",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "B-D01",
+  "title": "Anyone can permanently freeze an Oracle pool (and its LP funds) of a token whose address has small low 32 bits by expanding capacity of token V>>32",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": "M-01",
+  "payout_usd": 0,
+  "note": "same root cause as the kept claim"
+ },
+ {
+  "id": "E-S10",
+  "title": "ETH sent with payable withdrawProtocolFees is left in Positions and can be taken by anyone",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "not shown (harm step skipped)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ }
+]

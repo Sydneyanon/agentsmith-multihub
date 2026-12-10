@@ -1,0 +1,198 @@
+{
+ "schema": "hunt-run-record/1",
+ "run_id": "2026-12-10-c4-2025-11-ekubo",
+ "mode": "practice",
+ "kind": "past",
+ "memory_risk": "high",
+ "target": {
+  "platform": "Code4rena",
+  "contest": "2025-11-ekubo",
+  "slug": "2025-11-ekubo",
+  "repo": "https://github.com/code-423n4/2025-11-ekubo",
+  "scope_commit": "bbc87eb26d73700cf886f1b3f06f8a348d9c6aef",
+  "sub_scope": null,
+  "language": "solidity"
+ },
+ "dates": {
+  "hunt_start": "2026-12-10",
+  "sealed": "2026-12-10",
+  "results_public": null,
+  "graded": "2026-12-10",
+  "grade_due": null,
+  "unscoreable_after": null
+ },
+ "lines": {
+  "scope": 7071,
+  "hunted": 7071
+ },
+ "lists": {
+  "scheme": "three lists (VALIDITY-GATE v4)",
+  "CERTAIN": {
+   "count": 1,
+   "matched": 0
+  },
+  "PROBABLE": {
+   "count": 9,
+   "matched": 5
+  },
+  "LEADS": {
+   "count": 86,
+   "matched": 14
+  }
+ },
+ "candidate_arm": {
+  "candidate_id": "RC-20261209-judge-reasons",
+  "lists": {
+   "CERTAIN": {
+    "count": 3,
+    "matched": 1
+   },
+   "PROBABLE": {
+    "count": 5,
+    "matched": 2
+   },
+   "LEADS": {
+    "count": 88,
+    "matched": 16
+   }
+  }
+ },
+ "claims": 96,
+ "judged_hm": 4,
+ "matched_judged": 4,
+ "highs": {
+  "judged": 0,
+  "found": 0
+ },
+ "payout_estimate_usd": {
+  "certain_plus_probable": 24032,
+  "all_lists": 24032,
+  "hm_pool": 60000
+ },
+ "grade_state": "graded",
+ "counts_on_scorecard": false,
+ "scorecard_reason": "kind past: judged results existed before the run (practice never counts)",
+ "lessons": [
+  "hunt-library/inbox/lessons/2026-12-10-2025-11-ekubo.jsonl"
+ ],
+ "rules_version": "v4 (candidate arm RC-20261209-judge-reasons)",
+ "tokens": 5125858,
+ "minutes": 235,
+ "coverage": {
+  "stones": 161,
+  "turned": 161,
+  "unturned_value": 0,
+  "sweep_rounds": 1
+ },
+ "carry_forward": {
+  "carried": 95,
+  "replayed": 73,
+  "reopened_after_gate": 9,
+  "reopened_replayed": 3
+ },
+ "sources": [
+  "hunt-engine/practice/grades/09-2025-11-ekubo.json",
+  "hunt-engine/practice/sealed/09-2025-11-ekubo/SEAL.json"
+ ],
+ "notes": "Extra run on TSK's word (10 Dec). Harm step skipped after a safety stop (TSK chose to continue). Info arms and judge exam not run.",
+ "assert_harm_step": false,
+ "miss_breakdown": {
+  "by_stage": {
+   "stone_unturned": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "examined_not_suspected": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "suspected_dropped": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "claimed_not_proven": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "proven_judged_out": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "caught": {
+    "bugs": 4,
+    "highs": 0,
+    "payout_usd": 22261
+   },
+   "false_in_list": {
+    "bugs": 5,
+    "highs": 0,
+    "payout_usd": 0
+   }
+  },
+  "top_loss": null,
+  "rows": [
+   {
+    "judged_id": "M-01",
+    "severity": "Medium",
+    "payout_usd": 862,
+    "lost_at": "caught",
+    "claim_id": "B-02",
+    "why": "B-02 (PROBABLE; candidate CERTAIN): Oracle Counts/Snapshot slot collision for a token with 32 leading zero bits. Also A-04, A-S04, F-S10, B-D01 (same root cause)."
+   },
+   {
+    "judged_id": "M-02",
+    "severity": "Medium",
+    "payout_usd": 8236,
+    "lost_at": "caught",
+    "claim_id": "A-06",
+    "why": "A-06 (PROBABLE both arms): order with startTime == block.timestamp reads an unwritten reward-rate slot and takes historical proceeds. Judged Medium although our judges doubted mainnet reachability."
+   },
+   {
+    "judged_id": "M-03",
+    "severity": "Medium",
+    "payout_usd": 8236,
+    "lost_at": "caught",
+    "claim_id": "A-D01",
+    "why": "A-D01 (current PROBABLE): ceil-rounded refunds against floored execution leave the shared TWAMM saved balance short; carried-forward item from a first-pass drop. Same root cause as C-01, A-05, F-04 (Low/LEADS). The candidate arm put A-D01 and C-01 in LEADS."
+   },
+   {
+    "judged_id": "M-04",
+    "severity": "Medium",
+    "payout_usd": 4927,
+    "lost_at": "caught",
+    "claim_id": "S1-01",
+    "why": "S1-01 (PROBABLE both arms): single-hop exact-out swaps accept partial fills; found by the coverage sweep round."
+   },
+   {
+    "claim_id": "F-01",
+    "lost_at": "false_in_list",
+    "why": "MEVCapture extra fee credited to liquidity in range at the next accumulation (sniped by liquidity added after the swap): CERTAIN, matches no judged finding."
+   },
+   {
+    "claim_id": "A-01",
+    "lost_at": "false_in_list",
+    "why": "full TWAMM cancel forfeits uncollected proceeds: PROBABLE, matches no judged finding."
+   },
+   {
+    "claim_id": "A-02",
+    "lost_at": "false_in_list",
+    "why": "Positions.deposit can exceed maxAmount when TWAMM executes inside the lock: PROBABLE, matches no judged finding."
+   },
+   {
+    "claim_id": "E-01",
+    "lost_at": "false_in_list",
+    "why": "native ETH lost when Core.swap is a no-op at the price limit: PROBABLE, matches no judged finding."
+   },
+   {
+    "claim_id": "E-S10",
+    "lost_at": "false_in_list",
+    "why": "ETH sent with withdrawProtocolFees is sweepable (needs owner mistake): PROBABLE via severity floor, matches no judged finding."
+   }
+  ]
+ }
+}

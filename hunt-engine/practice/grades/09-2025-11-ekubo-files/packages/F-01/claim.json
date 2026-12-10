@@ -1,0 +1,21 @@
+{
+ "id": "F-01",
+ "title": "MEVCapture's extra swap fee is credited later to whoever is in range then: liquidity added right after a swap takes almost all of it",
+ "contract": "MEVCapture",
+ "functions": [
+  "handleForwardData",
+  "accumulatePoolFees",
+  "locked_6416899205",
+  "beforeUpdatePosition",
+  "beforeCollectFees"
+ ],
+ "severity": "Medium",
+ "condition": "Any MEVCapture pool (concentrated, fee>0) where a swap moves the tick. The attacker only needs to add a concentrated position after the swap in the same block (lastUpdateTime == block.timestamp, so beforeUpdatePosition does not accumulate) and hold it until the first interaction of a later block.",
+ "root_cause": "handleForwardData does not credit the additional fee to LPs at swap time. It saves the fee in Core saved balances (updateSavedBalances). Only the first interaction of a LATER block calls CORE.accumulateAsFees, which spreads the amount over the pool's CURRENT in-range liquidity (Core.accumulateAsFees divides by readPoolState(poolId).liquidity()). beforeUpdatePosition is meant to 'Prevent new liquidity from collecting on fees', but it skips accumulation when lastUpdateTime == block.timestamp. So a position opened after the swap in the same block shares in fees it never earned, and a narrow position takes nearly all of them.",
+ "promise_id": "T01",
+ "test_file": "test/review/F/FClaims.t.sol",
+ "test_name": "test_F01_mevFeeSnipedByLiquidityAddedAfterSwap",
+ "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged",
+ "eligibility_note": "Not in V12 list, README known issues or the Riley Holterhus audit. Audit 3.2.1 is a different root cause: a missing onlyCore on beforeInitializePool, which is now fixed.",
+ "property_sketch": "For a MEVCapture pool: after swap S in block N, fees credited by the next accumulatePoolFees to a position whose liquidity was added after S (or did not exist when S executed) must be 0; equivalently sum of MEV fees collected by positions that were in range during S == saved MEV fee of S (+-rounding)."
+}
