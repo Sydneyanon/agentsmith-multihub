@@ -384,6 +384,15 @@ ledger); lessons folded or rejected; candidate rule status; scorecard line; toke
   **HOOK(winning-reports), wired 9 Dec 2026:** the writer prompt landed and was renumbered `prompts/08-write-report.md`
   (07 is the gate judge); templates in `templates/reports/`, rubric `REPORT-RUBRIC.md`. PROBABLE claims and LEADS are
   listed for TSK in the summary, never packaged as reports.
+  **Platform layouts (TSK, 10 Dec 2026):** TSK pastes each live report box by box into the platform's own form, by
+  hand. `prepare` lays the report out for the programme's platform (`immunefi.md` and `hackenproof.md` for Immunefi and
+  HackenProof programmes, `bounty-generic.md` for any other; every template marks each form box with a
+  `<!-- box: Name -->` line, which the writer keeps and the hub turns into one Copy button per box) and writes
+  `LAYOUT.json` and `PROGRAMME.json`. `check` also fails a live report missing a box, a severity the programme does
+  not accept and, on Immunefi, an impact not on the programme's in-scope list, when the programme data carries those
+  lists; when it does not, it prints `WARNING impact list not available: TSK to confirm by eye` (or the severity
+  twin), writes it to `CHECK-WARNINGS.txt` and the warning travels to the hub with the proof text. It never refuses for
+  a missing list.
 - L5. TSK sends (or not) and records each outcome in the hub (sent, more information asked, paid, duplicate,
   rejected, not sending). Step 1b brings closed outcomes back every night as the live run's grade and as lessons.
   Live runs never go on the blind scorecard.

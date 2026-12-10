@@ -20,7 +20,13 @@ It never prints the report, the proof or the token; --dry prints the body with t
 The live seal (10 Dec 2026): when --run names a live run that was sealed (`seal_predictions.py live`), its private seal
 (bounties/packages/_seals/<run>/SEAL-PRIVATE.json: run id, seal time, fingerprint, the secret and the file list) is
 appended to the proof text as one block, so the proof of WHEN the claim existed travels with the package to the
-private hub. The repository holds only the fingerprint (live-seals/<run>.json). The hub API is unchanged."""
+private hub. The repository holds only the fingerprint (live-seals/<run>.json). The hub API is unchanged.
+
+Platform layouts (10 Dec 2026): the platform posted is --platform, else the one the package was laid out for
+(LAYOUT.json, written by live_package.py prepare), else the tick's. The warnings `live_package.py check` raises (a box
+missing in practice, "impact list not available: TSK to confirm by eye", ...) are appended to the proof text (after the seal) as one
+block, so TSK sees them in the hub next to the package; REPORT.md goes up unchanged, box markers included (the hub
+splits it into one Copy button per box)."""
 import json, re, sys
 from pathlib import Path
 sys.path.insert(0, __import__("os").path.dirname(__file__))
@@ -35,6 +41,7 @@ UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 MAX_TEXT = 200000
 SEALS = C.HE / "bounties/packages/_seals"
 SEAL_HEAD = "---- live seal (private: proves when this run's claims were sealed) ----"
+WARN_HEAD = "---- package check warnings (TSK: confirm these by eye before sending) ----"
 
 
 def seal_block(run, seals=None):
@@ -74,15 +81,15 @@ def run_key_of(run):
     return k if KEY_RE.match(k) else None
 
 
-def tick_for(slug, selected):
-    for i in (selected or {}).get("items") or []:
-        if slug and slug in (i.get("key"), slugify(i.get("project"))):
-            return i
-    return {}
+tick_for = LP.tick_for
+slugify = LP.slugify
 
 
-def slugify(s):
-    return re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")
+def warnings_block(pkg):
+    """live_package.py check's warnings for a package laid out by platform (LAYOUT.json) as one text block, or None"""
+    if not (Path(pkg) / "LAYOUT.json").exists(): return None
+    w = LP.check_warnings(pkg)
+    return "\n".join([WARN_HEAD] + [f"WARNING {x}" for x in w] + ["---- end of warnings ----"]) if w else None
 
 
 def build(pkg, opts=None, mode_code=None, selected=None):
@@ -110,13 +117,15 @@ def build(pkg, opts=None, mode_code=None, selected=None):
     proof = (pkg / "PROOF.md").read_text() if (pkg / "PROOF.md").exists() else None
     sb = seal_block(opts.get("run"))
     if sb: proof = (proof.rstrip("\n") + "\n\n" if proof else "") + sb + "\n"
+    wb = warnings_block(pkg)
+    if wb: proof = (proof.rstrip("\n") + "\n\n" if proof else "") + wb + "\n"
     if len(report) > MAX_TEXT or (proof and len(proof) > MAX_TEXT):
         return None, f"REFUSED: report or proof over {MAX_TEXT} characters"
     tick = tick_for(slug, selected if selected is not None else C.load_json(C.HE / "bounties/selected.json", {}))
     bid = opts.get("bounty_id") or tick.get("program_id")
     title = one_line(claim.get("title") or cid, 200)
     body = {"mode": "live", "package_key": key, "programme": one_line(tick.get("project") or slug, 120),
-            "platform": one_line(opts.get("platform") or tick.get("platform") or "unknown", 40),
+            "platform": one_line(opts.get("platform") or (C.load_json(pkg / "LAYOUT.json", {}) or {}).get("platform") or tick.get("platform") or "unknown", 40),
             "bounty_program_id": bid if bid and UUID_RE.match(str(bid)) else None, "run_key": run_key_of(opts.get("run")), "title": title,
             "summary": one_line(opts.get("summary") or claim.get("summary") or claim.get("impact") or title, 300),
             "bug_class": bug_class_of(claim, opts.get("bug_class")), "amount_at_risk_usd": None,

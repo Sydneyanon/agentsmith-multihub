@@ -1,12 +1,24 @@
 <!-- Code4rena report template. Evidence for each part: hunt-engine/REPORT-STYLE.md (rule numbers in brackets).
      Code4rena's form asks for: title, risk, links to the affected code, the finding text, and (for H/M) a proof of concept.
-     Prose target: 250-500 words, code excluded [R8]. -->
+     Prose target: 250-500 words, code excluded [R8].
+     Box markers (added 10 Dec 2026): each "box: Name" comment line starts one box of the submission form, so the hub
+     can show and copy the report box by box. Keep every marker line exactly as written; delete the other comments.
+     unverified: confirm against the live form whether Proof of Concept and Recommended mitigation steps are separate
+     boxes or part of the finding text; if they are one box, paste them in order. -->
+
+<!-- box: Title -->
 
 # <Function or contract> <does what wrong>, <so who loses what>
 <!-- [R1] Mechanism + effect, 8-16 words, function in backticks, no hedge words. On Code4rena, across 14,345 H/M
      submissions, titles of credited findings carried a causal link and an impact word clearly more often. -->
 
-Risk: <High | Medium>   Links to affected code: <github links with #L anchors, one per line>
+<!-- box: Risk -->
+Risk: <High | Medium>
+
+<!-- box: Links to affected code -->
+Links to affected code: <github links with #L anchors, one per line>
+
+<!-- box: Finding description and impact -->
 
 ## Finding description and impact
 
@@ -23,6 +35,7 @@ directly (High) or a function / availability is hit with stated assumptions (Med
 <!-- [R6] Only ~14% of C4 winners argue severity at all; when they do it is short. Over-claiming is the commonest loss:
      of 5,364 submissions filed as High in our C4 sample, 747 were credited as Medium and 3,186 not as H/M at all. -->
 
+<!-- box: Proof of Concept -->
 ## Proof of Concept
 
 <Where to drop the test, one line.>
@@ -37,6 +50,7 @@ Run: `<exact command>`
 1. <...>
 2. <...>
 
+<!-- box: Recommended mitigation steps -->
 ## Recommended mitigation steps
 
 ```diff
