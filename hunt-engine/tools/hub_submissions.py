@@ -20,13 +20,19 @@ It never prints the report, the proof or the token; --dry prints the body with t
 The live seal (10 Dec 2026): when --run names a live run that was sealed (`seal_predictions.py live`), its private seal
 (bounties/packages/_seals/<run>/SEAL-PRIVATE.json: run id, seal time, fingerprint, the secret and the file list) is
 appended to the proof text as one block, so the proof of WHEN the claim existed travels with the package to the
-private hub. The repository holds only the fingerprint (live-seals/<run>.json). The hub API is unchanged."""
+private hub. The repository holds only the fingerprint (live-seals/<run>.json). The hub API is unchanged.
+
+Live learning (11 Dec 2026): what that live run taught (lessons and rule proposals held in the git-ignored
+autopilot/private-live/lessons/<run>.json, tools/live_learning.py) is appended after the seal as a second block, so it
+reaches the private hub with the package and never the repository. If the proof has no room for all of it the oldest
+items are left out and the block says how many; a package is never refused over it."""
 import json, re, sys
 from pathlib import Path
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 import apcommon as C
 import mode_check as MC
 import live_package as LP
+import live_learning as LL
 import hubhttp
 
 KEY_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,119}$")
@@ -110,6 +116,9 @@ def build(pkg, opts=None, mode_code=None, selected=None):
     proof = (pkg / "PROOF.md").read_text() if (pkg / "PROOF.md").exists() else None
     sb = seal_block(opts.get("run"))
     if sb: proof = (proof.rstrip("\n") + "\n\n" if proof else "") + sb + "\n"
+    if sb and len(proof) < MAX_TEXT:   # a sealed live run only: its private learning travels with the package
+        lb = LL.block(opts.get("run"), LL.items(opts.get("run"), opts.get("learning_dir")), MAX_TEXT - len(proof) - 2)
+        if lb: proof = proof + "\n" + lb + "\n"
     if len(report) > MAX_TEXT or (proof and len(proof) > MAX_TEXT):
         return None, f"REFUSED: report or proof over {MAX_TEXT} characters"
     tick = tick_for(slug, selected if selected is not None else C.load_json(C.HE / "bounties/selected.json", {}))
