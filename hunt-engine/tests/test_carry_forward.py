@@ -95,6 +95,8 @@ class CarryForward(unittest.TestCase):
         L = self.ledger(); self.assertTrue(L["B-D02"]["reopened_after_gate"])
         for i in reo:
             self.run_("record", str(self.h), i, "did-not-replay", "--observed", "none: correct behaviour")
+        ro = json.loads((self.h / "claims-reopened.json").read_text())["items"]
+        self.assertTrue(all(x.get("outcome") for x in ro))          # the re-opened entry gets the outcome, not only the carried one
         self.assertEqual(self.run_("after-gate", str(self.h), str(self.h / "lists.json")), 0)   # a second breach ruling does not loop
         self.assertIn("stays a lead", self.ledger()["B-D02"]["after_gate_note"])
         self.assertEqual(len(json.loads((self.h / "claims-reopened.json").read_text())["items"]), 3)

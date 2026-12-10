@@ -219,7 +219,8 @@ def record(hunt, iid, outcome, test=None, observed=None, log=None):
     if outcome not in ("replayed", "did-not-replay", "lead-run-ended"):
         print(f"REFUSED: outcome {outcome!r}"); return 2
     q = _load(hunt, "to-prove.json", {"items": []}); r = _load(hunt, "claims-reopened.json", {"items": []})
-    item = next((x for x in q["items"] + r["items"] if x["id"] == iid), None)
+    # a re-opened item is in both files: the re-opened entry is the live round, the carried one keeps its first outcome
+    item = next((x for x in r["items"] + q["items"] if x["id"] == iid), None)
     if not item: print(f"REFUSED: {iid} is not carried or re-opened"); return 1
     if outcome == "did-not-replay" and not observed:
         print("REFUSED: did-not-replay needs --observed (DROP-RULE v4 rule 3)"); return 1

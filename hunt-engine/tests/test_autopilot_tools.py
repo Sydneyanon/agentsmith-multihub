@@ -192,7 +192,9 @@ class PickTarget(unittest.TestCase):
         self.assertTrue(PT.blocked_by("2026-04-k2", "https://github.com/code-423n4/2026-04-k2", blocked))
         self.assertTrue(PT.blocked_by("2026-01-olas", "", blocked))
         self.assertTrue(PT.blocked_by("Tare", "", blocked))
-        self.assertIsNone(PT.blocked_by("2025-11-ekubo", "https://github.com/code-423n4/2025-11-ekubo", blocked))
+        self.assertTrue(PT.blocked_by("2025-11-ekubo", "https://github.com/code-423n4/2025-11-ekubo", blocked))   # run 10 Dec 2026
+        # a made-up name, so the check does not break the day a real contest is run
+        self.assertIsNone(PT.blocked_by("2099-01-never-run-example", "https://github.com/code-423n4/2099-01-never-run-example", blocked))
 
     def test_readme_lines(self):
         self.assertEqual(PT.readme_total_lines("| File | nSLOC |\n|---|---|\n| a.sol | 120 |\n| **Totals** | **7,670** |"), 7670)
