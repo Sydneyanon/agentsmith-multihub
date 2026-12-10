@@ -1,0 +1,242 @@
+[
+ {
+  "id": "A-01",
+  "title": "Permissionless router entry points let any caller spend allowances granted to the singleton TrailsRouter",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "asserted: attacker takes the user's full 1000e6 USDC (100% of the approved balance) via router.execute",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-02",
+  "title": "Funds stranded in the singleton TrailsRouter during the documented pull/bridge flow are drained by any caller via injectAndCall",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "asserted: outsider drains the 10e6 remainder stranded in the router (1% of the 1000e6 deposit)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S01",
+  "title": "injectSweepAndCall lacks onlyDelegatecall, breaking the README invariant that direct router calls revert",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (no loss in amounts: the direct caller only moves its own tokens; the test shows a victim's standing approval is not pulled; theft impact is A-01/A-02)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S02",
+  "title": "pullAndExecute moves the fee remainder into the shared router, so the success-path fee sweep collects 0 and the fee is taken by any outsider",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "asserted: fee collector receives 0 of the 5e6 fee per intent; an outsider takes the 5e6",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S05",
+  "title": "Signed nonzero fee silently skipped when feeCollector is zero, leaving a dangling allowance",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "asserted: signed 1e6 fee (1% of the 100e6 deposit) not charged on each path; 1e6 allowance left on the entrypoint",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S07",
+  "title": "Success sentinel persists in intent-wallet storage on chains without TSTORE",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "not shown (no funds at stake: one leftover storage slot per intent; replay is blocked by the wallet nonce)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-01",
+  "title": "Public injectAndCall/injectSweepAndCall/execute/pullAndExecute lack onlyDelegatecall and impose no target restriction, so anyone can drain any ETH/ERC20 the shared TrailsRouter holds",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "asserted: attacker EOA takes the router's full 1000e6 balance via injectAndCall",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S01",
+  "title": "Native sweep/refund to address(0) is accepted and burns the funds",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "asserted: 1 ether (100% of the wallet balance) burned to address(0) per sweep/refund with a zero recipient",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S03",
+  "title": "Success-path fee sweep has no cap: any over-funding of the intent address goes to the fee collector",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "asserted: user's 495e6 over-funding goes to the fee collector (collector gets FEE+495e6, user 0), 33% of the 1500e6 funded",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S04",
+  "title": "Fee-on-transfer tokens: intent under-funded and IntentDeposit overstates the amount",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "asserted: IntentDeposit records 100e6 while the intent receives 99e6 (1e6 = 1% short; collector 0.1e6 short of the 10e6 fee)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S05",
+  "title": "Permit front-run makes depositToIntentWithPermit revert",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): the permit deposit tx reverts, no funds move, the intent completes via depositToIntent",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S06",
+  "title": "Dust pre-send to destination intent wallet changes the injected amount and makes exact-amount actions fail",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): a 1-wei pre-send makes the 1000e6 exact-price purchase fail; user gets 1000e6+1 back on destination",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S07",
+  "title": "Refund to a recipient that rejects ETH reverts the whole intent tx, leaving funds in the intent wallet",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: 1 ETH (100% of the deposit) locked in the intent wallet; re-submitting, any other payload and direct router calls all fail",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S08",
+  "title": "Success sentinel persists in intent-wallet storage on chains without TSTORE",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): one stale storage slot per intent on non-TSTORE chains; no funds at stake, replay blocked by nonce",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-01",
+  "title": "Anyone can poison the shared TrailsRouter's token allowances through the public execute(), blocking every Tether-style origin leg and pushing users into the fee-charging refund path",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "asserted: each later user pays the 5e6 fee (~0.5% of 1005e6) for a bridge that never happens; poison persists",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S01",
+  "title": "1-wei donation to origin intent wallet makes pullAndExecute fail when the router approval is exact",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): a 1-wei donation blocks the 1000e6 bridge; user refunded 1000e6 on origin, the 1 wei goes to the fee collector",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S02",
+  "title": "Destination payload executed before the bridge fill consumes the single-use intent and strands the later funds",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: 1000e6 (100% of the deposit) locked in the consumed intent wallet; recovery payload, re-run, direct router sweep/refundAndSweep, selfExecute and updateImageHash all fail",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S03",
+  "title": "Dust donation that a balance-keyed relayer reads as 'funds arrived' makes the destination leg deposit 1 wei and strand the real bridge fill in the consumed single-use intent wallet",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: the 1000e6 real fill (100%) is locked in the consumed wallet, the user's vault gets 1 wei instead of 1000e6; every way out reverts",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S04",
+  "title": "Whoever submits the payload can gas-starve the origin bridge step on heavy routes, forcing the fee-charging refund path (nothing bridged, fee still taken)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "asserted: user pays the 0.01 ETH fee (1% of the 1 ETH deposit) to the fee collector for a route that bridged 0",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S05",
+  "title": "A reverting fee-collector transfer on the success path arms refundAndSweep after a successful origin leg, so the fee is returned to the user instead of collected",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "asserted: the fee collector gets 0 of its 0.01 ETH fee (it goes to the user) on a successful 1 ETH bridge",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S06",
+  "title": "Only one onlyFallback call executes per failure and refundAndSweep handles a single token, so a second asset held by the wallet is not refunded on origin failure",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: 1 ether native (100% of the wallet's native leg) stranded in the consumed intent wallet; user refund short 1 ether; every public way out reverts (asserted in test).",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S07",
+  "title": "Permit front-run reverts depositToIntentWithPermit but is fully recoverable: the intent is still completable through depositToIntent",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "availability_only: harm none in amounts (availability only); user pays exactly the signed 101e6, front-runner gains 0, intent completes via depositToIntent.",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S08",
+  "title": "feeAmount>0 with feeCollector==address(0) leaves a fee-sized leftover allowance on the entrypoint, not spendable without a new user signature",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "asserted: 1e6 leftover allowance (1% of the 100e6 deposit), no loss; the fee is simply not taken and the allowance is not spendable without a new user signature.",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S09",
+  "title": "The shim sets the success sentinel after ANY successful router call (including empty calldata hitting receive()); it never validates the documented inner selector 0x174dea71",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "asserted: 0.6 ether (60% of the 1 ether wallet) swept to feeCollector and 0.4 ether parked in the router without any aggregate3Value call; only the payload author chooses this, no third-party victim.",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ }
+]

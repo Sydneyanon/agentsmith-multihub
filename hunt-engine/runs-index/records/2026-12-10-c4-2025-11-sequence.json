@@ -1,0 +1,166 @@
+{
+ "schema": "hunt-run-record/1",
+ "run_id": "2026-12-10-c4-2025-11-sequence",
+ "mode": "practice",
+ "kind": "past",
+ "memory_risk": "high",
+ "target": {
+  "platform": "Code4rena",
+  "contest": "2025-11-sequence",
+  "slug": "2025-11-sequence-transaction-rails",
+  "repo": "https://github.com/code-423n4/2025-11-sequence",
+  "scope_commit": "593987c",
+  "sub_scope": null,
+  "language": "solidity"
+ },
+ "dates": {
+  "hunt_start": "2026-12-10",
+  "sealed": "2026-12-10",
+  "results_public": "2025-12-17",
+  "graded": "2026-12-10",
+  "grade_due": null,
+  "unscoreable_after": null
+ },
+ "lines": {
+  "scope": 627,
+  "hunted": 627
+ },
+ "lists": {
+  "scheme": "three lists (VALIDITY-GATE v4)",
+  "CERTAIN": {
+   "count": 0,
+   "matched": 0
+  },
+  "PROBABLE": {
+   "count": 4,
+   "matched": 0
+  },
+  "LEADS": {
+   "count": 20,
+   "matched": 0
+  }
+ },
+ "candidate_arm": {
+  "candidate_id": "RC-20261209-judge-reasons",
+  "lists": {
+   "CERTAIN": {
+    "count": 0,
+    "matched": 0
+   },
+   "PROBABLE": {
+    "count": 3,
+    "matched": 0
+   },
+   "LEADS": {
+    "count": 21,
+    "matched": 0
+   }
+  }
+ },
+ "claims": 24,
+ "judged_hm": 0,
+ "matched_judged": 0,
+ "highs": {
+  "judged": 0,
+  "found": 0
+ },
+ "payout_estimate_usd": {
+  "certain_plus_probable": 0,
+  "all_lists": 0,
+  "hm_pool": 0
+ },
+ "grade_state": "graded",
+ "counts_on_scorecard": false,
+ "scorecard_reason": "kind past: judged results existed before the run (practice never counts)",
+ "lessons": [
+  "hunt-library/inbox/lessons/2026-12-10-2025-11-sequence.jsonl"
+ ],
+ "rules_version": "v4 (candidate arm RC-20261209-judge-reasons)",
+ "tokens": 2775576,
+ "minutes": 125,
+ "coverage": {
+  "stones": 15,
+  "turned": 15,
+  "unturned_value": 0,
+  "sweep_rounds": 0
+ },
+ "carry_forward": {
+  "carried": 35,
+  "replayed": 20,
+  "reopened_after_gate": 1,
+  "reopened_replayed": 0
+ },
+ "library_lookup": {
+  "exclude": "2025-11-sequence",
+  "own_contest_entries": 0
+ },
+ "harm_prompt": "943f81e",
+ "assert_harm_step": true,
+ "sources": [
+  "hunt-engine/practice/grades/10-2025-11-sequence.json",
+  "hunt-engine/practice/sealed/10-2025-11-sequence/SEAL.json"
+ ],
+ "notes": "Extra run 2 on TSK's word (10 Dec). Opus chain reviewer stopped by a safety check (not relaunched). No judged H/M in the contest.",
+ "miss_breakdown": {
+  "by_stage": {
+   "stone_unturned": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "examined_not_suspected": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "suspected_dropped": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "claimed_not_proven": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "proven_judged_out": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "caught": {
+    "bugs": 0,
+    "highs": 0,
+    "payout_usd": 0
+   },
+   "false_in_list": {
+    "bugs": 4,
+    "highs": 0,
+    "payout_usd": 0
+   }
+  },
+  "top_loss": null,
+  "rows": [
+   {
+    "claim_id": "A-01",
+    "lost_at": "false_in_list",
+    "why": "Any caller can run the shared router's execute() and spend allowances granted to it (High): judged only as QA ('Persistent ERC-20 allowances' / 'Leftover router balances are globally stealable')."
+   },
+   {
+    "claim_id": "A-02",
+    "lost_at": "false_in_list",
+    "why": "Funds stranded in the router during pull/bridge drained by anyone (High): judged QA 'Leftover router balances are globally stealable'."
+   },
+   {
+    "claim_id": "A-S02",
+    "lost_at": "false_in_list",
+    "why": "pullAndExecute leaves the fee remainder in the router so an outsider takes it (Medium): not judged H/M."
+   },
+   {
+    "claim_id": "D-01",
+    "lost_at": "false_in_list",
+    "why": "Anyone can poison the shared router's USDT allowance and block later USDT origin legs (Medium): not judged H/M."
+   }
+  ]
+ }
+}
