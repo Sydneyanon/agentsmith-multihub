@@ -1,0 +1,303 @@
+[
+ {
+  "stone": "Core.sol::Core.registerExtension",
+  "verdict": "sound",
+  "why": "Checked addressToCallPoints/eq/isValid against ExtensionCallPointsLib bit positions and one-time registration.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.initializePool",
+  "verdict": "sound",
+  "why": "Checked extension registration gate, before/after init hook bit tests and initializer==extension skip.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.prevInitializedTick",
+  "verdict": "sound",
+  "why": "tickBitmap search inclusive/exclusive bounds at MIN/MAX tick; unvalidated tickSpacing only affects this view (A-S03).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.nextInitializedTick",
+  "verdict": "sound",
+  "why": "Same as prevInitializedTick; next search starts at fromTick+spacing so strictly greater ticks are returned.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.updateSavedBalances",
+  "verdict": "sound",
+  "why": "Slot hash equals CoreStorageLayout.savedBalancesSlot; addDelta overflow/underflow checks on both 128-bit halves.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.getPoolFeesPerLiquidityInside",
+  "verdict": "sound",
+  "why": "Relative fee growth math reviewed with tick outside slot layout.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.accumulateAsFees",
+  "verdict": "sound",
+  "why": "Only the pool's extension can call; fees added floor(amount<<128/liquidity).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.updatePosition",
+  "verdict": "sound",
+  "why": "liquidityDeltaToAmountDelta rounding (up on add, down on remove), addLiquidityDelta checks; fee rebase floors (A-S07).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.setExtraData",
+  "verdict": "sound",
+  "why": "Slot is keccak(keccak(positionId,poolId,msg.sender),1): cannot reach other storage (Riley critical fixed).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.collectFees",
+  "verdict": "sound",
+  "why": "fees() with fullMulDivN floor, snapshot update; layout matches CoreLib.poolPositions.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.swap_6269342730",
+  "verdict": "sound",
+  "why": "Walked fee/amountBeforeFee and nextSqrtRatio rounding on hitLimit and normal branches; compact SqrtRatio limits keep amountRemaining sign (dropped item).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Orders.sol::Orders.mintAndIncreaseSellAmount",
+  "verdict": "claim",
+  "why": "An order with startTime == block.timestamp gets snapshot 0 and later claims the whole historical reward rate.",
+  "by": "A",
+  "claim_id": "A-06"
+ },
+ {
+  "stone": "Orders.sol::Orders.increaseSellAmount",
+  "verdict": "claim",
+  "why": "Same path as mintAndIncreaseSellAmount; also amountSold miscounted before start.",
+  "by": "A",
+  "claim_id": "A-06"
+ },
+ {
+  "stone": "Orders.sol::Orders.decreaseSaleRate",
+  "verdict": "claim",
+  "why": "Full decrease wipes accrued proceeds (snapshot 0, purchased discarded); last full cancel can revert on rounding deficit.",
+  "by": "A",
+  "claim_id": "A-01"
+ },
+ {
+  "stone": "Orders.sol::Orders.decreaseSaleRate#2",
+  "verdict": "claim",
+  "why": "Overload of decreaseSaleRate, same TWAMM path.",
+  "by": "A",
+  "claim_id": "A-01"
+ },
+ {
+  "stone": "Orders.sol::Orders.collectProceeds",
+  "verdict": "claim",
+  "why": "Pays rewardRateInside - snapshot; with A-06 snapshot this pays other users' proceeds.",
+  "by": "A",
+  "claim_id": "A-06"
+ },
+ {
+  "stone": "Orders.sol::Orders.collectProceeds#2",
+  "verdict": "claim",
+  "why": "Overload of collectProceeds.",
+  "by": "A",
+  "claim_id": "A-06"
+ },
+ {
+  "stone": "Orders.sol::Orders.executeVirtualOrdersAndGetCurrentOrderInfo",
+  "verdict": "claim",
+  "why": "Returns stored amountSold which is incremented before start.",
+  "by": "A",
+  "claim_id": "A-03"
+ },
+ {
+  "stone": "base/BaseForwardee.sol::BaseForwardee.forwarded_2374103877",
+  "verdict": "claim",
+  "why": "TWAMM.handleForwardData reached through it holds the A-06/A-01 root causes.",
+  "by": "A",
+  "claim_id": "A-06"
+ },
+ {
+  "stone": "extensions/TWAMM.sol::TWAMM.getRewardRateInside",
+  "verdict": "claim",
+  "why": "Returns 0 at startTime == now but current - rewardRatesBefore[start] (=0, never written) afterwards.",
+  "by": "A",
+  "claim_id": "A-06"
+ },
+ {
+  "stone": "extensions/TWAMM.sol::TWAMM.lockAndExecuteVirtualOrders",
+  "verdict": "sound",
+  "why": "Arbitrary poolKey cannot reach order state slots (offset after hash); zero state requires initialized pool with this extension.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "extensions/TWAMM.sol::TWAMM.locked_6416899205",
+  "verdict": "sound",
+  "why": "onlyCore; virtual execution rounds amounts down and reward rates down (solvent except A-05 refund rounding).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "extensions/TWAMM.sol::TWAMM.afterInitializePool",
+  "verdict": "sound",
+  "why": "onlyCore, full-range only, initial state written.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "extensions/TWAMM.sol::TWAMM.beforeUpdatePosition",
+  "verdict": "claim",
+  "why": "Executes virtual orders inside updatePosition, moving the price after BasePositions computed liquidity.",
+  "by": "A",
+  "claim_id": "A-02"
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.deposit",
+  "verdict": "claim",
+  "why": "No check of paid amounts against maxAmount0/maxAmount1 after the in-lock price move.",
+  "by": "A",
+  "claim_id": "A-02"
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.mintAndDeposit",
+  "verdict": "claim",
+  "why": "Calls deposit.",
+  "by": "A",
+  "claim_id": "A-02"
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.mintAndDepositWithSalt",
+  "verdict": "claim",
+  "why": "Calls deposit.",
+  "by": "A",
+  "claim_id": "A-02"
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.withdraw",
+  "verdict": "sound",
+  "why": "Collects fees before liquidity removal when withFees; withdrawTwo packing matches FlashAccountant.withdraw.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "extensions/Oracle.sol::Oracle.expandCapacity",
+  "verdict": "claim",
+  "why": "Writes Counts at slot uint160(token) which is another token's snapshot slot for tokens < 2^128.",
+  "by": "A",
+  "claim_id": "A-04"
+ },
+ {
+  "stone": "extensions/Oracle.sol::Oracle.beforeInitializePool",
+  "verdict": "claim",
+  "why": "Also writes Counts at slot token; same overlap.",
+  "by": "A",
+  "claim_id": "A-04"
+ },
+ {
+  "stone": "extensions/Oracle.sol::Oracle.extrapolateSnapshot",
+  "verdict": "claim",
+  "why": "Reads the overwritten snapshot; TWAP changes without trades.",
+  "by": "A",
+  "claim_id": "A-04"
+ },
+ {
+  "stone": "extensions/Oracle.sol::Oracle.findPreviousSnapshot",
+  "verdict": "claim",
+  "why": "Reads the overwritten snapshot (timestamp kept, so it is still selected).",
+  "by": "A",
+  "claim_id": "A-04"
+ },
+ {
+  "stone": "base/FlashAccountant.sol::FlashAccountant.startPayments",
+  "verdict": "sound",
+  "why": "Payment start stores balance+1; failed balanceOf is a no-op (Riley fix); matches FlashAccountantLib encodings.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "base/FlashAccountant.sol::FlashAccountant.completePayments",
+  "verdict": "sound",
+  "why": "payment = current - (last-1) only when last>0 and current>=last; 128-bit cap.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "base/FlashAccountant.sol::FlashAccountant.withdraw",
+  "verdict": "sound",
+  "why": "56-byte packed entries match FlashAccountantLib.withdraw/withdrawTwo; debt added before transfer.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "base/FlashAccountant.sol::FlashAccountant.updateDebt",
+  "verdict": "sound",
+  "why": "20-byte calldata, signextend(15) of top 16 bytes matches FlashAccountantLib.updateDebt shl(128, delta).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "base/FlashAccountant.sol::FlashAccountant.forward",
+  "verdict": "sound",
+  "why": "Locker address swapped for the forwarded call and restored; data layout matches FlashAccountantLib.forward.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "base/ExposedStorage.sol::ExposedStorage.sload",
+  "verdict": "sound",
+  "why": "Returns one word per 32-byte slot argument as ExposedStorageLib expects.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "base/ExposedStorage.sol::ExposedStorage.tload",
+  "verdict": "sound",
+  "why": "Same as sload for transient storage.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "Incentives.sol::Incentives.claim",
+  "verdict": "sound",
+  "why": "Bitmap slot and drop state layout match IncentivesLib; leaf is a 96-byte hash; checked add on claimed.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.roll",
+  "verdict": "sound",
+  "why": "nextValidTime(now, now+target-1) yields a valid end >= now+target; BuybacksState packing masks every field.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.name",
+  "verdict": "sound",
+  "why": "toDate formatting from TimeDescriptor.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.symbol",
+  "verdict": "sound",
+  "why": "toQuarter formatting from TimeDescriptor (zero-padded 2-digit year).",
+  "by": "A",
+  "claim_id": null
+ }
+]

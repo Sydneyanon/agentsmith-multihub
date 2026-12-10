@@ -1,0 +1,33 @@
+[
+ {
+  "id": "C-01",
+  "title": "TWAMM shared per-pair saved balance + ceil-up refund rounding lets a one-sided griefer permanently strand an innocent opposite-side seller's ENTIRE collectProceeds (mainnet-viable, no timestamp precondition)",
+  "contract": "TWAMM / Orders / Core",
+  "functions": [
+   "TWAMM.handleForwardData",
+   "TWAMM._executeVirtualOrdersFromWithinLock",
+   "Core.updateSavedBalances",
+   "Orders.decreaseSaleRate",
+   "Orders.collectProceeds"
+  ],
+  "severity": "High",
+  "condition": "A full-range TWAMM pool with orders on BOTH sides of a token pair. A griefer places and then cancels several same-side (token0-seller) orders whose per-order remaining-sell amounts round up (A-05/F-04 shape); this over-draws the single saved balance that Core keeps for the (token0,token1) pair, which is shared across every order and both directions. An honest opposite-side (token1) seller who has legitimately bought token0 proceeds then finds the shared token0 pot is a few wei short of what they are owed. Needs no special role, no block.timestamp % 256 (unlike A-06), and holds on Ethereum mainnet.",
+  "root_cause": "TWAMM accounts all orders of a token pair against one Core saved balance keyed by (extension, token0, token1, bytes32(0)). Per-order remaining-sell / refund amounts are computed with computeAmountFromSaleRate(roundUp=true) while the aggregate executed amount is floored, so cancels remove slightly more than was ever deposited (F-04/A-05). The deficit lands in the SHARED pot, not the griefer's own ledger. collectProceeds withdraws the full purchasedAmount in a single Core.updateSavedBalances(-purchasedAmount); updateSavedBalances reverts (SavedBalanceOverflow) if the pot would go negative, so a tiny shortfall makes the whole, all-or-nothing withdrawal revert. The deficit is a fixed absolute number of wei and does not shrink as the victim's order keeps buying, so the brick is permanent until an external party deposits token0 into the same pair's TWAMM pot.",
+  "promise_id": "twamm-proceeds-collectable",
+  "test_file": "test/review/C/CClaims.t.sol",
+  "test_name": "test_C01_crossUserProceedsBrick",
+  "property_sketch": "For any TWAMM order with purchasedAmount>0 whose owner never acted maliciously, collectProceeds must succeed and transfer purchasedAmount; i.e. the shared saved balance for a pair must always be >= the sum of every order's uncollected purchasedAmount on each token. A sequence of other users' increase/decrease operations must never reduce the pot below another order's owed proceeds.",
+  "links": [
+   "F-05",
+   "F-17",
+   "F-45",
+   "F-81",
+   "F-98",
+   "F-02",
+   "F-15"
+  ],
+  "chain": "1. (F-05/F-17) Per-order remaining-sell amount is rounded up on refund while virtual execution floors the aggregate sold, so each full cancel removes up to ~1 wei more token0 than was deposited. 2. (F-45/repeat) The deficit accrues in the ONE saved balance Core holds for the (token0,token1) pair, shared by every order and both directions; a griefer places and cancels N such token0-seller orders to drive a fixed multi-wei deficit. 3. (F-81/F-98) An innocent token1-seller's bought token0 proceeds now exceed the shared pot by that deficit. 4. Orders.collectProceeds -> Core.updateSavedBalances(-fullProceeds) reverts SavedBalanceOverflow, so the victim's ENTIRE proceeds (~0.0156-0.997 token0 in the test, >> the few-wei cause) are permanently stuck.",
+  "eligibility_note": "Underlying rounding (F-04/A-05) is the reviewers' own Low findings and the over-refund slack was listed by V12-style automated notes as 'dust'; per DROP-RULE v4.2 an automated-tool/dust listing is not a drop. The NEW, tested impact here is cross-user: a different, innocent party's full proceeds are stranded, which the Low rating of F-04/A-05 (only the griefer's own last cancel reverts) did not capture.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "D-F01",
+    "title": "A-06 (start==now reward theft) reachability on the intended deployment chain(s)",
+    "where": "src/math/time.sol:35; src/extensions/TWAMM.sol:204; getRewardRateInside src/extensions/TWAMM.sol:84-111",
+    "why": "A-06/F-01 is proven High but gated on block.timestamp % 256 == 0 (F-32). Whether it is live depends on the deployment chain's timestamp distribution, which reviewers cannot check offline. If Ekubo deploys on an L2/alt-L1 with 1-2s or irregular block times (as Ekubo does: Starknet/other), the window recurs and the High is live. Worth a proof attempt that enumerates a realistic chain's block cadence."
+  },
+  {
+    "id": "D-F02",
+    "title": "MEVCapture additional fee burned when pool liquidity is 0 at accumulation time (F-36)",
+    "where": "src/extensions/MEVCapture.sol:191-207,127-155; src/Core.sol:243-270 accumulateAsFees burns when liquidity==0",
+    "why": "If every LP exits a MEVCapture pool between the fee-parking swap and the next-block accumulation, the parked additional fee is burned (lost to Core, no owner). No attacker profit and requires an empty pool, so it reads Low, but it is a real permanent value loss (the swapper paid a fee that benefits no one) and could be worth a focused proof if an adversary can force liquidity to 0 cheaply (e.g. single-LP pool)."
+  },
+  {
+    "id": "D-F03",
+    "title": "RevenueBuybacks single shared NFT_ID + permissionless roll/collect interaction with TWAMM order-cancel proceeds wipe (F-02/F-15)",
+    "where": "src/RevenueBuybacks.sol:77,89; src/extensions/TWAMM.sol:342-379",
+    "why": "RevenueBuybacks never calls decreaseSaleRate (it only rolls/collects), so the F-15 cancel-wipe does not apply to it directly. But roll() is permissionless and reuses one NFT across tokens; a focused proof of whether an attacker can make roll place a degenerate order (e.g. targetOrderDuration edge, F-58) that strands protocol revenue could be worth attempting. Could not chain to loss here (owner-trusted configure gates the degenerate durations)."
+  }
+]

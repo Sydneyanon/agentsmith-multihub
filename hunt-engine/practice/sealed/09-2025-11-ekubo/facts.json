@@ -1,0 +1,632 @@
+[
+ {
+  "id": "F-01",
+  "source": "proven claim",
+  "fact": "TWAMM order whose startTime equals block.timestamp is paid the pool's entire historical reward rate, stealing other sellers' proceeds and deposits | condition: Any TWAMM pool with accrued reward rate (any past sells). Attacker must place the order in a block whose timestamp is a multiple of 256 (start == now must pass isTimeValid). True regularly on chains with 1-2 s or irregular block timestamps; never on Ethereum mainnet (slot timestamps are 3 mod 4). Start time must not be an initialized time (attacker picks an unused one).",
+  "ref": "A-06",
+  "severity": "High"
+ },
+ {
+  "id": "F-02",
+  "source": "proven claim",
+  "fact": "Cancelling a TWAMM order (decreaseSaleRate to zero) silently forfeits all proceeds already purchased but not yet collected | condition: Order owner decreases the sale rate by its full value before collecting proceeds (ordinary cancel); always holds.",
+  "ref": "A-01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-03",
+  "source": "proven claim",
+  "fact": "Oracle Counts slot (token) overlaps snapshot slot (token<<32 | i) of another token: anyone can overwrite historical snapshots of tokens whose address has >= 32 leading zero bits via expandCapacity | condition: Oracle-tracked token whose address is < 2^128 (>= 4 leading zero bytes; vanity-deployed tokens exist). Attacker needs no funds: one expandCapacity call with an address derived from the token.",
+  "ref": "A-04",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-04",
+  "source": "proven claim",
+  "fact": "Positions.deposit can pull more than maxAmount0/maxAmount1 because TWAMM's beforeUpdatePosition moves the price after deposit() computed liquidity | condition: Deposit into a TWAMM pool with pending virtual orders (no one touched the pool since sale rates changed the price); depositor has approved more than maxAmount (usual max approval).",
+  "ref": "A-02",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-05",
+  "source": "proven claim",
+  "fact": "TWAMM rounds every refund up while virtual execution rounds the aggregate down: refunds + executed can exceed deposits and the last order to cancel reverts | condition: Several orders on the same side whose sale-rate x remaining-duration products have fractional parts (in 2^-32 units) that round up on refund; no opposite-side slack in that token. Anyone can create such orders (griefing ~1 wei per order).",
+  "ref": "A-05",
+  "severity": "Low"
+ },
+ {
+  "id": "F-06",
+  "source": "proven claim",
+  "fact": "TWAMM records amountSold for an order that has not started when it is modified twice before its start time | condition: Order with startTime in the future, updated at least twice before start.",
+  "ref": "A-03",
+  "severity": "Low"
+ },
+ {
+  "id": "F-07",
+  "source": "proven claim",
+  "fact": "Oracle storage layout collides for tokens with >=32 leading zero address bits: anyone can overwrite another token's price snapshots (e.g. TUSD) by creating the Oracle pool (ETH, (token<<32)|i) | condition: The victim token's address is < 2^128 (top 32 bits zero), as for TUSD 0x0000000000085d4780B73119b644AE5ecd22b376 and other vanity-address tokens, and the victim has an Oracle pool. Attacker needs no funds and no role: one permissionless Core.initializePool call (the attacker's 'token' B need not even have code).",
+  "ref": "B-02",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-08",
+  "source": "proven claim",
+  "fact": "TWAMM records 'amount sold' for time before an order starts when the order is modified before its start time; Orders reports more sold than was ever deposited | condition: An order with a non-zero sale rate is changed (increase or decrease) while block.timestamp < startTime. Any order owner does this; no special role.",
+  "ref": "B-01",
+  "severity": "Low"
+ },
+ {
+  "id": "F-09",
+  "source": "proven claim",
+  "fact": "Router exact-in native swap at a pool price equal to the caller's sqrtRatioLimit loses the whole msg.value (ETH stuck in Core) | condition: Pool with token0 = native ETH; user swaps exact-in token0 via Router with a sqrtRatioLimit (or default limit) and calculatedAmountThreshold <= 0 (e.g. the no-slippage overload, or relying on the price limit as protection); at execution the pool sqrtRatio equals that limit (front-runner pushes price exactly to the limit, or the user's own earlier limit swap partially filled to it).",
+  "ref": "E-01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-10",
+  "source": "proven claim",
+  "fact": "TokenWrapper allows unwrap at block.timestamp == UNLOCK_TIME although docs say only after the unlock time | condition: Always, at the exact unlock second.",
+  "ref": "E-02",
+  "severity": "Low"
+ },
+ {
+  "id": "F-11",
+  "source": "proven claim",
+  "fact": "Full withdrawal with withFees=false permanently destroys the position's uncollected fees (stuck in Core) | condition: Position owner withdraws all liquidity with withFees=false without collecting first.",
+  "ref": "E-03",
+  "severity": "Low"
+ },
+ {
+  "id": "F-12",
+  "source": "proven claim",
+  "fact": "getPositionFeesAndLiquidity returns garbage fees for stableswap pools with amplification > 0 (uses isFullRange instead of isStableswap) | condition: Stableswap pool with amplification > 0 and price outside the active range (any stableswap pool that is not full range).",
+  "ref": "E-04",
+  "severity": "Low"
+ },
+ {
+  "id": "F-13",
+  "source": "proven claim",
+  "fact": "TokenWrapper.transferFrom emits Transfer with the spender as `from` | condition: Any transferFrom by an approved spender.",
+  "ref": "E-05",
+  "severity": "Low"
+ },
+ {
+  "id": "F-14",
+  "source": "proven claim",
+  "fact": "MEVCapture's extra swap fee is credited later to whoever is in range then: liquidity added right after a swap takes almost all of it | condition: Any MEVCapture pool (concentrated, fee>0) where a swap moves the tick. The attacker only needs to add a concentrated position after the swap in the same block (lastUpdateTime == block.timestamp, so beforeUpdatePosition does not accumulate) and hold it until the first interaction of a later block.",
+  "ref": "F-01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-15",
+  "source": "proven claim",
+  "fact": "TWAMM: cutting an order's sale rate to zero wipes the proceeds it has already bought, which can never be collected | condition: An active order (block.timestamp > startTime, < endTime) that has bought some of the buy token is cut to sale rate 0 (Orders.decreaseSaleRate(id, key, fullRate)) before collectProceeds is called. This is the normal 'cancel order' call.",
+  "ref": "F-02",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-16",
+  "source": "proven claim",
+  "fact": "MEVCapture.beforeUpdatePosition / beforeCollectFees lack the onlyCore guard their sibling beforeInitializePool has (K07) | condition: Always; any outsider, no lock needed.",
+  "ref": "F-03",
+  "severity": "Low"
+ },
+ {
+  "id": "F-17",
+  "source": "proven claim",
+  "fact": "TWAMM rounding (per-order ceil on pay and refund, floor on the aggregate sold amount) leaves the saved balance 1 wei short, so the last full cancel reverts | condition: Two or more orders sell the same token in one TWAMM token pair, there is no other dust in TWAMM's shared saved balance for the pair, and the sale rates make the per-order fractional parts add up (e.g. each order sells k+0.5 units over the elapsed window).",
+  "ref": "F-04",
+  "severity": "Low"
+ },
+ {
+  "id": "F-18",
+  "source": "proven claim",
+  "fact": "QuoteDataFetcher.getQuoteData panics (assert) for any concentrated pool sitting at the minimum price when minBitmapsSearched == 0, reverting the whole batch | condition: A concentrated pool in the batch has tick == MIN_TICK - 1 (Core sets tick = nextTick - 1 when a swap moves down to MIN_SQRT_RATIO; any user can do this for free on an empty pool with a 1-wei swap) and the caller passes minBitmapsSearched == 0.",
+  "ref": "G-01",
+  "severity": "Low"
+ },
+ {
+  "id": "F-19",
+  "source": "seen, judged low",
+  "fact": "ExposedStorageLib.sload/tload do not check call target code or returndatasize; a non-contract target returns the scratch memory (selector||slot) as the value instead of reverting | All in-scope callers use immutable, deployed protocol contracts; only a misconfigured integrator could hit it. Tried by reasoning, no exploitable caller.",
+  "where": "src/libraries/ExposedStorageLib.sol:9-67"
+ },
+ {
+  "id": "F-20",
+  "source": "seen, judged low",
+  "fact": "RevenueBuybacksLib.state natspec says 'Gets the counts and metadata for snapshots of a token' (copy from OracleLib) on both overloads | Docs only; Riley 3.5.1 fixed the library header but not the function comments.",
+  "where": "src/libraries/RevenueBuybacksLib.sol:10,18"
+ },
+ {
+  "id": "F-21",
+  "source": "seen, judged low",
+  "fact": "Core.prevInitializedTick/nextInitializedTick accept tickSpacing 0 or > MAX_TICK_SPACING; sdiv/smod by 0 yield 0 and the search returns tick 0 / loops skipAhead times | View functions; Core.swap always passes the validated pool tick spacing.",
+  "where": "src/Core.sol:104-124, src/math/tickBitmap.sol:178-193"
+ },
+ {
+  "id": "F-22",
+  "source": "seen, judged low",
+  "fact": "Reverse Oracle collision: Counts slot of every token B equals snapshot slot (B & 0xffffffff) of X = B>>32 | Reaching it needs expandCapacity(X) to write (B & 0xffffffff) slots (cost ~22k gas each), infeasible unless B's low 32 bits are tiny. Related to A-04.",
+  "where": "src/extensions/Oracle.sol:99-141,213-231"
+ },
+ {
+  "id": "F-23",
+  "source": "seen, judged low",
+  "fact": "OrderConfig.isToken1 is 'byte 8 nonzero' and bits 128..183 are ignored, so many OrderKeys (different orderId) describe the same economic order | Each id has its own state and the pool sums sale rates correctly; no gain found.",
+  "where": "src/types/orderConfig.sol:22-26,51-60; src/types/orderKey.sol:44"
+ },
+ {
+  "id": "F-24",
+  "source": "seen, judged low",
+  "fact": "Rebase of unclaimed TWAMM proceeds into the new sale rate floors (purchased<<128)/saleRateNext, losing up to ~1 wei per update | Rounds against the user by <= 1 wei; protocol-favourable.",
+  "where": "src/extensions/TWAMM.sol:232-240"
+ },
+ {
+  "id": "F-25",
+  "source": "seen, judged low",
+  "fact": "Core.updatePosition rebases fees into feesPerLiquidityInsideLast with floor (<= 1 wei loss) and zeroes uncollected fees on full withdrawal | BasePositions.withdraw collects fees first when withFees=true; full-withdrawal fee wipe is in the V12 list. 1-wei rounding is protocol-favourable.",
+  "where": "src/Core.sol:430-438"
+ },
+ {
+  "id": "F-26",
+  "source": "seen, judged low",
+  "fact": "maxLiquidity divides by zero when both bounds are equal in the above-range branch | Unreachable: PositionId.validate requires tickLower < tickUpper.",
+  "where": "src/math/liquidity.sol:76-80,114-117"
+ },
+ {
+  "id": "F-27",
+  "source": "seen, judged low",
+  "fact": "liquidityDeltaToAmountDelta SafeCast.toInt128 reverts if an amount exceeds int128.max | Needs > 2^127 token units in one position; unrealistic; partial withdraw works.",
+  "where": "src/math/liquidity.sol:38-51"
+ },
+ {
+  "id": "F-28",
+  "source": "seen, judged low",
+  "fact": "Unused code: FlashAccountantLib.pay, isPriceIncreasing (math), Amount0/1DeltaOverflow error declarations, AmountBeforeFeeOverflow declaration, twamm.sol errors | Dead code / static lead; no behaviour.",
+  "where": "src/libraries/FlashAccountantLib.sol:15; src/math/isPriceIncreasing.sol:6; src/math/delta.sol:7-8; src/math/fee.sol:12"
+ },
+ {
+  "id": "F-29",
+  "source": "seen, judged low",
+  "fact": "CoreLib.swap and ExtensionCallPointsLib build calldata past the free memory pointer without bumping it and copy unbounded revert data in 'memory-safe' blocks | Same pattern Riley lists as known behaviour; only on revert paths or scratch use.",
+  "where": "src/libraries/CoreLib.sol:127-147; src/libraries/ExtensionCallPointsLib.sol"
+ },
+ {
+  "id": "F-30",
+  "source": "seen, judged low",
+  "fact": "TWAMM stores amountSold as uint112(amountSold + ...) with silent truncation | Reporting value only; overflow needs > 2^112 units.",
+  "where": "src/extensions/TWAMM.sol:253-262"
+ },
+ {
+  "id": "F-31",
+  "source": "seen, judged low",
+  "fact": "OracleLib.getEarliestSnapshotTimestamp returns 0 (always available) for the native token | By design: native is the quote token with price 1.",
+  "where": "src/libraries/OracleLib.sol:34-46"
+ },
+ {
+  "id": "F-32",
+  "source": "seen, judged low",
+  "fact": "A-06 depends on block.timestamp % 256 == 0; on Ethereum mainnet post-merge timestamps are always 3 mod 4 | Limits A-06 to other chains; recorded so the chain step can rank it.",
+  "where": "src/math/time.sol:34-40"
+ },
+ {
+  "id": "F-33",
+  "source": "seen, judged low",
+  "fact": "OrderConfig padding bits (128-183) and the isToken1 byte are not canonicalised: the same economic order has many OrderIds | Each id is a separate order owned by the same owner with its own state; no shared accounting reads the raw config. Test test_seen_orderConfigNonCanonical shows distinct ids with identical fields.",
+  "where": "src/types/orderConfig.sol:22-26,51-61; src/types/orderKey.sol:44-48"
+ },
+ {
+  "id": "F-34",
+  "source": "seen, judged low",
+  "fact": "Full withdrawal with withFees=false zeroes the position's fee snapshot, forfeiting uncollected fees (Core.updatePosition liquidityNext == 0 branch) | User-chosen flag; default withdraw overloads pass withFees=true. Listed by V12 ('Uncollected Fee Loss on Full Liquidity Removal') - kept here, automated-tool listing is not a drop.",
+  "where": "src/Core.sol:428-431; src/base/BasePositions.sol:120-133"
+ },
+ {
+  "id": "F-35",
+  "source": "seen, judged low",
+  "fact": "Position.fees silently truncates fees above uint128 (cast of fullMulDivN result) | Documented in natspec ('assumed accumulated fees never exceed uint128'); needs > 2^128 token units of fees.",
+  "where": "src/types/position.sol:48-51"
+ },
+ {
+  "id": "F-36",
+  "source": "seen, judged low",
+  "fact": "feesPerLiquidityFromAmounts returns 0 for liquidity 0 (EVM div by zero), and Core.accumulateAsFees drops fees when pool liquidity is 0 | updatePosition only calls it with liquidityNext != 0; accumulateAsFees comment documents the burn. TWAMM order-decrease fees / MEVCapture fees on an empty pool stay in Core unowned.",
+  "where": "src/types/feesPerLiquidity.sol:20-28; src/Core.sol:244-270"
+ },
+ {
+  "id": "F-37",
+  "source": "seen, judged low",
+  "fact": "toSqrtRatio(x, roundUp=true) wraps for x within 3 of 2^256 and returns 0 instead of reverting | All callers bound x (<= MAX_FIXED_VALUE_ROUND_UP or <= 2^192 or <= current sqrt ratio); unreachable. Test shows toSqrtRatio(type(uint256).max, true) == 0.",
+  "where": "src/types/sqrtRatio.sol:59-99"
+ },
+ {
+  "id": "F-38",
+  "source": "seen, judged low",
+  "fact": "createStableswapPoolConfig silently rounds the centre tick toward zero to a multiple of 16 | Documented in the param natspec; pool creator sees the stored value; no loss.",
+  "where": "src/types/poolConfig.sol:158-169"
+ },
+ {
+  "id": "F-39",
+  "source": "seen, judged low",
+  "fact": "Drop owner can refund the remaining drop at any time, front-running pending claims | Documented ('The owner can reclaim the drop token at any time'); trust in the drop owner is by design.",
+  "where": "src/Incentives.sol:45-71; src/types/dropKey.sol:4-6"
+ },
+ {
+  "id": "F-40",
+  "source": "seen, judged low",
+  "fact": "Orders.increaseSellAmount truncates computeSaleRate to uint112 inside unchecked before the maxSaleRate check | TWAMM charges the user for the truncated (smaller) sale rate, so the user only loses their own intended size; needs amount/duration >= 2^80 per second. Outside my areas, noted for the owner of Orders.",
+  "where": "src/Orders.sol:56-71"
+ },
+ {
+  "id": "F-41",
+  "source": "seen, judged low",
+  "fact": "Oracle Counts.capacity for a newly initialised token is taken from whatever word sits at slot `token` (max(1, c.capacity())) | Only differs from intended when slot `token` was written by another token's snapshot (the B-02 collision); otherwise it is the expandCapacity value. Part of B-02.",
+  "where": "src/extensions/Oracle.sol:163-175"
+ },
+ {
+  "id": "F-42",
+  "source": "seen, judged low",
+  "fact": "Core.swap reads token0/token1/config from raw calldata without cleaning upper bits | Dirty bits change the poolId hash, which then points to an uninitialised pool and reverts PoolNotInitialized; initializePool ABI-decodes (cleans) so a dirty-key pool cannot exist.",
+  "where": "src/Core.sol:511-517"
+ },
+ {
+  "id": "F-43",
+  "source": "seen, judged low",
+  "fact": "PayableMulticallable.refundNativeToken lets anyone take leftover ETH from Router/Positions/Orders | Tested (test_seen_refundNativeTokenSweep): an LP calling mintAndDeposit{value:10 ETH} directly when token1 binds leaves ~9 ETH in Positions; any address calls refundNativeToken and receives it. Documented design (natspec: refund ETH sent for transient payments; use multicall) and same as Uniswap periphery refundETH; needs user to send excess outside a multicall. Low.",
+  "where": "src/base/PayableMulticallable.sol:25-29; Positions/Router/Orders native payment paths"
+ },
+ {
+  "id": "F-44",
+  "source": "seen, judged low",
+  "fact": "Router/Positions/Orders pay native amounts from the contract's own ETH balance, not from msg.value | A caller with msg.value 0 can spend ETH another user left in the periphery (same root cause as E-S01; no extra gain beyond sweeping). Low.",
+  "where": "src/Router.sol:106-110,141,230,240; src/base/BasePositions.sol:301; src/Orders.sol:148"
+ },
+ {
+  "id": "F-45",
+  "source": "seen, judged low",
+  "fact": "Orders: TWAMM sale-rate rounding leaves <=1 wei (+duration/2^32) of ETH per increaseSellAmount in Orders (e.g. RevenueBuybacks.roll with ETH), sweepable by anyone | Fuzz test testFuzz_seen_saleRateDust: amount - computeAmountFromSaleRate(computeSaleRate(amount,d),d,true) <= d/2^32+1, i.e. <= 1-2 wei. ERC20 leftovers stay in RevenueBuybacks and roll next time; only native dust escapes. Dust.",
+  "where": "src/Orders.sol:66,148; src/RevenueBuybacks.sol:310"
+ },
+ {
+  "id": "F-46",
+  "source": "seen, judged low",
+  "fact": "PositionsOwner.withdrawAndRoll inline comment says 'at least one token is configured' but code requires both | Tested (test_seen_withdrawAndRollRequiresBoth): reverts RevenueTokenNotConfigured with one configured, passes with both. Function natspec and error natspec say both are required, so only the inline comment is wrong. Consequence: protocol fees of pairs with one unconfigured token cannot be rolled until owner configures it (trusted owner). Info.",
+  "where": "src/PositionsOwner.sol:51-55"
+ },
+ {
+  "id": "F-47",
+  "source": "seen, judged low",
+  "fact": "Core.swap / Core.updatePosition ignore msg.value on no-op paths (liquidityDelta == 0, amount == 0, or price == limit) | Same root cause as E-01 at the Core level; no in-scope periphery other than Router single swap sends value with these calls (Positions never sends value; MEVCaptureRouter sends value via receive()). Covered by E-01.",
+  "where": "src/Core.sol:374 (updatePosition), 541 (swap)"
+ },
+ {
+  "id": "F-48",
+  "source": "seen, judged low",
+  "fact": "Router single native swap that moves price through zero liquidity (delta0 == 0, not a no-op) reverts DebtsNotZeroed instead of refunding | Tested (test_seen_zeroLiquidityNativeSwapReverts): Core credits msg.value, Router refunds only when delta0 != 0, lock reverts. Revert only, no loss. Low.",
+  "where": "src/Router.sol:133-146"
+ },
+ {
+  "id": "F-49",
+  "source": "seen, judged low",
+  "fact": "Core.updatePosition computes feesPerLiquidityInside on full withdrawal and then discards it | Dead computation; comment says it must be fetched before the tick is cleared, but the value is never used because the position is zeroed. Supports E-03 being unintended. Gas/info.",
+  "where": "src/Core.sol:393-398,430-432"
+ },
+ {
+  "id": "F-50",
+  "source": "seen, judged low",
+  "fact": "TokenWrapper.transferFrom to address(0) credits _balanceOf[address(0)] while transfer to address(0) burns | Inconsistent burn semantics; balanceOf(0) grows, totalSupply (saved balance) unchanged. No value impact. Info.",
+  "where": "src/TokenWrapper.sol:111,148-152"
+ },
+ {
+  "id": "F-51",
+  "source": "seen, judged low",
+  "fact": "TokenWrapper self-transfer emits Transfer with no balance change (V12) | V12 low; standard ERC20 behaviour, no impact. Info.",
+  "where": "src/TokenWrapper.sol:96-117"
+ },
+ {
+  "id": "F-52",
+  "source": "seen, judged low",
+  "fact": "V12: withdrawProtocolFees payable ETH 'stuck' - actually sweepable via refundNativeToken | Owner-only function; ETH sent is not stuck but takeable by anyone through refundNativeToken (E-S01). Trusted owner. Info.",
+  "where": "src/base/BasePositions.sol:230-236"
+ },
+ {
+  "id": "F-53",
+  "source": "seen, judged low",
+  "fact": "V12: setExtraData writes to non-existent positions | Slot is keyed by msg.sender so a caller only writes its own position namespace; mask keeps liquidity (high 128 bits) intact (checked struct packing: extraData low 16 bytes). Info.",
+  "where": "src/Core.sol:451-460"
+ },
+ {
+  "id": "F-54",
+  "source": "seen, judged low",
+  "fact": "V12: BaseNonfungibleToken.mint uses _mint not _safeMint | Minter is msg.sender itself; a contract minting to itself chooses this. Info.",
+  "where": "src/base/BaseNonfungibleToken.sol:121-124"
+ },
+ {
+  "id": "F-55",
+  "source": "seen, judged low",
+  "fact": "Burned position/order NFT can be re-minted by the original minter (and inherits the position's state) | Known behaviour in the Riley Holterhus audit appendix 4.1; needs the current holder to burn. Known.",
+  "where": "src/base/BaseNonfungibleToken.sol:133-136"
+ },
+ {
+  "id": "F-56",
+  "source": "seen, judged low",
+  "fact": "Position salt truncates NFT id to 192 bits (bytes24(uint192(id))) | Two ids sharing the low 192 bits would share a Core position; requires ~2^96 work to find via saltToId. Infeasible.",
+  "where": "src/base/BasePositions.sol:289,330,350"
+ },
+ {
+  "id": "F-57",
+  "source": "seen, judged low",
+  "fact": "Positions withdrawal protocol fee uses integer fee / WITHDRAWAL_PROTOCOL_FEE_DENOMINATOR | Pools with fee < denominator pay 0 withdrawal protocol fee; deploy-time parameter choice. Info.",
+  "where": "src/Positions.sol:63-67"
+ },
+ {
+  "id": "F-58",
+  "source": "seen, judged low",
+  "fact": "RevenueBuybacks.roll: targetOrderDuration close to 2^32 makes nextValidTime return 0 and roll revert | Only reachable through owner configure (trusted). Info.",
+  "where": "src/RevenueBuybacks.sol:292-293; src/math/time.sol nextValidTime"
+ },
+ {
+  "id": "F-59",
+  "source": "seen, judged low",
+  "fact": "Incentives claim bitmap slots id+1+word can in theory overlap another drop's state slot | Discussed and ruled infeasible in Riley Holterhus audit appendix (circular dependency through the Merkle root). Known.",
+  "where": "src/Incentives.sol:79-82"
+ },
+ {
+  "id": "F-60",
+  "source": "seen, judged low",
+  "fact": "TokenWrapper transient coreBalance never decremented | Known (audit appendix). I checked Core.withdraw(wrapper, CORE, x): debt +x and coreBalance +x net to zero, no credit without a debit. No exploit.",
+  "where": "src/TokenWrapper.sol:56,109-111,148-149"
+ },
+ {
+  "id": "F-61",
+  "source": "seen, judged low",
+  "fact": "MEVCapture.handleForwardData accepts any pool key; the extra fee on a non-MEVCapture pool is charged to the swapper and stuck under MEVCapture's saved balance | Only the forwarding locker hurts itself (it has to choose MEVCapture as forwardee for a foreign pool). accumulatePoolFees for that pool reverts (Core.accumulateAsFees requires locker == extension). Test: FSeen.t.sol test_seen_mevForwardForeignPoolFeeStuck (2.93e18 stuck).",
+  "where": "src/extensions/MEVCapture.sol:177-256"
+ },
+ {
+  "id": "F-62",
+  "source": "seen, judged low",
+  "fact": "TWAMM order amountSold grows while the order has not started yet (modifying a future order adds saleRate*(now-lastUpdateTime)) | amountSold is informational only (lens / TWAMMLib.executeVirtualOrdersAndGetCurrentOrderInfo). No payout uses it. Test: FSeen.t.sol test_seen_amountSoldBeforeStart (2.44e17 reported before start).",
+  "where": "src/extensions/TWAMM.sol:248-266"
+ },
+ {
+  "id": "F-63",
+  "source": "seen, judged low",
+  "fact": "PayableMulticallable.refundNativeToken sends the contract's whole ETH balance to any caller, so ETH a user leaves in Positions/Orders/Router (e.g. msg.value buffer on mintAndDeposit) is free for anyone | Documented design (same as UniV3 refundETH): users are expected to multicall refundNativeToken. Test: FSeen2.t.sol test_seen_refundNativeTokenAnyoneTakesLeftover (bot takes 2e24 wei).",
+  "where": "src/base/PayableMulticallable.sol:25-29"
+ },
+ {
+  "id": "F-64",
+  "source": "seen, judged low",
+  "fact": "TWAP average tick truncates toward zero for negative averages (PriceFetcher, ERC7726) | Off by at most 1 tick = 1e-6 relative price. Test: FSeen2.t.sol test_seen_twapNegativeTickRoundsTowardZero (-1333 reported, floor is -1334).",
+  "where": "src/lens/PriceFetcher.sol:105,158; src/lens/ERC7726.sol:101"
+ },
+ {
+  "id": "F-65",
+  "source": "seen, judged low",
+  "fact": "IMEVCapture NatSpec says fees are 'based on the relative size of the priority fee', but the code uses tick movement only | Docs mismatch, no value impact (code comment on MEVCapture says the same).",
+  "where": "src/interfaces/extensions/IMEVCapture.sol:11; src/extensions/MEVCapture.sol:41"
+ },
+ {
+  "id": "F-66",
+  "source": "seen, judged low",
+  "fact": "IOracle FullRangePoolOnly NatSpec says 'tick spacing is not the maximum allowed value' while the check is isFullRange() | Stale doc, no impact.",
+  "where": "src/interfaces/extensions/IOracle.sol:19; ITWAMM.sol FullRangePoolOnly"
+ },
+ {
+  "id": "F-67",
+  "source": "seen, judged low",
+  "fact": "PriceFetcher.getAvailableHistoricalPeriodAverages reverts (InvalidNumIntervals or uint64 underflow) instead of returning an empty array when less than one full period of data is available | View helper; callers get a revert instead of empty data. Reasoned from the code (numIntervals = (endTime-startTime)/period can be 0; startTime rounded up can exceed endTime). No test written.",
+  "where": "src/lens/PriceFetcher.sol:219-224"
+ },
+ {
+  "id": "F-68",
+  "source": "seen, judged low",
+  "fact": "getRealizedVolatilityOverPeriod multiplies (numIntervals - 1) * period in uint32 (checked), so it reverts for large windows | View helper overflow revert only for windows > ~136 years total; negligible.",
+  "where": "src/lens/PriceFetcher.sol:258"
+ },
+ {
+  "id": "F-69",
+  "source": "seen, judged low",
+  "fact": "ERC7726.getQuote overflows/reverts at extreme ticks (ratio = sqrtRatio^2 >> 128 can exceed 2^256 near MAX_TICK) | Only at ticks near +-88.7M (prices ~2^128); a revert, not a wrong value.",
+  "where": "src/lens/ERC7726.sol:149-153"
+ },
+ {
+  "id": "F-70",
+  "source": "seen, judged low",
+  "fact": "Oracle storage: snapshot slot (token<<32|i) of a token with upper 32 address bits zero can equal the Counts slot of another tiny address | Needs token addresses < 2^128 on both sides (precompile-range addresses); no real token lives there.",
+  "where": "src/extensions/Oracle.sol:99,110,141"
+ },
+ {
+  "id": "F-71",
+  "source": "seen, judged low",
+  "fact": "Oracle default capacity is 1: until someone calls expandCapacity, every snapshot overwrites the previous one and TWAP queries over any window revert NoPreviousSnapshotExists | Same design as UniV3 cardinality; seen while writing FSeen2 test (first attempt reverted until expandCapacity was called).",
+  "where": "src/extensions/Oracle.sol:173,128-135"
+ },
+ {
+  "id": "F-72",
+  "source": "seen, judged low",
+  "fact": "Swaps that are no-ops (amount 0 or limit == price) skip _updatePairDebtWithNative, so msg.value sent with them is not credited | Only the sender loses; the ETH then belongs to Core with no owner. Reasoned from code, no test.",
+  "where": "src/Core.sol:540-760 (outside my areas; reached from FlashAccountant review)"
+ },
+ {
+  "id": "F-73",
+  "source": "seen, judged low",
+  "fact": "Within one block, a swap that moves the price back toward tickLast pays little or no MEV fee even if an earlier swap in the block moved it far | Design: the fee is measured from the tick at the start of the block.",
+  "where": "src/extensions/MEVCapture.sol:212-215"
+ },
+ {
+  "id": "F-74",
+  "source": "seen, judged low",
+  "fact": "MEVCapture exact-out additional fee: amountBeforeFee(input, additionalFee) reverts when additionalFee approaches 100% (huge tick moves) | Only reverts that swap; the user can split it. Exact-in path caps at ~100% fee on output.",
+  "where": "src/extensions/MEVCapture.sol:224,232"
+ },
+ {
+  "id": "F-75",
+  "source": "seen, judged low",
+  "fact": "getInitializedTicksInRange never terminates (out of gas) when fromTick < MIN_TICK | findPrevInitializedTick clamps to MIN_TICK, so toTick = MIN_TICK - 1 >= fromTick loops forever; only reachable by a direct caller passing an out-of-range fromTick to a view helper (getQuoteData clamps). Tested: test_G_S01_getInitializedTicksInRange_below_min_tick_never_ends (call with 5M gas fails).",
+  "where": "src/lens/QuoteDataFetcher.sol:101-127 (_getInitializedTicksInRange), external getInitializedTicksInRange:146"
+ },
+ {
+  "id": "F-76",
+  "source": "seen, judged low",
+  "fact": "getInitializedTicksInRange with a stableswap (non full range) pool key does not return (OOG) instead of reporting the active range or reverting cleanly | Only the isFullRange() case is excluded; for stableswap configs concentratedTickSpacing() returns amplification<<24 (e.g. 167772160 > MAX_TICK_SPACING), outside bitmapWordAndIndexToTick's documented safe range. getQuoteData never routes stableswap here; direct-caller view helper only. Tested: test_G_S02_getInitializedTicksInRange_stableswap_does_not_return.",
+  "where": "src/lens/QuoteDataFetcher.sol:108-114"
+ },
+ {
+  "id": "F-77",
+  "source": "seen, judged low",
+  "fact": "TWAMMDataFetcher.getPoolState accepts non-TWAMM or uninitialized pools and returns a fabricated lastVirtualOrderExecutionTime | No check that poolKey.config.extension() == TWAMM_EXTENSION or that the TWAMM state is set; returns block.timestamp - uint32(block.timestamp) as last execution time. Off-chain consumer input error only. Tested: test_G_S03_twamm_getPoolState_non_twamm_pool.",
+  "where": "src/lens/TWAMMDataFetcher.sol:64-70"
+ },
+ {
+  "id": "F-78",
+  "source": "seen, judged low",
+  "fact": "getQuoteData / getInitializedTicksInRange cost grows with number of initialized ticks inside the caller-chosen window (gas griefing of eth_call) | Each initialized tick costs a CORE.poolTicks external call; an LP can initialize many ticks (each needs real liquidity, min one position per tick). Window is caller-chosen, view-only, off-chain. No separate test beyond the roundtrip test; noted for chain step.",
+  "where": "src/lens/QuoteDataFetcher.sol:112-127"
+ },
+ {
+  "id": "F-79",
+  "source": "seen, judged low",
+  "fact": "TokenDataFetcher treats a reverting/EOA token as zero balance and silently drops allowances whose return data is not exactly 32 bytes | By design (best-effort lens, solady balanceOf returns 0 on failure); a token returning >32 bytes for allowance (non-standard) is omitted while its balance is reported. Display-only. Tested: test_G_tokenDataFetcher_mixed_tokens (GLongReturnToken balance 7 reported, allowance (5,5) skipped).",
+  "where": "src/lens/TokenDataFetcher.sol:36-58"
+ },
+ {
+  "id": "F-80",
+  "source": "seen, judged low",
+  "fact": "TokenDataFetcher loops are unbounded (tokens x spenders external calls); a malicious token can burn all gas of the eth_call | Caller chooses the token list; staticcall forwards all gas. Off-chain view only.",
+  "where": "src/lens/TokenDataFetcher.sol:30-61"
+ },
+ {
+  "id": "F-81",
+  "source": "suspicion dropped unproven",
+  "fact": "Amplified A-05: many crafted 1-wei over-refund orders drain token X slack so the opposite side's collectProceeds reverts | Not tested in that form (only same-side cancel tested in A-05); reward floors on the other side may cover small deficits.",
+  "where": "src/extensions/TWAMM.sol:286-336,520-548"
+ },
+ {
+  "id": "F-82",
+  "source": "suspicion dropped unproven",
+  "fact": "LP deposit sandwich: deposit has no price bound / min amounts, only minLiquidity | Not tested; minLiquidity limits the loss and depositing at a moved price is not by itself a loss for a full-range LP.",
+  "where": "src/base/BasePositions.sol:71-96"
+ },
+ {
+  "id": "F-83",
+  "source": "suspicion dropped unproven",
+  "fact": "computeNextSqrtRatio exceeding MAX/MIN sqrt ratio and bricking a TWAMM pool | Reasoned bounded (sqrt sale ratio within 2^72..2^184 fixed, result clamped toward sale ratio); Riley explored the same; no failing input found.",
+  "where": "src/math/twamm.sol:89-142"
+ },
+ {
+  "id": "F-84",
+  "source": "suspicion dropped unproven",
+  "fact": "sqrtRatioToTick misrounding at tick boundaries (+-0.002 tick error bound) | Project ships an all-ticks test; not re-run here; no counterexample.",
+  "where": "src/math/ticks.sol:99-164"
+ },
+ {
+  "id": "F-85",
+  "source": "suspicion dropped unproven",
+  "fact": "Incentives bitmap slot id+1+word reaching another drop's state | Circular dependency (index is in the leaf, root defines dropId) as Riley notes; no construction found.",
+  "where": "src/libraries/IncentivesLib.sol:41-53, src/Incentives.sol:78-83"
+ },
+ {
+  "id": "F-86",
+  "source": "suspicion dropped unproven",
+  "fact": "Swap exact-in hitLimit: amountBeforeFee(limitSpecified) could exceed amountRemaining and flip the sign | Shown impossible by reasoning: limitSpecified <= floor(A(1-f)) so ceil(limitSpecified/(1-f)) <= A; compact SqrtRatio limits make the exact-out case safe too.",
+  "where": "src/Core.sol:665-700"
+ },
+ {
+  "id": "F-87",
+  "source": "suspicion dropped unproven",
+  "fact": "Overwrite a victim token's Oracle Counts word (slot = token) via another token's snapshot slot | Needs T = V>>32 with snapshot index V & 0xffffffff, i.e. expandCapacity to ~2^31 slots on average: infeasible gas. Only snapshot slots (B-02) are reachable.",
+  "where": "src/extensions/Oracle.sol:214-231"
+ },
+ {
+  "id": "F-88",
+  "source": "suspicion dropped unproven",
+  "fact": "amountSold uint112 truncation in createOrderState could corrupt order state | Only the amountSold field is affected (B-01) and the bogus additions are bounded by saleRate*2^32 >> 32 < 2^112; no write into other fields (createOrderState masks).",
+  "where": "src/extensions/TWAMM.sol:249-260"
+ },
+ {
+  "id": "F-89",
+  "source": "suspicion dropped unproven",
+  "fact": "Stableswap active-range clamp using negative MIN_TICK constant inside assembly could mis-clamp | Fuzzed over all amplifications 0-26 and centre ticks in range: lower/upper always equal the clamped expected values and lower < upper.",
+  "where": "src/types/poolConfig.sol:123-134"
+ },
+ {
+  "id": "F-90",
+  "source": "suspicion dropped unproven",
+  "fact": "setExtraData arbitrary storage write (prior audit Critical 3.1.2) | poolPositionsSlot now double-hashes (keccak(keccak(positionId..),..)) as the audit verified; known/fixed.",
+  "where": "src/Core.sol:443-452; src/libraries/CoreStorageLayout.sol:100-113"
+ },
+ {
+  "id": "F-91",
+  "source": "suspicion dropped unproven",
+  "fact": "Position fee folding on partial withdraw (feesPerLiquidityInside - fees*2^128/liquidityNext) wraps and loses fees | Wrap needs fees/liquidityNext near 2^128 per unit of liquidity; with uint128 fees this is not reachable; rounding is down (against the user by <= 1 wei).",
+  "where": "src/Core.sol:432-437"
+ },
+ {
+  "id": "F-92",
+  "source": "suspicion dropped unproven",
+  "fact": "E-01 variant through MEVCaptureRouter for MEVCapture pools | Value is sent after the forward via Core.receive (always credited); a no-op swap leaves negative native debt and the lock reverts DebtsNotZeroed. No loss (reasoned from code; plain-Router zero-liquidity analogue tested in test_seen_zeroLiquidityNativeSwapReverts).",
+  "where": "src/MEVCaptureRouter.sol:35-41"
+ },
+ {
+  "id": "F-93",
+  "source": "suspicion dropped unproven",
+  "fact": "Router.multiMultihopSwap with mixed exact-in / exact-out swaps mis-settles | Per-swap debts are recorded in Core and Router settles only the net totals; worked the +100/-100 case by hand: Core debts net to zero. Not a bug.",
+  "where": "src/Router.sol:168-245"
+ },
+ {
+  "id": "F-94",
+  "source": "suspicion dropped unproven",
+  "fact": "Orders.increaseSellAmount uint32 duration truncation | TWAMM isTimeValid rejects endTime >= now + 2^32, so endTime - realStart always fits in uint32.",
+  "where": "src/Orders.sol:66"
+ },
+ {
+  "id": "F-95",
+  "source": "suspicion dropped unproven",
+  "fact": "Rounding of fees preserved on partial updatePosition favouring LP | floor(floor(f*2^128/L)*L/2^128) <= f: rounds against the LP, not the pool. Sound.",
+  "where": "src/Core.sol:434-437"
+ },
+ {
+  "id": "F-96",
+  "source": "suspicion dropped unproven",
+  "fact": "startPayments credits the full Core balance if balanceOf SUCCEEDS with short/zero data under gas pressure (residual of audit 3.1.1) | Needs a real token whose balanceOf returns successfully with <32 bytes, or returns 0 from a try/catch when starved of gas. I know no such widely used token and cannot check without internet. The audit fix (stores 0 on failure) holds for reverting calls. Lead: cannot check.",
+  "where": "src/base/FlashAccountant.sol:240-249"
+ },
+ {
+  "id": "F-97",
+  "source": "suspicion dropped unproven",
+  "fact": "Debt slot / count overflow in _accountDebt or withdraw via repeated 2^128 withdrawals | Needs 2^128 iterations; every input is bounded to 128 bits (updateDebt signextend(15), withdraw shr(128), payment check, addDelta in updateSavedBalances).",
+  "where": "src/base/FlashAccountant.sol:67-84,329-370"
+ },
+ {
+  "id": "F-98",
+  "source": "suspicion dropped unproven",
+  "fact": "TWAMM 1 wei token0 shortfall (F-04) could also make the last token1-seller's collectProceeds (paid in token0) revert permanently | Not tested. Floor rounding of reward rates usually leaves dust in the other direction that may cover it. Left as an extension of F-04.",
+  "where": "src/extensions/TWAMM.sol:365-375"
+ },
+ {
+  "id": "F-99",
+  "source": "suspicion dropped unproven",
+  "fact": "Oracle snapshot manipulation within one block (extrapolate uses current pool tick) | Any swap first writes a snapshot at block.timestamp (beforeSwap), so timePassed is 0 for queries at now. A tick changed in this block cannot enter the cumulative. Sound.",
+  "where": "src/extensions/Oracle.sol:327-337"
+ },
+ {
+  "id": "F-100",
+  "source": "suspicion dropped unproven",
+  "fact": "TWAMMDataFetcher misses pending order times that are valid relative to block.timestamp but not relative to the (older) lastVirtualOrderExecutionTime | Not real: every order placement executes virtual orders first (TWAMM.handleForwardData callType 0 -> _executeVirtualOrdersFromWithinLock), so lastVOET >= every order's placement time, and validity is monotone in the reference time (step sizes are powers of 16 that shrink as the gap shrinks). Fuzzed: testFuzz_G_validity_monotone, testFuzz_G_allValidFutureTimes; end-to-end test_G_twamm_getPoolState_complete_over_time (idle 200d + 50d, all four pen",
+  "where": "src/lens/TWAMMDataFetcher.sol:70-72 (getAllValidFutureTimes(lastTimeReal))"
+ },
+ {
+  "id": "F-101",
+  "source": "suspicion dropped unproven",
+  "fact": "Assembly pack/unpack of negative tick / negative liquidityDelta in _getInitializedTicksInRange corrupts values | shr(128, packed) leaves dirty high bits for negative ticks and the masked liquidityDelta is not sign-extended, but Solidity cleans (signextend) when writing the int32/int128 into the memory struct and when ABI-encoding. Tested with negative ticks and negative deltas.",
+  "where": "src/lens/QuoteDataFetcher.sol:120-141"
+ },
+ {
+  "id": "F-102",
+  "source": "suspicion dropped unproven",
+  "fact": "TWAMMDataFetcher decodes ExposedStorage.sload return at the wrong offset | ExposedStorage.sload returns raw 32*n bytes (no ABI head); staticcall result bytes has length 32*n, so mload(result + 32*(i+1)) is element i. Correct; confirmed by end-to-end TWAMM test.",
+  "where": "src/lens/TWAMMDataFetcher.sol:81-91"
+ }
+]

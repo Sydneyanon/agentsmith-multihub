@@ -1,0 +1,26 @@
+# Reviewer F notes (lens B: boundaries / guards; areas S17-S37)
+
+- F-01: MEVCapture defers the extra fee into saved balances. Core.accumulateAsFees later spreads it over the in-range liquidity at accumulation time. beforeUpdatePosition does not accumulate when lastUpdateTime == now, so the 'Prevents new liquidity from collecting on fees' comment fails inside the same block. PoC: 98.5% of the fee goes to liquidity added after the swap.
+- F-02: TWAMM handleForwardData callType 0 writes reward snapshot 0 when saleRateNext == 0 without paying purchasedAmount. A full cancel through Orders.decreaseSaleRate forfeits the bought tokens (498e18 in the PoC).
+- F-03: K07. MEVCapture beforeUpdatePosition/beforeCollectFees have no onlyCore (beforeInitializePool does). Reported Low because the reachable behaviour equals public accumulatePoolFees.
+- F-04: TWAMM per-order ceil vs aggregate floor gives a 1 wei shortfall, so the last full cancel reverts with SavedBalanceOverflow (rate-1 workaround).
+- F-S01..F-S14: see seen-low.json; each has a test or a stated reason.
+- F-D01: startPayments residual of audit 3.1.1 (a successful short return records balance 0). I cannot check which real tokens do this; listed as a lead.
+- sound: FlashAccountant.lock/forward. The locker id is stored +1 and nested ids increment. forward keeps the id and swaps the addr, then restores it. Calldata sizes are rebuilt correctly (lock: +32, forward: same size). `to` is ABI-validated.
+- sound: completePayments/startPayments. Credit goes to the current locker (anyone can pay for it). A payment needs lastBalance>0 and current>=last. The bitwise not(lt()) is ANDed with a 0/1 value, so it is correct. Payments are bounded to 128 bits. Native token (address 0) yields 0 payment.
+- sound: withdraw. It uses the solady safeTransfer success check (identical code). The nonzero-debt count is applied as a delta after the loop, so it is reentrancy-safe. A native transfer to Core itself nets to zero via receive().
+- sound: updateDebt. Exactly 20 bytes of calldata, signextend(15) bounds it to int128, and the token is msg.sender. The audit 3.3.1 fix is present.
+- sound: receive(). It needs an active lock. Core is not multicallable, so msg.value is not reused. The PayableMulticallable periphery uses address(this).balance, not msg.value, for ETH.
+- sound: UsesCore.onlyCore is a plain msg.sender == CORE check; CORE is immutable.
+- sound: MEVCapture beforeInitializePool is onlyCore (audit 3.2.1 fixed) and rejects stableswap/full-range (isStableswap covers full range) and zero-fee pools. beforeSwap always reverts, so swaps only happen via forward, where locker == extension skips the hook.
+- sound: MEVCapture exact-in fee is taken from the output, exact-out fee is added to the input; saveDelta matches the change to balanceUpdate, so the locker pays exactly the saved amount.
+- sound: Oracle hooks are onlyCore. beforeInitializePool forces native token0, fee 0, full range, so the config is unique per token (fee bits 0, type bits 0) and one pool per token. Snapshot ring index/count/capacity logic is correct across expandCapacity (count only grows when writing the last index). The binary search uses wrap-safe age comparisons.
+- sound: Oracle extrapolation within the same block cannot use a manipulated tick, because beforeSwap snapshots first (see F-D04).
+- sound: TWAMM lockAndExecuteVirtualOrders accepts an arbitrary pool key, but state==0 forces the extension==this and initialized checks. The audit 3.3.3 order/pool slot collision is fixed by an offset (TWAMMStorageLayout).
+- sound: TWAMM orders with startTime in the past are handled consistently. The snapshot is taken relative to rewardRatesBefore[start], which is never rewritten for past times.
+- sound: TWAMM execution reward deltas. Each division by a sale rate happens only when that side has a nonzero amount (rawDiv by 0 cannot be reached with a negative reward delta). Swap deltas net against saveDelta.
+- sound: TWAMM hooks before* are intentionally unguarded (documented) and equal public lockAndExecuteVirtualOrders; afterInitializePool is onlyCore and forces full range.
+- sound: lens contracts (CoreDataFetcher, IncentivesDataFetcher) are pure pass-through reads. PriceFetcher and ERC7726 sign conventions are right (pool tick = token/native; cross tick = quote - base).
+- sound: interfaces S23-S33 hold declarations only; the docs/code mismatches I found are F-S05/F-S06.
+- sound: the similar-patterns.json patterns (reward snapshot, first-depositor, oracle staleness, keeper pay) were checked against these areas. Reward-checkpoint loss applies (F-02). Oracle staleness/heartbeat does not apply (on-chain TWAP, no feed). Share inflation does not apply (no shares in my areas). Keeper-pay patterns do not apply (permissionless execution is unpaid).
+- sound: process note. I did not read or recall any judged report or findings list for this contest. One `ls` of testbed/test/review/ showed other reviewers' file NAMES (A, B). I did not open them and they did not inform my work. The 4naly3er report is a placeholder.

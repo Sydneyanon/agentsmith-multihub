@@ -1,0 +1,165 @@
+{
+ "reviewer": "fable",
+ "claims": [
+  {
+   "id": "B-D01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(uint256(Counts.unwrap(after_)), 1, \"victim Counts overwritten with 1 (count 0, capacity 0)\"); then vm.expectRevert(); positions.withdraw(id, key, MIN_TICK, MAX_TICK, liq); vm.expectRevert(); router.swap{value: 0.1 ether}(...); vm.expectRevert(); oracle.extrapolateSnapshot(V, block.timestamp); and after oracle.expandCapacity(V, 10) the withdraw still reverts",
+    "victim": "LP of the Oracle pool (ETH, V) and every trader / oracle reader of that pool",
+    "amount": "LP liquidity 10005001247707110731 cannot be withdrawn; Core holds 10.1 ETH for the pool (replay.log lines 626-631); attacker cost 167475 gas",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any account; one permissionless call oracle.expandCapacity(V>>32, 6), no funds and no role",
+    "mocks_or_cheats": "deployCodeTo places the Oracle at its call-point address (as the protocol requires) and a plain ERC20 mock at the victim address V = 0xC0FFEE<<136 | 5; vm.load is read-only; no vm.store on protocol state; vm.prank only selects callers",
+    "why": "The cheat only chooses the victim token's address shape (low 32 bits small); the attacker's own step is a plain external call. The precondition is an external requirement on the victim token address: cost is about 22k gas per slot times (low32+1), so only tokens whose low 32 address bits are small (trailing-zero / vanity style addresses) are reachable. That limits likelihood, not reachability."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "Closest text, different contract and root cause (prior audit appendix): \"The RevenueBuybacks contract allows any token address to be passed to roll(), which reads from the storage slot equal to the token value. This introduces a theoretical risk of collision with the contract's Ownable storage.\" Finding 3.3.3 \"TWAMM order state can collide with pool state\" is TWAMM and marked \"Fixed in commit e4cc13f\". Neither describes Oracle Counts slot = another token's snapshot slot.",
+    "sources_checked": ["contest-README.md (Publicly known issues, via judging-rules.md verbatim copy and grep of the README)", "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (text search for collision / oracle / expandCapacity)", "known-sources/2025-11-ekubo_V12.md", "known-sources/4naly3er-report.md"],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "A-S04",
+    "shared_line": "src/extensions/Oracle.sol:223 sstore(or(shl(32, token), i), 1) writing the slot read as Counts at Oracle.sol:99 c := sload(token); then index = (index + 1) % count at maybeInsertSnapshot with count == 0"
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/Oracle.sol:223",
+    "why": "Real and shown: an unprivileged call sets the victim token's Counts word to 1 (count 0), after which beforeUpdatePosition and beforeSwap panic on modulo by zero, so withdraw and swap revert and expandCapacity(V, n) does not restore count. This breaks the README invariant \"All positions should be able to be withdrawn at any time (except for positions using third-party extensions; the extensions in the repository should never block withdrawal within the block gas limit)\" and \"The extensions in scope of the audit are not expected to be able to freeze a pool and lock deposited user capital.\" Medium fits (availability impacted, external requirement on the token address); borderline upward to High because the lock looks permanent, held at Medium by the address-shape precondition. Same root cause and same attack as kept claim A-S04 (expandCapacity(B>>32, k+1) freezing pool B). I do not rule ground 6 because A-S04's proof is not strictly stronger: A-S04 pins the revert to stdError.divisionError and asserts frozen principal > 9 ether, while this test uses bare vm.expectRevert() but additionally asserts that expandCapacity(V, 10) cannot repair the pool and that oracle reads revert. Merge under A-S04 as the kept id and carry this test's non-repair assertion over."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in the V12 list, the 4naly3er placeholder, or the README known issues. One finding with A-S04; very likely also grouped by a judge with B-02 / A-04 / F-S10 under one root cause (Counts and snapshots share one flat slot namespace), since one fix closes all of them.",
+   "notes": "Bare vm.expectRevert() does not pin the revert reason; the asserted Counts word == 1 (count 0) makes the modulo-by-zero deterministic by reading Oracle.sol maybeInsertSnapshot, and A-S04 asserts stdError.divisionError for the same path. Permanence: I see no in-protocol repair path for V (pool cannot be re-initialised; expandCapacity keeps count), other than another foreign write into slot V through the same collision. Test asserts no harm amount (liquidity is only logged), so floor_applies is false: the asserted effect is denial of withdraw/swap."
+  },
+  {
+   "id": "F-S10",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertTrue(s1After != s1, \"X snapshot #1 overwritten by B's Counts\"); inside try: assertTrue(bad != honest, \"TWAP changed\")",
+    "victim": "readers of the Oracle for token X (TUSD address 0x0000000000085d4780B73119b644AE5ecd22b376)",
+    "amount": "average tick over [T0+50, T0+200] reads -12267 before and -18901 after the attacker's call (replay.log lines 634-637)",
+    "test_shows": "broken_core_accounting",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any account; one permissionless core.initializePool((ETH, (X<<32)|1, oracle config), -500000), no funds and no role",
+    "mocks_or_cheats": "deployCodeTo for the Oracle at its call-point address and for a plain ERC20 mock at TUSD's mainnet address; vm.load read-only; no vm.store",
+    "why": "The attacker's token B needs no code; the only precondition is that the victim token's address has at least 32 leading zero bits, which the test models with a real mainnet token address."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "Closest text, different contract and root cause (prior audit appendix): \"The RevenueBuybacks contract allows any token address to be passed to roll(), which reads from the storage slot equal to the token value. This introduces a theoretical risk of collision with the contract's Ownable storage.\"",
+    "sources_checked": ["contest-README.md (Publicly known issues, via judging-rules.md verbatim copy and grep of the README)", "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (text search for collision / oracle / expandCapacity)", "known-sources/2025-11-ekubo_V12.md", "known-sources/4naly3er-report.md"],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "B-02",
+    "shared_line": "src/extensions/Oracle.sol:181 sstore(token, c) in beforeInitializePool for token B = (X<<32)|1 lands on the slot read at Oracle.sol:270/281 sload(or(shl(32, token), storageIndex)) as X's snapshot #1"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Medium",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/Oracle.sol:181",
+    "why": "The bug is real, reachable and at least Medium, but this is the identical attack to kept claim B-02: same victim address (TUSD), same attacker address B = (V<<32)|1, same single call core.initializePool(evil, -500000), same overwritten slot. B-02's proof is stronger: it holds the honest average tick at a fixed, asserted value (assertEq(_avgTick(), 1000)), asserts the overwritten snapshot's timestamp is 0, and handles the read through an external call; this test only compares against a self-computed honest value and its catch branch passes without asserting anything. Rule: \"Duplicates are grouped by root cause\". Keep B-02."
+   },
+   "evidence_ask": "None would separate it from B-02; to stand alone the test would have to show a different root cause, not a different victim number.",
+   "no_test_can_change": "\"Duplicates are grouped by root cause; the judge may give partial credit (25/50/75%) to duplicates with incomplete impact.\"",
+   "eligibility_note": "Not in the V12 list, the 4naly3er placeholder or the README known issues. Same root cause family as A-04 as well (A-04 reaches the same slot through expandCapacity instead of initializePool).",
+   "notes": "On the merits alone this would be VALID Medium (oracle TWAP of a third token changed by an unprivileged zero-cost call; README treats the Oracle as a price source). The INVALID verdict is the duplicate ground only."
+  },
+  {
+   "id": "E-S10",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(address(positions).balance, 1 ether, \"ETH sent by the owner is left in Positions\"); assertEq(attacker.balance - before, 1 ether, \"any caller takes the owner's ETH\")",
+    "victim": "the Positions owner (trusted role) who attached msg.value to withdrawProtocolFees",
+    "amount": "1 ether, equal to whatever the owner attached by mistake",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any account calling positions.refundNativeToken() after the owner's transaction",
+    "mocks_or_cheats": "vm.deal funds the owner (the test contract); vm.prank selects the caller; real Core / Positions",
+    "why": "The sweep step is permissionless. The precondition is not an attacker action: the trusted owner must send ETH with a call that has no use for it, outside a multicall that ends with refundNativeToken."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": null,
+    "quote": "V12 list (eligibility only, not a ground): \"The withdrawProtocolFees function is marked payable and thus can accept ETH, but neither it nor its internal call to BaseLocker.lock handles msg.value or forwards Ether.\" Not present in the README \"Publicly known issues\" section or the prior audit.",
+    "sources_checked": ["contest-README.md (Publicly known issues, via judging-rules.md verbatim copy and grep of the README)", "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (text search for payable / refundNative)", "known-sources/2025-11-ekubo_V12.md", "known-sources/4naly3er-report.md"],
+    "sources_not_checked": []
+   },
+   "c4": {"duplicate_of": null, "shared_line": null},
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "Governance / centralization risks (admin privileges) are reported in QA; an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.",
+    "condition_unmet": "Medium needs \"a hypothetical attack path with stated assumptions, but external requirements\" that does not consist of a trusted role acting wrongly. Here the only path is the `Positions` Owner (README trusted roles: \"Can change metadata and claim protocol fees\") wrongly attaching ETH to withdrawProtocolFees (onlyOwner, BasePositions.sol:186-190); the README does not mark the owner untrusted in that respect, and nobody else's assets are at risk.",
+    "code_line": "src/base/BasePositions.sol:186-190 (payable onlyOwner, msg.value unused); src/base/PayableMulticallable.sol:25-29 (refundNativeToken sends the whole balance to msg.sender)",
+    "why": "Behaviour is real: the ETH stays in Positions and the next caller of refundNativeToken takes it. But the loss can only be started by the trusted owner's own mistaken transfer, the claim itself rates it Low, and the open refund is the documented multicall pattern (PayableMulticallable: \"Allows callers to recover ETH that was sent for transient payments but not fully consumed\"); the function is payable so it can sit in a payable multicall. Under the quoted rule that is QA."
+   },
+   "evidence_ask": "A test where an account that is not the Positions owner loses ETH or tokens through this path without making a mistaken transfer itself.",
+   "no_test_can_change": "\"an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.\" withdrawProtocolFees is onlyOwner, so no test can remove the trusted-role mistake from the path.",
+   "eligibility_note": "Listed by V12 as Low \"Stuck Ether Due to Unused Payable Modifier\" (BasePositions.withdrawProtocolFees); README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\" V12's impact statement (permanently trapped) differs from what the test shows (sweepable by anyone through refundNativeToken). This did not affect the verdict.",
+   "notes": "floor_applies is true only by the literal definition (the test asserts 1 ether moving from a party other than the sweeper); the party is the trusted owner and the loss is self-inflicted, which is why my honest verdict is still QA/Low. The severity rules in judging-rules.md are marked as written from memory, not fetched."
+  }
+ ],
+ "drops": [],
+ "notes": [
+  "judging-rules.md read in full first. No builds or tests run; replay.log used for pass status and logged numbers (lines 620-670 read in full; rest only grepped for test names).",
+  "Prior audit PDF was text-searched (collision, collide, oracle, expandCapacity, leading zero, payable, refundNative) and the matching passages read; it was not read cover to cover.",
+  "contest-README.md was grepped, not read in full; its known-issues, V12, invariants and trusted-roles sections were read through the verbatim copy in judging-rules.md.",
+  "B-D01, F-S10, A-S04, B-02, A-04 and B-S09 all stem from one layout fact in Oracle.sol (Counts at slot token, snapshots at slot (token<<32)|i, one flat namespace). A platform judge would probably group all of them as one Medium; I named the nearest same-attack claim for each reopened item (A-S04 for B-D01, B-02 for F-S10).",
+  "B-D01: ground 6 not ruled because the kept claim's proof is not strictly stronger; c4 still names A-S04 as the kept id for merging.",
+  "kit/drops/ and verdicts/ were not opened (kit/ directory listing only showed their names)."
+ ],
+ "files_opened": [
+  "prompts/gate-reopened-current-fable.md",
+  "kit/judging-rules.md",
+  "kit/claims-reopened-index.md",
+  "kit/claims-reopened/B-D01.json",
+  "kit/claims-reopened/F-S10.json",
+  "kit/claims-reopened/E-S10.json",
+  "kit/claims-index.md (grep only)",
+  "kit/claims/A-S04.json",
+  "kit/claims/B-02.json",
+  "kit/claims/A-04.json",
+  "kit/claims/B-S09.json",
+  "kit/claims/F-S11.json",
+  "kit/claims/A-S13.json",
+  "kit/claims/F-S06.json",
+  "kit/code/tests/P4/P4Oracle.t.sol",
+  "kit/code/tests/P4/P4Positions.t.sol",
+  "kit/code/tests/P1/P1Oracle.t.sol (lines 52-110)",
+  "kit/code/tests/B/B02_OracleSlotCollision.t.sol",
+  "kit/code/src/extensions/Oracle.sol",
+  "kit/code/src/base/BasePositions.sol",
+  "kit/code/src/base/PayableMulticallable.sol",
+  "kit/contest-README.md (grep only)",
+  "kit/replay.log (lines 620-670 and grep)",
+  "kit/known-sources/2025-11-ekubo_V12.md",
+  "kit/known-sources/4naly3er-report.md",
+  "kit/known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (text search)"
+ ]
+}

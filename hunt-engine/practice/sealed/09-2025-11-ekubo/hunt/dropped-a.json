@@ -1,0 +1,32 @@
+[
+ {
+  "title": "Amplified A-05: many crafted 1-wei over-refund orders drain token X slack so the opposite side's collectProceeds reverts",
+  "where": "src/extensions/TWAMM.sol:286-336,520-548",
+  "reason": "Not tested in that form (only same-side cancel tested in A-05); reward floors on the other side may cover small deficits."
+ },
+ {
+  "title": "LP deposit sandwich: deposit has no price bound / min amounts, only minLiquidity",
+  "where": "src/base/BasePositions.sol:71-96",
+  "reason": "Not tested; minLiquidity limits the loss and depositing at a moved price is not by itself a loss for a full-range LP."
+ },
+ {
+  "title": "computeNextSqrtRatio exceeding MAX/MIN sqrt ratio and bricking a TWAMM pool",
+  "where": "src/math/twamm.sol:89-142",
+  "reason": "Reasoned bounded (sqrt sale ratio within 2^72..2^184 fixed, result clamped toward sale ratio); Riley explored the same; no failing input found."
+ },
+ {
+  "title": "sqrtRatioToTick misrounding at tick boundaries (+-0.002 tick error bound)",
+  "where": "src/math/ticks.sol:99-164",
+  "reason": "Project ships an all-ticks test; not re-run here; no counterexample."
+ },
+ {
+  "title": "Incentives bitmap slot id+1+word reaching another drop's state",
+  "where": "src/libraries/IncentivesLib.sol:41-53, src/Incentives.sol:78-83",
+  "reason": "Circular dependency (index is in the leaf, root defines dropId) as Riley notes; no construction found."
+ },
+ {
+  "title": "Swap exact-in hitLimit: amountBeforeFee(limitSpecified) could exceed amountRemaining and flip the sign",
+  "where": "src/Core.sol:665-700",
+  "reason": "Shown impossible by reasoning: limitSpecified <= floor(A(1-f)) so ceil(limitSpecified/(1-f)) <= A; compact SqrtRatio limits make the exact-out case safe too."
+ }
+]

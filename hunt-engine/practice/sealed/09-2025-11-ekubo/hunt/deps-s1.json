@@ -1,0 +1,44 @@
+[
+ {
+  "dependency": "Core.swap (in-scope, called by Router._swap)",
+  "where": "Router.sol:87",
+  "assumes": "Returns PoolBalanceUpdate with delta of the specified token equal to the requested amount",
+  "checked_against": "Core swap stops at sqrtRatioLimit and returns partial deltas; Router multihop path checks this (PartialSwapsDisallowed) but single-hop does not",
+  "holds": false
+ },
+ {
+  "dependency": "FlashAccountant.payFrom/withdraw (in-scope, called by Router/BasePositions)",
+  "where": "Router.sol:118-145; BasePositions.sol handleLockData",
+  "assumes": "transferFrom is executed by the periphery contract itself, pulling from the swapper recorded as msg.sender at entry",
+  "checked_against": "libraries/FlashAccountantLib.sol:52-83 (call to token.transferFrom from the library user)",
+  "holds": true
+ },
+ {
+  "dependency": "Orders.mint (in-scope, called by RevenueBuybacks constructor)",
+  "where": "RevenueBuybacks.sol:43",
+  "assumes": "Returns an id unique to the caller",
+  "checked_against": "base/BaseNonfungibleToken.sol saltToId hashes msg.sender",
+  "holds": true
+ },
+ {
+  "dependency": "Core.savedBalances (in-scope, read by TokenWrapper.totalSupply and BasePositions.getProtocolFees)",
+  "where": "TokenWrapper.sol:68; BasePositions.sol getProtocolFees",
+  "assumes": "Keyed by (owner, token0, token1, salt) and only changeable by owner inside a lock",
+  "checked_against": "Core.sol:124 updateSavedBalances uses the current locker address as owner",
+  "holds": true
+ },
+ {
+  "dependency": "Underlying ERC20 metadata (external token)",
+  "where": "TokenWrapper.sol name/symbol/decimals",
+  "assumes": "Token implements optional name/symbol/decimals",
+  "checked_against": "README: non-standard tokens are a known-issue category",
+  "holds": "cannot check"
+ },
+ {
+  "dependency": "solady Ownable / ERC721 (lib)",
+  "where": "PositionsOwner.sol:44; BaseNonfungibleToken.sol",
+  "assumes": "onlyOwner reverts for non-owner; _burn clears approvals; _isApprovedOrOwner reverts for nonexistent token",
+  "checked_against": "lib/solady/src/auth/Ownable.sol, lib/solady/src/tokens/ERC721.sol",
+  "holds": true
+ }
+]

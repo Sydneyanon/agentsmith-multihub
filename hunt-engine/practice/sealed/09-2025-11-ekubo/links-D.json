@@ -1,0 +1,724 @@
+{
+ "per_fact": {
+  "F-01": {
+   "next": "collect the pool's entire historical reward rate as if the attacker sold for the whole past",
+   "combines_with": "any past sells (F-62 accrued reward) + a block where timestamp%256==0 (not mainnet F-32)",
+   "last_in_line": "other sellers incl. RevenueBuybacks whose collectProceeds then reverts SavedBalanceOverflow",
+   "repeat": "drains every honest seller once per 256-aligned block; proven High (A)"
+  },
+  "F-02": {
+   "next": "forfeited proceeds stuck in Core under TWAMM saved balance",
+   "combines_with": "F-15 same; ordinary cancel-before-collect",
+   "last_in_line": "the order owner (self-inflicted)",
+   "repeat": "per-cancel loss; proven Medium"
+  },
+  "F-03": {
+   "next": "overwrite another token's historical price snapshots",
+   "combines_with": "F-07/F-22/F-41; victim token addr < 2^128",
+   "last_in_line": "off-chain price consumer reads corrupted TWAP",
+   "repeat": "grief any vanity-addr token oracle; proven Medium; NO on-chain money reader"
+  },
+  "F-04": {
+   "next": "pull more than maxAmount0/1 from the depositor",
+   "combines_with": "pending virtual orders moving price in beforeUpdatePosition",
+   "last_in_line": "depositor pays >max but gets proportional liquidity (no value to attacker)",
+   "repeat": "no drain; proven Medium; D-D02"
+  },
+  "F-05": {
+   "next": "shared saved balance goes 1 wei short",
+   "combines_with": "F-17 same; F-81/F-98 tested do NOT hold",
+   "last_in_line": "last same-side refunder reverts (partial cancel works)",
+   "repeat": "dust; cross-side sound D-S01; no brick D-S02"
+  },
+  "F-06": {
+   "next": "nothing (amountSold informational)",
+   "combines_with": "F-08/F-62",
+   "last_in_line": "n/a",
+   "repeat": "no payout reads it"
+  },
+  "F-07": {
+   "next": "overwrite another token's historical price snapshots",
+   "combines_with": "F-07/F-22/F-41; victim token addr < 2^128",
+   "last_in_line": "off-chain price consumer reads corrupted TWAP",
+   "repeat": "grief any vanity-addr token oracle; proven Medium; NO on-chain money reader"
+  },
+  "F-08": {
+   "next": "over-reports sold amount",
+   "combines_with": "F-62",
+   "last_in_line": "n/a off-chain",
+   "repeat": "reporting only; proven Low"
+  },
+  "F-09": {
+   "next": "swapper's whole msg.value stranded in Core",
+   "combines_with": "front-runner pushing price to the limit",
+   "last_in_line": "the swapper loses own ETH",
+   "repeat": "per-swap self-loss; proven Medium E-01"
+  },
+  "F-10": {
+   "next": "unwrap at exact unlock second",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "off-by-one; proven Low"
+  },
+  "F-11": {
+   "next": "uncollected fees destroyed",
+   "combines_with": "F-34/F-25/F-49",
+   "last_in_line": "the withdrawing LP (self, chosen flag)",
+   "repeat": "per-withdraw self-loss; proven Low"
+  },
+  "F-12": {
+   "next": "lens returns garbage fees",
+   "combines_with": "none",
+   "last_in_line": "off-chain consumer",
+   "repeat": "view-only; proven Low"
+  },
+  "F-13": {
+   "next": "wrong Transfer from field",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "proven Low event bug"
+  },
+  "F-14": {
+   "next": "capture the parked MEV additional fee",
+   "combines_with": "add concentrated liquidity same-block (F-16 adds nothing)",
+   "last_in_line": "honest in-range LPs lose the MEV fee",
+   "repeat": "continuous leak; proven Medium F; D-D03"
+  },
+  "F-15": {
+   "next": "forfeited proceeds stuck in Core under TWAMM saved balance",
+   "combines_with": "F-15 same; ordinary cancel-before-collect",
+   "last_in_line": "the order owner (self-inflicted)",
+   "repeat": "per-cancel loss; proven Medium"
+  },
+  "F-16": {
+   "next": "call beforeUpdatePosition/beforeCollectFees without lock",
+   "combines_with": "none (accumulatePoolFees already public & self-locks)",
+   "last_in_line": "n/a",
+   "repeat": "no extra power; proven Low"
+  },
+  "F-17": {
+   "next": "shared saved balance goes 1 wei short",
+   "combines_with": "F-17 same; F-81/F-98 tested do NOT hold",
+   "last_in_line": "last same-side refunder reverts (partial cancel works)",
+   "repeat": "dust; cross-side sound D-S01; no brick D-S02"
+  },
+  "F-18": {
+   "next": "revert the whole getQuoteData batch",
+   "combines_with": "free 1-wei swap to MIN_TICK-1 + minBitmapsSearched==0",
+   "last_in_line": "off-chain quote consumer",
+   "repeat": "view DoS; proven Low"
+  },
+  "F-19": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "non-contract sload target; only misconfigured integrator; Low"
+  },
+  "F-20": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "docs only"
+  },
+  "F-21": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "view funcs; swap passes validated spacing"
+  },
+  "F-22": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "~2^31 slots infeasible; related A-04"
+  },
+  "F-23": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "distinct order ids, no shared accounting"
+  },
+  "F-24": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "<=1 wei protocol-favourable"
+  },
+  "F-25": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "1-wei protocol-favourable; full-wipe is F-34"
+  },
+  "F-26": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "unreachable tickLower<tickUpper"
+  },
+  "F-27": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "needs >2^127 units; partial withdraw works"
+  },
+  "F-28": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "dead code"
+  },
+  "F-29": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "Riley-known assembly on revert/scratch"
+  },
+  "F-30": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "reporting truncation; needs >2^112"
+  },
+  "F-31": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "by design native quote=1"
+  },
+  "F-32": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "A-06 reachability bound (mainnet 3 mod 4); flag D-F01"
+  },
+  "F-33": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "non-canonical order ids, no shared read"
+  },
+  "F-34": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "user-chosen flag; default passes withFees=true; V12-listed"
+  },
+  "F-35": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "documented uint128 fee cap"
+  },
+  "F-36": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "fee burn at liq 0; no stuck debt; flag D-F02"
+  },
+  "F-37": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "unreachable, callers bound x"
+  },
+  "F-38": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "documented centre-tick rounding"
+  },
+  "F-39": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "documented drop-owner trust"
+  },
+  "F-40": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "user shrinks own order only"
+  },
+  "F-41": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "part of B-02 collision"
+  },
+  "F-42": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "dirty key -> uninitialised pool reverts"
+  },
+  "F-43": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "documented UniV3 refundETH"
+  },
+  "F-44": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "same root as E-S01; sweep only"
+  },
+  "F-45": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "native dust <=2 wei"
+  },
+  "F-46": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "inline comment only; trusted owner"
+  },
+  "F-47": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "same as E-01; covered"
+  },
+  "F-48": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "revert only, no loss"
+  },
+  "F-49": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "dead computation; supports E-03"
+  },
+  "F-50": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "balanceOf(0) grows; no value"
+  },
+  "F-51": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "standard ERC20 self-transfer"
+  },
+  "F-52": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "owner ETH sweepable; trusted"
+  },
+  "F-53": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "writes own namespace; mask keeps liquidity"
+  },
+  "F-54": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "minter mints to itself"
+  },
+  "F-55": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "Riley-known; needs holder burn"
+  },
+  "F-56": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "~2^96 work infeasible"
+  },
+  "F-57": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "deploy-time fee param"
+  },
+  "F-58": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "owner-config only; trusted"
+  },
+  "F-59": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "Riley-known circular dep"
+  },
+  "F-60": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "audit-known; net zero"
+  },
+  "F-61": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "self-harm; foreign pool accumulate reverts"
+  },
+  "F-62": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "amountSold informational"
+  },
+  "F-63": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "documented UniV3 refundETH"
+  },
+  "F-64": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "<=1 tick TWAP rounding"
+  },
+  "F-65": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "docs mismatch"
+  },
+  "F-66": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "stale doc"
+  },
+  "F-67": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "view revert vs empty"
+  },
+  "F-68": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "view overflow >136yr"
+  },
+  "F-69": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "revert at extreme ticks"
+  },
+  "F-70": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "no real token < 2^128 both sides"
+  },
+  "F-71": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "UniV3 cardinality default"
+  },
+  "F-72": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "same as E-01"
+  },
+  "F-73": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "design: fee from block-start tick"
+  },
+  "F-74": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "user can split swap"
+  },
+  "F-75": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "direct view caller OOG"
+  },
+  "F-76": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "direct view caller OOG stableswap"
+  },
+  "F-77": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "off-chain consumer input error"
+  },
+  "F-78": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "view gas griefing eth_call"
+  },
+  "F-79": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "best-effort lens display"
+  },
+  "F-80": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "caller chooses token list; view"
+  },
+  "F-81": {
+   "next": "drain token X slack so opposite side's collectProceeds reverts",
+   "combines_with": "F-05/F-98",
+   "last_in_line": "opposite-side seller",
+   "repeat": "TESTED SOUND D-S01: opposite side leaves >= owed slack; strand does not hold"
+  },
+  "F-82": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "minLiquidity bounds; moved-price deposit not a loss"
+  },
+  "F-83": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "Riley-explored; result clamped"
+  },
+  "F-84": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "ships all-ticks test"
+  },
+  "F-85": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "Riley circular dep"
+  },
+  "F-86": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "shown impossible by bound"
+  },
+  "F-87": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "~2^31 slots infeasible"
+  },
+  "F-88": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "only amountSold field; masked"
+  },
+  "F-89": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "fuzzed all amps/centres sound"
+  },
+  "F-90": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "double-hash fix verified"
+  },
+  "F-91": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "rounds down; wrap unreachable"
+  },
+  "F-92": {
+   "next": "strand ETH via MEVCaptureRouter no-op swap",
+   "combines_with": "E-01 analogue",
+   "last_in_line": "the swapper",
+   "repeat": "Core.receive always credits; no-op -> lock reverts; no loss"
+  },
+  "F-93": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "per-swap debts net in Core"
+  },
+  "F-94": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "isTimeValid bounds endTime"
+  },
+  "F-95": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "rounds against LP"
+  },
+  "F-96": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "non-standard token out of scope (README); flag"
+  },
+  "F-97": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "needs 2^128 iterations; inputs 128-bit bounded"
+  },
+  "F-98": {
+   "next": "make a token1 seller's collectProceeds revert permanently",
+   "combines_with": "F-04/F-05/F-17",
+   "last_in_line": "the token1 seller / RevenueBuybacks",
+   "repeat": "TESTED SOUND D-S01: victim collected exactly owed"
+  },
+  "F-99": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "snapshot written first; sound"
+  },
+  "F-100": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "lastVOET>=placement; validity monotone"
+  },
+  "F-101": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "solidity signextend cleans"
+  },
+  "F-102": {
+   "next": "nothing new",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "no cumulative effect",
+   "note": "correct offset confirmed"
+  }
+ },
+ "unproven_chains": [
+  {
+   "chain": "F-05/F-17 ceil over-refund -> drain shared saved0 below a token1 seller's owed -> victim collectProceeds reverts (F-81/F-98)",
+   "failed_link": "token1 side credits bought token0 UN-floored, pays FLOORED, so saved0 always >= owed; attacker over-refund bounded by saved0>=0. TESTED D-S01.",
+   "verdict": "disproven"
+  },
+  {
+   "chain": "F-05/F-17 deficit -> virtual execution underflows saved0 -> beforeSwap reverts -> pool bricked",
+   "failed_link": "execution removes only floor(rate*dt) <= deposited ceil, no underflow. TESTED D-S02.",
+   "verdict": "disproven"
+  },
+  {
+   "chain": "F-01 (A-06) reachable on mainnet via a PAST startTime (multiple of 256 < now)",
+   "failed_link": "past start => getRewardRateInside returns full current rate AT PLACEMENT, snapshot captures it, no later gap. Needs start==now => timestamp%256==0 (F-32).",
+   "verdict": "disproven for mainnet; live on 256-reachable chains (flag D-F01)"
+  },
+  {
+   "chain": "F-03/F-07 Oracle snapshot overwrite -> mispriced on-chain action",
+   "failed_link": "no in-scope money function reads the Oracle TWAP; only lens (view). Verified by grep.",
+   "verdict": "disproven (no on-chain reader)"
+  },
+  {
+   "chain": "F-36 MEVCapture fee burned at liquidity==0 -> attacker-forced permanent fee loss",
+   "failed_link": "needs empty pool at accumulation, no attacker profit; no cheap forced-empty exploit. Flag D-F02.",
+   "verdict": "unproven (Low)"
+  }
+ ]
+}

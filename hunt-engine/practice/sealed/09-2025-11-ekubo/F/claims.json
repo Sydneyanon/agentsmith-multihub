@@ -1,0 +1,77 @@
+[
+ {
+  "id": "F-01",
+  "title": "MEVCapture's extra swap fee is credited later to whoever is in range then: liquidity added right after a swap takes almost all of it",
+  "contract": "MEVCapture",
+  "functions": [
+   "handleForwardData",
+   "accumulatePoolFees",
+   "locked_6416899205",
+   "beforeUpdatePosition",
+   "beforeCollectFees"
+  ],
+  "severity": "Medium",
+  "condition": "Any MEVCapture pool (concentrated, fee>0) where a swap moves the tick. The attacker only needs to add a concentrated position after the swap in the same block (lastUpdateTime == block.timestamp, so beforeUpdatePosition does not accumulate) and hold it until the first interaction of a later block.",
+  "root_cause": "handleForwardData does not credit the additional fee to LPs at swap time. It saves the fee in Core saved balances (updateSavedBalances). Only the first interaction of a LATER block calls CORE.accumulateAsFees, which spreads the amount over the pool's CURRENT in-range liquidity (Core.accumulateAsFees divides by readPoolState(poolId).liquidity()). beforeUpdatePosition is meant to 'Prevent new liquidity from collecting on fees', but it skips accumulation when lastUpdateTime == block.timestamp. So a position opened after the swap in the same block shares in fees it never earned, and a narrow position takes nearly all of them.",
+  "promise_id": "T01",
+  "test_file": "test/review/F/FClaims.t.sol",
+  "test_name": "test_F01_mevFeeSnipedByLiquidityAddedAfterSwap",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged",
+  "eligibility_note": "Not in V12 list, README known issues or the Riley Holterhus audit. Audit 3.2.1 is a different root cause: a missing onlyCore on beforeInitializePool, which is now fixed.",
+  "property_sketch": "For a MEVCapture pool: after swap S in block N, fees credited by the next accumulatePoolFees to a position whose liquidity was added after S (or did not exist when S executed) must be 0; equivalently sum of MEV fees collected by positions that were in range during S == saved MEV fee of S (+-rounding)."
+ },
+ {
+  "id": "F-02",
+  "title": "TWAMM: cutting an order's sale rate to zero wipes the proceeds it has already bought, which can never be collected",
+  "contract": "TWAMM",
+  "functions": [
+   "handleForwardData (callType 0)",
+   "Orders.decreaseSaleRate"
+  ],
+  "severity": "Medium",
+  "condition": "An active order (block.timestamp > startTime, < endTime) that has bought some of the buy token is cut to sale rate 0 (Orders.decreaseSaleRate(id, key, fullRate)) before collectProceeds is called. This is the normal 'cancel order' call.",
+  "root_cause": "In handleForwardData callType 0, purchasedAmount is computed but not paid. The only thing that keeps it claimable is rewardRateSnapshotAdjusted = rewardRateInside - purchasedAmount<<128/saleRateNext. When saleRateNext == 0 the code writes 0 ('if saleRateNext is zero, write 0'). Later collection computes computeRewardAmount(rewardRateInside - 0, saleRate = 0) = 0, so the purchased tokens stay in TWAMM's saved balance with no owner. Orders.decreaseSaleRate does not collect first.",
+  "promise_id": "R06",
+  "test_file": "test/review/F/FClaims.t.sol",
+  "test_name": "test_F02_fullCancelForfeitsPurchasedProceeds",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged",
+  "eligibility_note": "Not in V12 list, README known issues or the prior audit (audit 3.3.2 concerns the sale-rate delta cap, not this). README's 'TWAMM guarantees' covers execution price only.",
+  "property_sketch": "For any order, purchasedAmount reported by executeVirtualOrdersAndGetCurrentOrderInfo immediately before an updateSaleRate call must still be collectable after it: proceedsCollectedAfter >= purchasedBefore - 1, including when the new sale rate is 0."
+ },
+ {
+  "id": "F-03",
+  "title": "MEVCapture.beforeUpdatePosition / beforeCollectFees lack the onlyCore guard their sibling beforeInitializePool has (K07)",
+  "contract": "MEVCapture",
+  "functions": [
+   "beforeUpdatePosition",
+   "beforeCollectFees"
+  ],
+  "severity": "Low",
+  "condition": "Always; any outsider, no lock needed.",
+  "root_cause": "The hooks are external without onlyCore. They just call accumulatePoolFees(poolKey), which is public too, so the reachable behaviour is the same as the public function. Nothing to gain beyond moving fee accumulation forward, which makes it QA.",
+  "promise_id": "G01",
+  "test_file": "test/review/F/FClaims.t.sol",
+  "test_name": "test_F03_mevHooksCallableByAnyone",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged",
+  "eligibility_note": "Hook-guard style item; the prior audit fixed the same pattern on beforeInitializePool (3.2.1). Likely QA at best.",
+  "property_sketch": "Calls to MEVCapture hook selectors from msg.sender != Core must revert (or be proven equivalent to accumulatePoolFees)."
+ },
+ {
+  "id": "F-04",
+  "title": "TWAMM rounding (per-order ceil on pay and refund, floor on the aggregate sold amount) leaves the saved balance 1 wei short, so the last full cancel reverts",
+  "contract": "TWAMM",
+  "functions": [
+   "handleForwardData (callType 0)",
+   "_executeVirtualOrdersFromWithinLock"
+  ],
+  "severity": "Low",
+  "condition": "Two or more orders sell the same token in one TWAMM token pair, there is no other dust in TWAMM's shared saved balance for the pair, and the sale rates make the per-order fractional parts add up (e.g. each order sells k+0.5 units over the elapsed window).",
+  "root_cause": "Each order pays ceil(s_i*D) and is refunded ceil(s_i*rem). The executed amount is floor(sum_i s_i * elapsed) on the aggregate rate. ceil(a+b)-ceil(b) can equal floor(a) for each order, and the sum of per-order floors can be smaller than the floor of the sum, so sum(paid) - executed - sum(refunds) < 0. Core.updateSavedBalances then reverts with SavedBalanceOverflow for whoever withdraws last.",
+  "promise_id": "P01",
+  "test_file": "test/review/F/FSeen.t.sol",
+  "test_name": "test_F04_lastCancelRevertsOnRoundingShortfall",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged",
+  "eligibility_note": "Not in known lists. Dust-level; DoS of a full cancel with a workaround.",
+  "property_sketch": "TWAMM saved balance per token >= sum over open orders of remaining sell amount (ceil) + sum of uncollected proceeds; every order can always be cancelled to rate 0 and every proceeds collect succeeds."
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "G-S01",
+  "title": "getInitializedTicksInRange never terminates (out of gas) when fromTick < MIN_TICK",
+  "where": "src/lens/QuoteDataFetcher.sol:101-127 (_getInitializedTicksInRange), external getInitializedTicksInRange:146",
+  "why": "findPrevInitializedTick clamps to MIN_TICK, so toTick = MIN_TICK - 1 >= fromTick loops forever; only reachable by a direct caller passing an out-of-range fromTick to a view helper (getQuoteData clamps). Tested: test_G_S01_getInitializedTicksInRange_below_min_tick_never_ends (call with 5M gas fails)."
+ },
+ {
+  "id": "G-S02",
+  "title": "getInitializedTicksInRange with a stableswap (non full range) pool key does not return (OOG) instead of reporting the active range or reverting cleanly",
+  "where": "src/lens/QuoteDataFetcher.sol:108-114",
+  "why": "Only the isFullRange() case is excluded; for stableswap configs concentratedTickSpacing() returns amplification<<24 (e.g. 167772160 > MAX_TICK_SPACING), outside bitmapWordAndIndexToTick's documented safe range. getQuoteData never routes stableswap here; direct-caller view helper only. Tested: test_G_S02_getInitializedTicksInRange_stableswap_does_not_return."
+ },
+ {
+  "id": "G-S03",
+  "title": "TWAMMDataFetcher.getPoolState accepts non-TWAMM or uninitialized pools and returns a fabricated lastVirtualOrderExecutionTime",
+  "where": "src/lens/TWAMMDataFetcher.sol:64-70",
+  "why": "No check that poolKey.config.extension() == TWAMM_EXTENSION or that the TWAMM state is set; returns block.timestamp - uint32(block.timestamp) as last execution time. Off-chain consumer input error only. Tested: test_G_S03_twamm_getPoolState_non_twamm_pool."
+ },
+ {
+  "id": "G-S04",
+  "title": "getQuoteData / getInitializedTicksInRange cost grows with number of initialized ticks inside the caller-chosen window (gas griefing of eth_call)",
+  "where": "src/lens/QuoteDataFetcher.sol:112-127",
+  "why": "Each initialized tick costs a CORE.poolTicks external call; an LP can initialize many ticks (each needs real liquidity, min one position per tick). Window is caller-chosen, view-only, off-chain. No separate test beyond the roundtrip test; noted for chain step."
+ },
+ {
+  "id": "G-S05",
+  "title": "TokenDataFetcher treats a reverting/EOA token as zero balance and silently drops allowances whose return data is not exactly 32 bytes",
+  "where": "src/lens/TokenDataFetcher.sol:36-58",
+  "why": "By design (best-effort lens, solady balanceOf returns 0 on failure); a token returning >32 bytes for allowance (non-standard) is omitted while its balance is reported. Display-only. Tested: test_G_tokenDataFetcher_mixed_tokens (GLongReturnToken balance 7 reported, allowance (5,5) skipped)."
+ },
+ {
+  "id": "G-S06",
+  "title": "TokenDataFetcher loops are unbounded (tokens x spenders external calls); a malicious token can burn all gas of the eth_call",
+  "where": "src/lens/TokenDataFetcher.sol:30-61",
+  "why": "Caller chooses the token list; staticcall forwards all gas. Off-chain view only."
+ }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Oracle snapshot-collision (A-04/B-02) chained into an in-scope value decision",
+    "where": "src/extensions/Oracle.sol; src/RevenueBuybacks.sol; src/lens/*",
+    "reason": "Checked every in-scope consumer of the Oracle TWAP: only the lens contracts (PriceFetcher, ERC7726, *DataFetcher) read it, and they are off-chain eth_call helpers. RevenueBuybacks drives its price purely from TWAMM swap execution, not from the Oracle. So the proven snapshot overwrite (A-04/B-02) corrupts a reported price but no in-scope on-chain flow moves funds on it. No chain beyond the existing Medium. Kept A-04/B-02 at their Medium rating."
+  },
+  {
+    "title": "MEVCapture missing onlyCore on beforeUpdatePosition/beforeCollectFees (F-16) amplifies the fee-snipe (F-14)",
+    "where": "src/extensions/MEVCapture.sol:88-101",
+    "reason": "The missing guard only lets an outsider trigger accumulatePoolFees at a chosen time, but the F-14 snipe already triggers accumulation itself by adding a position (beforeUpdatePosition runs anyway). accumulatePoolFees is idempotent per block (lastUpdateTime guard) and grants no extra power to the attacker beyond what F-14 already has. No additional loss; no chain."
+  },
+  {
+    "title": "E-01 native-value-loss chained with a deliberate front-run to force price==limit",
+    "where": "src/Router.sol:106-146",
+    "reason": "The front-runner pushing the pool price exactly to the victim's sqrtRatioLimit is already the stated condition of E-01 (Medium). Building the 'front-run' link adds no new impact or precondition beyond what E-01 already claims. Not a distinct chain."
+  }
+]

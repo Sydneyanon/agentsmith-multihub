@@ -1,0 +1,22 @@
+[
+ {
+  "title": "E-01 variant through MEVCaptureRouter for MEVCapture pools",
+  "where": "src/MEVCaptureRouter.sol:35-41",
+  "reason": "Value is sent after the forward via Core.receive (always credited); a no-op swap leaves negative native debt and the lock reverts DebtsNotZeroed. No loss (reasoned from code; plain-Router zero-liquidity analogue tested in test_seen_zeroLiquidityNativeSwapReverts)."
+ },
+ {
+  "title": "Router.multiMultihopSwap with mixed exact-in / exact-out swaps mis-settles",
+  "where": "src/Router.sol:168-245",
+  "reason": "Per-swap debts are recorded in Core and Router settles only the net totals; worked the +100/-100 case by hand: Core debts net to zero. Not a bug."
+ },
+ {
+  "title": "Orders.increaseSellAmount uint32 duration truncation",
+  "where": "src/Orders.sol:66",
+  "reason": "TWAMM isTimeValid rejects endTime >= now + 2^32, so endTime - realStart always fits in uint32."
+ },
+ {
+  "title": "Rounding of fees preserved on partial updatePosition favouring LP",
+  "where": "src/Core.sol:434-437",
+  "reason": "floor(floor(f*2^128/L)*L/2^128) <= f: rounds against the LP, not the pool. Sound."
+ }
+]

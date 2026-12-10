@@ -1,0 +1,55 @@
+{
+ "claims": {
+  "B-D01": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; opus: known-issue source not checked; opus: duplicate of A-S04 (same root and same mechanism; B-D01 kept: its test additionally shows the freeze cannot be repaired via expandCapacity(V,10) and that oracle reads revert). Wider root-cause family: B-02 / A-04 / F-S10 (same flat Oracle slot namespace, different direction and impact).; fable: severity borderline; fable: duplicate of A-S04",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in V12 list (grep for oracle/collision found nothing). Same-root claims A-S04 (and family B-02/A-04/F-S10) would be grouped as duplicates on the platform.",
+    "Not in the V12 list, the 4naly3er placeholder, or the README known issues. One finding with A-S04; very likely also grouped by a judge with B-02 / A-04 / F-S10 under one root cause (Counts and snapshots share one flat slot namespace), since one fix closes all of them."
+   ]
+  },
+  "F-S10": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in V12 list; would be grouped with B-02/A-04 on the platform.",
+    "Not in the V12 list, the 4naly3er placeholder or the README known issues. Same root cause family as A-04 as well (A-04 reaches the same slot through expandCapacity instead of initializePool)."
+   ]
+  },
+  "E-S10": {
+   "list": "PROBABLE",
+   "doubt": "severity floor: test shows loss of funds or broken core accounting; not VALID on severity only",
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "V12 lists 'Stuck Ether Due to Unused Payable Modifier' for withdrawProtocolFees; README: 'All issues found by V12 will be judged as out of scope and ineligible for awards.' Not used as a ground.",
+    "Listed by V12 as Low \"Stuck Ether Due to Unused Payable Modifier\" (BasePositions.withdrawProtocolFees); README: \"All issues found by V12 will be judged as out of scope and ineligible for awards.\" V12's impact statement (permanently trapped) differs from what the test shows (sweepable by anyone through refundNativeToken). This did not affect the verdict."
+   ]
+  }
+ },
+ "reopened_drops": {},
+ "drop_rulings": {},
+ "note_rulings": {}
+}

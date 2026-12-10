@@ -1,0 +1,124 @@
+[
+ {
+  "id": "A-06",
+  "title": "TWAMM order whose startTime equals block.timestamp is paid the pool's entire historical reward rate, stealing other sellers' proceeds and deposits",
+  "contract": "TWAMM",
+  "functions": [
+   "TWAMM.handleForwardData (callType 0)",
+   "TWAMM.getRewardRateInside",
+   "Orders.mintAndIncreaseSellAmount",
+   "Orders.collectProceeds"
+  ],
+  "severity": "High",
+  "condition": "Any TWAMM pool with accrued reward rate (any past sells). Attacker must place the order in a block whose timestamp is a multiple of 256 (start == now must pass isTimeValid). True regularly on chains with 1-2 s or irregular block timestamps; never on Ethereum mainnet (slot timestamps are 3 mod 4). Start time must not be an initialized time (attacker picks an unused one).",
+  "root_cause": "getRewardRateInside returns 0 when block.timestamp == startTime, so the order's reward snapshot is stored as 0, and because the order is treated as already started only the end time is registered (_updateTime is not called for startTime), poolRewardRatesBefore[startTime] stays 0. Later getRewardRateInside = rewardRateCurrent - 0, the cumulative rate since pool creation, so purchasedAmount = (whole history) * saleRate >> 128.",
+  "promise_id": "R04",
+  "test_file": "ai-tasks/review/A/test/AClaims.t.sol",
+  "test_name": "test_A06_startNowOrderStealsHistoricalProceeds",
+  "property_sketch": "For every order, collected proceeds <= value the pool executed for that order since its effective start: purchased(order) <= sum over virtual-execution periods inside [max(start, placement), now] of reward_i * saleRate / totalSaleRate_i (+1 wei per period). Equivalently TWAMM saved balance of each token >= sum of all orders' uncollected proceeds + remaining sell amounts.",
+  "observed": "Victim accrued 44.35e18 token0; attacker order (start=now, 256 s, ~0.39e18 token1 deposit) collected 44.28e18 token0 after 1 second, net +44.28e18 token0 for -5.4e15 token1; victim's collectProceeds then reverts with SavedBalanceOverflow.",
+  "eligibility_note": "Not in README known issues, V12 list, 4naly3er placeholder or Riley audit.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ },
+ {
+  "id": "A-01",
+  "title": "Cancelling a TWAMM order (decreaseSaleRate to zero) silently forfeits all proceeds already purchased but not yet collected",
+  "contract": "TWAMM / Orders",
+  "functions": [
+   "TWAMM.handleForwardData (callType 0)",
+   "Orders.decreaseSaleRate"
+  ],
+  "severity": "Medium",
+  "condition": "Order owner decreases the sale rate by its full value before collecting proceeds (ordinary cancel); always holds.",
+  "root_cause": "When saleRateNext == 0 the reward snapshot is written as 0 (rewardRateSnapshotAdjusted multiplied by iszero(iszero(saleRateNext))) and purchasedAmount, computed just before, is neither paid nor kept; afterwards purchased = rewardRateInside * 0 = 0. Orders.decreaseSaleRate does not collect proceeds first. Tokens stay in TWAMM's saved balance with no owner.",
+  "promise_id": "R06",
+  "test_file": "ai-tasks/review/A/test/AClaims.t.sol",
+  "test_name": "test_A01_cancelForfeitsPurchasedProceeds",
+  "property_sketch": "For any order: proceeds collectable after decreaseSaleRate(x) == proceeds collectable before it (changing sale rate never changes accrued, uncollected proceeds).",
+  "observed": "0.4948e18 token1 accrued; after full cancel collectProceeds returns 0 and the 0.4948e18 remains stranded in TWAMM saved balance. Control (collect then cancel) receives 0.4948e18.",
+  "eligibility_note": "Not in known issues / V12 / Riley.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ },
+ {
+  "id": "A-04",
+  "title": "Oracle Counts slot (token) overlaps snapshot slot (token<<32 | i) of another token: anyone can overwrite historical snapshots of tokens whose address has >= 32 leading zero bits via expandCapacity",
+  "contract": "Oracle (layout read by OracleLib)",
+  "functions": [
+   "Oracle.expandCapacity",
+   "Oracle.beforeInitializePool",
+   "Oracle.extrapolateSnapshot",
+   "OracleLib.snapshots",
+   "OracleLib.counts"
+  ],
+  "severity": "Medium",
+  "condition": "Oracle-tracked token whose address is < 2^128 (>= 4 leading zero bytes; vanity-deployed tokens exist). Attacker needs no funds: one expandCapacity call with an address derived from the token.",
+  "root_cause": "Oracle stores Counts at slot uint160(token) and snapshot i at slot (token << 32) | i. For token B < 2^128 the address A = (B<<32)|k is a valid address whose Counts slot is B's snapshot k. expandCapacity(A, cap+1) (cap read from the snapshot bits) rewrites that slot as a Counts value: timestamp kept in the index field, tickCumulative and high secondsPerLiquidity bits zeroed.",
+  "promise_id": "O03",
+  "test_file": "ai-tasks/review/A/test/AOracle.t.sol",
+  "test_name": "test_A04_overwriteSnapshotViaCountsSlotCollision",
+  "property_sketch": "Snapshots of token T never change once written except by maybeInsertSnapshot for T; extrapolateSnapshot(T, t) for t <= last update time is constant over time.",
+  "observed": "Average tick over [t1,t3] for the vanity token was 693147 (price ~2); after one attacker call it reads 1039720 (price ~2.83) with no trade; snapshot[1].tickCumulative went 69314700 -> 0.",
+  "eligibility_note": "Riley appendix discusses similar collisions for FlashAccountant, Incentives and RevenueBuybacks only; Oracle not listed. Token deployed with deployCodeTo at a vanity address to model such a token.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ },
+ {
+  "id": "A-02",
+  "title": "Positions.deposit can pull more than maxAmount0/maxAmount1 because TWAMM's beforeUpdatePosition moves the price after deposit() computed liquidity",
+  "contract": "BasePositions",
+  "functions": [
+   "BasePositions.deposit",
+   "BasePositions.mintAndDeposit",
+   "BasePositions.mintAndDepositWithSalt"
+  ],
+  "severity": "Medium",
+  "condition": "Deposit into a TWAMM pool with pending virtual orders (no one touched the pool since sale rates changed the price); depositor has approved more than maxAmount (usual max approval).",
+  "root_cause": "deposit() reads the pool sqrtRatio, computes liquidity = maxLiquidity(price, maxAmount0, maxAmount1), then inside the lock Core.updatePosition calls TWAMM.beforeUpdatePosition which executes virtual orders and moves the price; amounts are recomputed at the new price and paid via payTwoFrom with no check against maxAmount0/maxAmount1 (IPositions natspec: 'Maximum amount of token0/token1 to deposit').",
+  "promise_id": "G03",
+  "test_file": "ai-tasks/review/A/test/AClaims.t.sol",
+  "test_name": "test_A02_depositExceedsMaxAmount",
+  "property_sketch": "For every deposit call: returned amount0 <= maxAmount0 and amount1 <= maxAmount1, and the caller's token balances decrease by at most those maxima.",
+  "observed": "maxAmount1 = 1e18, paid 1.2266e18 token1 (+22.7%), price moved inside the call.",
+  "eligibility_note": "Not in known issues / V12 / Riley. Doubt: depositor receives liquidity at the post-move price, so the harm is the broken cap rather than a direct value loss.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ },
+ {
+  "id": "A-05",
+  "title": "TWAMM rounds every refund up while virtual execution rounds the aggregate down: refunds + executed can exceed deposits and the last order to cancel reverts",
+  "contract": "TWAMM",
+  "functions": [
+   "TWAMM.handleForwardData (callType 0)",
+   "TWAMM._executeVirtualOrdersFromWithinLock",
+   "Orders.decreaseSaleRate"
+  ],
+  "severity": "Low",
+  "condition": "Several orders on the same side whose sale-rate x remaining-duration products have fractional parts (in 2^-32 units) that round up on refund; no opposite-side slack in that token. Anyone can create such orders (griefing ~1 wei per order).",
+  "root_cause": "remainingSellAmount uses computeAmountFromSaleRate(..., roundUp: true) per order, while executed amounts are floor((sum of sale rates) * dt). Per-order ceil on refund is not matched by a per-order floor on execution, so the saved balance can be short.",
+  "promise_id": "V-WITHDRAW-ALL",
+  "test_file": "ai-tasks/review/A/test/AClaims.t.sol",
+  "test_name": "test_A05_lastCancelRevertsOnRoundingDeficit",
+  "property_sketch": "TWAMM saved balance of token X >= sum over live orders selling X of computeAmountFromSaleRate(saleRate, remaining, true) + sum of uncollected proceeds in X.",
+  "observed": "Deposits 3 + 5 = 8 wei, executed 4, alice refund ceil(1.5)=2, leaving 2 while bob's refund is ceil(2.5)=3: bob's full cancel reverts with SavedBalanceOverflow; only a partial decrease works.",
+  "eligibility_note": "Riley appendix notes remainingSellAmount rounds up in the user's favour but found no issue; this shows the concrete effect.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ },
+ {
+  "id": "A-03",
+  "title": "TWAMM records amountSold for an order that has not started when it is modified twice before its start time",
+  "contract": "TWAMM / TWAMMLib",
+  "functions": [
+   "TWAMM.handleForwardData (callType 0)",
+   "TWAMMLib.executeVirtualOrdersAndGetCurrentOrderInfo",
+   "Orders.executeVirtualOrdersAndGetCurrentOrderInfo"
+  ],
+  "severity": "Low",
+  "condition": "Order with startTime in the future, updated at least twice before start.",
+  "root_cause": "duration = min(now - lastUpdateTime, uint32(uint64(now) - startTime)); before start the second term underflows to ~2^32 so the min is now - lastUpdateTime and saleRate * that is added to amountSold although nothing was sold.",
+  "promise_id": "X01",
+  "test_file": "ai-tasks/review/A/test/AClaims.t.sol",
+  "test_name": "test_A03_amountSoldBeforeStart",
+  "property_sketch": "If block.timestamp <= startTime then reported amountSold == 0.",
+  "observed": "At t = start - 2096 the order reports amountSold = 3.255e16 (documented as 'Total amount sold so far').",
+  "eligibility_note": "Value is informational only (no payout uses amountSold).",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ }
+]

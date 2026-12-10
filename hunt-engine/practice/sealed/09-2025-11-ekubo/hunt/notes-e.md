@@ -1,0 +1,23 @@
+# Reviewer E notes (lens A: value flows), areas S01-S16
+- sound: I did not use, search for or try to recall any judged report, findings list or discussion of this contest. I read only files inside $RUN (code, README, V12, 4naly3er placeholder, Riley Holterhus audit PDF text, lessons, patterns).
+- E-01: Lead 1 confirmed. Core.swap no-op branch (price == sqrtRatioLimit) skips _updatePairDebtWithNative, Router refunds only when delta0 != 0, so the whole msg.value of a native exact-in swap stays in Core. Test: victim loses 1 ETH, Core +1 ETH, Router 0. Front-runner sets price exactly to the victim's limit (swap with same limit lands exactly on it); also natural for repeated limit-style swaps. Needs threshold <= 0 (no-slippage overload, or price-limit-only protection). Medium.
+- E-S05: same root cause at Core level for updatePosition(liquidityDelta 0) and amount 0; no in-scope caller sends value there.
+- E-S06: zero-liquidity native swap (not a no-op) reverts DebtsNotZeroed: revert only.
+- E-S02: Lead 2 confirmed as design: periphery pays native from its own balance; E-S01 sweep via refundNativeToken tested. Low.
+- E-S03: Lead 3: rounding dust <= d/2^32 + 1 wei (fuzz test). Dust.
+- E-S04: Lead 4 confirmed: inline comment wrong, natspec says both. Tested. Info.
+- E-04: Lead 5 confirmed and tested: view returns 2^128-1 fees vs real 0.034/0.003. Low (view only).
+- E-03: Lead 6 claimed with V12 eligibility_note; E-S07 shows the fees-inside value computed on full withdrawal is discarded.
+- E-02: S09 TokenWrapper: unwrap allowed at == UNLOCK_TIME vs docs "after" / "iff block.timestamp > unlockTime". Low.
+- E-05: S09 TokenWrapper.transferFrom emits spender as from. Low.
+- E-S18: TokenWrapper coreBalance never decremented: checked withdraw-to-Core path nets to zero debt.
+- sound: Router multihop / multiMultihop net settlement (dropped item 2); partial swaps rejected per hop.
+- sound: MEVCaptureRouter sends value through Core.receive after forward, so a no-op swap reverts rather than losing ETH (dropped item 1).
+- sound: BaseLocker.locked_ and BaseForwardee.forwarded_ check msg.sender == accountant (K07 check: no unguarded callback in my areas; BaseExtension hooks revert by default).
+- sound: Core.setExtraData mask keeps liquidity (struct packing: extraData low 16 bytes, liquidity high 16 bytes).
+- sound: Core.updateSavedBalances addDelta rejects >128-bit results and wrap in both directions.
+- sound: Core.updatePosition partial update preserves owed fees with floor rounding (against the LP).
+- sound: Incentives fund/refund/claim write state before transfers; claim bitmap + proof + remaining check.
+- sound: Orders duration cast cannot truncate (TWAMM isTimeValid caps endTime < now + 2^32).
+- sound: RevenueBuybacks.roll reuse window and unchecked timeRemaining underflow behave as commented.
+- sound: similar-patterns.json: liquidity-amm (fee growth on tick crossing read, sound), oracle (not in my areas), fees (protocol fee paths sound; E-03), upgrade-init (no initializers; constructors only), external-calls (E-01/E-S01/E-S02), time (E-02), dos (E-S06 revert only), casting (int128 guards in BasePositions; Orders uint32 cast sound), rewards (Incentives sound), decimals (not applicable: no cross-decimal math in my areas), reentrancy (state before transfers; FlashAccountant withdraw re-entry handled by delta-only nzd update), accounting (E-01 is a credit-missing path).

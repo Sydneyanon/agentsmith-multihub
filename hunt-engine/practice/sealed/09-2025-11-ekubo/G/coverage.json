@@ -1,0 +1,51 @@
+[
+ {
+  "stone": "lens/QuoteDataFetcher.sol::QuoteDataFetcher.constructor",
+  "verdict": "sound",
+  "why": "Only stores CORE via UsesCore; no other state.",
+  "by": "G",
+  "claim_id": null
+ },
+ {
+  "stone": "lens/QuoteDataFetcher.sol::QuoteDataFetcher.getQuoteData",
+  "verdict": "claim",
+  "why": "Checked concentrated/stableswap/full-range/uninitialized branches, range clamping and tick packing; panics for tick MIN_TICK-1 with window 0.",
+  "by": "G",
+  "claim_id": "G-01"
+ },
+ {
+  "stone": "lens/QuoteDataFetcher.sol::QuoteDataFetcher.getInitializedTicksInRange",
+  "verdict": "sound",
+  "why": "Correct for valid concentrated inputs (negative ticks/deltas tested); out-of-range fromTick and stableswap keys do not terminate (seen G-S01, G-S02, low).",
+  "by": "G",
+  "claim_id": null
+ },
+ {
+  "stone": "lens/TWAMMDataFetcher.sol::TWAMMDataFetcher.constructor",
+  "verdict": "sound",
+  "why": "Stores CORE and immutable TWAMM address only.",
+  "by": "G",
+  "claim_id": null
+ },
+ {
+  "stone": "lens/TWAMMDataFetcher.sol::TWAMMDataFetcher.getPoolState",
+  "verdict": "sound",
+  "why": "Real-time reconstruction matches TWAMM formula, enumeration from lastVOET is complete (fuzzed + idle-gap e2e test), raw sload decoding correct; non-TWAMM keys accepted (seen G-S03).",
+  "by": "G",
+  "claim_id": null
+ },
+ {
+  "stone": "lens/TWAMMDataFetcher.sol::TWAMMDataFetcher.executeVirtualOrdersAndGetPoolState",
+  "verdict": "sound",
+  "why": "Just calls the permissionless lockAndExecuteVirtualOrders then the view; tested from an outsider, state brought to now.",
+  "by": "G",
+  "claim_id": null
+ },
+ {
+  "stone": "lens/TokenDataFetcher.sol::TokenDataFetcher.getNonzeroBalancesAndAllowances",
+  "verdict": "sound",
+  "why": "Native/ERC20/reverting/EOA/long-return tokens handled best-effort; tuple packing and unpacking indices correct (tested).",
+  "by": "G",
+  "claim_id": null
+ }
+]

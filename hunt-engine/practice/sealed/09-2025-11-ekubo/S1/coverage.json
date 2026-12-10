@@ -1,0 +1,177 @@
+[
+ {
+  "stone": "Orders.sol::Orders.constructor",
+  "verdict": "sound",
+  "why": "Constructor only stores the TWAMM extension immutable and forwards core/owner to BaseLocker, UsesCore and BaseNonfungibleToken; no external calls, no value moved, deployer-chosen arguments only.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "PositionsOwner.sol::PositionsOwner.transferPositionsOwnership",
+  "verdict": "sound",
+  "why": "Guarded by solady onlyOwner and merely forwards transferOwnership to the immutable POSITIONS contract; an outsider call reverts Unauthorized, and owner behaviour is trusted admin configuration per the README.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.constructor",
+  "verdict": "sound",
+  "why": "Sets owner and immutables and mints one Orders NFT whose id is keccak(address(this), salt, chainid, orders), so nobody else can pre-mint or collide with NFT_ID; checked the id derivation in BaseNonfungibleToken.saltToId.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.take",
+  "verdict": "sound",
+  "why": "onlyOwner; transfers the requested token amount to msg.sender (the owner) with SafeTransferLib, so only the trusted owner can pull tokens and no third party is the recipient.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.takeNative",
+  "verdict": "sound",
+  "why": "onlyOwner; sends native balance to msg.sender (the owner) via safeTransferETH; no reentrancy-sensitive state exists in the contract besides per-token config that the owner already controls.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.receive",
+  "verdict": "sound",
+  "why": "Empty payable receive needed for ETH revenue and Orders refunds; ETH donated by anyone is only ever spent by roll(NATIVE) into the protocol's own buyback order or taken by the owner, so a donor gains nothing (seen S1-S08).",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "Router.sol::Router.constructor",
+  "verdict": "sound",
+  "why": "Constructor only passes the core address to BaseLocker and UsesCore immutables; there is no other state and no external call.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "Router.sol::Router.swap#6",
+  "verdict": "claim",
+  "why": "The RouteNode/TokenAmount overload funnels into the single-swap lock handler, which accepts partially filled exact-output swaps; test shows a sandwiched victim paying 96.22e18 for 8,999,999 wei while the threshold check passes (also seen S1-S01, S1-S02).",
+  "by": "S1",
+  "claim_id": "S1-01"
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.constructor",
+  "verdict": "sound",
+  "why": "Stores underlying token and unlock time immutables and core for UsesCore/BaseForwardee; factory deploys via CREATE2 with salt over both arguments so a wrapper's parameters cannot be spoofed at a given address.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.approve",
+  "verdict": "sound",
+  "why": "Plain ERC20 approve writing allowance[msg.sender][spender] and emitting Approval; checked that Core can never be the approving owner (no approve call path in Core), so the transferFrom assumption about Core having no allowances holds (seen S1-S05).",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapperFactory.sol::TokenWrapperFactory.constructor",
+  "verdict": "sound",
+  "why": "Only stores the CORE immutable used for every deployed wrapper; no privileged role and no other state exists in the factory.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseForwardee.sol::BaseForwardee.constructor",
+  "verdict": "sound",
+  "why": "Stores the accountant immutable that forwarded_2374103877 compares msg.sender against; verified the entry point has the accountant-only check, so the constructor value is the only trust anchor.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseLocker.sol::BaseLocker.constructor",
+  "verdict": "sound",
+  "why": "Stores the ACCOUNTANT immutable; verified locked_6416899205 reverts BaseLockerAccountantOnly for any other caller and that lock() only ever calls this immutable target.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.constructor",
+  "verdict": "sound",
+  "why": "Only calls solady _initializeOwner(owner); the owner's sole power in this base is setMetadata, and name/symbol/baseUrl start empty by design.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.setMetadata",
+  "verdict": "sound",
+  "why": "onlyOwner and writes only the three metadata strings (name, symbol, baseUrl); it cannot touch ownership, balances or positions, and owner metadata changes are documented admin behaviour.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.burn",
+  "verdict": "sound",
+  "why": "Requires owner-or-approved via _isApprovedOrOwner; tested burn-then-remint by the original minter (works, but it is the audit appendix's listed known behaviour and needs the holder to burn a funded NFT) and ETH attached to burn being sweepable (seen S1-S04, low).",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.constructor",
+  "verdict": "sound",
+  "why": "Passes core and owner to the base constructors only; the protocol-fee parameters live in the derived Positions immutables and the constructor makes no external calls.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "lens/PriceFetcher.sol::PriceFetcher.constructor",
+  "verdict": "sound",
+  "why": "Stores the ORACLE immutable for a read-only lens contract that holds no funds and has no state-changing functions besides deployment.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.balanceOf",
+  "verdict": "sound",
+  "why": "View returning the transient coreBalance for Core and the stored balance otherwise; coreBalance only grows within a transaction, which the prior audit appendix lists as known and non-exploitable, and Core's completePayments only uses the balance delta.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.totalSupply",
+  "verdict": "sound",
+  "why": "View reading Core savedBalances(owner=wrapper, underlying, uint160.max, salt 0), the slot handleForwardData updates on wrap/unwrap; only the wrapper can change its own saved balance, so supply cannot be inflated by outsiders (burn-to-zero mismatch noted in S1-S06).",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.decimals",
+  "verdict": "sound",
+  "why": "Pure pass-through view to UNDERLYING_TOKEN.decimals(); wrap/unwrap is 1:1 so the same decimals are correct, and it only reverts for underlyings without metadata (seen S1-S07).",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.name",
+  "verdict": "sound",
+  "why": "View returning the owner-set _name string; no computation or external call, nothing depends on it on-chain.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.symbol",
+  "verdict": "sound",
+  "why": "View returning the owner-set _symbol string; no computation or external call, nothing depends on it on-chain.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.tokenURI",
+  "verdict": "sound",
+  "why": "View concatenating baseUrl, chainid, contract address and id; no existence check and a comment mismatch only (seen S1-S08), with no on-chain consumer of the result.",
+  "by": "S1",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.getProtocolFees",
+  "verdict": "sound",
+  "why": "View reading Core savedBalances(owner=Positions, token0, token1, salt 0), the same key the withdraw path credits and withdrawProtocolFees debits; PositionsOwner.withdrawAndRoll subtracts 1 wei from it and cannot underflow because of the gt() guard.",
+  "by": "S1",
+  "claim_id": null
+ }
+]

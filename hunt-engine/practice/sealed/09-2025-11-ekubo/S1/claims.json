@@ -1,0 +1,20 @@
+[
+ {
+  "id": "S1-01",
+  "title": "Router single-hop exact-output swaps accept partial fills, so calculatedAmountThreshold does not protect the price: a sandwicher makes the victim pay ~the full max input for dust output",
+  "contract": "Router",
+  "functions": [
+   "swap(RouteNode,TokenAmount,int256)",
+   "handleLockData (CALL_TYPE_SINGLE_SWAP, shared by every single-hop swap overload)"
+  ],
+  "severity": "Medium",
+  "condition": "Victim uses a single-hop exact-output swap (negative amount) with the default (0) sqrtRatioLimit or a loose one, in a concentrated pool whose liquidity does not extend to the price extreme (no full-range position); attacker can order transactions around the victim (front-run + back-run). No admin action needed.",
+  "root_cause": "Router.handleLockData single-swap branch only checks amountCalculated (= minus the input for exact-out) against calculatedAmountThreshold and never checks that the specified amount was fully consumed (multihop reverts with PartialSwapsDisallowed, single-hop does not). With withDefaultSqrtRatioLimit the swap runs to MIN/MAX sqrt ratio and stops with a partial fill, so 'max input' is honoured while the output can be arbitrarily small. Attacker empties the honest range, parks a dust position far away priced so that buying it costs ~the victim's max input, victim's tx succeeds, attacker withdraws and swaps back.",
+  "promise_id": null,
+  "test_file": "test/review/S1/S1Review.t.sol",
+  "test_name": "test_S1_01_exactOutPartialFillBypassesSlippageThreshold",
+  "property_sketch": "For every successful Router single-hop swap with amount<0 (exact out) and sqrtRatioLimit==0: the recipient receives exactly |amount| of the specified token, OR more weakly input/output <= threshold/|amount| (effective price never worse than the price implied by the threshold). Test numbers: victim asks exactly 100e18 token1 for <=105e18 token0; control gets 100e18 for 100.0999e18; under sandwich pays 96.22e18 for 8,999,999 wei; attacker nets +95.217e18 token0.",
+  "eligibility_note": "Not found in README known issues, V12 report, 4naly3er report or the Riley Holterhus audit appendix (grepped for partial/exact out/slippage/threshold). Root cause sits in the handler shared by swap#1..#6, so another reviewer may have claimed the same root cause via a different overload.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ }
+]

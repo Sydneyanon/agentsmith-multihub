@@ -1,0 +1,86 @@
+[
+ {
+  "id": "A-S01",
+  "title": "ExposedStorageLib.sload/tload do not check call target code or returndatasize; a non-contract target returns the scratch memory (selector||slot) as the value instead of reverting",
+  "where": "src/libraries/ExposedStorageLib.sol:9-67",
+  "why": "All in-scope callers use immutable, deployed protocol contracts; only a misconfigured integrator could hit it. Tried by reasoning, no exploitable caller."
+ },
+ {
+  "id": "A-S02",
+  "title": "RevenueBuybacksLib.state natspec says 'Gets the counts and metadata for snapshots of a token' (copy from OracleLib) on both overloads",
+  "where": "src/libraries/RevenueBuybacksLib.sol:10,18",
+  "why": "Docs only; Riley 3.5.1 fixed the library header but not the function comments."
+ },
+ {
+  "id": "A-S03",
+  "title": "Core.prevInitializedTick/nextInitializedTick accept tickSpacing 0 or > MAX_TICK_SPACING; sdiv/smod by 0 yield 0 and the search returns tick 0 / loops skipAhead times",
+  "where": "src/Core.sol:104-124, src/math/tickBitmap.sol:178-193",
+  "why": "View functions; Core.swap always passes the validated pool tick spacing."
+ },
+ {
+  "id": "A-S04",
+  "title": "Reverse Oracle collision: Counts slot of every token B equals snapshot slot (B & 0xffffffff) of X = B>>32",
+  "where": "src/extensions/Oracle.sol:99-141,213-231",
+  "why": "Reaching it needs expandCapacity(X) to write (B & 0xffffffff) slots (cost ~22k gas each), infeasible unless B's low 32 bits are tiny. Related to A-04."
+ },
+ {
+  "id": "A-S05",
+  "title": "OrderConfig.isToken1 is 'byte 8 nonzero' and bits 128..183 are ignored, so many OrderKeys (different orderId) describe the same economic order",
+  "where": "src/types/orderConfig.sol:22-26,51-60; src/types/orderKey.sol:44",
+  "why": "Each id has its own state and the pool sums sale rates correctly; no gain found."
+ },
+ {
+  "id": "A-S06",
+  "title": "Rebase of unclaimed TWAMM proceeds into the new sale rate floors (purchased<<128)/saleRateNext, losing up to ~1 wei per update",
+  "where": "src/extensions/TWAMM.sol:232-240",
+  "why": "Rounds against the user by <= 1 wei; protocol-favourable."
+ },
+ {
+  "id": "A-S07",
+  "title": "Core.updatePosition rebases fees into feesPerLiquidityInsideLast with floor (<= 1 wei loss) and zeroes uncollected fees on full withdrawal",
+  "where": "src/Core.sol:430-438",
+  "why": "BasePositions.withdraw collects fees first when withFees=true; full-withdrawal fee wipe is in the V12 list. 1-wei rounding is protocol-favourable."
+ },
+ {
+  "id": "A-S08",
+  "title": "maxLiquidity divides by zero when both bounds are equal in the above-range branch",
+  "where": "src/math/liquidity.sol:76-80,114-117",
+  "why": "Unreachable: PositionId.validate requires tickLower < tickUpper."
+ },
+ {
+  "id": "A-S09",
+  "title": "liquidityDeltaToAmountDelta SafeCast.toInt128 reverts if an amount exceeds int128.max",
+  "where": "src/math/liquidity.sol:38-51",
+  "why": "Needs > 2^127 token units in one position; unrealistic; partial withdraw works."
+ },
+ {
+  "id": "A-S10",
+  "title": "Unused code: FlashAccountantLib.pay, isPriceIncreasing (math), Amount0/1DeltaOverflow error declarations, AmountBeforeFeeOverflow declaration, twamm.sol errors",
+  "where": "src/libraries/FlashAccountantLib.sol:15; src/math/isPriceIncreasing.sol:6; src/math/delta.sol:7-8; src/math/fee.sol:12",
+  "why": "Dead code / static lead; no behaviour."
+ },
+ {
+  "id": "A-S11",
+  "title": "CoreLib.swap and ExtensionCallPointsLib build calldata past the free memory pointer without bumping it and copy unbounded revert data in 'memory-safe' blocks",
+  "where": "src/libraries/CoreLib.sol:127-147; src/libraries/ExtensionCallPointsLib.sol",
+  "why": "Same pattern Riley lists as known behaviour; only on revert paths or scratch use."
+ },
+ {
+  "id": "A-S12",
+  "title": "TWAMM stores amountSold as uint112(amountSold + ...) with silent truncation",
+  "where": "src/extensions/TWAMM.sol:253-262",
+  "why": "Reporting value only; overflow needs > 2^112 units."
+ },
+ {
+  "id": "A-S13",
+  "title": "OracleLib.getEarliestSnapshotTimestamp returns 0 (always available) for the native token",
+  "where": "src/libraries/OracleLib.sol:34-46",
+  "why": "By design: native is the quote token with price 1."
+ },
+ {
+  "id": "A-S14",
+  "title": "A-06 depends on block.timestamp % 256 == 0; on Ethereum mainnet post-merge timestamps are always 3 mod 4",
+  "where": "src/math/time.sol:34-40",
+  "why": "Limits A-06 to other chains; recorded so the chain step can rank it."
+ }
+]

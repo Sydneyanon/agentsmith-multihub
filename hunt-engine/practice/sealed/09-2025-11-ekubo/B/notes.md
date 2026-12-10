@@ -1,0 +1,23 @@
+# Reviewer B notes (lens A value flows; areas S68-S92, src/types/*)
+
+- sound: I do not remember any judged report, findings list or discussion for this contest; nothing from memory was used. I read only files under the run folder and the toolchain; I did not open report.md / results.json in the run root.
+- B-02: Oracle keeps Counts at slot `token` and snapshot i at slot `(token<<32)|i`. For a token below 2^128 (TUSD 0x0000000000085d47..., other vanity tokens), the address (token<<32)|i is a valid token. Creating the Oracle pool (ETH, that address) writes its Counts over the victim's snapshot i. Test: the TWAP goes from 1000 to 400 after one free call. ERC7726.getQuote reads this. Medium.
+- B-01: TWAMM.handleForwardData adds saleRate*(now-lastUpdate) to amountSold even when now < startTime (wrapped uint64 subtraction cast to uint32). The lens has the guard, TWAMM does not. Orders reports 0.163e18 sold before start and 2.16e18 sold for a 2e18 order. Proceeds are unaffected. Low (wrong reported state, no funds lost).
+- B-S01: OrderConfig padding and the isToken1 byte are not canonical, so one economic order can have several ids. No shared state, no harm.
+- B-S02: a full withdraw with withFees=false forfeits uncollected fees. It is the user's choice and V12 lists it; kept, not dropped.
+- B-S03: Position.fees uint128 truncation is documented.
+- B-S04: liquidity 0 gives feesPerLiquidity 0, and accumulateAsFees on an empty pool burns the fees (documented in a Core comment).
+- B-S05: toSqrtRatio round-up wraps for inputs near 2^256. No caller passes one (all bounded to 2^192 or less). Shown in a test.
+- B-S06: the stableswap centre tick is rounded toward zero to a multiple of 16. Documented.
+- B-S07: the drop owner can refund at any time. Documented trust.
+- B-S08: Orders.increaseSellAmount truncates the uint112 sale rate before the max check. Only the caller's own size is affected.
+- B-S09: a new Oracle token's capacity is read from the slot `token`, which matters only together with B-02.
+- B-S10: Core.swap uses raw calldata tokens. A dirty key hashes to an uninitialised pool and reverts.
+- sound: all packed types in S68-S92 round-trip at full field ranges (25 fuzz/unit tests in B_TypesSound.t.sol). Every creator masks or shifts out dirty upper bits, and no field overlaps another.
+- sound: SqrtRatio. isValid accepts exactly [MIN, MAX] with a normalised mantissa. Raw uint96 ordering matches value ordering for valid ratios. toSqrtRatio rounds up/down correctly and is monotone on [2^64, 2^192] (fuzz).
+- sound: PoolConfig. validate + stableswapActiveLiquidityTickRange always give MIN_TICK <= lower < upper <= MAX_TICK for amplification 0-26 and every centre in range, including clamping with the negative MIN_TICK constant used in assembly. maxLiquidityPerTick matches the formula and spacing 0 is rejected.
+- sound: DropState / Incentives. claimed <= funded holds on every path (fund only raises funded, refund sets funded = claimed, claim checks remaining before a checked add), so the unchecked getRemaining cannot underflow.
+- sound: Locker packing matches FlashAccountant (id+1)<<160|addr. realLastVirtualOrderExecutionTime handles the uint32 wrap (test).
+- sound: SwapParameters. isExactOut is the amount's sign bit, and withDefaultSqrtRatioLimit only fills a zero limit, in the right direction.
+- sound: similar-patterns. liquidity-amm (tick boundaries), casting-overflow (narrow types checked above) and accounting apply and were checked. upgrade-init, decimals, external-calls, reentrancy and rewards do not apply to pure type code. oracle led to B-02.
+- sound: recent-hacks list is empty; private lessons count 0.

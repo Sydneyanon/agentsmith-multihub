@@ -1,0 +1,127 @@
+[
+ {
+  "area": "S68",
+  "status": "done",
+  "why": "counts.sol: all 5 functions read; fuzz round-trip at full uint32 range; Oracle use leads to B-02"
+ },
+ {
+  "area": "S69",
+  "status": "done",
+  "why": "dropKey.sol: toDropId hashes 96 bytes; callers ABI-decode so addresses are clean"
+ },
+ {
+  "area": "S70",
+  "status": "done",
+  "why": "dropState.sol: 5 functions; fuzz round-trip; getRemaining unchecked sub safe because Incentives keeps claimed <= funded"
+ },
+ {
+  "area": "S71",
+  "status": "done",
+  "why": "feesPerLiquidity.sol: sub (mod 2^256 by design), feesPerLiquidityFromAmounts exact floor, liquidity 0 -> 0 (B-S04)"
+ },
+ {
+  "area": "S72",
+  "status": "done",
+  "why": "locker.sol: id/addr/parse match FlashAccountant packing"
+ },
+ {
+  "area": "S73",
+  "status": "done",
+  "why": "mevCapturePoolState.sol: round-trip fuzz; MEVCapture use checked"
+ },
+ {
+  "area": "S74",
+  "status": "done",
+  "why": "observation.sol: round-trip fuzz"
+ },
+ {
+  "area": "S75",
+  "status": "done",
+  "why": "orderConfig.sol: round-trip fuzz; padding non-canonical (B-S01); uint64 times validated by TWAMM"
+ },
+ {
+  "area": "S76",
+  "status": "done",
+  "why": "orderId.sol: type only"
+ },
+ {
+  "area": "S77",
+  "status": "done",
+  "why": "orderKey.sol: buy/sellToken, toOrderId, toPoolKey (full-range TWAMM config) checked"
+ },
+ {
+  "area": "S78",
+  "status": "done",
+  "why": "orderState.sol: round-trip fuzz; amountSold update in TWAMM wrong before start (B-01)"
+ },
+ {
+  "area": "S79",
+  "status": "done",
+  "why": "poolBalanceUpdate.sol: round-trip fuzz incl. int128 min/max"
+ },
+ {
+  "area": "S80",
+  "status": "done",
+  "why": "poolConfig.sol: all 12 functions; fuzz validate/range/maxLiquidityPerTick; centre tick rounding (B-S06)"
+ },
+ {
+  "area": "S81",
+  "status": "done",
+  "why": "poolId.sol: type only"
+ },
+ {
+  "area": "S82",
+  "status": "done",
+  "why": "poolKey.sol: validate + toPoolId; Core.swap dirty calldata path checked (B-S10)"
+ },
+ {
+  "area": "S83",
+  "status": "done",
+  "why": "poolState.sol: round-trip fuzz; isInitialized relies on sqrtRatio != 0 for initialised pools"
+ },
+ {
+  "area": "S84",
+  "status": "done",
+  "why": "position.sol: fees() offsets match memory layout, truncation documented (B-S03); fee folding in Core checked (B-D05)"
+ },
+ {
+  "area": "S85",
+  "status": "done",
+  "why": "positionId.sol: round-trip fuzz; validate for concentrated and stableswap"
+ },
+ {
+  "area": "S86",
+  "status": "done",
+  "why": "snapshot.sol: round-trip fuzz; Oracle storage of snapshots collides with Counts for low addresses (B-02)"
+ },
+ {
+  "area": "S87",
+  "status": "done",
+  "why": "sqrtRatio.sol: isValid bounds, toSqrtRatio rounding/monotonicity fuzz, toFixed, comparisons; wrap near 2^256 unreachable (B-S05)"
+ },
+ {
+  "area": "S88",
+  "status": "done",
+  "why": "storageSlot.sol: trivial load/store/add/sub/next"
+ },
+ {
+  "area": "S89",
+  "status": "done",
+  "why": "swapParameters.sol: round-trip fuzz, isExactOut == sign bit, withDefaultSqrtRatioLimit"
+ },
+ {
+  "area": "S90",
+  "status": "done",
+  "why": "tickInfo.sol: round-trip fuzz"
+ },
+ {
+  "area": "S91",
+  "status": "done",
+  "why": "timeInfo.sol: round-trip fuzz incl. negative int112"
+ },
+ {
+  "area": "S92",
+  "status": "done",
+  "why": "twammPoolState.sol: round-trip fuzz; realLastVirtualOrderExecutionTime uint32 wrap test"
+ }
+]

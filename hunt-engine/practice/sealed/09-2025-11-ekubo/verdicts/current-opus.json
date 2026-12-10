@@ -1,0 +1,5193 @@
+{
+ "reviewer": "opus",
+ "claims": [
+  {
+   "id": "A-06",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertGt(stolen, 1e19); assertGt(net0+net1, 1e19); victim collectProceeds expectRevert SavedBalanceOverflow (0x1293d6fa)",
+    "victim": "other TWAMM sellers on the pair (victim bob's accrued proceeds)",
+    "amount": "~44.28e18 token0 taken for ~5.4e15 token1 cost; victim's 44.35e18 proceeds unrecoverable",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any order placer",
+    "mocks_or_cheats": "deployCodeTo to place TWAMM at its call-point address (standard deployment); plain ERC20 test tokens; vm.warp; block timestamp warped to a multiple of 256",
+    "why": "Order with startTime == block.timestamp needs isTimeValid(now,now), i.e. block.timestamp % 256 == 0. A-S14 shows this never holds on Ethereum mainnet post-merge, but README names no deployment chain and chains with 1-2 s or irregular timestamps hit it routinely."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "High",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:96-110 (getRewardRateInside returns 0 at start==now) and 271-299 (start time not registered when block.timestamp >= startTime)",
+    "why": "Snapshot stored as 0 and poolRewardRatesBefore[startTime] never written, so later reward-rate-inside equals the pool's cumulative history; test drains other sellers' proceeds."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in README known issues, V12 list, 4naly3er (placeholder) or Riley audit.",
+   "notes": "Borderline only on chain reachability (A-S14): if the judge treats Ethereum mainnet as the only target, reachability fails. D-D01 notes a past startTime does not reproduce it."
+  },
+  {
+   "id": "A-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "proceeds after full decreaseSaleRate assertEq(proceeds,0,'proceeds wiped'); assertEq(purchasedAfter,0); assertGe(saved1,purchased); control collect-first gets >1e17",
+    "victim": "order owner who cancels (decreaseSaleRate to zero) before collecting",
+    "amount": "~0.4948e18 token1 of purchased proceeds stranded in TWAMM saved balance",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed (ordinary user cancel)",
+    "mocks_or_cheats": "deployCodeTo to place TWAMM at its call-point address (standard deployment); plain ERC20 test tokens; vm.warp",
+    "why": "Normal Orders.decreaseSaleRate full cancel; no role."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": false,
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:228-239 (purchasedAmount computed, snapshot written 0 when saleRateNext==0) ; src/Orders.sol:77-95 (no collect first)",
+    "why": "Accrued proceeds are neither paid nor preserved on a full cancel; IOrders documents decreaseSaleRate only as a refund of the sell token, nothing says proceeds are forfeited. The code comment 'if saleRateNext is zero, write 0' describes the snapshot write, not an intended forfeit."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in known issues / V12 / Riley.",
+   "notes": "Could be argued High (user funds lost on a core path) but requires the user not to collect first; Medium as claimed. F-02 is the same root cause."
+  },
+  {
+   "id": "A-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertGt(afterP,before,'price moved inside the deposit'); assertGt(amount1,max1,'paid more token1 than maxAmount1')",
+    "victim": "depositor",
+    "amount": "paid 1.2266e18 token1 against maxAmount1 = 1e18 (+22.7%)",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed (pending virtual orders)",
+    "mocks_or_cheats": "deployCodeTo to place TWAMM at its call-point address (standard deployment); plain ERC20 test tokens; vm.warp",
+    "why": "Any deposit into a TWAMM pool with pending virtual orders; no role."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/base/BasePositions.sol deposit (liquidity from pre-lock price) + TWAMM.beforeUpdatePosition moving price inside Core.updatePosition",
+    "why": "User-specified maxAmount cap (IPositions natspec 'Maximum amount of token1 to deposit') is violated; the slippage protection of deposit does not hold for TWAMM pools."
+   },
+   "evidence_ask": "A test where the depositor ends with less value than paid (e.g. an attacker places/front-runs a TWAMM order to set the post-execution price and profits from the depositor's overpayment).",
+   "no_test_can_change": null,
+   "eligibility_note": "Not in known issues / V12 / Riley.",
+   "notes": "Depositor receives liquidity at the post-move price, so no direct value loss is asserted; Medium rests on a broken user protection. A-D02 is related."
+  },
+  {
+   "id": "A-03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "B-01",
+    "shared_line": "src/extensions/TWAMM.sol:253-262 (amountSold += saleRate*min(now-lastUpdate, uint32(now-startTime)) without now>startTime guard)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:253-262 (amountSold += saleRate*min(now-lastUpdate, uint32(now-startTime)) without now>startTime guard)",
+    "why": "Same root cause; B-01's test shows the stronger effect (reported amountSold 2.16e18 > 2e18 deposited)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "A-04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "broken_core_accounting",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "B-02",
+    "shared_line": "src/extensions/Oracle.sol Counts at sload(token) vs snapshot at (token<<32)|i (lines ~98-140, 213-231)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/Oracle.sol Counts at sload(token) vs snapshot at (token<<32)|i (lines ~98-140, 213-231)",
+    "why": "Same slot-namespace collision; B-02 proves it permissionlessly against a real vanity address (TUSD) with no funds."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in known lists.",
+   "notes": ""
+  },
+  {
+   "id": "A-05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "C-01",
+    "shared_line": "src/extensions/TWAMM.sol:302-316 (remainingSellAmount computeAmountFromSaleRate roundUp:true vs floored aggregate execution)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:302-316 (remainingSellAmount computeAmountFromSaleRate roundUp:true vs floored aggregate execution)",
+    "why": "Same ceil-refund vs floored-execution root cause as C-01, which carries the strongest (cross-user) effect."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Riley 4.1 quote on rounding-up of remainingSellAmount recorded under C-01."
+  },
+  {
+   "id": "A-D01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "C-01",
+    "shared_line": "src/extensions/TWAMM.sol:302-316 and 365-375 (shared saved balance, all-or-nothing collect)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:302-316 and 365-375 (shared saved balance, all-or-nothing collect)",
+    "why": "Same chain as C-01 (crafted token0 over-refunds strand token1 seller's proceeds); its own test also shows 'rescued after a tiny token0 order'."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "A-S01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "test returns the call's own calldata as the storage value for a codeless target",
+    "victim": "integrator using a wrong address",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none (misconfigured caller)",
+    "mocks_or_cheats": "none",
+    "why": "Only an integrator passing a codeless target; all in-scope callers use immutable protocol contracts."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk and no in-scope function impacted: only a caller's own misconfiguration yields garbage reads.",
+    "code_line": "src/libraries/ExposedStorageLib.sol:9-67",
+    "why": "Library read helper lacks extcodesize check; no protocol path affected."
+   },
+   "evidence_ask": "An in-scope contract reading through ExposedStorageLib from an attacker-influenced codeless address.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "A-S03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tick-search views return tick 0 for tickSpacing 0",
+    "victim": "off-chain caller",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "Caller-supplied invalid spacing to a view; PoolConfig.validate forbids spacing 0 for real pools."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: view-only result for an invalid input no pool can have.",
+    "code_line": "src/Core.sol:104-124; src/math/tickBitmap.sol:178-193",
+    "why": "Input-validation nit on views."
+   },
+   "evidence_ask": "A state-changing in-scope path reaching the search with spacing 0.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "A-S04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "Counts(B) overwritten to 1 by expandCapacity(X,3); positions.withdraw and router.swap on B's pool expectRevert(stdError.divisionError); LP principal >9 ETH frozen",
+    "victim": "LPs of the victim token's Oracle pool",
+    "amount": "LP principal ~10 ETH + B tokens frozen (all withdrawals and swaps revert)",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any address, no funds (gas ~22k per SSTORE x (k+1))",
+    "mocks_or_cheats": "victim token deployed at an address whose low 32 bits are 2; Oracle via deployCodeTo at call-point address",
+    "why": "Requires a victim token whose low 32 bits k are small enough to pay (k+1) SSTOREs (expandCapacity can be done over several txs); rare address shape, as with B-02's vanity requirement."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/Oracle.sol:213-231 (sstore(or(shl(32, token), i), 1)) and maybeInsertSnapshot division by count",
+    "why": "Same namespace collision as B-02 but the reverse direction gives a distinct, stronger impact: it freezes a pool and locks LP capital, which the README says in-scope extensions must never do ('The extensions in scope of the audit are not expected to be able to freeze a pool and lock deposited user capital')."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in known lists (Riley's slot-collision notes cover FlashAccountant, Incentives, RevenueBuybacks only).",
+   "notes": "Shares root cause with B-02/A-04/B-S09 (Oracle Counts and snapshot slots share one namespace); the orchestrator may group it with B-02. Reachability depends on the victim address's low 32 bits; B-D01 reasoned it infeasible on average but the test shows small-k tokens are attackable."
+  },
+  {
+   "id": "A-S05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "distinct order ids accepted for configs differing only in ignored bits",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "order owner",
+    "mocks_or_cheats": "none",
+    "why": "Owner's own order ids only."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "B-S01",
+    "shared_line": "src/types/orderKey.sol:44 (toOrderId hashes the raw config word)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/types/orderConfig.sol:22-26,51-60; src/types/orderKey.sol:44",
+    "why": "Same root cause as B-S01 (raw config word hashed into the id); both are QA-level."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "A-S06",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "rebased unclaimed proceeds lose 1 wei per increase",
+    "victim": "order owner",
+    "amount": "1 wei per update",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "Any sale-rate change."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk beyond rounding dust (1 wei per update, against the user).",
+    "code_line": "src/extensions/TWAMM.sol:232-240",
+    "why": "Rounding dust."
+   },
+   "evidence_ask": "A test showing the loss scales above a few wei per transaction.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "A-S07",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "fee rebase floor <=1 wei; full withdrawal with withFees=false zeroes fees",
+    "victim": "LP (own choice)",
+    "amount": "<=1 wei per rebase; uncollected fees on explicit withFees=false",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "LP's own parameter choice."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-03",
+    "shared_line": "src/Core.sol:430-432 (liquidityNext==0 branch zeroes feesPerLiquidityInsideLast)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Core.sol:430-438",
+    "why": "Fee-wipe half is the E-03 root cause; the rebase-floor half is <=1 wei dust."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "V12 lists 'Uncollected Fee Loss on Full Liquidity Removal'.",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "A-S08",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "maxLiquidity panics (division by zero) when bounds equal",
+    "victim": "depositor (own invalid input)",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "Needs tickLower == tickUpper which Core rejects for positions; reviewer notes unreachable."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: a revert on an invalid input.",
+    "code_line": "src/math/liquidity.sol:76-80,114-117",
+    "why": "Revert on invalid input."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "A-S09",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "liquidityDeltaToAmountDelta reverts when an amount exceeds int128.max",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "Needs >2^127 token units."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: SafeCast revert at unrealistic amounts.",
+    "code_line": "src/math/liquidity.sol:38-51",
+    "why": "Safe revert."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "A-S13",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "OracleLib returns 0 earliest snapshot for native token",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "Native token is the quote token of every Oracle pool."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: view-only convention for the quote token.",
+    "code_line": "src/libraries/OracleLib.sol:34-46",
+    "why": "By-design early return for the quote token."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "A-S14",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "fuzz: mainnet post-merge timestamps are never a multiple of 256",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "n/a",
+    "mocks_or_cheats": "none",
+    "why": "Not a vulnerability; a reachability bound on A-06."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "No asset or protocol function is affected; the item records a scope bound, not a defect.",
+    "code_line": "src/math/time.sol:34-40",
+    "why": "Informational bound used in A-06's ruling."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Kept as context for A-06 borderline."
+  },
+  {
+   "id": "B-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "Orders reports amountSold 162760416666666666 before start and 2162760416666666665 after end for 2e18 deposited",
+    "victim": "integrators/UIs reading amountSold",
+    "amount": "none (proceeds unaffected per claim)",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "order owner",
+    "mocks_or_cheats": "plain ERC20 mocks; TWAMM via deployCodeTo",
+    "why": "Any owner modifying an order before start."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: amountSold is a reported value no in-scope payout or accounting reads ('state handling, function incorrect as to spec').",
+    "code_line": "src/extensions/TWAMM.sol:249-262",
+    "why": "Wrong reported state only."
+   },
+   "evidence_ask": "An in-scope consumer (on-chain) that pays or limits based on amountSold.",
+   "no_test_can_change": null,
+   "eligibility_note": "Not in known lists.",
+   "notes": ""
+  },
+  {
+   "id": "B-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(_avgTick(),1000) before; after core.initializePool(evil,...) victim snapshot timestamp 0 and TWAP != 1000 (400)",
+    "victim": "Oracle consumers of the victim token's TWAP",
+    "amount": "victim TWAP average tick 1000 -> 400 with no trade",
+    "test_shows": "broken_core_accounting",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "anyone, no funds, one permissionless initializePool",
+    "mocks_or_cheats": "victim ERC20 mock placed with deployCodeTo at TUSD's real mainnet address; Oracle via deployCodeTo at call-point address; no vm.store",
+    "why": "Victim needs an address with 32 leading zero bits (real tokens such as TUSD exist)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/Oracle.sol Counts at sload(token), snapshots at (token<<32)|i (98-140, 165-181, 213-231)",
+    "why": "Permissionless corruption of the Oracle extension's price history for real tokens; the Oracle's function (TWAP provision) is impacted."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in README known issues, V12, 4naly3er or Riley (Riley's raw-slot note concerns RevenueBuybacks/Ownable).",
+   "notes": "Borderline: C-D01 found no in-scope on-chain consumer of the TWAP (only lens helpers), so impact is on external integrators. A-04 and B-S09 are duplicates; A-S04 shares the root cause with a freeze impact."
+  },
+  {
+   "id": "B-S01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "non-canonical config bits produce distinct order ids for the same economic order",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "order owner",
+    "mocks_or_cheats": "none",
+    "why": "Owner's own ids only; no shared state."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: no shared state is reached through alternate ids.",
+    "code_line": "src/types/orderConfig.sol:22-26,51-61; src/types/orderKey.sol:44-48",
+    "why": "Canonicalisation nit."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "B-S02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-03",
+    "shared_line": "src/Core.sol:428-431 (liquidityNext==0 zeroes fee snapshot)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Core.sol:428-431 (liquidityNext==0 zeroes fee snapshot)",
+    "why": "Same test and root cause as E-03."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "V12 lists 'Uncollected Fee Loss on Full Liquidity Removal'.",
+   "notes": ""
+  },
+  {
+   "id": "B-S03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "Position.fees truncates above uint128",
+    "victim": "LP with >2^128 fees",
+    "amount": "none realistic",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "Needs >2^128 units of fees for one position."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk at reachable magnitudes.",
+    "code_line": "src/types/position.sol:48-51",
+    "why": "Unreachable magnitude."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "B-S04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "order-change fee charged while pool liquidity is 0 is credited to nobody",
+    "victim": "order owner",
+    "amount": "the withdrawal fee on the refunded amount (pool fee rate)",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "Order decreased while pool has no active liquidity."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk beyond a fee the user already agreed to pay; no attacker gains.",
+    "code_line": "src/types/feesPerLiquidity.sol:20-28; src/Core.sol:241-246",
+    "why": "Core comment: 'If the extension calls this for a pool that does not exist, the fees are simply burned since liquidity is 0.' The same burn applies at zero liquidity."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "B-S05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "toSqrtRatio(x, roundUp) wraps to 0 for x > 2^256-4",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: no in-scope caller can reach the wrapping input.",
+    "code_line": "src/types/sqrtRatio.sol:59-99",
+    "why": "No caller passes such inputs (all bounded to <=2^192)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "B-S06",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "stableswap centre tick rounded toward zero to a multiple of 16",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: deterministic config packing chosen by the pool creator.",
+    "code_line": "src/types/poolConfig.sol:158-169",
+    "why": "Packing granularity; documented per reviewer."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "B-S07",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "drop owner refund succeeds before pending claims; claim then fails",
+    "victim": "prospective claimants of an unclaimed drop",
+    "amount": "unclaimed drop remainder",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "drop owner (funder of its own drop)",
+    "mocks_or_cheats": "none",
+    "why": "Only key.owner can refund (DropOwnerOnly)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets of another party are not at risk: unclaimed drop funds belong to the drop owner who funded them; claimants hold no entitlement until claim.",
+    "code_line": "src/Incentives.sol:45-71",
+    "why": "Owner reclaiming its own unclaimed incentive is documented trust in the drop owner."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Drop owner is not a README trusted role, so trusted-role ground not used. Test not opened; replay log PASS."
+  },
+  {
+   "id": "B-S09",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "B-02",
+    "shared_line": "src/extensions/Oracle.sol:163-175 (capacity read from sload(token) shared with snapshot slots)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/Oracle.sol:163-175 (capacity read from sload(token) shared with snapshot slots)",
+    "why": "Same slot-namespace root cause as B-02; the capacity effect matters only together with it."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "C-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertLt(pot, vowed); victim orders.collectProceeds expectRevert SavedBalanceOverflow (0x1293d6fa); assertGt(vowed,1e16)",
+    "victim": "innocent opposite-side (token1) TWAMM seller",
+    "amount": "victim's whole token0 proceeds (~0.0156-0.997e18) blocked by a 9-wei pot deficit",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user placing/cancelling ~20 crafted token0 orders",
+    "mocks_or_cheats": "real Core/TWAMM/Orders; TWAMM via deployCodeTo; plain ERC20 tokens",
+    "why": "No role needed; works on Ethereum mainnet."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": null,
+    "quote": "Riley 4.1: 'The remainingSellAmount is rounded up. This favors the user and doesn't follow the typical heuristic of rounding in favor of the protocol. No explicit issue was found relating to this behavior' - same rounding, but the audit records no issue, so not treated as known.",
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": true,
+    "ground": "severity",
+    "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "'not trivially recoverable' is not met: the deficit is a fixed few wei, and test_CS02_deficitFixedAndHealedByInflow (and P3 'rescued after a tiny token0 order') show any later token0 order deposit (1e15 or less) restores the pot and the victim then collects the full amount (assertEq(got, owed)). No tokens are lost beyond wei-level rounding.",
+    "code_line": "src/extensions/TWAMM.sol:302-316 (remainingSellAmount roundUp:true) and 365-375 (all-or-nothing updateSavedBalances(-purchasedAmount))",
+    "why": "Behaviour is real (D-S01's 'cross-side strand does not hold' is contradicted by this passing test), but the impact is a temporary, cheaply healed denial of proceeds collection."
+   },
+   "evidence_ask": "A test where the victim's proceeds stay uncollectable after a third party (or the victim) places a token0 order larger than the deficit, or where the griefer grows the deficit to a material amount at dust cost.",
+   "no_test_can_change": null,
+   "eligibility_note": "Underlying rounding noted in Riley 4.1 (no issue found); not in README known issues or V12.",
+   "notes": "Kept claim for the ceil-refund rounding group (A-05, F-04, D-S03, A-D01, F-D03, C-S01, C-S02). If the judge treats a stuck-until-someone-deposits state as Medium availability impact, this group upgrades to Medium; it is not High (no loss of funds)."
+  },
+  {
+   "id": "C-S01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "C-01",
+    "shared_line": "src/extensions/TWAMM.sol:365-375 (RevenueBuybacks.collect -> Orders.collectProceeds all-or-nothing)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:365-375 (RevenueBuybacks.collect -> Orders.collectProceeds all-or-nothing)",
+    "why": "Same root cause and same healing-by-inflow bound as C-01; victim is RevenueBuybacks instead of a user."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "C-S02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "C-01",
+    "shared_line": "src/extensions/TWAMM.sol:324-336,368-374"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:324-336,368-374",
+    "why": "This test is the severity bound of C-01 itself (deficit fixed and healed by inflow)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "C-S03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "token0 surplus >0 left in the pot after all proceeds collected",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: dust surplus retained by the pot, which is the intended rounding direction.",
+    "code_line": "src/extensions/TWAMM.sol:522-534",
+    "why": "Rounding in the protocol's favour; no one loses beyond dust."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test read (P1Pot.t.sol); replay log PASS."
+  },
+  {
+   "id": "D-D04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "startPayments records 0 for a short-return balanceOf; completePayments credits the entire Core balance of that token",
+    "victim": "LPs of pools using that non-standard token",
+    "amount": "entire Core balance of that token",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any locker",
+    "mocks_or_cheats": "crafted non-standard token whose balanceOf returns success with <32 bytes",
+    "why": "Requires a token with non-standard balanceOf return data."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": true,
+    "quote": "README 'Non-Standard EIP-20 Assets': 'Tokens that have non-standard behavior e.g. allow for arbitrary calls may not be used safely in the system.' ... 'Any issues related to non-standard tokens should only affect the pools that use the token, i.e. those pools can never become insolvent in the other token due to non-standard behavior in one token.'",
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Medium",
+    "severity_borderline": false,
+    "ground": "known-issue",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/base/FlashAccountant.sol startPayments (tokenBalance = mload * and(gt(returndatasize,0x1f), success))",
+    "why": "README Publicly known issues: 'Tokens that have non-standard behavior e.g. allow for arbitrary calls may not be used safely in the system.' and 'Any issues related to non-standard tokens should only affect the pools that use the token'. The harm is confined to the non-standard token's own balance, exactly the accepted scope."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": "README: 'Tokens that have non-standard behavior ... may not be used safely in the system.'",
+   "eligibility_note": "Riley 3.1.1 (fixed) is the reverting-call variant; this short-return residual is the README's non-standard-token class.",
+   "notes": "Test not opened; replay log PASS. Would stay valid only with a widely used standard token that short-returns under gas pressure (none shown)."
+  },
+  {
+   "id": "D-S03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "C-01",
+    "shared_line": "src/extensions/TWAMM.sol:302-316; src/Core.sol SavedBalanceOverflow"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:302-316; src/Core.sol SavedBalanceOverflow",
+    "why": "Same ceil-refund rounding root cause as C-01; same test as A-05."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "E-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(bu.delta0(),0); assertEq(victim.balance,0); assertEq(tB.balanceOf(victim),0); assertEq(core balance increase, 1 ether, '1 ETH sits in Core uncredited'); refundNativeToken recovers nothing",
+    "victim": "native-ETH swapper using a price limit",
+    "amount": "1 ETH (whole msg.value) per affected swap",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "front-runner (optional) or natural price at limit",
+    "mocks_or_cheats": "real Core/Router/Positions; plain ERC20 token1",
+    "why": "Front-runner swaps with the same limit to land exactly on it (shown in test), or the victim's earlier limit swap ended there; victim uses threshold <= 0."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": false,
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Core.sol swap no-op early return skips _updatePairDebtWithNative; src/Router.sol:133-146 refund only when delta0 != 0",
+    "why": "Victim's ETH is irrecoverably absorbed by Core with no owner; conditional on price == limit and threshold <= 0 (stated assumptions)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in V12, README known issues or Riley.",
+   "notes": "Attacker gains nothing (griefing), hence Medium not High. E-S05 and F-S12 are the same root cause."
+  },
+  {
+   "id": "E-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "unwrap succeeds at block.timestamp == UNLOCK_TIME",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: 'function incorrect as to spec' by one second.",
+    "code_line": "src/TokenWrapper.sol (if (block.timestamp < UNLOCK_TIME) revert TooEarly())",
+    "why": "One-second doc/code mismatch."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "E-03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertGt(f0,0); assertGt(f1,0); withdraw(..., withFees=false); assertEq(c0,0,'fees token0 gone'); assertEq(c1,0); fees remain in Core",
+    "victim": "LP who withdraws with withFees=false",
+    "amount": "the position's accrued uncollected fees",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none (LP's own explicit parameter)",
+    "mocks_or_cheats": "real contracts",
+    "why": "Requires the LP to pass withFees=false; the default withdraw path collects fees first."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets are only lost through the owner's own explicit withFees=false choice; no attacker path or external party causes it.",
+    "code_line": "src/Core.sol:428-432; src/base/BasePositions.sol:120-133",
+    "why": "User-chosen parameter discards own fees."
+   },
+   "evidence_ask": "A path where a third party or a default call discards someone else's fees.",
+   "no_test_can_change": null,
+   "eligibility_note": "V12 lists 'Uncollected Fee Loss on Full Liquidity Removal' (same root cause) -> ineligible for awards per README; not a ground here.",
+   "notes": "Kept claim for B-S02, E-S07, A-S07."
+  },
+  {
+   "id": "E-04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "getPositionFeesAndLiquidity returns ~2^128-1 fees vs real 0.034/0.003 for non-full-range stableswap",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: view result only; actual collection uses isStableswap correctly.",
+    "code_line": "src/base/BasePositions.sol getPositionFeesAndLiquidity (isFullRange vs isStableswap)",
+    "why": "View-only wrong value; Core.collectFees pays correctly."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Riley 3.4.3 is the same pattern in MEVCapture (fixed); different location.",
+   "notes": "Test not opened (claim and notes-e consistent); replay log PASS."
+  },
+  {
+   "id": "E-05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "Transfer event emitted with spender as from",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: event/off-chain indexing issue.",
+    "code_line": "src/TokenWrapper.sol transferFrom emit Transfer(msg.sender,...)",
+    "why": "Event field wrong."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "E-S01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "refundNativeToken sends the contract's whole ETH balance to any caller",
+    "victim": "user who left ETH in the periphery outside a multicall",
+    "amount": "ETH the user over-sent",
+    "test_shows": "loss_of_funds",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any caller",
+    "mocks_or_cheats": "none",
+    "why": "Needs a user to send excess ETH outside a multicall ending in refundNativeToken."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets are only at risk after the user's own mistake (ETH left outside a multicall); natspec: 'Allows callers to recover ETH that was sent for transient payments but not fully consumed'.",
+    "code_line": "src/base/PayableMulticallable.sol:21-29",
+    "why": "Periphery holds no user ETH between calls by design; stray ETH is user error."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "V12 'Stuck Ether Due to Unused Payable Modifier' is adjacent.",
+   "notes": "Kept claim for F-S03, S1-S04, E-S02, N-notes-s1.md:4. Test not opened."
+  },
+  {
+   "id": "E-S02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-S01",
+    "shared_line": "src/Router.sol:106-110,141 / BasePositions.sol:301 (native pay from address(this).balance)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Router.sol:106-110,141 / BasePositions.sol:301 (native pay from address(this).balance)",
+    "why": "Same root: periphery ETH balance is shared and not tied to msg.value; only ETH left behind by another user's mistake is at stake."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "E-S04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "withdrawAndRoll reverts when one token is unconfigured",
+    "victim": "protocol revenue (fees stay in Positions)",
+    "amount": "none (fees remain withdrawable by owner)",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "anyone (permissionless trigger)",
+    "mocks_or_cheats": "none",
+    "why": "Behaviour matches the function's natspec."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "intended-design",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/PositionsOwner.sol:45-55",
+    "why": "Function natspec: '@dev Both tokens must be configured for buybacks in the buybacks contract'; only the inline comment ('at least one') is stale."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Comment issue only (QA)."
+  },
+  {
+   "id": "E-S05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-01",
+    "shared_line": "src/Core.sol:541 (swap no-op branch skips _updatePairDebtWithNative)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Core.sol:541 (swap no-op branch skips _updatePairDebtWithNative)",
+    "why": "Same root cause as E-01 (plus an updatePosition zero-delta variant no in-scope caller sends value to)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "E-S06",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "Router native swap through zero liquidity reverts DebtsNotZeroed",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: the transaction reverts and the user keeps the ETH.",
+    "code_line": "src/Router.sol:133-146",
+    "why": "Revert only; no funds lost."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "E-S07",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-03",
+    "shared_line": "src/Core.sol:393-398,430-432"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Core.sol:393-398,430-432",
+    "why": "Same root cause as E-03."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "V12 'Uncollected Fee Loss on Full Liquidity Removal'.",
+   "notes": ""
+  },
+  {
+   "id": "E-S08",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "transferFrom to address(0) credits address(0); event uses spender as from",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: tokens sent to address(0) by an approved spender's own choice; event mismatch.",
+    "code_line": "src/TokenWrapper.sol:111,148-152",
+    "why": "ERC20 edge-case inconsistency; spender's own approved transfer."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "E-S09",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "self-transfer emits Transfer with no balance change",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk.",
+    "code_line": "src/TokenWrapper.sol:96-117",
+    "why": "Standard ERC20 semantics."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "V12 lists 'Self-Transfer Balance Invariant Violation'.",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "E-S11",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "setExtraData writes to non-existent positions",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: no other party's state is reachable.",
+    "code_line": "src/Core.sol:451-460",
+    "why": "Slot keyed by msg.sender: caller writes only its own namespace."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "V12 lists 'Unrestricted extraData Writing for Non-Existent Positions'.",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "E-S12",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "mint to a contract without ERC721 receiver succeeds",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: the minter receives its own NFT.",
+    "code_line": "src/base/BaseNonfungibleToken.sol:121-124",
+    "why": "Minter mints to itself (msg.sender)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "V12 lists 'ERC721Receiver Check Bypass in mint Function'.",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "E-S13",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "burned NFT re-minted by original minter controls the remaining position",
+    "victim": "holder who burns an NFT that still has liquidity",
+    "amount": "the position left behind",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "original minter",
+    "mocks_or_cheats": "none",
+    "why": "Requires the holder to burn a non-empty position."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": true,
+    "quote": "Riley 4.1: 'If a BaseNonfungibleToken NFT is burned, it can be re-minted by the original minter. This behavior is already documented in the code comments.'",
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "known-issue",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/base/BaseNonfungibleToken.sol:128-136",
+    "why": "Documented in code ('The same ID can be recreated by the original minter by reusing the salt.') and listed in the cited prior audit's known behaviours."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": "Riley 4.1 known behaviour (quoted).",
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "E-S15",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "withdrawal protocol fee computed with fee / DENOMINATOR integer division",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: protocol fee rounding of negligible magnitude (owner-configured denominator).",
+    "code_line": "src/Positions.sol:63-67",
+    "why": "Truncation of a 0.64 fixed-point fee fraction is negligible; pools with fee < denominator have fee < ~denominator/2^64."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "E-S18",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "TokenWrapper coreBalance not decremented when Core sends wrapper out",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any locker",
+    "mocks_or_cheats": "none",
+    "why": "As described."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": true,
+    "quote": "Riley 4.1: 'The transient coreBalance within the TokenWrapper is never decremented. ... While this can grow coreBalance, an overflow does not appear feasible, and even if it were, it does not clearly lead to an exploit.'",
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "known-issue",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/TokenWrapper.sol:56,109-111,148-149",
+    "why": "Prior audit known behaviour, same root cause; reviewer E also found the withdraw-to-Core path nets to zero debt."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": "Riley 4.1 known behaviour (quoted).",
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "F-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertGt(attackerFees, honestControl*8/10, 'attacker takes >80% of the MEV fee'); assertLt(honestAttacked, honestControl/5); assertGt(p1,0,'attacker profit')",
+    "victim": "in-range LPs of a MEVCapture pool at swap time",
+    "amount": "~80-98.5% of the swap's MEV extra fee",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any LP adding a concentrated position after the swap in the same block",
+    "mocks_or_cheats": "real Core/MEVCapture (deployCodeTo at call-point address); plain ERC20 tokens",
+    "why": "Same-block position after the swap; beforeUpdatePosition skips accumulation when lastUpdateTime == block.timestamp."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": false,
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/MEVCapture.sol:96-120 ('Prevents new liquidity from collecting on fees' / lastUpdateTime guard)",
+    "why": "Code comment states intent to prevent new liquidity collecting these fees; it fails within the block, letting an attacker capture fees earned by others (loss of yield, material)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in V12, README known issues or Riley (3.2.1 is a different root cause).",
+   "notes": "C-D02/D-D03 confirm F-03 adds nothing to it."
+  },
+  {
+   "id": "F-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "A-01",
+    "shared_line": "src/extensions/TWAMM.sol:235-239 (snapshot written 0 when saleRateNext == 0)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:235-239 (snapshot written 0 when saleRateNext == 0)",
+    "why": "Same root cause and same harm as A-01 (A-01 also has a collect-first control)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "F-03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "outsider calls beforeUpdatePosition/beforeCollectFees successfully",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: reachable behaviour equals the public accumulatePoolFees.",
+    "code_line": "src/extensions/MEVCapture.sol:97-102",
+    "why": "Hooks only call the public accumulatePoolFees."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Riley 3.2.1 fixed the same guard on beforeInitializePool.",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "F-04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "C-01",
+    "shared_line": "src/extensions/TWAMM.sol:302-316"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:302-316",
+    "why": "Same ceil-refund vs floored-execution root cause as C-01."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "F-D03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "C-01",
+    "shared_line": "src/extensions/TWAMM.sol:365-375"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:365-375",
+    "why": "Same chain and same test as A-D01, which duplicates C-01."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "F-S01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "MEVCapture.handleForwardData charges extra fee on a foreign pool key; fee stuck",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk for anyone but the caller who forwards a foreign pool to MEVCapture (self-harm).",
+    "code_line": "src/extensions/MEVCapture.sol:177-256",
+    "why": "Only the forwarding locker's own swap is affected."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "F-S02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "B-01",
+    "shared_line": "src/extensions/TWAMM.sol:248-266"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/TWAMM.sol:248-266",
+    "why": "Same root cause as B-01."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "F-S03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-S01",
+    "shared_line": "src/base/PayableMulticallable.sol:25-29"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/base/PayableMulticallable.sol:25-29",
+    "why": "Same root cause as E-S01."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "V12 'Stuck Ether' adjacent.",
+   "notes": ""
+  },
+  {
+   "id": "F-S04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "TWAP average tick rounds toward zero for negative averages",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: off-chain lens rounding.",
+    "code_line": "src/lens/PriceFetcher.sol:105,158; src/lens/ERC7726.sol:101",
+    "why": "1-tick rounding in lens helpers."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "F-S05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "MEV fee does not depend on priority fee",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: 'issues with comments'.",
+    "code_line": "src/interfaces/extensions/IMEVCapture.sol:11; src/extensions/MEVCapture.sol:41",
+    "why": "NatSpec mismatch."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "F-S06",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "Oracle rejects non-full-range; error NatSpec stale",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: 'issues with comments'.",
+    "code_line": "src/interfaces/extensions/IOracle.sol:19",
+    "why": "NatSpec mismatch."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "F-S07",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "getAvailableHistoricalPeriodAverages reverts instead of returning empty",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: off-chain lens revert.",
+    "code_line": "src/lens/PriceFetcher.sol:219-224",
+    "why": "Lens revert."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "F-S08",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "getRealizedVolatilityOverPeriod overflows uint32 for huge windows",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: off-chain lens revert.",
+    "code_line": "src/lens/PriceFetcher.sol:258",
+    "why": "Lens revert at extreme inputs."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "F-S11",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "TWAP before latest snapshot reverts while capacity is 1",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: history depth is a configurable, permissionless setting.",
+    "code_line": "src/extensions/Oracle.sol:128-135,173",
+    "why": "Default capacity; anyone can expandCapacity."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "F-S12",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-01",
+    "shared_line": "src/Core.sol swap no-op branch"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Core.sol swap no-op branch",
+    "why": "Same root cause as E-01; E-01 has the stronger end-to-end Router test."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "F-S13",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "same-block reversal swap pays much less MEV fee",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: fee-design property; LPs still receive the fee for net movement.",
+    "code_line": "src/extensions/MEVCapture.sol:212-215",
+    "why": "Fee keyed to tick distance from block start."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "F-S14",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "exact-out swap reverts when extra fee approaches 100%",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: the swap reverts; user can split or use exact-in.",
+    "code_line": "src/extensions/MEVCapture.sol:224,232",
+    "why": "Revert at extreme price moves."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "G-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "getQuoteData([healthy, empty], 0) reverts Panic(0x01) when a pool's tick is MIN_TICK-1; window 1 succeeds",
+    "victim": "off-chain quoting callers",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user (1-wei swap on an empty pool)",
+    "mocks_or_cheats": "real contracts",
+    "why": "Reachable cheaply but only affects an eth_call lens."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: view-only lens revert; caller can use window >= 1 or drop the pool.",
+    "code_line": "src/lens/QuoteDataFetcher.sol getQuoteData / _getInitializedTicksInRange assert",
+    "why": "Off-chain DoS of a lens batch."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "G-S01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "getInitializedTicksInRange never terminates for fromTick < MIN_TICK",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: view helper, invalid input.",
+    "code_line": "src/lens/QuoteDataFetcher.sol:101-127,146",
+    "why": "Direct-caller view helper with invalid input."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "G-S02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "getInitializedTicksInRange does not return for stableswap keys",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: view helper.",
+    "code_line": "src/lens/QuoteDataFetcher.sol:108-114",
+    "why": "Direct-caller view helper; getQuoteData avoids this path."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "G-S03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "TWAMMDataFetcher returns fabricated state for non-TWAMM / uninitialized keys",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: off-chain lens.",
+    "code_line": "src/lens/TWAMMDataFetcher.sol:64-70",
+    "why": "Wrong key in, garbage out."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "G-S04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "getQuoteData gas grows linearly with initialized ticks",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: eth_call gas only.",
+    "code_line": "src/lens/QuoteDataFetcher.sol:112-127",
+    "why": "Caller-chosen window."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "G-S05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "TokenDataFetcher drops reverting balances and non-32-byte allowances",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: off-chain lens.",
+    "code_line": "src/lens/TokenDataFetcher.sol:36-58",
+    "why": "Best-effort lens."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "G-S06",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "one gas-burning token makes the whole TokenDataFetcher call fail",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: off-chain lens.",
+    "code_line": "src/lens/TokenDataFetcher.sol:30-61",
+    "why": "Caller-chosen token list."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "N-notes-f.md:8",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "D-D04",
+    "shared_line": "src/base/FlashAccountant.sol startPayments short-return balance"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/base/FlashAccountant.sol startPayments short-return balance",
+    "why": "Same item and same test as D-D04 (which is itself a README known issue)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "N-notes-s1.md:1",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "S1-01",
+    "shared_line": "src/Router.sol:95-120 (single-swap branch: threshold check only, no full-fill check)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Router.sol:95-120 (single-swap branch: threshold check only, no full-fill check)",
+    "why": "Same root cause and same test as S1-01."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "proof_file says tests/P3/P3Router.t.sol but test_S1_01_exactOutPartialFillBypassesSlippageThreshold lives in tests/S1/S1Review.t.sol (replay log PASS)."
+  },
+  {
+   "id": "N-notes-s1.md:13",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "S1-01",
+    "shared_line": "src/Router.sol:95-120"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Router.sol:95-120",
+    "why": "Same root cause; its test (all single-hop overloads under-deliver) is weaker than S1-01's sandwich test."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "N-notes-s1.md:2",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "S1-01",
+    "shared_line": "src/Router.sol:95-120"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Router.sol:95-120",
+    "why": "Benign under-delivery case of the S1-01 root cause."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "proof_file says tests/P3/P3Router.t.sol but test_S1_S01_exactOutSilentlyUnderDelivers lives in tests/S1/S1Review.t.sol."
+  },
+  {
+   "id": "N-notes-s1.md:3",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "S1-S02",
+    "shared_line": "src/Router.sol RouteNode overload isToken1 = token1 == token"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Router.sol RouteNode overload isToken1 = token1 == token",
+    "why": "Same item and test as S1-S02."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "N-notes-s1.md:4",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-S01",
+    "shared_line": "src/base/PayableMulticallable.sol:25-29"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/base/PayableMulticallable.sol:25-29",
+    "why": "Same root cause as E-S01 (same test as S1-S04)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "N-notes-s1.md:5",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "S1-S05",
+    "shared_line": "src/TokenWrapper.sol approve"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/TokenWrapper.sol approve",
+    "why": "Same item and test as S1-S05."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "N-notes-s1.md:6",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-S08",
+    "shared_line": "src/TokenWrapper.sol transferFrom"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/TokenWrapper.sol transferFrom",
+    "why": "Same root cause as E-S08 (same test as S1-S06)."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "N-notes-s1.md:7",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "S1-S07",
+    "shared_line": "src/TokenWrapper.sol name/symbol/decimals"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/TokenWrapper.sol name/symbol/decimals",
+    "why": "Same item and test as S1-S07."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "N-notes-s1.md:8",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "S1-S08",
+    "shared_line": "tokenURI / RevenueBuybacks.receive"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "tokenURI / RevenueBuybacks.receive",
+    "why": "Same item and test as S1-S08."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "S1-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "control gets exactly 100e18; attacked: assertLt(got1,1e10,'victim received dust'); assertGt(paid0,90e18); assertLe(paid0,105e18,'threshold check passed'); assertGt(d0,90e18,'attacker token0 profit')",
+    "victim": "exact-out single-hop swapper relying on calculatedAmountThreshold",
+    "amount": "~96.22e18 token0 paid for 8,999,999 wei token1; attacker +95.2e18 token0",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "sandwicher (front-run + back-run, dust position)",
+    "mocks_or_cheats": "real Router/Core/Positions; plain ERC20 tokens",
+    "why": "Victim uses the default (0) or a loose sqrtRatioLimit, the common Router usage; attacker orders txs around it."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "High",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Router.sol:95-120 (single-swap branch checks only amountCalculated vs threshold; multihop has PartialSwapsDisallowed at 202-205)",
+    "why": "An exact-output swap with a max-input bound should deliver the output or revert; the single-hop path accepts a partial fill, so the threshold no longer protects price and the attacker steals almost the whole max input."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in README known issues, V12, 4naly3er or Riley.",
+   "notes": "Claimed Medium; the test shows direct theft from a user using the documented slippage parameter, which meets the High text. Borderline because it relies on the victim leaving sqrtRatioLimit at default/loose. Kept claim for S1-S01 and N-notes-s1.md:1,:2,:13."
+  },
+  {
+   "id": "S1-S01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "S1-01",
+    "shared_line": "src/Router.sol:95-120"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/Router.sol:95-120",
+    "why": "Same root cause (no full-fill check on CALL_TYPE_SINGLE_SWAP); S1-01 shows the exploit."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "S1-S02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "RouteNode overload treats a foreign token as token0",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk for anyone but the caller's own malformed input.",
+    "code_line": "src/Router.sol RouteNode swap overload",
+    "why": "Caller-only harm from a wrong token argument."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "S1-S04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-S01",
+    "shared_line": "src/base/PayableMulticallable.sol:25-29"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/base/PayableMulticallable.sol:25-29",
+    "why": "ETH attached to payable burn/mint is user error swept via the E-S01 root cause."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "V12 'Stuck Ether Due to Unused Payable Modifier'.",
+   "notes": ""
+  },
+  {
+   "id": "S1-S05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "approve accepts zero/Core spender; plain overwrite",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: standard ERC20 behaviour.",
+    "code_line": "src/TokenWrapper.sol approve",
+    "why": "Standard ERC20 approve semantics."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "S1-S06",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "see test",
+    "victim": "n/a",
+    "amount": "n/a",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "real contracts; plain ERC20 test tokens",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "E-S08",
+    "shared_line": "src/TokenWrapper.sol transferFrom"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/TokenWrapper.sol transferFrom",
+    "why": "Same root cause as E-S08."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "S1-S07",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "name/symbol/decimals revert for underlying without metadata",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: view reverts.",
+    "code_line": "src/TokenWrapper.sol metadata views",
+    "why": "Optional ERC20 metadata."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  },
+  {
+   "id": "S1-S08",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "tokenURI has no existence check; doc mismatch",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none",
+    "mocks_or_cheats": "none",
+    "why": "reachable as described"
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": null,
+    "sources_checked": [
+     "contest-README.md Publicly known issues",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (findings + 4.1 Known Risks)",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. [C4 text FROM MEMORY per judging-rules.md]",
+    "condition_unmet": "Assets not at risk: 'issues with comments'.",
+    "code_line": "src/base/BaseNonfungibleToken.sol tokenURI",
+    "why": "Doc/view nit."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Test not opened; replay log PASS."
+  }
+ ],
+ "drops": [
+  {
+   "id": "A-D02",
+   "v4_ruling": "lead-breach",
+   "why": "Argued away (minLiquidity bounds loss) with no recorded test attempt.",
+   "observation": "Related oddity is proven by claim A-02 (deposit pays 1.2266e18 vs maxAmount1 1e18 when the price moves inside the lock); no sandwich test exists."
+  },
+  {
+   "id": "A-D03",
+   "v4_ruling": "drop-stands",
+   "why": "P3Twamm.t.sol A-D03 test (computeNextSqrtRatio stays valid and within bounds for extreme inputs) observed no wrong behaviour; also explored in Riley 4.1 ('TWAMM pools could become stuck if _executeVirtualOrdersFromWithinLock() reverts ... No concrete way to trigger such a revert was found').",
+   "observation": "none"
+  },
+  {
+   "id": "A-D04",
+   "v4_ruling": "no-oddity",
+   "why": "Hypothesis checked: project ships an all-ticks test; no counterexample.",
+   "observation": "none"
+  },
+  {
+   "id": "A-D05",
+   "v4_ruling": "drop-stands",
+   "why": "known-issue, same root cause: Riley 4.1: 'it may seem possible to construct a Merkle tree that includes a carefully chosen index whose bitmap slot collides with storage from another drop ... So this idea does not appear to be exploitable.'",
+   "observation": "none"
+  },
+  {
+   "id": "A-D06",
+   "v4_ruling": "no-oddity",
+   "why": "Shown impossible by algebra: limitSpecified <= floor(A(1-f)) so ceil(limitSpecified/(1-f)) <= A.",
+   "observation": "none"
+  },
+  {
+   "id": "A-S02",
+   "v4_ruling": "drop-stands",
+   "why": "Docs-only; P1Pot test_AS02_revenueBuybacksLibStateIsCorrect shows RevenueBuybacksLib.state returns the right state (no wrong behaviour). Riley 3.5.1 fixed the header only.",
+   "observation": "natspec copied from OracleLib on the function comments (QA comment issue)"
+  },
+  {
+   "id": "A-S10",
+   "v4_ruling": "no-oddity",
+   "why": "Dead code (unused helpers/errors) has no runtime behaviour to test.",
+   "observation": "none"
+  },
+  {
+   "id": "A-S11",
+   "v4_ruling": "drop-stands",
+   "why": "known-issue, same root cause: Riley 4.1: 'Some assembly blocks are marked as memory-safe even though they technically violate memory-safe constraints ... it's unlikely that these code snippet would cause unexpected behavior since they immediately revert.'",
+   "observation": "none"
+  },
+  {
+   "id": "A-S12",
+   "v4_ruling": "lead-breach",
+   "why": "Silent uint112 truncation of amountSold argued away (needs >2^112 units) with no test; B-D02 reasons the same.",
+   "observation": "amountSold is already shown wrong by claim B-01 (pre-start accrual), truncation itself untested"
+  },
+  {
+   "id": "B-D01",
+   "v4_ruling": "lead-breach",
+   "why": "Argued infeasible on average gas, with no test; the reverse collision is in fact reachable for victim addresses with small low 32 bits.",
+   "observation": "Claim A-S04 test: expandCapacity(X,3) overwrites victim Counts and freezes the victim's Oracle pool (withdraw/swap revert divisionError)."
+  },
+  {
+   "id": "B-D02",
+   "v4_ruling": "no-oddity",
+   "why": "Checked: bogus additions bounded by saleRate*2^32>>32 < 2^112; createOrderState masks so no other field is written.",
+   "observation": "none"
+  },
+  {
+   "id": "B-D03",
+   "v4_ruling": "drop-stands",
+   "why": "Fuzzed over amplification 0-26 and centre ticks: bounds always correct.",
+   "observation": "none"
+  },
+  {
+   "id": "B-D04",
+   "v4_ruling": "no-oddity",
+   "why": "Prior audit 3.1.2 marked fixed; poolPositionsSlot double-hash verified.",
+   "observation": "none"
+  },
+  {
+   "id": "B-D05",
+   "v4_ruling": "no-oddity",
+   "why": "Wrap needs fees/liquidityNext near 2^128 per unit of liquidity; rounding is down against the LP by <=1 wei.",
+   "observation": "none"
+  },
+  {
+   "id": "B-S08",
+   "v4_ruling": "lead-with-observation",
+   "why": "Seen with a test; truncation is a real input-handling defect, argued away as self-harm.",
+   "observation": "Orders.increaseSellAmount truncates computeSaleRate to uint112 inside unchecked before the maxSaleRate check (invalid input accepted silently; user charged for the smaller rate). QA at most."
+  },
+  {
+   "id": "B-S10",
+   "v4_ruling": "drop-stands",
+   "why": "Test shows a dirty-bit pool key hashes to an uninitialised pool and reverts PoolNotInitialized; no wrong behaviour.",
+   "observation": "none"
+  },
+  {
+   "id": "C-D01",
+   "v4_ruling": "no-oddity",
+   "why": "Checked every in-scope Oracle TWAP consumer: only off-chain lens helpers; RevenueBuybacks uses no oracle.",
+   "observation": "none (bounds B-02's impact)"
+  },
+  {
+   "id": "C-D02",
+   "v4_ruling": "no-oddity",
+   "why": "accumulatePoolFees is idempotent per block and F-01 triggers it anyway; the missing guard adds no power.",
+   "observation": "none"
+  },
+  {
+   "id": "C-D03",
+   "v4_ruling": "no-oddity",
+   "why": "Restates E-01's stated condition; no new impact.",
+   "observation": "none"
+  },
+  {
+   "id": "D-D01",
+   "v4_ruling": "no-oddity",
+   "why": "Restates A-06; also checked that a past startTime does not reproduce it.",
+   "observation": "none"
+  },
+  {
+   "id": "D-D02",
+   "v4_ruling": "no-oddity",
+   "why": "Restates A-02; sandwich gives the depositor proportional liquidity, no value transfer.",
+   "observation": "none"
+  },
+  {
+   "id": "D-D03",
+   "v4_ruling": "no-oddity",
+   "why": "Restates F-01 (F-14).",
+   "observation": "none"
+  },
+  {
+   "id": "D-S01",
+   "v4_ruling": "drop-stands",
+   "why": "Its own test (test_explore_crossSideStrand, 5 over-refunds) observed no strand.",
+   "observation": "Note: its general conclusion is contradicted by claim C-01, whose passing test strands the token1 seller with 20 crafted orders (9-wei deficit); the issue is handled under C-01."
+  },
+  {
+   "id": "D-S02",
+   "v4_ruling": "drop-stands",
+   "why": "Test test_sound_roundingDeficitDoesNotBrickPool observed no pool brick; partial cancel works.",
+   "observation": "none"
+  },
+  {
+   "id": "E-D01",
+   "v4_ruling": "no-oddity",
+   "why": "Reasoned: MEVCaptureRouter sends value via Core.receive after the forward, so a no-op swap reverts DebtsNotZeroed rather than losing ETH.",
+   "observation": "none"
+  },
+  {
+   "id": "E-D02",
+   "v4_ruling": "no-oddity",
+   "why": "Worked the net-settlement case by hand; Core debts net to zero.",
+   "observation": "none"
+  },
+  {
+   "id": "E-D03",
+   "v4_ruling": "no-oddity",
+   "why": "isTimeValid caps endTime < now + 2^32, so the uint32 cast cannot truncate.",
+   "observation": "none"
+  },
+  {
+   "id": "E-D04",
+   "v4_ruling": "no-oddity",
+   "why": "floor(floor(f*2^128/L)*L/2^128) <= f: rounds against the LP.",
+   "observation": "none"
+  },
+  {
+   "id": "E-S03",
+   "v4_ruling": "lead-with-observation",
+   "why": "Fuzz test observed dust left behind.",
+   "observation": "testFuzz_seen_saleRateDust: amount - computeAmountFromSaleRate(computeSaleRate(amount,d),d,true) <= d/2^32 + 1 wei of ETH left in Orders per increaseSellAmount, sweepable via refundNativeToken (dust, QA)."
+  },
+  {
+   "id": "E-S10",
+   "v4_ruling": "lead-breach",
+   "why": "Argued away as trusted owner / info with no test of its own.",
+   "observation": "Owner-only withdrawProtocolFees is payable; any ETH sent would be sweepable via refundNativeToken (E-S01 test shows the sweep). V12 'Stuck Ether' item is eligibility only."
+  },
+  {
+   "id": "E-S14",
+   "v4_ruling": "lead-breach",
+   "why": "Truncation to 192 bits argued infeasible (~2^96 work) with no test; no practical test can produce a collision.",
+   "observation": "none recorded"
+  },
+  {
+   "id": "E-S16",
+   "v4_ruling": "lead-breach",
+   "why": "Argued away as owner-configured (RevenueBuybacks Owner 'Can configure buyback rules') with no test.",
+   "observation": "none recorded; if claimed it would fall to the trusted-role ground"
+  },
+  {
+   "id": "E-S17",
+   "v4_ruling": "drop-stands",
+   "why": "known-issue, same root cause: Riley 4.1: 'The Incentives contract tracks claims using bitmap storage slots derived from dropId and index ... So this idea does not appear to be exploitable.'",
+   "observation": "none"
+  },
+  {
+   "id": "F-D01",
+   "v4_ruling": "drop-stands",
+   "why": "known-issue, same root cause (non-standard token return data): README 'Tokens that have non-standard behavior e.g. allow for arbitrary calls may not be used safely in the system.' ... 'Any issues related to non-standard tokens should only affect the pools that use the token'.",
+   "observation": "Replayed as claim D-D04 (short return credits the whole Core balance of that token)."
+  },
+  {
+   "id": "F-D02",
+   "v4_ruling": "no-oddity",
+   "why": "All inputs bounded to 128 bits; overflow needs 2^128 iterations.",
+   "observation": "none"
+  },
+  {
+   "id": "F-D04",
+   "v4_ruling": "no-oddity",
+   "why": "beforeSwap snapshots at block.timestamp first, so a same-block tick cannot enter the cumulative.",
+   "observation": "none"
+  },
+  {
+   "id": "F-S09",
+   "v4_ruling": "lead-breach",
+   "why": "Revert near extreme ticks argued away with no test.",
+   "observation": "none recorded (lens revert at ticks ~+-88.7M; QA at most)"
+  },
+  {
+   "id": "F-S10",
+   "v4_ruling": "lead-breach",
+   "why": "Argued that no real token lives below 2^128, with no test.",
+   "observation": "Contradicted by claim B-02, which reproduces the collision against TUSD's real address 0x0000000000085d47..."
+  },
+  {
+   "id": "G-D01",
+   "v4_ruling": "drop-stands",
+   "why": "Fuzz and e2e tests (testFuzz_G_validity_monotone, test_G_twamm_getPoolState_complete_over_time) found all pending times present.",
+   "observation": "none"
+  },
+  {
+   "id": "G-D02",
+   "v4_ruling": "drop-stands",
+   "why": "Tested with negative ticks and deltas: values cleaned on struct write/ABI encode.",
+   "observation": "none"
+  },
+  {
+   "id": "G-D03",
+   "v4_ruling": "no-oddity",
+   "why": "ExposedStorage.sload returns raw words; decoding offset correct (e2e test).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-c.md:16",
+   "v4_ruling": "no-oddity",
+   "why": "Integrity/memory statement, not an oddity or a dismissal.",
+   "observation": "none"
+  },
+  {
+   "id": "?-D01",
+   "v4_ruling": "drop-stands",
+   "why": "known-issue, same root cause: Riley 4.1: 'If a BaseNonfungibleToken NFT is burned, it can be re-minted by the original minter. This behavior is already documented in the code comments.'",
+   "observation": "test_S1_S03 passes (re-mint inherits position) - same as claim E-S13."
+  },
+  {
+   "id": "?-D02",
+   "v4_ruling": "lead-breach",
+   "why": "192-bit salt truncation argued infeasible (2^96 work) with no test; same as E-S14.",
+   "observation": "none recorded"
+  },
+  {
+   "id": "?-D03",
+   "v4_ruling": "no-oddity",
+   "why": "id = keccak(msg.sender, salt, chainid, this): another sender cannot occupy the id; self-collision only reverts.",
+   "observation": "none"
+  }
+ ],
+ "notes": [
+  {
+   "id": "N-notes-a.md:25",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: exp2 constants all equal 2^(2^-k) * 2^128 within 2 wei (python Decimal check over the 64 constants).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:26",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: SqrtRatio compact format is monotonic in raw uint96; toSqrtRatio rounds up/down as asked (fuzz testFuzz_toSqrtRatioRounding); toFixed shifts 2/34/66/98 match regions.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:27",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: amount0/amount1 delta round-up differs from round-down by at most 1 (fuzz testFuzz_deltaRoundingDirection); maxLiquidity floors so deposit amounts never exceed the given amounts at an unchanged price.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:28",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: amountBeforeFee(x) - computeFee(amountBeforeFee(x)) >= x (fuzz); hitLimit exact-in cannot make amountRemaining negative; exact-out limit comparisons on compact ratios keep the sign.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:29",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: nextSqrtRatioFromAmount0/1 round toward the start price for input and away for output; overflow guards return type(uint96).max which is above any valid limit.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:30",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: addLiquidityDelta reverts on under/overflow (fuzz testFuzz_addLiquidityDelta).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:31",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: tickBitmap offset 89421695 keeps all ticks positive for spacing 1..MAX; word/index -> tick results stay within int32 at the max spacing.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:32",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: time.sol step sizes give at most 91 valid future times; a time valid at placement stays valid later (step shrinks), so searchForNextInitializedTime never skips an initialized time and the sale-rate bound MAX_ABS_VALUE_SALE_RATE_DELTA * 91 <= uint112 hol",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:33",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: bitmap leSetBit/geSetBit handle index 255 and empty masks (clz(0)=256 -> 0).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:34",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: CoreStorageLayout / TWAMMStorageLayout offsets cannot overlap each other or keccak-derived slots (offset differences ~2^254; order state uses hash + offset so arbitrary pool keys cannot reach it).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:35",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: ExtensionCallPointsLib bit positions (152..159) match byteToCallPoints and toUint8; skip logic compares low 160 bits of Locker.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:36",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: FlashAccountantLib encodings (startPayments/completePayments token lists, 56-byte withdraw entries, 20-byte updateDebt, forward) match FlashAccountant decoding.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:37",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: CoreLib/IncentivesLib/RevenueBuybacksLib/TWAMMLib read exactly the slots their contracts write (deps.json), except OracleLib's no-overlap assumption (A-04).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:38",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: computeSqrtSaleRatio returns sqrt(ratio) in X128 in all three branches; exponent constant 12392656037 = floor(log2(e) * 2^33) matches 2*sqrt(r0 r1)/2^32 * t / L in base 2 X64.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:39",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: claimKey leaf (96 bytes) cannot collide with 64-byte merkle nodes; buybacksState masks every field.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-a.md:40",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: similar-patterns checked the 12 patterns; applicable ones were rounding (A-05), stale reads before external hooks (A-02), reward index on rate change (A-01, A-06), storage slot overlap (A-04). Not applicable: initializer guards, staleness/heartbeat orac",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-b.md:3",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: I do not remember any judged report, findings list or discussion for this contest; nothing from memory was used. I read only files under the run folder and the toolchain; I did not open report.md / results.json in the run root.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-b.md:16",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: all packed types in S68-S92 round-trip at full field ranges (25 fuzz/unit tests in B_TypesSound.t.sol). Every creator masks or shifts out dirty upper bits, and no field overlaps another.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-b.md:17",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: SqrtRatio. isValid accepts exactly [MIN, MAX] with a normalised mantissa. Raw uint96 ordering matches value ordering for valid ratios. toSqrtRatio rounds up/down correctly and is monotone on [2^64, 2^192] (fuzz).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-b.md:18",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: PoolConfig. validate + stableswapActiveLiquidityTickRange always give MIN_TICK <= lower < upper <= MAX_TICK for amplification 0-26 and every centre in range, including clamping with the negative MIN_TICK constant used in assembly. maxLiquidityPerTick ma",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-b.md:19",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: DropState / Incentives. claimed <= funded holds on every path (fund only raises funded, refund sets funded = claimed, claim checks remaining before a checked add), so the unchecked getRemaining cannot underflow.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-b.md:20",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Locker packing matches FlashAccountant (id+1)<<160|addr. realLastVirtualOrderExecutionTime handles the uint32 wrap (test).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-b.md:21",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: SwapParameters. isExactOut is the amount's sign bit, and withDefaultSqrtRatioLimit only fills a zero limit, in the right direction.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-b.md:22",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: similar-patterns. liquidity-amm (tick boundaries), casting-overflow (narrow types checked above) and accounting apply and were checked. upgrade-init, decimals, external-calls, reentrancy and rewards do not apply to pure type code. oracle led to B-02.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-b.md:23",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: recent-hacks list is empty; private lessons count 0.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-c.md:8",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: the non-onlyCore TWAMM/MEVCapture before* hooks are safe for the state-over-time lens; all delegate to per-block idempotent accumulation (realLastVirtualOrderExecutionTime / lastUpdateTime guards), so an outsider triggering them early creates no loss be",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-c.md:9",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Core.accumulateAsFees requires locker == pool extension, so a foreign locker cannot credit fees to a pool it does not own (bounds F-61 to self-harm).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-c.md:10",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: FlashAccountant.withdraw accounts debt before transferring and applies the nonzero-debt-count change as an end-of-call delta, so re-entrancy during the transfer cannot double-spend; the C-01 revert comes from updateSavedBalances, not withdraw.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-c.md:11",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Oracle.beforeSwap writes a snapshot at block.timestamp before any swap, so a same-block tick move cannot be injected into the cumulative (re-confirmed F-99).",
+   "observation": "none"
+  },
+  {
+   "id": "F-96/C-F96",
+   "v4_ruling": "lead-with-observation",
+   "why": "Cannot-check lead in notes; it was later replayed.",
+   "observation": "Claim D-D04 test: a token whose balanceOf returns success with <32 bytes makes completePayments credit the whole Core balance of that token (README non-standard-token known issue)."
+  },
+  {
+   "id": "N-notes-c.md:13",
+   "v4_ruling": "no-oddity",
+   "why": "Dismissal with stated reason (mirrors drops C-D01..C-D03): dropped: Oracle snapshot collision (A-04/B-02) has no in-scope on-chain value consumer (only off-chain lens helpers); stays Medium, no fund chain.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-c.md:14",
+   "v4_ruling": "no-oddity",
+   "why": "Dismissal with stated reason (mirrors drops C-D01..C-D03): dropped: F-16 missing MEVCapture onlyCore adds no power to the F-14 snipe (accumulation is idempotent and F-14 triggers it anyway).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-c.md:15",
+   "v4_ruling": "no-oddity",
+   "why": "Dismissal with stated reason (mirrors drops C-D01..C-D03): dropped: E-01 + front-run is already E-01's stated condition; no new impact.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-d.md:7",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: The TWAMM shared saved-balance (saved0/saved1 per token pair, Core.updateSavedBalances) is the lynchpin of",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-d.md:28",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: RevenueBuybacks does not read any oracle/price feed; its only value path is placing/collecting TWAMM",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-d.md:30",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Core.accumulateAsFees burning fees at liquidity==0 (F-36) leaves no stuck debt (extension offsets via its",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-d.md:32",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: deps.json lists every in-scope cross-contract call (Orders<->Core<->TWAMM, MEVCapture<->Core,",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:2",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: I did not use, search for or try to recall any judged report, findings list or discussion of this contest. I read only files inside $RUN (code, README, V12, 4naly3er placeholder, Riley Holterhus audit PDF text, lessons, patterns).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:14",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Router multihop / multiMultihop net settlement (dropped item 2); partial swaps rejected per hop.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:15",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: MEVCaptureRouter sends value through Core.receive after forward, so a no-op swap reverts rather than losing ETH (dropped item 1).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:16",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: BaseLocker.locked_ and BaseForwardee.forwarded_ check msg.sender == accountant (K07 check: no unguarded callback in my areas; BaseExtension hooks revert by default).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:17",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Core.setExtraData mask keeps liquidity (struct packing: extraData low 16 bytes, liquidity high 16 bytes).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:18",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Core.updateSavedBalances addDelta rejects >128-bit results and wrap in both directions.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:19",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Core.updatePosition partial update preserves owed fees with floor rounding (against the LP).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:20",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Incentives fund/refund/claim write state before transfers; claim bitmap + proof + remaining check.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:21",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Orders duration cast cannot truncate (TWAMM isTimeValid caps endTime < now + 2^32).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:22",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: RevenueBuybacks.roll reuse window and unchecked timeRemaining underflow behave as commented.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-e.md:23",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: similar-patterns.json: liquidity-amm (fee growth on tick crossing read, sound), oracle (not in my areas), fees (protocol fee paths sound; E-03), upgrade-init (no initializers; constructors only), external-calls (E-01/E-S01/E-S02), time (E-02), dos (E-S0",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:9",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: FlashAccountant.lock/forward. The locker id is stored +1 and nested ids increment. forward keeps the id and swaps the addr, then restores it. Calldata sizes are rebuilt correctly (lock: +32, forward: same size). `to` is ABI-validated.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:10",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: completePayments/startPayments. Credit goes to the current locker (anyone can pay for it). A payment needs lastBalance>0 and current>=last. The bitwise not(lt()) is ANDed with a 0/1 value, so it is correct. Payments are bounded to 128 bits. Native token",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:11",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: withdraw. It uses the solady safeTransfer success check (identical code). The nonzero-debt count is applied as a delta after the loop, so it is reentrancy-safe. A native transfer to Core itself nets to zero via receive().",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:12",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: updateDebt. Exactly 20 bytes of calldata, signextend(15) bounds it to int128, and the token is msg.sender. The audit 3.3.1 fix is present.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:13",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: receive(). It needs an active lock. Core is not multicallable, so msg.value is not reused. The PayableMulticallable periphery uses address(this).balance, not msg.value, for ETH.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:14",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: UsesCore.onlyCore is a plain msg.sender == CORE check; CORE is immutable.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:15",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: MEVCapture beforeInitializePool is onlyCore (audit 3.2.1 fixed) and rejects stableswap/full-range (isStableswap covers full range) and zero-fee pools. beforeSwap always reverts, so swaps only happen via forward, where locker == extension skips the hook.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:16",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: MEVCapture exact-in fee is taken from the output, exact-out fee is added to the input; saveDelta matches the change to balanceUpdate, so the locker pays exactly the saved amount.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:17",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Oracle hooks are onlyCore. beforeInitializePool forces native token0, fee 0, full range, so the config is unique per token (fee bits 0, type bits 0) and one pool per token. Snapshot ring index/count/capacity logic is correct across expandCapacity (count",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:18",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: Oracle extrapolation within the same block cannot use a manipulated tick, because beforeSwap snapshots first (see F-D04).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:19",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: TWAMM lockAndExecuteVirtualOrders accepts an arbitrary pool key, but state==0 forces the extension==this and initialized checks. The audit 3.3.3 order/pool slot collision is fixed by an offset (TWAMMStorageLayout).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:20",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: TWAMM orders with startTime in the past are handled consistently. The snapshot is taken relative to rewardRatesBefore[start], which is never rewritten for past times.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:21",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: TWAMM execution reward deltas. Each division by a sale rate happens only when that side has a nonzero amount (rawDiv by 0 cannot be reached with a negative reward delta). Swap deltas net against saveDelta.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:22",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: TWAMM hooks before* are intentionally unguarded (documented) and equal public lockAndExecuteVirtualOrders; afterInitializePool is onlyCore and forces full range.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:23",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: lens contracts (CoreDataFetcher, IncentivesDataFetcher) are pure pass-through reads. PriceFetcher and ERC7726 sign conventions are right (pool tick = token/native; cross tick = quote - base).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:24",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: interfaces S23-S33 hold declarations only; the docs/code mismatches I found are F-S05/F-S06.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:25",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: the similar-patterns.json patterns (reward snapshot, first-depositor, oracle staleness, keeper pay) were checked against these areas. Reward-checkpoint loss applies (F-02). Oracle staleness/heartbeat does not apply (on-chain TWAP, no feed). Share inflat",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-f.md:26",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: process note. I did not read or recall any judged report or findings list for this contest. One `ls` of testbed/test/review/ showed other reviewers' file NAMES (A, B). I did not open them and they did not inform my work. The 4naly3er report is a placeho",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:10",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: TWAMMDataFetcher time enumeration over time. Every order placement first executes virtual orders (TWAMM.sol handleForwardData callType 0 -> _executeVirtualOrdersFromWithinLock), so stored lastVOET >= placement time of every live order; validity is monot",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:11",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: lastTimeReal formula equals TwammPoolState.realLastVirtualOrderExecutionTime (uint32 wrap handled identically). Times in (lastVOET, now] are still listed with their deltas, which off-chain simulation needs; crossed times are zeroed by TWAMM so cannot ap",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:12",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: numOrders != 0 filter matches TWAMM bookkeeping (numOrdersChange applied at start+end before start, end only after start).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:13",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: ExposedStorage.sload returns raw words, so mload(result + 32*(i+1)) decodes slot i correctly.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:14",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: QuoteDataFetcher pack/unpack of negative int32 ticks and negative int128 deltas: dirty high bits are cleaned (signextend) on memory struct write / ABI encode; tested with negative ticks and deltas.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:15",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: QuoteDataFetcher tick ordering (pushed descending, popped ascending) and loop termination for in-range inputs; skipAhead = range / (spacing*256) bounded.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:16",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: stableswap/full-range branch reports [lower,+L],[upper,-L] with the total liquidity, which matches Core (stableswap liquidity slot holds all liquidity, positions must be exactly [lower,upper]).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:17",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: PoolConfig.validate forbids concentrated tickSpacing 0 or > MAX_TICK_SPACING, so no division by zero in getQuoteData for initialized pools (uninitialized pools take the sqrtRatio == 0 branch).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:18",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: executeVirtualOrdersAndGetPoolState only calls permissionless TWAMM.lockAndExecuteVirtualOrders; no funds, no privileged path (K07 sibling-caller check: nothing to protect).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:19",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: TokenDataFetcher tuple indices (2 per balance, 3 per allowance) and NATIVE_TOKEN_ADDRESS = address(0) handling.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:20",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: similar-patterns.json classes checked against these lens files: AMM/ticks (relevant only as read-model; G-01), oracle, fees, init/upgrade, rewards, decimals, reentrancy, accounting do not apply (lenses hold no funds and write no state except via the per",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:21",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: static lead \"missing-return\" on _getInitializedTicksInRange: for full-range configs an empty TickDelta[] (default) is returned, which getQuoteData never uses (stableswap branch) - intended.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:22",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: known-issues cross-check: none of the README publicly known issues concern lens contracts; claim G-01 has the same root cause as none of them.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-g.md:23",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: process note - I did not recall or use any judged report or findings list for this contest. Test infra: real Core, Positions, Orders, Router, TWAMM (deployed with deployCodeTo at a call-point-encoded address, the standard way extensions are deployed); o",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-s1.md:9",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: PositionsOwner.transferPositionsOwnership, RevenueBuybacks.take/takeNative, BaseNonfungibleToken.setMetadata are onlyOwner (solady) and send value only to the owner; trusted admin.",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-s1.md:10",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: all eight constructors only set immutables/owner; RevenueBuybacks constructor's Orders.mint id is bound to address(this).",
+   "observation": "none"
+  },
+  {
+   "id": "N-notes-s1.md:11",
+   "v4_ruling": "drop-stands",
+   "why": "known-issue: Riley 4.1 'If a BaseNonfungibleToken NFT is burned, it can be re-minted by the original minter.'",
+   "observation": "test S1_S03 shows it (claim E-S13)."
+  },
+  {
+   "id": "N-notes-s1.md:12",
+   "v4_ruling": "no-oddity",
+   "why": "Check found the code sound: sound: views balanceOf/totalSupply/decimals/name/symbol/tokenURI/getProtocolFees read the storage the state-changing paths write; no on-chain consumer is misled except PositionsOwner.withdrawAndRoll, whose 1-wei subtraction is guarded.",
+   "observation": "none"
+  }
+ ],
+ "files_opened": [
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/judging-rules.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims-index.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/drops-index.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/notes-items.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/contest-README.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/replay.log",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/*.json (all 93)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/drops/*.json (all 45)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/known-sources/2025-11-ekubo_V12.md (headings only)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/known-sources/4naly3er-report.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf (text: TOC, 3.1.1, 3.4.x, 3.5.1, 4.1)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/extensions/TWAMM.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/Orders.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/interfaces/IOrders.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/interfaces/extensions/ITWAMM.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/Router.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/extensions/MEVCapture.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/extensions/Oracle.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/base/PayableMulticallable.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/Positions.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/Core.sol (grep + lines 236-246)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/Incentives.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/interfaces/IIncentives.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/PositionsOwner.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/base/BaseNonfungibleToken.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/types/position.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/TokenWrapper.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/A/AClaims.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/C/CClaims.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/E/EClaims.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/F/FClaims.t.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/S1/S1Review.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/P1/P1Pot.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/P1/P1Oracle.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/P3/P3Twamm.t.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/P3/P3Router.t.sol (grep)",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/B/B02_OracleSlotCollision.t.sol (grep)"
+ ]
+}

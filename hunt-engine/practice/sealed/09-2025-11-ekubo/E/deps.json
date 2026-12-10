@@ -1,0 +1,110 @@
+[
+ {
+  "dependency": "ERC20 tokens (pool tokens, wrapped underlying, revenue tokens, incentive tokens)",
+  "where": "src/base/FlashAccountant.sol:238,279,361 (balanceOf/transfer); src/libraries/FlashAccountantLib.sol pay/payFrom/payTwoFrom; src/Incentives.sol:39,68,116; src/RevenueBuybacks.sol:226,235,279",
+  "assumes": "Balance changes only via transfer/transferFrom, no fee-on-transfer/rebasing; transfer returns true or nothing; balanceOf returns 32 bytes.",
+  "checked_against": "contest-README 'Non-Standard EIP-20 Assets': 'Token balances are only expected to change due to calls to transfer or transferFrom.'",
+  "holds": true
+ },
+ {
+  "dependency": "Native ETH recipients (call with value)",
+  "where": "src/base/FlashAccountant.sol:350; solady SafeTransferLib.safeTransferETH used in Router.sol:141,230,240, BasePositions.sol:301, Orders.sol:148, MEVCaptureRouter.sol:40, PayableMulticallable.sol:27, RevenueBuybacks.sol:243",
+  "assumes": "A failed ETH send reverts the whole call.",
+  "checked_against": "lib/solady/src/utils/SafeTransferLib.sol:90-97 'if iszero(call(...)) { ... revert }'; FlashAccountant.sol:351-355 reverts ETHTransferFailed",
+  "holds": true
+ },
+ {
+  "dependency": "solady Multicallable (PayableMulticallable, PositionsOwner, RevenueBuybacks, Incentives)",
+  "where": "src/base/PayableMulticallable.sol:16-18",
+  "assumes": "Each sub-call is a delegatecall with the same msg.value; periphery must not credit msg.value per sub-call.",
+  "checked_against": "lib/solady/src/utils/Multicallable.sol:21-23 'Apply delegatecall with the current contract to each calldata'. Router/Positions/Orders never read msg.value; they pay from contract balance (E-S02).",
+  "holds": true
+ },
+ {
+  "dependency": "solady ERC721 / Ownable",
+  "where": "src/base/BaseNonfungibleToken.sol:121-136; PositionsOwner.sol, RevenueBuybacks.sol",
+  "assumes": "_isApprovedOrOwner reverts/false for nonexistent id; _mint reverts on existing id; onlyOwner standard.",
+  "checked_against": "lib/solady/src/tokens/ERC721.sol:447 _mint (reverts TokenAlreadyExists)",
+  "holds": true
+ },
+ {
+  "dependency": "Extensions (IExtension hooks: before/after initialize, updatePosition, swap, collectFees)",
+  "where": "src/Core.sol:83,100,367,446,469,502,528,846 via ExtensionCallPointsLib",
+  "assumes": "Hooks are called only when the extension's address bits enable the call point; extension is registered.",
+  "checked_against": "src/Core.sol:50-61 registerExtension validates addressToCallPoints(msg.sender); initializePool:76-81 requires registration",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: Router -> Core.swap (CoreLib.swap, call with value)",
+  "where": "src/Router.sol:88 -> src/libraries/CoreLib.sol:123-148 -> src/Core.sol:506",
+  "assumes": "Router assumes Core credits the forwarded value whenever it is sent, and that delta0 == 0 means nothing to refund.",
+  "checked_against": "src/Core.sol:541 no-op branch skips _updatePairDebtWithNative (line 834)",
+  "holds": false,
+  "note": "-> claim E-01"
+ },
+ {
+  "dependency": "In-scope: MEVCaptureRouter -> Core.forward(MEV_CAPTURE) then ETH to Core.receive",
+  "where": "src/MEVCaptureRouter.sol:35-41",
+  "assumes": "Value sent after the forward is credited by receive().",
+  "checked_against": "src/base/FlashAccountant.sol:384-393 receive credits -msg.value under the current lock id",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: BasePositions -> Core.updatePosition/collectFees/updateSavedBalances, FlashAccountant.withdraw/payTwoFrom",
+  "where": "src/base/BasePositions.sol:287-380",
+  "assumes": "updatePosition returns deltas of the same sign as liquidityDelta (casts uint128(delta) safe); collectFees returns uint128 fees; full withdraw after collectFees loses nothing.",
+  "checked_against": "src/Core.sol:378-442 (liquidityDeltaToAmountDelta), 463-503; full-withdraw path 430-432 zeroes fees",
+  "holds": true,
+  "note": "withFees=false full withdraw loses fees -> E-03"
+ },
+ {
+  "dependency": "In-scope: BasePositions.getPositionFeesAndLiquidity -> CoreLib.getPoolFeesPerLiquidity / Core.getPoolFeesPerLiquidityInside",
+  "where": "src/base/BasePositions.sol:108-111",
+  "assumes": "Same fee source as Core.collectFees.",
+  "checked_against": "src/Core.sol:480-490 uses isStableswap(), view uses isFullRange()",
+  "holds": false,
+  "note": "-> claim E-04"
+ },
+ {
+  "dependency": "In-scope: Orders -> Core.updateSaleRate/collectProceeds (TWAMMLib via Core.forward to TWAMM)",
+  "where": "src/Orders.sol:141-168",
+  "assumes": "TWAMM returns the signed token amount to pay (>0) or refund (<0) in sell-token units, rounded up for payment; never more than the amount used to compute the sale rate.",
+  "checked_against": "src/extensions/TWAMM.sol:302-312 amountRequired/remaining both roundUp; computeSaleRate rounds down -> amount <= input (fuzz test testFuzz_seen_saleRateDust)",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: RevenueBuybacks -> Orders.increaseSellAmount/collectProceeds/mint",
+  "where": "src/RevenueBuybacks.sol:219,253,310-312",
+  "assumes": "Orders pulls at most amountToSpend (ERC20 via payFrom on approval) and uses only the ETH value sent.",
+  "checked_against": "src/Orders.sol:146-151 (pays TWAMM amount from Orders balance; leftover dust stays in Orders, E-S03)",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: PositionsOwner -> RevenueBuybacks.state/roll, Positions.getProtocolFees/withdrawProtocolFees/transferOwnership",
+  "where": "src/PositionsOwner.sol:43-75",
+  "assumes": "PositionsOwner is the Positions owner; BUYBACKS has receive() for ETH.",
+  "checked_against": "src/RevenueBuybacks.sol:258 receive(); BasePositions.sol:230-236 onlyOwner",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: Core.forward -> TokenWrapper.forwarded_ -> Core.updateSavedBalances/updateDebt",
+  "where": "src/TokenWrapper.sol:163-182; src/base/FlashAccountant.sol:132-143,190-221",
+  "assumes": "updateDebt(int128) credits/debits the wrapper token (msg.sender) for the current lock id; saved balance underflow reverts on over-unwrap.",
+  "checked_against": "FlashAccountant.sol:132-143 (uses msg.sender as token, length 20 check); Core.sol:140-151 addDelta reverts SavedBalanceOverflow",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: FlashAccountant.lock/forward -> BaseLocker.locked_/BaseForwardee.forwarded_",
+  "where": "src/base/BaseLocker.sol:25-36; src/base/BaseForwardee.sol:31-41",
+  "assumes": "Only the accountant calls the callbacks; calldata layout selector(4)+id/locker(32)+data.",
+  "checked_against": "FlashAccountant.sol:155-163 (selector 0 + id + calldata[4:]), 198-207 (selector 1 + locker + calldata[36:]); both callbacks check msg.sender",
+  "holds": true
+ },
+ {
+  "dependency": "Block timestamp / prevrandao",
+  "where": "src/base/BaseNonfungibleToken.sol:109-115 (mint salt), TokenWrapper.sol:168, RevenueBuybacks.sol:281-293",
+  "assumes": "prevrandao+gas gives distinct salts; timestamps fit uint32 until 2106.",
+  "checked_against": "BaseNonfungibleToken natspec notes conflicts for identical txs in one block",
+  "holds": true
+ }
+]

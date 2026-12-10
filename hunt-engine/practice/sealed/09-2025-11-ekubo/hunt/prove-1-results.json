@@ -1,0 +1,418 @@
+[
+ {
+  "id": "A-S01",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pure.t.sol::test_AS01_exposedStorageOnNonContractReturnsScratch",
+  "observed": "sload(EOA, slot) returns 0x380eb4e0||slot[0:28] (0x380eb4e01111...dddd) instead of reverting; tload likewise returns 0xed832830||slot[0:28]; 2/3-slot overloads return leftover calldata words.",
+  "claim": {
+   "title": "ExposedStorageLib reads on a target with no code return the call's own calldata as the storage value",
+   "severity": "Low",
+   "contract": "ExposedStorageLib",
+   "functions": "sload, tload (all overloads)",
+   "condition": "target address has no code (misconfigured integrator / wrong address)",
+   "root_cause": "staticcall to a codeless address succeeds with empty return data; no returndatasize/extcodesize check, so the scratch memory holding selector||slot is returned",
+   "harm": "Any integrator reading through a wrong address gets a non-zero fake value (selector||slot) instead of a revert; no in-scope caller affected"
+  }
+ },
+ {
+  "id": "A-S02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/P1Pot.t.sol::test_AS02_revenueBuybacksLibStateIsCorrect",
+  "observed": "Natspec mismatch is real (comment copied from OracleLib) but RevenueBuybacksLib.state returns the correct BuybacksState (targetOrderDuration 65536, minOrderDuration 1, fee as configured). No runtime behaviour to show.",
+  "claim": null
+ },
+ {
+  "id": "A-S03",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pure.t.sol::test_AS03_tickSearchWithZeroSpacing",
+  "observed": "Core.nextInitializedTick(pool, fromTick=1000, tickSpacing=0, skipAhead=5) returns (0,false) (below fromTick); prevInitializedTick(pool, -1000, 0, 5) returns (0,false) (above fromTick). No revert.",
+  "claim": {
+   "title": "Core tick-search views accept tickSpacing 0 and return tick 0 in the wrong direction",
+   "severity": "Low",
+   "contract": "Core",
+   "functions": "prevInitializedTick, nextInitializedTick",
+   "condition": "off-chain/integrator caller passes tickSpacing 0 (or > MAX_TICK_SPACING)",
+   "root_cause": "tickToBitmapWordAndIndex uses sdiv/smod by tickSpacing without validation; EVM division by 0 yields 0",
+   "harm": "View returns 'next tick after 1000 = 0' (wrong direction); swap path unaffected since Core.swap passes the pool's validated spacing"
+  }
+ },
+ {
+  "id": "A-S04",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Oracle.t.sol::test_AS04_reverseCollisionFreezesVictimPool",
+  "observed": "Victim token B = (X<<32)|2. After B's oracle pool holds 10 ETH + 10 B of LP liquidity, attacker calls oracle.expandCapacity(X, 3) (3 SSTOREs) which writes 1 into slot B = B's Counts. counts(B).count() == 0, getEarliestSnapshotTimestamp(B) == type(uint256).max, and every LP withdraw and every swap on B's pool reverts Panic(0x12) (index % count with count 0) -> LP's 10 ETH + 10 B frozen.",
+  "claim": {
+   "title": "Anyone can freeze an Oracle pool (all withdrawals and swaps revert) by writing the victim token's Counts slot through expandCapacity of token B>>32",
+   "severity": "Medium",
+   "contract": "Oracle",
+   "functions": "expandCapacity, maybeInsertSnapshot (beforeSwap / beforeUpdatePosition)",
+   "condition": "victim token address B has small low 32 bits k (attacker pays ~22k gas x (k+1) SSTOREs; k=2 in the test)",
+   "root_cause": "snapshot slots (token<<32 | index) and Counts slots (token) share one namespace; expandCapacity(X, k+1) for X = B>>32 writes 1 into slot B, giving count 0, and maybeInsertSnapshot then divides by count",
+   "harm": "All LP principal in the victim's oracle pool frozen (10 ETH + 10 B in test) and the oracle reports no data; feasibility limited to tokens with small low-32-bit address values"
+  }
+ },
+ {
+  "id": "A-S05",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Twamm.t.sol::test_AS05_nonCanonicalOrderConfigAccepted",
+  "observed": "Order configs differing only in ignored bits (isToken1 byte = 0x02, padding bit 140 set) are accepted by Orders/TWAMM as separate orders with identical sale rate and identical proceeds (15468271450351970 each). Also replayed B_TypesSound::test_seen_orderConfigNonCanonical (PASS). No economic gain observed.",
+  "claim": {
+   "title": "OrderConfig is not canonicalised: one economic order has many order ids",
+   "severity": "Low",
+   "contract": "TWAMM / orderConfig / orderKey",
+   "functions": "createOrderConfig, isToken1, toOrderId, TWAMM.handleForwardData",
+   "condition": "caller supplies a config with nonzero padding bits or isToken1 byte != 1",
+   "root_cause": "isToken1 tests byte 8 nonzero and bits 128..183 are never read, but toOrderId hashes the raw word",
+   "harm": "Different order ids for the same order (off-chain indexing / uniqueness assumptions); no token loss shown"
+  }
+ },
+ {
+  "id": "A-S06",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Twamm.t.sol::test_AS06_rebaseOnIncreaseLosesOneWei",
+  "observed": "Order purchased 494755096227367452 token1; after increaseSellAmount in the same block the purchased amount reads 494755096227367451 (1 wei lost).",
+  "claim": {
+   "title": "Increasing a TWAMM order floors the rebased unclaimed proceeds, losing 1 wei per update",
+   "severity": "Low",
+   "contract": "TWAMM",
+   "functions": "handleForwardData (callType 0, rewardRateSnapshotAdjusted)",
+   "condition": "any sale-rate change on an order with unclaimed proceeds",
+   "root_cause": "rewardRateInside - floor(purchased<<128 / saleRateNext) then floor((..)*saleRateNext>>128)",
+   "harm": "1 wei of proceeds per update (494755096227367452 -> ...451); protocol-favourable dust"
+  }
+ },
+ {
+  "id": "A-S07",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pure.t.sol::test_AS07_rebaseFloorLosesOneWei",
+  "observed": "Using the exact Core.updatePosition formula (position.fees, feesPerLiquidityFromAmounts, liquidityNext 3->7) owed fees drop from 1 wei to 0. Full-withdrawal wipe replayed via test/review/E/EClaims.t.sol::test_E03_fullWithdrawWithoutFees_wipesFees (PASS): withdraw(withFees=false) of all liquidity loses 2999999999999999 of each token's fees.",
+  "claim": {
+   "title": "Core.updatePosition floors the fee rebase (<=1 wei) and zeroes uncollected fees on full withdrawal",
+   "severity": "Low",
+   "contract": "Core, BasePositions",
+   "functions": "Core.updatePosition, BasePositions.withdraw(withFees=false)",
+   "condition": "position liquidity changes (rebase) / position fully withdrawn with withFees=false",
+   "root_cause": "fee snapshot rebased with floor division; liquidityNext==0 branch sets feesPerLiquidityInsideLast to 0 without paying fees",
+   "harm": "<=1 wei per liquidity change; on full withdraw without fees all uncollected fees lost (2.999e15 of each token in E03 test)"
+  }
+ },
+ {
+  "id": "A-S08",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pure.t.sol::test_AS08_maxLiquidityEqualBoundsPanics",
+  "observed": "maxLiquidity(price above range, lower == upper) reverts Panic(0x12) division by zero (it reverts, it does not return a value). Reachable via Positions.deposit(tickLower == tickUpper) which panics before Core's tick validation; no state effect.",
+  "claim": {
+   "title": "maxLiquidity panics (division by zero) when the two bounds are equal",
+   "severity": "Low",
+   "contract": "liquidity.sol / BasePositions",
+   "functions": "maxLiquidity, maxLiquidityForToken1, maxLiquidityForToken0, BasePositions.deposit",
+   "condition": "deposit with tickLower == tickUpper",
+   "root_cause": "no bounds check before dividing by (sqrtRatioUpper - sqrtRatioLower)",
+   "harm": "Raw panic instead of a descriptive error; no loss"
+  }
+ },
+ {
+  "id": "A-S09",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pure.t.sol::test_AS09_amountDeltaToInt128Reverts",
+  "observed": "liquidityDeltaToAmountDelta at tick -2000000 with full range and liquidity 2^126 reverts SafeCastLib.Overflow() (token0 amount ~2.7*2^126 > int128.max); 2^125 succeeds.",
+  "claim": {
+   "title": "liquidityDeltaToAmountDelta reverts when a single amount exceeds int128.max",
+   "severity": "Low",
+   "contract": "liquidity.sol / Core",
+   "functions": "liquidityDeltaToAmountDelta, Core.updatePosition",
+   "condition": "position whose token amount exceeds 2^127 units",
+   "root_cause": "SafeCastLib.toInt128 on the amount",
+   "harm": "Full single withdrawal of such a position reverts (partial withdrawals work); needs >1.7e38 token units"
+  }
+ },
+ {
+  "id": "A-S10",
+  "outcome": "did-not-replay",
+  "test": "none (static check by grep over src/)",
+  "observed": "No runtime behaviour. Confirmed: FlashAccountantLib.pay has no caller in src; src/math/isPriceIncreasing.sol's free function is not imported anywhere (SwapParameters has its own isPriceIncreasing). Amount0DeltaOverflow/Amount1DeltaOverflow/AmountBeforeFeeOverflow declarations are not referenced by name but their selectors ARE raised from assembly (delta.sol, fee.sol), so they are ABI-documentation, not dead. Nothing wrong observed.",
+  "claim": null
+ },
+ {
+  "id": "A-S11",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/P1Misc.t.sol::test_AS11_coreLibSwapMemoryUse",
+  "observed": "An ordinary locker calling CoreLib.swap and then allocating a uint256[4] and an abi.encode buffer sees zeroed fresh arrays, correct lengths, an advanced free pointer, an intact PoolKey and a stateAfter equal to Core.poolState. Writing scratch data past the free pointer is allowed by Solidity's memory-safe rules; no corruption observed.",
+  "claim": null
+ },
+ {
+  "id": "A-S12",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/P1Pure.t.sol::testFuzz_AS12_amountSoldPerUpdateFitsUint112",
+  "observed": "Fuzz: computeAmountFromSaleRate(type(uint112).max, any uint32 duration) <= type(uint112).max, and an order's total elapsed selling time is bounded by its duration (< 2^32), so amountSold cannot exceed uint112 and the cast does not truncate in reachable states.",
+  "claim": null
+ },
+ {
+  "id": "A-S13",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pure.t.sol::test_AS13_nativeTokenEarliestSnapshotIsZero",
+  "observed": "OracleLib.getEarliestSnapshotTimestamp(oracle, NATIVE) == 0 and getMaximumObservationPeriod == block.timestamp, without touching the oracle (works even for a non-oracle address).",
+  "claim": {
+   "title": "OracleLib reports the native token as having snapshots since time 0",
+   "severity": "Low",
+   "contract": "OracleLib",
+   "functions": "getEarliestSnapshotTimestamp, getMaximumObservationPeriod",
+   "condition": "token == NATIVE_TOKEN_ADDRESS",
+   "root_cause": "early return 0 for the quote token",
+   "harm": "Integrators see an unbounded observation period for ETH; by design (ETH is the quote at price 1), no loss"
+  }
+ },
+ {
+  "id": "A-S14",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pure.t.sol::testFuzz_AS14_mainnetTimestampsNeverMultipleOf256",
+  "observed": "Fuzz over slots: 1606824023 + 12*slot is always 3 mod 4, so never a multiple of 256; the A-06 precondition (an order start time == block.timestamp) cannot occur on Ethereum mainnet.",
+  "claim": {
+   "title": "Scope bound for A-06: its start-time == block.timestamp precondition is unreachable on Ethereum mainnet",
+   "severity": "Low",
+   "contract": "TWAMM / time.sol",
+   "functions": "isTimeValid (start times must be multiples of >=256)",
+   "condition": "A-06 needs block.timestamp % 256 == 0",
+   "root_cause": "mainnet post-merge timestamps are genesis(=3 mod 4) + 12*slot",
+   "harm": "Not a standalone finding: restricts A-06 to chains with other block-time schedules"
+  }
+ },
+ {
+  "id": "B-S01",
+  "outcome": "replayed",
+  "test": "test/review/B/B_TypesSound.t.sol::test_seen_orderConfigNonCanonical",
+  "observed": "PASS: config with padding bit 130 set has identical fee/isToken1/start/end and sellToken but a different OrderId. End-to-end in test/review/P1/P1Twamm.t.sol::test_AS05_nonCanonicalOrderConfigAccepted both ids are accepted and execute identically.",
+  "claim": {
+   "title": "OrderConfig padding and isToken1 byte not canonicalised: same order, many ids",
+   "severity": "Low",
+   "contract": "orderConfig / orderKey / TWAMM",
+   "functions": "createOrderConfig, isToken1, toOrderId",
+   "condition": "caller sets ignored bits",
+   "root_cause": "raw config word hashed into the id while accessors ignore bits",
+   "harm": "Duplicate ids for the same economic order; no token loss shown"
+  }
+ },
+ {
+  "id": "B-S02",
+  "outcome": "replayed",
+  "test": "test/review/E/EClaims.t.sol::test_E03_fullWithdrawWithoutFees_wipesFees",
+  "observed": "PASS: full withdraw with withFees=false then collectFees returns 0/0; 2999999999999999 of token0 and token1 fees stay in Core unowned.",
+  "claim": {
+   "title": "Full withdrawal with withFees=false permanently forfeits the position's uncollected fees",
+   "severity": "Low",
+   "contract": "Core, BasePositions",
+   "functions": "Core.updatePosition (liquidityNext==0), BasePositions.withdraw",
+   "condition": "LP removes all liquidity with withFees=false",
+   "root_cause": "liquidityNext==0 branch zeroes feesPerLiquidityInsideLast without paying fees; partial withdrawals keep them",
+   "harm": "LP loses all uncollected fees (2.999e15 of each token in test); user-chosen flag"
+  }
+ },
+ {
+  "id": "B-S03",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pure.t.sol::test_BS03_positionFeesTruncateAboveUint128",
+  "observed": "Position(liquidity 2^127) with fees-per-liquidity diff 2^130: true fees 2^129, Position.fees returns 0 (uint128 truncation); token1 2^127+2 returned correctly.",
+  "claim": {
+   "title": "Position.fees silently truncates fees above uint128",
+   "severity": "Low",
+   "contract": "position.sol / Core",
+   "functions": "fees",
+   "condition": "accumulated fees for one position exceed 2^128 units",
+   "root_cause": "uint128 cast of fullMulDivN result",
+   "harm": "Fees modulo 2^128 paid (2^129 -> 0 in test); needs >3.4e38 units, documented assumption"
+  }
+ },
+ {
+  "id": "B-S04",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Twamm.t.sol::test_BS04_feesOnZeroLiquidityPoolBurned",
+  "observed": "Also replayed B_TypesSound::test_feesPerLiquidityFromAmounts_zeroLiquidity (PASS, returns 0). Integration: on a TWAMM pool with 0 liquidity, Alice places and cancels a 1e18 token0 order; she pays a 2e16 fee via accumulateAsFees, pool liquidity is 0 so nobody is credited; an LP who joins afterwards has fees 0/0.",
+  "claim": {
+   "title": "TWAMM order-change fees on a pool with zero liquidity are taken from the user and credited to nobody",
+   "severity": "Low",
+   "contract": "Core, TWAMM",
+   "functions": "Core.accumulateAsFees, TWAMM.handleForwardData (amountDelta < 0)",
+   "condition": "order decreased while the pool has no active liquidity",
+   "root_cause": "accumulateAsFees only updates fees-per-liquidity when liquidity != 0 but still charges the caller",
+   "harm": "Fee (2e16 token0 on a 1e18 cancel at 2% fee) stays in Core unowned"
+  }
+ },
+ {
+  "id": "B-S05",
+  "outcome": "replayed",
+  "test": "test/review/B/B_TypesSound.t.sol::test_seen_toSqrtRatioWrap",
+  "observed": "PASS: toSqrtRatio(type(uint256).max, true) == 0 instead of reverting. All in-scope callers bound the input, so unreachable.",
+  "claim": {
+   "title": "toSqrtRatio(x, roundUp) wraps to 0 for x within 3 of 2^256",
+   "severity": "Low",
+   "contract": "sqrtRatio.sol",
+   "functions": "toSqrtRatio",
+   "condition": "x > 2^256 - 4 with roundUp",
+   "root_cause": "unchecked add before shift",
+   "harm": "Returns 0 instead of reverting; no in-scope caller passes such x"
+  }
+ },
+ {
+  "id": "B-S06",
+  "outcome": "replayed",
+  "test": "test/review/B/B_TypesSound.t.sol::test_seen_centerTickRounding",
+  "observed": "PASS: createStableswapPoolConfig center -15 -> 0, 31 -> 16 (rounded toward zero to multiple of 16).",
+  "claim": {
+   "title": "Stableswap centre tick silently rounded toward zero to a multiple of 16",
+   "severity": "Low",
+   "contract": "poolConfig.sol",
+   "functions": "createStableswapPoolConfig",
+   "condition": "center tick not a multiple of 16",
+   "root_cause": "packing stores centerTick/16",
+   "harm": "Pool centre differs from requested by up to 15 ticks; documented, no loss"
+  }
+ },
+ {
+  "id": "B-S07",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Misc.t.sol::test_BS07_ownerRefundBlocksPendingClaim",
+  "observed": "Drop funded with 100e18; owner refunds; claimant with a valid proof then reverts InsufficientFunds and receives 0; owner holds 100e18 again.",
+  "claim": {
+   "title": "Drop owner can refund the unclaimed drop at any time, defeating pending claims",
+   "severity": "Low",
+   "contract": "Incentives",
+   "functions": "refund, claim",
+   "condition": "drop owner acts before claimants",
+   "root_cause": "no lock period on refund (documented trust in drop owner)",
+   "harm": "Claimant receives 0 of a 100e18 allocation in test; by documented design"
+  }
+ },
+ {
+  "id": "B-S08",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/P1Twamm.t.sol::test_BS08_saleRateTruncationNotReachable",
+  "observed": "increaseSellAmount with amount 2^100 over 256 s reverts SaleRateOverflow() inside computeSaleRate (which reverts if the rate exceeds 112 bits), so the uint112 cast never truncates and the maxSaleRate check sees the true value.",
+  "claim": null
+ },
+ {
+  "id": "B-S09",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Oracle.t.sol::test_BS09_capacityInheritedFromForeignSnapshot",
+  "observed": "X=B>>32 oracle pool writes its snapshot 2 into slot B; initialising B's oracle pool then sets capacity = 2576980377 (bits of X's secondsPerLiquidityCumulative) although expandCapacity(B) was never called. Also replayed B02 test (PASS, avg tick 1000 -> 400).",
+  "claim": {
+   "title": "Oracle beforeInitializePool takes the new token's capacity from a foreign snapshot word",
+   "severity": "Low",
+   "contract": "Oracle",
+   "functions": "beforeInitializePool",
+   "condition": "another token X = B>>32 has written snapshot (B & 0xffffffff) into slot B",
+   "root_cause": "Counts and snapshot slots share a namespace; capacity read as max(1, c.capacity()) from whatever word is there",
+   "harm": "B starts with capacity 2576980377 with uninitialised snapshot slots (snapshots later cost fresh SSTOREs to swappers); part of A-04/B-02 collision"
+  }
+ },
+ {
+  "id": "B-S10",
+  "outcome": "did-not-replay",
+  "test": "test/review/P1/P1Misc.t.sol::test_BS10_dirtySwapCalldataReverts",
+  "observed": "A clean raw swap call (amount 0) from an ordinary locker succeeds; the same call with dirty upper bits in token0 reverts PoolNotInitialized(). Dirty bits only change the pool id to an uninitialised pool; no wrong pool or state is touched.",
+  "claim": null
+ },
+ {
+  "id": "C-S01",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pot.t.sol::test_CS01_revenueBuybackProceedsBricked",
+  "observed": "RevenueBuybacks (BUY_TOKEN token0, revenue token1, 1e18 rolled, order end 1114112) is owed 15625312029880131 token0; after the C-01 griefer sequence (20 crafted token0 orders opened and cancelled) the shared pot holds 15625312029880122 (9 wei short) and RevenueBuybacks.collect reverts SavedBalanceOverflow().",
+  "claim": {
+   "title": "Griefer can strand the protocol's revenue-buyback proceeds through the shared TWAMM pot (C-01 applied to RevenueBuybacks)",
+   "severity": "Medium",
+   "contract": "RevenueBuybacks, Orders, TWAMM, Core",
+   "functions": "RevenueBuybacks.collect, Orders.collectProceeds, TWAMM.handleForwardData, Core.updateSavedBalances",
+   "condition": "attacker opens and cancels crafted token0 orders on the buyback pair while the buyback order accrues",
+   "root_cause": "per-pair saved balance shared by all orders; ceil-rounded refunds over-draw it, and collectProceeds withdraws all-or-nothing",
+   "harm": "All accrued buyback proceeds (1.5625e16 token0 in test) uncollectable over a 9-wei shortfall until fresh token0 inflow heals the pot"
+  }
+ },
+ {
+  "id": "C-S02",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pot.t.sol::test_CS02_deficitFixedAndHealedByInflow",
+  "observed": "After the victim's order has fully elapsed the deficit is still 9 wei and collectProceeds still reverts; after an unrelated user deposits a 1e15 token0 sell order, the victim collects exactly the owed amount.",
+  "claim": {
+   "title": "C-01 shortfall is a fixed wei deficit that persists until any fresh token0 inflow covers it",
+   "severity": "Low",
+   "contract": "TWAMM, Core",
+   "functions": "Core.updateSavedBalances, TWAMM.handleForwardData",
+   "condition": "quiet pair (no new token0 sale deposits) after the griefing",
+   "root_cause": "pot deficit equals the summed refund over-draw and is borrowed back from later deposits",
+   "harm": "Victim stuck while 9 wei short; healed by a 1e15 deposit (bounds C-01 severity)"
+  }
+ },
+ {
+  "id": "C-S03",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Pot.t.sol::test_CS03_flooredRewardsLeavePotSurplus",
+  "observed": "Two token1 sellers with odd amounts, 16 intermediate executions; after both collect all proceeds the pot keeps 1 wei of token0 surplus.",
+  "claim": {
+   "title": "Floored reward-rate accumulation leaves a small token0 surplus in the TWAMM pot",
+   "severity": "Low",
+   "contract": "TWAMM",
+   "functions": "_executeVirtualOrdersFromWithinLock (reward rate update), collectProceeds",
+   "condition": "normal operation",
+   "root_cause": "rewardRate += floor(delta<<128 / saleRate)",
+   "harm": "1 wei surplus in test; protocol-favourable dust that masks smaller refund over-draws"
+  }
+ },
+ {
+  "id": "D-S01",
+  "outcome": "did-not-replay",
+  "test": "test/review/D/CExplore.t.sol::test_explore_crossSideStrand",
+  "observed": "PASS as written: after 5 attacker over-refunds (9 wei) the token1 victim collected exactly owed (494755089917659396). But final saved0 == owed exactly (zero slack), and test/review/C/CClaims.t.sol::test_C01_crossUserProceedsBrick (PASS, replayed) shows the cross-side strand DOES occur with N=20 orders of 4e18+2: pot 15625312029880122 < owed 15625312029880131 and the victim's collectProceeds reverts. So the 'does not hold' conclusion is contradicted; the strand is live (see C-S01/C-S02).",
+  "claim": null
+ },
+ {
+  "id": "D-S02",
+  "outcome": "did-not-replay",
+  "test": "test/review/D/CExplore.t.sol::test_sound_roundingDeficitDoesNotBrickPool",
+  "observed": "PASS: at the deficit edge (saved0 == 2) a new deposit (which runs virtual execution) succeeds and a partial cancel refunds 1. The pool is not bricked; no other wrong behaviour seen.",
+  "claim": null
+ },
+ {
+  "id": "D-S03",
+  "outcome": "replayed",
+  "test": "test/review/A/AClaims.t.sol::test_A05_lastCancelRevertsOnRoundingDeficit",
+  "observed": "PASS: saved token0 8 -> 2 after Alice's ceil-rounded refund; Bob's full cancel (needs 3) reverts SavedBalanceOverflow; a smaller decrease succeeds.",
+  "claim": {
+   "title": "Ceil-rounded TWAMM refunds let one seller's cancel block a co-seller's full cancel",
+   "severity": "Low",
+   "contract": "TWAMM, Core",
+   "functions": "TWAMM.handleForwardData (refund), Core.updateSavedBalances",
+   "condition": "two or more same-side orders; another seller cancels first",
+   "root_cause": "refund rounds remaining amount up while execution rounds down, over-drawing the shared saved balance",
+   "harm": "Co-seller cannot fully cancel (1 wei short in test); can cancel all but dust"
+  }
+ },
+ {
+  "id": "E-S01",
+  "outcome": "replayed",
+  "test": "test/review/E/ESeen.t.sol::test_seen_refundNativeTokenSweep",
+  "observed": "PASS: LP calls Positions.mintAndDeposit{value: 10 ETH} directly; ~9 ETH left in Positions; any address calls refundNativeToken and receives all of it.",
+  "claim": {
+   "title": "Any caller can sweep ETH left in Positions/Router/Orders via refundNativeToken",
+   "severity": "Low",
+   "contract": "PayableMulticallable (Positions, Router, Orders)",
+   "functions": "refundNativeToken",
+   "condition": "user sends excess ETH outside a multicall with a refund",
+   "root_cause": "refundNativeToken pays the whole contract balance to msg.sender",
+   "harm": "~9 ETH of an LP's excess taken in test; requires user error (documented multicall pattern)"
+  }
+ },
+ {
+  "id": "E-S02",
+  "outcome": "replayed",
+  "test": "test/review/P1/P1Misc.t.sol::test_ES02_zeroValueCallerSpendsLeftoverEth",
+  "observed": "LP leaves ~9 ETH in Positions; attacker with 0 ETH and msg.value 0 calls mintAndDeposit on an above-range native position: 9000000000000000377 wei paid to Core from Positions' balance; attacker withdraws and ends with 9000000000000000376 wei.",
+  "claim": {
+   "title": "Periphery pays native deposits from its own ETH balance, so a zero-value caller spends ETH left by others",
+   "severity": "Low",
+   "contract": "BasePositions (also Router, Orders)",
+   "functions": "BasePositions.handleLockData (deposit), Router single swap, Orders.handleLockData",
+   "condition": "ETH left in the periphery contract by an earlier caller",
+   "root_cause": "native payment uses safeTransferETH(ACCOUNTANT, amount) from contract balance without tying it to msg.value",
+   "harm": "Attacker converts 9 ETH of another user's leftover into own position and withdraws it (same root as E-S01)"
+  }
+ }
+]

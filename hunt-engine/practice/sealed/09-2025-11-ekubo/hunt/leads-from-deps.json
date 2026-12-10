@@ -1,0 +1,37 @@
+[
+ {
+  "source": "deps-a.json",
+  "dependency": "Chain block timestamps",
+  "assumes": "(implicitly) order start == block.timestamp is harmless",
+  "where": "src/math/time.sol:34-40 used by src/extensions/TWAMM.sol:203-208",
+  "missing_fact": "cannot check per-chain timestamp granularity in repo; Ethereum mainnet slot times are genesis(\u2026023) + 12k so never a multiple of 256; other chains unknown"
+ },
+ {
+  "source": "deps-c.json",
+  "dependency": "ERC20 token: balanceOf used to measure payments",
+  "assumes": "balanceOf returns >=32 bytes; a non-32-byte / failing return is treated as 0 (success flag). transfer returns bool or no data; no fee-on-transfer / rebasing. Payment = currentBalance - (lastBalance - 1).",
+  "where": "src/base/FlashAccountant.sol:224 (startPayments balanceOf), 258-272 (completePayments balanceOf), 349-360 (withdraw transfer)",
+  "missing_fact": "Code at FlashAccountant.sol:224-249 masks the return with gt(returndatasize(),0x1f) and prior-audit fix (F-96). No deps-docs/ folder present in the run to confirm a specific token's behaviour."
+ },
+ {
+  "source": "deps-c.json",
+  "dependency": "In-scope: RevenueBuybacks -> Orders.increaseSellAmount / collectProceeds (protocol buyback flow)",
+  "assumes": "The protocol's single buyback order (NFT_ID) can always increaseSellAmount and later collect its full proceeds; the buyback pair's TWAMM pot is private to the protocol's intent.",
+  "where": "src/RevenueBuybacks.sol:76 (collect), 133-137 (roll -> ORDERS.increaseSellAmount); src/Orders.sol",
+  "missing_fact": "src/Orders.sol:107-118 collectProceeds path (same shared-pot withdraw as C-01); src/RevenueBuybacks.sol:60-137."
+ },
+ {
+  "source": "deps-f.json",
+  "dependency": "ERC20 balanceOf that SUCCEEDS with short (<32 byte) returndata or a try/catch token returning 0 under low gas",
+  "assumes": "a successful balanceOf always returns the true balance; startPayments stores tokenBalance(0)+success(1)=1 when the call succeeds with short data",
+  "where": "src/base/FlashAccountant.sol:240-249",
+  "missing_fact": "No vendored token code for such tokens; cannot check which real tokens behave this way"
+ },
+ {
+  "source": "deps-s1.json",
+  "dependency": "Underlying ERC20 metadata (external token)",
+  "assumes": "Token implements optional name/symbol/decimals",
+  "where": "TokenWrapper.sol name/symbol/decimals",
+  "missing_fact": "README: non-standard tokens are a known-issue category"
+ }
+]

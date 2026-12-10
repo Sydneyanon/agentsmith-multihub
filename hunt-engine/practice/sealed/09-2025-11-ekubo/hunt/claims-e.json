@@ -1,0 +1,88 @@
+[
+ {
+  "id": "E-01",
+  "title": "Router exact-in native swap at a pool price equal to the caller's sqrtRatioLimit loses the whole msg.value (ETH stuck in Core)",
+  "contract": "Core / Router",
+  "functions": [
+   "Core.swap_6269342730",
+   "Router.handleLockData (CALL_TYPE_SINGLE_SWAP)",
+   "Router.swap"
+  ],
+  "severity": "Medium",
+  "condition": "Pool with token0 = native ETH; user swaps exact-in token0 via Router with a sqrtRatioLimit (or default limit) and calculatedAmountThreshold <= 0 (e.g. the no-slippage overload, or relying on the price limit as protection); at execution the pool sqrtRatio equals that limit (front-runner pushes price exactly to the limit, or the user's own earlier limit swap partially filled to it).",
+  "root_cause": "Core.swap returns early (no-op) when sqrtRatio == sqrtRatioLimit and never calls _updatePairDebtWithNative, so the msg.value that Router forwarded (value = amount) is never credited as native debt. Router computes the refund only when balanceUpdate.delta0() != 0, so with a zero delta it refunds nothing. Lock settles with zero debt; the ETH stays in Core with no owner and no sweep path.",
+  "promise_id": "G08",
+  "test_file": "test/review/E/EClaims.t.sol",
+  "test_name": "test_E01_nativeExactInAtLimit_ethStuckInCore",
+  "property_sketch": "For any Router single swap with native token0 exact-in: victimEthBefore - victimEthAfter == uint128(balanceUpdate.delta0()) (ETH spent equals ETH the pool took), and Core native balance increases by exactly delta0. Test with pool price == sqrtRatioLimit.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged",
+  "eligibility_note": "Not in V12 list, README known issues or Riley Holterhus audit (checked). Same root cause also hits Core directly for any locker that sends value on a no-op swap."
+ },
+ {
+  "id": "E-02",
+  "title": "TokenWrapper allows unwrap at block.timestamp == UNLOCK_TIME although docs say only after the unlock time",
+  "contract": "TokenWrapper",
+  "functions": [
+   "TokenWrapper.handleForwardData"
+  ],
+  "severity": "Low",
+  "condition": "Always, at the exact unlock second.",
+  "root_cause": "`if (block.timestamp < UNLOCK_TIME) revert TooEarly();` while natspec says 'unwrap ... iff block.timestamp > unlockTime' and UNLOCK_TIME is 'the timestamp after which the token may be unwrapped'.",
+  "promise_id": "X01",
+  "test_file": "test/review/E/EClaims.t.sol",
+  "test_name": "test_E02_unwrapAtExactlyUnlockTime",
+  "property_sketch": "unwrap succeeds => block.timestamp > UNLOCK_TIME.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ },
+ {
+  "id": "E-03",
+  "title": "Full withdrawal with withFees=false permanently destroys the position's uncollected fees (stuck in Core)",
+  "contract": "Core / BasePositions",
+  "functions": [
+   "Core.updatePosition",
+   "BasePositions.withdraw"
+  ],
+  "severity": "Low",
+  "condition": "Position owner withdraws all liquidity with withFees=false without collecting first.",
+  "root_cause": "Core.updatePosition sets feesPerLiquidityInsideLast=(0,0) and liquidity=0 when liquidityNext==0 without crediting fees, while a partial withdrawal preserves owed fees by adjusting the snapshot. The fee tokens stay in Core unowned.",
+  "promise_id": "G08",
+  "test_file": "test/review/E/EClaims.t.sol",
+  "test_name": "test_E03_fullWithdrawWithoutFees_wipesFees",
+  "property_sketch": "fees(position) before withdraw(liquidity=all, withFees=false) == amount still collectable afterwards (or withdraw reverts / pays them).",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged",
+  "eligibility_note": "V12 lists 'Uncollected Fee Loss on Full Liquidity Removal' (same root cause) -> ineligible for awards per README; claimed per drop rule v4.2. Requires user to pass withFees=false."
+ },
+ {
+  "id": "E-04",
+  "title": "getPositionFeesAndLiquidity returns garbage fees for stableswap pools with amplification > 0 (uses isFullRange instead of isStableswap)",
+  "contract": "BasePositions",
+  "functions": [
+   "BasePositions.getPositionFeesAndLiquidity"
+  ],
+  "severity": "Low",
+  "condition": "Stableswap pool with amplification > 0 and price outside the active range (any stableswap pool that is not full range).",
+  "root_cause": "View picks global fees-per-liquidity only when poolKey.config.isFullRange(); Core.collectFees uses global for every isStableswap() pool. For non-full-range stableswap it reads uninitialized tick 'outside' slots; out of range this yields 0 - snapshot, which wraps.",
+  "promise_id": "X01",
+  "test_file": "test/review/E/EClaims.t.sol",
+  "test_name": "test_E04_stableswapFeesViewMismatch",
+  "property_sketch": "getPositionFeesAndLiquidity(...).fees == amounts collectFees would pay, for every pool type.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged",
+  "eligibility_note": "Prior audit 3.4.3 is the same isFullRange-vs-isStableswap pattern in MEVCapture (fixed there); this instance in BasePositions is a different location."
+ },
+ {
+  "id": "E-05",
+  "title": "TokenWrapper.transferFrom emits Transfer with the spender as `from`",
+  "contract": "TokenWrapper",
+  "functions": [
+   "TokenWrapper.transferFrom"
+  ],
+  "severity": "Low",
+  "condition": "Any transferFrom by an approved spender.",
+  "root_cause": "emit Transfer(msg.sender, to, amount) instead of Transfer(from, to, amount) (ERC20 spec violation).",
+  "promise_id": "X01",
+  "test_file": "test/review/E/EClaims.t.sol",
+  "test_name": "test_E05_transferFromEventWrongFrom",
+  "property_sketch": "Every Transfer event's from equals the account whose balance decreased.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ }
+]

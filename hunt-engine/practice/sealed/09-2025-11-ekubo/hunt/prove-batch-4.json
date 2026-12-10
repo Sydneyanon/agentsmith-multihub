@@ -1,0 +1,110 @@
+[
+ {
+  "id": "?-D02",
+  "title": "Position salt uses only the low 192 bits of the 256-bit NFT id (bytes24(uint192(id)))",
+  "where": "base/BasePositions.sol createPositionId calls",
+  "source": "gate rulings",
+  "by": "?",
+  "needs": "test",
+  "why": "judge breach ruling (current-opus): DROP-RULE v4 rule 4, reopened for a test",
+  "test_file": null,
+  "round": 1,
+  "outcome": null
+ },
+ {
+  "id": "A-D02",
+  "title": "LP deposit sandwich: deposit has no price bound / min amounts, only minLiquidity",
+  "where": "src/base/BasePositions.sol:71-96",
+  "source": "gate rulings",
+  "by": "A",
+  "needs": "test",
+  "why": "judge breach ruling (current-opus): DROP-RULE v4 rule 4, reopened for a test",
+  "test_file": null,
+  "round": 1,
+  "outcome": null
+ },
+ {
+  "id": "A-S12",
+  "title": "TWAMM stores amountSold as uint112(amountSold + ...) with silent truncation",
+  "where": "src/extensions/TWAMM.sol:253-262",
+  "source": "gate rulings",
+  "by": "A",
+  "needs": "test",
+  "why": "judge breach ruling (current-opus): DROP-RULE v4 rule 4, reopened for a test",
+  "test_file": null,
+  "round": 1,
+  "outcome": null
+ },
+ {
+  "id": "B-D01",
+  "title": "Overwrite a victim token's Oracle Counts word (slot = token) via another token's snapshot slot",
+  "where": null,
+  "source": "gate rulings",
+  "by": "B",
+  "needs": "test",
+  "why": "judge breach ruling (current-opus): DROP-RULE v4 rule 4, reopened for a test",
+  "test_file": null,
+  "round": 1,
+  "outcome": null
+ },
+ {
+  "id": "E-S10",
+  "title": "V12: withdrawProtocolFees payable ETH 'stuck' - actually sweepable via refundNativeToken",
+  "where": "src/base/BasePositions.sol:230-236",
+  "source": "gate rulings",
+  "by": "E",
+  "needs": "test",
+  "why": "judge breach ruling (current-opus): DROP-RULE v4 rule 4, reopened for a test",
+  "test_file": null,
+  "round": 1,
+  "outcome": null
+ },
+ {
+  "id": "E-S14",
+  "title": "Position salt truncates NFT id to 192 bits (bytes24(uint192(id)))",
+  "where": "src/base/BasePositions.sol:289,330,350",
+  "source": "gate rulings",
+  "by": "E",
+  "needs": "test",
+  "why": "judge breach ruling (current-opus): DROP-RULE v4 rule 4, reopened for a test",
+  "test_file": null,
+  "round": 1,
+  "outcome": null
+ },
+ {
+  "id": "E-S16",
+  "title": "RevenueBuybacks.roll: targetOrderDuration close to 2^32 makes nextValidTime return 0 and roll revert",
+  "where": "src/RevenueBuybacks.sol:292-293; src/math/time.sol nextValidTime",
+  "source": "gate rulings",
+  "by": "E",
+  "needs": "test",
+  "why": "judge breach ruling (current-opus): DROP-RULE v4 rule 4, reopened for a test",
+  "test_file": null,
+  "round": 1,
+  "outcome": null
+ },
+ {
+  "id": "F-S09",
+  "title": "ERC7726.getQuote overflows/reverts at extreme ticks (ratio = sqrtRatio^2 >> 128 can exceed 2^256 near MAX_TICK)",
+  "where": "src/lens/ERC7726.sol:149-153",
+  "source": "gate rulings",
+  "by": "F",
+  "needs": "test",
+  "why": "judge breach ruling (current-opus): DROP-RULE v4 rule 4, reopened for a test",
+  "test_file": null,
+  "round": 1,
+  "outcome": null
+ },
+ {
+  "id": "F-S10",
+  "title": "Oracle storage: snapshot slot (token<<32|i) of a token with upper 32 address bits zero can equal the Counts slot of another tiny address",
+  "where": "src/extensions/Oracle.sol:99,110,141",
+  "source": "gate rulings",
+  "by": "F",
+  "needs": "test",
+  "why": "judge breach ruling (current-opus): DROP-RULE v4 rule 4, reopened for a test",
+  "test_file": null,
+  "round": 1,
+  "outcome": null
+ }
+]

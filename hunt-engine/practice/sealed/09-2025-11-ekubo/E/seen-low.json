@@ -1,0 +1,114 @@
+[
+ {
+  "id": "E-S01",
+  "title": "PayableMulticallable.refundNativeToken lets anyone take leftover ETH from Router/Positions/Orders",
+  "where": "src/base/PayableMulticallable.sol:25-29; Positions/Router/Orders native payment paths",
+  "why": "Tested (test_seen_refundNativeTokenSweep): an LP calling mintAndDeposit{value:10 ETH} directly when token1 binds leaves ~9 ETH in Positions; any address calls refundNativeToken and receives it. Documented design (natspec: refund ETH sent for transient payments; use multicall) and same as Uniswap periphery refundETH; needs user to send excess outside a multicall. Low."
+ },
+ {
+  "id": "E-S02",
+  "title": "Router/Positions/Orders pay native amounts from the contract's own ETH balance, not from msg.value",
+  "where": "src/Router.sol:106-110,141,230,240; src/base/BasePositions.sol:301; src/Orders.sol:148",
+  "why": "A caller with msg.value 0 can spend ETH another user left in the periphery (same root cause as E-S01; no extra gain beyond sweeping). Low."
+ },
+ {
+  "id": "E-S03",
+  "title": "Orders: TWAMM sale-rate rounding leaves <=1 wei (+duration/2^32) of ETH per increaseSellAmount in Orders (e.g. RevenueBuybacks.roll with ETH), sweepable by anyone",
+  "where": "src/Orders.sol:66,148; src/RevenueBuybacks.sol:310",
+  "why": "Fuzz test testFuzz_seen_saleRateDust: amount - computeAmountFromSaleRate(computeSaleRate(amount,d),d,true) <= d/2^32+1, i.e. <= 1-2 wei. ERC20 leftovers stay in RevenueBuybacks and roll next time; only native dust escapes. Dust."
+ },
+ {
+  "id": "E-S04",
+  "title": "PositionsOwner.withdrawAndRoll inline comment says 'at least one token is configured' but code requires both",
+  "where": "src/PositionsOwner.sol:51-55",
+  "why": "Tested (test_seen_withdrawAndRollRequiresBoth): reverts RevenueTokenNotConfigured with one configured, passes with both. Function natspec and error natspec say both are required, so only the inline comment is wrong. Consequence: protocol fees of pairs with one unconfigured token cannot be rolled until owner configures it (trusted owner). Info."
+ },
+ {
+  "id": "E-S05",
+  "title": "Core.swap / Core.updatePosition ignore msg.value on no-op paths (liquidityDelta == 0, amount == 0, or price == limit)",
+  "where": "src/Core.sol:374 (updatePosition), 541 (swap)",
+  "why": "Same root cause as E-01 at the Core level; no in-scope periphery other than Router single swap sends value with these calls (Positions never sends value; MEVCaptureRouter sends value via receive()). Covered by E-01."
+ },
+ {
+  "id": "E-S06",
+  "title": "Router single native swap that moves price through zero liquidity (delta0 == 0, not a no-op) reverts DebtsNotZeroed instead of refunding",
+  "where": "src/Router.sol:133-146",
+  "why": "Tested (test_seen_zeroLiquidityNativeSwapReverts): Core credits msg.value, Router refunds only when delta0 != 0, lock reverts. Revert only, no loss. Low."
+ },
+ {
+  "id": "E-S07",
+  "title": "Core.updatePosition computes feesPerLiquidityInside on full withdrawal and then discards it",
+  "where": "src/Core.sol:393-398,430-432",
+  "why": "Dead computation; comment says it must be fetched before the tick is cleared, but the value is never used because the position is zeroed. Supports E-03 being unintended. Gas/info."
+ },
+ {
+  "id": "E-S08",
+  "title": "TokenWrapper.transferFrom to address(0) credits _balanceOf[address(0)] while transfer to address(0) burns",
+  "where": "src/TokenWrapper.sol:111,148-152",
+  "why": "Inconsistent burn semantics; balanceOf(0) grows, totalSupply (saved balance) unchanged. No value impact. Info."
+ },
+ {
+  "id": "E-S09",
+  "title": "TokenWrapper self-transfer emits Transfer with no balance change (V12)",
+  "where": "src/TokenWrapper.sol:96-117",
+  "why": "V12 low; standard ERC20 behaviour, no impact. Info.",
+  "eligibility_note": "V12 listed"
+ },
+ {
+  "id": "E-S10",
+  "title": "V12: withdrawProtocolFees payable ETH 'stuck' - actually sweepable via refundNativeToken",
+  "where": "src/base/BasePositions.sol:230-236",
+  "why": "Owner-only function; ETH sent is not stuck but takeable by anyone through refundNativeToken (E-S01). Trusted owner. Info.",
+  "eligibility_note": "V12 listed"
+ },
+ {
+  "id": "E-S11",
+  "title": "V12: setExtraData writes to non-existent positions",
+  "where": "src/Core.sol:451-460",
+  "why": "Slot is keyed by msg.sender so a caller only writes its own position namespace; mask keeps liquidity (high 128 bits) intact (checked struct packing: extraData low 16 bytes). Info.",
+  "eligibility_note": "V12 listed"
+ },
+ {
+  "id": "E-S12",
+  "title": "V12: BaseNonfungibleToken.mint uses _mint not _safeMint",
+  "where": "src/base/BaseNonfungibleToken.sol:121-124",
+  "why": "Minter is msg.sender itself; a contract minting to itself chooses this. Info.",
+  "eligibility_note": "V12 listed"
+ },
+ {
+  "id": "E-S13",
+  "title": "Burned position/order NFT can be re-minted by the original minter (and inherits the position's state)",
+  "where": "src/base/BaseNonfungibleToken.sol:133-136",
+  "why": "Known behaviour in the Riley Holterhus audit appendix 4.1; needs the current holder to burn. Known."
+ },
+ {
+  "id": "E-S14",
+  "title": "Position salt truncates NFT id to 192 bits (bytes24(uint192(id)))",
+  "where": "src/base/BasePositions.sol:289,330,350",
+  "why": "Two ids sharing the low 192 bits would share a Core position; requires ~2^96 work to find via saltToId. Infeasible."
+ },
+ {
+  "id": "E-S15",
+  "title": "Positions withdrawal protocol fee uses integer fee / WITHDRAWAL_PROTOCOL_FEE_DENOMINATOR",
+  "where": "src/Positions.sol:63-67",
+  "why": "Pools with fee < denominator pay 0 withdrawal protocol fee; deploy-time parameter choice. Info."
+ },
+ {
+  "id": "E-S16",
+  "title": "RevenueBuybacks.roll: targetOrderDuration close to 2^32 makes nextValidTime return 0 and roll revert",
+  "where": "src/RevenueBuybacks.sol:292-293; src/math/time.sol nextValidTime",
+  "why": "Only reachable through owner configure (trusted). Info."
+ },
+ {
+  "id": "E-S17",
+  "title": "Incentives claim bitmap slots id+1+word can in theory overlap another drop's state slot",
+  "where": "src/Incentives.sol:79-82",
+  "why": "Discussed and ruled infeasible in Riley Holterhus audit appendix (circular dependency through the Merkle root). Known."
+ },
+ {
+  "id": "E-S18",
+  "title": "TokenWrapper transient coreBalance never decremented",
+  "where": "src/TokenWrapper.sol:56,109-111,148-149",
+  "why": "Known (audit appendix). I checked Core.withdraw(wrapper, CORE, x): debt +x and coreBalance +x net to zero, no credit without a debit. No exploit."
+ }
+]

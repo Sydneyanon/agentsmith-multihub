@@ -1,0 +1,44 @@
+[
+ {
+  "id": "S1-S01",
+  "title": "Exact-output single-hop swap larger than in-range liquidity succeeds and silently under-delivers (no attacker needed)",
+  "where": "Router.sol handleLockData CALL_TYPE_SINGLE_SWAP / swap(RouteNode,TokenAmount,int256)",
+  "why": "Same root cause as S1-01 without the profit leg; asked 5000e18 exact out, got 999.99e18, tx succeeded. Kept separately as the benign-case observation; test test_S1_S01_exactOutSilentlyUnderDelivers passes."
+ },
+ {
+  "id": "S1-S02",
+  "title": "swap(RouteNode,TokenAmount,..) does not validate tokenAmount.token belongs to the pool; any foreign token is treated as token0",
+  "where": "Router.sol swap(RouteNode,TokenAmount,int256): isToken1 = node.poolKey.token1 == tokenAmount.token (multihop path has require(isToken1 || token == token0), this overload does not)",
+  "why": "Only the caller's own mistaken input is affected (1e18 of token0 spent when 0xdead was specified); user error, no third-party gain. Test test_S1_S02_routeNodeSwapForeignTokenTreatedAsToken0 passes."
+ },
+ {
+  "id": "S1-S04",
+  "title": "ETH sent with burn/mint (payable, value ignored) stays in the Positions/Orders contract and any caller can sweep it with refundNativeToken",
+  "where": "base/BaseNonfungibleToken.sol burn (payable) + base/PayableMulticallable.sol refundNativeToken",
+  "why": "Code comment says msg.value is ignored and payable exists for multicall; loss needs the user to attach value to burn by mistake. Test test_S1_S04_burnValueIsSweepable passes (attacker takes 1 ether)."
+ },
+ {
+  "id": "S1-S05",
+  "title": "TokenWrapper.approve has no race protection and allows approving address(CORE)/zero address; allowance for CORE as owner can never exist",
+  "where": "TokenWrapper.sol approve",
+  "why": "Plain ERC20 approve semantics; the transferFrom comment that Core never gives an allowance holds because Core has no code path calling approve on arbitrary tokens. Informational only; read by hand, no test."
+ },
+ {
+  "id": "S1-S06",
+  "title": "TokenWrapper.transferFrom emits Transfer(msg.sender,to,amount) instead of Transfer(from,to,amount), and transferFrom to address(0) credits balance of address(0) while transfer to address(0) burns without lowering totalSupply",
+  "where": "TokenWrapper.sol transferFrom / transfer / totalSupply",
+  "why": "Seen while reading approve/balanceOf/totalSupply; event and supply accounting mismatch only (totalSupply reads Core saved balance, so tokens sent to 0 leave underlying locked for the sender only). Functions are outside my list; not tested here."
+ },
+ {
+  "id": "S1-S07",
+  "title": "TokenWrapper.decimals/name/symbol revert when the underlying lacks the optional ERC20 metadata functions",
+  "where": "TokenWrapper.sol decimals",
+  "why": "View-only; non-standard tokens are a README known-issue category. Informational."
+ },
+ {
+  "id": "S1-S08",
+  "title": "RevenueBuybacks.receive accepts ETH from anyone and roll(NATIVE) spends the entire balance; BaseNonfungibleToken.tokenURI does not check token existence and the doc comment (returns only id when baseUrl empty) does not match the code (chainid/address/id)",
+  "where": "RevenueBuybacks.sol receive; base/BaseNonfungibleToken.sol tokenURI",
+  "why": "Donated ETH only benefits the protocol buyback; tokenURI is a docs mismatch on a view. Informational."
+ }
+]

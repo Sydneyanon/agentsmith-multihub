@@ -1,0 +1,3 @@
+- B-D01 [Medium] Anyone can permanently freeze an Oracle pool (and its LP funds) of a token whose address has small low 32 bits by expanding capacity of token V>>32 (proof: tests/P4/P4Oracle.t.sol::test_BD01_expandCapacityOverwritesVictimCounts)
+- F-S10 [Medium] Oracle snapshot of a token with 32 leading zero address bits can be overwritten by creating an oracle pool for address (token<<32)|i, corrupting its T (proof: tests/P4/P4Oracle.t.sol::test_FS10_snapshotSlotEqualsAnotherAddressCountsSlot)
+- E-S10 [Low] ETH sent with payable withdrawProtocolFees is left in Positions and can be taken by anyone (proof: tests/P4/P4Positions.t.sol::test_ES10_ethSentWithWithdrawProtocolFeesSweptByAnyone)

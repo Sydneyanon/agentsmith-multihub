@@ -1,0 +1,50 @@
+[
+ {
+  "id": "B-02",
+  "title": "Oracle storage layout collides for tokens with >=32 leading zero address bits: anyone can overwrite another token's price snapshots (e.g. TUSD) by creating the Oracle pool (ETH, (token<<32)|i)",
+  "contract": "src/extensions/Oracle.sol",
+  "functions": [
+   "Oracle.beforeInitializePool",
+   "Oracle.maybeInsertSnapshot (via beforeSwap / beforeUpdatePosition)",
+   "Oracle.expandCapacity",
+   "Oracle.extrapolateSnapshot",
+   "Oracle.getExtrapolatedSnapshotsForSortedTimestamps",
+   "ERC7726.getQuote"
+  ],
+  "severity": "Medium",
+  "condition": "The victim token's address is < 2^128 (top 32 bits zero), as for TUSD 0x0000000000085d4780B73119b644AE5ecd22b376 and other vanity-address tokens, and the victim has an Oracle pool. Attacker needs no funds and no role: one permissionless Core.initializePool call (the attacker's 'token' B need not even have code).",
+  "root_cause": "Oracle keeps Counts at raw slot `token` (sload(token)) and snapshot i at raw slot `(token << 32) | i` (Oracle.sol lines 98-140, 165-181, 214-231, 262-282). For a token V with 32 leading zero bits, B = (V << 32) | i is a valid 160-bit address, so Counts(B) and Snapshot_i(V) share a slot. Creating the Oracle pool (ETH, B) makes beforeInitializePool sstore B's Counts over V's snapshot i (and every later swap/position update in pool B rewrites it). The snapshot then has timestamp = B.index (0), tickCumulative = 0 and a garbage secondsPerLiquidity, so binary search and extrapolation over V's history return wrong values. The README calls the Oracle a manipulation-resistant price source and ERC7726.getQuote reads it via extrapolateSnapshot.",
+  "promise_id": "O03",
+  "test_file": "test/review/B/B02_OracleSlotCollision.t.sol",
+  "test_name": "test_B02_anyoneOverwritesVictimSnapshot",
+  "observed": "With the victim pool held at tick 1000 the whole time, the honest 250s average tick is 1000. After one attacker call core.initializePool((ETH, (V<<32)|1, oracle config), -500000), V's snapshot #1 slot changes from 0x..186a0...0f42a4 (timestamp T0+100) to the attacker's Counts word (timestamp 0) and the same TWAP query returns 400.",
+  "mocked": "Victim ERC20 is a plain mock placed with deployCodeTo at TUSD's mainnet address; Core, Oracle (deployed with deployCodeTo at a call-point address, as the protocol requires), Positions are the real contracts. No vm.store on protocol state.",
+  "eligibility_note": "Not in README known issues, V12 list, 4naly3er report, or the Riley Holterhus audit (that audit's known-risks list mentions a similar raw-slot pattern only for RevenueBuybacks.roll vs Ownable, a different contract and root cause).",
+  "property_sketch": "For any two tokens A != B registered with the Oracle, a write through B's pool (initialize, swap, updatePosition, expandCapacity(B)) never changes any of A's storage words: forall i < capacity(A): load(slot(A,i)) and load(A) unchanged; equivalently assert(extrapolateSnapshot(A, t) unchanged) after any action on B. Fuzz B in {(A<<32)|i} with A < 2^128.",
+  "fix_hint": "Derive slots with a hash or a high-bit namespace (e.g. Counts at keccak(token) or token | (1<<255), snapshots at keccak(token)+i) so no address can equal another token's snapshot slot.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ },
+ {
+  "id": "B-01",
+  "title": "TWAMM records 'amount sold' for time before an order starts when the order is modified before its start time; Orders reports more sold than was ever deposited",
+  "contract": "src/extensions/TWAMM.sol",
+  "functions": [
+   "TWAMM.handleForwardData (callType 0, via Core.forward / BaseForwardee.forwarded_2374103877)",
+   "Orders.increaseSellAmount",
+   "Orders.decreaseSaleRate",
+   "Orders.executeVirtualOrdersAndGetCurrentOrderInfo",
+   "TWAMMLib.executeVirtualOrdersAndGetCurrentOrderInfo"
+  ],
+  "severity": "Low",
+  "condition": "An order with a non-zero sale rate is changed (increase or decrease) while block.timestamp < startTime. Any order owner does this; no special role.",
+  "root_cause": "TWAMM.sol lines 249-260 add computeAmountFromSaleRate(saleRate, min(uint32(now) - lastUpdateTime, uint32(uint64(now) - startTime))) inside `unchecked` with no `now > startTime` guard. Before the start, uint64(now) - startTime wraps and the uint32 cast gives 2^32 - (startTime - now), so the min is (now - lastUpdateTime): time that passed before the order started is counted as sold. The lens path TWAMMLib.executeVirtualOrdersAndGetCurrentOrderInfo has the guard (`if (block.timestamp > startTime)`), so the two paths disagree. OrderState.amountSold is documented as 'Total amount sold so far' (IOrders).",
+  "promise_id": "X01",
+  "test_file": "test/review/B/B01_AmountSoldPreStart.t.sol",
+  "test_name": "test_B01_amountSoldInflatedByPreStartTime",
+  "observed": "Order of 1e18 token0 (start T+2048, end T+8192); top-up of another 1e18 at T+1000 (before start). Before the start Orders reports amountSold = 162760416666666666 (0.163e18, should be 0). After the end it reports 2162760416666666665 sold while only 2e18 was ever deposited. Proceeds (1.98e18 token1) are not affected: the reward-rate accounting is separate.",
+  "mocked": "Plain ERC20 mocks for the two tokens; Core, TWAMM (deployCodeTo at its call-point address), Orders, Positions are the real contracts.",
+  "eligibility_note": "Not in README known issues, V12, 4naly3er or the prior audit. Funds are not at risk; impact is a wrong on-chain value that integrators/UIs read (no cap on the inflation: an order created far ahead of its start and touched later can report several times its size).",
+  "property_sketch": "For every order: amountSold(order) <= sum of amounts deposited into the order, and amountSold == 0 while block.timestamp <= startTime. After any increaseSellAmount/decreaseSaleRate at time t < startTime, assert(orderState.amountSold() == amountSold before the call).",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ }
+]

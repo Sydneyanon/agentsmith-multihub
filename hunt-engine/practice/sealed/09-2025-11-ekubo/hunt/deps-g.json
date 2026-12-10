@@ -1,0 +1,96 @@
+[
+ {
+  "dependency": "Core.sload (ExposedStorage) via CoreLib.poolState",
+  "where": "src/lens/QuoteDataFetcher.sol:47; src/lens/TWAMMDataFetcher.sol:66",
+  "assumes": "Returns the packed PoolState word (sqrtRatio 96 bits, tick int32, liquidity uint128); zero word for uninitialized pools; tick lies within [MIN_TICK, MAX_TICK]",
+  "checked_against": "src/Core.sol:91 writePoolState(createPoolState(...)); src/Core.sol (swap) 'tick := sub(nextTick, iszero(increasing))' -> tick can be MIN_TICK - 1",
+  "holds": false,
+  "note": "tick can be MIN_TICK - 1; leads to G-01"
+ },
+ {
+  "dependency": "Core.prevInitializedTick",
+  "where": "src/lens/QuoteDataFetcher.sol:113",
+  "assumes": "Returns the largest initialized tick <= fromTick within skipAhead+1 bitmaps, or an uninitialized boundary tick <= fromTick; never below MIN_TICK; tickSpacing valid (1..MAX_TICK_SPACING)",
+  "checked_against": "src/math/tickBitmap.sol:82-117 findPrevInitializedTick ('if (prevTick <= MIN_TICK) { prevTick = MIN_TICK; break; }'); bitmapWordAndIndexToTick doc 'only safe if tickSpacing is between 1 and MAX_TICK_SPACING'",
+  "holds": "partly",
+  "note": "Clamp to MIN_TICK makes fromTick < MIN_TICK non-terminating (G-S01); stableswap spacing outside safe range (G-S02)"
+ },
+ {
+  "dependency": "Core.sload via CoreLib.poolTicks",
+  "where": "src/lens/QuoteDataFetcher.sol:118",
+  "assumes": "Low 128 bits = liquidityDelta (int128), high 128 = liquidityNet",
+  "checked_against": "src/libraries/CoreLib.sol:102-113; src/Core.sol:318 createTickInfo(liquidityDeltaNext, liquidityNetNext)",
+  "holds": true
+ },
+ {
+  "dependency": "PoolConfig helpers (isConcentrated, isFullRange, concentratedTickSpacing, stableswapActiveLiquidityTickRange)",
+  "where": "src/lens/QuoteDataFetcher.sol:53-55,71,108-109",
+  "assumes": "Stableswap pools store the total liquidity in pool state and it is active over [lower, upper]",
+  "checked_against": "src/Core.sol:418 '// we store the active liquidity in the liquidity slot for stableswap pools'; src/types/positionId.sol:54-56 stableswap positions must be exactly [lower, upper]",
+  "holds": true
+ },
+ {
+  "dependency": "TWAMM.sload (ExposedStorage) via TWAMMLib.poolState and raw staticcall",
+  "where": "src/lens/TWAMMDataFetcher.sol:67-68, 81-82",
+  "assumes": "Returns raw concatenated 32-byte words (no ABI head); pool state word packs uint32 lastVOET, uint112 rates; TimeInfo = numOrders uint32 + two int112 deltas at slot poolId + TIME_INFOS_OFFSET + time",
+  "checked_against": "src/base/ExposedStorage.sol:80-84 'return(0, sub(calldatasize(), 4))'; src/libraries/TWAMMStorageLayout.sol:60-64; src/extensions/TWAMM.sol:177",
+  "holds": true
+ },
+ {
+  "dependency": "TWAMM time validity rules (isTimeValid / nextValidTime / MAX_NUM_VALID_TIMES)",
+  "where": "src/lens/TWAMMDataFetcher.sol:18-36,72",
+  "assumes": "At most 91 valid times after any t; every pending order time is valid relative to lastVirtualOrderExecutionTime",
+  "checked_against": "src/math/time.sol:6-7,34-65; src/extensions/TWAMM.sol:204,212 (validity checked at block.timestamp, then virtual orders executed so lastVOET = block.timestamp)",
+  "holds": true,
+  "note": "Fuzzed in testFuzz_G_allValidFutureTimes / testFuzz_G_validity_monotone"
+ },
+ {
+  "dependency": "TWAMM realLastVirtualOrderExecutionTime formula",
+  "where": "src/lens/TWAMMDataFetcher.sol:70",
+  "assumes": "block.timestamp - (uint32(block.timestamp) - lastVOET) mod 2^32 equals TWAMM's notion",
+  "checked_against": "src/types/twammPoolState.sol:20-24 same formula",
+  "holds": true
+ },
+ {
+  "dependency": "TWAMM.lockAndExecuteVirtualOrders",
+  "where": "src/lens/TWAMMDataFetcher.sol:119",
+  "assumes": "Callable by anyone; executes via Core.lock -> TWAMM.locked_6416899205; reverts for uninitialized pools",
+  "checked_against": "src/extensions/TWAMM.sol:595-619, 392-397",
+  "holds": true
+ },
+ {
+  "dependency": "ERC20 balanceOf via solady SafeTransferLib.balanceOf",
+  "where": "src/lens/TokenDataFetcher.sol:37",
+  "assumes": "Returns 0 on revert / no code / short return",
+  "checked_against": "lib/solady/src/utils/SafeTransferLib.sol:392-405 (mul(mload(0x20), and(gt(returndatasize(),0x1f), staticcall(...))))",
+  "holds": true
+ },
+ {
+  "dependency": "ERC20 allowance via raw staticcall",
+  "where": "src/lens/TokenDataFetcher.sol:49-50",
+  "assumes": "Standard tokens return exactly 32 bytes; others skipped",
+  "checked_against": "Code itself 'success && result.length == 32'; tested with GLongReturnToken",
+  "holds": true
+ },
+ {
+  "dependency": "Native balance (address.balance), NATIVE_TOKEN_ADDRESS = address(0)",
+  "where": "src/lens/TokenDataFetcher.sol:34-35",
+  "assumes": "Native token represented as address(0)",
+  "checked_against": "src/math/constants.sol:26",
+  "holds": true
+ },
+ {
+  "dependency": "solady DynamicArrayLib (p, get, pop, length)",
+  "where": "src/lens/QuoteDataFetcher.sol:123,129-134; src/lens/TokenDataFetcher.sol:41-75",
+  "assumes": "p appends, pop returns last and decrements, get unchecked index",
+  "checked_against": "lib/solady/src/utils/DynamicArrayLib.sol:544-558, 650-658, 709-714",
+  "holds": true
+ },
+ {
+  "dependency": "Calls INTO the lens contracts from other in-scope contracts",
+  "where": "none",
+  "assumes": "No in-scope contract calls QuoteDataFetcher / TWAMMDataFetcher / TokenDataFetcher (grep of src)",
+  "checked_against": "grep -rn 'DataFetcher' src/ outside src/lens: no hits",
+  "holds": true
+ }
+]

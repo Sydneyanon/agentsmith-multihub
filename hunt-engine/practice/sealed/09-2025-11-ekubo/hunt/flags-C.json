@@ -1,0 +1,14 @@
+[
+  {
+    "id": "C-S01",
+    "title": "RevenueBuybacks protocol buyback proceeds brickable via shared TWAMM pot (C-01 applied to the protocol's own order)",
+    "where": "src/RevenueBuybacks.sol:76 collect -> src/Orders.sol:107 collectProceeds -> shared Core saved balance",
+    "why": "C-01 is proven at the user level (an innocent opposite-side seller's entire proceeds stranded by a griefer's ceil-up refund over-draw of the shared per-pair saved balance). RevenueBuybacks collects its buyback proceeds through the SAME shared pot on the (BUY_TOKEN, revenueToken) pair, so the same griefer should be able to permanently strand protocol buyback revenue. I did not stand up the owner-side RB deployment (configure + NFT_ID + BUY_TOKEN) to prove it end-to-end; worth a dedicated PoC because the victim being the protocol treasury likely raises severity and eligibility."
+  },
+  {
+    "id": "C-F96",
+    "title": "startPayments over-credit if a real token's balanceOf returns success with <32 bytes under gas starvation",
+    "where": "src/base/FlashAccountant.sol:224-249",
+    "why": "F-96 is a cannot-check lead: the audit fix handles reverting balanceOf, but a token that returns success with short/zero data (or a try/catch returning 0 when gas-starved) would make startPayments credit the whole Core balance as a payment, enabling theft. Needs a concrete token spec I cannot fetch offline. Flagged so a proof attempt with a mock short-return token (modelling a real one) can confirm or kill it."
+  }
+]

@@ -1,0 +1,80 @@
+{
+  "external_systems": [
+    {
+      "dependency": "EVM block.timestamp (TWAMM time validity / A-06 start==now)",
+      "where": "src/math/time.sol:35 isTimeValid; src/extensions/TWAMM.sol:204 handleForwardData",
+      "assumes": "An attacker can place an order whose startTime == block.timestamp only when block.timestamp % 256 == 0 (minimum step size 256). A-06 (F-01) reward-rate theft requires that.",
+      "checked_against": "src/math/time.sol:17-32 computeStepSize (min 256); contest-README 'TWAMM Guarantees' section does not exclude it. F-32: post-merge Ethereum mainnet slot timestamps are always 3 mod 4, never 0 mod 256.",
+      "holds": "cannot check",
+      "missing_fact": "The deployment chain's timestamp distribution. On mainnet A-06 is unreachable; on L2s / chains with 1-2s or irregular block times it is regularly reachable. A-06 is already a proven conditional High (F-01); this dependency only bounds its reach."
+    },
+    {
+      "dependency": "ERC20 token balanceOf / transfer / transferFrom (pool tokens)",
+      "where": "src/base/FlashAccountant.sol pay/withdraw; src/Core.sol startPayments; src/RevenueBuybacks.sol:103 balanceOf",
+      "assumes": "balanceOf returns exactly 32 bytes and reverts (not returns short data) on failure; balances change only on transfer/transferFrom; no rebasing / fee-on-transfer; no reentrancy via arbitrary calls.",
+      "checked_against": "contest-README 'Non-Standard EIP-20 Assets': 'Tokens that have non-standard behavior ... may not be used safely ... Token balances are only expected to change due to calls to transfer or transferFrom.' Quoted sentence makes non-standard-token behaviour (incl. F-96 short-return-data and rebasing) out of scope.",
+      "holds": true
+    },
+    {
+      "dependency": "solady FixedPointMathLib (fullMulDiv, fullMulDivN, rawDiv, sqrt, min/max/abs/dist)",
+      "where": "src/math/twamm.sol; src/extensions/TWAMM.sol:228,522,532; src/extensions/MEVCapture.sol:213",
+      "assumes": "rawDiv floors and returns 0 on divide-by-zero (EVM div); fullMulDivN floors; sqrt floors; no revert for in-range inputs.",
+      "checked_against": "lib/solady/src/utils/FixedPointMathLib.sol (vendored). rawDiv uses EVM div (floor, 0 on zero divisor). fullMulDivN floors.",
+      "holds": true
+    },
+    {
+      "dependency": "Core.swap / accumulateAsFees / updateSavedBalances / poolState (called BY the TWAMM & MEVCapture extensions)",
+      "where": "src/extensions/TWAMM.sol:456-509,323-335,577; src/extensions/MEVCapture.sol:209,196,255",
+      "assumes": "updateSavedBalances reverts (SavedBalanceOverflow) if a per-pair saved balance would go below 0 or above uint128; swap deltas returned fit int128; accumulateAsFees burns (does not revert) when pool liquidity==0 and the extension still owes the debt.",
+      "checked_against": "src/Core.sol:124-165 (addDelta reverts on underflow/overflow); src/Core.sol:228-275 accumulateAsFees ('If the extension calls this ... the fees are simply burned since liquidity is 0.'). Verified by test_sound_roundingDeficitDoesNotBrickPool: execution never underflows saved0.",
+      "holds": true
+    },
+    {
+      "dependency": "TWAMM shared saved-balance accounting (two in-scope contracts: Orders -> Core -> TWAMM)",
+      "where": "src/Orders.sol:140,160 (updateSaleRate/collectProceeds via CORE); src/extensions/TWAMM.sol:323-379 handleForwardData; saved balance keyed (twamm, token0, token1, salt=0)",
+      "assumes": "The per-pair shared saved0/saved1 can never be driven below a legitimate order's owed amount by another order's rounding (ceil refund vs floor execution). i.e. sum over orders of per-order floored payouts <= aggregate credited.",
+      "checked_against": "Proven partially false same-side (A-05/F-05, F-17: last refunder reverts, dust). For cross-side it HOLDS: token1-side bought token0 enters saved0 un-floored and is paid out floored, leaving >= owed slack. Verified by test_explore_crossSideStrand (victim collected exactly owed).",
+      "holds": true,
+      "note": "Same-side last-refund revert (A-05/F-17) is real but dust/Low and self-limited (partial cancel works). Cross-side strand (F-81/F-98) does NOT hold."
+    },
+    {
+      "dependency": "Orders NFT authorization (RevenueBuybacks uses a single shared NFT_ID across all revenue tokens; roll/collect permissionless)",
+      "where": "src/RevenueBuybacks.sol:42 NFT_ID=ORDERS.mint(); :77 collect; :89 roll; src/Orders.sol:55 authorizedForNft",
+      "assumes": "Different revenue tokens map to distinct orderIds (poolKey+config) so their order states never collide under the one NFT_ID + salt=NFT_ID; proceeds always go to owner().",
+      "checked_against": "src/types/orderId.sol / orderKey.toOrderId() derives id from the full poolKey+config; TWAMM order slot = (owner=Orders, salt=NFT_ID, orderId) so distinct tokens => distinct slots. roll/collect forward recipient=owner().",
+      "holds": true
+    },
+    {
+      "dependency": "Core extension call-points (Core calls INTO extensions: afterInitializePool, beforeSwap, beforeUpdatePosition, beforeCollectFees)",
+      "where": "src/libraries/ExtensionCallPointsLib.sol; src/extensions/TWAMM.sol:625-665; src/extensions/MEVCapture.sol:64-125",
+      "assumes": "Call-point hooks that mutate state are guarded onlyCore; the swap-blocking hooks (beforeSwap) are reachable by anyone only through the permissionless lockAndExecuteVirtualOrders / accumulatePoolFees which self-lock via Core.",
+      "checked_against": "TWAMM beforeUpdatePosition/beforeSwap/beforeCollectFees only call lockAndExecuteVirtualOrders (permissionless by design, re-enters Core.lock). MEVCapture.beforeUpdatePosition/beforeCollectFees MISSING onlyCore (F-16/K07) but only call accumulatePoolFees which is already public and self-locks; no extra power.",
+      "holds": true,
+      "note": "F-16 (MEVCapture missing onlyCore) grants no capability an outsider lacks via accumulatePoolFees; proven Low."
+    },
+    {
+      "dependency": "MEVCapture additional-fee settlement (fee parked in saved balance, accumulated on next-block first interaction)",
+      "where": "src/extensions/MEVCapture.sol:177-260 handleForwardData; :105-125 accumulatePoolFees; :127-155 locked_6416899205",
+      "assumes": "The parked MEV fee is distributed to whoever is in range at the first interaction of a LATER block; adding liquidity in the same block as the triggering swap does not accrue it until accumulation.",
+      "checked_against": "src/extensions/MEVCapture.sol:110 accumulatePoolFees no-ops when lastUpdateTime==block.timestamp. This is the F-14 (proven Medium) capture window; behaviour as described, already claimed by reviewer F.",
+      "holds": true,
+      "note": "F-14 captures the parked fee; proven Medium by F. No escalation found."
+    },
+    {
+      "dependency": "Oracle storage layout (no external oracle; snapshots stored in Core-adjacent slots keyed by token address)",
+      "where": "src/extensions/Oracle.sol; src/libraries/OracleLib.sol; slot = token<<32 | index vs Counts slot = token",
+      "assumes": "A token's snapshot slots never collide with another token's Counts slot or snapshots.",
+      "checked_against": "Proven FALSE for tokens with >=32 leading zero address bits (F-03/F-07, A-04/B-02, proven Medium). No in-scope money function reads the Oracle (only lens: PriceFetcher/ERC7726, view/off-chain), so no on-chain value chain.",
+      "holds": false,
+      "note": "F-03/F-07 proven Medium already; impact bounded to off-chain price consumers (no money-moving reader)."
+    },
+    {
+      "dependency": "Router / MEVCaptureRouter native-ETH accounting (Core.receive, msg.value crediting)",
+      "where": "src/Router.sol; src/MEVCaptureRouter.sol:44 receive; src/Core.sol _updatePairDebtWithNative",
+      "assumes": "msg.value sent with a swap is always credited to the pair debt; no-op swaps (amount 0 or price==limit) still credit it.",
+      "checked_against": "src/Core.sol: no-op paths skip _updatePairDebtWithNative (F-09/E-01 proven Medium, F-47/F-72). Router refunds only when delta!=0. Already claimed by reviewer E.",
+      "holds": false,
+      "note": "E-01 proven; self-loss of the swapper's own ETH. No cross-user chain."
+    }
+  ]
+}

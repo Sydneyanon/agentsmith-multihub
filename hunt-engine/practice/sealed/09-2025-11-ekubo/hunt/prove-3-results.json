@@ -1,0 +1,411 @@
+[
+ {
+  "id": "G-S03",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Lens.t.sol::test_P3_G_S03_twammFetcherAcceptsNonTwammAndUninitialized",
+  "observed": "non-TWAMM concentrated pool and an uninitialized TWAMM-config pool both return without revert; lastVirtualOrderExecutionTime = 0 (block.timestamp - uint32(block.timestamp))",
+  "claim": {
+   "title": "TWAMMDataFetcher.getPoolState returns fabricated state for non-TWAMM/uninitialized pools",
+   "severity": "Low",
+   "contract": "TWAMMDataFetcher",
+   "functions": "getPoolState",
+   "condition": "off-chain caller passes a wrong pool key",
+   "root_cause": "no extension/initialization check",
+   "harm": "reports last execution at unix time 0 instead of reverting"
+  }
+ },
+ {
+  "id": "G-S04",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Lens.t.sol::test_P3_G_S04_quoteGasGrowsWithTicks",
+  "observed": "getQuoteData gas 36,739 with 2 ticks vs 604,318 with 102 ticks (50 dust positions by a griefer); linear growth",
+  "claim": {
+   "title": "getQuoteData cost grows linearly with initialized ticks a griefer adds in the window",
+   "severity": "Low",
+   "contract": "QuoteDataFetcher",
+   "functions": "getQuoteData, getInitializedTicksInRange",
+   "condition": "griefer adds dust positions on many ticks",
+   "root_cause": "one CORE.poolTicks call per initialized tick, window caller-chosen",
+   "harm": "16x gas (36.7k -> 604k) with 100 extra ticks; view-only"
+  }
+ },
+ {
+  "id": "G-S05",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Lens.t.sol::test_P3_G_S05_tokenFetcherSilentlyDrops",
+  "observed": "reverting token and code-less address reported as zero (omitted); 64-byte allowance (5) silently dropped while balance 7 reported",
+  "claim": {
+   "title": "TokenDataFetcher silently drops reverting/EOA balances and non-32-byte allowances",
+   "severity": "Low",
+   "contract": "TokenDataFetcher",
+   "functions": "getNonzeroBalancesAndAllowances",
+   "condition": "non-standard token in list",
+   "root_cause": "best-effort reads treat failure as 0 and require exactly 32 bytes",
+   "harm": "allowance 5 omitted; display-only"
+  }
+ },
+ {
+  "id": "G-S06",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Lens.t.sol::test_P3_G_S06_gasBurningTokenBreaksWholeCall",
+  "observed": "with one gas-burning token and 2 spenders a 30M-gas call fails; control without it succeeds",
+  "claim": {
+   "title": "One gas-burning token makes the whole TokenDataFetcher eth_call fail",
+   "severity": "Low",
+   "contract": "TokenDataFetcher",
+   "functions": "getNonzeroBalancesAndAllowances",
+   "condition": "malicious token in the caller's token list",
+   "root_cause": "staticcall forwards all gas in nested unbounded loops",
+   "harm": "30,000,000-gas call reverts; all other tokens' data lost; view-only"
+  }
+ },
+ {
+  "id": "S1-S01",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Router.t.sol::test_P3_S1_S01_allSingleHopOverloadsUnderDeliver",
+  "observed": "asked 5000e18 exact out, received 999.99e18 for 1005.5e18 token0 without revert; same via 3 overloads; multihopSwap reverts PartialSwapsDisallowed",
+  "claim": {
+   "title": "Exact-out single-hop swap larger than liquidity silently under-delivers instead of reverting",
+   "severity": "Low",
+   "contract": "Router",
+   "functions": "swap single-hop overloads",
+   "condition": "exact-out amount larger than available liquidity",
+   "root_cause": "no full-fill check on CALL_TYPE_SINGLE_SWAP",
+   "harm": "asked 5000e18 token1 exact out, received 999.99e18 (paid 1005.5e18 token0), tx succeeded"
+  }
+ },
+ {
+  "id": "S1-S02",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Router.t.sol::test_P3_S1_S02_foreignTokenTreatedAsToken0",
+  "observed": "1e18 token0 spent (0.99e18+ token1 received) when token 0xdead given; multihop rejects",
+  "claim": {
+   "title": "RouteNode swap overload treats any token that is not token1 as token0",
+   "severity": "Low",
+   "contract": "Router",
+   "functions": "swap(RouteNode,TokenAmount,int256)",
+   "condition": "caller passes a token not in the pool",
+   "root_cause": "isToken1 = token1 == token without the require(token == token0) used on the multihop path",
+   "harm": "1e18 token0 spent although 0xdead was specified"
+  }
+ },
+ {
+  "id": "S1-S04",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Router.t.sol::test_P3_S1_S04_burnAndMintValueSweepable",
+  "observed": "1 ETH via mint + 1 ETH via burn left in Positions; attacker refundNativeToken takes 2 ETH",
+  "claim": {
+   "title": "ETH attached to payable burn/mint stays in Positions/Orders and anyone can sweep it with refundNativeToken",
+   "severity": "Low",
+   "contract": "BaseNonfungibleToken / PayableMulticallable",
+   "functions": "burn, mint, refundNativeToken",
+   "condition": "user attaches value to burn/mint by mistake",
+   "root_cause": "payable functions ignore msg.value; refundNativeToken sends whole balance to any caller",
+   "harm": "victim's 2 ETH (1 via mint, 1 via burn) taken by attacker"
+  }
+ },
+ {
+  "id": "S1-S05",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_S1_S05_approveZeroAndCore",
+  "observed": "approve(address(0),5) and approve(Core,7) succeed; approve overwrite 3->4; allowance[Core][x]=0. Standard ERC20 behaviour, informational only",
+  "claim": {
+   "title": "TokenWrapper.approve accepts zero/Core spender and is a plain overwrite (no race protection)",
+   "severity": "Low",
+   "contract": "TokenWrapper",
+   "functions": "approve",
+   "condition": "any holder",
+   "root_cause": "no spender validation",
+   "harm": "informational: approve(0)=5 and approve(Core)=7 stored; no funds at risk"
+  }
+ },
+ {
+  "id": "S1-S06",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_S1_S06_transferFromEventAndZeroAddress",
+  "observed": "Transfer(bob,carol) emitted for alice's tokens; transferFrom to 0 credits balanceOf(0)=1e18; transfer to 0 burns but totalSupply stays 10e18 vs balances 8e18",
+  "claim": {
+   "title": "TokenWrapper.transferFrom emits Transfer(msg.sender,...) and credits address(0); transfer to 0 burns without lowering totalSupply",
+   "severity": "Low",
+   "contract": "TokenWrapper",
+   "functions": "transferFrom, transfer, totalSupply",
+   "condition": "any holder/spender",
+   "root_cause": "event uses msg.sender; zero-address handled differently in transfer vs transferFrom; totalSupply read from Core saved balance",
+   "harm": "Transfer(bob,carol,1e18) for alice's tokens; balanceOf(0)=1e18; totalSupply 10e18 vs sum of balances 8e18"
+  }
+ },
+ {
+  "id": "S1-S07",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_S1_S07_metadataReverts",
+  "observed": "decimals/name/symbol all revert for an underlying without metadata",
+  "claim": {
+   "title": "TokenWrapper name/symbol/decimals revert for underlying without ERC20 metadata",
+   "severity": "Low",
+   "contract": "TokenWrapper",
+   "functions": "name, symbol, decimals",
+   "condition": "underlying lacks optional metadata",
+   "root_cause": "direct calls to optional IERC20 metadata",
+   "harm": "all three views revert (integrations reading decimals fail)"
+  }
+ },
+ {
+  "id": "S1-S08",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_S1_S08_tokenURINoExistenceCheckAndDocMismatch",
+  "observed": "tokenURI(12345) of non-existent id returns '31337/<addr>/12345' with empty baseUrl (doc says only id); RevenueBuybacks: donor's 1 ETH accepted and entirely rolled into buyback by anyone (test_P3_S1_S08_revenueBuybacksSpendsDonatedEth) - no loss",
+  "claim": {
+   "title": "tokenURI has no existence check and does not match its doc (returns chainid/address/id when baseUrl empty)",
+   "severity": "Low",
+   "contract": "BaseNonfungibleToken (+ RevenueBuybacks.receive)",
+   "functions": "tokenURI; RevenueBuybacks.receive/roll",
+   "condition": "any caller",
+   "root_cause": "no _exists check; doc out of date; receive open by design",
+   "harm": "tokenURI(12345) for a non-existent id returns '31337/0x2e23.../12345'; donated 1 ETH to RevenueBuybacks fully rolled into buyback (no loss)"
+  }
+ },
+ {
+  "id": "A-D01",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Twamm.t.sol::test_P3_A_D01_F_D03_oppositeSideCollectBricked",
+  "observed": "20 crafted token0 orders cancelled: pot 15625312029880122 vs victim owed 15625312029880131 (9 wei short); victim collectProceeds reverts SavedBalanceOverflow, still after order end (owed 0.997e18, pot 9 wei short). Control passes. test_P3_A_D01_rescueByTinyDeposit: a 1e6-wei token0 order by the victim unbricks it",
+  "claim": {
+   "title": "Crafted token0 orders over-refund (ceil) from the shared TWAMM pot so an innocent token1 seller's collectProceeds reverts",
+   "severity": "Medium",
+   "contract": "TWAMM / Orders",
+   "functions": "handleForwardData callType 0 (decreaseSaleRate refund) and callType 1 (collectProceeds)",
+   "condition": "griefer opens ~20 crafted token0 sell orders and cancels them; pool otherwise quiet on token0 inflow",
+   "root_cause": "per-order ceil refunds vs floored aggregate execution over-draw the single shared saved balance; collectProceeds withdraws all-or-nothing",
+   "harm": "pot 9 wei short; victim's whole 0.997e18 token0 proceeds revert (SavedBalanceOverflow) after order end; anyone can unbrick by adding a token0 order (1e6 wei)"
+  }
+ },
+ {
+  "id": "A-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_A_D02_depositSandwichBoundedByMinLiquidity",
+  "observed": "with minLiquidity = 99% of fair, price pushed ~2% (fee-0 pool, best case for attacker): victim liquidity 99.0% of fair, victim loss 0.0098e18 on a 200e18 deposit (0.005%), attacker +0.0098e18. Loss bounded by the minLiquidity tolerance; no other wrong behaviour",
+  "claim": null
+ },
+ {
+  "id": "A-D03",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/P3Twamm.t.sol::testFuzz_P3_A_D03_nextSqrtRatioBounded",
+  "observed": "fuzz (256 runs) over sqrtRatio in [MIN,MAX], liquidity, sale rates 1..2^112-1, dt, fee and all extreme corners: computeNextSqrtRatio always returns a valid ratio in [MIN_SQRT_RATIO, MAX_SQRT_RATIO]; no revert",
+  "claim": null
+ },
+ {
+  "id": "D-D04",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_D_D04_shortReturnCreditsWholeCoreBalance",
+  "observed": "token returning success with 0 bytes at startPayments then normal at completePayments: locker credited 999999999999999622931 (= Core's whole balance, LP deposits) and withdrew it; requires a non-standard token (README non-standard EIP-20 category)",
+  "claim": {
+   "title": "startPayments records 0 when balanceOf succeeds with <32 bytes; completePayments then credits the entire Core balance of that token",
+   "severity": "Low",
+   "contract": "FlashAccountant (Core)",
+   "functions": "startPayments, completePayments",
+   "condition": "token whose balanceOf can return success with short/empty data (non-standard token)",
+   "root_cause": "short-return success is stored as balance 0 (+1 flag), so payment = full current balance",
+   "harm": "attacker withdrew 999.99e18 (all LP tokens held by Core) without paying, with a switchable short-return token"
+  }
+ },
+ {
+  "id": "E-D01",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/P3Twamm.t.sol::test_P3_E_D01_mevRouterNativeAtLimit",
+  "observed": "MEVCaptureRouter no-op native exact-in at limit reverts (0x9731ba37) - victim keeps 1 ETH, Core balance unchanged; non-limit native swap used full value with correct accounting. No ETH stranded",
+  "claim": null
+ },
+ {
+  "id": "F-D03",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Twamm.t.sol::test_P3_A_D01_F_D03_oppositeSideCollectBricked",
+  "observed": "same test as A-D01: last token1 seller's collectProceeds (paid in token0) reverts after its order ended; pot 9 wei short of 0.997e18 owed; unbrickable by anyone adding a token0 order",
+  "claim": {
+   "title": "Crafted token0 orders over-refund (ceil) from the shared TWAMM pot so an innocent token1 seller's collectProceeds reverts",
+   "severity": "Medium",
+   "contract": "TWAMM / Orders",
+   "functions": "handleForwardData callType 0 (decreaseSaleRate refund) and callType 1 (collectProceeds)",
+   "condition": "griefer opens ~20 crafted token0 sell orders and cancels them; pool otherwise quiet on token0 inflow",
+   "root_cause": "per-order ceil refunds vs floored aggregate execution over-draw the single shared saved balance; collectProceeds withdraws all-or-nothing",
+   "harm": "pot 9 wei short; victim's whole 0.997e18 token0 proceeds revert (SavedBalanceOverflow) after order end; anyone can unbrick by adding a token0 order (1e6 wei)"
+  }
+ },
+ {
+  "id": "G-D01",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/P3Lens.t.sol::testFuzz_G_validity_monotone",
+  "observed": "replayed G's fuzz (allValidFutureTimes, validity_monotone) and test_G_twamm_getPoolState_complete_over_time: all pass, every pending time found, deltas sum to 0; no missing time",
+  "claim": null
+ },
+ {
+  "id": "G-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/P3Lens.t.sol::test_G_quote_concentrated_negative_ticks_roundtrip",
+  "observed": "replayed: ticks -10000,-3000,-2000,4000 and +/-L deltas exact; no corruption",
+  "claim": null
+ },
+ {
+  "id": "?-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_Q_D02_saltTruncationNoCollisionConstructible",
+  "observed": "ids are keccak outputs; no low-192-bit collision among sampled ids; a collision needs ~2^96 work, not constructible",
+  "claim": null
+ },
+ {
+  "id": "N-notes-c.md:16",
+  "outcome": "did-not-replay",
+  "test": "n/a",
+  "observed": "not a code oddity (process/memory statement); no behaviour to test",
+  "claim": null
+ },
+ {
+  "id": "N-notes-f.md:8",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_D_D04_shortReturnCreditsWholeCoreBalance",
+  "observed": "same as D-D04: short-return success at startPayments lets the locker be credited and withdraw Core's entire token balance (999.99e18); needs a non-standard token",
+  "claim": {
+   "title": "startPayments records 0 when balanceOf succeeds with <32 bytes; completePayments then credits the entire Core balance of that token",
+   "severity": "Low",
+   "contract": "FlashAccountant (Core)",
+   "functions": "startPayments, completePayments",
+   "condition": "token whose balanceOf can return success with short/empty data (non-standard token)",
+   "root_cause": "short-return success is stored as balance 0 (+1 flag), so payment = full current balance",
+   "harm": "attacker withdrew 999.99e18 (all LP tokens held by Core) without paying, with a switchable short-return token"
+  }
+ },
+ {
+  "id": "N-notes-s1.md:1",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Router.t.sol::test_S1_01_exactOutPartialFillBypassesSlippageThreshold",
+  "observed": "control 100e18 token1 for 100.1e18; sandwiched victim paid 96.22e18 token0 for 8,999,999 wei token1; attacker +95.217e18 token0, -9e6 wei token1",
+  "claim": {
+   "title": "Router single-hop exact-out accepts partial fills; threshold bounds only the input, so a sandwich gives the victim dust for almost the whole max input",
+   "severity": "High",
+   "contract": "Router",
+   "functions": "swap (all six single-hop overloads) / handleLockData CALL_TYPE_SINGLE_SWAP",
+   "condition": "victim uses an exact-out single-hop swap with a max-input threshold; attacker can move price and place a dust position in the mempool window",
+   "root_cause": "single-swap path never checks that the specified (exact-out) amount was fully filled (multihop has PartialSwapsDisallowed), and calculatedAmountThreshold only bounds the input",
+   "harm": "victim asked 100e18 token1 with max input 105e18; paid 96.22e18 token0 for 8,999,999 wei token1; attacker +95.217e18 token0"
+  }
+ },
+ {
+  "id": "N-notes-s1.md:2",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Router.t.sol::test_S1_S01_exactOutSilentlyUnderDelivers",
+  "observed": "asked 5000e18, got 999.99e18, no revert",
+  "claim": {
+   "title": "Exact-out single-hop swap larger than liquidity silently under-delivers instead of reverting",
+   "severity": "Low",
+   "contract": "Router",
+   "functions": "swap single-hop overloads",
+   "condition": "exact-out amount larger than available liquidity",
+   "root_cause": "no full-fill check on CALL_TYPE_SINGLE_SWAP",
+   "harm": "asked 5000e18 token1 exact out, received 999.99e18 (paid 1005.5e18 token0), tx succeeded"
+  }
+ },
+ {
+  "id": "N-notes-s1.md:3",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Router.t.sol::test_P3_S1_S02_foreignTokenTreatedAsToken0",
+  "observed": "1e18 token0 spent for 0xdead input",
+  "claim": {
+   "title": "RouteNode swap overload treats any token that is not token1 as token0",
+   "severity": "Low",
+   "contract": "Router",
+   "functions": "swap(RouteNode,TokenAmount,int256)",
+   "condition": "caller passes a token not in the pool",
+   "root_cause": "isToken1 = token1 == token without the require(token == token0) used on the multihop path",
+   "harm": "1e18 token0 spent although 0xdead was specified"
+  }
+ },
+ {
+  "id": "N-notes-s1.md:4",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Router.t.sol::test_P3_S1_S04_burnAndMintValueSweepable",
+  "observed": "attacker sweeps 2 ETH sent with mint/burn",
+  "claim": {
+   "title": "ETH attached to payable burn/mint stays in Positions/Orders and anyone can sweep it with refundNativeToken",
+   "severity": "Low",
+   "contract": "BaseNonfungibleToken / PayableMulticallable",
+   "functions": "burn, mint, refundNativeToken",
+   "condition": "user attaches value to burn/mint by mistake",
+   "root_cause": "payable functions ignore msg.value; refundNativeToken sends whole balance to any caller",
+   "harm": "victim's 2 ETH (1 via mint, 1 via burn) taken by attacker"
+  }
+ },
+ {
+  "id": "N-notes-s1.md:5",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_S1_S05_approveZeroAndCore",
+  "observed": "plain approve; Core/zero spender accepted; informational",
+  "claim": {
+   "title": "TokenWrapper.approve accepts zero/Core spender and is a plain overwrite (no race protection)",
+   "severity": "Low",
+   "contract": "TokenWrapper",
+   "functions": "approve",
+   "condition": "any holder",
+   "root_cause": "no spender validation",
+   "harm": "informational: approve(0)=5 and approve(Core)=7 stored; no funds at risk"
+  }
+ },
+ {
+  "id": "N-notes-s1.md:6",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_S1_S06_transferFromEventAndZeroAddress",
+  "observed": "wrong Transfer.from; zero-address handling differs; totalSupply > sum of balances",
+  "claim": {
+   "title": "TokenWrapper.transferFrom emits Transfer(msg.sender,...) and credits address(0); transfer to 0 burns without lowering totalSupply",
+   "severity": "Low",
+   "contract": "TokenWrapper",
+   "functions": "transferFrom, transfer, totalSupply",
+   "condition": "any holder/spender",
+   "root_cause": "event uses msg.sender; zero-address handled differently in transfer vs transferFrom; totalSupply read from Core saved balance",
+   "harm": "Transfer(bob,carol,1e18) for alice's tokens; balanceOf(0)=1e18; totalSupply 10e18 vs sum of balances 8e18"
+  }
+ },
+ {
+  "id": "N-notes-s1.md:7",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_S1_S07_metadataReverts",
+  "observed": "metadata views revert",
+  "claim": {
+   "title": "TokenWrapper name/symbol/decimals revert for underlying without ERC20 metadata",
+   "severity": "Low",
+   "contract": "TokenWrapper",
+   "functions": "name, symbol, decimals",
+   "condition": "underlying lacks optional metadata",
+   "root_cause": "direct calls to optional IERC20 metadata",
+   "harm": "all three views revert (integrations reading decimals fail)"
+  }
+ },
+ {
+  "id": "N-notes-s1.md:8",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Misc.t.sol::test_P3_S1_S08_tokenURINoExistenceCheckAndDocMismatch",
+  "observed": "tokenURI non-existent id returns chainid/address/id; RB donation rolled (harmless)",
+  "claim": {
+   "title": "tokenURI has no existence check and does not match its doc (returns chainid/address/id when baseUrl empty)",
+   "severity": "Low",
+   "contract": "BaseNonfungibleToken (+ RevenueBuybacks.receive)",
+   "functions": "tokenURI; RevenueBuybacks.receive/roll",
+   "condition": "any caller",
+   "root_cause": "no _exists check; doc out of date; receive open by design",
+   "harm": "tokenURI(12345) for a non-existent id returns '31337/0x2e23.../12345'; donated 1 ETH to RevenueBuybacks fully rolled into buyback (no loss)"
+  }
+ },
+ {
+  "id": "N-notes-s1.md:13",
+  "outcome": "replayed",
+  "test": "test/review/P3/P3Router.t.sol::test_P3_S1_S01_allSingleHopOverloadsUnderDeliver",
+  "observed": "(PoolKey,SwapParameters,int256), (PoolKey,bool,int128,SqrtRatio,uint256,int256), (PoolKey,bool,int128,SqrtRatio,uint256) and RouteNode overload all return 999.99e18 for a 5000e18 exact-out without revert; multihopSwap reverts",
+  "claim": {
+   "title": "Router single-hop exact-out accepts partial fills; threshold bounds only the input, so a sandwich gives the victim dust for almost the whole max input",
+   "severity": "High",
+   "contract": "Router",
+   "functions": "swap (all six single-hop overloads) / handleLockData CALL_TYPE_SINGLE_SWAP",
+   "condition": "victim uses an exact-out single-hop swap with a max-input threshold; attacker can move price and place a dust position in the mempool window",
+   "root_cause": "single-swap path never checks that the specified (exact-out) amount was fully filled (multihop has PartialSwapsDisallowed), and calculatedAmountThreshold only bounds the input",
+   "harm": "victim asked 100e18 token1 with max input 105e18; paid 96.22e18 token0 for 8,999,999 wei token1; attacker +95.217e18 token0"
+  }
+ }
+]

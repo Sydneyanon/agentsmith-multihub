@@ -1,0 +1,630 @@
+{
+ "per_fact": {
+  "F-01": {
+   "next": "start==now order is paid the pool's whole historical reward rate (proven A-06 High).",
+   "combines_with": "F-32 (needs block.timestamp%256==0); chain-wise already drains the shared pot like C-01 but needs the timestamp precondition.",
+   "last_in_line": "Victim sellers' collectProceeds reverts (shown in test_A06).",
+   "repeat": "Each lucky block lets an attacker drain accrued rewards; C-01 achieves a similar pot brick WITHOUT the timestamp gate."
+  },
+  "F-02": {
+   "next": "Order owner cancels and the already-bought proceeds are forfeited into the shared pot.",
+   "combines_with": "F-15; both describe cancel wiping proceeds, feeding the shared-pot surplus/deficit of C-01.",
+   "last_in_line": "The canceller loses their own uncollected proceeds; no cross-user effect by itself.",
+   "repeat": "Repeated forfeits leave orphaned value in Core; contributes surplus that C-S03 notes masks F-04."
+  },
+  "F-03": {
+   "next": "Anyone overwrites another token's Oracle snapshots (A-04 Medium).",
+   "combines_with": "no in-scope on-chain value consumer (dropped.json).",
+   "last_in_line": "Off-chain TWAP consumer gets corrupt price.",
+   "repeat": "Repeated overwrites keep the feed corrupt; stays Medium."
+  },
+  "F-04": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-05": {
+   "next": "After crafted same-side orders, each full cancel refunds ceil(remaining) > deposited share.",
+   "combines_with": "F-17,F-45,F-81,F-98 and an ordinary opposite-side seller -> C-01.",
+   "last_in_line": "In A-05 the griefer's own last cancel reverts (Low); in C-01 an INNOCENT opposite-side seller's collectProceeds reverts (High).",
+   "repeat": "Many crafted orders accumulate a fixed multi-wei deficit in the shared pot (tested: 20 orders -> 9 wei)."
+  },
+  "F-06": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-07": {
+   "next": "Permissionless pool init overwrites a victim token's snapshots (B-02 Medium).",
+   "combines_with": "same as F-03; no fund chain in scope.",
+   "last_in_line": "Off-chain price consumer.",
+   "repeat": "Medium, no escalation."
+  },
+  "F-08": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-09": {
+   "next": "Native exact-in swap at price==limit loses msg.value (E-01 Medium).",
+   "combines_with": "a front-runner pushing price to the limit (already E-01's condition).",
+   "last_in_line": "The swapper loses ETH to Core.",
+   "repeat": "Each such swap strands ETH; covered by E-01, no stronger chain found."
+  },
+  "F-10": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-11": {
+   "next": "Full withdraw withFees=false destroys uncollected fees.",
+   "combines_with": "F-34,F-25,F-49; user-chosen flag.",
+   "last_in_line": "The withdrawer loses their own fees.",
+   "repeat": "Self-harm only."
+  },
+  "F-12": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-13": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-14": {
+   "next": "Liquidity added right after a swap snipes the MEV fee (F-01 Medium).",
+   "combines_with": "block boundary timing; self-contained.",
+   "last_in_line": "Honest in-range LPs lose their share of the extra fee.",
+   "repeat": "Repeatable each block with tick movement; already Medium."
+  },
+  "F-15": {
+   "next": "Active order cut to rate 0 forfeits bought proceeds into the pot.",
+   "combines_with": "F-02; feeds pot surplus (C-S03).",
+   "last_in_line": "Canceller loses own proceeds.",
+   "repeat": "Orphaned value accrues in Core."
+  },
+  "F-16": {
+   "next": "Outsider calls MEVCapture before* hooks directly (F-03 Low).",
+   "combines_with": "F-14 snipe - but adds no power (dropped.json).",
+   "last_in_line": "n/a.",
+   "repeat": "Idempotent per block; no gain."
+  },
+  "F-17": {
+   "next": "The shared saved balance for the pair is left 1+ wei short after cancels.",
+   "combines_with": "F-05,F-98 -> C-01 cross-user brick.",
+   "last_in_line": "Last party to withdraw from the shared pot (a different user's collectProceeds) reverts and strands their full amount.",
+   "repeat": "Deficit scales with number of crafted orders; stays constant as the pot refills in lockstep with owed."
+  },
+  "F-18": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-19": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-20": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-21": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-22": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-23": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-24": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-25": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-26": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-27": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-28": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-29": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-30": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-31": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-32": {
+   "next": "Limits F-01 to chains where timestamps hit 256-multiples.",
+   "combines_with": "F-01.",
+   "last_in_line": "n/a - precondition fact.",
+   "repeat": "On mainnet never true; C-01 is the mainnet-viable alternative."
+  },
+  "F-33": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-34": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-35": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-36": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-37": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-38": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-39": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-40": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-41": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-42": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-43": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-44": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-45": {
+   "next": "Each increase/decrease leaks <=1-2 wei from the pair pot.",
+   "combines_with": "F-05,F-17 -> accumulate a deliberate deficit (C-01).",
+   "last_in_line": "Victim whose collectProceeds needs the full pot is denied.",
+   "repeat": "Repetition is the attack: N orders -> N-scaled deficit, cheap (gas + few wei)."
+  },
+  "F-46": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-47": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-48": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-49": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-50": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-51": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-52": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-53": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-54": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-55": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-56": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-57": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-58": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-59": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-60": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-61": {
+   "next": "Extra MEV fee on a foreign pool is stuck under MEVCapture's saved balance.",
+   "combines_with": "only self-harm by the forwarding locker; no cross-user chain.",
+   "last_in_line": "The forwarder loses its own fee.",
+   "repeat": "Stuck value grows but owned by no user; not a victim chain."
+  },
+  "F-62": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-63": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-64": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-65": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-66": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-67": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-68": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-69": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-70": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-71": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-72": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-73": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-74": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-75": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-76": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-77": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-78": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-79": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-80": {
+   "next": "Terminal: isolated behaviour, nothing new becomes possible.",
+   "combines_with": "none found within scope.",
+   "last_in_line": "No distinct party is harmed beyond the actor.",
+   "repeat": "No accumulation into loss."
+  },
+  "F-81": {
+   "next": "Crafted over-refund orders drain token-X slack from the shared pot.",
+   "combines_with": "F-98 opposite-side collectProceeds -> C-01 (now PROVEN in test_C01_crossUserProceedsBrick).",
+   "last_in_line": "Opposite-side seller cannot collect any proceeds.",
+   "repeat": "This IS the C-01 amplification; proven with 20 orders."
+  },
+  "F-82": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-83": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-84": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-85": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-86": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-87": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-88": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-89": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-90": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-91": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-92": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-93": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-94": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-95": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-96": {
+   "next": "If a real token's balanceOf succeeds with short/zero data under gas pressure, startPayments over-credits.",
+   "combines_with": "needs a specific token (cannot check, no deps-docs).",
+   "last_in_line": "Whoever relies on the saved balance.",
+   "repeat": "Lead carried in deps.json; cannot verify without a token spec."
+  },
+  "F-97": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-98": {
+   "next": "token0 shortfall reaches the token1-seller's collectProceeds (paid in token0).",
+   "combines_with": "F-05,F-17,F-81 -> C-01 (PROVEN).",
+   "last_in_line": "The token1-seller: their entire token0 proceeds revert all-or-nothing.",
+   "repeat": "Attacker sustains the deficit; pool self-heals only on fresh token0 inflow (C-S02)."
+  },
+  "F-99": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-100": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-101": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  },
+  "F-102": {
+   "next": "Dropped/sound per fact note; re-checked, no chain.",
+   "combines_with": "none.",
+   "last_in_line": "n/a.",
+   "repeat": "n/a."
+  }
+ },
+ "unproven_chains": [
+  {
+   "chain": "C-S01: RevenueBuybacks buyback proceeds bricked via the same shared-pot deficit as C-01 (protocol revenue permanently stuck).",
+   "failed_link": "End-to-end RevenueBuybacks deployment (owner configure + NFT_ID + BUY_TOKEN pair) not stood up; mechanism proven only at the Orders/user level in test_C01_crossUserProceedsBrick. See flags-C.json."
+  },
+  {
+   "chain": "F-96: startPayments over-credits the full Core balance if a real token's balanceOf succeeds with <32-byte/zero data under gas starvation -> inflated saved balance -> theft.",
+   "failed_link": "No in-repo or deps-docs source for a token that returns success with short data; cannot construct the token (no internet). Carried as a cannot-check lead in deps.json."
+  },
+  {
+   "chain": "Fee-on-transfer / rebasing revenue token breaks FlashAccountant payment accounting (balance deltas) given C-01 shows the saved balance is tight to the wei.",
+   "failed_link": "No specific listed token to model; deps.json balanceOf entry is cannot-check."
+  }
+ ]
+}

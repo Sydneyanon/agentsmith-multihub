@@ -1,0 +1,206 @@
+{
+ "reviewer": "fable",
+ "claims": [
+  {
+   "id": "B-D01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(uint256(Counts.unwrap(after_)), 1, ...); vm.expectRevert(); positions.withdraw(id, key, MIN_TICK, MAX_TICK, liq); (also swap and extrapolateSnapshot revert, and withdraw still reverts after oracle.expandCapacity(V, 10))",
+    "victim": "LP of the victim Oracle pool (and its traders / oracle readers)",
+    "amount": "position liquidity 10005001247707110731 not withdrawable; Core holds 10.1 ETH for the pool (replay log); logged, not asserted as an amount",
+    "test_shows": "core_function_denied",
+    "floor_applies": false,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any address; one permissionless Oracle.expandCapacity(V>>32, 6) call, 167475 gas",
+    "mocks_or_cheats": "deployCodeTo places a mock ERC20 at a vanity address (low 32 bits = 5) and the Oracle at its call-point address; vm.load only reads. No vm.store, no mocked protocol calls. The vanity address is a precondition on the victim token, not an attacker power.",
+    "why": "expandCapacity has no access control and no check that the token has a pool (Oracle.sol:213-231); sstore(or(shl(32, token), i), 1) lands on slot V, the victim's Counts word."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues",
+     "judging-rules.md",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "A-S04",
+    "shared_line": "Oracle.sol:223 sstore(or(shl(32, token), i), 1) in expandCapacity(V>>32, k+1) writes 1 into slot V (Counts read at Oracle.sol:99 sload(token)), then index = (index + 1) % count with count 0 at Oracle.sol:136"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/Oracle.sol:223",
+    "why": "The behaviour is real, reachable and not known; on its own it would be VALID Medium (High impact - README: 'The extensions in scope of the audit are not expected to be able to freeze a pool and lock deposited user capital' - lowered by the address precondition, per R5). It is removed only as a duplicate: kept claim A-S04 has the identical root cause and attack call (expandCapacity(B>>32, k+1)) and the stronger proof: it asserts the exact panic (vm.expectRevert(stdError.divisionError)) on withdraw and swap and asserts the frozen principal (assertGt(p0, 9 ether)), where B-D01 uses bare vm.expectRevert() and only logs the locked amount.",
+    "removal_category": "duplicate",
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "None for B-D01 itself; move its one extra assertion (withdraw still reverts after oracle.expandCapacity(V, 10), i.e. no one can repair) into A-S04's test.",
+   "no_test_can_change": "Duplicates are grouped by root cause; the judge may give partial credit (25/50/75%) to duplicates with incomplete impact.",
+   "eligibility_note": "Not in the V12 list, the 4naly3er placeholder, the README known issues or the Riley Holterhus audit (its raw-slot remarks concern TWAMM order state, fixed, and RevenueBuybacks.roll vs Ownable; neither is the Oracle Counts/snapshot namespace).",
+   "notes": "Merge into A-S04. B-D01 adds permanence evidence (expandCapacity(V, n) keeps count = 0) that A-S04 lacks. Precondition (victim token address with small low 32 bits, attacker pays ~22k gas per slot) affects severity only."
+  },
+  {
+   "id": "F-S10",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertTrue(s1After != s1, \"X snapshot #1 overwritten by B's Counts\"); assertTrue(bad != honest, \"TWAP changed\")",
+    "victim": "consumers of the Oracle TWAP for token X (TUSD-address token)",
+    "amount": "average tick over 150s: honest -12267, after attack -18901 (replay log)",
+    "test_shows": "broken_core_accounting",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any address; one permissionless core.initializePool((ETH, (X<<32)|1, oracle config), -500000)",
+    "mocks_or_cheats": "deployCodeTo places a mock ERC20 at 0x0000000000085d4780B73119b644AE5ecd22b376 and the Oracle at its call-point address; vm.load only reads. No vm.store, no mocked protocol calls.",
+    "why": "beforeInitializePool does sstore(token, c) for any token1 (Oracle.sol:181), no code needed at that address; slot (X<<32)|1 is X's snapshot #1. The catch branch of the test asserts nothing, but the replay log shows the try branch ran (avg tick after attack: -18901)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues",
+     "judging-rules.md",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "B-02",
+    "shared_line": "Oracle.sol:181 sstore(token, c) in beforeInitializePool for token B = (X<<32)|i overwrites X's snapshot i (read at Oracle.sol:110/270/281 sload(or(shl(32, token), index)))"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Medium",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/Oracle.sol:181",
+    "why": "Real, reachable, not known; on its own VALID Medium (oracle output corrupted by anyone for tokens with 32 leading zero address bits; the precondition affects severity only). Removed only as a duplicate: kept claim B-02 uses the same victim address, the same attacker call (initializePool of (V<<32)|1 at tick -500000) and the same slot, with the stronger proof: pool held at a fixed tick so the honest TWAP is asserted as an exact number (assertEq(_avgTick(), 1000) then 400 after), plus assertEq(Snapshot.wrap(slotAfter).timestamp(), 0). F-S10's TWAP assertion sits in a try block whose catch only logs. A-04 is the same collision reached via expandCapacity.",
+    "removal_category": "duplicate",
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "None for F-S10 itself; B-02 could add a consumer-level assertion (ERC7726.getQuote for X before/after) to show downstream harm.",
+   "no_test_can_change": "Duplicates are grouped by root cause; the judge may give partial credit (25/50/75%) to duplicates with incomplete impact.",
+   "eligibility_note": "Not in the V12 list, the 4naly3er placeholder, the README known issues or the Riley Holterhus audit.",
+   "notes": "Merge into B-02 (and A-04, same root, other entry point). B-D01/A-S04 are the reverse direction of the same shared-namespace layout; a real judge may group all four under one root cause (Counts at slot token, snapshots at (token<<32)|i)."
+  },
+  {
+   "id": "E-S10",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(address(positions).balance, 1 ether, ...); assertEq(attacker.balance - before, 1 ether, \"any caller takes the owner's ETH\")",
+    "victim": "Positions owner (the caller who attached the ETH)",
+    "amount": "1 ether (whatever the owner attaches)",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "any address for the sweep (refundNativeToken), but only after the owner has sent ETH",
+    "mocks_or_cheats": "none (vm.deal funds the owner; vm.prank(attacker) for the sweep)",
+    "why": "The state needs positions.withdrawProtocolFees{value: 1 ether}(...), which is onlyOwner: the test contract 'is the Positions owner'. No untrusted party can create the stranded balance through this function."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md known issues",
+     "judging-rules.md",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Low",
+    "severity_borderline": false,
+    "ground": "trusted-role",
+    "severity_rule_quote": "Governance / centralization risks (admin privileges) are reported in QA; an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.",
+    "condition_unmet": "The harm requires the trusted Positions Owner to act wrongly (attach ETH to a call that takes no ETH); the only party harmed is that owner.",
+    "code_line": "src/base/BasePositions.sol:186-188 (withdrawProtocolFees ... payable); src/base/PayableMulticallable.sol:25-29",
+    "why": "The README lets the Positions Owner 'change metadata and claim protocol fees'. Sending msg.value with the claim is not one of those actions; it is the owner's own mistake, and the loss falls only on the owner. No user is hurt while the owner acts normally, so R3's exception (logic error hurting users under normal admin action) does not apply. The claim itself rates this Low; as a QA note it is accurate.",
+    "removal_category": "trusted-role",
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": "| `Positions` Owner | Can change metadata and claim protocol fees |"
+   },
+   "evidence_ask": "A test in which a non-owner user loses ETH through this function, or in which the owner following a documented flow (e.g. a multicall the code or README prescribes) must attach ETH to withdrawProtocolFees.",
+   "no_test_can_change": "an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.",
+   "eligibility_note": "V12 lists the same payable root cause: 'Stuck Ether Due to Unused Payable Modifier ... The withdrawProtocolFees function is marked payable and thus can accept ETH, but neither it nor its internal call to BaseLocker.lock handles msg.value or forwards Ether.' (V12 says the ETH is trapped; the test shows it is in fact sweepable by anyone.) README: 'All issues found by V12 will be judged as out of scope and ineligible for awards.' Eligibility only; not used as the ground.",
+   "notes": "Related kept claims with the same sink (refundNativeToken pays the whole balance to any caller): E-S01, F-S03, S1-S04. E-S10 differs in the entry point (owner-only withdrawProtocolFees), so it is not ruled a duplicate here, but a judge could fold it into E-S01 as another instance. Severity floor is flagged true because the test literally asserts a 1 ether loss to a non-attacker; the ruling rests on trusted-role, not on size."
+  }
+ ],
+ "drops": [],
+ "notes": [],
+ "files_opened": [
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/judging-rules.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims-reopened-index.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims-reopened/B-D01.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims-reopened/E-S10.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims-reopened/F-S10.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/P4/P4Oracle.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/P4/P4Positions.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/P1/P1Oracle.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/tests/B/B02_OracleSlotCollision.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/extensions/Oracle.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/base/BasePositions.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/code/src/base/PayableMulticallable.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/contest-README.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/replay.log",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/known-sources/2025-11-ekubo_V12.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/known-sources/4naly3er-report.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/A-S04.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/B-02.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/A-04.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/E-S01.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/F-S03.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/S1-S04.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/A-S13.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/B-S09.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/F-S06.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/F-S11.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/N-notes-s1.md_4.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/A-06.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/E-04.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/kit/claims/E-S11.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-11-ekubo-20261210-051643/prompts/gate-reopened-candidate-fable.md"
+ ],
+ "notes_text": [
+  "Audit PDF was read through pdftotext and searched by keyword (oracle, collision, payable, msg.value, snapshot, expandCapacity, refundNativeToken); only pages around findings 3.3.3 and the appendix raw-slot remarks were read in full. The rest was only skimmed by search.",
+  "claims/ files read in full: A-S04, B-02, A-04, E-S01, F-S03, S1-S04; title and root_cause only for A-S13, B-S09, F-S06, F-S11, N-notes-s1.md_4, A-06, E-04, E-S11.",
+  "Both duplicate rulings concern real Medium bugs; the removal is of the extra copy only. Kept ids: A-S04 (for B-D01), B-02 (for F-S10).",
+  "Severity rules in judging-rules.md section 2 are marked as written from memory; quotes are from that file as given."
+ ]
+}

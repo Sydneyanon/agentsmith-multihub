@@ -1,0 +1,21 @@
+[
+ {
+  "id": "G-01",
+  "title": "QuoteDataFetcher.getQuoteData panics (assert) for any concentrated pool sitting at the minimum price when minBitmapsSearched == 0, reverting the whole batch",
+  "contract": "QuoteDataFetcher",
+  "functions": [
+   "getQuoteData",
+   "_getInitializedTicksInRange"
+  ],
+  "severity": "Low",
+  "condition": "A concentrated pool in the batch has tick == MIN_TICK - 1 (Core sets tick = nextTick - 1 when a swap moves down to MIN_SQRT_RATIO; any user can do this for free on an empty pool with a 1-wei swap) and the caller passes minBitmapsSearched == 0.",
+  "root_cause": "getQuoteData clamps minTick up to MIN_TICK but leaves maxTick = tick + 0 = MIN_TICK - 1, so _getInitializedTicksInRange(fromTick=MIN_TICK, toTick=MIN_TICK-1) hits assert(toTick >= fromTick) -> Panic(0x01). The lens does not account for Core's valid out-of-range tick MIN_TICK - 1.",
+  "promise_id": "G04",
+  "test_file": "test/review/G/GLens.t.sol",
+  "test_name": "test_G_S04_getQuoteData_panics_on_pool_at_min_price_with_zero_window",
+  "property_sketch": "/// claim G-01: for every initialized pool key k and any minBitmapsSearched w, getQuoteData([k], w) does not revert; in particular after swapping an empty concentrated pool to MIN_SQRT_RATIO, getQuoteData([k], 0) returns minTick <= maxTick.",
+  "observed": "Pool tick == MIN_TICK - 1 after attacker swap; getQuoteData([healthy, empty], 0) reverts with Panic(0x01); same call with window 1 succeeds.",
+  "eligibility_note": "View-only lens; no funds at risk. Harm limited to off-chain quoting/integrations that batch pools with window 0. Not in README known issues or the 4naly3er/V12 lens items I saw (those were unchecked-return / missing-return warnings). Likely QA at best.",
+  "harm": "not_shown: step 5a blocked by a safety check; TSK chose to continue without it (10 Dec 2026); tests unchanged"
+ }
+]

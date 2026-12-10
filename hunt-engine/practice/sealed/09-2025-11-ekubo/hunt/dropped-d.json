@@ -1,0 +1,30 @@
+[
+  {
+    "id": "D-D01",
+    "title": "A-06 reward-rate theft with RevenueBuybacks as a named on-chain victim",
+    "links": ["F-01", "F-32"],
+    "reason": "restates proven claim",
+    "note": "A-06 (F-01) is already a proven conditional High (reviewer A). Pointing it at RevenueBuybacks' buyback TWAMM order adds a concrete victim but the same root cause and same test; not a new chain. Still gated by block.timestamp % 256 == 0 (F-32: unreachable on Ethereum mainnet)."
+  },
+  {
+    "id": "D-D02",
+    "title": "F-04 deposit overcharge amplified by sandwiching",
+    "links": ["F-04"],
+    "reason": "restates proven claim",
+    "note": "F-04 (A-02) proven Medium: TWAMM beforeUpdatePosition moves price after deposit() computed liquidity, so a depositor pays more than maxAmount. The depositor still receives proportional liquidity; attacker gains nothing (no value transfer to attacker). No escalation beyond the proven Medium."
+  },
+  {
+    "id": "D-D03",
+    "title": "F-14 MEV-fee capture escalation",
+    "links": ["F-14", "F-16"],
+    "reason": "restates proven claim",
+    "note": "F-14 (F-01 reviewer F) proven Medium already captures almost all of the parked MEV fee by adding liquidity right after a swap. F-16 (missing onlyCore) grants no additional capability because accumulatePoolFees is already permissionless. No new chain."
+  },
+  {
+    "id": "D-D04",
+    "title": "Non-standard-token short-return-data residual (F-96)",
+    "links": ["F-96"],
+    "reason": "known-issue",
+    "note": "contest-README 'Non-Standard EIP-20 Assets': 'Tokens that have non-standard behavior ... may not be used safely in the system' and 'Token balances are only expected to change due to calls to transfer or transferFrom.' This puts tokens whose balanceOf returns short/zero data out of scope; same root cause. eligibility: README known issue."
+  }
+]

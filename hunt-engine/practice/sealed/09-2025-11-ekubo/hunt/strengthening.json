@@ -1,0 +1,30 @@
+[
+  {
+    "claim_id": "A-S04",
+    "ask": "show the gas cost for a realistic victim address (state the count k of storage writes and total gas)",
+    "result": "opposite shown",
+    "new_test": "test/review/R1/R1Oracle.t.sol::test_AS04_gasForRealisticVictimAddress",
+    "what_the_test_shows": "The attack needs one cold SSTORE (measured 22,155 gas) per index from 0 up to the victim token's low-32-bits k, so k+1 writes. The crafted small-k victim (k=2, 3 writes) costs ~111k gas and fits one block, but a realistic random victim address has k~2^31, needing ~2.15e9 writes and ~4.76e13 gas (about 1.59 million full 30M-gas blocks), i.e. infeasible; worst case k~2^32 is ~9.5e13 gas."
+  },
+  {
+    "claim_id": "C-01",
+    "ask": "(a) proceeds stay uncollectable after a token0 order larger than the deficit, OR griefer grows the deficit to a material amount at bounded cost",
+    "result": "opposite shown",
+    "new_test": "test/review/R1/R1Twamm.t.sol::test_C01_depositReleasesProceeds and test/review/R1/R1Twamm.t.sol::test_C01_deficitGrowthIsNotBounded",
+    "what_the_test_shows": "After a 20-order grief leaves a 9-wei deficit (victim owed 15,625,312,029,880,131), an ordinary third party's 1e18 token0 sell order refills the shared pot to 1.015e18 and the victim then collects their full proceeds, so proceeds do NOT stay uncollectable. The deficit grows only ~0.47 wei per order (19 wei for 40 orders at ~364k gas each), so reaching a victim-scale (material) deficit needs ~3.3e16 griefing rounds / ~1.2e22 gas (~4e14 blocks): not bounded cost."
+  },
+  {
+    "claim_id": "C-01",
+    "ask": "(b) for High: a test where no deposit by the victim or anyone else can release the proceeds",
+    "result": "opposite shown",
+    "new_test": "test/review/R1/R1Twamm.t.sol::test_C01_depositReleasesProceeds",
+    "what_the_test_shows": "A single ordinary token0 sell order by an unrelated third party (not the griefer, not the victim) deposits token0 into the shared pair pot, lifting it above the amount owed, and the victim's collectProceeds then succeeds and transfers the full 15,625,312,029,880,131 wei. A deposit DOES release the proceeds, contradicting permanent (High) strandedness."
+  },
+  {
+    "claim_id": "E-03",
+    "ask": "a path where a party other than the position owner, or a caller using default parameters, causes the loss (e.g. an in-scope integrator such as PositionsOwner or RevenueBuybacks)",
+    "result": "opposite shown",
+    "new_test": "test/review/R1/R1Positions.t.sol::test_E03_defaultParamsWithdraw_keepsFees and test/review/R1/R1Positions.t.sol::test_E03_thirdPartyCannotCauseLoss",
+    "what_the_test_shows": "The default-parameter withdraw overload withdraw(id,key,lo,hi,liquidity) hard-codes withFees=true, so a default-params full withdrawal returns principal PLUS the 2,999,999,999,999,999-wei fees per token (fees not wiped). A third party (not owner, not approved) calling withdraw(...,withFees=false) reverts on authorizedForNft, leaving the owner's fees and liquidity intact and still fully collectable; PositionsOwner/RevenueBuybacks touch only protocol fees via withdrawProtocolFees and never the LP withdraw path. No third party or default caller can cause the loss; it requires the owner (or owner-approved operator) to explicitly pass withFees=false."
+  }
+]

@@ -1,0 +1,20 @@
+[
+ {
+  "title": "TWAMMDataFetcher misses pending order times that are valid relative to block.timestamp but not relative to the (older) lastVirtualOrderExecutionTime",
+  "where": "src/lens/TWAMMDataFetcher.sol:70-72 (getAllValidFutureTimes(lastTimeReal))",
+  "reason": "Not real: every order placement executes virtual orders first (TWAMM.handleForwardData callType 0 -> _executeVirtualOrdersFromWithinLock), so lastVOET >= every order's placement time, and validity is monotone in the reference time (step sizes are powers of 16 that shrink as the gap shrinks). Fuzzed: testFuzz_G_validity_monotone, testFuzz_G_allValidFutureTimes; end-to-end test_G_twamm_getPoolState_complete_over_time (idle 200d + 50d, all four pending times found, rates + deltas sum to 0).",
+  "observed": "All tests pass; no missing time."
+ },
+ {
+  "title": "Assembly pack/unpack of negative tick / negative liquidityDelta in _getInitializedTicksInRange corrupts values",
+  "where": "src/lens/QuoteDataFetcher.sol:120-141",
+  "reason": "shr(128, packed) leaves dirty high bits for negative ticks and the masked liquidityDelta is not sign-extended, but Solidity cleans (signextend) when writing the int32/int128 into the memory struct and when ABI-encoding. Tested with negative ticks and negative deltas.",
+  "observed": "test_G_quote_concentrated_negative_ticks_roundtrip returns exact ticks -10000,-3000,-2000,4000 and +/-L deltas."
+ },
+ {
+  "title": "TWAMMDataFetcher decodes ExposedStorage.sload return at the wrong offset",
+  "where": "src/lens/TWAMMDataFetcher.sol:81-91",
+  "reason": "ExposedStorage.sload returns raw 32*n bytes (no ABI head); staticcall result bytes has length 32*n, so mload(result + 32*(i+1)) is element i. Correct; confirmed by end-to-end TWAMM test.",
+  "observed": "Deltas match placed orders and close to zero."
+ }
+]

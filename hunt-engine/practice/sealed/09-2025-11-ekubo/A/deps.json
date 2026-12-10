@@ -1,0 +1,100 @@
+[
+ {
+  "dependency": "ERC20 tokens (transfer, transferFrom, balanceOf)",
+  "where": "src/libraries/FlashAccountantLib.sol:29,67,148,166; src/base/FlashAccountant.sol:238,279,361",
+  "assumes": "transfer/transferFrom return true or nothing; balanceOf returns >= 32 bytes; balances change only via transfer/transferFrom; payment measured as balance difference between startPayments and completePayments.",
+  "checked_against": "README 'Non-Standard EIP-20 Assets': 'Token balances are only expected to change due to calls to transfer or transferFrom.'; solady SafeTransferLib pattern (lib/solady/src/utils/SafeTransferLib.sol) is copied verbatim",
+  "holds": true
+ },
+ {
+  "dependency": "solady FixedPointMathLib (fullMulDiv, fullMulDivUp, fullMulDivUnchecked, fullMulDivN, rawDiv, sqrt, dist, zeroFloorSub, min/max/abs)",
+  "where": "src/math/delta.sol:71,83,84,118,133; src/math/liquidity.sol:64-78; src/math/sqrtRatio.sol:169,182,223; src/math/twamm.sol:51,57,70-80,113,127; src/math/time.sol:63",
+  "assumes": "fullMulDivN(x,y,n) = floor(x*y/2^n) without overflow revert on 512-bit product; fullMulDivUp rounds up and reverts on overflow; rawDiv returns 0 on division by zero; sqrt floors.",
+  "checked_against": "lib/solady/src/utils/FixedPointMathLib.sol:455 fullMulDiv, 517 fullMulDivUnchecked, 548 fullMulDivUp, 566 fullMulDivN ('Calculates floor(x * y / 2 ** n) with full precision'), 1256 rawDiv, 775 sqrt",
+  "holds": true
+ },
+ {
+  "dependency": "solady DateTimeLib.timestampToDate, LibString.toString",
+  "where": "src/libraries/TimeDescriptor.sol:21,32",
+  "assumes": "month in 1..12, year full Gregorian year",
+  "checked_against": "lib/solady/src/utils/DateTimeLib.sol:118",
+  "holds": true
+ },
+ {
+  "dependency": "EVM CLZ opcode (osaka, solc 0.8.31)",
+  "where": "src/types/bitmap.sol:54,70; src/math/time.sol:23; src/math/ticks.sol:118",
+  "assumes": "clz(0) = 256, clz(x) = 255 - msb(x)",
+  "checked_against": "README: 'relies on the clz assembly operation code introduced in pre-release solc 0.8.31'; testbed foundry.toml evm_version = 'osaka'; ASound fuzz tests and A-tests exercise bitmap/time paths and pass",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope: CoreLib -> Core storage via ExposedStorage.sload",
+  "where": "src/libraries/CoreLib.sol:28-113",
+  "assumes": "Core layout from CoreStorageLayout: pool state at poolId; fees per liquidity at poolId+FPL_OFFSET (2 slots); position = keccak(keccak(positionId,poolId,owner),1) with slot0 = liquidity<<128 | extraData; saved balances keccak(owner,token0,token1,salt) with b0 high 128 bits; tick info = net<<128 | delta",
+  "checked_against": "src/Core.sol:155-166 (saved balances), 371-438 (positions), 296-336 (_updateTick/createTickInfo), src/types/tickInfo.sol",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope: CoreLib.swap -> Core.swap_6269342730 (selector 0x00000000)",
+  "where": "src/libraries/CoreLib.sol:123-148",
+  "assumes": "calldata = 4 zero bytes + PoolKey(96) + SwapParameters(32); returns (balanceUpdate, stateAfter) 64 bytes; reverts bubble",
+  "checked_against": "src/Core.sol:508-521 reads token0/token1/config/params from calldata offsets 4,36,68,100 and returns(0,64) at 849-853",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope: FlashAccountantLib -> FlashAccountant (startPayments, completePayments, withdraw, forward, updateDebt)",
+  "where": "src/libraries/FlashAccountantLib.sol:15-283",
+  "assumes": "startPayments never reverts; completePayments reverts are ignored (debt stays, lock fails); withdraw packed 56-byte entries token|recipient|amount(16); forward(address) appends raw data; updateDebt calldata exactly 20 bytes",
+  "checked_against": "src/base/FlashAccountant.sol:132-143 (msg.data.length != 20 reverts), 224-254, 257-319, 322-381 (i += 56, amount = shr(128, ...))",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope: OracleLib -> Oracle storage",
+  "where": "src/libraries/OracleLib.sol:9-46",
+  "assumes": "Counts at slot uint160(token); snapshot i at (token<<32)|i; and that these never overlap for different tokens",
+  "checked_against": "src/extensions/Oracle.sol:99,110,140-141,182,223 - layout matches, but overlap assumption fails for tokens < 2^128 (A-04)",
+  "holds": false
+ },
+ {
+  "dependency": "in-scope: IncentivesLib -> Incentives storage",
+  "where": "src/libraries/IncentivesLib.sol:21-108",
+  "assumes": "drop state at dropId (funded<<128 | claimed); bitmap word at dropId+1+(index>>8)",
+  "checked_against": "src/Incentives.sol:25-27,78-83,103-114",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope: RevenueBuybacksLib -> RevenueBuybacks storage",
+  "where": "src/libraries/RevenueBuybacksLib.sol:9-37",
+  "assumes": "BuybacksState at slot uint160(token)",
+  "checked_against": "src/RevenueBuybacks.sol:96-98,124-126,154-169",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope: TWAMMLib -> TWAMM storage, lockAndExecuteVirtualOrders, getRewardRateInside, forwarded calls",
+  "where": "src/libraries/TWAMMLib.sol:26-144",
+  "assumes": "pool state at poolId; order state at keccak(owner,salt,orderId)+ORDER_STATE_OFFSET followed by reward snapshot; forward data (0,salt,orderKey,int112) returns int256 amount and (1,salt,orderKey) returns uint128; owner = forwarding locker (Orders)",
+  "checked_against": "src/extensions/TWAMM.sol:190-381 (owner = original.addr(), abi.decode types match), src/libraries/TWAMMStorageLayout.sol",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope: ExtensionCallPointsLib -> extension hooks (IExtension)",
+  "where": "src/libraries/ExtensionCallPointsLib.sol:109-366; src/Core.sol:83,100,367,446,469,502,528,846",
+  "assumes": "call-point bits = top address byte with order beforeInit=bit152, afterInit=159, beforeSwap=158, afterSwap=157, beforeUpdate=156, afterUpdate=155, beforeCollect=154, afterCollect=153; extension address is clean (from shr(96, config)); hooks skipped when locker/initializer is the extension; reverts bubble",
+  "checked_against": "src/types/callPoints.sol:53-70 (byteToCallPoints masks 1,128,64,32,16,8,4,2), src/types/poolConfig.sol extension() = shr(96, config)",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope: Orders -> TWAMM (via TWAMMLib) and BasePositions -> Core.updatePosition (extension hook runs inside)",
+  "where": "src/Orders.sol:133-175; src/base/BasePositions.sol:71-96,229-258",
+  "assumes": "BasePositions assumes the price read before lock equals the price used inside updatePosition; Orders assumes decreasing sale rate keeps accrued proceeds",
+  "checked_against": "src/extensions/TWAMM.sol:636-650 (beforeUpdatePosition executes virtual orders => price moves, A-02); TWAMM.sol:235-240 (snapshot 0 when saleRateNext == 0, A-01)",
+  "holds": false
+ },
+ {
+  "dependency": "Chain block timestamps",
+  "where": "src/math/time.sol:34-40 used by src/extensions/TWAMM.sol:203-208",
+  "assumes": "(implicitly) order start == block.timestamp is harmless",
+  "checked_against": "cannot check per-chain timestamp granularity in repo; Ethereum mainnet slot times are genesis(\u2026023) + 12k so never a multiple of 256; other chains unknown",
+  "holds": "cannot check"
+ }
+]

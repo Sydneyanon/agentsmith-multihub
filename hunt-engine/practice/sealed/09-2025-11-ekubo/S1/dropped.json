@@ -1,0 +1,17 @@
+[
+ {
+  "title": "Burned NFT with remaining position/order can be re-minted by the original minter, who then controls the liquidity",
+  "where": "base/BaseNonfungibleToken.sol burn / mint(salt)",
+  "reason": "known-issue (same root cause). Riley Holterhus audit appendix 4.1: \"If a BaseNonfungibleToken NFT is burned, it can be re-minted by the original minter. This behavior is already documented in the code comments.\" observed: test_S1_S03 passes - after victim deposits 10e18+10e18 and burns, the original minter re-mints the same id and withdraws >9.9e18 token0. Requires the holder to burn a funded NFT himself."
+ },
+ {
+  "title": "Position salt uses only the low 192 bits of the 256-bit NFT id (bytes24(uint192(id)))",
+  "where": "base/BasePositions.sol createPositionId calls",
+  "reason": "Could not prove: a collision between two ids needs a 192-bit partial preimage / 2^96 birthday work on keccak; observed: no test possible, computationally infeasible."
+ },
+ {
+  "title": "mint() salt from prevrandao+gas could collide or be front-run",
+  "where": "base/BaseNonfungibleToken.sol mint()",
+  "reason": "id = keccak(msg.sender, salt, chainid, this) so another sender can never occupy the id; a self-collision only reverts the second identical tx (documented in the code comment). observed: reasoning only, no wrong behaviour."
+ }
+]

@@ -1,0 +1,191 @@
+[
+ {
+  "stone": "extensions/Oracle.sol::Oracle.beforeInitializePool",
+  "verdict": "claim",
+  "why": "Writes Counts at raw slot token1, which equals another token's snapshot slot when that token has 32 leading zero bits; tested in B02.",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "extensions/Oracle.sol::Oracle.beforeSwap",
+  "verdict": "claim",
+  "why": "Calls maybeInsertSnapshot which rewrites slot `token` (Counts) and so re-overwrites the colliding victim snapshot every swap.",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "extensions/Oracle.sol::Oracle.beforeUpdatePosition",
+  "verdict": "claim",
+  "why": "Same maybeInsertSnapshot write path as beforeSwap; Counts/Snapshot packing round-trips correctly otherwise.",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "extensions/Oracle.sol::Oracle.expandCapacity",
+  "verdict": "claim",
+  "why": "Writes slots (token<<32)|i; checked loop bounds and Counts repacking; part of the same raw-slot layout (victim Counts slot not reachable, B-D01).",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "extensions/Oracle.sol::Oracle.findPreviousSnapshot",
+  "verdict": "claim",
+  "why": "Binary search assumes monotone snapshot timestamps, which the B-02 overwrite breaks.",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "extensions/Oracle.sol::Oracle.extrapolateSnapshot",
+  "verdict": "claim",
+  "why": "Returns corrupted cumulatives after B-02 overwrite; used by ERC7726.getQuote.",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "extensions/Oracle.sol::Oracle.getExtrapolatedSnapshotsForSortedTimestamps",
+  "verdict": "claim",
+  "why": "B02 test reads this: honest avg tick 1000 becomes 400 after the overwrite.",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "lens/ERC7726.sol::ERC7726.getQuote",
+  "verdict": "claim",
+  "why": "Reads Oracle.extrapolateSnapshot for the TWAP, so a B-02 overwrite changes the quote.",
+  "by": "B",
+  "claim_id": "B-02"
+ },
+ {
+  "stone": "Orders.sol::Orders.increaseSellAmount",
+  "verdict": "claim",
+  "why": "Second increase before start makes TWAM record pre-start time as sold; uint112 sale-rate truncation noted as B-S08.",
+  "by": "B",
+  "claim_id": "B-01"
+ },
+ {
+  "stone": "Orders.sol::Orders.decreaseSaleRate",
+  "verdict": "claim",
+  "why": "Same TWAMM callType 0 path as increaseSellAmount; decrease before start also adds pre-start amountSold.",
+  "by": "B",
+  "claim_id": "B-01"
+ },
+ {
+  "stone": "Orders.sol::Orders.executeVirtualOrdersAndGetCurrentOrderInfo",
+  "verdict": "claim",
+  "why": "Returns the inflated stored amountSold (0.163e18 before start, 2.16e18 > 2e18 deposited at end).",
+  "by": "B",
+  "claim_id": "B-01"
+ },
+ {
+  "stone": "base/BaseForwardee.sol::BaseForwardee.forwarded_2374103877",
+  "verdict": "claim",
+  "why": "Entry to TWAMM.handleForwardData whose callType 0 amountSold update lacks a start-time guard.",
+  "by": "B",
+  "claim_id": "B-01"
+ },
+ {
+  "stone": "extensions/TWAMM.sol::TWAMM.getRewardRateInside",
+  "verdict": "sound",
+  "why": "Checked OrderConfig start/end/isToken1 decoding and the unchecked differences of reward rates for before/after/inside start-end.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "extensions/TWAMM.sol::TWAMM.afterInitializePool",
+  "verdict": "sound",
+  "why": "Writes TwammPoolState via createTwammPoolState whose masking round-trips (fuzz).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.initializePool",
+  "verdict": "sound",
+  "why": "PoolKey.validate (token order, spacing 1..MAX_TICK_SPACING, amplification <= 26, centre in range) and createPoolState packing checked.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.updatePosition",
+  "verdict": "sound",
+  "why": "PositionId.validate for both pool kinds, Position fee folding with feesPerLiquidityFromAmounts rounds against the user, TickInfo packing round-trips.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.collectFees",
+  "verdict": "sound",
+  "why": "Position.fees memory offsets (liquidity at 0x20, fpl pointer at 0x40) match the struct; result truncation documented.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.accumulateAsFees",
+  "verdict": "sound",
+  "why": "Fees per liquidity += amount<<128/liquidity only when liquidity != 0; zero-liquidity burn documented (B-S04).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.swap_6269342730",
+  "verdict": "sound",
+  "why": "SwapParameters decode (limit/amount/isToken1/skipAhead/isExactOut), isValid limit check, stableswap active range clamp; raw calldata tokens noted B-S10.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Incentives.sol::Incentives.fund",
+  "verdict": "sound",
+  "why": "DropState setFunded keeps claimed bits; only raises funded to minimum.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Incentives.sol::Incentives.refund",
+  "verdict": "sound",
+  "why": "Owner-only; sets funded = claimed so getRemaining = 0; owner trust documented (B-S07).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "Incentives.sol::Incentives.claim",
+  "verdict": "sound",
+  "why": "remaining >= amount check then checked claimed + amount, so getRemaining unchecked sub can never underflow.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "extensions/MEVCapture.sol::MEVCapture.beforeInitializePool",
+  "verdict": "sound",
+  "why": "Rejects stableswap so concentratedTickSpacing is non-zero; MEVCapturePoolState packing round-trips.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "extensions/MEVCapture.sol::MEVCapture.accumulatePoolFees",
+  "verdict": "sound",
+  "why": "lastUpdateTime uint32 compare with block.timestamp; state decode checked.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "base/FlashAccountant.sol::FlashAccountant.lock",
+  "verdict": "sound",
+  "why": "Locker packing (id+1)<<160|caller matches locker.sol id/addr/parse.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "base/FlashAccountant.sol::FlashAccountant.forward",
+  "verdict": "sound",
+  "why": "Keeps locker id, swaps address to target; matches Locker decoding.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.roll",
+  "verdict": "sound",
+  "why": "Only checked its createOrderConfig use: fee/isToken1/start/end packed in the documented layout.",
+  "by": "B",
+  "claim_id": null
+ }
+]

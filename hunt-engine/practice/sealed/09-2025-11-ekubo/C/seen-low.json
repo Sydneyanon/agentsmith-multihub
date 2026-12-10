@@ -1,0 +1,20 @@
+[
+  {
+    "id": "C-S01",
+    "title": "RevenueBuybacks.collect draws protocol buyback proceeds from the same shared TWAMM pot, so C-01 can brick protocol revenue, not just a user",
+    "where": "src/RevenueBuybacks.sol:76 (collect -> ORDERS.collectProceeds); src/Orders.sol:107; shared saved balance Core.updateSavedBalances",
+    "why": "RevenueBuybacks places its buyback order through Orders on a (BUY_TOKEN, revenueToken) TWAMM pair and later calls collect() which routes through the same all-or-nothing collectProceeds / shared saved-balance path exploited in C-01. A griefer opening and cancelling crafted same-side orders on that exact pair could strand the protocol's accumulated buyback proceeds. Judged a flagged lead rather than a second claim because I proved the mechanism only at the Orders/user level (test_C01_crossUserProceedsBrick); a RevenueBuybacks end-to-end PoC needs the owner-side deployment (BUY_TOKEN, NFT_ID, configure) which I did not stand up. Flagged in flags-C.json."
+  },
+  {
+    "id": "C-S02",
+    "title": "C-01 shortfall is a fixed absolute wei deficit, healed only by fresh token0 inflow into the pair's TWAMM pot",
+    "where": "src/extensions/TWAMM.sol:324-336,368-374 (updateSavedBalances deltas)",
+    "why": "Observed in testing (CClaims permanence run): after the victim's order fully elapses the pot stays exactly `deficit` wei below the owed amount and collectProceeds still reverts. The deficit does not grow with the victim's owed amount, and any later token0 seller whose net deposit exceeds the deficit heals it. So the brick is permanent in a quiet pool or under a sustained griefer, but self-healing in an active two-sided pool. This is why F-98 observed the deficit is 'usually covered' - it only bites when no opposing token0 inflow arrives. Recorded as the honest severity bound on C-01."
+  },
+  {
+    "id": "C-S03",
+    "title": "TWAMM reward-rate accumulation floors in the pot's favour, so normal operation leaves a positive pot surplus",
+    "where": "src/extensions/TWAMM.sol:522-534 (rewardRates += (-rewardDelta)<<128 / saleRate, FixedPointMathLib.rawDiv floors)",
+    "why": "The reward rate per order is floored, so collectProceeds pays each order slightly less than the pot actually holds, accruing surplus. This is protocol-favourable and normally masks the F-04/A-05 refund over-draw (confirmed: without the griefer, test_C01_control_victimCollectsWithoutAttack collects the full amount). C-01 is the crafted case where the deliberate refund over-draw exceeds this incidental surplus. Low/sound by itself."
+  }
+]

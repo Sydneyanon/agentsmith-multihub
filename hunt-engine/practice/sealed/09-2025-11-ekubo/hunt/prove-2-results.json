@@ -1,0 +1,426 @@
+[
+ {
+  "id": "E-S03",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/P2Replay.t.sol::test_P2_E_S03_rollEthDustSweepable (+ testFuzz_P2_E_S03_saleRateRoundTripExact)",
+  "observed": "5 RevenueBuybacks.roll(NATIVE) calls with odd ETH amounts left 0 wei in Orders; fuzz (256 runs) shows computeAmountFromSaleRate(computeSaleRate(a,d),d,true) == a exactly for every d < 2^32 (ceil(a - r/2^32) = a), so increaseSellAmount never leaves ETH dust. No other wrong behaviour seen.",
+  "claim": null
+ },
+ {
+  "id": "E-S04",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Replay.t.sol::test_P2_E_S04_withdrawAndRollRequiresBoth",
+  "observed": "withdrawAndRoll reverts RevenueTokenNotConfigured with only one token configured, passes with both; inline comment says 'at least one'.",
+  "claim": {
+   "title": "PositionsOwner.withdrawAndRoll inline comment says one configured token suffices but code requires both; fees of pairs with one unconfigured token cannot be rolled",
+   "severity": "Low",
+   "contract": "PositionsOwner",
+   "functions": "withdrawAndRoll",
+   "condition": "one of the pair's tokens not configured in RevenueBuybacks",
+   "root_cause": "check uses || on minOrderDuration()==0 while comment says 'at least one'",
+   "harm": "protocol fees of such pairs stay in Positions until owner configures the other token (no loss)"
+  }
+ },
+ {
+  "id": "E-S05",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S05_F_S12_noopNativeSwapEthLost (+ test_P2_E_S05_updatePositionZeroDeltaEthLost)",
+  "observed": "Another swap ends exactly at the victim's sqrtRatioLimit; victim's Router.swap{value:1 ETH} with that limit is a Core no-op: Core does not credit msg.value, Router refunds nothing, lock settles. Victim ETH 1e18 -> 0, receives 0 tokens, Core ETH +1e18 unaccounted. Same with a locker calling updatePosition{value:1 ETH}(delta 0).",
+  "claim": {
+   "title": "Native-token swap that becomes a no-op (price already at limit / amount 0) silently absorbs the swapper's ETH into Core",
+   "severity": "Medium",
+   "contract": "Core, Router",
+   "functions": "Core.swap_6269342730, Core.updatePosition, Router.handleLockData (single swap)",
+   "condition": "swap with ETH value where pool price == sqrtRatioLimit at execution (e.g. a preceding swap ended at the same limit), or updatePosition with liquidityDelta 0 and value",
+   "root_cause": "_updatePairDebtWithNative (which credits msg.value) only runs inside the non-no-op branch; Router refunds only when delta0 != 0",
+   "harm": "victim loses the full msg.value (1 ETH in test), stuck in Core with no owner"
+  }
+ },
+ {
+  "id": "E-S06",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Replay.t.sol::test_P2_E_S06_zeroLiquidityNativeSwapReverts",
+  "observed": "Router.swap{value:1 ETH} through a zero-liquidity range (price moves, delta0 == 0) reverts DebtsNotZeroed(0).",
+  "claim": {
+   "title": "Router single native swap through zero liquidity reverts DebtsNotZeroed instead of refunding the ETH",
+   "severity": "Low",
+   "contract": "Router",
+   "functions": "swap / handleLockData (CALL_TYPE_SINGLE_SWAP)",
+   "condition": "pool price moves but delta0 == 0 (no liquidity in range)",
+   "root_cause": "refund branch gated on balanceUpdate.delta0() != 0 while Core already credited msg.value",
+   "harm": "revert only; no funds lost"
+  }
+ },
+ {
+  "id": "E-S07",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S07_fullWithdrawDiscardsFees",
+  "observed": "LP position accrued 0.3e18 token0 fees; Positions.withdraw(full liquidity, withFees=false) then collectFees returns 0: the fees computed by Core on full withdrawal are discarded (position zeroed).",
+  "claim": {
+   "title": "Full withdrawal without collecting fees discards the position's accrued fees",
+   "severity": "Low",
+   "contract": "Core, BasePositions",
+   "functions": "Core.updatePosition, Positions.withdraw(...,withFees=false)",
+   "condition": "LP removes all liquidity with withFees=false (or any locker calling updatePosition to zero without collectFees first)",
+   "root_cause": "when liquidityNext == 0 Core computes feesPerLiquidityInside then zeroes the position without crediting position.fees()",
+   "harm": "LP loses all uncollected fees (0.3e18 token0 in test); they stay unowned in Core"
+  }
+ },
+ {
+  "id": "E-S08",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S08_transferFromToZeroCreditsZero",
+  "observed": "transfer(0,10) burns (balanceOf(0)=0) but transferFrom(victim,0,20) credits balanceOf(0)=20; totalSupply unchanged at 100. OTHER: transferFrom emits Transfer(msg.sender=spender, to) instead of Transfer(from, to).",
+  "claim": {
+   "title": "TokenWrapper: transferFrom to address(0) credits address(0) (transfer burns) and transferFrom emits Transfer with the spender as 'from'",
+   "severity": "Low",
+   "contract": "TokenWrapper",
+   "functions": "transferFrom",
+   "condition": "any spender transfers on behalf of an owner",
+   "root_cause": "transferFrom lacks the to != address(0) branch and emits msg.sender instead of from",
+   "harm": "indexers/wallets mis-track balances (event from = spender); balanceOf(0)=20 in test; no value loss"
+  }
+ },
+ {
+  "id": "E-S09",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S09_selfTransfer",
+  "observed": "self-transfer of 40 emits one Transfer event, balance stays 100 (standard ERC20 behaviour).",
+  "claim": {
+   "title": "TokenWrapper self-transfer emits Transfer with no balance change",
+   "severity": "Low",
+   "contract": "TokenWrapper",
+   "functions": "transfer",
+   "condition": "from == to",
+   "root_cause": "standard ERC20 semantics",
+   "harm": "none (informational)"
+  }
+ },
+ {
+  "id": "E-S10",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S10_ownerEthSweepable",
+  "observed": "Needs the trusted Positions owner to send ETH with withdrawProtocolFees (admin key, not an ordinary-user path). With the owner doing so, the 1 ETH is not stuck but any address takes it via refundNativeToken (same root cause as F-S03).",
+  "claim": null
+ },
+ {
+  "id": "E-S11",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S11_setExtraDataNonexistent",
+  "observed": "An EOA (no lock) calls Core.setExtraData on an uninitialized pool/nonexistent position; extraData stored under its own namespace, liquidity 0, other owners' slots untouched.",
+  "claim": {
+   "title": "Core.setExtraData writes to non-existent positions",
+   "severity": "Low",
+   "contract": "Core",
+   "functions": "setExtraData",
+   "condition": "any caller",
+   "root_cause": "no existence/lock check; slot keyed by msg.sender",
+   "harm": "none: only the caller's own namespace is written"
+  }
+ },
+ {
+  "id": "E-S12",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S12_mintToNonReceiver",
+  "observed": "A contract without onERC721Received calls Positions.mint() and receives the NFT.",
+  "claim": {
+   "title": "BaseNonfungibleToken.mint uses _mint (no receiver check)",
+   "severity": "Low",
+   "contract": "BaseNonfungibleToken",
+   "functions": "mint",
+   "condition": "minter is a contract without ERC721 receiver",
+   "root_cause": "_mint instead of _safeMint",
+   "harm": "none: minter is msg.sender itself"
+  }
+ },
+ {
+  "id": "E-S13",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S13_remintAfterBurnInheritsPosition",
+  "observed": "LP mints id with salt, deposits, transfers NFT to victim; victim burns it; LP calls mint(salt) again, gets the same id with the old liquidity and withdraws it.",
+  "claim": {
+   "title": "Burned position NFT can be re-minted by the original minter and inherits the position",
+   "severity": "Low",
+   "contract": "BaseNonfungibleToken / BasePositions",
+   "functions": "mint(bytes32), burn",
+   "condition": "current holder burns an NFT that still has liquidity",
+   "root_cause": "deterministic id = hash(minter,salt); burn does not check the position is empty",
+   "harm": "original minter regains the burned position's full liquidity (holder error required)"
+  }
+ },
+ {
+  "id": "E-S14",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S14_saltTruncation",
+  "observed": "Truncation confirmed (ids equal mod 2^192 map to one PositionId), but ids are keccak(minter,salt,chainid,this); producing a second id with the same low 192 bits needs ~2^96 work. Not reachable.",
+  "claim": null
+ },
+ {
+  "id": "E-S15",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S15_withdrawalFeeIntegerDivision",
+  "observed": "Positions with withdrawal denominator 10: pool fee 9 pays 0 withdrawal protocol fee; pool fee 19 is charged as fee 1 (54211 wei on 1e24 instead of ~1.03e5).",
+  "claim": {
+   "title": "Withdrawal protocol fee uses integer fee / denominator: pools with fee < denominator pay none, others are truncated",
+   "severity": "Low",
+   "contract": "Positions",
+   "functions": "_computeWithdrawalProtocolFees",
+   "condition": "pool fee not a multiple of WITHDRAWAL_PROTOCOL_FEE_DENOMINATOR",
+   "root_cause": "fee / WITHDRAWAL_PROTOCOL_FEE_DENOMINATOR truncates before computeFee",
+   "harm": "protocol under-collects (0 instead of ~0.9 units; 54211 vs ~102998 wei in test); negligible at realistic fees"
+  }
+ },
+ {
+  "id": "E-S16",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S16_hugeTargetDurationRollReverts",
+  "observed": "Only reachable through the trusted RevenueBuybacks owner configuring targetOrderDuration = 2^32-1; with that setting roll(NATIVE) does revert (nextValidTime returns 0 -> OrderAlreadyEnded). Not an ordinary-user path.",
+  "claim": null
+ },
+ {
+  "id": "E-S17",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S17_bitmapOverlapCircular",
+  "observed": "Aiming the bitmap slot id+1+(index>>8) at another drop's state requires the index to depend on the drop id, but the id hashes the root that commits to the index; the computed slot misses the target. Infeasible.",
+  "claim": null
+ },
+ {
+  "id": "E-S18",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S18_coreBalanceNeverDecremented",
+  "observed": "Within one tx: wrap 100, unwrap 100, wrap 100 -> balanceOf(core)=100, balanceOf(victim)=100, totalSupply=100 (reported balances 200 vs supply 100). No credit without a debit found.",
+  "claim": {
+   "title": "TokenWrapper transient coreBalance is never decremented when Core sends the wrapper out",
+   "severity": "Low",
+   "contract": "TokenWrapper",
+   "functions": "transfer, transferFrom, balanceOf",
+   "condition": "Core withdraws wrapper tokens within the same tx after a payment",
+   "root_cause": "transfer from CORE skips all balance updates for core",
+   "harm": "balanceOf(core) over-reports by 100 within the tx; no exploit shown"
+  }
+ },
+ {
+  "id": "F-S01",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Replay.t.sol::test_P2_F_S01_mevForwardForeignPoolFeeStuck",
+  "observed": "Locker forwards a non-MEVCapture pool key to MEVCapture; 2.931e18 extra fee charged and saved under MEVCapture; accumulatePoolFees for that pool reverts.",
+  "claim": {
+   "title": "MEVCapture.handleForwardData accepts foreign pool keys; extra fee is charged and stuck forever",
+   "severity": "Low",
+   "contract": "MEVCapture",
+   "functions": "handleForwardData, accumulatePoolFees",
+   "condition": "a locker forwards a swap on a non-MEVCapture pool to MEVCapture",
+   "root_cause": "no check that poolKey.config.extension() == address(this)",
+   "harm": "2.93e18 token stuck in test (swapper's own loss)"
+  }
+ },
+ {
+  "id": "F-S02",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Replay.t.sol::test_P2_F_S02_amountSoldBeforeStart",
+  "observed": "Order starting at T+4096 increased at T+1000; executeVirtualOrdersAndGetCurrentOrderInfo reports amountSold 2.44e17 before start.",
+  "claim": {
+   "title": "TWAMM reports amountSold > 0 for an order that has not started",
+   "severity": "Low",
+   "contract": "TWAMM",
+   "functions": "handleForwardData (order update) / executeVirtualOrdersAndGetCurrentOrderInfo",
+   "condition": "order modified before its start time",
+   "root_cause": "amountSold += saleRate*(now - lastUpdateTime) without clamping to start",
+   "harm": "informational field wrong by 2.44e17; no payout uses it"
+  }
+ },
+ {
+  "id": "F-S03",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Replay.t.sol::test_P2_F_S03_refundNativeTokenAnyoneTakesLeftover",
+  "observed": "LP's non-multicall mintAndDeposit{value:3e24} leaves 2e24 wei in Positions; a bot calls refundNativeToken and receives all 2e24.",
+  "claim": {
+   "title": "refundNativeToken pays the contract's whole ETH balance to any caller, so leftover ETH from non-multicall payable calls is stolen",
+   "severity": "Low",
+   "contract": "PayableMulticallable (Positions/Orders/Router)",
+   "functions": "refundNativeToken",
+   "condition": "user sends excess ETH outside a multicall that ends with refundNativeToken",
+   "root_cause": "refund goes to msg.sender for the whole balance, no per-user accounting",
+   "harm": "2e24 wei taken by a bot in test"
+  }
+ },
+ {
+  "id": "F-S04",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Replay.t.sol::test_P2_F_S04_twapNegativeTickRoundsTowardZero",
+  "observed": "Exact average (2*-2000)/3 = -1333.33; PriceFetcher reports -1333 (floor is -1334).",
+  "claim": {
+   "title": "TWAP average tick rounds toward zero for negative averages",
+   "severity": "Low",
+   "contract": "PriceFetcher, ERC7726",
+   "functions": "getAveragesOverPeriod, getHistoricalPeriodAverages, getAverageTick",
+   "condition": "negative non-integer average tick",
+   "root_cause": "signed division truncates",
+   "harm": "off by 1 tick (~1e-6 relative price)"
+  }
+ },
+ {
+  "id": "F-S05",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Ext.t.sol::test_P2_F_S05_mevFeeIgnoresPriorityFee",
+  "observed": "Same MEV-pool swap at priority fee 1 wei and 1000 gwei returns identical output 9674271658924178252679; NatSpec says fee depends on priority fee.",
+  "claim": {
+   "title": "MEVCapture NatSpec says fees depend on priority fee; code uses only tick movement",
+   "severity": "Low",
+   "contract": "MEVCapture / IMEVCapture",
+   "functions": "handleForwardData",
+   "condition": "any swap",
+   "root_cause": "documentation mismatch",
+   "harm": "none (docs)"
+  }
+ },
+ {
+  "id": "F-S06",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Ext.t.sol::test_P2_F_S06_oracleRejectsMaxSpacing",
+  "observed": "Concentrated pool with tick spacing MAX_TICK_SPACING on Oracle reverts FullRangePoolOnly, contradicting the error NatSpec ('tick spacing is not the maximum').",
+  "claim": {
+   "title": "IOracle.FullRangePoolOnly NatSpec is stale (check is isFullRange)",
+   "severity": "Low",
+   "contract": "Oracle / IOracle",
+   "functions": "beforeInitializePool",
+   "condition": "any init",
+   "root_cause": "stale documentation",
+   "harm": "none (docs)"
+  }
+ },
+ {
+  "id": "F-S07",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Ext.t.sol::test_P2_F_S07_availableAveragesRevertInsteadOfEmpty",
+  "observed": "Earliest snapshot 1048576, period 100: endTime +50 -> reverts InvalidNumIntervals; endTime +10 -> Panic 0x11 (uint64 underflow); no empty array returned.",
+  "claim": {
+   "title": "getAvailableHistoricalPeriodAverages reverts instead of returning empty data when less than one period is available",
+   "severity": "Low",
+   "contract": "PriceFetcher",
+   "functions": "getAvailableHistoricalPeriodAverages",
+   "condition": "less than one full period between earliest snapshot (rounded up) and endTime",
+   "root_cause": "numIntervals can be 0 and startTime can exceed endTime; no early return",
+   "harm": "view call reverts (InvalidNumIntervals / Panic 0x11)"
+  }
+ },
+ {
+  "id": "F-S08",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Ext.t.sol::test_P2_F_S08_volatilityUint32Overflow",
+  "observed": "numIntervals 3, period 2^31: getHistoricalPeriodAverages succeeds but getRealizedVolatilityOverPeriod reverts Panic 0x11 from (numIntervals-1)*period in uint32. Needs a window > 2^32 s (~136 years), beyond the Oracle's own 2^32 assumption.",
+  "claim": {
+   "title": "getRealizedVolatilityOverPeriod overflows uint32 for very large windows",
+   "severity": "Low",
+   "contract": "PriceFetcher",
+   "functions": "getRealizedVolatilityOverPeriod",
+   "condition": "(numIntervals-1)*period >= 2^32",
+   "root_cause": "checked uint32 multiplication",
+   "harm": "view revert Panic 0x11 (only for >136-year windows)"
+  }
+ },
+ {
+  "id": "F-S09",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/P2Ext.t.sol::test_P2_F_S09_erc7726ExtremeTick",
+  "observed": "Oracle pool initialized at MAX_TICK: getQuote(1) returns 0xfffcd2c6...(~2^128) and getQuote(1e18) returns 3.40e56, no revert. ratio = sqrtRatio^2>>128 stays just below 2^256 at MAX_TICK; revert only when the true quote itself exceeds 2^256 (baseAmount 2^129), which is correct.",
+  "claim": null
+ },
+ {
+  "id": "F-S10",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/P2Ext.t.sol::test_P2_F_S10_oracleSlotCollisionNeedsTinyAddress",
+  "observed": "Collision needs a token address < 2^128; deployed tokens are far above that and (token<<32)|i overflows 160 bits, so it can never equal another token's Counts slot. Not reachable.",
+  "claim": null
+ },
+ {
+  "id": "F-S11",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Ext.t.sol::test_P2_F_S11_defaultCapacityOneTwapReverts",
+  "observed": "Oracle pool without expandCapacity: swap at t0+100 overwrites the only snapshot; getAveragesOverPeriod(t0+50, t0+200) reverts NoPreviousSnapshotExists(tok, t0+50); only windows starting after the last swap work.",
+  "claim": {
+   "title": "Oracle default capacity 1: TWAP over any window before the latest snapshot reverts until someone expands capacity",
+   "severity": "Low",
+   "contract": "Oracle",
+   "functions": "beforeInitializePool, maybeInsertSnapshot, extrapolateSnapshot",
+   "condition": "no one has called expandCapacity for the token",
+   "root_cause": "capacity defaults to 1 so each snapshot overwrites the last",
+   "harm": "TWAP queries revert (NoPreviousSnapshotExists)"
+  }
+ },
+ {
+  "id": "F-S12",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Core.t.sol::test_P2_E_S05_F_S12_noopNativeSwapEthLost",
+  "observed": "Same test as E-S05: no-op swap (price == limit) with 1 ETH value: ETH not credited, swapper loses 1e18, Core holds it unaccounted.",
+  "claim": {
+   "title": "No-op swaps skip _updatePairDebtWithNative so msg.value is never credited and is lost in Core",
+   "severity": "Medium",
+   "contract": "Core (+Router)",
+   "functions": "swap_6269342730",
+   "condition": "swap with value where amount == 0 or sqrtRatio == limit",
+   "root_cause": "msg.value only credited in the non-no-op branch",
+   "harm": "sender loses the full value (1 ETH in test)"
+  }
+ },
+ {
+  "id": "F-S13",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Ext.t.sol::test_P2_F_S13_sameBlockReversalPaysLittle",
+  "observed": "After swap A moves tick 0 -> -4857, swap B (4e22 token1 in) in the same block receives 3.884e22 token0 (extra fee 1.15e21) vs 3.532e22 if done in the next block: ~3.5e21 less MEV fee.",
+  "claim": {
+   "title": "MEVCapture fee measured from block-start tick: same-block reversal swaps pay much less additional fee",
+   "severity": "Low",
+   "contract": "MEVCapture",
+   "functions": "handleForwardData",
+   "condition": "a later swap in the same block moves the price back toward tickLast",
+   "root_cause": "fee multiplier = |tickAfter - tickLast(block start)|",
+   "harm": "B pays ~3.5e21 token0 less extra fee than in the next block (test)"
+  }
+ },
+ {
+  "id": "F-S14",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Ext.t.sol::test_P2_F_S14_exactOutHugeMoveReverts",
+  "observed": "Exact-out 5e23 token1 on MEV pool (move ~-49k ticks, additionalFee capped ~100%) reverts; exact-in 6e23 token0 succeeds but returns only 31509 wei; small exact-out works.",
+  "claim": {
+   "title": "MEVCapture exact-out swaps revert when the additional fee approaches 100%",
+   "severity": "Low",
+   "contract": "MEVCapture",
+   "functions": "handleForwardData (exact-out branch), amountBeforeFee",
+   "condition": "exact-out swap moving the price by >= ~333 tick spacings at 0.3% fee",
+   "root_cause": "amountBeforeFee(input, ~2^64-1) overflows uint128",
+   "harm": "swap reverts (exact-in equivalent returns 31509 wei for 6e23 input)"
+  }
+ },
+ {
+  "id": "G-S01",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Replay.t.sol::test_P2_G_S01_belowMinTickNeverEnds",
+  "observed": "getInitializedTicksInRange(k, MIN_TICK-1, MAX_TICK) with 5M gas fails, burning ~4.95M gas (infinite loop); in-range call returns 2 ticks.",
+  "claim": {
+   "title": "QuoteDataFetcher.getInitializedTicksInRange never terminates when fromTick < MIN_TICK",
+   "severity": "Low",
+   "contract": "QuoteDataFetcher",
+   "functions": "getInitializedTicksInRange, _getInitializedTicksInRange",
+   "condition": "direct caller passes fromTick < MIN_TICK",
+   "root_cause": "bitmap search clamps to MIN_TICK, loop resets toTick = MIN_TICK-1 >= fromTick",
+   "harm": "view call runs out of gas (4.95M of 5M burned)"
+  }
+ },
+ {
+  "id": "G-S02",
+  "outcome": "replayed",
+  "test": "test/review/P2/P2Replay.t.sol::test_P2_G_S02_stableswapDoesNotReturn",
+  "observed": "getInitializedTicksInRange on a stableswap pool key with 5M gas fails, burning ~5.0M gas; getQuoteData on the same pool returns 2 ticks.",
+  "claim": {
+   "title": "QuoteDataFetcher.getInitializedTicksInRange does not return for stableswap pool keys",
+   "severity": "Low",
+   "contract": "QuoteDataFetcher",
+   "functions": "getInitializedTicksInRange",
+   "condition": "stableswap (non full range) pool key passed directly",
+   "root_cause": "only isFullRange() excluded; amplification bits read as tick spacing",
+   "harm": "view call runs out of gas (5.0M burned)"
+  }
+ }
+]

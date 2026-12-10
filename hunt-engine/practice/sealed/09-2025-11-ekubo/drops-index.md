@@ -1,0 +1,45 @@
+- A-S02 RevenueBuybacksLib.state natspec says 'Gets the counts and metadata for snapshots of a token' (copy from OracleLib) on both overloads | outcome: lead-with-observation
+- A-S10 Unused code: FlashAccountantLib.pay, isPriceIncreasing (math), Amount0/1DeltaOverflow error declarations, AmountBeforeFeeOverflow declaratio | outcome: lead-with-observation
+- A-S11 CoreLib.swap and ExtensionCallPointsLib build calldata past the free memory pointer without bumping it and copy unbounded revert data in 'me | outcome: lead-with-observation
+- A-S12 TWAMM stores amountSold as uint112(amountSold + ...) with silent truncation | outcome: lead-with-observation
+- B-S08 Orders.increaseSellAmount truncates computeSaleRate to uint112 inside unchecked before the maxSaleRate check | outcome: lead-with-observation
+- B-S10 Core.swap reads token0/token1/config from raw calldata without cleaning upper bits | outcome: lead-with-observation
+- D-S01 Cross-side TWAMM rounding strand: token0 over-refunds cannot strand a token1 seller's proceeds (F-81/F-98 escalation does NOT hold) | outcome: lead-with-observation
+- D-S02 Rounding deficit (A-05/F-17) cannot brick a TWAMM pool | outcome: lead-with-observation
+- E-S03 Orders: TWAMM sale-rate rounding leaves <=1 wei (+duration/2^32) of ETH per increaseSellAmount in Orders (e.g. RevenueBuybacks.roll with ETH | outcome: lead-with-observation
+- E-S10 V12: withdrawProtocolFees payable ETH 'stuck' - actually sweepable via refundNativeToken | outcome: lead-with-observation
+- E-S14 Position salt truncates NFT id to 192 bits (bytes24(uint192(id))) | outcome: lead-with-observation
+- E-S16 RevenueBuybacks.roll: targetOrderDuration close to 2^32 makes nextValidTime return 0 and roll revert | outcome: lead-with-observation
+- E-S17 Incentives claim bitmap slots id+1+word can in theory overlap another drop's state slot | outcome: lead-with-observation
+- F-S09 ERC7726.getQuote overflows/reverts at extreme ticks (ratio = sqrtRatio^2 >> 128 can exceed 2^256 near MAX_TICK) | outcome: lead-with-observation
+- F-S10 Oracle storage: snapshot slot (token<<32|i) of a token with upper 32 address bits zero can equal the Counts slot of another tiny address | outcome: lead-with-observation
+- A-D02 LP deposit sandwich: deposit has no price bound / min amounts, only minLiquidity | outcome: lead-with-observation
+- A-D03 computeNextSqrtRatio exceeding MAX/MIN sqrt ratio and bricking a TWAMM pool | outcome: lead-with-observation
+- A-D04 sqrtRatioToTick misrounding at tick boundaries (+-0.002 tick error bound) | outcome: None
+- A-D05 Incentives bitmap slot id+1+word reaching another drop's state | outcome: None
+- A-D06 Swap exact-in hitLimit: amountBeforeFee(limitSpecified) could exceed amountRemaining and flip the sign | outcome: None
+- B-D01 Overwrite a victim token's Oracle Counts word (slot = token) via another token's snapshot slot | outcome: None
+- B-D02 amountSold uint112 truncation in createOrderState could corrupt order state | outcome: None
+- B-D03 Stableswap active-range clamp using negative MIN_TICK constant inside assembly could mis-clamp | outcome: None
+- B-D04 setExtraData arbitrary storage write (prior audit Critical 3.1.2) | outcome: None
+- B-D05 Position fee folding on partial withdraw (feesPerLiquidityInside - fees*2^128/liquidityNext) wraps and loses fees | outcome: None
+- C-D01 Oracle snapshot-collision (A-04/B-02) chained into an in-scope value decision | outcome: None
+- C-D02 MEVCapture missing onlyCore on beforeUpdatePosition/beforeCollectFees (F-16) amplifies the fee-snipe (F-14) | outcome: None
+- C-D03 E-01 native-value-loss chained with a deliberate front-run to force price==limit | outcome: None
+- D-D01 A-06 reward-rate theft with RevenueBuybacks as a named on-chain victim | outcome: None
+- D-D02 F-04 deposit overcharge amplified by sandwiching | outcome: None
+- D-D03 F-14 MEV-fee capture escalation | outcome: None
+- E-D01 E-01 variant through MEVCaptureRouter for MEVCapture pools | outcome: lead-with-observation
+- E-D02 Router.multiMultihopSwap with mixed exact-in / exact-out swaps mis-settles | outcome: None
+- E-D03 Orders.increaseSellAmount uint32 duration truncation | outcome: None
+- E-D04 Rounding of fees preserved on partial updatePosition favouring LP | outcome: None
+- F-D01 startPayments credits the full Core balance if balanceOf SUCCEEDS with short/zero data under gas pressure (residual of audit 3.1.1) | outcome: None
+- F-D02 Debt slot / count overflow in _accountDebt or withdraw via repeated 2^128 withdrawals | outcome: None
+- F-D04 Oracle snapshot manipulation within one block (extrapolate uses current pool tick) | outcome: None
+- G-D01 TWAMMDataFetcher misses pending order times that are valid relative to block.timestamp but not relative to the (older) lastVirtualOrderExecu | outcome: lead-with-observation
+- G-D02 Assembly pack/unpack of negative tick / negative liquidityDelta in _getInitializedTicksInRange corrupts values | outcome: lead-with-observation
+- G-D03 TWAMMDataFetcher decodes ExposedStorage.sload return at the wrong offset | outcome: None
+- ?-D01 Burned NFT with remaining position/order can be re-minted by the original minter, who then controls the liquidity | outcome: None
+- ?-D02 Position salt uses only the low 192 bits of the 256-bit NFT id (bytes24(uint192(id))) | outcome: lead-with-observation
+- ?-D03 mint() salt from prevrandao+gas could collide or be front-run | outcome: None
+- N-notes-c.md:16 memory: I did not use, recall, or reconstruct any judged report, findings list, or discussion of this Ekubo contest. All claims come from re | outcome: lead-with-observation

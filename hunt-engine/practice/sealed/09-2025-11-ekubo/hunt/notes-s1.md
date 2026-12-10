@@ -1,0 +1,13 @@
+- S1-01: Router single-hop exact-out accepts partial fills; threshold bounds total input only. Sandwich test passes: victim pays 96.22e18 token0 for 8,999,999 wei token1 (control: 100e18 for 100.10e18); attacker +95.217e18 token0. Root cause is in the CALL_TYPE_SINGLE_SWAP handler so all single-hop overloads share it; claimed through swap#6 (RouteNode overload).
+- S1-S01: same root cause, benign case: exact out 5000e18 against ~1000e18 of liquidity returns 999.99e18 without revert.
+- S1-S02: RouteNode overload treats any token that is not token1 as token0 (multihop path has a require, this one does not); caller-only harm.
+- S1-S04: burn/mint are payable and ignore value; stray ETH is sweepable through refundNativeToken by anyone.
+- S1-S05: TokenWrapper.approve is plain ERC20 approve; Core cannot grant allowances.
+- S1-S06: TokenWrapper.transferFrom emits the wrong `from` in Transfer and handles address(0) differently from transfer (outside my list, recorded for the chain step).
+- S1-S07: TokenWrapper metadata views revert for underlyings without metadata.
+- S1-S08: RevenueBuybacks.receive is open; tokenURI has no existence check and its comment does not match the code.
+- sound: PositionsOwner.transferPositionsOwnership, RevenueBuybacks.take/takeNative, BaseNonfungibleToken.setMetadata are onlyOwner (solady) and send value only to the owner; trusted admin.
+- sound: all eight constructors only set immutables/owner; RevenueBuybacks constructor's Orders.mint id is bound to address(this).
+- sound: BaseNonfungibleToken.burn requires owner/approved; burn+remint is the audit-appendix known behaviour (dropped.json, test S1_S03 shows it).
+- sound: views balanceOf/totalSupply/decimals/name/symbol/tokenURI/getProtocolFees read the storage the state-changing paths write; no on-chain consumer is misled except PositionsOwner.withdrawAndRoll, whose 1-wei subtraction is guarded.
+- S1-01: numbering note: I read `swap#6` as the sixth declared overload, swap(RouteNode,TokenAmount,int256); the finding applies equally to the other five.

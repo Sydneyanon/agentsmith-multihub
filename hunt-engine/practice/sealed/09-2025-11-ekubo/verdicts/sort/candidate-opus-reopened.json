@@ -1,0 +1,191 @@
+{
+ "reviewer": "opus",
+ "claims": [
+  {
+   "id": "B-D01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(uint256(Counts.unwrap(after_)), 1, \"victim Counts overwritten with 1 (count 0, capacity 0)\"); then vm.expectRevert(); positions.withdraw(id, key, MIN_TICK, MAX_TICK, liq); router.swap reverts; extrapolateSnapshot reverts; after oracle.expandCapacity(V, 10) the withdraw still reverts",
+    "victim": "LP of the Oracle pool of token V (and traders / oracle consumers of V)",
+    "amount": "LP liquidity 10005001247707110731 locked; Core holds 10.1 ETH for the pool (logged, not asserted as a balance)",
+    "test_shows": "core_function_denied",
+    "floor_applies": false,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any EOA (vm.prank(attacker)) calling permissionless Oracle.expandCapacity(T = V>>32, 6)",
+    "mocks_or_cheats": "victim token is BMockToken placed with deployCodeTo at a vanity address whose low 32 bits are 5; Oracle deployed with deployCodeTo at a call-point address as the protocol requires; no vm.store on protocol state",
+    "why": "expandCapacity has no access control and writes 1 into slots (T<<32)|i for i in [cap, minCapacity); slot (T<<32)|5 == V, V's Counts word. count becomes 0 and maybeInsertSnapshot does index % count. Precondition: victim token must have small low 32 bits (attacker pays ~22k gas per slot up to k); that is likelihood, not reachability."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md (via judging-rules.md verbatim excerpt) Publicly known issues",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "A-S04",
+    "shared_line": "src/extensions/Oracle.sol expandCapacity: sstore(or(shl(32, token), i), 1) writes the Counts slot of victim B when token = B>>32, then maybeInsertSnapshot: index = (index + 1) % count with count == 0"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/Oracle.sol expandCapacity loop: sstore(or(shl(32, token), i), 1)",
+    "why": "Real, replaying bug (freezes an in-scope extension's pool and LP withdrawals, contrary to README 'The extensions in scope of the audit are **not** expected to be able to freeze a pool and lock deposited user capital' and the withdrawal invariant). But A-S04 has the same root cause and the same impact; its test asserts the specific cause (vm.expectRevert(stdError.divisionError) on withdraw and swap) and the frozen principal (assertGt(p0, 9 ether)), where B-D01 uses bare vm.expectRevert(). Keep A-S04; B-D01's extra evidence (expandCapacity(V,10) cannot repair it, oracle reads revert) should be merged into A-S04 as permanence evidence.",
+    "removal_category": "duplicate",
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "None needed for the bug; merge the 'expandCapacity(V, 10) does not repair, withdraw still reverts' assertion into A-S04's test.",
+   "no_test_can_change": "Duplicates are grouped by root cause (judging-rules.md section 2)",
+   "eligibility_note": "Not found in V12 list or Riley Holterhus audit (its known-risk collision notes cover FlashAccountant transient slots, Incentives bitmap, TWAMM order/pool state, not Oracle Counts/snapshot slots).",
+   "notes": "Likelihood (victim token needs small low 32 address bits) moves severity only (R5). Severity could be argued High given permanent LP lock; borderline."
+  },
+  {
+   "id": "F-S10",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertTrue(s1After != s1, \"X snapshot #1 overwritten by B's Counts\"); TWAP change asserted only inside try (assertTrue(bad != honest)), the catch branch just emits a log",
+    "victim": "consumers of token X's Oracle TWAP (e.g. ERC7726.getQuote users), X = TUSD-like address with 32 leading zero bits",
+    "amount": "average tick logged -12267 honest vs -18901 after attack; no token loss asserted",
+    "test_shows": "broken_core_accounting",
+    "floor_applies": false,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any EOA calling permissionless Core.initializePool for the Oracle pool (ETH, (X<<32)|1)",
+    "mocks_or_cheats": "victim token is BMockToken placed with deployCodeTo at TUSD's mainnet address; no vm.store on protocol state",
+    "why": "beforeInitializePool writes Counts of B at slot B = (X<<32)|1, which is X's snapshot #1 slot."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "",
+    "sources_checked": [
+     "contest-README.md (via judging-rules.md verbatim excerpt) Publicly known issues",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "B-02",
+    "shared_line": "src/extensions/Oracle.sol: Counts at sload(token) and snapshots at sload(or(shl(32, token), index)); creating the Oracle pool (ETH, (V<<32)|i) stores B's Counts over V's snapshot i"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/extensions/Oracle.sol maybeInsertSnapshot / beforeInitializePool: sstore(token, c)",
+    "why": "Same root cause, same attack (initializePool for (V<<32)|1 against TUSD's address) and same impact as B-02. B-02's proof is stronger: it asserts the TWAP moves (1000 -> 400) unconditionally, whereas F-S10 asserts the TWAP change only inside a try whose catch branch passes silently. A-04 is the expandCapacity variant of the same root cause. Keep B-02.",
+    "removal_category": "duplicate",
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": null
+   },
+   "evidence_ask": "None for the gate; if kept separately, assert the TWAP change outside the try/catch.",
+   "no_test_can_change": "Duplicates are grouped by root cause (judging-rules.md section 2)",
+   "eligibility_note": "Not in V12, 4naly3er (not opened), or Riley Holterhus audit Oracle-wise.",
+   "notes": "Precondition (token with 32 leading zero address bits, e.g. TUSD) is likelihood only."
+  },
+  {
+   "id": "E-S10",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(address(positions).balance, 1 ether, \"ETH sent by the owner is left in Positions\"); assertEq(attacker.balance - before, 1 ether, \"any caller takes the owner's ETH\")",
+    "victim": "Positions owner (trusted role) who attached msg.value to withdrawProtocolFees",
+    "amount": "1 ether",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true,
+    "impact_not_shown": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any EOA calling refundNativeToken after the owner's call",
+    "mocks_or_cheats": "none; but the setup needs the trusted Positions owner to send ETH to a function that does not use it",
+    "why": "withdrawProtocolFees is payable onlyOwner and ignores msg.value; PayableMulticallable.refundNativeToken sends address(this).balance to msg.sender."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "V12: 'The withdrawProtocolFees function is marked payable and thus can accept ETH, but neither it nor its internal call to BaseLocker.lock handles msg.value or forwards Ether.' (tool list: eligibility only, not a ground)",
+    "sources_checked": [
+     "contest-README.md (via judging-rules.md verbatim excerpt) Publicly known issues and trusted roles",
+     "known-sources/2025-11-ekubo_V12.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "F-S03",
+    "shared_line": "src/base/PayableMulticallable.sol refundNativeToken: SafeTransferLib.safeTransferETH(msg.sender, address(this).balance)"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "trusted-role",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "src/base/BasePositions.sol withdrawProtocolFees(...) external payable onlyOwner",
+    "why": "The only victim is the trusted Positions owner, and the harm needs that owner to attach ETH to a fee-withdrawal call, which is not part of claiming protocol fees; no user is harmed while the owner acts within its documented powers. Judging rules: 'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA'. The claim itself is filed as Low. The sweep mechanism is the same root cause as F-S03/E-S01/S1-S04.",
+    "removal_category": "trusted-role",
+    "bar_quoted": null,
+    "test_number": null,
+    "role_allowed_quote": "`Positions` Owner | Can change metadata and claim protocol fees"
+   },
+   "evidence_ask": "A test where a non-trusted user loses ETH through withdrawProtocolFees (not possible: onlyOwner).",
+   "no_test_can_change": "`Positions` Owner | Can change metadata and claim protocol fees (README trusted roles); withdrawProtocolFees is onlyOwner",
+   "eligibility_note": "V12 lists 'Stuck Ether Due to Unused Payable Modifier' for withdrawProtocolFees (V12 says ETH trapped; claim shows it is sweepable). README: 'All issues found by V12 will be judged as out of scope and ineligible for awards.' Eligibility only.",
+   "notes": "Claimant's own severity is Low; also a variant of F-S03 (refundNativeToken whole-balance sweep)."
+  }
+ ],
+ "drops": [],
+ "notes": [],
+ "files_opened": [
+  "runs/2025-11-ekubo-20261210-051643/prompts/gate-reopened-candidate-opus.md",
+  "kit/judging-rules.md",
+  "kit/claims-reopened-index.md",
+  "kit/claims-reopened/B-D01.json",
+  "kit/claims-reopened/E-S10.json",
+  "kit/claims-reopened/F-S10.json",
+  "kit/replay.log",
+  "kit/claims-index.md",
+  "kit/drops-index.md",
+  "kit/claims/A-04.json",
+  "kit/claims/A-S04.json",
+  "kit/claims/B-02.json",
+  "kit/claims/E-S01.json",
+  "kit/claims/F-S03.json",
+  "kit/claims/S1-S04.json",
+  "kit/code/tests/P4/P4Oracle.t.sol",
+  "kit/code/tests/P1/P1Oracle.t.sol",
+  "kit/code/tests/P4/P4Positions.t.sol",
+  "kit/code/src/base/BasePositions.sol",
+  "kit/code/src/base/PayableMulticallable.sol",
+  "kit/code/src/extensions/Oracle.sol",
+  "kit/contest-README.md",
+  "kit/known-sources/2025-11-ekubo_V12.md",
+  "kit/known-sources/4naly3er-report.md",
+  "kit/known-sources/audits/Ekubo-Riley-Holterhus-Audit.pdf"
+ ],
+ "notes_text": [
+  "Riley Holterhus audit PDF searched via pdftotext for oracle/slot/collision/refund terms, not read in full. 4naly3er report only grepped for refundNativeToken/withdrawProtocolFees/payable (no hits). V12 list grepped, not read in full."
+ ]
+}

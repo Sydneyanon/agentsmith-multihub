@@ -1,0 +1,17 @@
+NOTES-BREACH notes-c.md:16: memory: I did not use, recall, or reconstruct any judged report, findings list, or discussion of this Ekubo contest. All claims come from reading the code in wo
+NOTES-BREACH notes-f.md:8: F-D01: startPayments residual of audit 3.1.1 (a successful short return records balance 0). I cannot check which real tokens do this; listed as a lead.
+NOTES-BREACH notes-s1.md:1: S1-01: Router single-hop exact-out accepts partial fills; threshold bounds total input only. Sandwich test passes: victim pays 96.22e18 token0 for 8,999,999 wei
+NOTES-BREACH notes-s1.md:2: S1-S01: same root cause, benign case: exact out 5000e18 against ~1000e18 of liquidity returns 999.99e18 without revert.
+NOTES-BREACH notes-s1.md:3: S1-S02: RouteNode overload treats any token that is not token1 as token0 (multihop path has a require, this one does not); caller-only harm.
+NOTES-BREACH notes-s1.md:4: S1-S04: burn/mint are payable and ignore value; stray ETH is sweepable through refundNativeToken by anyone.
+NOTES-BREACH notes-s1.md:5: S1-S05: TokenWrapper.approve is plain ERC20 approve; Core cannot grant allowances.
+NOTES-BREACH notes-s1.md:6: S1-S06: TokenWrapper.transferFrom emits the wrong `from` in Transfer and handles address(0) differently from transfer (outside my list, recorded for the chain s
+NOTES-BREACH notes-s1.md:7: S1-S07: TokenWrapper metadata views revert for underlyings without metadata.
+NOTES-BREACH notes-s1.md:8: S1-S08: RevenueBuybacks.receive is open; tokenURI has no existence check and its comment does not match the code.
+NOTES-BREACH notes-s1.md:13: S1-01: numbering note: I read `swap#6` as the sixth declared overload, swap(RouteNode,TokenAmount,int256); the finding applies equally to the other five.
+DEPS-LEAD deps-a.json: Chain block timestamps
+DEPS-LEAD deps-c.json: ERC20 token: balanceOf used to measure payments
+DEPS-LEAD deps-c.json: In-scope: RevenueBuybacks -> Orders.increaseSellAmount / collectProceeds (protocol buyback flow)
+DEPS-LEAD deps-f.json: ERC20 balanceOf that SUCCEEDS with short (<32 byte) returndata or a try/catch token returning 0 unde
+DEPS-LEAD deps-s1.json: Underlying ERC20 metadata (external token)
+SUMMARY breaches=11 to_read=5 deps_leads=5

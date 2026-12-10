@@ -1,0 +1,32 @@
+[
+  {
+    "id": "D-S01",
+    "title": "Cross-side TWAMM rounding strand: token0 over-refunds cannot strand a token1 seller's proceeds (F-81/F-98 escalation does NOT hold)",
+    "where": "src/extensions/TWAMM.sol:302-379 (ceil refund vs floored reward); shared saved balance src/Core.sol:124",
+    "severity": "none (sound)",
+    "links": ["F-05", "F-17", "F-81", "F-98"],
+    "chain": "attacker crafts token0 orders whose ceil refund over-drains shared saved0 -> a token1 seller's collectProceeds (paid in token0) should revert",
+    "why": "The token1 side credits bought token0 into saved0 UN-floored and pays it out FLOORED, so saved0 always holds >= the token1 seller's owed amount. Over-refunds on the token0 side are bounded by saved0 going non-negative. test_explore_crossSideStrand: after 5 attacker over-refunds (total deficit a few wei) the victim collected exactly owed (4.9477e17). The dropper's slack argument is correct.",
+    "test": "test/review/C/CExplore.t.sol::test_explore_crossSideStrand (PASS, asserts victim collects exactly owed)"
+  },
+  {
+    "id": "D-S02",
+    "title": "Rounding deficit (A-05/F-17) cannot brick a TWAMM pool",
+    "where": "src/extensions/TWAMM.sol:386-592 _executeVirtualOrdersFromWithinLock; beforeSwap->lockAndExecuteVirtualOrders",
+    "severity": "none (sound)",
+    "links": ["F-05", "F-17"],
+    "chain": "ceil over-refund leaves saved0 at the deficit edge -> next swap's virtual execution underflows saved0 -> beforeSwap reverts -> pool permanently frozen",
+    "why": "Virtual execution removes only floor(rate*dt) of deposited token0, and sum of per-step floors <= deposited ceil, so execution never underflows saved0. Only a REFUND that would push saved0 below 0 reverts, and the refunder can always decrease by a smaller amount. test_sound_roundingDeficitDoesNotBrickPool: at saved0==2 (deficit edge) a new deposit (which runs virtual orders) succeeds and a partial cancel refunds 1.",
+    "test": "test/review/C/CExplore.t.sol::test_sound_roundingDeficitDoesNotBrickPool (PASS)"
+  },
+  {
+    "id": "D-S03",
+    "title": "Same-side last-refund revert as a griefing vector against a co-seller",
+    "where": "src/extensions/TWAMM.sol:302-316; src/Core.sol:147 SavedBalanceOverflow",
+    "severity": "Low (self-limited, dust)",
+    "links": ["F-05", "F-17"],
+    "chain": "attacker places crafted same-side orders whose ceil over-refund drains the shared saved balance so an innocent co-seller cannot fully cancel/refund",
+    "why": "This is exactly A-05 (F-05)/F-17 with the last refunder being a different user. The blocked user can still refund all but ~1 wei and recovers the rest as later execution leaves dust; nothing is permanently lost beyond dust. Judged Low upstream; no escalation.",
+    "test": "covered by ai-tasks/review/A/test/AClaims.t.sol::test_A05_lastCancelRevertsOnRoundingDeficit (reviewer A, bob reverts)"
+  }
+]

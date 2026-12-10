@@ -1,0 +1,646 @@
+[
+ {
+  "stone": "Core.sol::Core.registerExtension",
+  "verdict": "sound",
+  "why": "Call points derived from msg.sender address and must equal expected; one-time registration.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.initializePool",
+  "verdict": "sound",
+  "why": "Validates key, requires registered extension, rejects re-init; fee slots seeded to 1.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.prevInitializedTick",
+  "verdict": "sound",
+  "why": "View wrapper over tick bitmap search.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.nextInitializedTick",
+  "verdict": "sound",
+  "why": "View wrapper over tick bitmap search.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.updateSavedBalances",
+  "verdict": "sound",
+  "why": "Saved balances keyed by locker address; addDelta reverts on 128-bit overflow/underflow; debt updated with native handling.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.getPoolFeesPerLiquidityInside",
+  "verdict": "sound",
+  "why": "View of relative fee growth; unchecked wrap by design (audit appendix).",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.accumulateAsFees",
+  "verdict": "sound",
+  "why": "Only the pool extension as locker; caller owes amounts even with zero liquidity.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.updatePosition",
+  "verdict": "claim",
+  "why": "Full withdrawal zeroes fee snapshot without paying fees; partial path preserves fees with floor rounding; msg.value ignored when liquidityDelta==0",
+  "by": "E",
+  "claim_id": "E-03"
+ },
+ {
+  "stone": "Core.sol::Core.setExtraData",
+  "verdict": "sound",
+  "why": "Keyed by msg.sender; mask preserves liquidity in high 128 bits (struct packing checked).",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.collectFees",
+  "verdict": "sound",
+  "why": "Fees computed from snapshot, snapshot reset, debt credited; stableswap uses global fpl.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Core.sol::Core.swap_6269342730",
+  "verdict": "claim",
+  "why": "No-op branch (amount==0 or sqrtRatio==limit) skips native debt credit of msg.value; loop/fee/tick-crossing math read",
+  "by": "E",
+  "claim_id": "E-01"
+ },
+ {
+  "stone": "Incentives.sol::Incentives.fund",
+  "verdict": "sound",
+  "why": "Funds up to minimum, pulls the difference; state written before transfer.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Incentives.sol::Incentives.refund",
+  "verdict": "sound",
+  "why": "Drop owner only; sets funded=claimed and pays remaining.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Incentives.sol::Incentives.claim",
+  "verdict": "sound",
+  "why": "Bitmap check, Merkle proof over claim key, remaining check, state before transfer.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "MEVCaptureRouter.sol::MEVCaptureRouter.constructor",
+  "verdict": "sound",
+  "why": "Stores MEV_CAPTURE; _swap override sends value via receive after forward (no-op swap reverts, no loss).",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Orders.sol::Orders.constructor",
+  "verdict": "sound",
+  "why": "Stores TWAMM immutable.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Orders.sol::Orders.mintAndIncreaseSellAmount",
+  "verdict": "sound",
+  "why": "mint then guarded increaseSellAmount.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Orders.sol::Orders.increaseSellAmount",
+  "verdict": "sound",
+  "why": "Sale rate from amount/duration rounded down, maxSaleRate check, pays TWAMM-computed amount (<= amount); ETH dust E-S03.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Orders.sol::Orders.decreaseSaleRate",
+  "verdict": "sound",
+  "why": "Authorized; refund withdrawn to recipient.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Orders.sol::Orders.decreaseSaleRate#2",
+  "verdict": "sound",
+  "why": "Calls guarded overload with msg.sender.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Orders.sol::Orders.collectProceeds",
+  "verdict": "sound",
+  "why": "Authorized; withdraws buy token proceeds.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Orders.sol::Orders.collectProceeds#2",
+  "verdict": "sound",
+  "why": "Calls guarded overload.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Orders.sol::Orders.executeVirtualOrdersAndGetCurrentOrderInfo",
+  "verdict": "sound",
+  "why": "Read helper after executing virtual orders.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Positions.sol::Positions.constructor",
+  "verdict": "sound",
+  "why": "Immutables; fee helpers computeFee-based (E-S15).",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "PositionsOwner.sol::PositionsOwner.constructor",
+  "verdict": "sound",
+  "why": "Initializes owner and immutables.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "PositionsOwner.sol::PositionsOwner.transferPositionsOwnership",
+  "verdict": "sound",
+  "why": "onlyOwner.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "PositionsOwner.sol::PositionsOwner.withdrawAndRoll",
+  "verdict": "sound",
+  "why": "Requires both tokens configured (comment says one, E-S04); leaves 1 wei; sends to BUYBACKS then rolls.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.constructor",
+  "verdict": "sound",
+  "why": "Mints its NFT from Orders.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.approveMax",
+  "verdict": "sound",
+  "why": "Approves Orders only; harmless if called by anyone.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.take",
+  "verdict": "sound",
+  "why": "onlyOwner.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.takeNative",
+  "verdict": "sound",
+  "why": "onlyOwner.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.collect",
+  "verdict": "sound",
+  "why": "Proceeds always go to owner().",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.receive",
+  "verdict": "sound",
+  "why": "Accepts ETH revenue.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.roll",
+  "verdict": "sound",
+  "why": "Reuse/new order logic checked incl. unchecked timeRemaining underflow; ETH sends full balance to Orders.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "RevenueBuybacks.sol::RevenueBuybacks.configure",
+  "verdict": "sound",
+  "why": "onlyOwner; min<=target checks.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Router.sol::Router.constructor",
+  "verdict": "sound",
+  "why": "Immutables.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Router.sol::Router.swap",
+  "verdict": "claim",
+  "why": "Single-swap native exact-in sends value=amount; refund only when delta0 != 0 -> E-01",
+  "by": "E",
+  "claim_id": "E-01"
+ },
+ {
+  "stone": "Router.sol::Router.swap#2",
+  "verdict": "claim",
+  "why": "Entry that locks CALL_TYPE_SINGLE_SWAP; E-01 reached through it",
+  "by": "E",
+  "claim_id": "E-01"
+ },
+ {
+  "stone": "Router.sol::Router.swap#3",
+  "verdict": "sound",
+  "why": "Builds params and calls swap#2.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Router.sol::Router.swap#4",
+  "verdict": "claim",
+  "why": "6-arg overload used in E-01 test",
+  "by": "E",
+  "claim_id": "E-01"
+ },
+ {
+  "stone": "Router.sol::Router.swap#5",
+  "verdict": "claim",
+  "why": "No-slippage overload: threshold int256.min, E-01 applies with default limit when price is at limit",
+  "by": "E",
+  "claim_id": "E-01"
+ },
+ {
+  "stone": "Router.sol::Router.swap#6",
+  "verdict": "sound",
+  "why": "RouteNode wrapper to swap#3.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Router.sol::Router.multihopSwap",
+  "verdict": "sound",
+  "why": "Partial swaps disallowed per hop; net settlement; native specified paid from Router balance.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Router.sol::Router.multiMultihopSwap",
+  "verdict": "sound",
+  "why": "Token consistency check; net settlement of mixed-sign swaps sound (dropped item).",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "Router.sol::Router.quote",
+  "verdict": "sound",
+  "why": "lockAndExpectRevert; returns only QuoteReturnValue with length 68, else bubbles.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.constructor",
+  "verdict": "sound",
+  "why": "Immutables.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.balanceOf",
+  "verdict": "sound",
+  "why": "Core balance transient.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.totalSupply",
+  "verdict": "sound",
+  "why": "Saved balance of underlying.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.name",
+  "verdict": "sound",
+  "why": "View.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.symbol",
+  "verdict": "sound",
+  "why": "View.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.decimals",
+  "verdict": "sound",
+  "why": "View.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.transfer",
+  "verdict": "sound",
+  "why": "Core sends without debit (minting against Core debt); balance check otherwise.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.approve",
+  "verdict": "sound",
+  "why": "Standard.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapper.sol::TokenWrapper.transferFrom",
+  "verdict": "claim",
+  "why": "Emits Transfer(msg.sender,...) instead of from; allowance/balance checks sound; to==0 credits balance (E-S08)",
+  "by": "E",
+  "claim_id": "E-05"
+ },
+ {
+  "stone": "TokenWrapperFactory.sol::TokenWrapperFactory.constructor",
+  "verdict": "sound",
+  "why": "Immutable core.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "TokenWrapperFactory.sol::TokenWrapperFactory.deployWrapper",
+  "verdict": "sound",
+  "why": "CREATE2 salt (token, unlockTime); duplicate reverts.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseExtension.sol::BaseExtension.constructor",
+  "verdict": "sound",
+  "why": "Registers call points in constructor.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseExtension.sol::BaseExtension.beforeInitializePool",
+  "verdict": "sound",
+  "why": "Default reverts CallPointNotImplemented; overrides in extensions are out of my areas.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseExtension.sol::BaseExtension.afterInitializePool",
+  "verdict": "sound",
+  "why": "Default reverts CallPointNotImplemented; overrides in extensions are out of my areas.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseExtension.sol::BaseExtension.beforeUpdatePosition",
+  "verdict": "sound",
+  "why": "Default reverts CallPointNotImplemented; overrides in extensions are out of my areas.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseExtension.sol::BaseExtension.afterUpdatePosition",
+  "verdict": "sound",
+  "why": "Default reverts CallPointNotImplemented; overrides in extensions are out of my areas.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseExtension.sol::BaseExtension.beforeSwap",
+  "verdict": "sound",
+  "why": "Default reverts CallPointNotImplemented; overrides in extensions are out of my areas.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseExtension.sol::BaseExtension.afterSwap",
+  "verdict": "sound",
+  "why": "Default reverts CallPointNotImplemented; overrides in extensions are out of my areas.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseExtension.sol::BaseExtension.beforeCollectFees",
+  "verdict": "sound",
+  "why": "Default reverts CallPointNotImplemented; overrides in extensions are out of my areas.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseExtension.sol::BaseExtension.afterCollectFees",
+  "verdict": "sound",
+  "why": "Default reverts CallPointNotImplemented; overrides in extensions are out of my areas.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseForwardee.sol::BaseForwardee.constructor",
+  "verdict": "sound",
+  "why": "Immutable accountant.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseForwardee.sol::BaseForwardee.forwarded_2374103877",
+  "verdict": "sound",
+  "why": "Checks msg.sender == accountant.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseLocker.sol::BaseLocker.constructor",
+  "verdict": "sound",
+  "why": "Immutable accountant.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseLocker.sol::BaseLocker.locked_6416899205",
+  "verdict": "sound",
+  "why": "Checks msg.sender == accountant.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.constructor",
+  "verdict": "sound",
+  "why": "Owner init.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.setMetadata",
+  "verdict": "sound",
+  "why": "onlyOwner.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.name",
+  "verdict": "sound",
+  "why": "View.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.symbol",
+  "verdict": "sound",
+  "why": "View.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.tokenURI",
+  "verdict": "sound",
+  "why": "View.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.saltToId",
+  "verdict": "sound",
+  "why": "Hash of minter, salt, chainid, address.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.mint",
+  "verdict": "sound",
+  "why": "Pseudo-random salt; payable value ignored (sweepable).",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.mint#2",
+  "verdict": "sound",
+  "why": "Id bound to msg.sender; re-mint after burn known (E-S13).",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BaseNonfungibleToken.sol::BaseNonfungibleToken.burn",
+  "verdict": "sound",
+  "why": "authorizedForNft.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.constructor",
+  "verdict": "sound",
+  "why": "Wiring.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.getPositionFeesAndLiquidity",
+  "verdict": "claim",
+  "why": "isFullRange vs Core isStableswap fee source mismatch",
+  "by": "E",
+  "claim_id": "E-04"
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.deposit",
+  "verdict": "sound",
+  "why": "authorizedForNft; liquidity<=int128 max; pays from caller (native from contract balance, E-S02).",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.collectFees",
+  "verdict": "sound",
+  "why": "Guarded; withdraw(liquidity 0, withFees true).",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.collectFees#2",
+  "verdict": "sound",
+  "why": "Guarded; recipient chosen by authorized caller.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.withdraw",
+  "verdict": "claim",
+  "why": "withFees=false full withdraw wipes fees; protocol fee math and int128 guard checked",
+  "by": "E",
+  "claim_id": "E-03"
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.withdraw#2",
+  "verdict": "claim",
+  "why": "Always withFees=true; calls modifier-guarded withdraw",
+  "by": "E",
+  "claim_id": "E-03"
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.maybeInitializePool",
+  "verdict": "sound",
+  "why": "Initializes only if uninitialized.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.mintAndDeposit",
+  "verdict": "sound",
+  "why": "mint then guarded deposit.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.mintAndDepositWithSalt",
+  "verdict": "sound",
+  "why": "mint(salt) then guarded deposit.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.withdrawProtocolFees",
+  "verdict": "sound",
+  "why": "onlyOwner; saved balance underflow reverts.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/BasePositions.sol::BasePositions.getProtocolFees",
+  "verdict": "sound",
+  "why": "View of saved balances.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/ExposedStorage.sol::ExposedStorage.sload",
+  "verdict": "sound",
+  "why": "Read-only.",
+  "by": "E",
+  "claim_id": null
+ },
+ {
+  "stone": "base/ExposedStorage.sol::ExposedStorage.tload",
+  "verdict": "sound",
+  "why": "Read-only.",
+  "by": "E",
+  "claim_id": null
+ }
+]

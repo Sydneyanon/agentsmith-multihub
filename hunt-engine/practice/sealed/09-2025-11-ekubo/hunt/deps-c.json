@@ -1,0 +1,50 @@
+[
+  {
+    "dependency": "ERC20 token: balanceOf used to measure payments",
+    "where": "src/base/FlashAccountant.sol:224 (startPayments balanceOf), 258-272 (completePayments balanceOf), 349-360 (withdraw transfer)",
+    "assumes": "balanceOf returns >=32 bytes; a non-32-byte / failing return is treated as 0 (success flag). transfer returns bool or no data; no fee-on-transfer / rebasing. Payment = currentBalance - (lastBalance - 1).",
+    "checked_against": "Code at FlashAccountant.sol:224-249 masks the return with gt(returndatasize(),0x1f) and prior-audit fix (F-96). No deps-docs/ folder present in the run to confirm a specific token's behaviour.",
+    "holds": "cannot check",
+    "missing_fact": "Whether any BUY_TOKEN / revenue token used by RevenueBuybacks or by a TWAMM pair is fee-on-transfer or rebasing; such a token would break the saved-balance accounting that C-01 already shows is tight to the wei. Ranked below C-01 (needs a specific listed token)."
+  },
+  {
+    "dependency": "In-scope: Orders -> Core.forward -> TWAMM.handleForwardData (updateSaleRate, collectProceeds)",
+    "where": "src/libraries/TWAMMLib.sol:124-128 (updateSaleRate), 139-142 (collectProceeds); src/Orders.sol:129-170",
+    "assumes": "forward returns an abi-encoded int256 amountDelta (sale-rate change) or uint128 proceeds; Orders downcasts the refund via uint112(uint256(-amount)) and the proceeds via uint128. TWAMM debits/credits the shared saved balance on Core for the pair; Orders settles the net with the accountant (payFrom / withdraw).",
+    "checked_against": "src/extensions/TWAMM.sol:341 (result = abi.encode(amountDelta)), :379 (abi.encode(purchasedAmount)); src/Orders.sol:76-105,107-118,153-170.",
+    "holds": "false",
+    "missing_fact": "The settlement assumes the shared per-pair saved balance always holds enough for any single order's proceeds/refund. C-01 proves it does not: one order's ceil-up refund can leave the pot short of a DIFFERENT order's owed proceeds, so collectProceeds reverts all-or-nothing. This is the C-01 lead."
+  },
+  {
+    "dependency": "In-scope: TWAMM -> Core.updateSavedBalances / accumulateAsFees / swap",
+    "where": "src/extensions/TWAMM.sol:323-336 (accumulateAsFees + updateSavedBalances on sale-rate change), 367-374 (updateSavedBalances on collect), 456-510 (CORE.swap during virtual execution), 577 (aggregate updateSavedBalances)",
+    "assumes": "updateSavedBalances reverts (SavedBalanceOverflow) if a pair balance would go negative or exceed uint128; one shared balance per (extension,token0,token1,bytes32(0)); CORE.swap returns signed deltas bounded to int128; accumulateAsFees requires locker==extension.",
+    "checked_against": "src/Core.sol:124-170 (updateSavedBalances addDelta revert on wrap/underflow/>uint128), :228-270 (accumulateAsFees require lockerAddr==extension).",
+    "holds": "false",
+    "missing_fact": "updateSavedBalances treating the pair balance as a single shared pot across all orders and both token directions is exactly what lets C-01 under-run it cross-user. The revert-on-negative is correct in isolation but turns a wei-level rounding deficit into a full-proceeds DoS for the last caller."
+  },
+  {
+    "dependency": "In-scope: RevenueBuybacks -> Orders.increaseSellAmount / collectProceeds (protocol buyback flow)",
+    "where": "src/RevenueBuybacks.sol:76 (collect), 133-137 (roll -> ORDERS.increaseSellAmount); src/Orders.sol",
+    "assumes": "The protocol's single buyback order (NFT_ID) can always increaseSellAmount and later collect its full proceeds; the buyback pair's TWAMM pot is private to the protocol's intent.",
+    "checked_against": "src/Orders.sol:107-118 collectProceeds path (same shared-pot withdraw as C-01); src/RevenueBuybacks.sol:60-137.",
+    "holds": "cannot check",
+    "missing_fact": "RevenueBuybacks shares the pair's TWAMM pot with any third-party order on the same (BUY_TOKEN, revenueToken) pair, so the C-01 brick should strand protocol buyback proceeds too. Not proved end-to-end (needs owner-side RB deployment). Lead -> flags-C.json C-S01."
+  },
+  {
+    "dependency": "In-scope: Core.swap -> extension hook (beforeSwap/beforeUpdatePosition/beforeCollectFees)",
+    "where": "src/Core.sol (swap/updatePosition/collectFees call points); src/extensions/TWAMM.sol:647-665; src/extensions/MEVCapture.sol:83-101",
+    "assumes": "Hooks that are not onlyCore (TWAMM before* delegate to permissionless lockAndExecuteVirtualOrders; MEVCapture before* delegate to permissionless accumulatePoolFees) are safe to call by anyone because they only (re)execute idempotent per-block virtual-order / fee accumulation.",
+    "checked_against": "src/extensions/TWAMM.sol:646-665 comments 'not protected'; src/extensions/MEVCapture.sol:88-101; F-16/F-03 already claimed the missing MEVCapture onlyCore as Low.",
+    "holds": true,
+    "missing_fact": "Confirmed sound for the state-over-time lens: anyone triggering accumulation early cannot create loss beyond the already-claimed F-14 snipe; per-block idempotence (lastUpdateTime / realLastVirtualOrderExecutionTime) prevents double counting."
+  },
+  {
+    "dependency": "In-scope: PositionsOwner -> RevenueBuybacks.roll (withdrawAndRoll) / Positions",
+    "where": "src/PositionsOwner.sol:51-55 (requires both revenue tokens configured); src/RevenueBuybacks.sol:90-137 (roll)",
+    "assumes": "roll uses nextValidTime(block.timestamp, ...) which returns a valid future end time; both pair tokens must be configured before withdrawAndRoll.",
+    "checked_against": "src/math/time.sol:44-65 (nextValidTime), F-58 (targetOrderDuration near 2^32 -> nextValidTime 0 -> roll revert, owner-config only), F-46 (withdrawAndRoll requires both, trusted owner).",
+    "holds": true,
+    "missing_fact": "Both failure modes need a trusted-owner misconfiguration (DROP-RULE: admin acting against users is noise). Sound for an untrusted actor."
+  }
+]

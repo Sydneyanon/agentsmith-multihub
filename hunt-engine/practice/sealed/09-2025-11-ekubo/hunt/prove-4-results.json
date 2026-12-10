@@ -1,0 +1,101 @@
+[
+ {
+  "id": "?-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P4/P4Positions.t.sol::test_D02_S14_saltTruncationAliasNotUsable",
+  "observed": "Truncation is real: getPositionFeesAndLiquidity(id ^ 1<<255) returns the victim's liquidity (same Core position). But the alias id is not minted and ids come only from keccak(minter, salt, chainid, this); withdraw/deposit with the alias revert (not authorized). Matching 192 target bits needs ~2^192 (2^96 birthday for any pair) hashes. No other wrong behaviour.",
+  "claim": null
+ },
+ {
+  "id": "A-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P4/P4Positions.t.sol::test_AD02_sandwichBoundedByMinLiquidity",
+  "observed": "Victim range [-100000,100000], 1e22+1e22, 0.3% pool with deep LP. With minLiquidity = 99% of expected L the attacker can move price only to tick 980 (~0.1%); victim ends +0.25e18 (fees), attacker -16.5e18. minLiquidity bounds the price. With minLiquidity = 0 (user opts out) and price moved to tick 150000, victim loses 235e18 (1.18% of 2e22) but attacker loses 2257e18. No unprotected loss when minLiquidity is used.",
+  "claim": null
+ },
+ {
+  "id": "A-S12",
+  "outcome": "did-not-replay",
+  "test": "test/review/P4/P4Misc.t.sol::P4Twamm::test_AS12_amountSoldCannotReach2pow112",
+  "observed": "Per-order sale rate is capped at MAX_ABS_VALUE_SALE_RATE_DELTA (= 2^112/91, one more unit reverts); amountSold accumulates over < 2*2^32 s, bound ~2^106 < 2^112. Worst e2e (max rate, created 2^28 s before start, updated just before start, run to end): amountSold 7.1e30 vs 2^112 = 5.2e33. Truncation unreachable.",
+  "claim": null
+ },
+ {
+  "id": "B-D01",
+  "outcome": "replayed",
+  "test": "test/review/P4/P4Oracle.t.sol::test_BD01_expandCapacityOverwritesVictimCounts",
+  "observed": "Victim token V with low 32 address bits = 5. Attacker calls permissionless Oracle.expandCapacity(V>>32, 6) (167k gas); it writes 1 into slot (T<<32)|5 == V, V's Counts word becomes 0x..01 (count 0, capacity 0). Every later swap and position update on the (ETH,V) oracle pool reverts (mod by zero in maybeInsertSnapshot), LP's withdraw reverts: 10.005e18 liquidity / 10.1 ETH + V locked; oracle reads revert; expandCapacity(V,10) does not repair. Cost ~22k gas per index, so feasible only for victims whose low 32 address bits are small (vanity/trailing-zero addresses); infeasible for random addresses (avg 2^31 slots).",
+  "claim": {
+   "title": "Anyone can permanently freeze an Oracle pool (and its LP funds) of a token whose address has small low 32 bits by expanding capacity of token V>>32",
+   "severity": "Medium",
+   "contract": "src/extensions/Oracle.sol",
+   "functions": [
+    "expandCapacity",
+    "maybeInsertSnapshot",
+    "beforeUpdatePosition",
+    "beforeSwap"
+   ],
+   "condition": "victim token address has low 32 bits = i with i small enough to pay ~22k gas per slot (e.g. addresses ending in zero bytes)",
+   "root_cause": "Counts stored at slot = token and snapshots at slot (token<<32)|i share one flat storage space; expandCapacity(T, i+1) for T = V>>32 writes 1 into slot V",
+   "harm": "victim oracle pool bricked forever: all LP liquidity (10.005e18 L, 10.1 ETH in test) cannot be withdrawn, swaps and TWAP reads revert"
+  }
+ },
+ {
+  "id": "E-S10",
+  "outcome": "replayed",
+  "test": "test/review/P4/P4Positions.t.sol::test_ES10_ethSentWithWithdrawProtocolFeesSweptByAnyone",
+  "observed": "Owner calls payable withdrawProtocolFees{value: 1 ether}; ETH is not used and stays in Positions; any caller takes all 1 ETH via refundNativeToken.",
+  "claim": {
+   "title": "ETH sent with payable withdrawProtocolFees is left in Positions and can be taken by anyone",
+   "severity": "Low",
+   "contract": "src/base/BasePositions.sol",
+   "functions": [
+    "withdrawProtocolFees",
+    "refundNativeToken"
+   ],
+   "condition": "owner (trusted) mistakenly attaches msg.value outside a multicall",
+   "root_cause": "function is payable but never uses or refunds msg.value; refundNativeToken sends the whole balance to any caller",
+   "harm": "owner loses attached ETH (1 ETH in test) to the first caller of refundNativeToken"
+  }
+ },
+ {
+  "id": "E-S14",
+  "outcome": "did-not-replay",
+  "test": "test/review/P4/P4Positions.t.sol::test_D02_S14_saltTruncationAliasNotUsable",
+  "observed": "Same as ?-D02: alias id with equal low 192 bits reads the same position, but it cannot be minted by choice (keccak ids) and withdraw/deposit through it revert. Infeasible (~2^96-2^192 work).",
+  "claim": null
+ },
+ {
+  "id": "E-S16",
+  "outcome": "did-not-replay",
+  "test": "test/review/P4/P4Misc.t.sol::P4Twamm::test_ES16_rollWithHugeTargetDuration",
+  "observed": "roll does revert when targetOrderDuration >= 4,293,918,721 s (~49,698 days / 136 years), but only the trusted RevenueBuybacks owner can configure it (README lists owner as trusted); no user path. 365-day config rolls fine. Owner can reconfigure to recover.",
+  "claim": null
+ },
+ {
+  "id": "F-S09",
+  "outcome": "did-not-replay",
+  "test": "test/review/P4/P4Misc.t.sol::P4Lens::test_FS09_getQuoteRevertsNearMaxTick",
+  "observed": "No overflow anywhere in [0, MAX_TICK]: quote math succeeds at MAX_TICK. e2e oracle pool at MAX_TICK: getQuote(1, ETH, X) = 3.4026e38 (~2^128, correct); cross pair clamped to MAX_TICK also returns 3.4026e38; reverse direction returns 0 (correct rounding). Only reverts when the true result exceeds 2^256 (baseAmount > ~2^128).",
+  "claim": null
+ },
+ {
+  "id": "F-S10",
+  "outcome": "replayed",
+  "test": "test/review/P4/P4Oracle.t.sol::test_FS10_snapshotSlotEqualsAnotherAddressCountsSlot",
+  "observed": "Token X = TUSD-like address (32+ leading zero bits). Attacker initializes an oracle pool for B = (X<<32)|1 (no code needed); Oracle writes B's Counts into X's snapshot #1 slot. X's TWAP over [T0+50, T0+200] changes from -12267 to -18901. Reviewer's premise (both addresses < 2^128) is wrong: only X needs 32 leading zero bits; B is any 160-bit value. Same root as existing B-02 claim.",
+  "claim": {
+   "title": "Oracle snapshot of a token with 32 leading zero address bits can be overwritten by creating an oracle pool for address (token<<32)|i, corrupting its TWAP",
+   "severity": "Medium",
+   "contract": "src/extensions/Oracle.sol",
+   "functions": [
+    "beforeInitializePool",
+    "maybeInsertSnapshot",
+    "expandCapacity"
+   ],
+   "condition": "oracle token address has >= 32 leading zero bits (e.g. TUSD 0x0000000000085d47...)",
+   "root_cause": "Counts at slot = token and snapshots at slot (token<<32)|i collide across tokens in the flat storage layout",
+   "harm": "anyone overwrites the victim's snapshot for free; TWAP over the window moves from tick -12267 to -18901 (or reads revert)"
+  }
+ }
+]

@@ -1,0 +1,137 @@
+[
+ {
+  "area": "S41",
+  "status": "done",
+  "why": "CoreLib read fully; storage getters match Core layout; swap calldata/return checked"
+ },
+ {
+  "area": "S42",
+  "status": "done",
+  "why": "CoreStorageLayout read; slot derivations checked for overlap (pool offsets, positions double hash, saved balances 128-byte hash)"
+ },
+ {
+  "area": "S43",
+  "status": "done",
+  "why": "ExposedStorageLib read; selectors and memory use checked (A-S01)"
+ },
+ {
+  "area": "S44",
+  "status": "done",
+  "why": "ExtensionCallPointsLib read; bit positions vs callPoints.sol and skip logic checked"
+ },
+ {
+  "area": "S45",
+  "status": "done",
+  "why": "FlashAccountantLib read; calldata encodings vs FlashAccountant checked"
+ },
+ {
+  "area": "S46",
+  "status": "done",
+  "why": "IncentivesLib read; layout vs Incentives checked"
+ },
+ {
+  "area": "S47",
+  "status": "done",
+  "why": "OracleLib read; layout vs Oracle checked -> A-04"
+ },
+ {
+  "area": "S48",
+  "status": "done",
+  "why": "RevenueBuybacksLib read (A-S02)"
+ },
+ {
+  "area": "S49",
+  "status": "done",
+  "why": "TWAMMLib read; amountSold/remaining math checked -> A-03; reward math led to A-01/A-06"
+ },
+ {
+  "area": "S50",
+  "status": "done",
+  "why": "TWAMMStorageLayout read; offset overlaps and order/pool hash collision checked (sound)"
+ },
+ {
+  "area": "S51",
+  "status": "done",
+  "why": "TimeDescriptor read; month/quarter formatting checked"
+ },
+ {
+  "area": "S52",
+  "status": "done",
+  "why": "constants read; MAX_TICK_MAGNITUDE, MAX_TICK_SPACING, TICK_BITMAP offset coverage checked"
+ },
+ {
+  "area": "S53",
+  "status": "done",
+  "why": "delta.sol read; rounding direction and overflow checks; fuzz in ASound"
+ },
+ {
+  "area": "S54",
+  "status": "done",
+  "why": "exp2 read; all 64 constants verified = 2^(2^-k)*2^128 within 2 wei (python Decimal)"
+ },
+ {
+  "area": "S55",
+  "status": "done",
+  "why": "fee.sol read; computeFee/amountBeforeFee identity fuzzed"
+ },
+ {
+  "area": "S56",
+  "status": "done",
+  "why": "isPriceIncreasing read; unused"
+ },
+ {
+  "area": "S57",
+  "status": "done",
+  "why": "liquidity.sol read; maxLiquidity rounding vs amount rounding, addLiquidityDelta fuzzed"
+ },
+ {
+  "area": "S58",
+  "status": "done",
+  "why": "sqrtRatio.sol read; rounding toward/away from start price and overflow guards checked"
+ },
+ {
+  "area": "S59",
+  "status": "done",
+  "why": "tickBitmap read; word/index math at MIN/MAX tick and max spacing checked"
+ },
+ {
+  "area": "S60",
+  "status": "done",
+  "why": "ticks.sol read; tickToSqrtRatio bit gates and sqrtRatioToTick bounds reviewed (all-ticks test not rerun)"
+ },
+ {
+  "area": "S61",
+  "status": "done",
+  "why": "time.sol read; step sizes, 91 valid times bound, nextValidTime fuzzed"
+ },
+ {
+  "area": "S62",
+  "status": "done",
+  "why": "timeBitmap read; search over initialized times vs validity relative to lastVirtualOrderExecutionTime checked"
+ },
+ {
+  "area": "S63",
+  "status": "done",
+  "why": "twamm.sol read; sale rate/amount rounding (-> A-05), computeSqrtSaleRatio ranges, exponent constant checked"
+ },
+ {
+  "area": "S64",
+  "status": "done",
+  "why": "bitmap.sol read; leSetBit/geSetBit edge indices 0/255 and empty masks checked"
+ },
+ {
+  "area": "S65",
+  "status": "done",
+  "why": "buybacksState read; packing/masking checked"
+ },
+ {
+  "area": "S66",
+  "status": "done",
+  "why": "callPoints.sol read; toUint8 and byteToCallPoints consistent"
+ },
+ {
+  "area": "S67",
+  "status": "done",
+  "why": "claimKey read; 96-byte leaf cannot collide with 64-byte merkle node"
+ }
+]
