@@ -139,6 +139,49 @@ class PickTarget(unittest.TestCase):
         r = PT.choose(PT.Fixture(f), "2026-12-09", {"bounties": []}, shadow_recent=True, banned_types={})
         self.assertIsNone(r["pick"])
 
+    def unseen_fixture(self, with_open=False):
+        """synthetic contests around the model cutoff (2026-06-30), today 2026-12-09"""
+        f = fixture()
+        if not with_open: f["c4_feed"] = [a for a in f["c4_feed"] if a["slug"] != "2026-12-open"]
+        def c4(slug, start, end, pool, public):
+            f["c4_feed"].append({"slug": slug, "title": slug, "status": "Completed", "startTime": start + "T00:00:00Z", "endTime": end + "T00:00:00Z",
+                                 "formattedAmount": f"${pool:,}", "repo": f"https://github.com/code-423n4/{slug}", "codeAccess": "public", "auditType": "Audit", "league": "eth"})
+            f["c4_public"][slug] = public
+        c4("2026-10-unseen", "2026-10-01", "2026-10-20", 40000, False)       # after the cutoff, judging not out: unseen
+        c4("2026-09-postpub", "2026-09-01", "2026-09-10", 30000, True)       # after the cutoff, results public
+        c4("2026-07-stale", "2026-07-01", "2026-07-15", 90000, False)        # after the cutoff, but past the usual 120 days
+        c4("2026-06-edge", "2026-06-01", "2026-06-30", 80000, True)          # ends ON the cutoff: earlier tier
+        for slug in ("2026-10-ramses-exchange", "2026-10-althea-liquid-infrastructure", "2026-11-usx", "2026-11-tare"):
+            c4(slug, "2026-10-01", "2026-11-01", 500000, False)              # excluded / reserved / hold-out: never offered
+        return PT.Fixture(f)
+
+    def test_unseen_after_cutoff_preferred_on_a_shadow_night(self):
+        r = PT.choose(self.unseen_fixture(), "2026-12-09", {"bounties": []}, shadow_recent=False, banned_types={})
+        self.assertEqual(r["night"], "shadow"); self.assertEqual(r["pick"]["contest"], "2026-10-unseen")
+        self.assertEqual((r["pick"]["kind"], r["pick"]["grade_due"], r["pick"]["unscoreable_after"]), ("shadow", "2027-02-17", "2027-04-18"))
+        names = [c["contest"] for c in r["shadow"]]
+        self.assertNotIn("2026-07-stale", names)                            # judging overdue: not offered as unseen
+        for bad in ("ramses", "althea", "usx", "tare"):
+            self.assertFalse([n for n in names + [c["contest"] for c in r["past"]] if bad in n], bad)
+        # a running contest is unseen too; both stay ahead of every past contest
+        r = PT.choose(self.unseen_fixture(with_open=True), "2026-12-09", {"bounties": []}, shadow_recent=False, banned_types={})
+        self.assertEqual(r["night"], "shadow"); self.assertEqual(set(c["contest"] for c in r["shadow"]), {"2026-12-open", "2026-10-unseen"})
+
+    def test_after_cutoff_public_before_older_practice(self):
+        r = PT.choose(self.unseen_fixture(), "2026-12-09", {"bounties": []}, shadow_recent=True, banned_types={})
+        self.assertEqual(r["night"], "past"); names = [c["contest"] for c in r["past"]]
+        self.assertEqual(r["pick"]["contest"], "2026-09-postpub")
+        self.assertLess(names.index("2026-09-postpub"), names.index("2026-06-edge"))
+        self.assertLess(names.index("2026-06-edge"), names.index("2026-03-delta"))   # earlier tier keeps today's order
+        self.assertNotIn("2026-10-unseen", names)                                    # unseen is never a past pick
+
+    def test_unseen_still_checked_against_the_bounty_list(self):
+        r = PT.choose(self.unseen_fixture(), "2026-12-09", {"bounties": [{"project": "unseen"}]}, shadow_recent=False, banned_types={})
+        self.assertEqual([s["contest"] for s in r["skipped_bounty_match"]], ["2026-10-unseen"])
+        self.assertNotEqual((r["pick"] or {}).get("contest"), "2026-10-unseen")
+        r = PT.choose(self.unseen_fixture(), "2026-12-09", {"bounties": []}, shadow_recent=False, banned_types={"Code4rena|Audit": "test"})
+        self.assertIsNone(r["pick"])                                                 # banned type: never picked
+
     def test_memory_risk(self):
         self.assertEqual(PT.memory_risk("2026-07-20", "2026-07-29")[0], "low")
         self.assertEqual(PT.memory_risk("2026-04-17", "2026-05-27")[0], "medium")

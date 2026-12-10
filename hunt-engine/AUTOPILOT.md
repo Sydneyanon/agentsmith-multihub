@@ -132,13 +132,22 @@ are kept as information and never adopt or fail the candidate.
 PRACTICE (MODE.json `practice`): metadata only. Candidates are Code4rena and Sherlock contests; never private, never a
 mitigation review, never an unsupported language (Solidity, and Rust on CosmWasm / Soroban / Solana), never a name on
 the hold-out, excluded, reserved, spent or already-run lists, never a banned platform+type.
-- **Shadow night**: if no shadow run was sealed in the last 7 days and an eligible open contest exists (running now or
-  ended in the last 7 days, results not public, its platform+type published judging for at least 9 of its last 10
-  finished contests), the pick is a shadow run with `grade_due` (end + 120 days on Code4rena, + 60 on Sherlock) and
-  `unscoreable_after` (+ 60 days grace). Shadow runs are the only runs that can count on the scorecard.
-- **Otherwise a past contest** whose judged results exist, ordered by memory risk (low: started after the June 2026
-  cutoff; medium: judging very likely published after it; high: both before it, say so), then language fit, then the
-  most recent, then pool.
+**Order of preference (10 Dec 2026: prefer contests the model cannot remember).** The model cutoff is the one the
+engine already records, `MODEL_CUTOFF` in `tools/apcommon.py` (30 June 2026, the same as HOLDOUT.json `model_cutoff`).
+1. **Unseen (a shadow run).** A contest still running (or ended in the last 7 days), or a contest that **ended after the
+   cutoff and whose judged results are not public yet**, still inside the platform's usual judging time (120 days on
+   Code4rena, 60 on Sherlock). Its platform+type must have published judging for at least 9 of its last 10 finished
+   contests. The pick is sealed now and graded when the results come out: `grade_due` (end + 120 days on Code4rena,
+   + 60 on Sherlock) and `unscoreable_after` (+ 60 days grace). Shadow runs are the only contests that can count on the
+   scorecard. As before, a shadow night happens only when no shadow run was sealed in the last 7 days.
+2. **Otherwise a past contest that ended after the cutoff** and whose judged results are public (gradeable at once;
+   the model cannot remember it, but it does not count on the scorecard because the results existed before the seal).
+3. **Otherwise an older practice contest** (ended on or before the cutoff), as before: ordered by memory risk (medium:
+   judging very likely published after the cutoff; high: both before it, say so), then language fit, then the most
+   recent, then pool.
+A hack replay (below) still comes between 1 and 2. Every exclusion applies to every tier alike: the hub's bounty list,
+hold-out, excluded (Althea Liquid Infrastructure, Ramses Exchange), reserved (usx), spent and already-run names, banned
+platform+types; Cantina and Solodit are never sources.
 The tool checks every candidate against `bounties/hub-bounty-list.json` (`tools/bounty_guard.py`: the hub's whole live
 bounty list, read from its public page data by `hub_pull.py`, plus every tick). A match is skipped and recorded in
 `skipped_bounty_match`, and the next candidate is taken: no night is lost and nothing waits for TSK (TSK, 9 Dec 2026).

@@ -1,0 +1,33 @@
+{
+ "id": "RC-20261210-tiebreak-judge",
+ "status": "QUEUED, not registered: the candidate slot is one at a time. Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261210-tiebreak-judge/PROPOSAL.json",
+ "weakness": "When the two gate judges split, v4 Rule 5 puts the claim in PROBABLE on one judge's VALID alone. In the Panoptic practice (run 2026-12-09-c4-2025-12-panoptic, graded, practice/grades/08-2025-12-panoptic.json) PROBABLE held 9 claims and 2 matched (precision 0.22); the judges split on 3 claims (A-01, A-02, B-05: one VALID, one INVALID; practice/sealed/08-2025-12-panoptic/verdicts/current-*.json) and all 3 matched nothing. Both matched PROBABLE claims (A-04, D-02) had both judges VALID. A split is broken today by a fixed rule, not by a further independent judgement.",
+ "honest_limits": "Written after Panoptic's answers were open, so Panoptic is in tuned_on and proves nothing. A tie-breaker only touches claims the judges split on: on Panoptic it could not have reached the matched claims in LEADS (B-02, B-03: both judges not VALID) or the two judged bugs seen and lost before the gate (H-03, M-09: dropped by reviewers, grade file 'seen_but_dropped'). It can move a split claim up (to CERTAIN with two VALIDs) or down (to LEADS), so it can raise or lower matched payout and precision; the fixed condition measures both.",
+ "source": "TSK, 10 Dec 2026: agreed to test a tie-breaker third judge as a rule candidate, not to switch it on",
+ "from_run": "2026-12-09-c4-2025-12-panoptic",
+ "from_run_kind": "past (practice): where the candidate was tuned, never its test",
+ "tuned_on": [
+  "2025-12-panoptic"
+ ],
+ "replaces": {
+  "validity_gate": {
+   "path": "hunt-engine/rule-proposals/RC-20261210-tiebreak-judge/VALIDITY-GATE-v5-tiebreak-candidate.md",
+   "version": "5-candidate",
+   "section": "# Validity gate, Version 5 candidate: tie-breaker third judge"
+  }
+ },
+ "changes": "Placement only (Rules T1-T4): each judge's final ruling is read as a CERTAIN / PROBABLE / LEADS vote; if the two votes agree nothing changes and no third judge runs; if they differ, one fresh judge (model fixed in run.json as tiebreak_model, different from at least one of the first two) rules on that claim blind, and the claim takes the two-of-three vote (all three different: PROBABLE), still capped by v4 Rule 5's claim-level conditions. The hunt, drop rule, strengthening round and judge prompt are unchanged.",
+ "arms": "NESTED arms from one gate: current arm = v4 lists from the two judges; candidate arm = the same claims and the same two verdicts plus the third judge on disagreeing claims only, re-placed by Rules T1-T4. The third judge is never told the others' verdicts or that it breaks a tie. Both lists sealed in the same commit; the run record carries the candidate's lists in candidate_arm {candidate_id, lists} (registered) or candidate_info (queued, information arm).",
+ "cost_per_run_tokens_estimate": "about +50k-250k per run (one judge per disagreeing claim; 3 of 13 claims on Panoptic)",
+ "expected": "unknown. One run's split claims were all wrong; that is a fit, not a measurement.",
+ "measure": "Fixed 10 Dec 2026, before any arm has run. DECIDES: the condition below, both arms on the same sealed run. REPORTED BESIDE IT for each arm, deciding nothing: precision of CERTAIN, of PROBABLE and of CERTAIN+PROBABLE (matched claims / claims); judged bugs wrongly dropped = judged Highs/Mediums whose matching claim the arm put in LEADS (count, Highs, payout); claims sent to the third judge and the direction each moved; third-judge tokens. With the same claims in both arms, higher matched payout in CERTAIN+PROBABLE is the same as lower payout of judged bugs left in LEADS.",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring (fixed 9 Dec 2026, before any candidate); copied, not rewritten",
+ "written_on": "2026-12-10",
+ "adoption": "by the fixed condition only (rule_candidate.py decide on an unseen graded run), like every candidate; nothing switches it on before that",
+ "targets_stage": [
+  "proven_judged_out",
+  "false_in_list"
+ ],
+ "overlaps": "RC-20261210-certain-evidence, RC-20261209-no-mocks and RC-20261209-objection-loop also replace validity_gate; whichever is adopted first, the others are rewritten on top of it as new candidate versions, not edited."
+}
