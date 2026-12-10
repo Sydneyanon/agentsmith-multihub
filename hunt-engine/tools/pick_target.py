@@ -11,6 +11,11 @@ PRACTICE mode (MODE.json), two kinds of target, both always gradeable against re
           (grade due = end + 120 days on Code4rena, + 60 days on Sherlock; then a 60-day grace; after that the run is
           unscoreable and its platform+type goes on autopilot/banned-types.json and is never picked again).
 A shadow run is picked when none was sealed in the last 7 days and one is eligible; otherwise a past contest.
+Order (10 Dec 2026: prefer what the model cannot remember; the cutoff is apcommon.MODEL_CUTOFF):
+  1. unseen: a contest still running, or one that ENDED AFTER the cutoff whose judged results are not public yet and
+     whose platform's usual judging time (DUE_DAYS) has not run out. Sealed now, graded later: a true shadow run.
+  2. a contest that ended after the cutoff whose judged results are public (past night);
+  3. a contest that ended on or before the cutoff (practice, as before: memory risk, language, most recent, pool).
 Never: the hub's bounty list (checked: a match stops the pick), hold-out / excluded / reserved / spent names, a contest
 already run, private contests, unpublished results, unsupported languages, mitigation reviews.
 LIVE mode: the bounty list from the hub, highest priority first (selected.json, pulled within a day).
@@ -27,6 +32,7 @@ DUE_DAYS = {"Code4rena": 120, "Sherlock": 60}
 GRACE_DAYS = 60
 SHADOW_WINDOW_DAYS = 7
 MAX_LINES = 8000
+UNSEEN_PROBE_CAP = 48                                 # results probes in all (HEAD requests); past contests keep probe_limit
 LEAGUE = {"eth": "solidity", "blast": "solidity", "hyperliquid": "solidity", "cosmos": "cosmwasm", "solana": "solana",
           "stellar": "soroban"}                       # starknet, polkadot, sui, other: not supported
 LANG_RANK = {"solidity": 0, "cosmwasm": 1, "soroban": 1, "solana": 1}
@@ -134,6 +140,11 @@ def blocked_by(name, repo, blocked):
         if any(n == x or (len(n) >= 5 and n in x) for x in t):
             return f"{why}: {frag}"
     return None
+
+
+def after_cutoff(c):
+    """the contest ended after the model cutoff (apcommon.MODEL_CUTOFF): its judging cannot be remembered"""
+    return bool(c.get("end")) and c["end"] > C.MODEL_CUTOFF
 
 
 def memory_risk(start, end):
@@ -249,12 +260,14 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
         cands.append(r)
 
     # past contests: order, then probe results in order until enough are confirmed
-    # lowest memory risk first, then language fit, then the most recent (closest to the cutoff, least memorised), then pool
-    past = sorted([c for c in cands if c["kind"] == "past"], key=lambda c: (RISK_RANK[c["memory_risk"]], LANG_RANK.get(c.get("language") or "", 1), -int(c["end"].replace("-", "") or 0), -(c.get("pool") or 0)))
-    confirmed, probed = [], 0
+    # ended after the model cutoff first (10 Dec 2026), then lowest memory risk, then language fit, then the most recent
+    # (closest to the cutoff, least memorised), then pool
+    past = sorted([c for c in cands if c["kind"] == "past"], key=lambda c: (0 if after_cutoff(c) else 1, RISK_RANK[c["memory_risk"]], LANG_RANK.get(c.get("language") or "", 1), -int(c["end"].replace("-", "") or 0), -(c.get("pool") or 0)))
+    confirmed, unseen, probed, probes = [], [], 0, 0
     for c in past:
-        if probed >= probe_limit or len(confirmed) >= 5: break
-        probed += 1
+        # a probe that finds an unseen contest (after the cutoff, judging not out) does not use up the past-contest budget
+        if probed >= probe_limit or len(confirmed) >= 5 or probes >= UNSEEN_PROBE_CAP: break
+        probed += 1; probes += 1
         if c["platform"] == "Code4rena":
             # the report is published under the repo name or the feed slug (2025-12-panoptic -> 2025-12-panoptic-next-core)
             for name in dict.fromkeys([c["contest"], c.get("slug")]):
@@ -273,12 +286,16 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
                 rejected.append({**c, "rejected": [f"language {langs} not supported"]}); continue
         if c["results_public"]:
             confirmed.append(c)
+        elif c["results_public"] is False and after_cutoff(c) and today <= C.add_days(c["end"], DUE_DAYS[c["platform"]]):
+            # ended after the cutoff, judging not public yet, still inside the platform's usual judging time: unseen
+            c["kind"], c["unseen_why"] = "shadow", "ended after the model cutoff; judged results not public yet"
+            unseen.append(c); probed -= 1
         else:
             rejected.append({**c, "rejected": ["judged results not public (cannot be graded)" if c["results_public"] is False else "could not tell whether results are public"]})
 
     # shadow candidates: platform+type must publish judging reliably
     shadow, rates = [], {}
-    for c in [c for c in cands if c["kind"] == "shadow"]:
+    for c in [c for c in cands if c["kind"] == "shadow"]:          # running contests, and the unseen ones found above (kind set there)
         k = type_key(c)
         if k not in rates: rates[k] = publish_rate(src, rows, c["platform"], c.get("type") or "", today)
         rate, n = rates[k]
@@ -287,13 +304,13 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
             rejected.append({**c, "rejected": [f"{k} published judging for {rate if rate is not None else '?'} of its last {n} finished contests (needs 0.9 of >= 5)"]}); continue
         due = C.add_days(c["end"], DUE_DAYS[c["platform"]])
         c["grade_due"], c["unscoreable_after"] = due, C.add_days(due, GRACE_DAYS)
-        if c["platform"] == "Sherlock":
+        if c["platform"] == "Sherlock" and not c.get("unseen_why"):       # (an unseen one was probed above)
             pub, facts = src.sherlock_public(c["id"])
             if pub: rejected.append({**c, "rejected": ["results already public: not a shadow run"]}); continue
             c["repo"] = "https://github.com/" + facts["template_repo_name"] if facts.get("template_repo_name") else None
             c["lines"] = facts.get("update_nsloc") or facts.get("nsloc") or None
         shadow.append(c)
-    shadow.sort(key=lambda c: (LANG_RANK.get(c.get("language") or "", 1), -(c.get("pool") or 0)))
+    shadow.sort(key=lambda c: (RISK_RANK[c["memory_risk"]], LANG_RANK.get(c.get("language") or "", 1), -(c.get("pool") or 0)))
 
     replays, replays_skipped = hack_replays(hack_notes, blocked, bounty_list)
     # order of nights: a shadow run when one is due, else a hack replay (unseen, and gradeable at once), else a past contest
@@ -315,7 +332,7 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
 
 
 def brief(c):
-    keys = ("platform", "contest", "slug", "results_url", "kind", "start", "end", "pool", "language", "lines", "memory_risk", "results_public", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
+    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "results_public", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
     return {k: c.get(k) for k in keys if c.get(k) is not None}
 
 
@@ -356,7 +373,7 @@ def main(argv):
         "sub_scope_required": bool(pick and (pick.get("lines") or 0) > MAX_LINES),
         "sub_scope_note": None if not pick else ("lines unknown: read the README scope table first; if over 8,000 fix a sub-scope from metadata before opening code (runs/k2/SELECTION.json)" if not pick.get("lines")
                                                    else f"{pick['lines']} lines > {MAX_LINES}: fix a sub-scope from README metadata before opening code" if pick["lines"] > MAX_LINES else "within budget"),
-        "reason": None if not pick else (f"{pick['kind']} contest; memory risk {pick['memory_risk']} ({pick['memory_note']}); language {pick.get('language') or 'solidity (Sherlock)'}; pool {pick.get('pool')}; ordered by memory risk, then language fit, then most recent, then pool"),
+        "reason": None if not pick else (f"{pick['kind']} contest; memory risk {pick['memory_risk']} ({pick['memory_note']}); language {pick.get('language') or 'solidity (Sherlock)'}; pool {pick.get('pool')}; ordered: unseen (running, or ended after the model cutoff with judging not public) first, then ended after the cutoff with results public, then earlier contests by memory risk, language fit, most recent, pool"),
         "checks": {"never_opened": "no code, finding, judging or discussion page opened; results checked for existence only",
                    "bounty_list": pick.get("bounty_check") if pick else None, "hold_out_excluded_reserved_spent": "passed (blocked_names)" if pick else None,
                    "gradeable": ("the hack is the answer: graded at once by a fresh grader, exploited bug found yes or no" if pick and pick["kind"] == "hack_replay" else "results public" if pick and pick["kind"] == "past" else f"grade due {pick.get('grade_due')}, unscoreable after {pick.get('unscoreable_after')}") if pick else None},
