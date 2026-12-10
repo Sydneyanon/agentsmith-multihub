@@ -27,6 +27,12 @@ hub wipes that text at the acknowledgement, so `ack` appends it again, with anyt
 as one delimited block after the lesson. If the hub's 20,000 characters cannot hold it all, the lesson comes first and
 the oldest items are left out (the block says how many).
 
+Origin and terms (12 Dec 2026; AUTOPILOT.md hard rule 12): every record written here carries origin `live`, set by this
+tool (tools/provenance.py), and so does everything derived from it: no tool folds it into the public library, the
+inbox, a rule proposal or the queue, on a live night or a practice night. `ack` also ends each lesson with a short
+terms block (the programme's name and the claim's title): the hub's lessons route returns no programme name, and this
+is how hub_lessons.py can rebuild the guard's term list in a fresh container.
+
 Idempotent: a record already acknowledged is never sent again; the hub answers a repeat as `already` and keeps the first
 lesson. The acknowledgement goes only after the private record and the ledger are written. Fails soft like
 hub_results.py: unreachable or refused is one line and exit 0. Never prints a report, a proof, a lesson or the token."""
@@ -37,6 +43,7 @@ import apcommon as C
 import hubhttp
 import hub_lessons
 import live_learning as LL
+import provenance as PV
 
 PRIVATE = hub_lessons.PRIVATE
 LEDGER = C.AP / "outcome-ledger.json"
@@ -96,14 +103,14 @@ def write_records(items, private=None):
         p = record_path(o.get("package_key"), private)
         old = C.load_json(p, {}) or {}
         if not old: new += 1
-        C.write_json(p, {"_private": "git-ignored; never commit, push or post", "outcome": o, "lesson": old.get("lesson"),
+        C.write_json(p, {"_private": "git-ignored; never commit, push or post", "origin": PV.LIVE, "outcome": o, "lesson": old.get("lesson"),
                          "pulled_at": old.get("pulled_at") or C.now_utc(), "acked_at": old.get("acked_at")})
     return new
 
 
 def records(private=None):
     d = private or PRIVATE
-    return [(p, json.loads(p.read_text())) for p in sorted(d.glob("*.json")) if p.name != "lessons.json"] if d.exists() else []
+    return [(p, json.loads(p.read_text())) for p in sorted(d.glob("*.json")) if p.name not in ("lessons.json", PV.TERM_FILE)] if d.exists() else []
 
 
 def ledger(rows, today=None):
@@ -159,8 +166,12 @@ def pull(private=None):
 
 
 def lesson_with_learning(r, learning=None):
-    """the record's lesson, then the live-learning block of its run if there is one (the lesson is never cut for it)"""
+    """the record's lesson, then the terms block (programme and title, for the guard's term list), then the
+    live-learning block of its run if there is one (the lesson is never cut for either)"""
     lesson = str(r["lesson"])[:MAX_LESSON]
+    o = r.get("outcome") or {}
+    t = hub_lessons.terms_block(o.get("programme"), o.get("title"))
+    if t and len(lesson) + 2 + len(t) <= MAX_LESSON: lesson = lesson + "\n\n" + t
     try: b = LL.for_package(str((r.get("outcome") or {}).get("proof_text") or ""), learning, MAX_LESSON - len(lesson) - 2)
     except (OSError, ValueError, TypeError): b = None
     return lesson + "\n\n" + b if b else lesson

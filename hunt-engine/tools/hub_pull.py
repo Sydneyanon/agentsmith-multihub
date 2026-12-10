@@ -20,7 +20,7 @@ def to_note(h):
     return {"links": [h["primary_url"], *(h.get("other_urls") or [])], "date": h.get("hack_date") or "", "protocol": h.get("protocol") or "",
             "loss_usd": h.get("amount_lost_usd"), "loss_text": h.get("amount_lost_text") or "", "what_went_wrong": h.get("what_went_wrong") or "",
             "guessed_type": h.get("bug_type") or "", "code_kind": h.get("code_kinds") or [], "vulnerable_ref": h.get("vulnerable_code_url") or "",
-            "exploit_tx": h.get("exploit_tx_url") or "", "from": "hub", "hub_id": h.get("id")}
+            "exploit_tx": h.get("exploit_tx_url") or "", "from": "hub", "hub_id": h.get("id"), "origin": "hack-note"}   # a public hack (provenance.py)
 
 def to_selected(items, now):
     return {"source": "hub hunt ticks (TSK)", "pulled_at": now, "items": [

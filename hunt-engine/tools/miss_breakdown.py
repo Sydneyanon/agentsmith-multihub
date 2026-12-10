@@ -16,10 +16,14 @@ CERTAIN or PROBABLE: {claim_id, lost_at: "false_in_list", why}. `lost_at` is the
   false_in_list           (wrong claims only) a claim in CERTAIN or PROBABLE that matched nothing
 The ledger adds these up over graded runs, unseen and practice kept apart, and names the step losing the most payout.
 `steer` then says which queued candidates aim at that step and, if none does, that tonight's ONE rule proposal must.
-Nothing here adopts or changes a rule: adoption stays with rule_candidate.py."""
+Nothing here adopts or changes a rule: adoption stays with rule_candidate.py.
+Origin rule (12 Dec 2026; AUTOPILOT.md hard rule 12; tools/provenance.py): `add` refuses, in both modes, a live run's
+record, rows that say origin live or name a live run or a private folder, and rows whose text carries a term of a live
+run or repeats a private live lesson. The weakness ledger is built from public contests only."""
 import json, sys
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 import apcommon as C
+import provenance as PV
 
 STAGES = ("stone_unturned", "examined_not_suspected", "suspected_dropped", "claimed_not_proven", "proven_judged_out", "caught", "false_in_list")
 LOSS = STAGES[:5]
@@ -48,6 +52,13 @@ def check(rows, judged_hm=None):
         if s in ("claimed_not_proven", "proven_judged_out", "caught") and not r.get("claim_id"): probs.append(f"row {i}: {s} needs claim_id")
     if judged_hm is not None and len(seen) != judged_hm: probs.append(f"{len(seen)} judged bugs listed but the record says judged_hm = {judged_hm}: every one needs a row")
     return probs
+
+
+def origin_refusal(rec, rows, he=None):
+    """None, or why these rows may not go into a committed record and the weakness ledger"""
+    if not isinstance(rec, dict) or rec.get("mode") == "live" or rec.get("kind") == "live" or rec.get("redacted") or PV.LIVE_ID_ANY.search(str(rec.get("run_id") or "").lower()):
+        return "the record is a live run's: what it taught is held with live_learning.py"
+    return PV.refuse_reason({"rows": rows}, he or C.HE, need_origin=False)
 
 
 def fold(rows):
@@ -101,6 +112,8 @@ def main(argv):
     cmd = argv[0] if argv else "steer"
     if cmd == "add":
         rp = __import__("pathlib").Path(argv[1]); rec = json.loads(rp.read_text()); rows = json.loads(open(argv[2]).read())
+        why = origin_refusal(rec, rows)
+        if why: print(f"REFUSED: origin rule: {why}; nothing written"); return 2
         probs = check(rows, rec.get("judged_hm"))
         if probs:
             for p in probs: print("PROBLEM:", p)

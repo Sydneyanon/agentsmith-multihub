@@ -28,11 +28,17 @@ learning written after a package was posted but before it is closed, once TSK ha
 a re-post). Both stay in this folder only and are lost with the container. The summary line counts them all the same.
 
 A rule proposal held here is NOT registered, queued or tested: `rule_candidate.py` never sees it. TSK reads it in the
-hub and decides. Never prints an item's text."""
+hub and decides. Never prints an item's text.
+
+ORIGIN (12 Dec 2026; AUTOPILOT.md hard rule 12, tools/provenance.py): every item this tool writes, reads back or
+rebuilds from the hub carries origin `live`, set here and never by the caller. The folding tools, rule_candidate.py and
+every other writer of committed text refuse a live item in both modes, so nothing held here can be folded into the
+public library, the inbox, a rule proposal or the queue."""
 import json, re, sys
 from pathlib import Path
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 import apcommon as C
+import provenance as PV
 
 STORE = C.AP / "private-live" / "lessons"
 OUTCOMES = C.AP / "private-outcomes"
@@ -54,7 +60,7 @@ def path_for(run_id, store=None):
 def items(run_id, store=None):
     try: d = C.load_json(path_for(run_id, store), {}) or {}
     except ValueError: return []
-    return [i for i in (d.get("items") or []) if isinstance(i, dict) and i.get("kind") in KINDS and str(i.get("text") or "").strip()] if isinstance(d, dict) else []
+    return [PV.stamp_live(i) for i in (d.get("items") or []) if isinstance(i, dict) and i.get("kind") in KINDS and str(i.get("text") or "").strip()] if isinstance(d, dict) else []
 
 
 def same_item(a, b): return (a.get("kind"), a.get("package_key"), a.get("text")) == (b.get("kind"), b.get("package_key"), b.get("text"))
@@ -69,7 +75,7 @@ def merge(a, b):
 
 def write(run_id, its, store=None):
     C.write_json(path_for(run_id, store), {"_private": "git-ignored; never commit, push or post outside the hub", "schema": SCHEMA,
-                                           "run_id": run_id, "items": its})
+                                           "origin": PV.LIVE, "run_id": run_id, "items": [PV.stamp_live(i) for i in its]})
 
 
 def add(run_id, kind, text, package_key=None, store=None, now=None):
@@ -126,7 +132,7 @@ def parse(text):
             try: i = json.loads(l)
             except ValueError: continue
             if isinstance(i, dict) and i.get("kind") in KINDS and str(i.get("text") or "").strip():
-                got.append({k: i.get(k) for k in ("kind", "package_key", "written_at", "text")})
+                got.append(PV.stamp_live({k: i.get(k) for k in ("kind", "package_key", "written_at", "text")}))
         out[rid] = merge(out.get(rid, []), got)
     return out
 

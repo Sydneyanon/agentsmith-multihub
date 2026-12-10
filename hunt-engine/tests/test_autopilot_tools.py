@@ -289,7 +289,7 @@ class RuleCandidate(unittest.TestCase):
 GOOD = {"id": "L-2026-04-k2-H-17", "kind": "lost-to-drop", "contest": "2026-04-k2", "platform": "Code4rena", "contest_end": "2026-05-27",
         "finding_id": "H-17", "severity": "High", "title": "No working liquidation path", "what_went_wrong": "seen and dropped as did-not-replay",
         "fact_lacked": "a revert can be the bug", "check": "did-not-replay needs observed", "source": "hunt-engine/practice/grades/rust-05-k2.json",
-        "run_id": "2026-12-09-c4-2026-04-k2"}
+        "run_id": "2026-12-09-c4-2026-04-k2", "origin": "practice"}   # 12 Dec 2026: every lesson says where it comes from
 
 
 class LibraryFold(unittest.TestCase):
@@ -330,7 +330,7 @@ class LibraryFold(unittest.TestCase):
         before = self.digest()
         bad = [dict(GOOD, title="another"),                                                  # duplicate contest + finding
                dict(GOOD, id="L-tare", contest="Tare", finding_id="M-01", contest_end="2026-07-29", title="t"),   # hold-out, study line
-               {"id": "L-x"}]                                                                 # schema
+               {"id": "L-x", "origin": "practice"}]                                                                 # schema
         (self.lib / "inbox/lessons/b.jsonl").write_text("".join(json.dumps(x) + "\n" for x in [dict(GOOD, id="L-ok", finding_id="M-99", title="fine")] + bad))
         self.assertEqual(self.run_fold(), 1)
         self.assertEqual(self.digest(), before)

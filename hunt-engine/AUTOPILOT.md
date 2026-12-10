@@ -52,7 +52,26 @@ and is pushed. (This version replaces the 8 Dec file; the older text is in git h
    `tools/live_learning.py` into the git-ignored `autopilot/private-live/lessons/<run id>.json` and travel to the hub
    with the run's packages (live step L7). The only public trace is a count in the daily summary. A lesson that came
    from a live run or its outcome is never rewritten "in general terms" for `hunt-library/` on any night, live or
-   practice: the guard cannot check that on a practice night, so this rule is the worker's to keep.
+   practice (hard rule 12 is how the tools hold that on a practice night).
+12. **What a real-bounty run teaches stays in the hub, on every night** (TSK asked for it without manual safeguards;
+   built 12 Dec 2026). Lessons, outcome notes and rule proposals that come from a live run or from what a platform
+   said about a sent report live in the hub for good. They are only ever read into git-ignored folders. They are never
+   folded into `hunt-library/`, the lessons inbox, `rule-proposals/` or its queue, the weakness ledger, a run record or
+   any other committed file, on a live night or a practice night, in the same words or in other words. The public
+   library learns only from public contests and public hacks. How the tools hold it (`tools/provenance.py`):
+   - Every lesson and proposal carries an `origin`: `practice`, `shadow`, `hack-note` or `live`. Whatever comes through
+     `hub_lessons.py`, `hub_outcomes.py` or `live_learning.py` is marked `live` by the tool itself.
+   - `library_fold.py`, `hack_notes.py fold`, `rule_candidate.py register` and `queue`, `miss_breakdown.py add` and
+     `run_record.py add` refuse, in both modes, an item that says `live`, says no origin, names a live run or a
+     private folder, carries a name of a live run, or repeats 12 words in a row of a private lesson.
+   - `live_guard.py` checks the same on every commit and push in both modes (its hooks are installed at step 0 every
+     night), with the names taken from the hub's term file, so a fresh container is covered too.
+   - The hunt still uses these lessons: reviewers read them from the private folder at run time (step 4); a run
+     folder records only how many there were and a fingerprint of the file.
+   A refusal is never worked around: not by relabelling the origin, not by rewording, not by `git add -f` or
+   `--no-verify`. What the tools cannot see is a live lesson rewritten in other words and labelled `practice`; that
+   stays the worker's to keep: if a thought came from a private lesson or an outcome, it goes to `live_learning.py`
+   and nowhere else. The only public trace is the count line in the daily summary.
 
 ## Stop and report (end the hunt part of the night, still do steps 1, 2, 8 and 10, say which one in the summary)
 - `mode_check.py` exits 2 (refused), or MODE.json changed during the run.
@@ -89,12 +108,22 @@ Check out `claude/hunt-engine-blind3`. Note the start commit: `START=$(git rev-p
     python3 hunt-engine/tools/mode_check.py --since $START     # 0 practice, 10 live, 2 refused
     python3 hunt-engine/tools/rules_current.py                 # prints rules version + sha256 of every rule file
     python3 hunt-engine/tools/hub_lessons.py                   # every private lesson from sent reports -> autopilot/private-outcomes/
+    python3 hunt-engine/tools/live_guard.py install-hooks      # every night, both modes: commits and pushes go through the guard
 
 The hunt reads `autopilot/private-outcomes/lessons.md` alongside `hunt-library/lessons.jsonl`: each reviewer's
 prompt names its path and the reviewer reads it; its text is never pasted into a prompt, a note or the run folder,
 because those are sealed and pushed. The folder is git-ignored and **nothing from it is ever committed, pushed or
 posted** (TSK, 9 Dec 2026: the repository is public; a lesson can describe a real programme's bug that is still
-live). It fails soft: "lessons not pulled" means hunt without them and say so in the summary.
+live). Every lesson in it is marked origin `live` (hard rule 12). It fails soft: "lessons not pulled" means hunt
+without them and say so in the summary.
+The pull also writes `autopilot/private-outcomes/live-terms.json` (git-ignored): the bounty slugs, programme names,
+package keys and claim titles of every closed live package, taken from the hub's lessons. The guard reads it on every
+commit and push, so a container that never held a live run still refuses those names. If the pull fails the guard
+works as before on what the machine has and its line says the live term list is missing or stale; repeat that in the
+summary. The pull also rebuilds the private live-learning files (`live_learning.py restore`).
+On a practice night the guard (hard rule 12) refuses a staged or pushed change that holds a private folder, a name of
+a live run, 12 words in a row of a private lesson, or a lesson line, rule proposal or queue entry without a public
+origin. On a refusal: unstage it, never force it, name the class in the summary.
 
 Hunting needs the tools: `hunt-engine/install/install-all.sh` (no Certora), `export PATH=$PATH:~/.foundry/bin`. Install
 only after step 3 has picked a target (a night with no hunt needs only python and curl).
@@ -108,6 +137,11 @@ only after step 3 has picked a target (a night with no hunt needs only python an
 `hub_pull.py` uses HUB_URL or COUNCIL_API_URL and COUNCIL_TOKEN; if it prints "not pulled" nothing changed: carry on,
 but the bounty list keeps its old `pulled_at` and the summary says so. `library_fold.py` exit 1 means a batch was
 rejected and moved to `inbox/lessons/rejected/`; the library was not touched; name the batch in the summary.
+The fold takes public learning only (hard rule 12): every lesson line carries `origin` practice, shadow or hack-note.
+A batch with a line that says `live`, says no origin, names a live run or repeats a private lesson is `REFUSED`: the
+fold moves it out of the repository into the git-ignored `autopilot/private-live/quarantine/`, leaves the library
+untouched and logs only a fingerprint. Say "1 batch refused by the origin rule" in the summary, nothing more; never
+put it back, relabel it or reword it.
 Commit and push what changed.
 On a LIVE night run `hub_pull.py` only, and commit only `bounties/selected.json` and `bounties/hub-bounty-list.json`:
 `auto_learn.py` and `library_fold.py` are not run and nothing under `hunt-library/` is staged (the guard refuses it,
@@ -124,7 +158,8 @@ each package he sent (paid, duplicate, rejected) or kept back (not sent). Then:
 
 A record left without a lesson gets the plain one (outcome, reason, title, summary). Rejected and duplicate outcomes
 are the lessons the next hunt reads at step 0 (`hub_lessons.py`); nothing from the private folder goes into
-`hunt-library/` or any committed file. The one committed output is `autopilot/outcome-ledger.json`: counts by outcome
+`hunt-library/` or any committed file. Every record is marked origin `live` by the tool, on a practice night as on a
+live one, and so is everything written from it (hard rule 12). The one committed output is `autopilot/outcome-ledger.json`: counts by outcome
 and bug class, money paid, and generic reason words; no programme name and no technical detail. The money is coarse on
 purpose (11 Dec 2026): the total is rounded down to a whole $1,000 and moves at most once a calendar month, so git
 history cannot show one payment's amount on the night it was recorded; exact figures are in the hub. A refused or failed
@@ -132,8 +167,12 @@ pull or acknowledgement is one line in the summary; a record not acknowledged to
 If the outcome belongs to a live run and it suggests more than its own lesson (a second lesson, or a rule change),
 write each to a text file outside the repository and hold it privately BEFORE `ack`:
 `python3 hunt-engine/tools/live_learning.py add --package <package key> --kind lesson|rule-proposal --file <file>`.
-`ack` then sends it to the hub with the lesson (live step L7). This holds on practice nights too: such a lesson or
-proposal never goes to `hunt-library/` or `rule-proposals/`.
+`ack` then sends it to the hub with the lesson (live step L7), and ends each lesson with the programme's name and the
+claim's title in a short block, which is how the next night's term file learns them. This holds on practice nights
+too: such a lesson or proposal never goes to `hunt-library/`, the lessons inbox, `rule-proposals/`, the queue, the
+weakness ledger or the summary, in any wording. On a practice night the tools refuse it (hard rule 12): the fold, the
+rule-candidate tool and the guard do not take an item of origin `live`, and an outcome's programme, package key and
+title are guard terms from the moment the record is on disk. The public trace of an outcome is the ledger's counts.
 
 ## 2. Grade sealed runs whose results are now public (shadow runs first)
 
@@ -207,6 +246,13 @@ Copy the output of `rules_current.py --json` into `run.json` before any reviewer
 the prompts named in RULES-CURRENT.json, nothing older.
 - Prep: `tools/practice_prep.sh <clone> <name> <exclude-fragment>` (it also writes `lessons.md` and
   `recent-hacks.md`; for a shadow run set `HACKS_BEFORE=<today>`; for a past contest `HACKS_BEFORE=<its end date>`).
+  `lessons.md` in the run folder holds the PUBLIC library's lessons only. The private lessons from real-bounty runs
+  are handed over by the prep's last line, `tools/hub_lessons.py prep <run>` (run it by hand for a Rust run or a live
+  run folder): it refreshes the private file and writes `<run>/ai-tasks/review/private-lessons.json`, which holds only
+  where to read them, how many there are and a fingerprint. Tell every reviewer to open the path named there
+  (`autopilot/private-outcomes/lessons.md`) and never to quote or restate it in a claim, note or file. Practice,
+  shadow and live hunts all get them. Their text is never pasted into a prompt or copied into the run folder: a
+  practice run folder is sealed and pushed, and the guard refuses a commit that repeats 12 words of them (hard rule 12).
 - **Search plan: reviewers scale with the code (10 Dec 2026, after Panoptic; staffing, no rule file changes).** Before
   the first pass:
 
@@ -338,8 +384,11 @@ record and rebuilds `autopilot/weakness-ledger.json`.
 ## 7. Autopsy and lessons (after every grade, no human needed)
 For each judged bug we missed, lost to a drop, or put in the wrong list, and each false claim in CERTAIN/PROBABLE,
 write one line to `hunt-library/inbox/lessons/<date>-<contest>.jsonl`:
-`{id: "L-<contest>-<finding>", kind: miss | lost-to-drop | false-claim | hack-shape, contest, platform, contest_end,
-finding_id, severity, title, what_went_wrong, fact_lacked, check, source: <grade file path>, run_id}`. Then run
+`{id: "L-<contest>-<finding>", origin: practice | shadow | hack-note, kind: miss | lost-to-drop | false-claim |
+hack-shape, contest, platform, contest_end, finding_id, severity, title, what_went_wrong, fact_lacked, check, source:
+<grade file path>, run_id}`. `origin` says where the lesson comes from (a past contest, a sealed shadow or hold-out
+run, a public hack); a line without it is refused. This step is for public contests and hacks only: nothing a live
+run, a private lesson or an outcome taught is written here, in any wording (hard rule 12; that goes to L7). Then run
 `library_fold.py` (step 1's command). It validates schema, duplicates, the study line and hold-out names and folds the
 batch into `hunt-library/lessons.jsonl`, or rejects the whole batch and leaves the library untouched; either way it
 logs to `hunt-library/auto/fold-log.jsonl`. Lessons are what reviewers read; they are not rules.
@@ -368,9 +417,13 @@ night: a refused or failed post is one line in the summary.
 
 ## 9. Rule changes: proposed by a run, adopted only by measurement (TSK, 9 Dec 2026)
 A run may propose ONE rule change: `hunt-engine/rule-proposals/<id>/` with the new version file(s) (never an edit of a
-current rule file) and `PROPOSAL.json` {id, weakness (with the graded run it came from), from_run, tuned_on (every
-contest the change was written from), replaces (RULES-CURRENT keys), condition}. Register it:
+current rule file) and `PROPOSAL.json` {id, origin (practice | shadow | hack-note), weakness (with the graded run it
+came from), from_run, tuned_on (every contest the change was written from), replaces (RULES-CURRENT keys), condition}.
+Register it:
 `python3 hunt-engine/tools/rule_candidate.py register <PROPOSAL.json>` (refused while another candidate is registered).
+A proposal comes from public contests and public hacks only: `register` and `queue` refuse one that says origin
+`live`, says no origin, names a live run or repeats a private lesson (hard rule 12). A change suggested by a live run
+or an outcome is held with `live_learning.py` (L7) and never written here.
 **Condition, fixed 9 Dec 2026 before any test:** on the next graded unseen run (shadow or hold-out) whose contest is
 not in `tuned_on`, with both arms sealed together, the candidate is adopted iff its matched payout in CERTAIN +
 PROBABLE is higher than the current rules' AND its precision in CERTAIN + PROBABLE is not lower. Otherwise it fails,
@@ -383,7 +436,8 @@ any carry a breakdown, practice runs otherwise) and then:
 - **Order.** The information arms (step 4) run in the `information_order` it prints: candidates aimed at that step
   first. When the slot frees, register the first waiting candidate in that order that needs no word from TSK.
 - **Gap.** If it prints `propose: ...`, no candidate aims at the biggest loss: tonight's ONE rule proposal must target
-  that step (`targets_stage` in PROPOSAL.json), written from the rows in `misses.json`, and is appended to QUEUE.json.
+  that step (`targets_stage` in PROPOSAL.json), written from the rows in `misses.json`, and is appended to QUEUE.json
+  with `python3 hunt-engine/tools/rule_candidate.py queue <PROPOSAL.json>` (never by hand: the tool applies hard rule 12).
   A proposal that targets a step the ledger shows losing nothing is not written.
 - **Every proposal names its step** (`targets_stage`) and, after its arm has run on 3 graded nights, the summary says
   whether that step's loss moved in its arm. A candidate whose arm is worse than the current arm on 3 graded nights in
@@ -420,8 +474,8 @@ score; practice: never sent; live: posted to the hub or not); outcomes of sent r
 ledger); lessons folded or rejected; candidate rule status; scorecard line; tokens and minutes; anything TSK must decide.
 
 ## Live mode (built 9 Dec 2026; OFF until MODE.json carries TSK's dated word)
-- L0. Before step 1 of a live night: `python3 hunt-engine/tools/live_guard.py install-hooks` (pre-commit, commit-msg
-  and pre-push then call the guard). Every commit and push of the night (steps 1, 1b, L3, L6, 10) goes only after
+- L0. The hooks are installed at step 0 every night (`python3 hunt-engine/tools/live_guard.py install-hooks`:
+  pre-commit, commit-msg and pre-push then call the guard). Every commit and push of the night (steps 1, 1b, L3, L6, 10) goes only after
 
       python3 hunt-engine/tools/live_guard.py check [--run <live run>]         # before each commit
       python3 hunt-engine/tools/live_guard.py check --push [--run <live run>]  # before each push
@@ -518,13 +572,17 @@ ledger); lessons folded or rejected; candidate rule status; scorecard line; toke
 
   into `autopilot/private-live/lessons/<run id>.json` (git-ignored; the guard refuses it in both modes even when
   force-added). Nothing is written to `hunt-library/inbox/lessons/`, `hunt-library/`, `rule-proposals/`, QUEUE.json or
-  any other tracked file, in any wording. A rule proposal held this way is NOT registered, queued or run as an arm:
+  any other tracked file, in any wording, on this night or any later one, live or practice (hard rule 12: every item
+  held here is marked origin `live`, and the fold, the rule-candidate tool and the guard refuse that origin in both
+  modes). A rule proposal held this way is NOT registered, queued or run as an arm:
   TSK reads it in the hub and decides whether a general, public version should exist; the worker never writes one.
   How it reaches the hub, with no change to the hub: (1) `hub_submissions.py` puts the run's learning in each
   package's proof text as a delimited block; (2) when TSK closes a package, `hub_outcomes.py ack` sends the block
   again inside the lesson text, with anything added since (the hub wipes the proof text at that moment and keeps the
-  lesson); (3) `hub_lessons.py` brings every lesson back at step 0, reviewers read them from
-  `autopilot/private-outcomes/lessons.md`, and `live_learning.py restore` rebuilds the private files.
+  lesson); (3) `hub_lessons.py` brings every lesson back at step 0 and rebuilds the private files and the guard's
+  term file; reviewers of every later hunt, practice or live, read them from `autopilot/private-outcomes/lessons.md`
+  at run time (step 4: `hub_lessons.py prep <run>`). That is the whole of how a live lesson is used: read privately,
+  never written anywhere public.
   **What does not reach the hub** (it needs a hub change TSK has not asked for): learning from a live run that posted
   no package, and learning added after a package was posted when TSK has already marked it sent and has not closed it
   yet (it goes with the acknowledgement only if this container still exists then). Say in the summary's step line

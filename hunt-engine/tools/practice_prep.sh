@@ -20,4 +20,8 @@ python3 "$HE/../hunt-library/scripts/similar.py" "$RUN/workspace" 12 "$EXC" > "$
 python3 "$HE/../hunt-library/scripts/hack_notes.py" recent ${HACKS_BEFORE:+--before $HACKS_BEFORE} > "$RUN/ai-tasks/review/recent-hacks.md" 2>/dev/null
 # lessons from earlier graded runs (library_fold.py), the target's own left out
 python3 "$HE/../hunt-library/scripts/library_fold.py" lessons --exclude "$EXC" > "$RUN/ai-tasks/review/lessons.md" 2>/dev/null
+# private lessons from real-bounty runs (hub_lessons.py pulled them at step 0): the reviewers read them from the private,
+# git-ignored path at run time. Only a pointer with a count and a fingerprint goes into the run folder, never their
+# text: this folder is sealed and pushed (AUTOPILOT.md hard rule 12).
+python3 "$HE/tools/hub_lessons.py" prep "$RUN"
 echo "PREP DONE $RUN"

@@ -126,7 +126,7 @@ class Outcomes(unittest.TestCase):
         self.assertEqual((sent, already, why), (3, 0, None)); self.assertEqual(again, (0, 0, None))
         first_ack = order.index(("POST", "ack"))
         self.assertTrue(all(("write", f"{o['package_key']}.json") in order[:first_ack] for o in SAMPLE))
-        self.assertEqual(hub.stored["sample-reed.c-02"], "Our own lesson: check the known-issue list first.")
+        self.assertTrue(hub.stored["sample-reed.c-02"].startswith("Our own lesson: check the known-issue list first.\n\n" + L.TERMS_HEAD))   # 12 Dec: then the terms block
         self.assertIn("Reason given: Governance contracts are out of scope", hub.stored["sample-willow.c-03"])
         self.assertIn("Paid $2,500.00", hub.stored["sample-lantern.c-01"])
         self.assertIn("Not sent by TSK", hub.stored["sample-willow.c-03"])
@@ -181,7 +181,7 @@ class Lessons(unittest.TestCase):
             ok, got = L.pull(pathlib.Path(d))
             md = (pathlib.Path(d) / "lessons.md").read_text()
             js = json.loads((pathlib.Path(d) / "lessons.json").read_text())
-        self.assertTrue(ok); self.assertEqual(js["items"], items); self.assertIn("SAMPLE lesson", md); self.assertIn("never commit", md)
+        self.assertTrue(ok); self.assertEqual(js["items"], [dict(i, origin="live") for i in items]); self.assertIn("SAMPLE lesson", md); self.assertIn("never commit", md)
 
     def test_fails_soft(self):
         with patched(FakeHub(fail="/lessons")):
