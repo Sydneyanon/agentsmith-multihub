@@ -342,6 +342,8 @@ describe.skipIf(skipIntegration)("repository acquisition over real Postgres", ()
       // hunt results (0057): one row per hunt run and its post log, stored as text; nothing fetched, no acquisition table
       "0057_hunt_results.sql",
       // submissions (0058): live packages, their status history and the private lessons, stored as text; nothing fetched, no acquisition table
-      "0058_hunt_submissions.sql"]);
+      "0058_hunt_submissions.sql",
+      // Cantina source on (0059): updates the cantina source row and records the enable; no table, no acquisition table
+      "0059_cantina_source.sql"]);
   });
 });

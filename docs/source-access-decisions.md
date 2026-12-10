@@ -24,7 +24,7 @@ from each platform adds, and that is where the permission decisions sit.
 | Sherlock | built, tested | `audits.sherlock.xyz/robots.txt` disallows nothing; no terms page exists (sherlock.xyz/terms and audits.sherlock.xyz/terms both 404) | **off — owner decision** |
 | HackenProof | built, tested | `robots.txt: Allow: /`. Terms grant a personal-use licence and forbid reproducing/publishing Content without written permission | **off — owner decision** |
 | Immunefi | **built this round, tested, disabled** | `robots.txt` is now `Allow: /` (no Disallow). `immunefi.com/public-api/bounties.json` returns 200, `cache-control: public`, 216 programmes, named "public-api". **But** the Terms of Use (section 4, read 2026-11-26) forbid robots/automated access to "the Website" | **off — owner decision** |
-| Cantina | **built 10 Dec 2026** (owner's word: "pull cantina just like we did with immunefi") | the listing is rendered in the browser from `/api/`, which `robots.txt` disallows (`Disallow: /api/`) and which is never requested. The route robots.txt allows and advertises is used instead: `sitemap.xml` → `sitemap-0.xml` → each server-rendered `/bounties/<uuid>` page (44 on 10 Dec 2026), 2 s apart, at most 150 a run | **off until enabled** (one enable call) |
+| Cantina | **built 10 Dec 2026** (owner's word: "pull cantina just like we did with immunefi") | the listing is rendered in the browser from `/api/`, which `robots.txt` disallows (`Disallow: /api/`) and which is never requested. The route robots.txt allows and advertises is used instead: `sitemap.xml` → `sitemap-0.xml` → each server-rendered `/bounties/<uuid>` page (44 on 10 Dec 2026), 2 s apart, at most 150 a run, every 6 hours | **on with migration 0059** (owner: "do both enable and slow down") |
 
 The Immunefi public-api is rich: official URL, reward, currency, chains, asset types, invite-only/paused status, and the **in-scope
 asset URLs including GitHub repositories** (Compound 1 repo, Rootstock 6, Optimism 5 in the sample). That is verified scope the engine
@@ -61,8 +61,8 @@ Each is a yes/no. On a yes, enabling is one authenticated call; nothing is enabl
    - *Recommendation: a one-line confirmation from Immunefi that the public-api endpoint may be polled, then enable.* It is the single
      highest-value source (143 programmes, official status, verified repos). I did not enable it on the strength of the endpoint name alone.
 4. **Cantina — decided 10 Dec 2026 (owner: "Just pull cantina just like we did with immunefi").** The adapter reads only robots.txt, the
-   sitemap files and the `/bounties/<uuid>` pages robots.txt allows; `/api/` stays untouched. Enabling is the one call
-   `POST /v1/bounties/sources/cantina/enable` with `access_status: "permitted"`. Coverage note: on 10 Dec 2026 the sitemap listed 44
+   sitemap files and the `/bounties/<uuid>` pages robots.txt allows; `/api/` stays untouched. Enabled, and slowed to every 6 hours, by migration
+   0059 (owner, 10 Dec 2026: "do both enable and slow down"; see the section below). Coverage note: on 10 Dec 2026 the sitemap listed 44
    programmes (18 live, 21 judging or completed, 5 "migrated"); only 22 of them are among the 46 Cantina programmes of the board capture
    of 27 Nov 2026, so a Cantina programme the board lists but the sitemap does not stays "community report".
 
@@ -101,3 +101,15 @@ Feed only: no page scraping. Applied at 2026-12-09 ~10:35 UTC with `setBountySou
 `enabled=false, access_status=blocked_terms` to `enabled=true, access_status=permitted`, with the decision recorded in `access_note`
 and as a `source_enabled` row in `bounty_collection_runs`. The hourly `bounty-collector-3` reads it from its next run. To undo it, call
 `POST /v1/bounties/sources/immunefi/disable`.
+
+## 2026-12-10: Cantina enabled and slowed to every 6 hours (owner decision, migration 0059)
+
+TSK decided on 10 Dec 2026: "pull cantina just like we did with immunefi", then "do both enable and slow down". Applied in the release
+by migration `db/migrations/0059_cantina_source.sql` rather than by a call after the deploy. It writes what
+`POST /v1/bounties/sources/cantina/enable` with `access_status: "permitted"` writes (`enabled=true`, `access_status=permitted`,
+`access_note` with the decision, `updated_at`, and a `source_enabled` row in `bounty_collection_runs`, actor `migration 0059`), and
+also what the route cannot: `min_interval_seconds` 21600 (every 6 hours, not hourly) and a `collection_method` describing the sitemap
+and programme-page route. About 47 requests a run, 2 s apart; `/api/` is never requested; the run stops if robots.txt stops allowing
+the sitemap or `/bounties/`, or if a bot check or login wall appears. It ships only when the owner approves the release. To turn
+Cantina off on a live hub, call `POST /v1/bounties/sources/cantina/disable`. The rollback
+(`db/rollbacks/0059_cantina_source.rollback.sql`) restores the 0011 row and refuses once Cantina observations exist.

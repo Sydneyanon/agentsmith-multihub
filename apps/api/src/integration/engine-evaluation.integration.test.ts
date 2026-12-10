@@ -19,6 +19,9 @@ describe.skipIf(skipIntegration)("GET /v1/engine/evaluation over real Postgres (
   beforeAll(async () => {
     assertIntegrationConfigured();
     db = await migratedTestDatabase();
+    // Migration 0059 records the owner's Cantina decision as a 'manual' source_enabled row in bounty_collection_runs (as the enable route
+    // does). These tests start from a database where no collection has ever run, so that record is removed first.
+    await (db.ownerPool ?? db.pool).query("DELETE FROM bounty_collection_runs WHERE summary->>'action' IN ('source_enabled', 'source_disabled')");
     app = Fastify({ logger: false });
     registerBearerAuth(app, TOKEN, new AuthFailureLimiter({ perClientMax: 1e6, globalMax: 1e6, windowMs: 60_000 }));
     registerEngineEvaluationRoutes(app, db.pool, { build: { commit: null, image: null, built_at: null, source: "none" }, workerApiEnabled: false });

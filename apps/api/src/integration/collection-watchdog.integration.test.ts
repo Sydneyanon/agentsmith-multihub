@@ -28,7 +28,9 @@ describe("collection watchdog settings", () => {
 
 describe.skipIf(skipIntegration)("collection watchdog on a real database", () => {
   let db: TestDatabase;
-  beforeEach(async () => { db = await migratedTestDatabase(); });
+  // Migration 0059 records the owner's Cantina decision as a 'manual' source_enabled row in bounty_collection_runs (as the enable route
+  // does). These tests start from a database where no collection has ever run, so that record is removed first.
+  beforeEach(async () => { db = await migratedTestDatabase(); await (db.ownerPool ?? db.pool).query("DELETE FROM bounty_collection_runs WHERE summary->>'action' IN ('source_enabled', 'source_disabled')"); });
   afterEach(async () => { await db?.drop(); });
   const runs = async () => (await db.pool.query<{ trigger: string; started_by: string }>("SELECT trigger, started_by FROM bounty_collection_runs ORDER BY started_at")).rows;
   const seedRun = (agoMs: number) => db.pool.query("INSERT INTO bounty_collection_runs (trigger, started_by, started_at, finished_at, status) VALUES ('schedule', 'collector@test', now() - $1 * interval '1 millisecond', now() - $1 * interval '1 millisecond', 'succeeded')", [agoMs]);

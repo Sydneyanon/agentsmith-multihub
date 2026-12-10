@@ -19,11 +19,25 @@ describe.skipIf(skipIntegration)("bounty intelligence collection over real Postg
   let db: TestDatabase;
   const owner = () => db.ownerPool ?? db.pool;
   const count = async (sql: string, args: unknown[] = []) => Number((await owner().query(sql, args)).rows[0].n);
+  let cantinaAsShipped: Record<string, unknown>;
+  let cantinaEnableRuns: Array<Record<string, unknown>>;
   beforeAll(async () => {
     db = await migratedTestDatabase();
+    cantinaAsShipped = (await owner().query("SELECT enabled, access_status, min_interval_seconds, collection_method, access_note FROM bounty_sources WHERE source_key = 'cantina'")).rows[0];
+    cantinaEnableRuns = (await owner().query("SELECT trigger, started_by, status, summary FROM bounty_collection_runs WHERE summary->>'source' = 'cantina'")).rows;
     await owner().query("UPDATE bounty_sources SET enabled = true WHERE source_key IN ('sherlock', 'hackenproof')");
+    // Migration 0059 ships Cantina on (asserted below). The pipeline tests that follow were written against a registry without Cantina,
+    // so it is switched off here through the same function as the disable route; Cantina's own test below switches it on again.
+    await setBountySourceEnabled(db.pool, "cantina", false, "test", { accessStatus: "blocked_robots" });
   });
   afterAll(async () => { await db?.drop(); });
+
+  it("migration 0059 ships Cantina enabled, permitted, every 6 hours, with the owner's decision and one source_enabled record", () => {
+    expect(cantinaAsShipped).toMatchObject({ enabled: true, access_status: "permitted", min_interval_seconds: 21600 });
+    expect(cantinaAsShipped.collection_method).toMatch(/sitemap.*\/bounties\/<uuid>.*\/api\/ is never requested/);
+    expect(cantinaAsShipped.access_note).toMatch(/TSK approved on 2026-12-10.*do both enable and slow down.*every 6 hours/);
+    expect(cantinaEnableRuns).toEqual([{ trigger: "manual", started_by: "migration 0059", status: "succeeded", summary: { action: "source_enabled", source: "cantina", access_status: "permitted" } }]);
+  });
 
   it("a first run collects every source independently and records each stage", async () => {
     const http = fakeHttp(standardRoutes());
@@ -312,9 +326,11 @@ describe.skipIf(skipIntegration)("bounty intelligence collection over real Postg
     });
     it("once enabled, Cantina's programme pages are collected: board listings merge by programme URL, the rest are added, and a programme gone from the sitemap is no longer listed", async () => {
       const r0 = await runCollection(db.pool, { trigger: "test", startedBy: "t", http: fakeHttp(standardRoutes()), now: at(22), force: true, sources: ["cantina"], sleep: async () => undefined });
-      expect(r0.checks[0]!.outcome).toBe("skipped_blocked"); // the shipped row stays off until the owner enables it
+      expect(r0.checks[0]!.outcome).toBe("skipped_blocked"); // switched off in beforeAll: nothing is fetched while it is off
       const en = await setBountySourceEnabled(db.pool, "cantina", true, "owner", { adapterBlocked: !!ADAPTERS.cantina!.blocked, accessStatus: "permitted", note: "owner: pull Cantina like Immunefi (sitemap and programme pages only)" });
       expect(en).toMatchObject({ enabled: true, accessStatus: "permitted" });
+      // the enable call on a row that is already on (as 0059 ships it) is harmless
+      expect(await setBountySourceEnabled(db.pool, "cantina", true, "owner", { adapterBlocked: !!ADAPTERS.cantina!.blocked, accessStatus: "permitted" })).toMatchObject({ enabled: true, accessStatus: "permitted" });
       const before = await count("SELECT count(*) AS n FROM bounty_programs");
       const http = fakeHttp(standardRoutes());
       const r = await runCollection(db.pool, { trigger: "test", startedBy: "t", http, now: at(23), force: true, sources: ["cantina"], sleep: async () => undefined });
@@ -335,7 +351,7 @@ describe.skipIf(skipIntegration)("bounty intelligence collection over real Postg
       const r2 = await runCollection(db.pool, { trigger: "test", startedBy: "t", http: fakeHttp({ ...standardRoutes(), "https://cantina.xyz/sitemap-0.xml": { body: sitemap } }), now: at(24), force: true, sources: ["cantina"], sleep: async () => undefined });
       expect(r2.checks[0]).toMatchObject({ outcome: "fetched", listings: 2, unchanged: 2, delisted: 1 });
       expect((await owner().query(`SELECT status FROM bounty_programs WHERE canonical_key = 'cantina:${CANTINA_PANOPTIC_ID}'`)).rows[0].status).toBe("no_longer_listed");
-      // restore the shipped default so later tests see the registry as deployed
+      // switch it off again so later tests see the registry they were written against
       await setBountySourceEnabled(db.pool, "cantina", false, "owner", { accessStatus: "blocked_robots" });
     });
     it("once enabled, Immunefi's public-api is collected, programmes are officially confirmed with in-scope repos, and they become research candidates", async () => {
