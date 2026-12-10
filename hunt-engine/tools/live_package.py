@@ -26,7 +26,19 @@ The orchestrator then runs ONE writer agent (Opus, model passed explicitly) with
 or REPORT.md + RUN.md + COVER.md where COVER.md has the five headings, `Rubric score: n/10` and G1-G4, and REPORT.md
 passes the pre-send checks the blind readers asked for (report-study/sanity-check/SANITY.md): the real replay output
 is pasted, no internal test name or claim id is left in, and every mock or cheat in the test is disclosed in the report.
-It never sends anything; in practice mode it also confirms SEND.json still says never."""
+It never sends anything; in practice mode it also confirms SEND.json still says never.
+
+PLATFORM LAYOUTS (TSK, 10 Dec 2026: TSK pastes a live report box by box into the platform's own form, by hand):
+  every template in templates/reports/ marks each form box with a line `<!-- box: <Box name> -->`; the hub splits the
+  report on those lines and gives each box its own Copy button. 'prepare' picks the template by platform (a live
+  programme whose key or official URL is Immunefi's or HackenProof's gets immunefi.md / hackenproof.md, any other
+  programme bounty-generic.md; a practice contest gets code4rena.md / sherlock.md) and writes LAYOUT.json (platform,
+  template, box names) and, live, PROGRAMME.json (the programme's tick from bounties/selected.json as pulled).
+  'check' then also checks the layout (every box of the template present in REPORT.md: a problem in live, a warning in
+  practice) and the claimed severity (and on Immunefi the claimed impact) against the programme's own lists when the
+  programme data carries them. When it does not, it never passes silently and never refuses: it prints a WARNING line
+  ("impact list not available: TSK to confirm by eye") and writes it to CHECK-WARNINGS.txt in the package, which
+  hub_submissions.py carries to the hub with the proof text."""
 import json, re, shutil, sys
 from pathlib import Path
 sys.path.insert(0, __import__("os").path.dirname(__file__))
@@ -41,6 +53,15 @@ RUBRIC = C.HE / "REPORT-RUBRIC.md"
 STYLE = C.HE / "REPORT-STYLE.md"
 REASONS = C.HE / "JUDGE-REASONS.md"
 READINESS_STEPS = 12
+BOX_RE = re.compile(r"^<!-- box: ([^<>\n]+?) -->[ \t]*$", re.M)
+# Severity levels a contest accepts for a report package (the templates' own Risk / Severity lines: High or Medium).
+CONTEST_SEVERITIES = {"code4rena": ["High", "Medium"], "sherlock": ["High", "Medium"]}
+SEVERITY_FIELDS = ("severities", "accepted_severities", "severity_levels", "in_scope_severities", "tiers", "rewards")
+IMPACT_FIELDS = ("impacts", "in_scope_impacts", "impacts_in_scope")
+SEVERITY_BOXES = ("Severity", "Severity claimed", "Risk")
+LEVELS = ("critical", "high", "medium", "low", "informational", "insight", "none")
+IMPACT_NA = "impact list not available: TSK to confirm by eye"
+SEVERITY_NA = "severity list not available: TSK to confirm by eye"
 COVER_HEADINGS = ("What it is", "Why it is valid under the rules", "What a judge may push back on", "Eligibility notes", "Rubric score")
 MOCK_RE = re.compile(r"\bvm\.etch\b|\bvm\.mockCall\b|\bvm\.mockCallRevert\b|\bcontract\s+\w*(Mock|Fake|Stub)\w*|\b(Mock|Fake|Stub)[A-Z]\w*|\bmock_\w+|\bstruct\s+\w*(Mock|Fake|Stub)\w*")
 INTERNAL_RE = re.compile(r"\b(?:hunt|test)_[a-z]{1,2}\d{1,3}[a-z]?(?:_\w+)?\b|\btest_[A-Z]{1,2}-?\d{1,3}[a-z]?\w*|\bhunt_[a-z]\b|\b[A-C]-C?\d{2}[a-z]?\b", re.I)
@@ -100,17 +121,39 @@ def replay_block(lines, names, cap=40):
     return out
 
 
-def platform_of(run, given=None):
+def slugify(s):
+    return re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")
+
+
+def tick_for(slug, selected):
+    """the programme's tick in bounties/selected.json whose key (or slugified project) is the bounty slug; {} if none"""
+    for i in (selected or {}).get("items") or []:
+        if slug and slug in (i.get("key"), slugify(i.get("project"))):
+            return i
+    return {}
+
+
+def platform_of(run, given=None, tick=None):
+    """the report template's platform. Live (tick given, possibly {}): the programme decides; Immunefi and HackenProof
+    programmes have their own forms, every other programme (Sherlock or Cantina bounties included) gets bounty-generic.
+    Practice: the contest named in run.json / SELECTION.json."""
     if given: return given
+    if tick is not None:
+        s = " ".join(str(tick.get(k) or "") for k in ("key", "official_url", "platform")).lower()
+        if "immunefi" in s: return "immunefi"
+        if "hackenproof" in s: return "hackenproof"
+        return "bounty-generic"
     for f in ("run.json", "SELECTION.json"):
         d = C.load_json(Path(run) / f, {}) or {}
         s = json.dumps({k: d.get(k) for k in ("contest", "platform", "target")}).lower()
+        if "immunefi" in s: return "immunefi"
+        if "hackenproof" in s: return "hackenproof"
         if "sherlock" in s: return "sherlock"
         if "code4rena" in s or "c4" in s: return "code4rena"
     return "bounty-generic"
 
 
-def prepare(run, cid, slug=None, lists_path=None, platform=None, mode_code=None):
+def prepare(run, cid, slug=None, lists_path=None, platform=None, mode_code=None, selected_path=None):
     if mode_code is None:
         mode_code, msg = MC.check(C.mode(), C.today())
     else:
@@ -149,10 +192,23 @@ def prepare(run, cid, slug=None, lists_path=None, platform=None, mode_code=None)
         C.write_json(out / "READINESS.json", {f"step_{i}": "not done" for i in range(1, READINESS_STEPS + 1)} | {"source": "hunt-engine/LIVE-READINESS.md"})
     C.write_json(out / "SEND.json", {"mode": "live" if live else "practice", "send": "TSK only, by hand" if live else "never (practice)",
                                      "sent": False, "prepared_on": C.today()})
-    plat = platform_of(run, "bounty-generic" if live else platform)
+    tick = None
+    if live:
+        tick = tick_for(slug, C.load_json(selected_path or C.HE / "bounties/selected.json", {})) or {"key": slug}
+    plat = platform_of(run, platform, tick)
     tpl = TEMPLATES / f"{plat}.md"
-    if not tpl.exists(): tpl = TEMPLATES / "bounty-generic.md"
+    if not tpl.exists(): tpl, plat = TEMPLATES / "bounty-generic.md", "bounty-generic"
     rel = lambda p: str(Path(p).resolve().relative_to(C.ROOT)) if Path(p).resolve().is_relative_to(C.ROOT) else str(p)
+    box_names = [n for n, _ in boxes(tpl.read_text())]
+    C.write_json(out / "LAYOUT.json", {"platform": plat, "template": rel(tpl), "boxes": box_names})
+    if live:
+        C.write_json(out / "PROGRAMME.json", {"source": "bounties/selected.json (the hub's tick, as pulled)", "platform": plat, "tick": tick})
+    lists_have = programme_lists(out)
+    sev_line = (("the severity must be one the programme accepts: " + ", ".join(lists_have["severities"]) + ".") if lists_have["severities"] else
+                "the programme's severity list is not in the engine's data (PROGRAMME.json): use the programme's own level name; TSK confirms it by eye.")
+    imp_line = "" if plat != "immunefi" else (
+        (" The Impact box is one of the programme's in-scope impacts, copied character for character: " + "; ".join(lists_have["impacts"]) + ".")
+        if lists_have["impacts"] else " The programme's in-scope impact list is not in the engine's data: name the impact the test shows as the programme words it; TSK confirms it by eye.")
     (out / "WRITER.md").write_text(f"""# Writer brief for {cid} ({'LIVE: TSK sends' if live else 'PRACTICE: never sent'})
 
 Run one writer agent (Opus, model passed explicitly) with the prompt `{rel(WRITER_PROMPT)}` pasted in full, then the
@@ -168,11 +224,135 @@ file:line; no invented numbers; stop if the test does not show the claimed impac
 1. paste the real test output from PROOF.md, verbatim;
 2. rename internal test names (`{'`, `'.join(names)}`) and claim ids out of REPORT.md;
 3. say plainly, in the report, when a mock stands in for a real dependency, and where the real behaviour is.
+4. lay REPORT.md out box by box as `{rel(tpl)}` does ({plat}): keep every `<!-- box: Name -->` line exactly as
+   the template has it, one per box, in the template's order ({', '.join(box_names)}); put nothing but that box's
+   content under each, and delete the template's other comments. TSK pastes each box into the form by hand.
+5. {sev_line}{imp_line}
 Score the draft on REPORT-RUBRIC.md (gates G1-G4, score /10) in COVER.md. {'' if live else 'COVER.md starts with `PRACTICE: never sent.`'}
 
 Then: `python3 hunt-engine/tools/live_package.py check {rel(out)}` must exit 0.
 """)
     return 0, f"package prepared: {out} ({'live: TSK sends it' if live else 'practice: never sent'}); run the writer with WRITER.md, then 'check'"
+
+
+def boxes(md):
+    """[(box name, content)] in order: each `<!-- box: Name -->` line starts a box that runs to the next marker; text
+    before the first marker is not in any box. A report without markers has no boxes."""
+    marks = list(BOX_RE.finditer(md))
+    return [(m.group(1).strip(), md[m.end():(marks[i + 1].start() if i + 1 < len(marks) else len(md))].strip("\n"))
+            for i, m in enumerate(marks)]
+
+
+def box_value(content, name):
+    """a box's text with the template's label taken off: a `**Name:**` / `Name:` lead-in or a heading line"""
+    s = prose(content).strip()
+    s = re.sub(r"^\s*(?:\*\*)?" + re.escape(name) + r"\s*:\s*(?:\*\*)?\s*", "", s, flags=re.I)
+    return re.sub(r"<!--.*?-->", "", s, flags=re.S).strip()
+
+
+def _names(v, keys):
+    """strings from a list of strings or dicts (the first of keys that a dict has); a dict of name -> anything gives its keys"""
+    if isinstance(v, dict): v = list(v.keys())
+    if not isinstance(v, list): return []
+    out = []
+    for x in v:
+        if isinstance(x, str) and x.strip(): out.append(x.strip())
+        elif isinstance(x, dict):
+            n = next((x[k] for k in keys if isinstance(x.get(k), str) and x[k].strip()), None)
+            if n: out.append(n.strip())
+    return out
+
+
+def programme_lists(pkg):
+    """{"severities": [...], "impacts": [...], "impact_severity": {impact: level}, "platform": p, "source": where}
+    from the package's PROGRAMME.json (top level, its tick, or a 'programme' object); contests fall back to the
+    levels their templates allow. Empty lists mean the data does not carry them."""
+    pkg = Path(pkg)
+    layout = C.load_json(pkg / "LAYOUT.json", {}) or {}
+    prog = C.load_json(pkg / "PROGRAMME.json", {}) or {}
+    plat = layout.get("platform") or prog.get("platform") or "bounty-generic"
+    srcs = [d for d in (prog, prog.get("tick"), prog.get("programme")) if isinstance(d, dict)]
+    sev, imp, imp_sev = [], [], {}
+    for d in srcs:
+        for f in SEVERITY_FIELDS:
+            sev += _names(d.get(f), ("severity", "level", "name"))
+        for f in IMPACT_FIELDS:
+            v = d.get(f)
+            imp += _names(v, ("impact", "name", "title"))
+            for x in v if isinstance(v, list) else []:
+                if isinstance(x, dict) and isinstance(x.get("severity"), str):
+                    n = next((x[k] for k in ("impact", "name", "title") if isinstance(x.get(k), str)), None)
+                    if n: imp_sev[norm_text(n)] = x["severity"].strip(); sev.append(x["severity"].strip())
+    source = "PROGRAMME.json" if sev or imp else None
+    if not sev and plat in CONTEST_SEVERITIES: sev, source = list(CONTEST_SEVERITIES[plat]), source or f"{plat} contest levels"
+    dedup = lambda xs: list(dict.fromkeys(xs))
+    return {"severities": dedup(sev), "impacts": dedup(imp), "impact_severity": imp_sev, "platform": plat, "source": source}
+
+
+def norm_text(s):
+    return " ".join(str(s).replace("`", "").split()).strip(" .").lower()
+
+
+def level_of(text):
+    """the severity level named at the start of a box value ('High - because ...' -> 'high'); None if unfilled"""
+    t = text.strip().lstrip("*_ ").lower()
+    if not t or t.startswith("<"): return None
+    m = re.match(r"([a-z]+)", t)
+    return m.group(1) if m and m.group(1) in LEVELS else None
+
+
+def severity_impact(pkg, rep=None):
+    """(problems, warnings) for the claimed severity and (Immunefi) impact against the programme's lists"""
+    pkg = Path(pkg); probs, warns = [], []
+    rep = rep if rep is not None else ((pkg / "REPORT.md").read_text() if (pkg / "REPORT.md").exists() else "")
+    L = programme_lists(pkg); bx = dict(boxes(rep))
+    claim = C.load_json(pkg / "claim.json", {}) or {}
+    sbox = next((n for n in SEVERITY_BOXES if n in bx), None)
+    if sbox: claimed = level_of(box_value(bx[sbox], sbox))
+    else:
+        m = re.search(r"^\s*(?:\*\*)?(?:Severity(?: claimed)?|Risk)\s*:\s*(?:\*\*)?\s*(.+)$", prose(rep), re.M | re.I)
+        claimed = level_of(m.group(1)) if m else level_of(str(claim.get("severity") or ""))
+    if not claimed: warns.append("severity: no claimed level found in REPORT.md (a Severity or Risk box): TSK to confirm by eye")
+    if not L["severities"]: warns.append(SEVERITY_NA)
+    elif claimed and claimed not in [s.lower() for s in L["severities"]]:
+        probs.append(f"severity: '{claimed}' is not a level the programme accepts ({', '.join(L['severities'])}; from {L['source']})")
+    if L["platform"] == "immunefi":
+        ival = box_value(bx["Impact"], "Impact") if "Impact" in bx else ""
+        if not ival or ival.startswith("<"): warns.append("impact: no impact chosen in the Impact box: TSK to confirm by eye")
+        if not L["impacts"]: warns.append(IMPACT_NA)
+        elif ival and not ival.startswith("<"):
+            listed = {norm_text(i): i for i in L["impacts"]}
+            if norm_text(ival) not in listed:
+                probs.append("impact: the Impact box is not one of the programme's listed in-scope impacts (copy one exactly)")
+            elif claimed and L["impact_severity"].get(norm_text(ival)) and L["impact_severity"][norm_text(ival)].lower() != claimed:
+                probs.append(f"impact: the programme lists this impact as {L['impact_severity'][norm_text(ival)]}, the report claims {claimed}")
+    return probs, warns
+
+
+def layout_check(pkg, rep):
+    """missing template boxes in REPORT.md (problems in live, warnings in practice) and other layout warnings"""
+    pkg = Path(pkg); probs, warns = [], []
+    layout = C.load_json(pkg / "LAYOUT.json", {}) or {}
+    want = layout.get("boxes") or []
+    if not want: return probs, warns
+    got = [n for n, _ in boxes(rep)]
+    missing = [n for n in want if n not in got]
+    live = (C.load_json(pkg / "SEND.json", {}) or {}).get("mode") == "live"
+    if missing:
+        (probs if live else warns).append(f"layout: {layout.get('platform')} box(es) missing from REPORT.md: {missing} (keep each `<!-- box: Name -->` line)")
+    extra = [n for n in got if n not in want]
+    if extra: warns.append(f"layout: box(es) the {layout.get('platform')} template does not have: {extra}")
+    if len(set(got)) != len(got): warns.append("layout: a box marker appears twice in REPORT.md")
+    if re.search(r"<!--(?! box: )", prose(rep)): warns.append("layout: template comments left in REPORT.md (delete all but the box markers)")
+    return probs, warns
+
+
+def check_warnings(pkg):
+    """the warnings 'check' prints (never a refusal): layout notes and missing programme lists"""
+    pkg = Path(pkg)
+    if (pkg / "STOP.md").exists() or not (pkg / "REPORT.md").exists(): return []
+    rep = (pkg / "REPORT.md").read_text()
+    return layout_check(pkg, rep)[1] + severity_impact(pkg, rep)[1]
 
 
 def prose(md):
@@ -222,13 +402,20 @@ def check(pkg):
     if len(gates) < 4: probs.append("COVER.md: gates G1-G4 not all answered yes/no")
     elif any(v.lower() == "no" for v in gates.values()): probs.append(f"rubric gate failed ({', '.join(k for k, v in gates.items() if v.lower() == 'no')}): do not send; say why in COVER.md")
     if send.get("mode") == "practice" and not cover.lstrip().startswith("PRACTICE: never sent."): probs.append("COVER.md must start with 'PRACTICE: never sent.'")
+    # platform layout and the programme's severity / impact lists (10 Dec 2026)
+    probs += layout_check(pkg, rep)[0] + severity_impact(pkg, rep)[0]
     return probs
 
 
 def main(argv):
     if not argv: print(__doc__); return 2
     if argv[0] == "check":
-        p = check(argv[1]); print("package ok (nothing sent)" if not p else "\n".join("PROBLEM " + x for x in p)); return 1 if p else 0
+        p = check(argv[1]); w = check_warnings(argv[1])
+        wf = Path(argv[1]) / "CHECK-WARNINGS.txt"
+        if w: wf.write_text("".join(f"WARNING {x}\n" for x in w))
+        elif wf.exists(): wf.unlink()
+        for x in w: print("WARNING " + x)
+        print("package ok (nothing sent)" if not p else "\n".join("PROBLEM " + x for x in p)); return 1 if p else 0
     if argv[0] == "prepare": argv = argv[1:]
     opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
     pos = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or argv[i - 1] not in ("--lists", "--platform"))]

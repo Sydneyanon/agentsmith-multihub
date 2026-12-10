@@ -1,10 +1,20 @@
 <!-- Sherlock report template. Evidence for each part: hunt-engine/REPORT-STYLE.md (rule numbers in brackets).
-     Fill every <...>. Delete a section only where the note says it may go. Prose target: 250-450 words, code excluded [R8]. -->
+     Fill every <...>. Delete a section only where the note says it may go. Prose target: 250-450 words, code excluded [R8].
+     Box markers (added 10 Dec 2026): each "box: Name" comment line starts one box of the submission form, so the hub
+     can show and copy the report box by box. Keep every marker line exactly as written; delete the other comments.
+     unverified: confirm against the live form that it has a title box, a severity choice and one markdown body box
+     (Summary to Mitigation below). -->
+
+<!-- box: Title -->
 
 # <Function or contract> <does what wrong>, <so who loses what>
 <!-- [R1] Mechanism + effect in one line, 8-16 words. Name the function in backticks. No "may/might/potential".
      Example shape: "`withdraw()` rounds shares down twice, so the last depositor cannot exit" (shape only; never reuse wording). -->
 
+<!-- box: Severity -->
+Severity: <High | Medium>
+
+<!-- box: Report body -->
 ### Summary
 <One or two sentences: the root cause, where it is, who is hurt and how. Same facts as the title, a little more detail.>
 
