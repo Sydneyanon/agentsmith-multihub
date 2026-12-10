@@ -3,11 +3,16 @@ submits, never creates accounts, never spends money; TSK sends every live packag
 
   python3 hunt-engine/tools/live_package.py prepare <run dir> <claim id> [<bounty slug>] [--lists <lists.json>] [--platform <p>]
   python3 hunt-engine/tools/live_package.py check <package dir>
+  python3 hunt-engine/tools/live_package.py select <run dir> [--lists <lists.json>]   (which claims to package tonight)
   (the old form `live_package.py <run dir> <claim id> <bounty slug>` still means `prepare`)
 
 MODES (MODE.json via mode_check):
   practice  the package is still produced for every CERTAIN claim, because it is part of what gets graded, but it is
             NEVER sent: it is written inside the run, <run>/packages/<claim id>/, and SEND.json says "never (practice)".
+            PROBABLE (10 Dec 2026, after Panoptic: 9 packages cost 256k tokens, 7 of them for claims matching nothing):
+            at most the TOP 2 PROBABLE claims are packaged (PRACTICE_PROBABLE_MAX), ranked by `probable_rank`: more
+            first-ruling VALIDs, then a higher stated severity, then a harm asserted in numbers (hunt/harm.json), then id.
+            'prepare' refuses any other PROBABLE claim; 'select' prints the ids to package.
   live      written to hunt-engine/bounties/packages/<bounty slug>/<claim id>/ for TSK to send (or not).
   refused   nothing is written (exit 2).
 
@@ -95,6 +100,34 @@ def list_ids(lists, name):
     return {x if isinstance(x, str) else x.get("id") for x in c}
 
 
+PRACTICE_PROBABLE_MAX = 2
+SEV_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+
+
+def probable_rank(run, lists, claims=None):
+    """PROBABLE ids in packaging order (practice). Deterministic: (VALID first rulings desc, severity, harm asserted, id).
+    It decides only which PROBABLE claims get a practice report package; it never moves a claim between lists."""
+    ids = list_ids(lists, "PROBABLE")
+    claims = {c.get("id"): c for c in (claims if claims is not None else load_claims(run))}
+    harm = C.load_json(Path(run) / "hunt/harm.json", []) or []
+    harmed = {h.get("claim_id") for h in harm if isinstance(h, dict) and str(h.get("harm") or "").lower() in ("added", "asserted", "yes", "true") and h.get("amount")}
+    def valids(i):
+        v = (lists.get("claims") or {}).get(i) if isinstance(lists.get("claims"), dict) else None
+        if not v: return 0
+        return sum(1 for j in ("opus", "fable") if isinstance(v.get(j), (list, tuple)) and v[j] and str(v[j][0]).upper() == "VALID")
+    sev = lambda i: SEV_RANK.get(str((claims.get(i) or {}).get("severity") or "").lower(), 4)
+    return sorted(ids, key=lambda i: (-valids(i), sev(i), i not in harmed, i))
+
+
+def select(run, lists_path=None, live=False):
+    """(ids to package, PROBABLE ids left unpackaged)"""
+    lists = C.load_json(lists_path or Path(run) / "hunt/lists.json", {})
+    cert = sorted(certain_ids(lists))
+    if live: return cert, []
+    pr = probable_rank(run, lists)
+    return cert + pr[:PRACTICE_PROBABLE_MAX], pr[PRACTICE_PROBABLE_MAX:]
+
+
 def test_names(claim):
     return [n for n in (claim.get("proof_test"), claim.get("test")) if n and isinstance(n, str) and not n.endswith((".sol", ".rs"))]
 
@@ -171,6 +204,8 @@ def prepare(run, cid, slug=None, lists_path=None, platform=None, mode_code=None,
     # every night. In LIVE only CERTAIN is packaged; PROBABLE and LEADS are listed for TSK, never written up as reports.
     tier = "CERTAIN" if cid in certain_ids(lists) else "PROBABLE" if (not live and cid in list_ids(lists, "PROBABLE")) else None
     if tier is None: return 1, f"REFUSED: {cid} is not on the CERTAIN list" + (" (live: PROBABLE and LEADS are listed for TSK, never packaged)" if live else " or the PROBABLE list (practice packages those two; LEADS never)")
+    if tier == "PROBABLE" and cid not in probable_rank(run, lists)[:PRACTICE_PROBABLE_MAX]:
+        return 1, f"REFUSED: {cid} is PROBABLE but not in the top {PRACTICE_PROBABLE_MAX} (practice packages CERTAIN plus the top {PRACTICE_PROBABLE_MAX} PROBABLE; `select` lists them)"
     out = (C.HE / "bounties/packages" / slug / cid) if live else (run / "packages" / cid)
     out.mkdir(parents=True, exist_ok=True)
     (out / "TIER.txt").write_text(tier + "\n")
@@ -416,6 +451,12 @@ def main(argv):
         elif wf.exists(): wf.unlink()
         for x in w: print("WARNING " + x)
         print("package ok (nothing sent)" if not p else "\n".join("PROBLEM " + x for x in p)); return 1 if p else 0
+    if argv[0] == "select":
+        lp = argv[argv.index("--lists") + 1] if "--lists" in argv else None
+        mode_code, _ = MC.check(C.mode(), C.today())
+        if mode_code not in (0, 10): print("REFUSED: mode check refused"); return 2
+        pick, rest = select(argv[1], lp, live=mode_code == 10)
+        print(json.dumps({"package": pick, "probable_not_packaged": rest}, indent=1)); return 0
     if argv[0] == "prepare": argv = argv[1:]
     opt = lambda k: argv[argv.index(k) + 1] if k in argv else None
     pos = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or argv[i - 1] not in ("--lists", "--platform"))]

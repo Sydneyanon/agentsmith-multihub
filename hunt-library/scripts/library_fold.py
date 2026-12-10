@@ -14,6 +14,9 @@ Validation: schema (required fields and types), duplicates (same id, same contes
 in the library or twice in the batch), study line (the contest must be graded: a graded run record, holdout/graded.json,
 or an end date on or before bulk_load.CUTOFF; never a date after today), hold-out names (no hold-out, excluded or
 reserved name unless graded), and the source grade file must exist.
+Repetition (10 Dec 2026, after the Panoptic batch where 18 of 27 lessons carried the same check): a batch is refused when
+more than a third of its lessons share the same normalised text in `check`, `fact_lacked` or `what_went_wrong`; the
+log names each repeated text and the lesson ids that share it. Already folded entries are never re-checked or rewritten.
 This changes the library's lessons and notes only. RULES (prompts, drop rule, gate) are never changed here."""
 import sys, json, re, shutil, hashlib, datetime as D
 from pathlib import Path
@@ -27,6 +30,26 @@ DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def norm(s): return re.sub(r"[^a-z0-9]+", "", (s or "").lower())
+
+
+REPEAT_FIELDS = ("check", "fact_lacked", "what_went_wrong")
+
+
+def repeated(entries, fields=REPEAT_FIELDS):
+    """[(field, normalised text, [ids])] for every text two or more lessons of the batch share, and whether any one of
+    them covers more than a third of the batch (the refusal line)"""
+    groups, refuse = [], False
+    n = len(entries)
+    for f in fields:
+        by = {}
+        for e in entries:
+            if isinstance(e, dict) and isinstance(e.get(f), str) and norm(e[f]):
+                by.setdefault(norm(e[f]), []).append(e.get("id") or "?")
+        for t, ids in by.items():
+            if len(ids) >= 2:
+                groups.append((f, t, ids))
+                if len(ids) * 3 > n: refuse = True
+    return groups, refuse
 
 
 def load(p):
@@ -107,11 +130,18 @@ def fold_lessons(lib, G, log, dry):
         else:
             errs = [] if entries else ["empty batch"]
         b_ids, b_pairs, b_titles = set(ids), set(pairs), set(titles)
+        groups, too_many = repeated(entries)
+        if too_many:
+            for f, t, gids in groups:
+                if len(gids) * 3 > len(entries):
+                    errs.append(f"repeated {f}: {len(gids)} of {len(entries)} lessons share one text (more than a third): {', '.join(gids[:12])}")
         for i, e in enumerate(entries, 1):
             for x in check_lesson(e, G, b_ids, b_pairs, b_titles): errs.append(f"line {i}: {x}")
             if isinstance(e.get("id"), str): b_ids.add(e["id"]); b_pairs.add((norm(e.get("contest")), norm(e.get("finding_id")))); b_titles.add((norm(e.get("contest")), norm(e.get("title"))))
         row = {"at": G.today, "batch": str(batch.relative_to(lib)), "kind": "lessons", "entries": len(entries),
                "sha256": hashlib.sha256(batch.read_bytes()).hexdigest()[:16]}
+        if groups:
+            row["duplicates"] = [{"field": f, "ids": gids, "text": t[:80]} for f, t, gids in groups]
         if errs:
             row.update(result="REJECTED: library untouched", errors=errs[:20])
             if not dry:
