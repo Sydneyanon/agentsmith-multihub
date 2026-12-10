@@ -119,7 +119,8 @@ class PickTarget(unittest.TestCase):
         r = PT.choose(PT.Fixture(f), "2026-12-09", {"bounties": []}, shadow_recent=True, banned_types={})
         self.assertNotIn("2026-03-delta", [c["contest"] for c in r["past"]])
         self.assertTrue(any("no judged High or Medium" in x for c in r["rejected"] for x in c["rejected"]))
-        self.assertEqual(r["pick"]["judged_hm"], {"high": 1, "medium": 1})
+        self.assertIs(r["pick"]["has_judged_hm"], True)
+        self.assertNotIn('"judged_hm"', json.dumps(r))                # the counts never leave the picker
 
     def test_private_code_repository_never_picked(self):
         f = fixture(); f["clonable"] = {"https://github.com/code-423n4/2026-03-delta": False}
@@ -213,6 +214,8 @@ class PickTarget(unittest.TestCase):
         self.assertTrue(PT.blocked_by("2026-04-k2", "https://github.com/code-423n4/2026-04-k2", blocked))
         self.assertTrue(PT.blocked_by("2026-01-olas", "", blocked))
         self.assertTrue(PT.blocked_by("Tare", "", blocked))
+        self.assertTrue(PT.blocked_by("2026-11-usx-protocol", "https://github.com/code-423n4/2026-11-usx-protocol", blocked))   # short reserved name
+        self.assertIsNone(PT.blocked_by("2026-11-usxlike", "", blocked))   # but not inside a longer word
         self.assertTrue(PT.blocked_by("2025-11-ekubo", "https://github.com/code-423n4/2025-11-ekubo", blocked))   # run 10 Dec 2026
         # a made-up name, so the check does not break the day a real contest is run
         self.assertIsNone(PT.blocked_by("2099-01-never-run-example", "https://github.com/code-423n4/2099-01-never-run-example", blocked))
@@ -265,6 +268,9 @@ class DueGrades(unittest.TestCase):
         self.assertEqual(rows[0]["action"], "UNSCOREABLE")
         rows = DG.items([record()], {}, "2027-01-01", DG.Fixture({"c4_public": {"2026-12-open": False}}))
         self.assertTrue(rows[0]["action"].startswith("WAIT"))
+        # a probe that failed (None) never makes a run unscoreable, even past the grace date (audit 10 Dec 2026)
+        rows = DG.items([record()], {}, "2027-07-01", DG.Fixture({"c4_public": {"2026-12-open": None}}))
+        self.assertEqual(rows[0]["action"], "CANNOT CHECK")
 
     def test_holdout_cantina_cannot_check(self):
         rows = DG.items([], {"holdout": [{"id": "HO-2", "platform": "Cantina", "contest": "x"}]}, "2026-12-09", DG.Fixture({}))

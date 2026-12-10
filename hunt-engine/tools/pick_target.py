@@ -150,9 +150,12 @@ def blocked_names():
 
 def blocked_by(name, repo, blocked):
     t = BG.target_strings(name, repo)
+    # short names (under 5 letters, e.g. the reserved "usx") also match as a whole word of the raw name or repo
+    # ("2026-11-usx-protocol"), not only by equality (audit 10 Dec 2026)
+    words = set(re.split(r"[^a-z0-9]+", f"{name} {repo}".lower()))
     for frag, why in blocked:
         n = C.norm(re.sub(r"^\d{4}-\d{2}-", "", frag)) or C.norm(frag)
-        if any(n == x or (len(n) >= 5 and n in x) for x in t):
+        if any(n == x or (len(n) >= 5 and n in x) for x in t) or (n and len(n) < 5 and n in words):
             return f"{why}: {frag}"
     return None
 
@@ -328,7 +331,8 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
             # TSK, 10 Dec 2026: read ONLY the judged High/Medium counts; a contest with none teaches nothing
             # (Sequence and Covenant both paid $0). Counts only; never titles or text.
             hm = src.hm_counts(c["platform"], c["id"] if c["platform"] == "Sherlock" else (c.get("results_url") or "").rsplit("/", 1)[-1] or c["contest"])
-            c["judged_hm"] = hm
+            # only a yes/no leaves the picker: the counts themselves never reach the selection file or the hunt
+            c["has_judged_hm"] = None if hm is None else (hm["high"] + hm["medium"] > 0)
             if hm is not None and hm["high"] + hm["medium"] == 0:
                 rejected.append({**c, "rejected": ["no judged High or Medium (counts only were read)"]}); continue
             confirmed.append(c)
@@ -378,7 +382,7 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
 
 
 def brief(c):
-    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "in_library", "results_public", "judged_hm", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
+    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "in_library", "results_public", "has_judged_hm", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
     return {k: c.get(k) for k in keys if c.get(k) is not None}
 
 
