@@ -98,7 +98,13 @@ def steer(ledger, rules, queue):
         cands.append((e["id"], targets_of(e["id"], C.load_json(C.ROOT / e.get("proposal", ""), {})), "waiting"))
     aimed = [(c, st) for c, t, st in cands if top in t]
     s = {"top_loss": top, "plain": PLAIN.get(top), "basis": ledger.get("top_loss_basis"), "aimed_at_it": [{"id": c, "state": st} for c, st in aimed],
-         "information_order": [c for c, t, st in cands if st == "waiting" and top in t] + [c for c, t, st in cands if st == "waiting" and top not in t]}
+         "register_order": [c for c, t, st in cands if st == "waiting" and top in t] + [c for c, t, st in cands if st == "waiting" and top not in t]}
+    # information_first (QUEUE.json; TSK's word, 10 Dec 2026): candidates whose information arm runs before the others on a
+    # practice night. It changes which comparisons are run first when time is short, nothing else: which candidate is
+    # registered next still follows register_order.
+    waiting = set(s["register_order"])
+    first = [c for c in dict.fromkeys((queue or {}).get("information_first") or []) if c in waiting]
+    s["information_order"] = first + [c for c in s["register_order"] if c not in first]
     s["next"] = (None if not top else f"propose: no candidate aims at '{PLAIN[top]}'. Tonight's one rule proposal must target it (PROPOSAL.json targets_stage: [\"{top}\"])." if not aimed
                  else f"test first: {', '.join(c for c, _ in aimed)} (they aim at '{PLAIN[top]}')")
     return s
