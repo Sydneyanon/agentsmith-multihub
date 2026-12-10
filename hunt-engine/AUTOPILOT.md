@@ -375,6 +375,9 @@ rubric score, the gates and STOP vs report against the judged result) and **noth
 "never (practice)". Commit the packages with the grade.
 
 ## 6. Grade now if the results are public
+**Information arms first.** The information arms (step 4, `information_order`) must be run and sealed BEFORE the
+judged results are opened: an arm run after the answers are open is spoiled and does not count (10 Dec 2026, Sequence
+run: the arms were skipped for this reason). If time is short, run fewer arms, never after grading.
 A past contest: after the seal is pushed, open its judged results (Code4rena report / Sherlock API report), grade by
 root cause and payout (rust-track/tools/payout.py formula), write the grade file and a trend row. A shadow run: its
 run record says `sealed-grade-due`; step 2 grades it on a later night.

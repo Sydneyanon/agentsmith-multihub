@@ -8,7 +8,7 @@ import numpy as np
 LIB = Path(__file__).resolve().parent.parent; V2 = LIB / "findings-v2"
 SKIP = {"node_modules", "lib", ".hunt-removed", ".git", "test", "tests", "script", "out", "cache", "artifacts", "target"}   # never the removed leak files, never build output
 def target_text(p):
-    p = Path(p); fs = [p] if p.is_file() else [f for f in p.rglob("*") if f.suffix in (".sol", ".md", ".rs", ".vy", ".cairo", ".move") and not (SKIP & set(f.relative_to(p).parts[:-1]))][:400]
+    p = Path(p); fs = [p] if p.is_file() else [f for f in p.rglob("*") if f.is_file() and f.suffix in (".sol", ".md", ".rs", ".vy", ".cairo", ".move") and not (SKIP & set(f.relative_to(p).parts[:-1]))][:400]
     if not fs or not p.exists(): sys.exit(f"similar.py: no target text under {p} (wrong folder?); refusing to return patterns for an empty target")
     t = " ".join(f.read_text(errors="replace") for f in fs)
     t = re.sub(r"([a-z])([A-Z])", r"\1 \2", t)                 # split camelCase so code words meet report words
