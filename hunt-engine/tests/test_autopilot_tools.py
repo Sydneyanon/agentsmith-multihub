@@ -114,6 +114,12 @@ class PickTarget(unittest.TestCase):
         self.assertEqual(r["pick"]["results_url"], "https://code4rena.com/reports/2026-03-delta-long-name")
         self.assertLess(names.index("2026-03-alpha"), names.index("2025-01-beta"))
 
+    def test_private_code_repository_never_picked(self):
+        f = fixture(); f["clonable"] = {"https://github.com/code-423n4/2026-03-delta": False}
+        r = PT.choose(PT.Fixture(f), "2026-12-09", {"bounties": []}, shadow_recent=True, banned_types={})
+        self.assertNotIn("2026-03-delta", [c["contest"] for c in r["past"]])
+        self.assertIn("code repository not publicly clonable", [x for c in r["rejected"] if c["contest"] == "2026-03-delta" for x in c["rejected"]])
+
     def test_contest_outside_the_library_goes_first_at_equal_memory_risk(self):
         r = PT.choose(self.src, "2026-12-09", {"bounties": []}, shadow_recent=True, banned_types={}, library={"2026-03-delta"})
         names = [c["contest"] for c in r["past"]]

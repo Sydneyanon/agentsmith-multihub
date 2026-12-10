@@ -66,6 +66,16 @@ class Live:
     def c4_public(self, repo_name):
         return C.c4_results_public(repo_name)
 
+    def repo_clonable(self, url):
+        """True / False / None (could not tell). A Sherlock template repo is often private (Neutrl, 10 Dec 2026)."""
+        import subprocess
+        try:
+            r = subprocess.run(["git", "ls-remote", "--heads", url], capture_output=True, text=True, timeout=60,
+                               env={**__import__("os").environ, "GIT_TERMINAL_PROMPT": "0"})
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return r.returncode == 0
+
     def sherlock_public(self, cid):
         return C.sherlock_results_public(cid)
 
@@ -86,6 +96,7 @@ class Fixture(Live):
     def c4_public(self, r): return self.d.get("c4_public", {}).get(r)
     def sherlock_public(self, cid): return self.d.get("sherlock_public", {}).get(str(cid), (None, {}))
     def c4_lines(self, url): return self.d.get("c4_lines", {}).get(url)
+    def repo_clonable(self, url): return self.d.get("clonable", {}).get(url, True)
 
 
 def readme_total_lines(md):
@@ -297,6 +308,8 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
             langs = [str(l).lower() for l in (facts.get("languages") or [])]
             if langs and not any(l in ("solidity", "rust", "vyper") for l in langs):
                 rejected.append({**c, "rejected": [f"language {langs} not supported"]}); continue
+        if c.get("repo") and src.repo_clonable(c["repo"]) is False:
+            rejected.append({**c, "rejected": ["code repository not publicly clonable"]}); continue
         if c["results_public"]:
             confirmed.append(c)
         elif c["results_public"] is False and after_cutoff(c) and today <= C.add_days(c["end"], DUE_DAYS[c["platform"]]):
