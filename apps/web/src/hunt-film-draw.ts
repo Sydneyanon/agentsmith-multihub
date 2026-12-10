@@ -1,10 +1,13 @@
-import type { DoorState, LiveFacts, ReplayFacts } from "./hunt-film-model.js";
-import { DOORS } from "./hunt-film-model.js";
+import type { DoorSet, DoorState, LiveFacts, LiveReplayFacts, PackFacts, ReplayFacts } from "./hunt-film-model.js";
+import { DOORS, REPLIED, OUTCOME_WORD } from "./hunt-film-model.js";
+import { usd } from "./view-results.js";
 
 /**
  * The hunt film's drawing (ported from the approved prototype, redesign/matrix-film.html): a glyph atlas drawn with drawImage, thick
  * code rain, a perspective corridor of code with eight doors, and one scene behind each door. Drawing only: every name and number it
  * draws is handed in (SceneData), and where a value is missing the scene plays without it. The glyphs themselves are decoration.
+ * Two scene sets, as the model's two door sets: practice (SCENES) and real bounty (LIVE_SCENES). A real-bounty scene draws only the
+ * programme name, package counts, days waiting, the recorded word and the paid amount; never a claim, a file or an amount at risk.
  */
 const G = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ0123456789:=+*<>Z"; const GL = G.length;
 const FONT = "ui-monospace, Menlo, Consolas, monospace";
@@ -102,10 +105,10 @@ export function doorOrigin(i: number, W: number, H: number): [number, number] {
 }
 
 /** the corridor with its eight doors: states, the failing door in red (it flickers), names on the doors until the camera goes in */
-export function drawOuter(x: X, W: number, H: number, t: number, d: number, cam: number, states: DoorState[], failing: number, inside: boolean, still: boolean): void {
+export function drawOuter(x: X, W: number, H: number, t: number, d: number, cam: number, states: DoorState[], failing: number, inside: boolean, still: boolean, labels: readonly string[] = DOORS.map((dr) => dr.label)): void {
   if (!AT) return; const P = corridor(x, W, H, cam, t, AT, 0);
   const rnd = (i: number) => (still ? hash(i, 77, 3) : Math.random());
-  for (let i = DOORS.length - 1; i >= 0; i--) {
+  for (let i = labels.length - 1; i >= 0; i--) {
     const st = i === failing ? "fail" : states[i] === "done" ? "ok" : states[i] === "run" ? "live" : "wait";
     const side = i % 2 ? 1 : -1; let z1 = dz(i) - 0.5 - cam; const z2 = dz(i) + 0.5 - cam; if (z2 < 0.25) continue; z1 = Math.max(0.22, z1);
     const col = { ok: GREEN, live: WHITE, fail: RED, wait: "#0f5a2b" }[st], fail = st === "fail", zm = (z1 + z2) / 2;
@@ -116,7 +119,7 @@ export function drawOuter(x: X, W: number, H: number, t: number, d: number, cam:
     else x.fillStyle = fail ? "rgba(70,0,14,.92)" : "rgba(0,8,3,.92)";
     x.fill(); x.strokeStyle = col; x.shadowColor = col; x.shadowBlur = (st === "wait" ? 0 : st === "live" ? 36 : 18) * d; x.lineWidth = Math.max(1.2, 2.4 * d * Math.min(3.5, 4 / zm)); x.stroke(); x.shadowBlur = 0;
     if (fail && !still && Math.random() < 0.3) { x.fillStyle = "rgba(255,42,77,.7)"; x.fillRect(Math.min(a[0], b[0]) - 12 * d, c[1] + Math.random() * (b[1] - c[1]), Math.abs(b[0] - a[0]) + 24 * d, (1 + Math.random() * 4) * d); }
-    const m = P(side, -0.6, zm), fz = Math.min(17 * d, m[2] * 0.2), name = DOORS[i]!.label.toUpperCase();
+    const m = P(side, -0.6, zm), fz = Math.min(17 * d, m[2] * 0.2), name = labels[i]!.toUpperCase();
     if (fz >= 5 && z1 > 0.3 && !inside) {
       x.font = `700 ${Math.round(fz)}px ${FONT}`; const tw = x.measureText(name).width, lx = Math.max(tw / 2 + 4 * d, Math.min(W - tw / 2 - 4 * d, m[0])), ly = m[1] - fz * 0.9;
       x.fillStyle = "rgba(0,0,0,.8)"; x.fillRect(lx - tw / 2 - 4 * d, ly - fz * 0.75, tw + 8 * d, fz * 1.5); T(x, name, lx, ly, fz, st === "wait" ? DIM : col);
@@ -145,7 +148,13 @@ function fileCor(x: X, W: number, H: number, t: number, d: number, cam: number, 
 
 // ---------- the eight scenes
 export interface SceneData {
+  /** which door set the scene belongs to */
+  set: DoorSet;
   live: LiveFacts | null; replay: ReplayFacts | null;
+  /** a real-bounty replay: programme name and seal time only */
+  liveReplay: LiveReplayFacts | null;
+  /** a real-bounty run's packages (counts, days waiting, words, paid amounts); null when not read */
+  pack: PackFacts | null;
   /** this door is the failing step */
   failing: boolean;
   /** the failing step's door key and name, for the Learn scene (null: no failing step) */
@@ -157,15 +166,16 @@ const decor = (n: number, seed: number, t: number) => Array.from({ length: n }, 
 
 const choose: Scene = (x, W, H, t, u, d, S) => {
   rain(x, W, H, t, AT!, d); dim(x, W, H, 0.72);
-  const target = S.replay?.target ?? S.live?.target ?? null, rh = 40 * d, cy = H * 0.47, done = u >= 3.4;
+  const target = S.replay?.target ?? S.liveReplay?.programme ?? S.live?.target ?? null, rh = 40 * d, cy = H * 0.47, done = u >= 3.4;
   // the rows rolling past are glyph noise, never other projects' names; the one that stops is the real target
   for (let k = -5; k <= 5; k++) { if (k === 0) continue; const y = cy + k * rh - ((u * 3) % 1) * rh * (done ? 0 : 1), a = 1 - Math.abs(y - cy) / (rh * 5); if (a <= 0) continue; x.globalAlpha = a * (done ? 0.12 : 0.7); T(x, decor(9 + (k & 3), k + 50, t), W / 2, y, 17 * d, GREEN); }
   x.globalAlpha = 1;
   if (target) { const shown = [...target].map((ch, i) => (u > 0.6 + i * (2.6 / Math.max(8, target.length)) ? ch : ch === " " ? " " : glyph(Math.floor(hash(i, Math.floor(t * 12), 4) * GL)))).join("");
-    const s = clip(x, shown, 19 * d, W * 0.72); T(x, s, W / 2, cy, 19 * d, done ? "#ffffff" : GREEN, "center", done ? 14 * d : 0); }
+    const fs = fitSize(x, target, 19 * d, W * 0.72, 12 * d), s = clip(x, shown, fs, W * 0.72); T(x, s, W / 2, cy, fs, done ? "#ffffff" : GREEN, "center", done ? 14 * d : 0); }
   else T(x, decor(10, 3, t), W / 2, cy, 19 * d, GREEN);
   box(x, W * 0.12, cy - rh * 0.55, W * 0.76, rh * 1.1, done ? "#ffffff" : GREEN, (done ? 3 : 1.5) * d, done ? 20 * d : 6 * d);
-  if (done && target) { T(x, "TARGET CHOSEN", W / 2, cy - rh * 1.3, 11 * d, GREEN); const pl = S.replay?.platform ?? S.live?.platform ?? ""; if (pl) T(x, clip(x, pl, 9 * d, W * 0.8), W / 2, cy + rh * 1.25, 9 * d, MID); }
+  if (done && target) { T(x, S.set === "live" ? "PROGRAMME CHOSEN" : "TARGET CHOSEN", W / 2, cy - rh * 1.3, 11 * d, GREEN);
+    const pl = S.set === "live" ? "from the live bounty list" : S.replay?.platform ?? S.live?.platform ?? ""; if (pl) T(x, clip(x, pl, 9 * d, W * 0.8), W / 2, cy + rh * 1.25, 9 * d, MID); }
 };
 
 const search: Scene = (x, W, H, t, u, d, S) => {
@@ -197,30 +207,56 @@ const prove: Scene = (x, W, H, t, u, d, S) => {
   // the test being written: glyph lines (decoration, never words), one more every .72 s
   if (!ok || u < 6.4) { const n = Math.min(7, Math.floor(u / 0.72) + 1); for (let i = 0; i < n; i++) T(x, `${i ? "  " : "> "}${decor(10 + ((i * 7) % 13), i + 20, i === n - 1 ? t : 0)}`, W * 0.07, H * 0.2 + i * 19 * d, 10 * d, i === n - 1 ? WHITE : MID, "left"); }
   if (ok) { T(x, big!, W / 2, H * 0.47, 44 * d, "#ffffff", "center", 18 * d); T(x, S.replay ? "ANSWERS WRITTEN" : "PROVED SO FAR", W / 2, H * 0.47 + 38 * d, 11 * d, GREEN, "center", 6 * d); }
+  if (S.set === "live") {
+    // a real bounty: the test runs on a local copy of the chain; a wall stands between it and the real one
+    const by = H * 0.6, bw = W * 0.38, bh = 54 * d, pulse = S.still ? 1 : 0.6 + 0.4 * Math.sin(t * 4);
+    x.fillStyle = "rgba(0,0,0,.85)"; x.fillRect(W * 0.07, by, bw, bh); box(x, W * 0.07, by, bw, bh, GREEN, 2 * d, 10 * d * pulse);
+    T(x, "LOCAL COPY", W * 0.07 + bw / 2, by + 20 * d, fitSize(x, "LOCAL COPY", 11 * d, bw - 8 * d, 7 * d), GREEN); T(x, "tests run here", W * 0.07 + bw / 2, by + 38 * d, 8 * d, MID);
+    x.fillStyle = "rgba(0,0,0,.85)"; x.fillRect(W * 0.55, by, bw, bh); box(x, W * 0.55, by, bw, bh, DIM, 1.5 * d);
+    T(x, "REAL CHAIN", W * 0.55 + bw / 2, by + 20 * d, fitSize(x, "REAL CHAIN", 11 * d, bw - 8 * d, 7 * d), DIM); T(x, "nothing sent", W * 0.55 + bw / 2, by + 38 * d, 8 * d, DIM);
+    x.strokeStyle = RED; x.lineWidth = 2 * d; x.beginPath(); x.moveTo(W / 2, by - 6 * d); x.lineTo(W / 2, by + bh + 6 * d); x.stroke();
+  }
 };
 
+/** one judge's panel: reads the proof alone (a moving line over glyph rows), behind its own wall */
+function judge(x: X, X0: number, Y: number, w: number, h: number, t: number, d: number, n: number, reading: boolean, seed: number): void {
+  x.fillStyle = "rgba(0,0,0,.85)"; x.fillRect(X0, Y, w, h); box(x, X0, Y, w, h, reading ? MID : GREEN, 2 * d, reading ? 4 * d : 12 * d);
+  T(x, `JUDGE ${n}`, X0 + w / 2, Y + 15 * d, fitSize(x, `JUDGE ${n}`, 11 * d, w - 10 * d, 7 * d), WHITE, "center", 6 * d);
+  T(x, "works alone", X0 + w / 2, Y + 30 * d, fitSize(x, "works alone", 8 * d, w - 10 * d, 6 * d), MID);
+  const rows = Math.max(2, Math.floor((h - 50 * d) / (13 * d)));
+  for (let i = 0; i < rows; i++) T(x, decor(Math.max(4, Math.floor(w / (7 * d))), i + seed, 0), X0 + w / 2, Y + 46 * d + i * 13 * d, 8 * d, DIM);
+  if (reading) { const sy = Y + 40 * d + fr(t * (0.7 + seed * 0.01) + seed * 0.37) * (h - 48 * d); x.fillStyle = "rgba(0,255,102,.5)"; x.fillRect(X0 + 6 * d, sy, w - 12 * d, 2 * d); }
+}
 const check: Scene = (x, W, H, t, u, d, S) => {
-  const red = S.failing && u > 3.4, sh = !S.still && S.failing && u > 4.6 && u < 5 ? 6 * d : 0;
+  const r = S.replay, c = S.live?.counts, practice = S.set === "practice";
+  const thrown = practice && r && r.thrownOut ? r.thrownOut : 0;
+  const stampAt = 5.2, stamp = practice && (thrown > 0 || S.failing) && u > stampAt;
+  const red = S.failing && u > 3.4, sh = !S.still && stamp && u < stampAt + 0.4 ? 6 * d : 0;
   x.save(); x.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
   rain(x, W, H, t, red ? ATR! : AT!, d); dim(x, W, H, 0.66);
-  // one proof being read again
-  const pw = W * 0.6, px = (W - pw) / 2, py = H * 0.12, ph = H * 0.24, reading = u < 3.4 || !S.replay;
-  x.fillStyle = "rgba(0,0,0,.8)"; x.fillRect(px, py, pw, ph); box(x, px, py, pw, ph, reading ? MID : GREEN, 2 * d, reading ? 4 * d : 12 * d);
-  T(x, "READING THE PROOF AGAIN", W / 2, py + 16 * d, 9 * d, MID);
-  if (reading) { const sy = py + 30 * d + fr(t * 0.9) * (ph - 44 * d); x.fillStyle = "rgba(0,255,102,.5)"; x.fillRect(px + 8 * d, sy, pw - 16 * d, 2 * d); }
-  for (let i = 0; i < 3; i++) T(x, decor(14, i + 60, 0), W / 2, py + 34 * d + i * 15 * d, 9 * d, DIM);
-  // three bins: sure, likely, hunches; numbers only when the record holds them
-  const r = S.replay, c = S.live?.counts;
-  const nums: Array<number | null> = r ? [r.sure, r.likely, r.hunches] : [c?.certain ?? null, c?.probable ?? null, c?.leads ?? null];
-  const by = H * 0.43, bh = H * 0.17, bw = W * 0.27, gap = W * 0.035, bx0 = (W - 3 * bw - 2 * gap) / 2;
-  ["SURE", "LIKELY", "HUNCHES"].forEach((lab, i) => {
-    const X0 = bx0 + i * (bw + gap), a = r ? ease((u - 2 - i * 0.4) / 0.6) : 1, col = i === 0 ? "#ffffff" : i === 1 ? GREEN : AMBER;
-    x.fillStyle = "rgba(0,0,0,.8)"; x.fillRect(X0, by, bw, bh); box(x, X0, by, bw, bh, col, 1.5 * d, 6 * d);
-    T(x, lab, X0 + bw / 2, by + 13 * d, 8 * d, MID); const n = nums[i]; if (n !== null && n !== undefined && a > 0) { x.globalAlpha = a; T(x, String(n), X0 + bw / 2, by + bh * 0.62, 22 * d, col, "center", 10 * d); x.globalAlpha = 1; }
-  });
-  if (S.failing && u > 4.6) {
-    const k = S.still ? 1 : 1 + 1.6 * (1 - ease((u - 4.6) / 0.3)); x.save(); x.translate(W / 2, H * 0.76); x.rotate(-0.12); x.scale(k, k);
-    x.fillStyle = "rgba(0,0,0,.85)"; x.fillRect(-112 * d, -22 * d, 224 * d, 44 * d); box(x, -112 * d, -22 * d, 224 * d, 44 * d, RED, 3 * d, 18 * d); T(x, "FAILING STEP", 0, 1 * d, 22 * d, RED, "center", 14 * d); x.restore();
+  // two judges, each reading the proof alone; a wall between them (neither sees the other's verdict)
+  const jw = W * 0.4, jh = H * 0.25, jy = H * 0.1, reading = u < 3.4 || !r;
+  judge(x, W * 0.07, jy, jw, jh, t, d, 1, reading, 11); judge(x, W * 0.53, jy, jw, jh, t, d, 2, reading, 37);
+  x.strokeStyle = DIM; x.lineWidth = 2 * d; x.setLineDash([4 * d, 4 * d]); x.beginPath(); x.moveTo(W / 2, jy - 4 * d); x.lineTo(W / 2, jy + jh + 4 * d); x.stroke(); x.setLineDash([]);
+  const both = "IT PASSES ONLY IF BOTH AGREE"; T(x, both, W / 2, jy + jh + 16 * d, fitSize(x, both, 10 * d, W * 0.9, 7 * d), GREEN);
+  // three bins (practice only): sure, likely, hunches; numbers only when the record holds them
+  if (practice) {
+    const nums: Array<number | null> = r ? [r.sure, r.likely, r.hunches] : [c?.certain ?? null, c?.probable ?? null, c?.leads ?? null];
+    const by = H * 0.45, bh = H * 0.16, bw = W * 0.27, gap = W * 0.035, bx0 = (W - 3 * bw - 2 * gap) / 2;
+    ["SURE", "LIKELY", "HUNCHES"].forEach((lab, i) => {
+      const X0 = bx0 + i * (bw + gap), a = r ? ease((u - 2 - i * 0.4) / 0.6) : 1, col = i === 0 ? "#ffffff" : i === 1 ? GREEN : AMBER;
+      x.fillStyle = "rgba(0,0,0,.8)"; x.fillRect(X0, by, bw, bh); box(x, X0, by, bw, bh, col, 1.5 * d, 6 * d);
+      T(x, lab, X0 + bw / 2, by + 13 * d, 8 * d, MID); const n = nums[i]; if (n !== null && n !== undefined && a > 0) { x.globalAlpha = a; T(x, String(n), X0 + bw / 2, by + bh * 0.62, 22 * d, col, "center", 10 * d); x.globalAlpha = 1; }
+    });
+  } else {
+    const s2 = "THE COUNTS STAY PRIVATE"; T(x, s2, W / 2, H * 0.55, fitSize(x, s2, 11 * d, W * 0.86, 7 * d), MID);
+  }
+  if (stamp) {
+    // the stamp only from the record: how many proved bugs the judges threw out that night, or the failing step
+    const txt = thrown > 0 ? `${thrown} PROVED ${thrown === 1 ? "BUG" : "BUGS"} THROWN OUT` : "FAILING STEP";
+    const k = S.still ? 1 : 1 + 1.6 * (1 - ease((u - stampAt) / 0.3)), sw = Math.min(W * 0.9, 300 * d), fs = fitSize(x, txt, 18 * d, sw - 16 * d, 9 * d);
+    x.save(); x.translate(W / 2, H * 0.73); x.rotate(-0.1); x.scale(k, k);
+    x.fillStyle = "rgba(0,0,0,.85)"; x.fillRect(-sw / 2, -22 * d, sw, 44 * d); box(x, -sw / 2, -22 * d, sw, 44 * d, RED, 3 * d, 18 * d); T(x, txt, 0, 1 * d, fs, RED, "center", 14 * d); x.restore();
     if (!S.still) for (let q = 0; q < 3; q++) if (Math.random() < 0.4) { x.fillStyle = "rgba(255,42,77,.55)"; x.fillRect(0, Math.random() * H, W, (1 + Math.random() * 5) * d); }
   }
   x.restore();
@@ -297,14 +333,97 @@ const adjust: Scene = (x, W, H, t, u, d, S) => {
 
 export const SCENES: readonly Scene[] = [choose, search, prove, check, lock, mark, learn, adjust];
 
+// ---------- the real-bounty scenes (Scope, Package, Reply, Learn; Choose, Search, Prove and Check are shared)
+const scope: Scene = (x, W, H, t, u, d, S) => {
+  rain(x, W, H, t, AT!, d); dim(x, W, H, 0.76);
+  // the programme's rules being read: three questions, never their answers (those stay in the private report)
+  const pw = W * 0.84, px = (W - pw) / 2, py = H * 0.14, ph = H * 0.56;
+  x.fillStyle = "rgba(0,0,0,.85)"; x.fillRect(px, py, pw, ph); box(x, px, py, pw, ph, GREEN, 2 * d, 8 * d);
+  const head = "THE PROGRAMME'S RULES"; T(x, head, W / 2, py + 18 * d, fitSize(x, head, 11 * d, pw - 16 * d, 7 * d), WHITE);
+  for (let i = 0; i < 5; i++) T(x, decor(Math.floor(pw / (8 * d)), i + 90, 0), W / 2, py + 38 * d + i * 12 * d, 8 * d, DIM);
+  const qs = ["CODE IN SCOPE?", "BUG TYPE PAID?", "KNOWN ALREADY?"], qy = py + 110 * d, step = Math.min(34 * d, (ph - 120 * d) / 3);
+  qs.forEach((q, i) => {
+    const a = ease((u - 0.8 - i * 0.9) / 0.6), on = !S.still && Math.floor(u * 1.4) % 3 === i; x.globalAlpha = a;
+    box(x, px + 14 * d, qy + i * step - 11 * d, pw - 28 * d, 22 * d, on ? WHITE : MID, 1.2 * d, on ? 8 * d : 0);
+    T(x, q, px + 24 * d, qy + i * step, fitSize(x, q, 11 * d, pw - 60 * d, 7 * d), on ? WHITE : GREEN, "left"); x.globalAlpha = 1;
+  });
+  const sy = py + 30 * d + fr(t * 0.5) * (ph - 40 * d); x.fillStyle = "rgba(0,255,102,.35)"; x.fillRect(px + 6 * d, sy, pw - 12 * d, 2 * d);
+};
+
+/** a parcel: a box with a cross strap */
+function parcel(x: X, cx: number, cy: number, s: number, col: string, d: number, glow: number): void {
+  x.fillStyle = "rgba(0,0,0,.85)"; x.fillRect(cx - s / 2, cy - s / 2, s, s * 0.8); box(x, cx - s / 2, cy - s / 2, s, s * 0.8, col, 2 * d, glow);
+  x.strokeStyle = col; x.lineWidth = 1.5 * d; x.beginPath(); x.moveTo(cx, cy - s / 2); x.lineTo(cx, cy + s * 0.3); x.moveTo(cx - s / 2, cy - s * 0.1); x.lineTo(cx + s / 2, cy - s * 0.1); x.stroke();
+}
+const pack: Scene = (x, W, H, t, u, d, S) => {
+  rain(x, W, H, t, AT!, d); dim(x, W, H, 0.78); const p = S.pack, cy = H * 0.42;
+  if (!S.liveReplay && !p?.total) {
+    // the live view while the run writes its packages: lines being written, no count until the record has one
+    const n = Math.min(7, Math.floor(u / 0.6) + 1); for (let i = 0; i < n; i++) T(x, `${i ? "  " : "> "}${decor(10 + ((i * 5) % 11), i + 40, i === n - 1 ? t : 0)}`, W * 0.1, H * 0.22 + i * 18 * d, 10 * d, i === n - 1 ? WHITE : MID, "left");
+    const s1 = "WRITING THE REPORT"; T(x, s1, W / 2, H * 0.66, fitSize(x, s1, 14 * d, W * 0.86, 8 * d), GREEN, "center", 8 * d); return;
+  }
+  if (!p) { const s1 = "NOT READ"; T(x, s1, W / 2, cy, 20 * d, AMBER, "center", 8 * d); return; }
+  if (p.total === 0) { const s1 = "NO PACKAGE"; T(x, s1, W / 2, cy, fitSize(x, s1, 20 * d, W * 0.8, 10 * d), AMBER, "center", 8 * d); return; }
+  const shown = Math.min(p.total, 5), sz = Math.min(64 * d, (W * 0.8) / shown - 10 * d), gap = sz + 10 * d, x0 = W / 2 - ((shown - 1) * gap) / 2;
+  for (let i = 0; i < shown; i++) { const a = ease((u - 0.4 - i * 0.35) / 0.5); if (a <= 0) continue; x.globalAlpha = a; parcel(x, x0 + i * gap, cy - (1 - a) * 30 * d, sz, i < p.ready ? WHITE : GREEN, d, 10 * d); x.globalAlpha = 1; }
+  if (p.total > shown) T(x, `+${p.total - shown} more`, W / 2, cy + sz * 0.55, 9 * d, MID);
+  if (u > 2.2) { const s1 = p.total === 1 ? "1 REPORT PACKAGED" : `${p.total} REPORTS PACKAGED`; T(x, s1, W / 2, H * 0.62, fitSize(x, s1, 16 * d, W * 0.88, 8 * d), WHITE, "center", 12 * d);
+    T(x, "ready to send · for you only", W / 2, H * 0.62 + 20 * d, fitSize(x, "ready to send · for you only", 9 * d, W * 0.88, 6 * d), MID); }
+};
+
+const reply: Scene = (x, W, H, t, u, d, S) => {
+  rain(x, W, H, t, AT!, d); dim(x, W, H, 0.8); const p = S.pack;
+  if (!p) { T(x, "NOT READ", W / 2, H * 0.44, 20 * d, AMBER, "center", 8 * d); return; }
+  if (p.total === 0) { const s1 = "NOTHING SENT"; T(x, s1, W / 2, H * 0.44, fitSize(x, s1, 20 * d, W * 0.8, 10 * d), MID, "center", 8 * d); return; }
+  // the door: shut while nobody has answered; it opens on the recorded words
+  const open = p.replied > 0 || p.rows.some((r) => r.status === "not_sending"), dw = W * 0.62, dh = H * 0.52, dx = (W - dw) / 2, dy = H * 0.1;
+  const o = open ? ease((u - 2.4) / 1.2) : 0;
+  // behind the door: one line per package (the word, and the amount when paid), at most four
+  const rows = p.rows.slice(0, 4), lh = Math.min(30 * d, (dh - 20 * d) / Math.max(1, rows.length));
+  if (o > 0) rows.forEach((r, i) => {
+    const word = r.status === "paid" && r.paid !== null ? `PAID ${usd(r.paid)}` : OUTCOME_WORD[r.status].toUpperCase();
+    const col = r.status === "paid" ? WHITE : r.status === "rejected" ? RED : (REPLIED as readonly string[]).includes(r.status) ? AMBER : MID;
+    T(x, word, W / 2, dy + dh / 2 + (i - (rows.length - 1) / 2) * lh, fitSize(x, word, 18 * d, dw - 16 * d, 8 * d), col, "center", r.status === "paid" ? 16 * d : 6 * d);
+  });
+  const half = (dw / 2) * (1 - o);
+  x.fillStyle = "rgba(0,10,4,.96)"; x.fillRect(dx, dy, half, dh); x.fillRect(dx + dw - half, dy, half, dh);
+  box(x, dx, dy, dw, dh, open && o > 0.5 ? WHITE : GREEN, 2.5 * d, open && o > 0.5 ? 18 * d : 8 * d);
+  if (o < 0.3) {
+    x.globalAlpha = 1 - o / 0.3;
+    // shut: waiting for an answer (days since sent) or not sent yet (days since it was packaged); about to open: an answer is recorded
+    const waiting = p.waiting > 0 && p.replied === 0, label = open ? "AN ANSWER IS RECORDED" : waiting ? "WAITING FOR AN ANSWER" : "NOT SENT YET";
+    T(x, label, W / 2, dy + dh * 0.32, fitSize(x, label, 13 * d, dw - 16 * d, 7 * d), open ? WHITE : GREEN, "center", 6 * d);
+    const days = open ? null : waiting ? p.longestWait : p.rows.map((r) => r.days).filter((v): v is number => v !== null).reduce<number | null>((a, v) => (a === null ? v : Math.max(a, v)), null);
+    if (days !== null) { const big = String(days); T(x, big, W / 2, dy + dh * 0.56, 44 * d, WHITE, "center", 16 * d); T(x, days === 1 ? "DAY" : "DAYS", W / 2, dy + dh * 0.56 + 32 * d, 10 * d, MID); }
+    x.globalAlpha = 1;
+  }
+  const sent = p.waiting + p.closed - p.rows.filter((r) => r.status === "not_sending").length;
+  const foot = [p.ready ? `${p.ready} ready to send` : "", sent > 0 ? `${sent} sent` : "", p.waiting ? `${p.waiting} waiting` : "", p.replied ? `${p.replied} answered` : ""].filter(Boolean).join(" · "); T(x, foot, W / 2, dy + dh + 18 * d, fitSize(x, foot, 10 * d, W * 0.9, 7 * d), MID);
+};
+
+const learnLive: Scene = (x, W, H, t, u, d, S) => {
+  rain(x, W, H, t, AT!, d); dim(x, W, H, 0.8); const p = S.pack;
+  if (!S.liveReplay) { T(x, "TAKING THE LESSON", W / 2, H * 0.45, fitSize(x, "TAKING THE LESSON", 14 * d, W * 0.86, 8 * d), GREEN, "center", 8 * d); return; }
+  if (!p) { T(x, "NOT READ", W / 2, H * 0.44, 20 * d, AMBER, "center", 8 * d); return; }
+  if (p.lessons === 0) { const s1 = p.closed > 0 ? "LESSON NEXT HUNT" : "NO ANSWER YET"; T(x, s1, W / 2, H * 0.44, fitSize(x, s1, 18 * d, W * 0.84, 9 * d), MID, "center", 8 * d); return; }
+  // the report, many lines of glyphs (decoration), folds down to one line; the lesson is kept
+  const k = ease((u - 1.2) / 2), rows = 12, top = H * 0.14, lh = 12 * d * (1 - k) + 0.01, pw = W * 0.8, px = (W - pw) / 2;
+  for (let i = 0; i < rows; i++) { if (i > 0 && k > 0.98) break; const y = top + 20 * d + i * lh; x.globalAlpha = i === 0 ? 1 : 1 - k; T(x, decor(Math.floor(pw / (8 * d)), i + 120, 0), W / 2, y, 8 * d, i === 0 ? WHITE : DIM); }
+  x.globalAlpha = 1; box(x, px, top, pw, 30 * d + (rows - 1) * lh, k > 0.98 ? WHITE : GREEN, 1.5 * d, 6 * d);
+  if (u > 3.2) { const s1 = "LESSON TAKEN"; T(x, s1, W / 2, H * 0.55, fitSize(x, s1, 20 * d, W * 0.86, 9 * d), WHITE, "center", 14 * d); T(x, "report cut down to one line", W / 2, H * 0.55 + 24 * d, 9 * d, MID); }
+  if (u > 5.8) T(x, "NEXT RUN ▶", W / 2, H * 0.8, 16 * d, "#ffffff", "center", 14 * d);
+};
+
+export const LIVE_SCENES: readonly Scene[] = [choose, scope, search, prove, check, pack, reply, learnLive];
+
 /** draws one scene into the inner canvas; false when the canvas cannot draw (no size or no 2D context) */
 export function drawScene(c: HTMLCanvasElement, door: number, t: number, u: number, S: SceneData): boolean {
   const d = fit(c); if (!d) return false; const x = c.getContext("2d"); if (!x || !atl(d)) return false;
   x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.shadowBlur = 0; x.globalCompositeOperation = "source-over";
   x.fillStyle = "#000"; x.fillRect(0, 0, c.width, c.height); // no frame of the previous scene shows through
-  SCENES[door]!(x, c.width, c.height, t, u, d, S); return true;
+  (S.set === "live" ? LIVE_SCENES : SCENES)[door]!(x, c.width, c.height, t, u, d, S); return true;
 }
-export function drawCorridor(c: HTMLCanvasElement, t: number, cam: number, states: DoorState[], failing: number, inside: boolean, still: boolean): boolean {
+export function drawCorridor(c: HTMLCanvasElement, t: number, cam: number, states: DoorState[], failing: number, inside: boolean, still: boolean, labels?: readonly string[]): boolean {
   const d = fit(c); if (!d) return false; const x = c.getContext("2d"); if (!x || !atl(d)) return false;
-  x.setTransform(1, 0, 0, 1, 0, 0); drawOuter(x, c.width, c.height, t, d, cam, states, failing, inside, still); return true;
+  x.setTransform(1, 0, 0, 1, 0, 0); drawOuter(x, c.width, c.height, t, d, cam, states, failing, inside, still, labels); return true;
 }

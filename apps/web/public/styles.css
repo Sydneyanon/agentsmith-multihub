@@ -1176,6 +1176,12 @@ a.rv-card:hover, a.rv-card:focus-visible { border-color: var(--accent); }
 .hf-btn { font: 600 .76rem var(--hf-mono); color: var(--hf-g); background: var(--hf-panel2); border: 1px solid var(--hf-line2); border-radius: 6px; min-height: 40px; padding: 0 12px; cursor: pointer; }
 .hf-btn[hidden] { display: none; }
 .hf-hint { min-width: 0; flex: 1 1 10rem; }
+/* the switch between the last practice run and the last real bounty (replay only, when both exist): one row, two halves */
+.hf-pick { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; min-width: 0; border: 1px solid var(--hf-line2); border-radius: 6px; overflow: hidden; }
+.hf-pick[hidden] { display: none; }
+.hf-pick-b { font: 600 .74rem var(--hf-mono); color: var(--hf-g2); background: #000; border: 0; border-radius: 0; min-height: 40px; padding: 0 8px; cursor: pointer; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hf-pick-b + .hf-pick-b { border-left: 1px solid var(--hf-line2); }
+.hf-pick-b.is-on { background: var(--hf-g); color: #000; }
 .hf button:focus-visible { outline: 2px solid var(--hf-g); outline-offset: 2px; }
 .hf-note { margin: 0; padding: 0 2px; font-family: var(--hf-sans); font-size: .8rem; color: #7fae8f; overflow-wrap: anywhere; }
 .hf-note.is-stale { color: var(--amber); font-weight: 600; } .hf-note[hidden] { display: none; }

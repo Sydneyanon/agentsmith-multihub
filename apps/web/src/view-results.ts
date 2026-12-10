@@ -33,7 +33,9 @@ export interface ResultRun {
 }
 export type Night = Pick<ResultRun, "run_key" | "target" | "mode" | "kind" | "sealed_at" | "graded_at" | "judged_total" | "caught_total" | "lists" | "miss_breakdown">;
 export interface Scorecard { unseen_graded: number; sealed_waiting: number; next_grade_due: string | null; practice_runs: number }
-export interface ResultsData { now: string; installed?: boolean; latest: ResultRun | null; nights: Night[]; scorecard: Scorecard; rule_queue: RuleItem[]; loss_ledger?: LossLedger }
+/** the newest run of each mode in full (servers before the film's two door sets do not send it) */
+export interface LatestByMode { practice: ResultRun | null; live: ResultRun | null }
+export interface ResultsData { now: string; installed?: boolean; latest: ResultRun | null; latest_by_mode?: LatestByMode; nights: Night[]; scorecard: Scorecard; rule_queue: RuleItem[]; loss_ledger?: LossLedger }
 
 export const LISTS: ReadonlyArray<{ key: ListKey; label: string; cls: string }> = [
   { key: "CERTAIN", label: "Certain", cls: "certain" }, { key: "PROBABLE", label: "Probable", cls: "probable" }, { key: "LEADS", label: "Leads", cls: "leads" }];

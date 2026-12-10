@@ -17,7 +17,9 @@ import { link } from "./router.js";
  */
 export type SubmissionStatus = "ready" | "not_sending" | "sent" | "more_info" | "paid" | "duplicate" | "rejected";
 export interface SubmissionRow {
-  package_key: string; programme: string; platform: string; bounty_program_id: string | null; title: string; summary: string; bug_class: string;
+  package_key: string; programme: string; platform: string; bounty_program_id: string | null;
+  /** the run that made it (0058; empty for a package posted without one) */
+  run_key?: string | null; title: string; summary: string; bug_class: string;
   amount_at_risk_usd: number | null; status: SubmissionStatus; sent_on: string | null; platform_ref: string | null; outcome_on: string | null;
   paid_usd: number | null; outcome_reason: string | null; not_sending_reason: string | null; has_report: boolean; has_proof: boolean;
   extracted_at: string | null; reduced_at: string | null; posts: number; created_at: string; updated_at: string; days_waiting: number | null;
