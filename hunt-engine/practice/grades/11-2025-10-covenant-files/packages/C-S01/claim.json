@@ -1,0 +1,13 @@
+{
+ "id": "C-S01",
+ "title": "After a large holder leaves through the full-redeem branch, the ETWAP keeps the old market size and every partial redeem of the next depositors reverts for hours",
+ "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:877-887 (ETWAP update), :1081-1097 (_checkRedeemCap), :384-392 (full redeem skips the cap)",
+ "tier": "judge's call",
+ "carried": true,
+ "carried_why": "flagged by flags-C.json: Proven temporary DoS; can be produced on purpose by one large holder leaving in full. Check whether it can be repeated cheaply to keep a market's redeem path cl",
+ "round": 0,
+ "test_file": "test/review/P2/ProveP2C.t.sol",
+ "test_name": "test_CS01_staleEtwapAfterFullExitBlocksPartialRedeems",
+ "replay_log": "runs/2025-10-covenant-20261210-155007/hunt/prove-2-replay.log",
+ "harm": "added: after a full exit the stale ETWAP freezes all 20 WETH of the next depositors for 13800 s (full, 1% and 10% redeems and both swaps to base revert); temporary, released by waiting"
+}
