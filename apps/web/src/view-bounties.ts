@@ -11,6 +11,7 @@ import { boardTab } from "./view-bounty-board.js";
 import { scoutPanel } from "./view-suggestions.js";
 import { reportsTab } from "./view-hunt-reports.js";
 import { hacksTab } from "./view-hacks.js";
+import { submissionDetailView, submissionsTab, todayLine, type SubmissionList } from "./view-submissions.js";
 
 /**
  * Bounty intelligence, operator side (bearer-protected). Import a URL or pasted text, see exactly what the import did, watch
@@ -23,7 +24,7 @@ type Source = { source_key: string; display_name: string; kind: string; enabled:
   last_check: { outcome: string; started_at: string; listings_extracted: number; programs_added: number; programs_updated: number; observations_unchanged: number; duplicates_matched: number; needs_verification: number; delisted: number; error: string | null; http_status: number | null; pages: number } | null;
   last_attempt?: { outcome: string; started_at: string; finished_at: string | null; http_status: number | null; error: string | null } | null };
 
-export const TABS: Array<[string, string]> = [["priority", "By priority"], ["scout", "Scout (suggested bounties)"], ["reports", "Report"], ["hacks", "Hacks"], ["import", "Import (text, history)"], ["proposals", "Research proposals"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
+export const TABS: Array<[string, string]> = [["priority", "By priority"], ["submissions", "Submissions"], ["scout", "Scout (suggested bounties)"], ["reports", "Report"], ["hacks", "Hacks"], ["import", "Import (text, history)"], ["proposals", "Research proposals"], ["health", "Collection health"], ["coverage", "Research coverage"], ["discovery", "Repository discovery"], ["lifecycle", "Programme lifecycle"], ["duplicates", "Possible duplicates"], ["records", "Records"]];
 
 /** Ordered ladder + side states, with labels and tones. Mirrors apps/api/src/bounties/lifecycle.ts (kept in sync by the counts test). */
 const LIFECYCLE: Array<[string, string, string]> = [
@@ -45,11 +46,12 @@ export function renderBounties(ctx: Ctx, sub: string | undefined, id: string | u
   const body = h("div", {});
   const view = h("div", { class: "view" },
     h("div", { class: "view-head" }, h("h1", {}, "Bounties"), blurb("bounties"), h("p", { class: "muted small" }, "This is steps 1 and 2 of the pipeline (see ", h("a", { href: "#/engine" }, "Engine"), "). ", h("a", { href: "/bounties/", class: "link" }, "Public dashboard ↗"))),
-    tab === "priority" ? h("details", { class: "bb-more" }, h("summary", {}, "More: scout, report, hacks, imports, proposals, collection health, coverage…"),
+    tab === "priority" ? h("details", { class: "bb-more" }, h("summary", {}, "More: submissions, scout, report, hacks, imports, proposals, collection health, coverage…"),
       h("nav", { class: "toolbar", "aria-label": "Bounty sections" }, ...TABS.filter(([k]) => k !== "priority").map(([k, label]) => h("a", { class: "btn", href: link("bounties", k) }, label))))
       : h("nav", { class: "toolbar", "aria-label": "Bounty sections" }, h("a", { class: "btn", href: link("bounties") }, "← By priority"), h("a", { class: "btn btn-primary", href: link("bounties", tab), "aria-current": "page" }, TABS.find(([k]) => k === tab)?.[1] ?? tab)),
     body);
-  if (tab === "priority") body.append(scoutPanel(ctx, true), boardTab(ctx), hacksTab(ctx, true));
+  if (tab === "priority") body.append(submissionsStrip(ctx), scoutPanel(ctx, true), boardTab(ctx), hacksTab(ctx, true));
+  else if (tab === "submissions") body.append(id ? submissionDetailView(ctx, id) : submissionsTab(ctx));
   else if (tab === "scout") body.append(scoutPanel(ctx));
   else if (tab === "reports") body.append(reportsTab(ctx));
   else if (tab === "hacks") body.append(hacksTab(ctx));
@@ -62,6 +64,16 @@ export function renderBounties(ctx: Ctx, sub: string | undefined, id: string | u
   else if (tab === "duplicates") body.append(duplicatesTab(ctx));
   else body.append(id ? recordDetail(ctx, id) : recordsTab(ctx, query));
   return view;
+}
+
+/** By priority: one line that opens Submissions, only when there is a submission (ready to send, waiting or closed) */
+function submissionsStrip(ctx: Ctx): HTMLElement {
+  const box = h("div", { class: "sub-strip" });
+  ctx.api.get<SubmissionList>("/v1/hunts/submissions").then((d) => {
+    const line = d.installed ? todayLine(d.counts) : null;
+    if (line) box.append(h("a", { class: `td-card sub-strip-card${d.counts.ready ? " is-need" : ""}`, href: link("bounties", "submissions") }, h("span", { class: "td-t" }, h("b", {}, line)), h("span", { class: "td-chev", "aria-hidden": "true" }, "›")));
+  }, () => undefined);
+  return box;
 }
 
 function reportView(r: Report): HTMLElement {

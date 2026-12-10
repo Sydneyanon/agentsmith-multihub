@@ -11,6 +11,7 @@ export interface MoreGroup { title: string; links: MoreLink[] }
 
 /** Plain words for the Bounties sub-sections (the tab names stay as they are on that page). */
 const BOUNTY_WHAT: Record<string, string> = {
+  submissions: "Reports from live hunts, ready for you to send yourself; record what the platform answered.",
   scout: "Bounties Grok found on X: approve or reject the ones still waiting.",
   reports: "The same hunt reports as the Hunts tab.",
   hacks: "Recent exploits noted from X, and which bounties they moved up.",

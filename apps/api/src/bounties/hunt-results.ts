@@ -142,10 +142,16 @@ export interface ResultRun {
   tokens: number | null; minutes: number | null; arms: Arm[]; claims: Claim[]; rule_queue: RuleItem[] | null;
   miss_breakdown: MissItem[] | null; coverage: Coverage | null; posts: number; updated_at: string;
 }
-export type Night = Pick<ResultRun, "run_key" | "target" | "mode" | "kind" | "sealed_at" | "graded_at" | "judged_total" | "caught_total" | "lists">;
+/** a night carries its miss breakdown too (counts per stage, never a claim), so Today's film can find the failing step over recent nights */
+export type Night = Pick<ResultRun, "run_key" | "target" | "mode" | "kind" | "sealed_at" | "graded_at" | "judged_total" | "caught_total" | "lists" | "miss_breakdown">;
 export interface Scorecard { unseen_graded: number; sealed_waiting: number; next_grade_due: string | null; practice_runs: number }
 export interface LossLedger { unseen: MissItem[]; practice: MissItem[] }
-export interface HuntResults { now: string; installed: boolean; latest: ResultRun | null; nights: Night[]; scorecard: Scorecard; rule_queue: RuleItem[]; loss_ledger: LossLedger }
+/**
+ * The newest run of each mode in full, so Today's film can replay the last practice run and the last real-bounty run side by side when
+ * the newest run of all is the other mode. A live run here carries no claims (refused at the door), exactly as in `latest`.
+ */
+export interface LatestByMode { practice: ResultRun | null; live: ResultRun | null }
+export interface HuntResults { now: string; installed: boolean; latest: ResultRun | null; latest_by_mode: LatestByMode; nights: Night[]; scorecard: Scorecard; rule_queue: RuleItem[]; loss_ledger: LossLedger }
 
 /**
  * The loss ledger: per-stage sums of miss_breakdown over every GRADED run, unseen and practice apart, in stage order. A stage's label is
@@ -184,8 +190,9 @@ export function buildResults(rows: Array<ResultRun & { id: number }>, now: Date)
   const sorted = [...rows].sort(newest);
   const strip = ({ id: _id, ...r }: ResultRun & { id: number }): ResultRun => r;
   const latest = sorted[0] ? strip(sorted[0]) : null;
-  const nights = sorted.slice(0, NIGHTS_SHOWN).reverse().map((r) => ({ run_key: r.run_key, target: r.target, mode: r.mode, kind: r.kind, sealed_at: r.sealed_at, graded_at: r.graded_at, judged_total: r.judged_total, caught_total: r.caught_total, lists: r.lists }));
-  return { now: now.toISOString(), installed: true, latest, nights, scorecard: scorecard(rows), rule_queue: sorted.find((r) => r.rule_queue !== null)?.rule_queue ?? [], loss_ledger: lossLedger(rows) };
+  const newestOf = (mode: ResultRun["mode"]) => { const r = sorted.find((x) => x.mode === mode); return r ? strip(r) : null; };
+  const nights = sorted.slice(0, NIGHTS_SHOWN).reverse().map((r) => ({ run_key: r.run_key, target: r.target, mode: r.mode, kind: r.kind, sealed_at: r.sealed_at, graded_at: r.graded_at, judged_total: r.judged_total, caught_total: r.caught_total, lists: r.lists, miss_breakdown: r.miss_breakdown }));
+  return { now: now.toISOString(), installed: true, latest, latest_by_mode: { practice: newestOf("practice"), live: newestOf("live") }, nights, scorecard: scorecard(rows), rule_queue: sorted.find((r) => r.rule_queue !== null)?.rule_queue ?? [], loss_ledger: lossLedger(rows) };
 }
 
 // ------------------------------------------------------------------------------------------------ the owner route's query
@@ -204,7 +211,7 @@ export const EMPTY_SCORECARD: Scorecard = { unseen_graded: 0, sealed_waiting: 0,
 
 export async function huntResults(pool: Pool, now = new Date()): Promise<HuntResults> {
   const installed = (await pool.query<{ ok: boolean }>("SELECT to_regclass('public.hunt_results') IS NOT NULL AS ok")).rows[0]?.ok === true;
-  if (!installed) return { now: now.toISOString(), installed: false, latest: null, nights: [], scorecard: { ...EMPTY_SCORECARD }, rule_queue: [], loss_ledger: { unseen: [], practice: [] } };
+  if (!installed) return { now: now.toISOString(), installed: false, latest: null, latest_by_mode: { practice: null, live: null }, nights: [], scorecard: { ...EMPTY_SCORECARD }, rule_queue: [], loss_ledger: { unseen: [], practice: [] } };
   // the newest NIGHTS_SHOWN runs in full, the newest run that carried a rule queue, and the scorecard counts over every run
   const recent = (await pool.query(`SELECT * FROM hunt_results ORDER BY sealed_at DESC, id DESC LIMIT ${NIGHTS_SHOWN}`)).rows.map(shape);
   const out = buildResults(recent, now);

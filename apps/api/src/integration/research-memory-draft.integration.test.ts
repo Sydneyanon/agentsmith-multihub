@@ -95,7 +95,7 @@ describe.skipIf(skipIntegration)("DRAFT T-144 research-memory migration on throw
 
   it("the migration runner never applies the draft (it is outside db/migrations)", async () => {
     const names = (await db.pool.query<{ name: string }>("SELECT name FROM schema_migrations")).rows.map((r) => r.name);
-    expect(names.some((n) => n.startsWith("0009"))).toBe(false); expect(names.length).toBe(27); // 0001-0008, 0011-0017, 0034-0036, 0049, 0050, 0051, 0052, 0053, 0054, 0055, 0056, 0057 (the harness then removes 0051's, 0036's, 0035's and 0034's objects; the ledger keeps their rows)
+    expect(names.some((n) => n.startsWith("0009"))).toBe(false); expect(names.length).toBe(28); // 0001-0008, 0011-0017, 0034-0036, 0049, 0050, 0051, 0052, 0053, 0054, 0055, 0056, 0057, 0058 (the harness then removes 0051's, 0036's, 0035's and 0034's objects; the ledger keeps their rows)
   });
 
   it("leaves every pre-existing record byte-identical and the active-testing scope guard unchanged", async () => {

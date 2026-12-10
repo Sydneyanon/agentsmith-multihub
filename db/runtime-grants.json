@@ -195,6 +195,15 @@
    "INSERT",
    "UPDATE"
   ],
+  "hunt_submission_events": [
+   "SELECT",
+   "INSERT"
+  ],
+  "hunt_submissions": [
+   "SELECT",
+   "INSERT",
+   "UPDATE"
+  ],
   "hypotheses": [
    "SELECT",
    "INSERT",
@@ -360,6 +369,7 @@
   "hunt reports (0054)": "Append-only (SELECT, INSERT): the API stores each new version of a hunt report from the claude-only participant route and reads them for the owner routes; never UPDATE or DELETE (guard triggers refuse both anyway). No function grant: the claim-shape and version checks run in a BEFORE INSERT trigger.",
   "x bounty feed (0055)": "Append-only (SELECT, INSERT) on bounty_x_sightings, bounty_hunt_selections and hack_notes: the API records each 'seen on X' sighting, each owner hunt tick or untick and each hack note from the grok-only participant route; never UPDATE or DELETE (guard triggers refuse both anyway). bounty_suggestions and bounty_programs keep their existing grants (the dismiss step is an UPDATE the 0055 guard allows only once). No function grant: the checks run in triggers.",
   "hunt progress (0056)": "Append-only (SELECT, INSERT): the API stores each live progress event of the nightly hunt from the claude-only participant route and reads them for the owner route GET /v1/hunts/live; never UPDATE or DELETE (guard triggers refuse both anyway). The id is an identity column (sequences_usable). No function grant: the counts check runs in a BEFORE INSERT trigger.",
-  "hunt results (0057)": "hunt_results: SELECT, INSERT, UPDATE: the API stores one row per nightly hunt run from the claude-only participant route (INSERT ... ON CONFLICT (run_key) DO UPDATE: the seal, then the grade) and reads it for the owner route GET /v1/hunts/results; never DELETE (a guard trigger refuses it anyway), and a BEFORE UPDATE trigger keeps run_key, mode, unseen, sealed_at and the first post's record fixed and a graded run graded. hunt_result_posts: append-only (SELECT, INSERT), one row per accepted post, counted by the 200-a-day limit. The ids are identity columns (sequences_usable). No function grant: the checks run in triggers."
+  "hunt results (0057)": "hunt_results: SELECT, INSERT, UPDATE: the API stores one row per nightly hunt run from the claude-only participant route (INSERT ... ON CONFLICT (run_key) DO UPDATE: the seal, then the grade) and reads it for the owner route GET /v1/hunts/results; never DELETE (a guard trigger refuses it anyway), and a BEFORE UPDATE trigger keeps run_key, mode, unseen, sealed_at and the first post's record fixed and a graded run graded. hunt_result_posts: append-only (SELECT, INSERT), one row per accepted post, counted by the 200-a-day limit. The ids are identity columns (sequences_usable). No function grant: the checks run in triggers.",
+  "hunt submissions (0058)": "hunt_submissions: SELECT, INSERT, UPDATE: the API stores a live package from the claude-only participant route (INSERT, or UPDATE of a package still 'ready'), applies the owner's status changes (owner routes /v1/hunts/submissions...) and the worker's acknowledgement (one UPDATE that stores the lesson, sets extracted_at and reduced_at and wipes report_text and proof_text); never DELETE (a guard trigger refuses it anyway), and BEFORE INSERT / BEFORE UPDATE triggers enforce the status flow, closed-is-final and reduce-only-on-acknowledgement. hunt_submission_events: append-only (SELECT, INSERT), the status history and the 50-a-day post count. The ids are identity columns (sequences_usable). No function grant: the checks run in triggers."
  }
 }

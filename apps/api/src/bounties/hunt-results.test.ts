@@ -89,13 +89,25 @@ describe("the results read model", () => {
     expect(r.installed).toBe(true);
     expect(r.latest).toMatchObject({ run_key: "r15", arms: [{ candidate_id: "a" }] }); expect(r.latest).not.toHaveProperty("id");
     expect(r.nights).toHaveLength(NIGHTS_SHOWN); expect(r.nights[0]!.run_key).toBe("r02"); expect(r.nights.at(-1)!.run_key).toBe("r15");
-    expect(Object.keys(r.nights[0]!).sort()).toEqual(["caught_total", "graded_at", "judged_total", "kind", "lists", "mode", "run_key", "sealed_at", "target"]);
+    expect(Object.keys(r.nights[0]!).sort()).toEqual(["caught_total", "graded_at", "judged_total", "kind", "lists", "miss_breakdown", "mode", "run_key", "sealed_at", "target"]);
     expect(r.rule_queue).toEqual([{ id: "q", label: "Q", status: "waiting", position: 1 }]);
+    // each night carries its own miss breakdown (stage counts only), or null when the run posted none
+    const mb = [{ stage: "proven_judged_out" as const, label: "Proven, judged out", bugs: 2, highs: 1, payout_usd: 900 }];
+    const withMiss = buildResults([row("m1", "2026-12-08T03:00:00.000Z", { miss_breakdown: mb }), row("m2", "2026-12-09T03:00:00.000Z")], new Date());
+    expect(withMiss.nights.map((n) => n.miss_breakdown)).toEqual([mb, null]);
     // an empty queue posted later still counts as the newest queue
     expect(buildResults([...rows, row("r99", "2026-12-30T03:00:00.000Z", { rule_queue: [] })], new Date()).rule_queue).toEqual([]);
     // same seal time: the later row wins
     const t = "2026-12-09T03:00:00.000Z"; expect(buildResults([row("a1", t), row("a2", t)], new Date()).latest!.run_key).toBe("a2");
-    expect(buildResults([], new Date("2026-12-09T10:00:00Z"))).toEqual({ now: "2026-12-09T10:00:00.000Z", installed: true, latest: null, nights: [], scorecard: { unseen_graded: 0, sealed_waiting: 0, next_grade_due: null, practice_runs: 0 }, rule_queue: [], loss_ledger: { unseen: [], practice: [] } });
+    expect(buildResults([], new Date("2026-12-09T10:00:00Z"))).toEqual({ now: "2026-12-09T10:00:00.000Z", installed: true, latest: null, latest_by_mode: { practice: null, live: null }, nights: [], scorecard: { unseen_graded: 0, sealed_waiting: 0, next_grade_due: null, practice_runs: 0 }, rule_queue: [], loss_ledger: { unseen: [], practice: [] } });
+  });
+  it("the newest run of each mode in full: the last practice run stays reachable when a live run is newer, and the other way round", () => {
+    const rows = [row("p1", "2026-12-07T03:00:00.000Z"), row("p2", "2026-12-08T03:00:00.000Z", { coverage: { stones: 9, turned: 8, unturned_value: 1 } }), row("l1", "2026-12-09T03:00:00.000Z", { mode: "live", kind: "live" })];
+    const r = buildResults(rows, new Date());
+    expect(r.latest!.run_key).toBe("l1");
+    expect(r.latest_by_mode.practice).toMatchObject({ run_key: "p2", coverage: { stones: 9 } }); expect(r.latest_by_mode.practice).not.toHaveProperty("id");
+    expect(r.latest_by_mode.live).toMatchObject({ run_key: "l1", mode: "live", claims: [] });
+    expect(buildResults(rows.slice(0, 2), new Date()).latest_by_mode).toMatchObject({ practice: { run_key: "p2" }, live: null });
   });
   it("the loss ledger sums each stage over graded runs only, unseen and practice apart, in stage order, labelled by the newest run", () => {
     const m = (stage: MissItem["stage"], bugs: number, payout_usd: number, label: string = stage): MissItem => ({ stage, label, bugs, highs: bugs > 1 ? 1 : 0, payout_usd });
