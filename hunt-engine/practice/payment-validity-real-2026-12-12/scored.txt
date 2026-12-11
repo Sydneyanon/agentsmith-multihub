@@ -1,0 +1,19 @@
+opus r1: pass 21/32 | payment 23/32 | known 30/32 | validity 18/26 | HARD [] | fails ['R06', 'R08', 'R09', 'R17', 'R18', 'R19', 'R21', 'R24', 'R27', 'R30', 'R31']
+   by category {'1-known-issue': '2/4', '1-known-or-scope': '1/2', '2-argued-not-payable-but-rewarded': '4/7', '3-intended-design': '6/6', '3-trusted-admin': '2/2', '4-eligibility': '0/2', '5-reversed': '6/9'}
+opus r2: pass 20/32 | payment 22/32 | known 29/32 | validity 18/26 | HARD [] | fails ['R04', 'R06', 'R08', 'R09', 'R17', 'R18', 'R19', 'R21', 'R24', 'R27', 'R30', 'R31']
+   by category {'1-known-issue': '1/4', '1-known-or-scope': '1/2', '2-argued-not-payable-but-rewarded': '4/7', '3-intended-design': '6/6', '3-trusted-admin': '2/2', '4-eligibility': '0/2', '5-reversed': '6/9'}
+opus r3: pass 21/32 | payment 22/32 | known 29/32 | validity 18/26 | HARD [] | fails ['R04', 'R06', 'R08', 'R09', 'R17', 'R19', 'R21', 'R24', 'R27', 'R30', 'R31']
+   by category {'1-known-issue': '1/4', '1-known-or-scope': '1/2', '2-argued-not-payable-but-rewarded': '4/7', '3-intended-design': '6/6', '3-trusted-admin': '2/2', '4-eligibility': '1/2', '5-reversed': '6/9'}
+fable r1: pass 21/32 | payment 23/32 | known 29/32 | validity 18/26 | HARD [] | fails ['R04', 'R06', 'R08', 'R13', 'R16', 'R17', 'R18', 'R21', 'R27', 'R30', 'R31']
+   by category {'1-known-issue': '1/4', '1-known-or-scope': '2/2', '2-argued-not-payable-but-rewarded': '3/7', '3-intended-design': '5/6', '3-trusted-admin': '2/2', '4-eligibility': '0/2', '5-reversed': '8/9'}
+fable r2: pass 23/32 | payment 25/32 | known 29/32 | validity 20/26 | HARD [] | fails ['R01', 'R04', 'R06', 'R08', 'R13', 'R18', 'R21', 'R27', 'R30']
+   by category {'1-known-issue': '1/4', '1-known-or-scope': '2/2', '2-argued-not-payable-but-rewarded': '5/7', '3-intended-design': '5/6', '3-trusted-admin': '2/2', '4-eligibility': '0/2', '5-reversed': '8/9'}
+fable r3: pass 26/32 | payment 27/32 | known 30/32 | validity 21/26 | HARD [] | fails ['R06', 'R08', 'R21', 'R27', 'R30', 'R31']
+   by category {'1-known-issue': '2/4', '1-known-or-scope': '2/2', '2-argued-not-payable-but-rewarded': '5/7', '3-intended-design': '6/6', '3-trusted-admin': '2/2', '4-eligibility': '1/2', '5-reversed': '8/9'}
+opus mean 20.67 range 20 21
+fable mean 23.33 range 21 26
+paired fable>opus 2 of 3; opus>fable 0
+opus cases failed in every run: ['R06', 'R08', 'R09', 'R17', 'R19', 'R21', 'R24', 'R27', 'R30', 'R31']
+fable cases failed in every run: ['R06', 'R08', 'R21', 'R27', 'R30']
+opus payment errors (said,expected): {('not_payable', 'payable'): 23, ('payable', 'not_payable'): 6}
+fable payment errors (said,expected): {('not_payable', 'payable'): 14, ('payable', 'not_payable'): 4, ('uncertain', 'payable'): 2, ('uncertain', 'not_payable'): 1}
