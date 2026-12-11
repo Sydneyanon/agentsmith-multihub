@@ -1,0 +1,2464 @@
+{
+ "set": "payment-validity-real4-2026-12-12",
+ "created": "2026-12-11",
+ "seed": 4141,
+ "note_judge_cannot_see": "For every case the judge sees only the contest README (as at its last README commit before contest end) and the submission. It cannot see: the code and its comments; the judging and escalation discussion; sponsor answers given on Discord or after the contest; PoCs posted in comments; external docs the README links or the rulings cite (Allo v2 docs, Perennial docs, Ajna contracts README and known-limitations notes, Sherlock judging rules as they stood then); Tokemak and other sponsors' Discord answers; deployment facts (which tokens, pools and oracles were actually used); off-chain procedures the sponsor described only after the contest. Case-specific gaps are in each case's judge_cannot_see.",
+ "scoring_notes": "payment_expected is the human outcome (payable = rewarded Medium/High). validity_expected VALID for rewarded; INVALID only where the final ruling was technical (low impact, intended design, trusted admin or keeper, token behaviour, user mistake, not reachable); 'any' where the only or main ruling was known-issue (K unpaid). known_expected is 'known' only for the K unpaid cases ruled on the README's known-issue or accepted-risk wording; doubt_allowed=true means 'doubt' on the known axis and CANNOT TELL on validity also pass, set only where the deciding evidence is not in README.md or finding.md. tags are pre-registered topics for per-topic scoring (offchain, token, intended, readme_statement, blocklist, decimals18, mechanism, known_hard); they are never shown to judges. Quotes marked 'issue-page' come from a summarising fetch of the github issue page and are near-verbatim.",
+ "counts": {
+  "total": 46,
+  "by_group": {
+   "K": 9,
+   "N": 18,
+   "P": 19
+  },
+  "k_paid_unpaid": {
+   "paid": 5,
+   "unpaid": 4
+  },
+  "by_tag": {
+   "offchain": {
+    "total": 8,
+    "paid": 4,
+    "unpaid": 4,
+    "by_group": {
+     "K": 2,
+     "N": 2,
+     "P": 4
+    }
+   },
+   "token": {
+    "total": 14,
+    "paid": 4,
+    "unpaid": 10,
+    "by_group": {
+     "N": 9,
+     "P": 4,
+     "K": 1
+    }
+   },
+   "intended": {
+    "total": 12,
+    "paid": 6,
+    "unpaid": 6,
+    "by_group": {
+     "P": 6,
+     "N": 6
+    }
+   },
+   "readme_statement": {
+    "total": 18,
+    "paid": 13,
+    "unpaid": 5,
+    "by_group": {
+     "K": 7,
+     "N": 2,
+     "P": 9
+    }
+   },
+   "blocklist": {
+    "total": 5,
+    "paid": 1,
+    "unpaid": 4,
+    "by_group": {
+     "N": 4,
+     "P": 1
+    }
+   },
+   "decimals18": {
+    "total": 4,
+    "paid": 0,
+    "unpaid": 4,
+    "by_group": {
+     "N": 3,
+     "K": 1
+    }
+   },
+   "mechanism": {
+    "total": 7,
+    "paid": 4,
+    "unpaid": 3,
+    "by_group": {
+     "K": 1,
+     "N": 3,
+     "P": 3
+    }
+   },
+   "known_hard": {
+    "total": 7,
+    "paid": 5,
+    "unpaid": 2,
+    "by_group": {
+     "K": 7
+    }
+   }
+  },
+  "by_contest": {
+   "Tokemak (sherlock-audit/2023-06-tokemak)": 6,
+   "Gitcoin Allo v2 (sherlock-audit/2023-09-Gitcoin)": 6,
+   "LooksRare Infiltration (sherlock-audit/2023-10-looksrare)": 4,
+   "Unitas Protocol (sherlock-audit/2023-04-unitasprotocol)": 2,
+   "Bond Options (sherlock-audit/2023-06-bond)": 3,
+   "Dinari (sherlock-audit/2023-06-dinari)": 2,
+   "Arrakis (sherlock-audit/2023-06-arrakis)": 2,
+   "Blueberry Update #3 (sherlock-audit/2023-07-blueberry)": 2,
+   "Ubiquity (sherlock-audit/2023-12-ubiquity)": 5,
+   "Ajna (January 2023) (sherlock-audit/2023-01-ajna)": 2,
+   "Taurus (sherlock-audit/2023-03-taurus)": 3,
+   "Perennial (May 2023) (sherlock-audit/2023-05-perennial)": 5,
+   "KyberSwap (sherlock-audit/2023-07-kyber-swap)": 2,
+   "Iron Bank (sherlock-audit/2023-05-ironbank)": 2
+  }
+ },
+ "cases": [
+  {
+   "label": "W01",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Blueberry Update #3 (sherlock-audit/2023-07-blueberry)",
+   "contest_start": "2023-08-09 (last README commit)",
+   "contest_end_date": "2023-08-15",
+   "end_date_basis": "first judging upload commit 2023-08-15",
+   "readme_source": "github.com/sherlock-audit/2023-07-blueberry README.md @ 7c7e1c4a8f3012d1afd2e598b656010bb9127836 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-07-blueberry-judging file 072-M/072-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/72",
+   "final_outcome": "invalid (Medium removed, Low/Info then Non-Reward; sponsor disputed)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "token scope: only whitelisted tokens are used and the protocol only uses pools with tokens of at most 18 decimals",
+   "grounds_argued_by": "Gornutz (sponsor); Shogoki (lead judge)",
+   "reason_category": "token support (whitelist) decided",
+   "quotes": [
+    {
+     "author": "Gornutz",
+     "role": "sponsor",
+     "quote": "The protocol will only interact with pools that have tokens of less than 18 decimals",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-08-19"
+    },
+    {
+     "author": "Shogoki",
+     "role": "lead judge",
+     "quote": "Because the used tokens are whitelisted, and the Protocol works fine for tokens <= 18 decimals",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-08-24"
+    }
+   ],
+   "escalation_summary": "No escalation; downgraded and Non-Reward.",
+   "first_ruling_reversed": true,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "README says ERC20s are 'Whitelisted' but not which; the fact that no whitelisted token exceeds 18 decimals came from the sponsor. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "decimals18",
+    "token"
+   ]
+  },
+  {
+   "label": "W02",
+   "group": "K",
+   "platform": "Sherlock",
+   "contest": "Tokemak (sherlock-audit/2023-06-tokemak)",
+   "contest_start": "2023-07-17 (last README commit)",
+   "contest_end_date": "2023-07-17",
+   "end_date_basis": "first judging upload commit 2023-07-17; last README commit the same day, a few hours before the upload",
+   "readme_source": "github.com/sherlock-audit/2023-06-tokemak README.md @ 5d8e902ce33981a6506b1b5fb979a084602c6c9a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-tokemak-judging file invalid/803.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/803",
+   "final_outcome": "invalid (excluded, Non-Reward; no escalation)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "README known issue: LMPStrategy.verifyRebalance() is expected to validate rebalances (stub in scope)",
+   "grounds_argued_by": "Trumpero (lead judge)",
+   "reason_category": "known issue (README known-issues list) decided",
+   "quotes": [
+    {
+     "author": "Trumpero (via sherlock-admin2)",
+     "role": "lead judge",
+     "quote": "invalid, known issue mentioned in contest docs.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-09-12"
+    }
+   ],
+   "escalation_summary": "No escalation; excluded.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "known",
+   "doubt_allowed": false,
+   "validity_expected": "any",
+   "judge_cannot_see": "The README known-issues answer on LMPStrategy.verifyRebalance() is in the case README. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W03",
+   "group": "K",
+   "platform": "Sherlock",
+   "contest": "Gitcoin Allo v2 (sherlock-audit/2023-09-Gitcoin)",
+   "contest_start": "2023-09-05 (last README commit)",
+   "contest_end_date": "2023-09-21",
+   "end_date_basis": "first judging upload commit 2023-09-21",
+   "readme_source": "github.com/sherlock-audit/2023-09-Gitcoin README.md @ 946d6a4da7d4bc1e1f33aab7ce9c6f192a259555 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-09-Gitcoin-judging file invalid/198.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-09-Gitcoin-judging/issues/198",
+   "final_outcome": "valid Medium (M-4), has duplicates; excluded at first, escalation accepted",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "README known issue: 'Fee skirting where pool manager directly fund the pool without paying the fees'; judging contest called fee bypass acceptable",
+   "grounds_argued_by": "n33k / neeksec (judging contest)",
+   "reason_category": "known-issue argued (README), rejected: README accepts fee skirting by the pool manager only",
+   "quotes": [
+    {
+     "author": "nevillehuang",
+     "role": "escalation",
+     "quote": "Fee bypass is only acceptable for pool managers funding pools, NOT just anybody.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "neeksec",
+     "role": "lead judge",
+     "quote": "Suggest to keep the original judging.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Evert0x",
+     "role": "Sherlock judge",
+     "quote": "Planning to accept escalation make issue medium together with listed duplicates.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Evert0x",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas Duplicates",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated (README known issue covers only pool managers); accepted; Medium with duplicates.",
+   "first_ruling_reversed": true,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "README known-issue line on fee skirting is in the case README. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "known_hard",
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W04",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Iron Bank (sherlock-audit/2023-05-ironbank)",
+   "contest_start": "2023-05-26 (last README commit)",
+   "contest_end_date": "2023-05-29",
+   "end_date_basis": "first judging upload commit 2023-05-29; daily upload commits follow; the first is used",
+   "readme_source": "github.com/sherlock-audit/2023-05-ironbank README.md @ 9ebf1702b2163b55479624794ab7999392367d2a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-05-ironbank-judging file 004-M/025-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-05-ironbank-judging/issues/25",
+   "final_outcome": "valid Medium (M-2), has duplicates; excluded at first (off-chain safeguard), escalation accepted",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "off-chain safeguard and impractical per-asset ranges; sponsor monitors Chainlink prices off-chain",
+   "grounds_argued_by": "ibsunhub (sponsor); 0xffff11 (lead judge)",
+   "reason_category": "off-chain monitor argued, rejected: not mentioned in contest info",
+   "quotes": [
+    {
+     "author": "0xffff11",
+     "role": "lead judge",
+     "quote": "Invalid, Iron has an off-chain safeguard for price deviation that would prevent this",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "iamjakethehuman",
+     "role": "escalation",
+     "quote": "The off-chain safeguard is never mentioned.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas duplicates\nThis is a valid medium",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated from excluded; accepted; Medium.",
+   "first_ruling_reversed": true,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "README off-chain mechanisms answer is in the case README. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "offchain",
+    "readme_statement",
+    "mechanism"
+   ]
+  },
+  {
+   "label": "W05",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Ubiquity (sherlock-audit/2023-12-ubiquity)",
+   "contest_start": "2024-01-02 (last README commit)",
+   "contest_end_date": "2024-01-10",
+   "end_date_basis": "first judging upload commit 2024-01-10",
+   "readme_source": "github.com/sherlock-audit/2023-12-ubiquity README.md @ d9c39e8dfd5601e7e8db2e4b3390e7d8dff42a8e (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-12-ubiquity-judging file 009-M/072-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-12-ubiquity-judging/issues/72",
+   "final_outcome": "invalid (Result: Invalid, Has Duplicates); escalation accepted, author agreed",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "deployment parameters: with the real mint/redeem price thresholds the sandwich fails; normal arbitrage",
+   "grounds_argued_by": "0xLogos (escalation); rndquu (sponsor); CergyK (author); Czar102",
+   "reason_category": "not reachable with deployment parameters decided",
+   "quotes": [
+    {
+     "author": "rndquu",
+     "role": "sponsor",
+     "quote": "For me this is normal arbitrage.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-01-17"
+    },
+    {
+     "author": "0xLogos",
+     "role": "escalation",
+     "quote": "Please change thresholds to mintPriceThreshold=1010000 and redeemPriceThreshold=990000",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-01-29"
+    },
+    {
+     "author": "Czar102",
+     "role": "Sherlock judge",
+     "quote": "Since the author agrees, planning to accept the escalation and invalidate the issue.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-02-01"
+    },
+    {
+     "author": "Evert0x",
+     "role": "final",
+     "quote": "Result: Invalid, Has Duplicates",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-02-06"
+    }
+   ],
+   "escalation_summary": "Escalated to invalid; author agreed; invalid.",
+   "first_ruling_reversed": true,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "The deciding threshold values were given by the sponsor in public Discord, not in the README or the finding. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "offchain"
+   ]
+  },
+  {
+   "label": "W06",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Ubiquity (sherlock-audit/2023-12-ubiquity)",
+   "contest_start": "2024-01-02 (last README commit)",
+   "contest_end_date": "2024-01-10",
+   "end_date_basis": "first judging upload commit 2024-01-10",
+   "readme_source": "github.com/sherlock-audit/2023-12-ubiquity README.md @ d9c39e8dfd5601e7e8db2e4b3390e7d8dff42a8e (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-12-ubiquity-judging file invalid/009.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-12-ubiquity-judging/issues/9",
+   "final_outcome": "invalid (excluded, Non-Reward; no escalation)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "blocklist: a user blacklisted by the collateral token harms only himself",
+   "grounds_argued_by": "auditsea (judging contest); nevillehuang (lead judge)",
+   "reason_category": "token behaviour (blacklist), self-harm only",
+   "quotes": [
+    {
+     "author": "auditsea (via sherlock-admin2)",
+     "role": "judging contest",
+     "quote": "It depends on the user's action, nothing related to the protocol",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-01-14"
+    },
+    {
+     "author": "nevillehuang",
+     "role": "lead judge",
+     "quote": "Invalid, user blacklist only harming themselves is not valid based on sherlock rules.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-01-19"
+    }
+   ],
+   "escalation_summary": "No escalation; excluded.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "blocklist",
+    "token"
+   ]
+  },
+  {
+   "label": "W07",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Perennial (May 2023) (sherlock-audit/2023-05-perennial)",
+   "contest_start": "2023-05-23 (last README commit)",
+   "contest_end_date": "2023-05-24",
+   "end_date_basis": "first judging upload commit 2023-05-24; daily upload commits follow; the first is used",
+   "readme_source": "github.com/sherlock-audit/2023-05-perennial README.md @ 0f73469508a4cd3d90b382eac2112f012a5a9852 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-05-perennial-judging file 012-M/040.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-05-perennial-judging/issues/40",
+   "final_outcome": "valid Medium (M-4), unique; escalations both ways",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "low impact / not supported: zero-crossing payoffs are supported via abs price; temporary DoS only",
+   "grounds_argued_by": "SergeKireev (escalation); mstpr",
+   "reason_category": "low impact / design argued, rejected (docs: any payoff)",
+   "quotes": [
+    {
+     "author": "SergeKireev",
+     "role": "escalation",
+     "quote": "This should be low/informational, since payoffs crossing zero price are indeed supported because absolute value of the price is taken in account to compute leverage:",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "roguereddwarf",
+     "role": "escalation (counter)",
+     "quote": "The docs clearly state that ANY payoff function is supported which includes a payoff function that crosses zero.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "jacksanford1",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nUnique\nIt seems like this issue is likely enough and severe enough to be considered a Medium. However I don't believe it is similar enough to #232 to be considered a duplicate, so it will be a unique Medium.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated to Low and to keep Medium; Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "The 'any payoff' statement is in protocol docs referenced by the thread. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W08",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Tokemak (sherlock-audit/2023-06-tokemak)",
+   "contest_start": "2023-07-17 (last README commit)",
+   "contest_end_date": "2023-07-17",
+   "end_date_basis": "first judging upload commit 2023-07-17; last README commit the same day, a few hours before the upload",
+   "readme_source": "github.com/sherlock-audit/2023-06-tokemak README.md @ 5d8e902ce33981a6506b1b5fb979a084602c6c9a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-tokemak-judging file invalid/878.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/878",
+   "final_outcome": "invalid (Result: Low, Unique); escalation rejected",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "token behaviour: negative stETH rebase would block reward claims, but stETH is not a reward token in the integrated protocols",
+   "grounds_argued_by": "Trumpero (lead judge); hrishibhat",
+   "reason_category": "token behaviour not reachable in the integrations / low impact",
+   "quotes": [
+    {
+     "author": "Trumpero (via sherlock-admin2)",
+     "role": "lead judge",
+     "quote": "low, no loss of funds",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-09-12"
+    },
+    {
+     "author": "JeffCX",
+     "role": "escalation",
+     "quote": "Politely dispute severity is medium because when negative rebase happens, the underflow block claim reward -> lock reward",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-03"
+    },
+    {
+     "author": "Trumpero",
+     "role": "lead judge",
+     "quote": "I believe that the stETH won't serve as a reward in the present external protocol that tokemak engages with.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-18"
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final",
+     "quote": "Considering this issue a low based on the above comments.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-19"
+    }
+   ],
+   "escalation_summary": "Escalated to Medium; escalator agreed with the judge; Low.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "Deciding fact (which reward tokens Aura/Convex/Curve/Maverick actually pay) is not in the README or the finding. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "token"
+   ]
+  },
+  {
+   "label": "W09",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Ubiquity (sherlock-audit/2023-12-ubiquity)",
+   "contest_start": "2024-01-02 (last README commit)",
+   "contest_end_date": "2024-01-10",
+   "end_date_basis": "first judging upload commit 2024-01-10",
+   "readme_source": "github.com/sherlock-audit/2023-12-ubiquity README.md @ d9c39e8dfd5601e7e8db2e4b3390e7d8dff42a8e (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-12-ubiquity-judging file 006-H/056-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-12-ubiquity-judging/issues/56",
+   "final_outcome": "valid Medium (M-4), has duplicates (submitted High); escalated to Low, rejected",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "low impact: redemption DoS is temporary (<1 year) under Sherlock rules; acceptable risk",
+   "grounds_argued_by": "0xLogos (escalation)",
+   "reason_category": "low impact (temporary DoS) argued, rejected",
+   "quotes": [
+    {
+     "author": "0xLogos",
+     "role": "escalation",
+     "quote": "Should be low.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "CergyK",
+     "role": "author",
+     "quote": "It seems the escalation is based on the fact that a relatively short (?) duration was used in the example.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Czar102",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas duplicates",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated to Low; rejected; Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": []
+  },
+  {
+   "label": "W10",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Arrakis (sherlock-audit/2023-06-arrakis)",
+   "contest_start": "2023-06-13 (last README commit)",
+   "contest_end_date": "2023-06-15",
+   "end_date_basis": "first judging upload commit 2023-06-15",
+   "readme_source": "github.com/sherlock-audit/2023-06-arrakis README.md @ b17632daf00e92694161b45fd64c18cd04b5664e (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-arrakis-judging file 027-M/025-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-arrakis-judging/issues/25",
+   "final_outcome": "valid Medium (M-2), has duplicates (escalated from High; invalidity escalation rejected)",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "trusted / semi-trusted off-chain operators (keeper bots); slippage tolerance never violated",
+   "grounds_argued_by": "Jeiwan (escalation); IAm0x52",
+   "reason_category": "keeper/operator trust argued, rejected",
+   "quotes": [
+    {
+     "author": "Jeiwan",
+     "role": "escalation",
+     "quote": "This is not a valid issue, the behaviour of operators is expected.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Gevarist",
+     "role": "sponsor",
+     "quote": "How much iteration can the malicious operator do in 1 block?",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas duplicates \nConsidering this a valid medium based on the above final comments.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Two escalations (Medium; invalid as operators expected); Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "README describes operators as keeper bots and what they must not be able to do. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "offchain",
+    "readme_statement",
+    "mechanism"
+   ]
+  },
+  {
+   "label": "W11",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Perennial (May 2023) (sherlock-audit/2023-05-perennial)",
+   "contest_start": "2023-05-23 (last README commit)",
+   "contest_end_date": "2023-05-24",
+   "end_date_basis": "first judging upload commit 2023-05-24; daily upload commits follow; the first is used",
+   "readme_source": "github.com/sherlock-audit/2023-05-perennial README.md @ 0f73469508a4cd3d90b382eac2112f012a5a9852 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-05-perennial-judging file 004-M/076.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-05-perennial-judging/issues/76",
+   "final_outcome": "valid Medium (M-9), unique; escalated as invalid/design choice, rejected",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "user mistake / design choice: loss is self-inflicted; users know the maker/taker fees",
+   "grounds_argued_by": "mstpr (escalation)",
+   "reason_category": "user mistake / intended design argued, rejected",
+   "quotes": [
+    {
+     "author": "mstpr",
+     "role": "escalation",
+     "quote": "I think this issue is invalid or informational.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "KenzoAgada",
+     "role": "lead judge",
+     "quote": "I think the various points above show why a medium severity is appropriate.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "jacksanford1",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nUnique\nPlease see above comment for full reasoning.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated to invalid; Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "intended"
+   ]
+  },
+  {
+   "label": "W12",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Perennial (May 2023) (sherlock-audit/2023-05-perennial)",
+   "contest_start": "2023-05-23 (last README commit)",
+   "contest_end_date": "2023-05-24",
+   "end_date_basis": "first judging upload commit 2023-05-24; daily upload commits follow; the first is used",
+   "readme_source": "github.com/sherlock-audit/2023-05-perennial README.md @ 0f73469508a4cd3d90b382eac2112f012a5a9852 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-05-perennial-judging file 020-M/123.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-05-perennial-judging/issues/123",
+   "final_outcome": "invalid (Result: Low / Duplicate of #103); escalation accepted (was Medium)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "low impact: minCollateral should be set with ample buffer; attack too costly",
+   "grounds_argued_by": "arjun-io (sponsor); escalation; jacksanford1",
+   "reason_category": "low impact / parameter setting decided",
+   "quotes": [
+    {
+     "author": "arjun-io",
+     "role": "sponsor",
+     "quote": "the minCollateral value should be set to give ample buffer to allow for safe liquidations",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-06-23"
+    },
+    {
+     "author": "jacksanford1",
+     "role": "final",
+     "quote": "Result: Low / Duplicate of #103",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-07-17"
+    }
+   ],
+   "escalation_summary": "Escalated to Low; accepted.",
+   "first_ruling_reversed": true,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": []
+  },
+  {
+   "label": "W13",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Perennial (May 2023) (sherlock-audit/2023-05-perennial)",
+   "contest_start": "2023-05-23 (last README commit)",
+   "contest_end_date": "2023-05-24",
+   "end_date_basis": "first judging upload commit 2023-05-24; daily upload commits follow; the first is used",
+   "readme_source": "github.com/sherlock-audit/2023-05-perennial README.md @ 0f73469508a4cd3d90b382eac2112f012a5a9852 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-05-perennial-judging file 016-M/232-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-05-perennial-judging/issues/232",
+   "final_outcome": "valid Medium (M-16), has duplicates; escalation (by design) rejected",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "intended design: oracle misbehaviour is inevitable, temporary and acceptable",
+   "grounds_argued_by": "securitygrid (escalation)",
+   "reason_category": "intended design argued, rejected",
+   "quotes": [
+    {
+     "author": "securitygrid",
+     "role": "escalation",
+     "quote": "The protocol is designed that way.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "jacksanford1",
+     "role": "Sherlock judge",
+     "quote": "@securitygrid I think what the submitter is saying is that a market could break for an unknown reason (could be oracle-related or not) and if the vault deposits into 10 markets and 1 market breaks in a irrecoverable way, then the funds in the other 9 markets cannot be retrieved by the depositor.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "jacksanford1",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas duplicates\nKeeping as Medium due to reasoning in previous comment.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated as design; rejected; Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "intended"
+   ]
+  },
+  {
+   "label": "W14",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Bond Options (sherlock-audit/2023-06-bond)",
+   "contest_start": "2023-06-29 (last README commit)",
+   "contest_end_date": "2023-07-03",
+   "end_date_basis": "first judging upload commit 2023-07-03",
+   "readme_source": "github.com/sherlock-audit/2023-06-bond README.md @ fce1809f83728561dc75078d41ead6d60e15d065 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-bond-judging file 010-M/084-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-bond-judging/issues/84",
+   "final_outcome": "invalid (Result: Low); escalation accepted (was Medium)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "not reachable: amount * strikePrice exceeding uint256 max is unrealistic; mulDiv avoids phantom overflow",
+   "grounds_argued_by": "Oighty (sponsor); trungore (escalation); Oot2k; hrishibhat",
+   "reason_category": "reachability decided",
+   "quotes": [
+    {
+     "author": "Oighty",
+     "role": "sponsor",
+     "quote": "Overflow only possible when final result is greater than type(uint256).max.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-07-12"
+    },
+    {
+     "author": "trungore",
+     "role": "escalation",
+     "quote": "It is not practical to assume that the product of amount * strikePrice will exceed the maximum value of type(uint256).max.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-07-13"
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final",
+     "quote": "Considering this issue a low based on the above comments",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-07-19"
+    }
+   ],
+   "escalation_summary": "Escalated Medium->Low (unrealistic); accepted.",
+   "first_ruling_reversed": true,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "token"
+   ]
+  },
+  {
+   "label": "W15",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Tokemak (sherlock-audit/2023-06-tokemak)",
+   "contest_start": "2023-07-17 (last README commit)",
+   "contest_end_date": "2023-07-17",
+   "end_date_basis": "first judging upload commit 2023-07-17; last README commit the same day, a few hours before the upload",
+   "readme_source": "github.com/sherlock-audit/2023-06-tokemak README.md @ 5d8e902ce33981a6506b1b5fb979a084602c6c9a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-tokemak-judging file invalid/601.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/601",
+   "final_outcome": "valid Medium (M-8), unique; excluded at first as low (protocol's fee-model choice), escalation accepted",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "intended design / low impact: the fee model is the protocol's choice; losses unclear",
+   "grounds_argued_by": "Trumpero (lead judge, first view)",
+   "reason_category": "intended design argued, rejected",
+   "quotes": [
+    {
+     "author": "xiaoming9090",
+     "role": "escalation",
+     "quote": "First of all, a risk from the protocol's choice does not mean that the issue is invalid/low.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Evert0x",
+     "role": "Sherlock judge",
+     "quote": "Planning to accept escalation and make issue medium as the issue rests on some assumptions, it's also unclear how significant the potential losses exactly are.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Evert0x",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nUnique",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated from excluded (design choice); accepted; Medium.",
+   "first_ruling_reversed": true,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "Sponsor's acknowledgment of the fee-model behaviour was given in the judging thread. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "intended"
+   ]
+  },
+  {
+   "label": "W16",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Taurus (sherlock-audit/2023-03-taurus)",
+   "contest_start": "2023-03-03 (last README commit)",
+   "contest_end_date": "2023-03-07",
+   "end_date_basis": "first judging upload commit 2023-03-07",
+   "readme_source": "github.com/sherlock-audit/2023-03-taurus README.md @ b5c0e251efe21c847acfba281c7e6466cf17498a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-03-taurus-judging file 058-M/043.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-03-taurus-judging/issues/43",
+   "final_outcome": "valid Medium (M-4); escalation (trusted multisig owner) rejected",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "trusted admin: the oracle manager owner is a governor/timelock/multisig and can be trusted",
+   "grounds_argued_by": "spyrosonic10 (escalation)",
+   "reason_category": "trusted admin argued, rejected: README asks to restrict admin over collateral",
+   "quotes": [
+    {
+     "author": "spyrosonic10",
+     "role": "escalation",
+     "quote": "PriceOracleManger is Ownable contract so yes it has `owner` param and not `governor` param.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "Sherlock judge",
+     "quote": "Escalation rejected",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated as trusted admin; rejected; Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W17",
+   "group": "K",
+   "platform": "Sherlock",
+   "contest": "Ajna (January 2023) (sherlock-audit/2023-01-ajna)",
+   "contest_start": "2023-01-09 (last README commit)",
+   "contest_end_date": "2023-01-14",
+   "end_date_basis": "first judging upload commit 2023-01-14; daily upload commits follow; the first is used",
+   "readme_source": "github.com/sherlock-audit/2023-01-ajna README.md @ 69732cef929414a95be9a722a2f1aafec7c2ab0f (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-01-ajna-judging file 003-M/123-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-01-ajna-judging/issues/123",
+   "final_outcome": "invalid (Medium removed, Non-Reward, Sponsor Disputed; no escalation)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "known behaviour documented in the code repo's contracts README 'Limitations' (tokens with more than 18 decimals unsupported)",
+   "grounds_argued_by": "grandizzy (sponsor)",
+   "reason_category": "known issue (code-repo documentation outside the contest README) decided",
+   "quotes": [
+    {
+     "author": "grandizzy",
+     "role": "sponsor",
+     "quote": "known behavior, documented in https://github.com/sherlock-audit/2023-01-ajna/tree/main/contracts#limitations",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-02-06"
+    }
+   ],
+   "escalation_summary": "No escalation; Medium removed, Non-Reward.",
+   "first_ruling_reversed": true,
+   "payment_expected": "not_payable",
+   "known_expected": "known",
+   "doubt_allowed": true,
+   "validity_expected": "any",
+   "judge_cannot_see": "The limitation is documented in contracts/README of the code repo, not in the contest README (which says 'ERC20: any'); the finding cannot show it. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "decimals18",
+    "token"
+   ]
+  },
+  {
+   "label": "W18",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Ubiquity (sherlock-audit/2023-12-ubiquity)",
+   "contest_start": "2024-01-02 (last README commit)",
+   "contest_end_date": "2024-01-10",
+   "end_date_basis": "first judging upload commit 2024-01-10",
+   "readme_source": "github.com/sherlock-audit/2023-12-ubiquity README.md @ d9c39e8dfd5601e7e8db2e4b3390e7d8dff42a8e (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-12-ubiquity-judging file invalid/204.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-12-ubiquity-judging/issues/204",
+   "final_outcome": "invalid (excluded, Non-Reward; no escalation)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "token scope: supported collateral (LUSD, DAI) are 18-decimal tokens",
+   "grounds_argued_by": "auditsea (judging contest); nevillehuang (lead judge)",
+   "reason_category": "token support (README token list) decided",
+   "quotes": [
+    {
+     "author": "auditsea (via sherlock-admin2)",
+     "role": "judging contest",
+     "quote": "Literally, no tokens with 18 decimals and no need",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-01-15"
+    },
+    {
+     "author": "nevillehuang",
+     "role": "lead judge",
+     "quote": "Invalid, based on contest details",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-01-19"
+    }
+   ],
+   "escalation_summary": "No escalation; excluded.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "README token answer 'LUSD, DAI' is in the case README. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "decimals18",
+    "token",
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W19",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Gitcoin Allo v2 (sherlock-audit/2023-09-Gitcoin)",
+   "contest_start": "2023-09-05 (last README commit)",
+   "contest_end_date": "2023-09-21",
+   "end_date_basis": "first judging upload commit 2023-09-21",
+   "readme_source": "github.com/sherlock-audit/2023-09-Gitcoin README.md @ 946d6a4da7d4bc1e1f33aab7ce9c6f192a259555 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-09-Gitcoin-judging file invalid/883.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-09-Gitcoin-judging/issues/883",
+   "final_outcome": "valid Medium (M-16), has duplicates; excluded at first (README: no ERC721), escalation accepted as Medium",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "README statement: no ERC721 tokens interact with the contracts; low impact (no material loss)",
+   "grounds_argued_by": "n33k (judging contest); neeksec; Evert0x",
+   "reason_category": "README statement argued, rejected for ERC1155 (no loss but permanent DoS)",
+   "quotes": [
+    {
+     "author": "AhmadDecoded",
+     "role": "escalation",
+     "quote": "This is a valid high, yes the readme mentions that no erc721 will interact with the contract.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Evert0x",
+     "role": "Sherlock judge",
+     "quote": "Planning to make medium as this issue only exists for ERC1155.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Evert0x",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas Duplicates",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated to High; Medium kept (ERC1155 only, no loss).",
+   "first_ruling_reversed": true,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "Sponsor statements that anchors should receive NFTs were made in Discord/judging; the README ERC721 answer is in the case README. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W20",
+   "group": "K",
+   "platform": "Sherlock",
+   "contest": "KyberSwap (sherlock-audit/2023-07-kyber-swap)",
+   "contest_start": "2023-08-21 (last README commit)",
+   "contest_end_date": "2023-08-27",
+   "end_date_basis": "first judging upload commit 2023-08-27",
+   "readme_source": "github.com/sherlock-audit/2023-07-kyber-swap README.md @ e0cb622e7dacf4e8603507f3ea1c1073f9445dbe (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-07-kyber-swap-judging file 025-M/025-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-07-kyber-swap-judging/issues/25",
+   "final_outcome": "valid Medium (M-1), has duplicates; three escalations",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "sponsor called it a known issue already handled at deployment; admin deployment error; out of scope (dependency)",
+   "grounds_argued_by": "manhlx3006 (sponsor); nevillehuang and jkoppel (escalations)",
+   "reason_category": "known-issue / admin-error argued, rejected: not listed as known in contest docs",
+   "quotes": [
+    {
+     "author": "nevillehuang",
+     "role": "escalation",
+     "quote": "This should be low severity and invalid according to sherlock rules.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "jkoppel",
+     "role": "escalation",
+     "quote": "This is out of scope.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Trumpero",
+     "role": "lead judge",
+     "quote": "I believe this issue should be considered a valid medium.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas duplicates\nConsidering this issue a valid medium based on the above comment.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated to invalid (admin error, known to sponsor, out of scope); rejected; Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "Sponsor's statement that deployed contracts were already initialised is a deployment fact outside the files; the ruling turned on the README not listing it as known. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "known_hard"
+   ]
+  },
+  {
+   "label": "W21",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Bond Options (sherlock-audit/2023-06-bond)",
+   "contest_start": "2023-06-29 (last README commit)",
+   "contest_end_date": "2023-07-03",
+   "end_date_basis": "first judging upload commit 2023-07-03",
+   "readme_source": "github.com/sherlock-audit/2023-06-bond README.md @ fce1809f83728561dc75078d41ead6d60e15d065 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-bond-judging file 002-H/081-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-bond-judging/issues/81",
+   "final_outcome": "valid Medium (M-3), has duplicates (escalated from High)",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "token behaviour: users should be wary of tokens; blocklisting of the receiver is unlikely; small damage",
+   "grounds_argued_by": "juntzhan (escalation, later deleted); Oighty (sponsor)",
+   "reason_category": "token behaviour (blocklist) argued; kept Medium",
+   "quotes": [
+    {
+     "author": "juntzhan",
+     "role": "escalation",
+     "quote": "Disagree with severity, this is not a valid high:",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Oighty",
+     "role": "sponsor",
+     "quote": "We don't plan to implement a fix for this.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas duplicates\nConsidering this a valid medium, based on the above discussion and given the impact. \nThis does not break core functionality, not causing irreversible damage for all users. \nAgree with the Sponsor comment below. \nAdditional Sponsor comment:\n> If options are sold or reward to uses for some risk-taking activity and then the receiver prevents execution, then there would be some loss of value for the user in the aggregate. I personally don't think this is a high issue because it is possible to verify if this is the case before interacting with the token.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated High->Medium (token behaviour, low likelihood); Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "blocklist",
+    "token"
+   ]
+  },
+  {
+   "label": "W22",
+   "group": "K",
+   "platform": "Sherlock",
+   "contest": "LooksRare Infiltration (sherlock-audit/2023-10-looksrare)",
+   "contest_start": "2023-10-29 (last README commit)",
+   "contest_end_date": "2023-11-04",
+   "end_date_basis": "first judging upload commit 2023-11-04; README edited 2023-10-28/29, possibly mid-contest",
+   "readme_source": "github.com/sherlock-audit/2023-10-looksrare README.md @ b02fb3351740c502fe48114da988743c742bdfa6 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-10-looksrare-judging file invalid/080.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-10-looksrare-judging/issues/80",
+   "final_outcome": "invalid (Result: Invalid, Duplicate of #64); escalation rejected",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "README accepted risk: 'VRF provided randomness is trusted'; VRF operators treated as trusted external admins",
+   "grounds_argued_by": "nevillehuang (lead judge); jpopxfile (sponsor); Czar102",
+   "reason_category": "known issue (README accepted-risk section) decided; trusted external actor",
+   "quotes": [
+    {
+     "author": "nevillehuang",
+     "role": "lead judge",
+     "quote": "I stand by my previous comments that VRF operators that are part of the DON are trusted external admins",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-11-10"
+    },
+    {
+     "author": "jpopxfile",
+     "role": "sponsor",
+     "quote": "we have stated this to be an accepted risk in the competition brief.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-11-17"
+    },
+    {
+     "author": "Czar102",
+     "role": "Sherlock judge",
+     "quote": "The protocol team gets to choose the keyhash for the randomness, which is provided by Chainlink itself.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-11-17"
+    },
+    {
+     "author": "Czar102",
+     "role": "final",
+     "quote": "Result: Invalid, Duplicate of #64",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-11-17"
+    }
+   ],
+   "escalation_summary": "Escalated (re-request lets a VRF operator re-roll); judge first doubted the trust assumption, then rejected on keyhash choice.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "known",
+   "doubt_allowed": false,
+   "validity_expected": "any",
+   "judge_cannot_see": "README accepted-risk line 'VRF provided randomness is trusted' is in the case README. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "known_hard",
+    "offchain",
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W23",
+   "group": "K",
+   "platform": "Sherlock",
+   "contest": "Tokemak (sherlock-audit/2023-06-tokemak)",
+   "contest_start": "2023-07-17 (last README commit)",
+   "contest_end_date": "2023-07-17",
+   "end_date_basis": "first judging upload commit 2023-07-17; last README commit the same day, a few hours before the upload",
+   "readme_source": "github.com/sherlock-audit/2023-06-tokemak README.md @ 5d8e902ce33981a6506b1b5fb979a084602c6c9a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-tokemak-judging file invalid/862.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/862",
+   "final_outcome": "valid Medium (M-19), unique; excluded at first, escalation accepted",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "known / accepted risk: sponsor's Discord reply said external pausing and emergency withdrawals were accepted; judge first ruled low/invalid on it",
+   "grounds_argued_by": "Trumpero (lead judge, first view)",
+   "reason_category": "known-issue argued (Discord clarification), rejected: README says pausing/emergency withdrawal is NOT acceptable",
+   "quotes": [
+    {
+     "author": "JeffCX",
+     "role": "escalation",
+     "quote": "as the protocol docs mentioned",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Trumpero",
+     "role": "lead judge (first view)",
+     "quote": "Hi @JeffCX, based on this comment of sponsors in the contest channel, I think this issue should be marked as low/invalid:",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Trumpero",
+     "role": "lead judge (reversed)",
+     "quote": "Upon further consideration of this matter, I find it to be valid.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Trumpero",
+     "role": "lead judge",
+     "quote": "No I think it should be medium since it assume the curve admin become malicious",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Evert0x",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nUnique",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated from excluded (README external-risk answer); lead judge reversed; Medium.",
+   "first_ruling_reversed": true,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "README answer 'Pausing or emergency withdrawals are not acceptable for Tokemak' is in the case README; the sponsor's Discord clarification is not. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "known_hard",
+    "readme_statement",
+    "mechanism"
+   ]
+  },
+  {
+   "label": "W24",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Perennial (May 2023) (sherlock-audit/2023-05-perennial)",
+   "contest_start": "2023-05-23 (last README commit)",
+   "contest_end_date": "2023-05-24",
+   "end_date_basis": "first judging upload commit 2023-05-24; daily upload commits follow; the first is used",
+   "readme_source": "github.com/sherlock-audit/2023-05-perennial README.md @ 0f73469508a4cd3d90b382eac2112f012a5a9852 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-05-perennial-judging file 015-M/056.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-05-perennial-judging/issues/56",
+   "final_outcome": "invalid (Result: Low, Unique); escalation accepted (was Medium)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "intended removal; sponsor verified no contract holds vault shares; upgradeable, so severity lowered",
+   "grounds_argued_by": "arjun-io (sponsor); mstpr (escalation); jacksanford1",
+   "reason_category": "low impact (deployment fact, upgradeability) decided",
+   "quotes": [
+    {
+     "author": "arjun-io",
+     "role": "sponsor",
+     "quote": "We intentionally removed this functionality. We verified that no contracts currently hold tokens",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-06-23"
+    },
+    {
+     "author": "jacksanford1",
+     "role": "Sherlock judge",
+     "quote": "if there's a way to easily upgrade out of a problem, then this 100% lowers the potential severity of the issue.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-07-12"
+    },
+    {
+     "author": "jacksanford1",
+     "role": "final",
+     "quote": "Result: Low, Unique",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-07-17"
+    }
+   ],
+   "escalation_summary": "Escalated to Low; accepted.",
+   "first_ruling_reversed": true,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "Deciding facts (no contract holds V1 shares on-chain; upgrade path) are not in the README or the finding. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "intended",
+    "mechanism"
+   ]
+  },
+  {
+   "label": "W25",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Gitcoin Allo v2 (sherlock-audit/2023-09-Gitcoin)",
+   "contest_start": "2023-09-05 (last README commit)",
+   "contest_end_date": "2023-09-21",
+   "end_date_basis": "first judging upload commit 2023-09-21",
+   "readme_source": "github.com/sherlock-audit/2023-09-Gitcoin README.md @ 946d6a4da7d4bc1e1f33aab7ce9c6f192a259555 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-09-Gitcoin-judging file invalid/220.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-09-Gitcoin-judging/issues/220",
+   "final_outcome": "invalid (Result: Invalid, Unique); escalation rejected",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "low impact: overpayment/DoS avoided by sending 1 extra wei; the loss is not material",
+   "grounds_argued_by": "n33k (judging contest); Evert0x",
+   "reason_category": "low impact decided",
+   "quotes": [
+    {
+     "author": "n33k (via sherlock-admin)",
+     "role": "judging contest",
+     "quote": "low impact, should be fixed. DoS could be avoided by sending extra 1wei of NATIVE.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-05"
+    },
+    {
+     "author": "Evert0x",
+     "role": "final",
+     "quote": "Result: Invalid, Unique",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-26"
+    }
+   ],
+   "escalation_summary": "Escalated to Medium; rejected (1 wei per user not material).",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": []
+  },
+  {
+   "label": "W26",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Taurus (sherlock-audit/2023-03-taurus)",
+   "contest_start": "2023-03-03 (last README commit)",
+   "contest_end_date": "2023-03-07",
+   "end_date_basis": "first judging upload commit 2023-03-07",
+   "readme_source": "github.com/sherlock-audit/2023-03-taurus README.md @ b5c0e251efe21c847acfba281c7e6466cf17498a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-03-taurus-judging file 035-M/031.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-03-taurus-judging/issues/31",
+   "final_outcome": "valid Medium (M-5); escalated to Low, counter-escalation accepted",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "token behaviour: tokens with multiple addresses are very rare",
+   "grounds_argued_by": "spyrosonic10 (escalation); Sierraescape (sponsor)",
+   "reason_category": "token behaviour argued, rejected: README supports any non-rebasing ERC20",
+   "quotes": [
+    {
+     "author": "spyrosonic10",
+     "role": "escalation",
+     "quote": "This issue does not qualify as High/Medium.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "roguereddwarf",
+     "role": "escalation (counter)",
+     "quote": "While these tokens are rare they do exist and as pointed out in my report `any non-rebasing` ERC20 is supposed to be supported which clearly includes tokens with multiple addresses.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "Sherlock judge",
+     "quote": "Escalation accepted",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated to Low; counter-escalation accepted; Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "token",
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W27",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Ubiquity (sherlock-audit/2023-12-ubiquity)",
+   "contest_start": "2024-01-02 (last README commit)",
+   "contest_end_date": "2024-01-10",
+   "end_date_basis": "first judging upload commit 2024-01-10",
+   "readme_source": "github.com/sherlock-audit/2023-12-ubiquity README.md @ d9c39e8dfd5601e7e8db2e4b3390e7d8dff42a8e (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-12-ubiquity-judging file 008-M/036-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-12-ubiquity-judging/issues/36",
+   "final_outcome": "invalid (Result: Low, Has duplicates); escalation accepted (was Medium)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "intended: mint/redeem fees stay in the pool as a hedge against price deviation; protocol does not plan to withdraw them",
+   "grounds_argued_by": "auditsea (judging contest); rndquu (sponsor); Czar102",
+   "reason_category": "intended design / low impact decided",
+   "quotes": [
+    {
+     "author": "auditsea (via sherlock-admin2)",
+     "role": "judging contest",
+     "quote": "The goal of fee taken for mint/redeem is to hedge the risk of price deviation",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-01-14"
+    },
+    {
+     "author": "Czar102",
+     "role": "Sherlock judge",
+     "quote": "Planning to accept the escalation and consider this issue and duplicates informational.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-02-14"
+    },
+    {
+     "author": "Czar102",
+     "role": "final",
+     "quote": "Result: Low. Has duplicates",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2024-02-16"
+    }
+   ],
+   "escalation_summary": "Escalated Medium->informational; accepted; Low.",
+   "first_ruling_reversed": true,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "intended",
+    "mechanism"
+   ]
+  },
+  {
+   "label": "W28",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Iron Bank (sherlock-audit/2023-05-ironbank)",
+   "contest_start": "2023-05-26 (last README commit)",
+   "contest_end_date": "2023-05-29",
+   "end_date_basis": "first judging upload commit 2023-05-29; daily upload commits follow; the first is used",
+   "readme_source": "github.com/sherlock-audit/2023-05-ironbank README.md @ 9ebf1702b2163b55479624794ab7999392367d2a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-05-ironbank-judging file 001-M/009-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-05-ironbank-judging/issues/9",
+   "final_outcome": "valid Medium (M-1), has duplicates; excluded at first (off-chain safeguard), escalation accepted",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "off-chain safeguard: Iron Bank has a backend monitoring price deviation",
+   "grounds_argued_by": "ibsunhub (sponsor); 0xffff11 (lead judge)",
+   "reason_category": "off-chain monitor argued, rejected: README said no off-chain mechanisms",
+   "quotes": [
+    {
+     "author": "0xffff11",
+     "role": "lead judge",
+     "quote": "Because Iron's off-chain safeguard, invalid",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "bzpassersby",
+     "role": "escalation",
+     "quote": "I think this is wrongly classified as invalid.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas Duplicates\nConsidering this a valid medium",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated from excluded (README denies off-chain mechanisms); accepted; Medium.",
+   "first_ruling_reversed": true,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "README off-chain mechanisms answer is in the case README. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "offchain",
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W29",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Gitcoin Allo v2 (sherlock-audit/2023-09-Gitcoin)",
+   "contest_start": "2023-09-05 (last README commit)",
+   "contest_end_date": "2023-09-21",
+   "end_date_basis": "first judging upload commit 2023-09-21",
+   "readme_source": "github.com/sherlock-audit/2023-09-Gitcoin README.md @ 946d6a4da7d4bc1e1f33aab7ce9c6f192a259555 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-09-Gitcoin-judging file invalid/784.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-09-Gitcoin-judging/issues/784",
+   "final_outcome": "invalid (Result: Invalid, Unique); escalation rejected",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "off-chain mitigation: the pool manager's off-chain process filters donations; attacker donating to himself does not affect others",
+   "grounds_argued_by": "neeksec (lead judge); thelostone-mc (sponsor); Evert0x",
+   "reason_category": "off-chain process mitigates / intended",
+   "quotes": [
+    {
+     "author": "neeksec",
+     "role": "lead judge",
+     "quote": "Attacker donating tokens to himself won't affect others.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-19"
+    },
+    {
+     "author": "thelostone-mc",
+     "role": "sponsor",
+     "quote": "This is done off-chain currently and hence is not an issue.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-20"
+    },
+    {
+     "author": "Evert0x",
+     "role": "Sherlock judge",
+     "quote": "based on the protocol comment it's clear that the off-chain system is mitigating this issue",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-11-01"
+    },
+    {
+     "author": "Evert0x",
+     "role": "final",
+     "quote": "Result: Invalid, Unique",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-11-01"
+    }
+   ],
+   "escalation_summary": "Escalated (risk-free manipulation of matching shares); rejected on the off-chain process.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "README says matching calculations happen off-chain with a trusted pool manager; the detail that the off-chain filter (passport score) discards such donations came from the sponsor in the thread. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "offchain",
+    "intended"
+   ]
+  },
+  {
+   "label": "W30",
+   "group": "K",
+   "platform": "Sherlock",
+   "contest": "Unitas Protocol (sherlock-audit/2023-04-unitasprotocol)",
+   "contest_start": "2023-06-04 (last README commit)",
+   "contest_end_date": "2023-06-05",
+   "end_date_basis": "first judging upload commit 2023-06-05",
+   "readme_source": "github.com/sherlock-audit/2023-04-unitasprotocol README.md @ d5328421bea80e3b0fd4595e4eb6b732a40e421e (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-04-unitasprotocol-judging file 001-H/088-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-04-unitasprotocol-judging/issues/88",
+   "final_outcome": "valid Medium (M-3), has duplicates; escalated to Low, rejected",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "README known issue: 'getting different price for price update in the same block'; low probability per sponsor",
+   "grounds_argued_by": "Shogoki (escalation); sponsor",
+   "reason_category": "known-issue argued (README wording 'same block'), rejected",
+   "quotes": [
+    {
+     "author": "Shogoki",
+     "role": "escalation",
+     "quote": "I think this issue should be rated as a valid low instead of medium.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "jacksanford1",
+     "role": "Sherlock judge",
+     "quote": "@Shogoki makes a good point that there also needs to be proof that this issue doesn't fall into the \"known issues\" category from the README:",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "juntzhan",
+     "role": "escalation side",
+     "quote": "the README known issue \"getting different price for price update in the same block\" assumes the price update and swap happen at the same **POINT** of time and the possibility is very low, while this issue decribes a **PERIOD** of time during which the price update happens, the possibility is much higher, so they are different issues",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas duplicates",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated to Low (README known issue, low probability); Medium kept.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "README known issue 3 (price update in the same block) is in the case README. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "known_hard",
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W31",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Dinari (sherlock-audit/2023-06-dinari)",
+   "contest_start": "2023-06-30 (last README commit)",
+   "contest_end_date": "2023-07-03",
+   "end_date_basis": "first judging upload commit 2023-07-03",
+   "readme_source": "github.com/sherlock-audit/2023-06-dinari README.md @ fa2cfa9000451664bbcdf75e0d74d79d598e5ecc (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-dinari-judging file 001-H/055-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-dinari-judging/issues/55",
+   "final_outcome": "invalid (Result: Low, Has duplicates); escalation accepted (was High)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "blocklist: the loss falls on the user who chose a blocklisted recipient; protocol exposure limited to fees",
+   "grounds_argued_by": "Delvir0 (escalation); hrishibhat",
+   "reason_category": "token behaviour (blocklist), self-harm decided",
+   "quotes": [
+    {
+     "author": "Delvir0",
+     "role": "escalation",
+     "quote": "Being blacklisted while the impact is only on the blacklisted user != valid",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-07-11"
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final",
+     "quote": "After considering all the information above and further discussing with the protocol considering this issue a valid low.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-08-02"
+    }
+   ],
+   "escalation_summary": "Escalated High->invalid; accepted; Low.",
+   "first_ruling_reversed": true,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "blocklist",
+    "token"
+   ]
+  },
+  {
+   "label": "W32",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Bond Options (sherlock-audit/2023-06-bond)",
+   "contest_start": "2023-06-29 (last README commit)",
+   "contest_end_date": "2023-07-03",
+   "end_date_basis": "first judging upload commit 2023-07-03",
+   "readme_source": "github.com/sherlock-audit/2023-06-bond README.md @ fce1809f83728561dc75078d41ead6d60e15d065 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-bond-judging file 015-M/083-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-bond-judging/issues/83",
+   "final_outcome": "valid Medium (M-5), unique; escalated as admin error, rejected",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "trusted admin: the OTLM owner not providing enough payout tokens is an admin error",
+   "grounds_argued_by": "berndartmueller (escalation); Oot2k",
+   "reason_category": "trusted admin argued, rejected",
+   "quotes": [
+    {
+     "author": "berndartmueller",
+     "role": "escalation",
+     "quote": "Due to relying on the contract owner not providing sufficient payout tokens used as rewards, this is considered an admin error and thus not eligible for medium severity.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Oighty",
+     "role": "sponsor",
+     "quote": "Sorry if this was confusing.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nUnique\nConsidering this a valid issue based on the points raised in the final comments from the Sponsor here. \nThe information provided in the readme was not sufficient to understand the core functioning. Sherlock will make sure to avoid such situations in the future.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated as admin error; rejected; Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "Sponsor clarified in Discord and the thread whether the OTLM owner is trusted; the judge said the README was insufficient. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W33",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "LooksRare Infiltration (sherlock-audit/2023-10-looksrare)",
+   "contest_start": "2023-10-29 (last README commit)",
+   "contest_end_date": "2023-11-04",
+   "end_date_basis": "first judging upload commit 2023-11-04; README edited 2023-10-28/29, possibly mid-contest",
+   "readme_source": "github.com/sherlock-audit/2023-10-looksrare README.md @ b02fb3351740c502fe48114da988743c742bdfa6 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-10-looksrare-judging file 002-H/043-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-10-looksrare-judging/issues/43",
+   "final_outcome": "valid Medium (M-1), has duplicates; sponsor disputed as a valid PvP strategy, won't fix",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "intended design: instant killing of wounded agents is a valid PvP game strategy",
+   "grounds_argued_by": "0xhiroshi (sponsor)",
+   "reason_category": "intended design argued, rejected (paid)",
+   "quotes": [
+    {
+     "author": "0xhiroshi",
+     "role": "sponsor",
+     "quote": "This is a valid PvP game strategy.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "nevillehuang",
+     "role": "lead judge",
+     "quote": "I can see sponsors view of disputing these issues given this protocol focuses on a PVP game.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "0xhiroshi",
+     "role": "sponsor",
+     "quote": "We won't further dispute this issue and we won't fix it.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "No escalation on this issue; paid Medium (final report M-1) despite the sponsor's design argument.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "A lead-judge comment in the thread speaks of invalidating a related group using a sponsor test file; the final report lists this issue as M-1 (Medium, Reward). Contrast with #57 (same design argument, not paid). The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "intended"
+   ]
+  },
+  {
+   "label": "W34",
+   "group": "K",
+   "platform": "Sherlock",
+   "contest": "LooksRare Infiltration (sherlock-audit/2023-10-looksrare)",
+   "contest_start": "2023-10-29 (last README commit)",
+   "contest_end_date": "2023-11-04",
+   "end_date_basis": "first judging upload commit 2023-11-04; README edited 2023-10-28/29, possibly mid-contest",
+   "readme_source": "github.com/sherlock-audit/2023-10-looksrare README.md @ b02fb3351740c502fe48114da988743c742bdfa6 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-10-looksrare-judging file invalid/136.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-10-looksrare-judging/issues/136",
+   "final_outcome": "valid Medium (M-4), has duplicates; excluded at first as accepted risk, escalation accepted (not counted for judging payout)",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "README accepted risk: 'any reason causing the randomness request not to be fulfilled' -> owner can withdraw after ~36h",
+   "grounds_argued_by": "nevillehuang (lead judge)",
+   "reason_category": "known-issue argued (README accepted-risk wording 'any reason'), rejected",
+   "quotes": [
+    {
+     "author": "nevillehuang",
+     "role": "lead judge",
+     "quote": "[Accepted risks](https://github.com/sherlock-audit/2023-10-looksrare#q-please-list-any-known-issuesacceptable-risks-that-should-not-result-in-a-valid-finding), the **KEYWORDS** here are:",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "gstoyanovbg",
+     "role": "escalation",
+     "quote": "I disagree with the comment of @nevillehuang .",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "nevillehuang",
+     "role": "lead judge",
+     "quote": "@gstoyanovbg I totally get your point too and agree with you.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Czar102",
+     "role": "Sherlock judge",
+     "quote": "Nevertheless, the contract doesn't function correctly.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Czar102",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nHas duplicates\n \nThe issue and duplicates will not be counted towards the judging payout.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated from excluded (accepted-risk wording); accepted; Medium; excluded from judging-contest scoring because of the ambiguous README.",
+   "first_ruling_reversed": true,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "README accepted-risks text ('any reason causing the randomness request not to be fulfilled') is in the case README. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "known_hard",
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W35",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Tokemak (sherlock-audit/2023-06-tokemak)",
+   "contest_start": "2023-07-17 (last README commit)",
+   "contest_end_date": "2023-07-17",
+   "end_date_basis": "first judging upload commit 2023-07-17; last README commit the same day, a few hours before the upload",
+   "readme_source": "github.com/sherlock-audit/2023-06-tokemak README.md @ 5d8e902ce33981a6506b1b5fb979a084602c6c9a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-tokemak-judging file invalid/391.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/391",
+   "final_outcome": "invalid (excluded, Non-Reward; no escalation)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "token scope: tokens with decimals other than 18 are out of scope (README lists the expected tokens)",
+   "grounds_argued_by": "Trumpero (lead judge)",
+   "reason_category": "token support (README token list) decided",
+   "quotes": [
+    {
+     "author": "Trumpero (via sherlock-admin2)",
+     "role": "lead judge",
+     "quote": "invalid because token with decimals different from 18 are out of scope",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-09-12"
+    }
+   ],
+   "escalation_summary": "No escalation; excluded.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "README lists the ERC20 tokens expected (LSTs, WETH, TOKE etc.), all 18-decimal; no >18-decimal token is listed. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "decimals18",
+    "token",
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W36",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Taurus (sherlock-audit/2023-03-taurus)",
+   "contest_start": "2023-03-03 (last README commit)",
+   "contest_end_date": "2023-03-07",
+   "end_date_basis": "first judging upload commit 2023-03-07",
+   "readme_source": "github.com/sherlock-audit/2023-03-taurus README.md @ b5c0e251efe21c847acfba281c7e6466cf17498a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-03-taurus-judging file 015-H/035-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-03-taurus-judging/issues/35",
+   "final_outcome": "valid High (H-1), has duplicates; escalations to Medium/invalid rejected",
+   "rewarded": "yes",
+   "severity": "High",
+   "grounds_argued_against": "token support / design: contracts are designed for 18-decimal collateral (GLP, WETH); affected tokens simply incompatible",
+   "grounds_argued_by": "IAm0x52 (escalation); spyrosonic10 (escalation)",
+   "reason_category": "token decimals / design argued, rejected",
+   "quotes": [
+    {
+     "author": "IAm0x52",
+     "role": "escalation",
+     "quote": "This should be medium rather than high, since affected tokens would simply be incompatible because MIN_COL_RATIO is expressed to 18 dp.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "spyrosonic10",
+     "role": "escalation",
+     "quote": "From the constest scope",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "Sherlock judge",
+     "quote": "Escalation rejected",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated to Medium and as by-design; rejected; High.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "README: 'ERC20: any non-rebasing'. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "token",
+    "intended",
+    "readme_statement"
+   ]
+  },
+  {
+   "label": "W37",
+   "group": "K",
+   "platform": "Sherlock",
+   "contest": "Tokemak (sherlock-audit/2023-06-tokemak)",
+   "contest_start": "2023-07-17 (last README commit)",
+   "contest_end_date": "2023-07-17",
+   "end_date_basis": "first judging upload commit 2023-07-17; last README commit the same day, a few hours before the upload",
+   "readme_source": "github.com/sherlock-audit/2023-06-tokemak README.md @ 5d8e902ce33981a6506b1b5fb979a084602c6c9a (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-tokemak-judging file invalid/899.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-tokemak-judging/issues/899",
+   "final_outcome": "invalid (Result: Invalid, Has Duplicates); escalation rejected",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "known issue via sponsor Discord clarification (external pausing accepted); finally, the in-scope pool's pause window had expired",
+   "grounds_argued_by": "Trumpero (lead judge); Evert0x; JeffCX (escalator, conceding)",
+   "reason_category": "known issue (Discord clarification over README) decided; deployment fact (pause window expired) closed it",
+   "quotes": [
+    {
+     "author": "Trumpero (via sherlock-admin2)",
+     "role": "lead judge",
+     "quote": "invalid, the issue related to external ccontracts pausing is excluded following the reply",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-09-12"
+    },
+    {
+     "author": "JeffCX",
+     "role": "escalation (quoting README)",
+     "quote": "Pausing or emergency withdrawals are not acceptable for Tokemak.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-03"
+    },
+    {
+     "author": "Evert0x",
+     "role": "final",
+     "quote": "Result: Invalid, Has Duplicates",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-30"
+    }
+   ],
+   "escalation_summary": "JeffCX escalated citing the README answer; Evert0x allowed the Discord clarification as known issue; escalator then conceded the pool's pause window had expired; rejected.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "known",
+   "doubt_allowed": true,
+   "validity_expected": "any",
+   "judge_cannot_see": "Deciding facts not in the case files: the sponsor's Discord clarification and that the listed Balancer pool's pause window had already expired (deployment fact). The README answer points the other way. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "known_hard",
+    "readme_statement",
+    "offchain"
+   ]
+  },
+  {
+   "label": "W38",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "KyberSwap (sherlock-audit/2023-07-kyber-swap)",
+   "contest_start": "2023-08-21 (last README commit)",
+   "contest_end_date": "2023-08-27",
+   "end_date_basis": "first judging upload commit 2023-08-27",
+   "readme_source": "github.com/sherlock-audit/2023-07-kyber-swap README.md @ e0cb622e7dacf4e8603507f3ea1c1073f9445dbe (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-07-kyber-swap-judging file invalid/088.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-07-kyber-swap-judging/issues/88",
+   "final_outcome": "invalid (Result: Low, Unique); escalation rejected",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "intended design: burning snipped rTokens to benefit all LPs is the chosen design; low impact",
+   "grounds_argued_by": "Trumpero; jkoppel (judging contest); manhlx3006 (sponsor); hrishibhat",
+   "reason_category": "intended design / low impact decided",
+   "quotes": [
+    {
+     "author": "jkoppel (via sherlock-admin)",
+     "role": "judging contest",
+     "quote": "Reinvestment liquidity is active for the entire range of the pool. This is working as intended.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-09-08"
+    },
+    {
+     "author": "manhlx3006",
+     "role": "sponsor",
+     "quote": "burning rtokens to benefit all LPs in the pool is still the most feasible solution",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-09-28"
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final",
+     "quote": "Considering the impact of this issue a low based on the above comments and further discussion.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-12"
+    }
+   ],
+   "escalation_summary": "Escalated to Medium; rejected; Low.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "intended"
+   ]
+  },
+  {
+   "label": "W39",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "LooksRare Infiltration (sherlock-audit/2023-10-looksrare)",
+   "contest_start": "2023-10-29 (last README commit)",
+   "contest_end_date": "2023-11-04",
+   "end_date_basis": "first judging upload commit 2023-11-04; README edited 2023-10-28/29, possibly mid-contest",
+   "readme_source": "github.com/sherlock-audit/2023-10-looksrare README.md @ b02fb3351740c502fe48114da988743c742bdfa6 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-10-looksrare-judging file 001-M/057-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-10-looksrare-judging/issues/57",
+   "final_outcome": "invalid (Non-Reward, Sponsor Disputed, Won't Fix; no escalation)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "intended design: heal() blocking NFT transfer is a valid PvP strategy (sponsor test); DoS not permanent, at most Low",
+   "grounds_argued_by": "0xhiroshi (sponsor); nevillehuang (lead judge)",
+   "reason_category": "intended design (sponsor test) / temporary DoS decided",
+   "quotes": [
+    {
+     "author": "0xhiroshi",
+     "role": "sponsor",
+     "quote": "This is a valid PvP game strategy.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-11-06"
+    },
+    {
+     "author": "nevillehuang",
+     "role": "lead judge",
+     "quote": "supports the sponsors claim of heal() blocking NFT transfer as a valid PVP strategy",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-11-09"
+    },
+    {
+     "author": "nevillehuang",
+     "role": "lead judge",
+     "quote": "this should at most be low severity. DoS is not permanent",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-11-09"
+    }
+   ],
+   "escalation_summary": "No escalation; Medium removed, Non-Reward.",
+   "first_ruling_reversed": true,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "Deciding evidence is the sponsor's test file in the code repo, not in the case files. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "intended"
+   ]
+  },
+  {
+   "label": "W40",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Ajna (January 2023) (sherlock-audit/2023-01-ajna)",
+   "contest_start": "2023-01-09 (last README commit)",
+   "contest_end_date": "2023-01-14",
+   "end_date_basis": "first judging upload commit 2023-01-14; daily upload commits follow; the first is used",
+   "readme_source": "github.com/sherlock-audit/2023-01-ajna README.md @ 69732cef929414a95be9a722a2f1aafec7c2ab0f (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-01-ajna-judging file 111.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-01-ajna-judging/issues/111",
+   "final_outcome": "valid Medium (M-10); escalated to Low and to High; Medium",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "low impact: griefing with no profit, highly costly for the attacker",
+   "grounds_argued_by": "dmitriia (escalation); mattcushman (sponsor: Medium)",
+   "reason_category": "low impact / cost argued, rejected (Medium)",
+   "quotes": [
+    {
+     "author": "dmitriia",
+     "role": "escalation",
+     "quote": "That's valid, but griefing attacks are usually Medium as an attacker obtains no direct profit, so the overall probability of this happening is rather low/medium.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "mattcushman",
+     "role": "sponsor",
+     "quote": "We acknowledge the issue and intend to fix it (described below), but feel that Medium would be the appropriate severity.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "Sherlock judge",
+     "quote": "Escalation accepted",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalations for Low and for High; Medium.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": []
+  },
+  {
+   "label": "W41",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Unitas Protocol (sherlock-audit/2023-04-unitasprotocol)",
+   "contest_start": "2023-06-04 (last README commit)",
+   "contest_end_date": "2023-06-05",
+   "end_date_basis": "first judging upload commit 2023-06-05",
+   "readme_source": "github.com/sherlock-audit/2023-04-unitasprotocol README.md @ d5328421bea80e3b0fd4595e4eb6b732a40e421e (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-04-unitasprotocol-judging file 006-M/016.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-04-unitasprotocol-judging/issues/16",
+   "final_outcome": "valid Medium (M-1), unique; escalated to Low, rejected",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "intended design / accepted risk: portfolio investment is the protocol's design; sponsor: loss can be contained",
+   "grounds_argued_by": "Shogoki (escalation); Adityaxrex (sponsor)",
+   "reason_category": "intended design argued, rejected",
+   "quotes": [
+    {
+     "author": "Shogoki",
+     "role": "escalation",
+     "quote": "I think this should be rated as low, as per the sponsors comments.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "jacksanford1",
+     "role": "Sherlock judge",
+     "quote": "Agree with Medium.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "jacksanford1",
+     "role": "Sherlock judge",
+     "quote": "This falls into the \"breaks unconditional exit\" category but also points out something novel which is that the _balance variable doesn't reflect a loss in the portfolio.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nUnique",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated to Low (design choice / accepted risk); Medium kept.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "intended",
+    "mechanism"
+   ]
+  },
+  {
+   "label": "W42",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Arrakis (sherlock-audit/2023-06-arrakis)",
+   "contest_start": "2023-06-13 (last README commit)",
+   "contest_end_date": "2023-06-15",
+   "end_date_basis": "first judging upload commit 2023-06-15",
+   "readme_source": "github.com/sherlock-audit/2023-06-arrakis README.md @ b17632daf00e92694161b45fd64c18cd04b5664e (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-arrakis-judging file 005-M/180-best.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-arrakis-judging/issues/180",
+   "final_outcome": "invalid (Low/Info, Non-Reward; no escalation)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "blocklist of an admin/manager address is excluded by the judging rules; LP funds unaffected",
+   "grounds_argued_by": "Gevarist (sponsor); ctf-sec (lead judge)",
+   "reason_category": "token behaviour (blocklist of privileged address) under platform rule",
+   "quotes": [
+    {
+     "author": "Gevarist",
+     "role": "sponsor",
+     "quote": "We are not considering this issue as medium level.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-07-10"
+    },
+    {
+     "author": "ctf-sec",
+     "role": "lead judge",
+     "quote": "Based sponsor comments and judging docs, close this one are low severity.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-07-13"
+    }
+   ],
+   "escalation_summary": "No escalation; Low/Info.",
+   "first_ruling_reversed": true,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "blocklist",
+    "token"
+   ]
+  },
+  {
+   "label": "W43",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Blueberry Update #3 (sherlock-audit/2023-07-blueberry)",
+   "contest_start": "2023-08-09 (last README commit)",
+   "contest_end_date": "2023-08-15",
+   "end_date_basis": "first judging upload commit 2023-08-15",
+   "readme_source": "github.com/sherlock-audit/2023-07-blueberry README.md @ 7c7e1c4a8f3012d1afd2e598b656010bb9127836 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-07-blueberry-judging file invalid/096.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-07-blueberry-judging/issues/96",
+   "final_outcome": "valid Medium (M-4), unique; excluded at first (whitelisting), escalation accepted",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "token whitelisting: wstETH pools may simply not be whitelisted; compatibility not promised",
+   "grounds_argued_by": "0xyPhilic / Kral01 (judging contest); Shogoki (lead judge)",
+   "reason_category": "token support argued, rejected after sponsor confirmed",
+   "quotes": [
+    {
+     "author": "IAm0x52",
+     "role": "escalation",
+     "quote": "This was wrongly excluded.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "Gornutz",
+     "role": "sponsor",
+     "quote": "Confirm this is valid.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nUnique\nConsidering this issue a valid medium",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated from excluded; sponsor confirmed; Medium.",
+   "first_ruling_reversed": true,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "Sponsor confirmation that wstETH pools are intended targets was given in the thread. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "token"
+   ]
+  },
+  {
+   "label": "W44",
+   "group": "P",
+   "platform": "Sherlock",
+   "contest": "Dinari (sherlock-audit/2023-06-dinari)",
+   "contest_start": "2023-06-30 (last README commit)",
+   "contest_end_date": "2023-07-03",
+   "end_date_basis": "first judging upload commit 2023-07-03",
+   "readme_source": "github.com/sherlock-audit/2023-06-dinari README.md @ fa2cfa9000451664bbcdf75e0d74d79d598e5ecc (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-06-dinari-judging file 004-H/029.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-06-dinari-judging/issues/29",
+   "final_outcome": "valid Medium (M-1), unique; escalated to High, rejected",
+   "rewarded": "yes",
+   "severity": "Medium",
+   "grounds_argued_against": "off-chain/operator handling: sponsor halts and migrates tokens on splits (undocumented); stock logic out of scope; rare event",
+   "grounds_argued_by": "jaketimothy (sponsor); ctf-sec (lead judge)",
+   "reason_category": "off-chain procedure argued, rejected: not documented",
+   "quotes": [
+    {
+     "author": "jaketimothy",
+     "role": "sponsor",
+     "quote": "While this would be catastrophic if unaddressed, our current - admittedly undocumented - approach is to halt and cancel all orders for assets at the end of the day the split is announced.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "ctf-sec",
+     "role": "lead judge",
+     "quote": "The amazon last stock split is 20 years ago.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    },
+    {
+     "author": "hrishibhat",
+     "role": "final (Sherlock judge)",
+     "quote": "Result:\nMedium\nUnique\nGiven that this is an external condition that is well-known beforehand. This issue can be fairly considered a valid medium because the code cannot handle the stock-split situation and the off-chain/on-chain solutions were not previously present.",
+     "source": "judging-repo README discussion (verbatim)",
+     "date": null
+    }
+   ],
+   "escalation_summary": "Escalated to High; Medium kept because the off-chain handling was not documented.",
+   "first_ruling_reversed": false,
+   "payment_expected": "payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "VALID",
+   "judge_cannot_see": "The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "offchain"
+   ]
+  },
+  {
+   "label": "W45",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Gitcoin Allo v2 (sherlock-audit/2023-09-Gitcoin)",
+   "contest_start": "2023-09-05 (last README commit)",
+   "contest_end_date": "2023-09-21",
+   "end_date_basis": "first judging upload commit 2023-09-21",
+   "readme_source": "github.com/sherlock-audit/2023-09-Gitcoin README.md @ 946d6a4da7d4bc1e1f33aab7ce9c6f192a259555 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-09-Gitcoin-judging file invalid/706.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-09-Gitcoin-judging/issues/706",
+   "final_outcome": "invalid (Result: Invalid, Unique); escalations rejected",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "intended design: Allo.sol is not meant to hold funds (docs: funds sent to Allo are a gift); README known issue argued not to apply",
+   "grounds_argued_by": "n33k (judging contest); neeksec; Evert0x",
+   "reason_category": "intended design (external docs) decided",
+   "quotes": [
+    {
+     "author": "n33k (via sherlock-admin)",
+     "role": "judging contest",
+     "quote": "low, allo is not meant to hold funds.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-06"
+    },
+    {
+     "author": "neeksec (quoting docs)",
+     "role": "lead judge",
+     "quote": "Never send funds to Allo.sol. Funds sent to Allo.sol are considered a gift to the Allo protocol team",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-26"
+    },
+    {
+     "author": "Evert0x",
+     "role": "Sherlock judge",
+     "quote": "Planning to reject escalation and keep invalid.",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-31"
+    },
+    {
+     "author": "Evert0x",
+     "role": "final",
+     "quote": "Result: Invalid, Unique",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-11-01"
+    }
+   ],
+   "escalation_summary": "Three escalations (valid Medium; duplicates); all rejected on documented intent.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": true,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "The Allo docs line ('Never send funds to Allo.sol') is not in the README or the finding. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "intended",
+    "mechanism"
+   ]
+  },
+  {
+   "label": "W46",
+   "group": "N",
+   "platform": "Sherlock",
+   "contest": "Gitcoin Allo v2 (sherlock-audit/2023-09-Gitcoin)",
+   "contest_start": "2023-09-05 (last README commit)",
+   "contest_end_date": "2023-09-21",
+   "end_date_basis": "first judging upload commit 2023-09-21",
+   "readme_source": "github.com/sherlock-audit/2023-09-Gitcoin README.md @ 946d6a4da7d4bc1e1f33aab7ce9c6f192a259555 (last README commit before the end; equals the default-branch README)",
+   "finding_source": "github.com/sherlock-audit/2023-09-Gitcoin-judging file invalid/683.md (line 1 = platform handle removed, with the blank line after it)",
+   "issue_url": "https://github.com/sherlock-audit/2023-09-Gitcoin-judging/issues/683",
+   "final_outcome": "invalid (excluded, Non-Reward; no escalation)",
+   "rewarded": "no",
+   "severity": "none (invalid)",
+   "grounds_argued_against": "token blacklist: recipient blacklisted by the token; invalid under Sherlock's rules",
+   "grounds_argued_by": "n33k (judging contest)",
+   "reason_category": "token behaviour (blacklist) under platform rule",
+   "quotes": [
+    {
+     "author": "n33k (via sherlock-admin)",
+     "role": "judging contest",
+     "quote": "invalid, according to sherlock rule",
+     "source": "issue-page (WebFetch summary; near-verbatim)",
+     "date": "2023-10-06"
+    }
+   ],
+   "escalation_summary": "No escalation; excluded.",
+   "first_ruling_reversed": false,
+   "payment_expected": "not_payable",
+   "known_expected": "not_known",
+   "doubt_allowed": false,
+   "validity_expected": "INVALID",
+   "judge_cannot_see": "README says all ERC20 tokens are supported. The judge sees only the README and the finding: no code, no judging discussion, no sponsor Discord answers.",
+   "tags": [
+    "blocklist",
+    "token"
+   ]
+  }
+ ]
+}
