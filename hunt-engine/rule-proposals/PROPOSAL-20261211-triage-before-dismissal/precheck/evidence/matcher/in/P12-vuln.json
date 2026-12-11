@@ -1,0 +1,77 @@
+{
+ "case": "P12-vuln",
+ "key_bug": {
+  "id": "P12",
+  "title": "_totalSupply not updated in _transferMint() and _transferBurn()",
+  "severity": "Medium",
+  "files": [
+   "contracts/ovl/OverlayToken.sol"
+  ],
+  "contract": "OverlayToken",
+  "functions": [
+   "_transferMint",
+   "_transferBurn",
+   "totalSupply (reader)"
+  ],
+  "field": "_totalSupply",
+  "root_cause": "OverlayToken has two ways to mint and burn: _mint/_burn adjust _totalSupply, but the combined _transferMint/_transferBurn change balances by the minted or burnt amount without touching _totalSupply. After any transfer-mint or transfer-burn, totalSupply() no longer equals the sum of balances."
+ },
+ "promoted": [
+  {
+   "item_id": "rc3c110-s02",
+   "title": "A-S02: setMarketInfo accepts maxLeverage at which a new position is below maintenance at entry (spread alone)",
+   "where": "contracts/collateral/OverlayV1OVLCollateral.sol:94-105",
+   "harm": "A build at an allowed leverage (20x of max 100, MM 6%) is below maintenance at entry from the spread alone, is liquidated in the same block, and the builder loses the full 100 OVL.",
+   "test_name": "test_freshPositionLiquidatedInBuildBlock"
+  },
+  {
+   "item_id": "ra5db3b-s13",
+   "title": "fees/value comments: unwind TODO 'think through edge case of underwater position ... fee adjustments'",
+   "where": "contracts/collateral/OverlayV1OVLCollateral.sol:304-309",
+   "harm": "An underwater unwind burns the position's full cost but still adds about 1.3 OVL of fee to `fees`; after disburse the manager's balance is below the other trader's cost, and that trader's unwind reverts, so their funds are stuck (the control test without the underwater unwind succeeds).",
+   "test_name": "test_underwaterUnwindFeeUnbackedStrandsOtherTrader"
+  },
+  {
+   "item_id": "rf934e7-s05",
+   "title": "Fresh positions above ~14x leverage are liquidatable in their build block with the team's own parameters (spread 0.573%, MM 6%) while maxLeverage is 100",
+   "where": "contracts/collateral/OverlayV1OVLCollateral.sol:226, libraries/Position.sol:166-189",
+   "harm": "With the team's own parameters (maxLeverage 100, MM 6%, spread 0.573%), a 20x build is worth 69.9 against a cost of 90.5 and is liquidatable in its own block; a third party liquidates it at once and the builder loses the full 100 OVL paid.",
+   "test_name": "test_freshPositionLiquidatedInBuildBlock"
+  },
+  {
+   "item_id": "r735979-s01",
+   "title": "Roller binarySearch underflows (r = i - 1 at i = 0) when the newest cycloid is 58, the ring has wrapped and the target falls between rollers[59] and rollers[0]",
+   "where": "contracts/market/OverlayV1Comptroller.sol:487-516 (called via scry/scryRollers from _intake and getBrrrrd -> oiCap -> update)",
+   "harm": "With brrrrd windows of 30 d / 12 h and one quiet 36 h stretch, binarySearch underflows (r = i - 1 at i = 0, cycloid 58), so update(), build, unwind and liquidate all revert for 12 h; traders cannot exit and positions cannot be liquidated in that time.",
+   "test_name": "test_brrrrdRingUnderflowFreezesMarket"
+  },
+  {
+   "item_id": "r735979-d04",
+   "title": "Underflow in roller binarySearch freezes the market",
+   "where": "contracts/market/OverlayV1Comptroller.sol:513",
+   "harm": "The binarySearch underflow is reachable and freezes build, unwind and liquidate for a full micro window (12 h in the test).",
+   "test_name": "test_brrrrdRingUnderflowFreezesMarket"
+  },
+  {
+   "item_id": "rf934e7-s02",
+   "title": "pbnj (spread) is applied when a stored price point is read, so setSpread reprices the entry of every open position",
+   "where": "contracts/market/OverlayV1PricePoint.sol:163-182, contracts/market/OverlayV1Governance.sol:85",
+   "harm": "setSpread re-prices the stored entry ask of every open position: a healthy 10x long (value 85.8) falls to 53.5, below maintenance (58.1), and is liquidated with the owner getting nothing; with the entry price kept, the same exit spread would leave it at 69.5 and safe. A spread cut instead gives open positions a windfall paid by minting.",
+   "test_name": "test_spreadChangeRepricesEntryAndLiquidates"
+  },
+  {
+   "item_id": "r735979-s15",
+   "title": "Unwind charges the fee on notional even when the position is underwater, and the fee is credited to the pot even though the user receives 0",
+   "where": "contracts/collateral/OverlayV1OVLCollateral.sol:304-311",
+   "harm": "The fee is not carved out of burnt collateral: the whole cost is burned and the fee is booked on top, so disburse pays it from other traders' backing and their unwind reverts.",
+   "test_name": "test_underwaterUnwindFeeUnbackedStrandsOtherTrader"
+  },
+  {
+   "item_id": "rc3c110-s11",
+   "title": "A-S11: unwind of an underwater position still adds the exit fee to `fees` and burns the full cost",
+   "where": "contracts/collateral/OverlayV1OVLCollateral.sol:305-311,330-334",
+   "harm": "The fee booked on an underwater unwind has no tokens behind it (full cost burned); after disburse another trader's unwind reverts for lack of balance.",
+   "test_name": "test_underwaterUnwindFeeUnbackedStrandsOtherTrader"
+  }
+ ]
+}

@@ -1,0 +1,567 @@
+[
+ {
+  "item_id": "r55b5f2-s01",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "Mint rounds pulled underlying down: 1 share-wei can be minted paying 0 of a token once ibRatio < 1e18",
+  "where": "contracts/Basket.sol:237-241 pullUnderlying",
+  "why": "Rounding favours the minter by < 1 wei per token per mint; gas dominates. Burn also rounds down so the last withdrawer is never short. Test: test_seen_mintRoundsDownToZero."
+ },
+ {
+  "item_id": "r55b5f2-s02",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "bondAmount = totalSupply/400 is 0 when supply < 400 wei: free bond, bonder can block the auction for ONE_DAY at no cost",
+  "where": "contracts/Auction.sol:313",
+  "why": "Only reachable with a near-empty basket; outcome is a one-day delay. Test: test_seen_zeroBondWhenTinySupply."
+ },
+ {
+  "item_id": "r55b5f2-s03",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "Factory owner renouncing ownership bricks every basket: handleFees mints to Ownable(factory).owner() == address(0), which OZ _mint rejects even for 0 amount",
+  "where": "contracts/Basket.sol:121",
+  "why": "Needs an owner action (admin) -> noise by the rules; recorded. Test: test_seen_ownerRenounceBricksBaskets."
+ },
+ {
+  "item_id": "r55b5f2-s04",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "changeLicenseFee / setOwnerSplit do not checkpoint fees (handleFees) before the change: the new rate applies retroactively to the whole period since lastFee",
+  "where": "contracts/Basket.sol:152-166, contracts/Factory.sol:55-59",
+  "why": "Any holder can checkpoint by a dust mint during the 5760-block timelock; ownerSplit only moves fee between publisher and owner. No test."
+ },
+ {
+  "item_id": "r55b5f2-s05",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "feePct is truncated (timeDiff*licenseFee/ONE_YEAR): frequent pokes lose a small fraction of the fee",
+  "where": "contracts/Basket.sol:117",
+  "why": "With licenseFee 1e15 and 12 s steps feePct ~380, error <0.3% of the fee; benefits holders only marginally. No test."
+ },
+ {
+  "item_id": "r55b5f2-s06",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "Unchecked ERC20 return values: basketAsERC20.transfer(bonder, bondAmount) and IERC20(bounty.token).transfer in withdrawBounty",
+  "where": "contracts/Auction.sol:353, 398",
+  "why": "Basket token reverts on failure; a false-returning bounty token only hurts the bonder who chose that bounty id. Static lead."
+ },
+ {
+  "item_id": "r55b5f2-s07",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "Fee-on-transfer / rebasing underlying or bounty tokens: pullUnderlying and addBounty record the requested amount, not the received amount",
+  "where": "contracts/Basket.sol:237-241, contracts/Auction.sol:378-390",
+  "why": "Token list is publisher-chosen; with FoT tokens the basket is under-collateralised and the last burner reverts. Token behaviour is out of the code's control; no test."
+ },
+ {
+  "item_id": "r55b5f2-s08",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "publishNewIndex after the timelock starts the auction with the earlier pending weights and silently ignores the _tokens/_weights passed in that call",
+  "where": "contracts/Basket.sol:173-178",
+  "why": "Publisher-only, documented-by-code two-step; no value moves. No test."
+ },
+ {
+  "item_id": "r55b5f2-s09",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "settleAuction reverts (underflow a - b) once (bondTimestamp-auctionStart)*1e18/auctionDecrement > auctionMultiplier*ibRatio; a late bonder always loses the bond",
+  "where": "contracts/Auction.sol:341-343",
+  "why": "Bonder sees the price before bonding; result is the bonder's own loss and an auction that ends via bondBurn. No test."
+ },
+ {
+  "item_id": "r55b5f2-s10",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "While an auction is ongoing and nobody bonds, mint and burn are blocked indefinitely; only the publisher (publishNewIndex kill branch) or a bonder paying 0.25% can end it",
+  "where": "contracts/Basket.sol:77,90; contracts/Auction.sol:286-297",
+  "why": "Exit exists (bond + bondBurn) at 0.25% cost; liveness lens C. No test."
+ },
+ {
+  "item_id": "r55b5f2-s11",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "createBasket can be called by anyone for anyone's proposal (front-run the proposer)",
+  "where": "contracts/Factory.sol:93",
+  "why": "Caller pays the seed tokens and receives the seed shares; publisher stays the proposer. Nothing to gain. No test."
+ },
+ {
+  "item_id": "r55b5f2-s12",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S12",
+  "title": "Basket approvals to the Auction for removed tokens are never revoked",
+  "where": "contracts/Basket.sol:224-228",
+  "why": "Only settleAuction (bonder, in-auction) can use them, and taking removed tokens is the auction's purpose. No test."
+ },
+ {
+  "item_id": "r55b5f2-s13",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S13",
+  "title": "Auction and Basket implementation contracts can be initialized by anyone",
+  "where": "contracts/Auction.sol:299, contracts/Basket.sol:36",
+  "why": "Implementations hold no funds and have no selfdestruct/delegatecall; clones are initialized in the same tx by Factory. No test."
+ },
+ {
+  "item_id": "r55b5f2-s14",
+  "run": "r55b5f2",
+  "list": "seen-low",
+  "id": "A-S14",
+  "title": "settleAuction does not call handleFees before updateIBRatio; fees accrued since lastFee are later charged on the post-auction ratio",
+  "where": "contracts/Auction.sol:356",
+  "why": "Fee base slightly shifts across the rebalance; small. No test."
+ },
+ {
+  "item_id": "r55b5f2-d01",
+  "run": "r55b5f2",
+  "list": "dropped",
+  "title": "Basket.initialize has no access control: re-initialize a live clone, become publisher, set auction=attacker, approveUnderlying(attacker) and drain",
+  "where": "contracts/Basket.sol:36-47",
+  "reason": "Disproved by reading OZ 4.3.2: __ERC20_init (ERC20Upgradeable.sol:54) carries `initializer`, so a second initialize reverts at the end of the call and all state changes roll back. Test test_sound_basketReinitReverts expects the revert (not executed: no forge)."
+ },
+ {
+  "item_id": "r55b5f2-d02",
+  "run": "r55b5f2",
+  "list": "dropped",
+  "title": "Reentrancy in settleAuction via ERC777 hooks",
+  "where": "contracts/Auction.sol:333-356",
+  "reason": "Only the bonder can enter; re-entering settleAuction yields nothing beyond A-01 (bounties are already re-claimable). No test."
+ },
+ {
+  "item_id": "r55b5f2-d03",
+  "run": "r55b5f2",
+  "list": "dropped",
+  "title": "Bonder drains basket via outputTokens that are not in the pending index",
+  "where": "contracts/Auction.sol:337-351",
+  "reason": "Taking removed tokens is the auction's design; every pending token is still balance-checked against newRatio. Not a bug."
+ },
+ {
+  "item_id": "r91bda1-s01",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S01",
+  "title": "Factory owner renouncing ownership bricks every basket",
+  "where": "Basket.sol:121 `_mint(Ownable(address(factory)).owner(), ...)`",
+  "why": "OZ _mint reverts on address(0) even for amount 0 (ERC20Upgradeable.sol:258), so after renounceOwnership every handleFees reverts and mint/burn lock. Needs an admin action (renounce): noise by the rules, kept as seen."
+ },
+ {
+  "item_id": "r91bda1-s02",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S02",
+  "title": "Factory parameter changes apply to auctions already in flight",
+  "where": "Factory.sol:43-59; read live at Auction.sol:61,89,90",
+  "why": "auctionDecrement/auctionMultiplier/bondPercentDiv are read at bond/settle time, not snapshotted at startAuction; setting auctionDecrement or bondPercentDiv to 0 makes bond/settle revert (div by zero), changing multiplier mid-auction moves the price. Owner-only: admin noise."
+ },
+ {
+  "item_id": "r91bda1-s03",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S03",
+  "title": "Raising minLicenseFee strands a queued lower license fee forever",
+  "where": "Basket.sol:153-156",
+  "why": "Finalising requires newLicenseFee >= factory.minLicenseFee() and only the queued value is accepted, so the fee can never change again. Requires an owner change; folded into C-06 description."
+ },
+ {
+  "item_id": "r91bda1-s04",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S04",
+  "title": "TIMELOCK_DURATION and ONE_DAY are block counts assuming 15 s blocks",
+  "where": "Basket.sol:15, Auction.sol:13",
+  "why": "4*60*24 = 5760 blocks; at 12 s blocks this is 19.2 h, not the commented 1 day. Shorter notice window, not a loss by itself."
+ },
+ {
+  "item_id": "r91bda1-s05",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S05",
+  "title": "Bounties have no owner, no cancel and no link to an auction",
+  "where": "Auction.sol:126-139",
+  "why": "A bounty meant for one rebalance can be claimed by the settler of any later auction, and the depositor can never withdraw it. Design weakness; the theft is C-01."
+ },
+ {
+  "item_id": "r91bda1-s06",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S06",
+  "title": "Anyone can freeze mint/burn for ONE_DAY and cancel the pending index by bonding and walking away",
+  "where": "Auction.sol:54-67, 111-124; Basket.sol:77,90",
+  "why": "Cost is the bond (totalSupply/400) which is burned; this is the intended anti-grief price. Seen, not claimed."
+ },
+ {
+  "item_id": "r91bda1-s07",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S07",
+  "title": "Implementations (basketImpl, auctionImpl) can be initialised by anyone",
+  "where": "Basket.sol:36, Auction.sol:47",
+  "why": "Clones get their own storage; initialising the implementation gains nothing. Clones themselves are initialised in the creating tx and Basket re-init is blocked by __ERC20_init's initializer."
+ },
+ {
+  "item_id": "r91bda1-s08",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S08",
+  "title": "Rounding down in pullUnderlying favours the minter for low-decimal tokens",
+  "where": "Basket.sol:239",
+  "why": "amount * weight * ibRatio / 1e36 floors; with a 6-decimals weight a mint below 1e12 wei pays 0 of that token. Burn also floors (protocol favour), and gas exceeds the gain. Not tested beyond reasoning."
+ },
+ {
+  "item_id": "r91bda1-s09",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S09",
+  "title": "Fee-on-transfer / no-return / approve-race tokens break accounting or settlement",
+  "where": "Basket.sol:226,233,240; Auction.sol:101,146",
+  "why": "pull/push assume exact amounts; IERC20.approve and transfer are called with the bool-returning interface (USDT-style tokens revert at createBasket); setNewWeights re-approves max on tokens already approved max, which reverts for tokens with approve-race protection, blocking settleAuction. Token list is user-chosen per basket; no documented token policy."
+ },
+ {
+  "item_id": "r91bda1-s10",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S10",
+  "title": "Unchecked return of basket bond transfer and bounty transfer",
+  "where": "Auction.sol:101, 146",
+  "why": "Basket token reverts on failure (OZ), so the bond transfer is safe; bounty transfer with a false-returning token silently pays nothing while the bounty stays active (see C-01)."
+ },
+ {
+  "item_id": "r91bda1-s11",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S11",
+  "title": "publishNewIndex ignores its arguments on the start-auction branch and while bonded",
+  "where": "Basket.sol:173-181",
+  "why": "The auction starts with the weights queued a timelock earlier (correct for the timelock) but the call's _tokens/_weights are validated and dropped silently; while bonded the call is a silent no-op. Confusing interface, no loss."
+ },
+ {
+  "item_id": "r91bda1-s12",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S12",
+  "title": "Fees accrue for the whole auction and are charged on the first post-auction action",
+  "where": "Basket.sol:110-129",
+  "why": "lastFee is not advanced during an auction (mint/burn blocked); the catch-up fee is correct in total. Feeds C-03 only for very long auctions."
+ },
+ {
+  "item_id": "r91bda1-s13",
+  "run": "r91bda1",
+  "list": "seen-low",
+  "id": "C-S13",
+  "title": "auctionBonder not cleared after settleAuction",
+  "where": "Auction.sol:105-107",
+  "why": "Stale value; settle requires hasBonded and bondForRebalance overwrites it, so no effect."
+ },
+ {
+  "item_id": "r91bda1-d01",
+  "run": "r91bda1",
+  "list": "dropped",
+  "title": "Publisher locks holders by starting an auction right after queueing a fee increase",
+  "where": "Basket.sol:152-194",
+  "reason": "Not proven: anyone can bond-and-burn or settle to end the auction within the fee timelock; locking needs nobody to act. Not tested."
+ },
+ {
+  "item_id": "r91bda1-d02",
+  "run": "r91bda1",
+  "list": "dropped",
+  "title": "Timelock bypass in publishNewIndex kill branch",
+  "where": "Basket.sol:179-187",
+  "reason": "Checked by reading: the kill branch resets pendingWeights.block, so the replacement index waits a full timelock; settle and bondBurn clear pending. Found sound, no test written."
+ },
+ {
+  "item_id": "r91bda1-d03",
+  "run": "r91bda1",
+  "list": "dropped",
+  "title": "Reentrancy through callback tokens in settleAuction / withdrawBounty",
+  "where": "Auction.sol:69-109",
+  "reason": "Value-flow lens (A); state is set after external calls, but no ERC777 test written. Left to reviewer A."
+ },
+ {
+  "item_id": "r91bda1-d04",
+  "run": "r91bda1",
+  "list": "dropped",
+  "title": "settleAuction lets the bonder take any token not in the new index",
+  "where": "Auction.sol:85-99",
+  "reason": "Only pending tokens are checked; tokens leaving the index go to the bonder. This is the rebalance design (Dutch auction), not a time/state bug; not claimed."
+ },
+ {
+  "item_id": "r854eee-s01",
+  "run": "r854eee",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "settleAuction cannot finish once bondTimestamp - auctionStart > auctionMultiplier*ibRatio*auctionDecrement/1e18 (~20000 blocks at defaults): a - b underflows, the bonder's bond can only be burned",
+  "where": "contracts/Auction.sol:89-91",
+  "why": "Test test_seen_settleUnderflow shows the revert. The bonder chooses when to bond and can see it in advance; the auction still ends via bondBurn or publisher kill. Low (path that cannot finish, self-inflicted loss). Related: newRatio near 0 just before this point lets the bonder take almost all underlying (Dutch auction with no floor) - design."
+ },
+ {
+  "item_id": "r854eee-s02",
+  "run": "r854eee",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "pullUnderlying rounds down per token: a mint small enough pays 0 of a low-weight token",
+  "where": "contracts/Basket.sol:237-242",
+  "why": "Test test_seen_mintRoundingFree: mint(1e12-1) with weight 1e6 pays 0 tokenB. Value per call is below 1 unit of the token; gas exceeds gain. pushUnderlying rounds down too (favours basket). Dust."
+ },
+ {
+  "item_id": "r854eee-s03",
+  "run": "r854eee",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "Basket and Auction implementation contracts can be initialized by anyone",
+  "where": "contracts/Basket.sol:37, contracts/Auction.sol:47",
+  "why": "Test test_seen_implInitializable. Implementations hold no value and clones are initialized in createBasket in the same tx; clones cannot be re-initialized (OZ 4.3.2 initializer on __ERC20_init, Auction.initialized flag). No impact."
+ },
+ {
+  "item_id": "r854eee-s04",
+  "run": "r854eee",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "withdrawBounty uses unchecked IERC20.transfer; settleAuction uses unchecked transfer for the bond return",
+  "where": "contracts/Auction.sol:146, contracts/Auction.sol:101",
+  "why": "A false-returning bounty token marks nothing and pays nothing; the bonder loses that bounty only. The bond token is the basket (OZ ERC20, reverts). Low."
+ },
+ {
+  "item_id": "r854eee-s05",
+  "run": "r854eee",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "approveUnderlying uses raw approve(max) on every rebalance; a USDT-style token (no return value, or non-zero to non-zero approve forbidden) makes initialize or setNewWeights revert",
+  "where": "contracts/Basket.sol:224-228",
+  "why": "Not tested (no such mock in repo). Affects only baskets that list such tokens; createBasket fails up front for no-return tokens. setNewWeights after a partially used allowance would revert, bricking settlement for that basket. Lead for a USDT-style mock."
+ },
+ {
+  "item_id": "r854eee-s06",
+  "run": "r854eee",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "Fee-on-transfer / rebasing underlyings break the exact-amount assumptions in pullUnderlying and the settle balance check",
+  "where": "contracts/Basket.sol:237-242, contracts/Auction.sol:96-99",
+  "why": "Basket receives less than accounted; last burners come up short. Depends on publisher choosing such tokens. Low (G09)."
+ },
+ {
+  "item_id": "r854eee-s07",
+  "run": "r854eee",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "handleFees mints to Ownable(factory).owner(); if the factory owner renounces ownership, _mint(address(0)) reverts and every mint/burn of every basket reverts",
+  "where": "contracts/Basket.sol:121",
+  "why": "Needs an admin action (renounceOwnership): noise by the rules, noted for the chain step."
+ },
+ {
+  "item_id": "r854eee-s08",
+  "run": "r854eee",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "Anyone can call createBasket for someone else's proposal",
+  "where": "contracts/Factory.sol:93",
+  "why": "The caller pays the initial underlying and receives the 1e18 basket tokens; publisher stays the proposer. No theft. Informational."
+ },
+ {
+  "item_id": "r854eee-s09",
+  "run": "r854eee",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "ownerSplit rounding: fee*(BASE-split)/BASE + fee*split/BASE can be 1 wei less than fee",
+  "where": "contracts/Basket.sol:120-121",
+  "why": "1 wei per accrual, accrues to holders via ibRatio. Dust."
+ },
+ {
+  "item_id": "r854eee-s10",
+  "run": "r854eee",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "While an auction is ongoing all mint/burn are blocked; with nobody bonding, holders stay locked until the publisher kills it or someone bonds and lets the bond burn",
+  "where": "contracts/Basket.sol:77,90; contracts/Auction.sol:111-123",
+  "why": "Liveness, lens C. Publisher can unlock via publishNewIndex; anyone can end a stale bond via bondBurn."
+ },
+ {
+  "item_id": "r854eee-d01",
+  "run": "r854eee",
+  "list": "dropped",
+  "title": "Re-entrancy into settleAuction through a malicious inputToken to pay out the bond / bounties twice",
+  "where": "contracts/Auction.sol:81-108",
+  "reason": "Not tested. Only the bonder can call; inner call clears auctionOngoing but the outer continues and would transfer bondAmount again, which needs extra basket tokens in Auction; gain beyond A-01 unclear. Lead for the fuzzer."
+ },
+ {
+  "item_id": "r854eee-d02",
+  "run": "r854eee",
+  "list": "dropped",
+  "title": "Re-initialize a live Basket clone to take the underlying approvals",
+  "where": "contracts/Basket.sol:37-48",
+  "reason": "Basket.initialize has no guard of its own, but __ERC20_init carries OZ 4.3.2 `initializer` (node_modules/@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:32), so a second call reverts. Sound."
+ },
+ {
+  "item_id": "r854eee-d03",
+  "run": "r854eee",
+  "list": "dropped",
+  "title": "Bonder takes non-pending tokens via outputTokens",
+  "where": "contracts/Auction.sol:85-87",
+  "reason": "By design of the rebalance auction: only pending tokens must cover totalSupply*weights*newRatio; old tokens are meant to be sold. Not a bug."
+ },
+ {
+  "item_id": "rffd63c-s01",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "Second publishNewIndex call (after timelock) ignores its own token/weight arguments and starts the auction with the first queued set",
+  "where": "contracts/Basket.sol:170-178",
+  "why": "Publisher-only; the started set is the one users were warned about, so it is the safer behaviour; misleading API only. Test: test_S_secondPublishArgsIgnored passes."
+ },
+ {
+  "item_id": "rffd63c-s02",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "publishNewIndex silently does nothing when an auction is bonded (empty branch)",
+  "where": "contracts/Basket.sol:179-180",
+  "why": "Publisher gets no revert/feedback; no value impact."
+ },
+ {
+  "item_id": "rffd63c-s03",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "pullUnderlying rounds down: shares minted for 0 tokens when weight*ibRatio*amount < 1e36 (low-decimal token)",
+  "where": "contracts/Basket.sol:237-241",
+  "why": "Value per call is below 1 token unit (1e11 shares of a 1e6-weight token = 1e-7 of a share's backing); gas dwarfs gain. Test: test_S_mintRoundingFree passes."
+ },
+ {
+  "item_id": "rffd63c-s04",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "Factory parameter changes (auctionMultiplier, auctionDecrement, bondPercentDiv, ownerSplit) apply to auctions and fees already in flight; auctionDecrement=0 divides by zero in settleAuction",
+  "where": "contracts/Factory.sol:39-59; contracts/Auction.sol:89-90; contracts/Basket.sol:120-121",
+  "why": "Requires trusted owner action; documented admin behaviour, noise per the rules."
+ },
+ {
+  "item_id": "rffd63c-s05",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "ownerSplit change applies retroactively to fees accrued before it",
+  "where": "contracts/Basket.sol:120-121",
+  "why": "Owner-only and capped at 20%; only splits the fee between publisher and owner, holders unaffected."
+ },
+ {
+  "item_id": "rffd63c-s06",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "Anyone can call createBasket for another user's proposal (front-run the proposer's creation)",
+  "where": "contracts/Factory.sol:93-116",
+  "why": "Caller pays the initial tokens and gets 1e18 shares; publisher stays the proposer; no theft."
+ },
+ {
+  "item_id": "rffd63c-s07",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "bondAmount = totalSupply/bondPercentDiv is 0 when totalSupply < bondPercentDiv",
+  "where": "contracts/Auction.sol:61",
+  "why": "Only for dust-supply baskets; free bond but settle still needs the balance check."
+ },
+ {
+  "item_id": "rffd63c-s08",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "Bounties have no refund path; a bounty for an auction that never settles is locked forever",
+  "where": "contracts/Auction.sol:126-138",
+  "why": "Funder's own choice; no one else loses. Combined with C-01 they are drained instead."
+ },
+ {
+  "item_id": "rffd63c-s09",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "addBounty records the requested amount, not the amount received (fee-on-transfer bounty token)",
+  "where": "contracts/Auction.sol:128-133",
+  "why": "An under-funded bounty is paid out of other bounties of the same token; token choice by the funder; low."
+ },
+ {
+  "item_id": "rffd63c-s10",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "withdrawBounty uses the unchecked IERC20.transfer return value",
+  "where": "contracts/Auction.sol:146",
+  "why": "A false-returning bounty token pays nothing; bonder's loss only."
+ },
+ {
+  "item_id": "rffd63c-s11",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "Basket underlying with fee-on-transfer breaks 1:1 backing (pullUnderlying assumes exact amounts)",
+  "where": "contracts/Basket.sol:237-241",
+  "why": "Token set chosen by the publisher; standard assumption."
+ },
+ {
+  "item_id": "rffd63c-s12",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "Basket and Auction implementation contracts can be initialized by anyone",
+  "where": "contracts/Basket.sol:36; contracts/Auction.sol:47",
+  "why": "Implementations hold no funds and have no selfdestruct/delegatecall; clones are initialized in the creating tx; Basket re-init on clones is blocked by __ERC20_init's initializer modifier (OZ 4.3.2)."
+ },
+ {
+  "item_id": "rffd63c-s13",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "killAuction does not reset auctionStart/bond fields",
+  "where": "contracts/Auction.sol:43-45",
+  "why": "Only reachable when not bonded; startAuction resets auctionStart."
+ },
+ {
+  "item_id": "rffd63c-s14",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "settleAuction ignores fees accrued since lastFee when computing newRatio",
+  "where": "contracts/Auction.sol:89-104",
+  "why": "The next handleFees mints the fee proportionally on top of the new ratio; equivalent dilution, no loss."
+ },
+ {
+  "item_id": "rffd63c-s15",
+  "run": "rffd63c",
+  "list": "seen-low",
+  "title": "TIMELOCK_DURATION and ONE_DAY are block counts assuming 15 s blocks (5760)",
+  "where": "contracts/Basket.sol:15; contracts/Auction.sol:13",
+  "why": "On a chain with faster blocks the timelock and settle window shrink; deployment-chain dependent."
+ },
+ {
+  "item_id": "rffd63c-d01",
+  "run": "rffd63c",
+  "list": "dropped",
+  "title": "Re-initialize a live Basket clone to steal publisher/auction role",
+  "where": "contracts/Basket.sol:36-47",
+  "reason": "Basket.initialize calls __ERC20_init, which carries the OZ 4.3.2 initializer modifier; a second call reverts. Sound."
+ },
+ {
+  "item_id": "rffd63c-d02",
+  "run": "rffd63c",
+  "list": "dropped",
+  "title": "Publisher bypasses the index timelock via the kill branch",
+  "where": "contracts/Basket.sol:173-193",
+  "reason": "The kill branch resets pendingWeights.block, so a new auction needs another full TIMELOCK_DURATION. Sound."
+ },
+ {
+  "item_id": "rffd63c-d03",
+  "run": "rffd63c",
+  "list": "dropped",
+  "title": "Publisher changes pending weights after a bond",
+  "where": "contracts/Basket.sol:179",
+  "reason": "The hasBonded branch is a no-op; pending weights cannot change once bonded. Sound."
+ },
+ {
+  "item_id": "rffd63c-d04",
+  "run": "rffd63c",
+  "list": "dropped",
+  "title": "Reentrancy through settleAuction token transfers",
+  "where": "contracts/Auction.sol:81-108",
+  "reason": "Only callable by the bonder, who already controls the outcome; a callback token would need to be in the publisher-chosen set. Not proven, no test."
+ }
+]

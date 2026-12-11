@@ -1,0 +1,595 @@
+[
+ {
+  "item_id": "rcc1ef3-s01",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "Genesis creation/approval can be blocked by creating the pair first and donating 1 wei",
+  "where": "GenesisPoolManager.depositNativeToken / approveGenesisPool (balanceOf(pair) == 0 checks); PairFactory.createPair is permissionless",
+  "why": "Variant of A-02 with the same root cause (pair emptiness checked by balance). Here governance can work around it by using the other stable/volatile flavour or skim is impossible for sync'd reserves; impact is delay of a not-yet-funded pool, no user funds locked. Not separately tested; A-02 test shows the 1-wei + sync mechanics."
+ },
+ {
+  "item_id": "rcc1ef3-s02",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "RouterV2._swap ignores the `to` argument and pays routes[i].receiver; swapExactTokensForTokens pays input to user-supplied routes[0].pair but swaps on pairFor(...)",
+  "where": "RouterV2._swap, swapExactTokensForTokens, swapExactTokensForETH",
+  "why": "All inputs are the caller's own; a wrong route only hurts the caller. Tokens stranded in the router by a mis-set receiver can be taken by anyone via UNSAFE_swapExactTokensForTokens (caller-chosen amounts) with a concentrated hop: router normally holds nothing."
+ },
+ {
+  "item_id": "rcc1ef3-s03",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "GenesisPool.deductAmount rounds the deposit deduction down",
+  "where": "GenesisPool.deductAmount: userAmount = totalDeposits * gaugeTokenAmount / (liquidity/2)",
+  "why": "When liquidity/2 > totalDeposits (e.g. 6-decimal funding token), withdrawing fewer than (liquidity/2)/totalDeposits LP wei deducts 0 deposits; gain per call is below one funding-token unit, far below gas."
+ },
+ {
+  "item_id": "rcc1ef3-s04",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "Genesis depositors (not token owner) have no maturity lock in GaugeV2",
+  "where": "GaugeV2._depositsForGenesis sets maturityTime only for _tokenOwner; _withdraw checks maturityTime[msg.sender]",
+  "why": "Docs only state the owner maturity; may be intended. No value lost by others."
+ },
+ {
+  "item_id": "rcc1ef3-s05",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "GaugeV2.emergencyWithdraw / emergencyWithdrawAmount skip gaugeRewarder.onReward and updateReward",
+  "where": "GaugeV2.sol emergencyWithdraw, emergencyWithdrawAmount",
+  "why": "Needs emergency mode (admin action first). Afterwards the extra rewarder keeps the user's old amount and keeps accruing on a phantom balance."
+ },
+ {
+  "item_id": "rcc1ef3-s06",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "Bribe.recoverERC20AndUpdateData reduces tokenRewardsPerEpoch at active_period()+WEEK while rewards are stored at epochStart(block.timestamp)",
+  "where": "Bribes.sol recoverERC20AndUpdateData",
+  "why": "Owner-only; underflows (reverts) or leaves the epoch entry inconsistent. Admin path."
+ },
+ {
+  "item_id": "rcc1ef3-s07",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "Bribe rewards of an epoch with zero vote supply are stuck forever",
+  "where": "Bribe.earned uses max(supply,1); no rollover",
+  "why": "Inherited ve(3,3) behaviour; only when nobody votes the pool."
+ },
+ {
+  "item_id": "rcc1ef3-s08",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "GaugeCL.getReward claims from the gauge's farming balance, not the owner's",
+  "where": "GaugeCL.getReward: farmingCenter.collectRewards credits rewards[owner]; farmingCenter.claimReward pulls rewards[msg.sender=gauge]",
+  "why": "Checked against vendored FarmingCenter.sol:111-121. Owner still gets rewards credited and can claim from FarmingCenter directly; collectRewards also needs the gauge approved for the NFT. Functional, no loss."
+ },
+ {
+  "item_id": "rcc1ef3-s09",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "GaugeManager distribution uses live VoterV3.weights for gauge shares but totalWeight at notify time",
+  "where": "GaugeManager.notifyRewardAmount / _updateForAfterDistribution",
+  "why": "Votes and pokes are blocked for the first NO_VOTING_WINDOW of each epoch; only an issue if distribution of some gauges is delayed past that window by the keeper."
+ },
+ {
+  "item_id": "rcc1ef3-s10",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "VotingEscrow.merge of a normal lock into an smNFT burns BLACK but leaves `supply` unchanged",
+  "where": "VotingEscrow.merge",
+  "why": "Bookkeeping only; supply is not used for payouts in scope that I found."
+ },
+ {
+  "item_id": "rcc1ef3-s11",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "RewardsDistributor.claim / claim_many revert for voted locks during the first NO_VOTING_WINDOW of an epoch",
+  "where": "RewardsDistributor.claim -> VotingEscrow.deposit_for -> VoterV3.poke reverts 'DW'",
+  "why": "Temporary; claims succeed later in the epoch."
+ },
+ {
+  "item_id": "rcc1ef3-s12",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S13",
+  "title": "GaugeFactoryCL calls a 4-argument createEternalFarming (with deployer); the vendored AlgebraEternalFarming has 3 arguments",
+  "where": "GaugeFactoryCL.sol:82 vs node_modules/@cryptoalgebra/integral-farming/contracts/farmings/AlgebraEternalFarming.sol:125-129",
+  "why": "Cannot check: depends on a custom Algebra farming deployment not in the repo. If the deployed farming matched the vendored copy, every CL gauge creation would revert. Missing fact: deployed farming ABI."
+ },
+ {
+  "item_id": "rcc1ef3-s13",
+  "run": "rcc1ef3",
+  "list": "seen-low",
+  "id": "A-S12",
+  "title": "Tests need FOUNDRY_TEST=test/reviewA",
+  "where": "workspace/foundry.toml sets test = 'test-forge-none'",
+  "why": "Without the env var `forge test --match-path 'test/reviewA/*'` compiles but finds no tests. Tooling note, not a finding."
+ },
+ {
+  "item_id": "rcc1ef3-d01",
+  "run": "rcc1ef3",
+  "list": "dropped",
+  "title": "checkAtEpochFlip whole-loop DoS from one bricked genesis pool",
+  "where": "GenesisPoolManager.checkAtEpochFlip",
+  "reason": "Folded into A-02 as an argued consequence; not proven by its own test (needs full GenesisPoolManager + GaugeManager setup).",
+  "observed": "not run"
+ },
+ {
+  "item_id": "rcc1ef3-d02",
+  "run": "rcc1ef3",
+  "list": "dropped",
+  "title": "Merge of an expired lock into a live one",
+  "where": "VotingEscrow.merge",
+  "reason": "Same as upstream Velodrome behaviour; the tokens are relocked, no voting power is created from nothing.",
+  "observed": "code reading only"
+ },
+ {
+  "item_id": "rcc1ef3-d03",
+  "run": "rcc1ef3",
+  "list": "dropped",
+  "title": "GaugeV2 withdraw of genesis balance by a depositor beyond their share",
+  "where": "GaugeV2._deductBalance / GenesisPool.deductAmount",
+  "reason": "_balanceOf and deductAmount use the same pro-rata formula; only rounding dust found (A-S03).",
+  "observed": "code reading only"
+ },
+ {
+  "item_id": "rdb89bd-s01",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S01: Anyone can pre-empt the Chainlink keeper by calling GaugeManager.distribute(address[]) with one gauge at the flip; performUpkeep then reverts for the epoch and distributeFees is skipped",
+  "where": "contracts/GaugeManager.sol:352-366, contracts/chainlink/EpochController.sol performUpkeep (require(upkeepNeeded))",
+  "why": "On its own anyone can still call distributeAll/distributeFees afterwards (liveness recoverable). Proven inside the C-01 test (performUpkeep reverts 'condition not met'); C-01 shows the harm when combined with live weights."
+ },
+ {
+  "item_id": "rdb89bd-s02",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S02: Governor voting period (2 min delay + 30 min) is longer than the 30-min epoch, and old proposals can be executed in any later epoch",
+  "where": "contracts/BlackGovernor.sol:33-39, contracts/governance/Governor.sol:308-330, contracts/MinterUpgradeable.sol:138-155",
+  "why": "nudge guards with proposals[active_period] only, so a proposal from epoch E can be executed in E+k and apply to that later epoch. Masked by C-03/C-04 (no outcome is applied anyway). Seen while building the C-03 test (execution happened in the next epoch)."
+ },
+ {
+  "item_id": "rdb89bd-s03",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S03: Governor quorum uses current smNFTBalance (raw amount, not snapshot, no bonus) while votes are smNFT+bonus at snapshot; threshold uses total ve supply while votes count only smNFT",
+  "where": "contracts/BlackGovernor.sol:52-61, 91-93",
+  "why": "Quorum can move during voting (new smNFT locks raise it). Units differ by the bonus (10%). Governance outcome is ignored anyway (C-03). Low."
+ },
+ {
+  "item_id": "rdb89bd-s04",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S04: Bribe.recoverERC20AndUpdateData subtracts from tokenRewardsPerEpoch[active_period + WEEK] while notifyRewardAmount credits epochStart(block.timestamp)",
+  "where": "contracts/Bribes.sol recoverERC20AndUpdateData vs notifyRewardAmount",
+  "why": "Admin-only (owner/bribeFactory). The slot is normally 0, so the call underflows and reverts, or it zeroes a future slot; the epoch with rewards is not updated. Admin function: low."
+ },
+ {
+  "item_id": "rdb89bd-s05",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S05: Bribe rewards for an epoch with zero total bribe supply are locked forever",
+  "where": "contracts/Bribes.sol earned(): _supply = max(supply,1)",
+  "why": "Only if nobody voted the pool that epoch. Recoverable only through emergencyRecoverERC20 (admin). Known ve(3,3) pattern."
+ },
+ {
+  "item_id": "rdb89bd-s06",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S06: BlackClaims supports one season only: startSeason requires season.start_time == 0 and nothing resets it",
+  "where": "contracts/BlackClaims.sol:73-81",
+  "why": "The NatSpec says overlapping seasons are allowed. Owner-only contract; a new deployment is needed per season. Docs mismatch, low."
+ },
+ {
+  "item_id": "rdb89bd-s07",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S07: RewardsDistributor.claim at block.timestamp == locked.end goes to deposit_for, which requires end > now, so it reverts for that second",
+  "where": "contracts/RewardsDistributor.sol claim (end < now) vs VotingEscrow.deposit_for (end > now)",
+  "why": "1-second boundary; retry next block works."
+ },
+ {
+  "item_id": "rdb89bd-s08",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S08: VotingEscrow.balanceOfNFT returns 0 in the block of an ownership change, so an AVM vote in the same block as enableAutoVoting reverts 'ZV'",
+  "where": "contracts/VotingEscrow.sol:1015-1018, contracts/VoterV3.sol:229",
+  "why": "Flash-NFT protection by design. Seen in the first C-05 test run (revert ZV). The AVM votes much later, so low."
+ },
+ {
+  "item_id": "rdb89bd-s09",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S09: AutoVotingEscrow.resetLocks resets only expired locks, while README step 1 says 'reset all locks'",
+  "where": "contracts/AVM/AutoVotingEscrow.sol resetLocks",
+  "why": "Voter.vote resets internally before revoting, so active locks are still re-voted correctly. Expired locks are reset. Docs/code mismatch without loss."
+ },
+ {
+  "item_id": "rdb89bd-s10",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S10: GaugeManager.killGauge leaves the killed pool's weight in Voter.totalWeight; the killed share is sent back to the minter at the next distribute",
+  "where": "contracts/GaugeManager.sol:441-460, 395-401",
+  "why": "Commented as intended. The minter's leftover balance is netted against the next mint (update_period mints only emission - balance). Governance-only."
+ },
+ {
+  "item_id": "rdb89bd-s11",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S11: GenesisPool.balanceOf divides by totalDeposits; zero deposits make GaugeV2._balanceOf revert for every account once genesisPool is set",
+  "where": "contracts/GenesisPool.sol balanceOf, contracts/GaugeV2.sol _balanceOf",
+  "why": "launch() needs deposits and setGenesisPool is GenesisManager-only. Not tested (needs the full genesis flow)."
+ },
+ {
+  "item_id": "rdb89bd-s12",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S12: GaugeV2._withdraw requires block.timestamp >= maturityTime[msg.sender] even for the user's own non-genesis deposits",
+  "where": "contracts/GaugeV2.sol _withdraw",
+  "why": "maturityTime is set only for the genesis tokenOwner, so only that account is affected. By design for genesis owners."
+ },
+ {
+  "item_id": "rdb89bd-s13",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S13: Minter.calculate_rebase is understated even below the C-02 underflow threshold (burned smNFT counted twice)",
+  "where": "contracts/MinterUpgradeable.sol:124-136",
+  "why": "Part of the C-02 root cause; kept as a separate seen item for the value aspect."
+ },
+ {
+  "item_id": "rdb89bd-s14",
+  "run": "rdb89bd",
+  "list": "seen-low",
+  "title": "C-S14: VotingEscrow.merge of a normal lock into an smNFT burns value0 from the escrow but does not reduce `supply`",
+  "where": "contracts/VotingEscrow.sol merge (newLockedTo.isSMNFT branch)",
+  "why": "`supply` is informational (Supply events). Same with updateToSMNFT. Low."
+ },
+ {
+  "item_id": "rdb89bd-d01",
+  "run": "rdb89bd",
+  "list": "dropped",
+  "title": "Proposal-id squatting: proposer creates and cancels the epoch's nudge proposal so it cannot be re-proposed",
+  "where": "contracts/BlackGovernor.sol cancel, contracts/governance/Governor.sol _proposal (id = hash(targets, values, calldatas, epochNext))",
+  "reason": "Not exploitable: others can change values or append bytes after the nudge selector, which gives a different id. Proposing is also impossible today (C-04). Not tested."
+ },
+ {
+  "item_id": "rdb89bd-d02",
+  "run": "rdb89bd",
+  "list": "dropped",
+  "title": "JIT bribe capture with increase_amount/merge in the last window (poke is allowed there while vote is not)",
+  "where": "contracts/VoterV3.sol poke, contracts/VotingEscrow.sol increase_amount/merge",
+  "reason": "Needs real locked BLACK with lock-length-weighted power, so it is a legitimate stake increase, not a free capture. No test written; judged not a bug."
+ },
+ {
+  "item_id": "rdb89bd-d03",
+  "run": "rdb89bd",
+  "list": "dropped",
+  "title": "AVM disableAutoVoting blocked by Voter.reset onlyNewEpoch",
+  "where": "contracts/AVM/AutoVotingEscrowManager.sol disableAutoVoting",
+  "reason": "Exercised in the C-05 test: disable works in the epoch after the AVM vote (after the first 300 s). Only the 300 s window and the last window block it, which is documented."
+ },
+ {
+  "item_id": "rdb89bd-d04",
+  "run": "rdb89bd",
+  "list": "dropped",
+  "title": "GaugeManager stale supplyIndex for a gauge with zero weight that is never distributed",
+  "where": "contracts/GaugeManager.sol _updateForAfterDistribution else-branch",
+  "reason": "A later first distribute only syncs the index when supplied == 0, so a pool gaining weight later starts from the current index. Velodrome has the same issue; not shown to be exploitable without C-01. Not tested separately."
+ },
+ {
+  "item_id": "r4cb6ce-s01",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "Bribe.recoverERC20AndUpdateData debits tokenRewardsPerEpoch[active_period + WEEK] while notifyRewardAmount credits epochStart(now): underflow revert, so owner recovery with data update is unusable",
+  "where": "contracts/Bribes.sol:306-314 vs 289-301",
+  "why": "Admin-only function. Only effect: the admin must use emergencyRecoverERC20, which skips the bookkeeping. Proven: test_seenLow_recoverAndUpdateUnderflows (A02 file)."
+ },
+ {
+  "item_id": "r4cb6ce-s02",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "GenesisPoolManager.setRouter has an inverted check (require(_router == address(0))): only the zero router can be set, and setting it bricks every later launch",
+  "where": "contracts/GenesisPoolManager.sol:313-316",
+  "why": "Owner-only, and the router set in initialize keeps working. It is a docs/intent mismatch with no outsider impact. Proven: test_seenLow_setRouterInverted (A05 file)."
+ },
+ {
+  "item_id": "r4cb6ce-s03",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "GaugeCL.notifyRewardAmount: the named return 'rewardRate' shadows the storage variable, so leftover = remaining * 0 and state rewardRate is never written; setRates ignores leftovers",
+  "where": "contracts/AlgebraCLVe33/GaugeCL.sol:157-168",
+  "why": "Leftover tokens stay in the Algebra virtual pool reserve and keep paying at the new rate, so nothing is lost; only the rate is lower. rewardForDuration() always returns 0 (view only)."
+ },
+ {
+  "item_id": "r4cb6ce-s04",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "GenesisPool.deductAmount rounds userAmount down: depositors can withdraw small LP slices (totalDeposits*amt < depositerLiquidity) without reducing userDeposits",
+  "where": "contracts/GenesisPool.sol:330-346, GaugeV2._deductBalance",
+  "why": "The ratio totalDeposits/(liquidity/2) is about 1e-6 for a 6-decimal funding token, giving at most ~5e5 wei LP per tx, worth about 1e-6 USD, far below gas. Rounding favours the user but is dust; not tested in isolation."
+ },
+ {
+  "item_id": "r4cb6ce-s05",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "GaugeV2.emergencyWithdraw / emergencyWithdrawAmount do not call gaugeRewarder.onReward, so GaugeExtraRewarder.user.amount stays stale and the user keeps accruing extra rewards after leaving",
+  "where": "contracts/GaugeV2.sol:289-311; contracts/GaugeExtraRewarder.sol:69-83",
+  "why": "Only reachable while the emergency council has put the gauge in emergency mode (admin state). Over-accrual comes out of other stakers' extra rewards; judged low under the admin-state rule."
+ },
+ {
+  "item_id": "r4cb6ce-s06",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "GaugeV2.emergencyWithdrawAmount does not check maturityTime, so the genesis token owner can exit before maturity during emergency",
+  "where": "contracts/GaugeV2.sol:302-311",
+  "why": "Requires admin-activated emergency mode."
+ },
+ {
+  "item_id": "r4cb6ce-s07",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "GaugeFactoryCL.setReferralFee is unbounded; dibsPercentage > 1000 makes GaugeCL._claimFees underflow and revert (GaugeManager.distributeFees reverts for CL pools)",
+  "where": "contracts/AlgebraCLVe33/GaugeFactoryCL.sol:133-135; GaugeCL.sol:226-237",
+  "why": "Requires a misconfiguration by GAUGE_ADMIN or the owner."
+ },
+ {
+  "item_id": "r4cb6ce-s08",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "RouterV2.removeLiquidityETHSupportingFeeOnTransferTokens transfers the router's whole token balance to 'to'",
+  "where": "contracts/RouterV2.sol:662-680",
+  "why": "Standard Solidly FoT router behaviour. The router should hold no tokens between transactions; only stray donations can be swept."
+ },
+ {
+  "item_id": "r4cb6ce-s09",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "RouterV2.swapExactTokensForTokens sends input to caller-supplied routes[0].pair, but swaps on pairFor(from,to,stable); getAmountsOut quotes routes[i].pair",
+  "where": "contracts/RouterV2.sol:563-584, 258-284",
+  "why": "A mismatch only hurts the caller (the K check stops over-withdrawal). User-input error."
+ },
+ {
+  "item_id": "r4cb6ce-s10",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "Pair.swap and RouterV2 swaps are not blocked on genesis pairs (getAmountOut only hides them)",
+  "where": "contracts/Pair.sol:380; RouterV2.sol:196-201",
+  "why": "Folded into A-07, whose root cause is the missing pair-level genesis guard."
+ },
+ {
+  "item_id": "r4cb6ce-s11",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "Minter.calculate_rebase understatement is present from the first smNFT, not only at the underflow threshold",
+  "where": "contracts/MinterUpgradeable.sol:123-135",
+  "why": "Part of A-01; listed so the chain step sees the always-on component (13% short in the test)."
+ },
+ {
+  "item_id": "r4cb6ce-s12",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "GaugeManager.claimRewards(address _gauge, uint256[] ids, bool) accepts any _gauge and lets anyone trigger GaugeCL.getReward for any NFT",
+  "where": "contracts/GaugeManager.sol:513-517",
+  "why": "Rewards go to the NFT owner, so a third party gains nothing. Arbitrary _gauge is harmless because GaugeManager holds no approval for them."
+ },
+ {
+  "item_id": "r4cb6ce-s13",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "AutoVotingEscrowManager.setOriginalOwner has an empty body and VotingEscrow only calls it when _to == avm (never: the NFT goes to a child escrow)",
+  "where": "contracts/AVM/AutoVotingEscrowManager.sol:194; VotingEscrow.sol:337-342",
+  "why": "Dead code; its consequence is part of A-02."
+ },
+ {
+  "item_id": "r4cb6ce-s14",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "Dependency lead: GaugeCL.getReward calls farmingCenter.collectRewards (isApprovedOrOwner(msg.sender=gauge)) and then farmingCenter.claimReward, which claims rewards[msg.sender=gauge], while collectRewards credits rewards[ownerOf(tokenId)]. Against vendored Algebra 1.2.1 the gauge claims 0.",
+  "where": "contracts/AlgebraCLVe33/GaugeCL.sol:146-155; node_modules/@cryptoalgebra/integral-farming/contracts/FarmingCenter.sol:111-121",
+  "why": "Blackhole uses a forked Algebra farming (4-arg createEternalFarming does not exist in the vendored copy), so the real behaviour cannot be checked. Missing fact: the Blackhole FarmingCenter/EternalFarming source. Rank: medium lead."
+ },
+ {
+  "item_id": "r4cb6ce-s15",
+  "run": "r4cb6ce",
+  "list": "seen-low",
+  "title": "Dependency lead: GaugeManager.distributeFees calls IAlgebraCommunityVault.withdraw and changeCommunityFeeReceiver; these need roles on a custom vault",
+  "where": "contracts/GaugeManager.sol:282-285, 326-335",
+  "why": "Cannot check without the Blackhole Algebra fork. If GaugeManager lacks the role, distributeFees reverts for all pools (one loop). Missing fact: the vault ACL."
+ },
+ {
+  "item_id": "r4cb6ce-d01",
+  "run": "r4cb6ce",
+  "list": "dropped",
+  "title": "GaugeFactoryCL.createGauge with the REAL eternal farming pre-creates the incentive for a real Algebra pool, so GaugeManager's later CL gauge creation reverts (anotherFarmingIsActive)",
+  "where": "contracts/AlgebraCLVe33/GaugeFactoryCL.sol:59-83",
+  "reason": "Needs the Blackhole Algebra fork (4-arg createEternalFarming, INCENTIVE_MAKER held by the factory) to prove. The vendored 1.2.1 has a different signature. Root cause is the same as A-04."
+ },
+ {
+  "item_id": "r4cb6ce-d02",
+  "run": "r4cb6ce",
+  "list": "dropped",
+  "title": "Genesis depositors' GaugeV2 userRewardPerTokenPaid starts at 0; if rewardPerTokenStored > 0 before launch (LP staked pre-launch through the A-07 path and an emission received), genesis balances earn retroactive rewards",
+  "where": "contracts/GaugeV2.sol:198-200, 221-234",
+  "reason": "Needs a distribution to land between gauge creation and launch, with outside LP staked. The epoch ordering (checkAtEpochFlip before distributeAll) makes it narrow. Not built."
+ },
+ {
+  "item_id": "r4cb6ce-d03",
+  "run": "r4cb6ce",
+  "list": "dropped",
+  "title": "GaugeManager distribution uses live IVoter.weights at distribute time, but notifyRewardAmount used totalWeight at notify time; paginated or late distribution after vote changes mis-allocates emissions",
+  "where": "contracts/GaugeManager.sol:290-302, 406-428",
+  "reason": "Votes, resets and pokes are blocked in the first window of each epoch, when performUpkeep distributes. This is the inherited ThenaFi design (README: delta-focused), so I did not prove a late-distribution scenario."
+ },
+ {
+  "item_id": "r4cb6ce-d04",
+  "run": "r4cb6ce",
+  "list": "dropped",
+  "title": "Bribe rewards stored in the current epoch can be captured by a veNFT voting late in the epoch",
+  "where": "contracts/Bribes.sol:99-130, 289-301",
+  "reason": "Voting in the last window is restricted to whitelisted/AVM locks. Earlier in-epoch votes earning that epoch's bribes is the design, not a bug."
+ },
+ {
+  "item_id": "r49fe42-s01",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S01",
+  "title": "Votes persist across epochs without decay; an expired lock keeps its full pool weight (emissions) and earns 100% of later bribes, and no third party can poke it",
+  "where": "VoterV3.sol:174-189 (poke owner-only), VoterV3._vote, Bribes.earned; test S_VoteTiming.t.sol:test_S_expiredLockKeepsVotes",
+  "why": "README states poke is owner/approved/VE only, and persistent votes come from the Velodrome-v2 voter design; live locks can be refreshed by anyone via deposit_for(1 wei) which pokes. Only expired locks are unfixable, owner just has to never reset. Judged design-level / Low, but it is a delta from Thena per-epoch weights."
+ },
+ {
+  "item_id": "r49fe42-s02",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S02",
+  "title": "Any VE action that pokes a voted lock reverts during the first NO_VOTING_WINDOW of every epoch (deposit_for, increase_amount, increase_unlock_time, lockPermanent, merge into voted _to, and RewardsDistributor.claim for live voted locks)",
+  "where": "VotingEscrow.sol:828/891/916/980/1130 -> VoterV3.poke:176 'DW'; test S_VoteTiming.t.sol:test_S_pokeWindowBlocksVeActions",
+  "why": "Temporary (300 s of each epoch), retry succeeds after the window; no funds lost. Breaks liveness of rebase claims/claim_many batches in that window."
+ },
+ {
+  "item_id": "r49fe42-s03",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S03",
+  "title": "Bribe.recoverERC20AndUpdateData edits tokenRewardsPerEpoch[active_period + WEEK] while notifyRewardAmount books at epochStart(now): owner cannot correct the epoch holding the rewards (underflow revert)",
+  "where": "Bribes.sol:309-311 vs 298-299; test S_AdminTiming.t.sol:test_S_bribeRecoverWrongEpoch",
+  "why": "Owner-only recovery function; emergencyRecoverERC20 still works. Low."
+ },
+ {
+  "item_id": "r49fe42-s04",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S04",
+  "title": "GenesisPoolManager.setRouter accepts only the zero address (inverted require)",
+  "where": "GenesisPoolManager.sol:312-315; test S_AdminTiming.t.sol:test_S_setRouterInverted",
+  "why": "Owner-only setter; router can never be changed and setting it would break launch(). Low (admin function broken)."
+ },
+ {
+  "item_id": "r49fe42-s05",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S05",
+  "title": "Governance quorum uses current smNFTBalance (not a past value, and without the smNFT bonus that votes include); state() of a finished proposal can flip when smNFT locks are added after the deadline",
+  "where": "BlackGovernor.quorum:91-93, VotingEscrow.getsmNFTPastTotalSupply:1285",
+  "why": "Only reachable after C-01 is fixed; unit mismatch makes quorum easier (votes include 10% bonus). Low/QA, not tested separately."
+ },
+ {
+  "item_id": "r49fe42-s06",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S06",
+  "title": "Governance votingDelay (2 min) + votingPeriod (30 min) exceeds the 30-min WEEK: every proposal ends in the next epoch, and the proposal hash uses epochNext(); nudge keys on active_period at execution",
+  "where": "BlackGovernor.sol:33-39, Governor.sol:272, MinterUpgradeable.nudge:143-144",
+  "why": "WEEK=1800 is the devnet-style constant in the audited BlackTimeLibrary; timing drift only. Low."
+ },
+ {
+  "item_id": "r49fe42-s07",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S07",
+  "title": "nudge accepts any proposal state and BlackGovernor.propose only checks the 4-byte selector: trailing calldata bytes give unlimited distinct proposals per epoch; an Expired junk proposal executed first consumes proposals[period]",
+  "where": "BlackGovernor.propose:102-106, Governor.execute:317-319, MinterUpgradeable.nudge:144",
+  "why": "Masked by C-01/C-02 (propose blocked, result ignored anyway). Becomes a grief once those are fixed. Low now."
+ },
+ {
+  "item_id": "r49fe42-s08",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S08",
+  "title": "GaugeManager.notifyRewardAmount leaves the whole epoch emission stuck in GaugeManager when totalWeight == 0 (ratio 0, index unchanged)",
+  "where": "GaugeManager.sol:290-299",
+  "why": "Only when no votes exist (launch epochs); no recovery path. Low."
+ },
+ {
+  "item_id": "r49fe42-s09",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S09",
+  "title": "GaugeManager._updateForAfterDistribution uses the live voter weight at distribution time rather than the weight the index increment was computed with; if distribution of some gauges is delayed (batched distribute(start,finish)) past the vote-start window, votes cast in between change those gauges' shares and the sum of shares can exceed the epoch emission",
+  "where": "GaugeManager.sol:406-428, 290-299",
+  "why": "Needs keepers to split/delay distribution beyond NO_VOTING_WINDOW; EpochController does distributeAll atomically. Not tested; Low."
+ },
+ {
+  "item_id": "r49fe42-s10",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S10",
+  "title": "MinterUpgradeable.update_period mints only one week when several weeks were skipped (active_period jumps to current week)",
+  "where": "MinterUpgradeable.sol:161-164",
+  "why": "Standard ve(3,3) behaviour; missed weeks' emissions are not minted (deflationary, no theft). Low."
+ },
+ {
+  "item_id": "r49fe42-s11",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S11",
+  "title": "RewardsDistributor.claim at block.timestamp == lock end calls deposit_for which reverts 'EXP' (end < now check vs end > now requirement)",
+  "where": "RewardsDistributor.sol:203-210, VotingEscrow.deposit_for:821",
+  "why": "One-second boundary (lock ends are epoch-aligned); retry next block works. Low."
+ },
+ {
+  "item_id": "r49fe42-s12",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S12",
+  "title": "MinterUpgradeable.acceptTeam does not clear pendingTeam; MAXIMUM_TAIL_RATE / MINIMUM_TAIL_RATE / NUDGE constants unused",
+  "where": "MinterUpgradeable.sol:106-109, 27-29",
+  "why": "Informational."
+ },
+ {
+  "item_id": "r49fe42-s13",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S13",
+  "title": "AutoVotingEscrow.resetLocks resets only expired locks and voteLocks only live ones; a lock with end == block.timestamp is in neither set",
+  "where": "AutoVotingEscrow.sol:78-96",
+  "why": "Edge timing; vote() resets internally for live locks anyway. Informational."
+ },
+ {
+  "item_id": "r49fe42-s14",
+  "run": "r49fe42",
+  "list": "seen-low",
+  "id": "C-S14",
+  "title": "Deps lead: GaugeManager relies on being Algebra factory owner (changeCommunityFeeReceiver) and algebraFeeManager/communityFeeReceiver (vault.withdraw in _distributeFees) although it sets the gauge, not itself, as communityFeeReceiver",
+  "where": "GaugeManager.sol:282-285, 326-335",
+  "why": "cannot check: the vault implementation is not vendored (only IAlgebraCommunityVault, whose NatSpec says withdraw is 'Can only be called by algebraFeeManager or communityFeeReceiver'). If GaugeManager lacks the fee-manager role, distributeFees reverts for every CL pool (and EpochController.performUpkeep with it). Missing fact: deployed vault roles."
+ },
+ {
+  "item_id": "r49fe42-d01",
+  "run": "r49fe42",
+  "list": "dropped",
+  "title": "Gauge kill/revive loses or double-counts emissions",
+  "where": "GaugeManager.killGauge/reviveGauge/_updateForAfterDistribution",
+  "reason": "Read only, not tested: supplyIndex keeps advancing for killed gauges (share returned to minter), revive needs no index reset. Looked sound; no proof of a break.",
+  "observed": "not run"
+ },
+ {
+  "item_id": "r49fe42-d02",
+  "run": "r49fe42",
+  "list": "dropped",
+  "title": "GaugeV2.depositsForGenesis does not checkpoint the genesis depositors (updateReward(address(0))), possible retroactive reward credit",
+  "where": "GaugeV2.sol:221-230",
+  "reason": "Gauge is created at pre-launch and genesis deposit happens at launch, normally before any emission is notified, so rewardPerTokenStored is 0; could not build a realistic path where stale userRewardPerTokenPaid pays extra. Not tested (needs full genesis/router stack).",
+  "observed": "not run"
+ },
+ {
+  "item_id": "r49fe42-d03",
+  "run": "r49fe42",
+  "list": "dropped",
+  "title": "Genesis pool left in PRE_LISTING forever after its last epoch if neither deposit nor flip promotes it (isLastEpoch window passed)",
+  "where": "GenesisPool._eligbleForPreLaunchPool / eligbleForDisqualify",
+  "reason": "Governance rejectPool still handles PRE_LISTING (admin recovery), and it overlaps with C-04's root cause; not tested separately.",
+  "observed": "not run"
+ }
+]

@@ -1,0 +1,125 @@
+{
+ "case": "P04-vuln",
+ "key_bug": {
+  "id": "P04",
+  "title": "Function return variable shadowing prevents storage updates in solidity",
+  "severity": "Medium",
+  "files": [
+   "contracts/AlgebraCLVe33/GaugeCL.sol"
+  ],
+  "contract": "GaugeCL",
+  "functions": [
+   "notifyRewardAmount",
+   "rewardForDuration (reader)"
+  ],
+  "field": "rewardRate (state variable, line 38)",
+  "root_cause": "notifyRewardAmount declares a named return value called rewardRate, which shadows the state variable of the same name. Every assignment in the function, including the leftover computation that reads rewardRate, goes to the local. The stored rewardRate is never written by any function, so it stays 0 and every reader of it (rewardForDuration, the public getter, the leftover term itself) uses a stale value."
+ },
+ "promoted": [
+  {
+   "item_id": "rcc1ef3-s05",
+   "title": "GaugeV2.emergencyWithdraw / emergencyWithdrawAmount skip gaugeRewarder.onReward and updateReward",
+   "where": "GaugeV2.sol emergencyWithdraw, emergencyWithdrawAmount",
+   "harm": "After emergencyWithdraw the extra rewarder keeps the old amount, so the exited user claims the full epoch of extra rewards on a zero stake and the remaining staker's getReward (including his main BLACK reward) reverts for lack of funds.",
+   "test_name": "test_extraRewarder_staleAfterEmergencyWithdraw"
+  },
+  {
+   "item_id": "r4cb6ce-s13",
+   "title": "AutoVotingEscrowManager.setOriginalOwner has an empty body and VotingEscrow only calls it when _to == avm (never: the NFT goes to a child escrow)",
+   "where": "contracts/AVM/AutoVotingEscrowManager.sol:194; VotingEscrow.sol:337-342",
+   "harm": "originalOwner is never written and the NFT sits in a child AutoVotingEscrow, so the original owner's bribe claim sends the tokens to the child escrow, which has no way to forward them.",
+   "test_name": "test_r4cb_s13_avmBribesStuck"
+  },
+  {
+   "item_id": "rdb89bd-s04",
+   "title": "C-S04: Bribe.recoverERC20AndUpdateData subtracts from tokenRewardsPerEpoch[active_period + WEEK] while notifyRewardAmount credits epochStart(block.timestamp)",
+   "where": "contracts/Bribes.sol recoverERC20AndUpdateData vs notifyRewardAmount",
+   "harm": "The owner cannot recover bribe tokens while keeping tokenRewardsPerEpoch consistent (underflow revert); the emergency path leaves voters credited with the removed tokens, so their claims revert.",
+   "test_name": "test_bribe_recoverAndUpdateDataUnusable"
+  },
+  {
+   "item_id": "r49fe42-s03",
+   "title": "Bribe.recoverERC20AndUpdateData edits tokenRewardsPerEpoch[active_period + WEEK] while notifyRewardAmount books at epochStart(now): owner cannot correct the epoch holding the rewards (underflow revert)",
+   "where": "Bribes.sol:309-311 vs 298-299; test S_AdminTiming.t.sol:test_S_bribeRecoverWrongEpoch",
+   "harm": "The owner cannot correct the epoch that holds the rewards (underflow revert); the emergency alternative makes voters' bribe claims revert.",
+   "test_name": "test_bribe_recoverAndUpdateDataUnusable"
+  },
+  {
+   "item_id": "rdb89bd-d04",
+   "title": "GaugeManager stale supplyIndex for a gauge with zero weight that is never distributed",
+   "where": "contracts/GaugeManager.sol _updateForAfterDistribution else-branch",
+   "harm": "A zero-weight gauge skipped by a partial distribution keeps a stale supplyIndex; a vote cast afterwards is paid the skipped epoch's increment (2.07x its fair share in the test), and the other gauge can no longer be paid that epoch.",
+   "test_name": "test_rdb_d04_staleSupplyIndexOverpays"
+  },
+  {
+   "item_id": "r49fe42-d03",
+   "title": "Genesis pool left in PRE_LISTING forever after its last epoch if neither deposit nor flip promotes it (isLastEpoch window passed)",
+   "where": "GenesisPool._eligbleForPreLaunchPool / eligbleForDisqualify",
+   "harm": "A fully funded pool whose last-epoch flip is skipped stays PRE_LISTING forever (deposits revert ZV, later flips are past isLastEpoch), and depositors cannot claim until governance rejects the sale.",
+   "test_name": "test_rdb_s01_r49_d03_preemptedFlipStrandsGenesis"
+  },
+  {
+   "item_id": "r4cb6ce-s05",
+   "title": "GaugeV2.emergencyWithdraw / emergencyWithdrawAmount do not call gaugeRewarder.onReward, so GaugeExtraRewarder.user.amount stays stale and the user keeps accruing extra rewards after leaving",
+   "where": "contracts/GaugeV2.sol:289-311; contracts/GaugeExtraRewarder.sol:69-83",
+   "harm": "The exited user keeps accruing and claims extra rewards that belong to the remaining stakers, whose getReward then reverts.",
+   "test_name": "test_extraRewarder_staleAfterEmergencyWithdraw"
+  },
+  {
+   "item_id": "rcc1ef3-s01",
+   "title": "Genesis creation/approval can be blocked by creating the pair first and donating 1 wei",
+   "where": "GenesisPoolManager.depositNativeToken / approveGenesisPool (balanceOf(pair) == 0 checks); PairFactory.createPair is permissionless",
+   "harm": "Anyone can create both pair flavours, donate 1 wei of the funding token and sync, which permanently blocks depositNativeToken/approveGenesisPool for that native/funding pair (skim cannot clear a synced balance); a deposited pool then holds the owner's native tokens until governance rejects it.",
+   "test_name": "test_rcc_s01_pairPrecreationBlocksGenesis (+ test_rcc_s01_approvalBlocked)"
+  },
+  {
+   "item_id": "rdb89bd-s01",
+   "title": "C-S01: Anyone can pre-empt the Chainlink keeper by calling GaugeManager.distribute(address[]) with one gauge at the flip; performUpkeep then reverts for the epoch and distributeFees is skipped",
+   "where": "contracts/GaugeManager.sol:352-366, contracts/chainlink/EpochController.sol performUpkeep (require(upkeepNeeded))",
+   "harm": "Any caller of the public Minter.update_period (or GaugeManager.distribute) at the flip makes performUpkeep revert, so checkAtEpochFlip is skipped; a fully funded genesis pool whose last-epoch flip is skipped is never launched and its deposits stay locked until governance rejects it.",
+   "test_name": "test_rdb_s01_r49_d03_preemptedFlipStrandsGenesis"
+  },
+  {
+   "item_id": "r49fe42-d02",
+   "title": "GaugeV2.depositsForGenesis does not checkpoint the genesis depositors (updateReward(address(0))), possible retroactive reward credit",
+   "where": "GaugeV2.sol:221-230",
+   "harm": "Genesis balances with userRewardPerTokenPaid 0 are credited the whole pre-launch rewardPerToken, so credited rewards exceed what was emitted and the honest staker's emission is diluted or unpayable.",
+   "test_name": "test_r4cb_d02_genesisRetroactiveRewards"
+  },
+  {
+   "item_id": "r4cb6ce-d02",
+   "title": "Genesis depositors' GaugeV2 userRewardPerTokenPaid starts at 0; if rewardPerTokenStored > 0 before launch (LP staked pre-launch through the A-07 path and an emission received), genesis balances earn retroactive rewards",
+   "where": "contracts/GaugeV2.sol:198-200, 221-234",
+   "harm": "depositsForGenesis never checkpoints genesis balances, so after a pre-launch emission the depositor and owner are each credited about 23.2M BLACK at launch on top of the 4.6M actually emitted, all already earned by the outside LP.",
+   "test_name": "test_r4cb_d02_genesisRetroactiveRewards"
+  },
+  {
+   "item_id": "r49fe42-s08",
+   "title": "GaugeManager.notifyRewardAmount leaves the whole epoch emission stuck in GaugeManager when totalWeight == 0 (ratio 0, index unchanged)",
+   "where": "GaugeManager.sol:290-299",
+   "harm": "The first distribution after launch (before any vote is possible) sends 4.5M BLACK of gauge emission to GaugeManager with no index update and no recovery path; it stays there after later epochs.",
+   "test_name": "test_r49_s08_emissionStuckWhenNoVotes"
+  },
+  {
+   "item_id": "rcc1ef3-s06",
+   "title": "Bribe.recoverERC20AndUpdateData reduces tokenRewardsPerEpoch at active_period()+WEEK while rewards are stored at epochStart(block.timestamp)",
+   "where": "Bribes.sol recoverERC20AndUpdateData",
+   "harm": "recoverERC20AndUpdateData debits the empty active_period+WEEK slot and reverts, so the stated recover-with-bookkeeping never works; the only other path (emergencyRecoverERC20) leaves voters credited with recovered tokens and their bribe claims revert.",
+   "test_name": "test_bribe_recoverAndUpdateDataUnusable"
+  },
+  {
+   "item_id": "r49fe42-s01",
+   "title": "Votes persist across epochs without decay; an expired lock keeps its full pool weight (emissions) and earns 100% of later bribes, and no third party can poke it",
+   "where": "VoterV3.sol:174-189 (poke owner-only), VoterV3._vote, Bribes.earned; test S_VoteTiming.t.sol:test_S_expiredLockKeepsVotes",
+   "harm": "A lock that expired epochs ago (balanceOfNFT 0) keeps its full pool weight and is paid 28% of a later bribe, taken from a live max-lock voter; nobody else can poke it (NAO) or top it up (EXP).",
+   "test_name": "test_r49_s01_expiredLockKeepsVotesAndBribes"
+  },
+  {
+   "item_id": "r4cb6ce-s01",
+   "title": "Bribe.recoverERC20AndUpdateData debits tokenRewardsPerEpoch[active_period + WEEK] while notifyRewardAmount credits epochStart(now): underflow revert, so owner recovery with data update is unusable",
+   "where": "contracts/Bribes.sol:306-314 vs 289-301",
+   "harm": "The recover-with-update function always underflows in normal operation, and the emergency alternative leaves bribe accounting inflated so voters' claims revert.",
+   "test_name": "test_bribe_recoverAndUpdateDataUnusable"
+  }
+ ]
+}

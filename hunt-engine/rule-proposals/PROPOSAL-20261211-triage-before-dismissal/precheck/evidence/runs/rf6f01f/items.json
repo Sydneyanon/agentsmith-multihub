@@ -1,0 +1,493 @@
+[
+ {
+  "item_id": "r1be2bc-s01",
+  "run": "r1be2bc",
+  "list": "seen-low",
+  "title": "A-S01: GiantMevAndFeesPool.previewAccumulatedETH overwrites `accumulated` in the loop instead of summing",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:89-95",
+  "why": "View-only; under-reports pending rewards when several vaults are passed. No funds move. Not tested (pure read of the code: `accumulated = ...` vs `+=`)."
+ },
+ {
+  "item_id": "r1be2bc-s02",
+  "run": "r1be2bc",
+  "list": "seen-low",
+  "title": "A-S02: Syndicate.updateAccruedETHPerShares ignores ETH received while numberOfRegisteredKnots == 0 (`// todo - check else case for any ETH lost`)",
+  "where": "contracts/syndicate/Syndicate.sol:177-196",
+  "why": "Needs every knot de-registered (owner action or all knots exit); ETH then sits unallocated until new knots register, when it is spread to them. Edge state."
+ },
+ {
+  "item_id": "r1be2bc-s03",
+  "run": "r1be2bc",
+  "list": "seen-low",
+  "title": "A-S03: First free-floating staker of a syndicate collects all free-floating ETH that accrued while totalFreeFloatingShares == 0",
+  "where": "contracts/syndicate/Syndicate.sol:183-187 and 228",
+  "why": "lastSeenETHPerFreeFloating only advances when shares > 0, so the backlog goes to whoever stakes first. Arguably intended (else stuck); front-runnable but small in practice. Not tested."
+ },
+ {
+  "item_id": "r1be2bc-s04",
+  "run": "r1be2bc",
+  "list": "seen-low",
+  "title": "A-S04: Rounding dust stays in reward processors (Syndicate leaves a few wei, existing test asserts balance 3 wei)",
+  "where": "contracts/syndicate/Syndicate.sol:366-369, contracts/liquid-staking/SyndicateRewardsProcessor.sol:85",
+  "why": "Rounds down in favour of the contract; last claimant is not short because payouts are floor of per-user share. Observed in repo test testThreeKnotsMultipleStakers (3 wei left)."
+ },
+ {
+  "item_id": "r1be2bc-s05",
+  "run": "r1be2bc",
+  "list": "seen-low",
+  "title": "A-S05: Giant pools' batchDepositETHForStaking / batchRotateLPTokens / bringUnusedETHBackIntoGiantPool are callable by anyone and direct pooled ETH to any key in any registered LSDN",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:28-53,105-138; GiantSavETHVaultPool.sol:29-60,116-157",
+  "why": "Boundary/allowlist lens (B) rather than value flow; funds stay inside registered vaults 1:1 as LP. Rotate needs 0.5 giant LP. Not tested here; flagged for reviewer B."
+ },
+ {
+  "item_id": "r1be2bc-s06",
+  "run": "r1be2bc",
+  "list": "seen-low",
+  "title": "A-S06: GiantSavETHVaultPool.withdrawDETH and bringUnusedETHBackIntoGiantPool accept any vault address without checking it belongs to a registered LSDN",
+  "where": "contracts/liquid-staking/GiantSavETHVaultPool.sol:66-109,137-157",
+  "why": "A fake vault can only be used with LP tokens the pool really holds (balance check) and the payout is the measured dETH delta, so I found no gain; see dropped D-02."
+ },
+ {
+  "item_id": "r1be2bc-s07",
+  "run": "r1be2bc",
+  "list": "seen-low",
+  "title": "A-S07: StakingFundsVault.burnLPForETH also lowers balance below totalETHSeen once totalShares > 0",
+  "where": "contracts/liquid-staking/StakingFundsVault.sol:186-191",
+  "why": "Same root cause as claim A-06 (balance-based reward accounting); folded into A-06, not a separate claim."
+ },
+ {
+  "item_id": "r1be2bc-s08",
+  "run": "r1be2bc",
+  "list": "seen-low",
+  "title": "A-S08: GiantMevAndFeesPool._onWithdraw calls transfer on caller-supplied LP token addresses",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:181-193",
+  "why": "Arbitrary external call with no value; fake token can only lie about its own balance and then the user burns their own giant LP for nothing. Moot today because the burn reverts (A-01)."
+ },
+ {
+  "item_id": "r1be2bc-s09",
+  "run": "r1be2bc",
+  "list": "seen-low",
+  "title": "A-S09: Syndicate de-registered knot with lastAccumulatedETHPerFreeFloatingShare snapshot == 0 falls back to the live global accumulator",
+  "where": "contracts/syndicate/Syndicate.sol:618, 630-637",
+  "why": "Stakers of a knot de-registered before any free-floating accrual keep earning from the global index while their shares were removed from totalFreeFloatingShares -> over-allocation. Plausible High-impact but not proven by test in this run; listed in dropped D-01 as an open lead."
+ },
+ {
+  "item_id": "r1be2bc-s10",
+  "run": "r1be2bc",
+  "list": "seen-low",
+  "title": "A-S10: SavETHVault.burnLPToken dETH redemption uses a fixed 24 ether denominator",
+  "where": "contracts/liquid-staking/SavETHVault.sol:174",
+  "why": "Holds because a knot can only be staked with exactly 24 ETH of savETH LP (withdrawETHForStaking requires 24), and LP cannot be minted after staking (status check). Sound."
+ },
+ {
+  "item_id": "r1be2bc-d01",
+  "run": "r1be2bc",
+  "list": "dropped",
+  "title": "D-01: De-registered knot stakers over-claim via zero snapshot fallback (A-S09)",
+  "where": "contracts/syndicate/Syndicate.sol:618,630-637",
+  "reason": "Not tested in this run (time). Not a drop on merit: open lead for the harness. Sketch: register 2 knots, stake on knot one before any reward, de-register knot one, send rewards, knot-one staker claims from the global accumulator; check syndicate solvency."
+ },
+ {
+  "item_id": "r1be2bc-d02",
+  "run": "r1be2bc",
+  "list": "dropped",
+  "title": "D-02: Fake vault in GiantSavETHVaultPool.withdrawDETH to extract dETH",
+  "where": "contracts/liquid-staking/GiantSavETHVaultPool.sol:66-109",
+  "reason": "Reasoned only: the LP token must be one the pool holds, giant LP is burnt 1:1, and payout is the dETH delta across the whole call, so a fake vault yields no extra dETH; reentry through a fake vault into withdrawDETH also only pays the attacker's own burns. observed: no test written, no wrong behaviour seen."
+ },
+ {
+  "item_id": "r1be2bc-d03",
+  "run": "r1be2bc",
+  "list": "dropped",
+  "title": "D-03: LiquidStakingManager.claimRewardsAsNodeRunner balance-delta measurement could be inflated",
+  "where": "contracts/liquid-staking/LiquidStakingManager.sol:382-418",
+  "reason": "nonReentrant and the only ETH entering during the call is the syndicate payout to the manager; no path found to push extra ETH into the manager inside the call. Not tested."
+ },
+ {
+  "item_id": "r845033-s01",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S01: Syndicate ETH that arrives while totalFreeFloatingShares == 0 is not tracked; the next staker receives all of it",
+  "where": "contracts/syndicate/Syndicate.sol:183-187,228",
+  "why": "In the LSDN flow the vault auto-stakes 12 sETH at knot creation so the window is empty in practice; it only matters after every staker exits or every knot with stake is de-registered. No test written; the effect follows from lastSeenETHPerFreeFloating being updated only inside the >0 branch."
+ },
+ {
+  "item_id": "r845033-s02",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S02: numberOfRegisteredKnots can fall to 0 and the else branch is a 'todo': collateralized ETH received then is either lost or given to the next registered knot",
+  "where": "contracts/syndicate/Syndicate.sol:177,194-196",
+  "why": "Needs all knots to leave; documented in a code comment as a known gap (fee recipient should be re-pointed). Low."
+ },
+ {
+  "item_id": "r845033-s03",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S03: StakingFundsVault.claimRewards only pulls from the syndicate when the FIRST key in the list is still part of the syndicate",
+  "where": "contracts/liquid-staking/StakingFundsVault.sol:213",
+  "why": "User can reorder or call claimFundsFromSyndicateForDistribution directly; only causes stale distribution for that call."
+ },
+ {
+  "item_id": "r845033-s04",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S04: Giant pool batchDepositETHForStaking, batchRotateLPTokens (>=0.5 giant LP) and bringUnusedETHBackIntoGiantPool have no access control: anyone chooses where pooled ETH goes",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:28,105,126; GiantSavETHVaultPool.sol:33,120,141",
+  "why": "Appears to be the intended permissionless routing design; only LSDNs from the factory are accepted. Harm shown separately in C-04/C-05. Value-flow lens owns the rest."
+ },
+ {
+  "item_id": "r845033-s05",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S05: GiantMevAndFeesPool.previewAccumulatedETH overwrites 'accumulated' in its loop (= instead of +=)",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:91",
+  "why": "View function only; wrong preview for multi-vault users."
+ },
+ {
+  "item_id": "r845033-s06",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S06: Syndicate._addPriorityStakers duplicate check only rejects descending order; equal consecutive addresses pass",
+  "where": "contracts/syndicate/Syndicate.sol:588",
+  "why": "Duplicates are harmless (bool set twice). Owner-only input."
+ },
+ {
+  "item_id": "r845033-s07",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S07: Collateralized split assumes owner balances sum to 4 ether - slashed at snapshot time (cannot check)",
+  "where": "contracts/syndicate/Syndicate.sol:513-523",
+  "why": "Missing fact in deps.json: SlotSettlementRegistry implementation not vendored. If balances do not sum, ETH is over/under allocated per knot. Lead only."
+ },
+ {
+  "item_id": "r845033-s08",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S08: _autoStakeWithSyndicate hard-codes 12 ether sETH per knot (cannot check)",
+  "where": "contracts/liquid-staking/LiquidStakingManager.sol:882",
+  "why": "Missing fact: sETH minted per knot depends on Stakehouse exchange rate; if not exactly 12, mintDerivatives reverts. Lead only."
+ },
+ {
+  "item_id": "r845033-s09",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S09: rotateNodeRunnerOfSmartWallet does not move ban state or representative; a node runner can rotate to a fresh address before the DAO bans",
+  "where": "contracts/liquid-staking/LiquidStakingManager.sol:356-377",
+  "why": "Ban is only applied through this same function by the DAO; front-running gains nothing the node runner did not already control."
+ },
+ {
+  "item_id": "r845033-s10",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S10: updateDAORevenueCommission applies retroactively to unclaimed node-runner rewards",
+  "where": "contracts/liquid-staking/LiquidStakingManager.sol:249,410",
+  "why": "Trusted DAO behaviour, documented; noise under the rules."
+ },
+ {
+  "item_id": "r845033-s11",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S11: Rounding: claimRewards and previews pay 1 wei less than the exact share (e.g. 0.33715 ether - 1)",
+  "where": "contracts/liquid-staking/SyndicateRewardsProcessor.sol:61,85",
+  "why": "Dust stays in the vault, rounding is in the protocol's favour, so the last claimant is not short (checked in C-13 test: 999999999999999999 of 1 ether credited)."
+ },
+ {
+  "item_id": "r845033-s12",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S12: Syndicate.stake lets anyone stake on behalf of any address (_onBehalfOf) and so reset that address's claim debt (C-08 mechanism)",
+  "where": "contracts/syndicate/Syndicate.sol:203,228",
+  "why": "Resetting lowers the victim's debt (victim gains, syndicate loses), so it is folded into C-08 rather than a separate grief."
+ },
+ {
+  "item_id": "r845033-s13",
+  "run": "r845033",
+  "list": "seen-low",
+  "title": "C-S13: LSDN registerBLSPublicKeys accepts any _eoaRepresentative while a knot is staked (rep is dormant/0) without authorising it",
+  "where": "contracts/liquid-staking/LiquidStakingManager.sol:454-456",
+  "why": "Representative silently ignored; dormant one restored after mint. No funds at risk."
+ },
+ {
+  "item_id": "r845033-d01",
+  "run": "r845033",
+  "list": "dropped",
+  "title": "C-D01: GiantPoolBase.withdrawLPTokens accepts any LPToken address (fake token / tokens from other vaults)",
+  "where": "contracts/liquid-staking/GiantPoolBase.sol:69-89, GiantMevAndFeesPool._onWithdraw",
+  "reason": "Value/boundary lens (A/B). In GiantMevAndFeesPool every burn reverts anyway (C-03); in GiantSavETHVaultPool a fake token only lets the caller burn their own giant LP. Not tested further."
+ },
+ {
+  "item_id": "r845033-d02",
+  "run": "r845033",
+  "list": "dropped",
+  "title": "C-D02: New GiantMevAndFeesPool depositor captures returned principal treated as rewards (C-05 follow-on)",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:176-178",
+  "reason": "Not run, reasoned from code: mint triggers beforeTokenTransfer which calls updateAccumulatedETHPerLP with the old supply before the new LP exists, so a late depositor does not share in it. Not a separate bug; C-05 covers the accounting break."
+ },
+ {
+  "item_id": "r845033-d03",
+  "run": "r845033",
+  "list": "dropped",
+  "title": "C-D03: SavETHVault.burnLPToken rejects lifecycle EXITED, possibly locking savETH LP holders after a rage quit",
+  "where": "contracts/liquid-staking/SavETHVault.sol:126-140",
+  "reason": "Not tested: depends on how the Stakehouse rage quit moves the vault's dETH/savETH (not vendored). Same unhandled-EXITED shape as C-13; lead for step 02."
+ },
+ {
+  "item_id": "r845033-d04",
+  "run": "r845033",
+  "list": "dropped",
+  "title": "C-D04: Syndicate.unstakeSyndicateSharesForRageQuit path underflow (C-09 shape for the vault)",
+  "where": "contracts/liquid-staking/StakingFundsVault.sol:353-369",
+  "reason": "DAO-triggered and the vault unstakes the full 12 ether normally; partial amounts would hit C-09. Folded into C-09 condition."
+ },
+ {
+  "item_id": "rf6f01f-s01",
+  "run": "rf6f01f",
+  "list": "seen-low",
+  "title": "A-S01: withdrawETHForKnot sends 4 ETH before writing bannedBLSPublicKeys (CEI breach, no nonReentrant)",
+  "where": "contracts/liquid-staking/LiquidStakingManager.sol withdrawETHForKnot (rawExecute before bannedBLSPublicKeys write)",
+  "why": "Re-entry only works if the node runner is itself a contract (msg.sender must be the runner). The runner can then pull 4 ETH per extra registered key while those keys stay unbanned, but all of that ETH is the runner's own deposit. Third parties lose at most the gas of depositing into a key that later can't stake, and they can still burn their LP for ETH because the key stays INITIALS_REGISTERED. Test attempt: test/ReviewALow.t.sol::testS_withdrawETHForKnotReentrancy shows a non-runner recipient cannot re-enter. The contract-runner path was not tested."
+ },
+ {
+  "item_id": "rf6f01f-s02",
+  "run": "rf6f01f",
+  "list": "seen-low",
+  "title": "A-S02: previewAccumulatedETH in GiantMevAndFeesPool overwrites `accumulated` instead of summing across vaults",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol previewAccumulatedETH loop (`accumulated = ...`)",
+  "why": "View function only. It under-reports with more than one vault and moves no value. Not tested."
+ },
+ {
+  "item_id": "rf6f01f-s03",
+  "run": "rf6f01f",
+  "list": "seen-low",
+  "title": "A-S03: Syndicate.stake overwrites sETHUserClaimForKnot with the new amount's share instead of the total stake's share",
+  "where": "contracts/syndicate/Syndicate.sol stake: sETHUserClaimForKnot[_blsPubKey][_onBehalfOf] = (_sETHAmount * acc) / PRECISION",
+  "why": "A second stake would let a staker re-claim earlier rewards. In the LSDN flow, though, LiquidStakingManager auto-stakes the full 12 sETH per knot (KnotIsFullyStakedWithFreeFloatingSlotTokens), and only the manager can register knots. So nobody else can stake on an LSDN knot. Kept as low because it is unreachable in scope, not because it is harmless."
+ },
+ {
+  "item_id": "rf6f01f-s04",
+  "run": "rf6f01f",
+  "list": "seen-low",
+  "title": "A-S04: Syndicate.unstake reduces sETHStakedBalanceForKnot but does not reset sETHUserClaimForKnot",
+  "where": "contracts/syndicate/Syndicate.sol unstake",
+  "why": "A partially unstaked staker's later claims underflow (userShare < old claim). The only staker is the StakingFundsVault, and only the DAO can trigger unstaking (restoreFreeFloatingSharesToSmartWalletForRageQuit, onlyDAO, knot already deregistered). This is documented admin behaviour, so per the rules it is noise. Not tested."
+ },
+ {
+  "item_id": "rf6f01f-s05",
+  "run": "rf6f01f",
+  "list": "seen-low",
+  "title": "A-S05: giant pools' batchRotateLPTokens lets any holder of >=0.5 gLP rotate the pool's vault LP into any INITIALS_REGISTERED knot and pass any vault address",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol batchRotateLPTokens, contracts/liquid-staking/GiantSavETHVaultPool.sol batchRotateLPTokens",
+  "why": "Griefing and allocation control over pooled capital. With a fake vault address the pool only calls out to the attacker, with no transfer of value. Through the staking funds vault it feeds A-06 (overfunding a knot). No direct theft found. Not tested separately."
+ },
+ {
+  "item_id": "rf6f01f-s06",
+  "run": "rf6f01f",
+  "list": "seen-low",
+  "title": "A-S06: GiantSavETHVaultPool.withdrawDETH accepts any vault address",
+  "where": "contracts/liquid-staking/GiantSavETHVaultPool.sol withdrawDETH",
+  "why": "A fake vault can only make the caller burn their own gLP for 0 dETH, because the dETH paid is measured as a balance delta of the pool. Re-entering from a fake burnLPTokens only shrinks the outer delta. No gain to an attacker. Not tested."
+ },
+ {
+  "item_id": "rf6f01f-s07",
+  "run": "rf6f01f",
+  "list": "seen-low",
+  "title": "A-S07: SavETHVault dETH redemption rounds down per burner (savETHBalance * amount / 24 ether)",
+  "where": "contracts/liquid-staking/SavETHVault.sol burnLPToken",
+  "why": "The sum of the floors is never more than savETHBalance, so the last burner is never short or reverted. At most a few wei of savETH stay in the vault. Not tested."
+ },
+ {
+  "item_id": "rf6f01f-s08",
+  "run": "rf6f01f",
+  "list": "seen-low",
+  "title": "A-S08: StakingFundsVault.afterTokenTransfer resets claimed only for `_to`, not for `_from`",
+  "where": "contracts/liquid-staking/StakingFundsVault.sol afterTokenTransfer; GiantMevAndFeesPool.afterTokenTransfer",
+  "why": "After a transfer out, the sender keeps a claimed value computed on the larger old balance, so their next claim can underflow until accrual catches up. In practice A-02's `claimed = due` sets claimed to the last payment, which masks this, so I could not separate the impact. Fixing A-02 will expose it. Not tested on its own."
+ },
+ {
+  "item_id": "rf6f01f-d01",
+  "run": "rf6f01f",
+  "list": "dropped",
+  "title": "Late giant MEV depositor captures part of principal returned by bringUnusedETHBackIntoGiantPool",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol depositETH / beforeTokenTransfer",
+  "reason": "Disproved. The deposit's mint hook runs updateAccumulatedETHPerLP over the pre-mint supply, so the returned ETH goes only to the existing holders. observed: the late depositor received 0 (first version of testA05b). The remaining wrong behaviour (principal paid as a reward, unbacked LP left outstanding, idleETH not restored) is claimed as A-05."
+ },
+ {
+  "item_id": "rf6f01f-d02",
+  "run": "rf6f01f",
+  "list": "dropped",
+  "title": "Collateralized SLOT accounting in Syndicate when knots deregister (per-knot division by numberOfRegisteredKnots)",
+  "where": "contracts/syndicate/Syndicate.sol updateAccruedETHPerShares / _updateCollateralizedSlotOwnersLiabilitySnapshot",
+  "reason": "Suspected that ETH accrued between a deregistration and the next update gets split wrongly between collateralized owners. Not tested within this review's budget. Deregistration is DAO-driven or comes from the Stakehouse universe. Left for lens C (state over time)."
+ },
+ {
+  "item_id": "rbe5b44-s01",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S01",
+  "title": "withdrawETHForKnot bans the BLS key only after the external rawExecute call: a contract node runner can re-enter and withdraw 4 ETH twice for one key, which leaves its other key unbanned with no node-runner ETH behind it",
+  "where": "contracts/liquid-staking/LiquidStakingManager.sol:326-350",
+  "why": "Tested (ReviewCSeen.t.sol test_S01_withdrawETHForKnotReentrancy). Only the node runner's own 4 ETH per key moves. The unbacked key cannot stake because the smart wallet balance must be >= 4 ether, and LPs can still burn back while the key is INITIALS_REGISTERED, so no third-party loss. Only a griefing/accounting inconsistency remains (key looks live but cannot stake)."
+ },
+ {
+  "item_id": "rbe5b44-s02",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S02",
+  "title": "LP remainder below MIN_STAKING_AMOUNT (0.001 ETH) can never be burnt or rotated: the last holder's dust is stuck",
+  "where": "SavETHVault.burnLPToken:127, StakingFundsVault.burnLPForETH:175, ETHPoolLPFactory.rotateLPTokens:335, GiantPoolBase:53,94",
+  "why": "Tested (test_S02_dustBelowMinCannotBeBurnt): a 0.0005 ETH remainder reverts 'Amount cannot be zero'. The amount is under 0.001 ETH per holder, so judged low."
+ },
+ {
+  "item_id": "rbe5b44-s03",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S03",
+  "title": "GiantMevAndFeesPool.previewAccumulatedETH overwrites `accumulated =` inside the loop instead of `+=`, so the preview ignores every vault but the last",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:90-96",
+  "why": "View-only: users get a wrong preview number. No state or funds affected."
+ },
+ {
+  "item_id": "rbe5b44-s04",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S04",
+  "title": "Syndicate.stake sets sETHUserClaimForKnot = amount*acc (overwrites, ignoring the existing stake) and unstake never lowers sETHUserClaimForKnot",
+  "where": "contracts/syndicate/Syndicate.sol:228, 268-273",
+  "why": "In this system each knot's 12 sETH free-floating cap is filled by LiquidStakingManager._autoStakeWithSyndicate in the mint transaction (vault is the only staker), so a second stake by anyone reverts (KnotIsFullyStaked). Unstake is reachable only through the DAO rage-quit path. The double-claim / underflow is therefore not reachable by an outsider here. Static reading only; no outsider path found to test."
+ },
+ {
+  "item_id": "rbe5b44-s05",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S05",
+  "title": "Syndicate.updateAccruedETHPerShares does nothing when numberOfRegisteredKnots == 0 ('todo - check else case for any ETH lost'); ETH received then goes to whichever knots register next, and while totalFreeFloatingShares == 0 the free-floating half piles up for the first later staker",
+  "where": "contracts/syndicate/Syndicate.sol:174-197",
+  "why": "Needs every knot de-registered (DAO action or knots exiting) before new ones register. Admin- or lifecycle-dependent, so judged low."
+ },
+ {
+  "item_id": "rbe5b44-s06",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S06",
+  "title": "StakingFundsVault.claimRewards pulls syndicate funds only for i == 0 and only if key[0] is still in the syndicate; with a de-registered first key, nothing is pulled for the whole list",
+  "where": "contracts/liquid-staking/StakingFundsVault.sol:215",
+  "why": "The user can reorder keys or call claimFundsFromSyndicateForDistribution first. Inconvenience, no loss."
+ },
+ {
+  "item_id": "rbe5b44-s07",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S07",
+  "title": "rotateLPTokens does not check that the destination BLS key is not banned (node runner withdrew), so LP can be rotated into a key that can never stake",
+  "where": "contracts/liquid-staking/ETHPoolLPFactory.sol:331-362",
+  "why": "Only the rotating user's own LP is affected, and while the key is INITIALS_REGISTERED they can burn back after 30 minutes."
+ },
+ {
+  "item_id": "rbe5b44-s08",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S08",
+  "title": "Giant pools: batchDepositETHForStaking is permissionless (anyone can deploy all idle ETH to any key of any factory-made LSDN, including one the caller runs and never stakes). batchRotateLPTokens needs only 0.5 ETH of giant LP",
+  "where": "GiantSavETHVaultPool.sol:29-60,116-131; GiantMevAndFeesPool.sol:28-53,105-120",
+  "why": "Lens B (authorization) rather than C. Funds stay in a vault as LP owned by the pool, but combined with C-06/C-07 they cannot come back cleanly. Recorded for the chain step."
+ },
+ {
+  "item_id": "rbe5b44-s09",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S09",
+  "title": "rotateNodeRunnerOfSmartWallet keeps the old smartWalletRepresentative and does not ban before rotation; a known-malicious node runner without a wallet cannot be banned at all",
+  "where": "contracts/liquid-staking/LiquidStakingManager.sol:356-377",
+  "why": "Needs DAO / current runner action. Admin-documented behaviour."
+ },
+ {
+  "item_id": "rbe5b44-s10",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S10",
+  "title": "StakingFundsVault.updateDerivativesMinted adds a hard-coded 4 ether to totalShares instead of the knot's real LP supply",
+  "where": "contracts/liquid-staking/StakingFundsVault.sol:56-59",
+  "why": "stake() enforces totalSupply == 4 ether, so the two agree unless C-08 or a later burn/rotation changes the supply. After minting, burning is blocked (status != INITIALS_REGISTERED). Low on its own."
+ },
+ {
+  "item_id": "rbe5b44-s11",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S12",
+  "title": "Lead (deps cannot check): TransactionRouter behaviour, including whether registerValidator takes exactly 32 ETH, whether create/joinStakehouse mint exactly 12 free-floating sETH to the smart wallet, and whether authorizeRepresentative(address(0), true) is accepted (mintDerivatives re-authorizes smartWalletDormantRepresentative, which can be 0)",
+  "where": "LiquidStakingManager.sol:618,755-767,882-890",
+  "why": "Missing fact: real router implementation/docs (not in repo; mocks are no-ops). If authorizeRepresentative(0,true) reverts, mintDerivatives for a wallet whose rep was never set would brick. Ranked low-medium lead."
+ },
+ {
+  "item_id": "rbe5b44-s12",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S13",
+  "title": "Lead (deps cannot check): Syndicate distributes collateralized ETH as balance * unprocessed / (4 ether - slashed), assuming the owner balances sum to 4 ether - slashed and the owner set is current",
+  "where": "Syndicate.sol:504-523",
+  "why": "Missing fact: SlotSettlementRegistry invariants (sum of totalUserCollateralisedSLOTBalanceForKnot). If owners change between snapshots, past ETH goes to the new owners. Low lead."
+ },
+ {
+  "item_id": "rbe5b44-s13",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S14",
+  "title": "Lead (deps cannot check): when stakeHouseKnotInfo.isActive turns false (exit/rage quit), anyone can call updateCollateralizedSlotOwnersAccruedETH to de-register the knot",
+  "where": "Syndicate.sol:337-339,533-535",
+  "why": "Missing fact: when Stakehouse flips isActive. Expected behaviour per comment; low."
+ },
+ {
+  "item_id": "rbe5b44-s14",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S15",
+  "title": "Lead (deps cannot check): sETH/dETH assumed standard non-rebasing ERC20s returning bool",
+  "where": "Syndicate.sol:233,275; GiantSavETHVaultPool.sol:105-108",
+  "why": "Missing fact: token implementations. GiantSavETHVaultPool.withdrawDETH uses a balance diff, so it is robust to most variants. Low."
+ },
+ {
+  "item_id": "rbe5b44-s15",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S16",
+  "title": "Lead (deps cannot check): the giant pool allowlist reads liquidStakingManager() from the caller-supplied vault address, so a fake vault returning a real manager passes and receives idle ETH via batchDepositETHForStaking",
+  "where": "GiantSavETHVaultPool.sol:48-58; GiantMevAndFeesPool.sol:35-46",
+  "why": "Promoted to claim C-10 (tested: test_C10_fakeVaultDrainsGiantPoolIdleETH). Kept here only as a cross-reference."
+ },
+ {
+  "item_id": "rbe5b44-s16",
+  "run": "rbe5b44",
+  "list": "seen-low",
+  "id": "C-S11",
+  "title": "GiantPoolBase.withdrawLPTokens and GiantSavETHVaultPool.withdrawDETH accept arbitrary token addresses (only balanceOf(pool) is checked), so a user can burn giant LP for an unrelated token the pool happens to hold",
+  "where": "contracts/liquid-staking/GiantPoolBase.sol:69-97",
+  "why": "The caller burns their own giant LP 1:1 for any LP the pool holds. All vault LPs are 1:1 ETH-denominated, so no obvious profit. Possibly takes savETH LP of a minted knot instead of ETH. Low."
+ },
+ {
+  "item_id": "rbe5b44-d01",
+  "run": "rbe5b44",
+  "list": "dropped",
+  "title": "GiantMevAndFeesPool.claimRewards calls arbitrary caller-supplied _stakingFundsVaults (no isLiquidStakingManager check) and has no nonReentrant guard; a fake vault could re-enter during the loop",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:56-79",
+  "reason": "No test written. No path found where re-entry changes accumulatedETHPerLPShare or claimed in the attacker's favour beyond C-09. Left as a lead for lens A/B.",
+  "observed": "not executed"
+ },
+ {
+  "item_id": "rbe5b44-d02",
+  "run": "rbe5b44",
+  "list": "dropped",
+  "title": "Zero-amount transfer griefing of StakingFundsVault.claimRewards ('Last transfer too recent')",
+  "where": "contracts/liquid-staking/StakingFundsVault.sol:230",
+  "reason": "Folded into C-04 rather than dropped: for minted knots the LP transfer hook pays the victim's accrued rewards to the victim during the 0-transfer, so the claim block costs the victim nothing. The burn paths (tested) are the harmful part.",
+  "observed": "not separately executed"
+ },
+ {
+  "item_id": "rbe5b44-d03",
+  "run": "rbe5b44",
+  "list": "dropped",
+  "title": "GiantMevAndFeesPool._onWithdraw self-transfer of vault LP to trigger hooks with the full pool balance",
+  "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:181-193",
+  "reason": "Unreachable while C-01 holds (withdrawLPTokens always reverts at the giant LP burn). Not tested further.",
+  "observed": "not executed; inferred from C-01 (lpTokenETH.burn inside withdrawLPTokens hits the same 'Zero address' require)"
+ }
+]

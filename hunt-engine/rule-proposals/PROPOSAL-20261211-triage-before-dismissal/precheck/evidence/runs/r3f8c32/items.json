@@ -1,0 +1,612 @@
+[
+ {
+  "item_id": "r1f0127-s01",
+  "run": "r1f0127",
+  "list": "seen-low",
+  "title": "A-S01: rDPX oracle precision mismatch: lib RdpxEthOracle.getRdpxPriceInEth returns 1e18 decimals, all in-scope consumers assume 1e8",
+  "where": "lib/rdpx-eth-oracle/src/RdpxEthOracle.sol:241-252 vs contracts/core/RdpxV2Core.sol calculateBondCost/_transfer/_calculateAmounts, contracts/perp-vault/PerpetualAtlanticVault.sol purchase/settle, PerpetualAtlanticVaultLP.convertToShares (/1e8), ReLPContract.reLP",
+  "why": "Lead, not claimed: no test (would need a mocked Uniswap pair for the real oracle). If the deployed oracle is the vendored one, rdpxRequired is ~1e10x too small and strikes/collateral are mis-scaled; it may instead be deployed with a 1e8 wrapper (repo mocks return 1e8). Missing fact: which oracle is deployed. Rank: high if the vendored oracle is used."
+ },
+ {
+  "item_id": "r1f0127-s02",
+  "run": "r1f0127",
+  "list": "seen-low",
+  "title": "A-S02: _curveSwap minOut uses getDpxEthPrice for ETH->dpxETH and getEthPrice for dpxETH->ETH (inverted)",
+  "where": "contracts/core/RdpxV2Core.sol:545-551",
+  "why": "Only reached from upperDepeg/lowerDepeg, both DEFAULT_ADMIN_ROLE, and the admin's minOut overrides the computed value when non-zero. Slippage bound is too loose (or too tight) only for admin calls with minOut=0. Low."
+ },
+ {
+  "item_id": "r1f0127-s03",
+  "run": "r1f0127",
+  "list": "seen-low",
+  "title": "A-S03: reLP swap minimum: mintokenAAmount = (amountB/2) * rdpxPriceInEth / 1e8 for a WETH->rDPX swap (should divide by price)",
+  "where": "contracts/reLP/ReLPContract.sol:270-273",
+  "why": "With rDPX priced below 1 ETH the minimum is far below fair output, so the reLP swap inside every bond is sandwichable. Not proven: needs a Uniswap V2 deployment (fork). Kept as a lead (dropped.json has the proof gap)."
+ },
+ {
+  "item_id": "r1f0127-s04",
+  "run": "r1f0127",
+  "list": "seen-low",
+  "title": "A-S04: RdpxV2Core.redeem has no _whenNotPaused and burns via RdpxV2Bond.burn, which needs the user's prior approval of the core",
+  "where": "contracts/core/RdpxV2Core.sol:1016-1041",
+  "why": "Documented in a code comment ('requires an approval'); pause bypass only lets users take their own matured receipt tokens. Low/info."
+ },
+ {
+  "item_id": "r1f0127-s05",
+  "run": "r1f0127",
+  "list": "seen-low",
+  "title": "A-S05: LP leftover when totalSupply returns to 0: rounding-down dust of collateral and any _rdpxCollateral stays; the next depositor at supply==0 gets shares 1:1 and inherits it",
+  "where": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol:226-237, 268-280",
+  "why": "Last-redeemer leaves at most rounding dust (redeem rounds down, does not revert); windfall to next depositor is dust unless rDPX was left. Low."
+ },
+ {
+  "item_id": "r1f0127-s06",
+  "run": "r1f0127",
+  "list": "seen-low",
+  "title": "A-S06: Last LP cannot fully exit while options are open (redeem requires assets <= totalAvailableCollateral)",
+  "where": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol:286-292",
+  "why": "Design: collateral locked for written puts. Info."
+ },
+ {
+  "item_id": "r1f0127-s07",
+  "run": "r1f0127",
+  "list": "seen-low",
+  "title": "A-S07: bond/bondWithDelegate: no slippage/max-cost parameter; wethRequired and rdpxRequired move with oracle price and rdpxReserve-based discount between submission and execution",
+  "where": "contracts/core/RdpxV2Core.sol:894-930, 819-886",
+  "why": "User approves amounts; cost bounded by allowance. Low."
+ },
+ {
+  "item_id": "r1f0127-s08",
+  "run": "r1f0127",
+  "list": "seen-low",
+  "title": "A-S08: PerpetualAtlanticVaultLP.deposit uses ERC20.transferFrom without return check",
+  "where": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol:126",
+  "why": "Collateral is WETH (reverts on failure). Bot-report M-06 covers it (known)."
+ },
+ {
+  "item_id": "r1f0127-s09",
+  "run": "r1f0127",
+  "list": "seen-low",
+  "title": "A-S09: similar-patterns.json for this run is empty ([])",
+  "where": "ai-tasks/review/similar-patterns.json",
+  "why": "No library patterns to check against; noted so the gap is visible."
+ },
+ {
+  "item_id": "r1f0127-d01",
+  "run": "r1f0127",
+  "list": "dropped",
+  "title": "Stale totalWethDelegated makes ordinary bond() revert",
+  "where": "contracts/core/RdpxV2Core.sol bond/_stake",
+  "reason": "Tried (earlier version of test_A02b). observed: the revert I saw came from the test user lacking WETH, not from the reserve; bond adds wethRequired (75%) before _stake subtracts 50%, so the net reserve change is positive and bond itself does not underflow. Reframed: the DoS is via sync() (A-02), which reLP and the AMOs call."
+ },
+ {
+  "item_id": "r1f0127-d02",
+  "run": "r1f0127",
+  "list": "dropped",
+  "title": "reLP swap slippage minimum mis-scaled (A-S03)",
+  "where": "contracts/reLP/ReLPContract.sol:270-273",
+  "reason": "No local Uniswap V2 (project tests fork Arbitrum; no network here). Not run, so nothing observed. Kept as a seen lead."
+ },
+ {
+  "item_id": "r1f0127-d03",
+  "run": "r1f0127",
+  "list": "dropped",
+  "title": "Oracle 1e18 vs 1e8 (A-S01)",
+  "where": "lib/rdpx-eth-oracle/src/RdpxEthOracle.sol:243",
+  "reason": "Not run: needs a mocked pair for the real oracle; deployment fact unknown. Kept as a seen lead."
+ },
+ {
+  "item_id": "r1f0127-d04",
+  "run": "r1f0127",
+  "list": "dropped",
+  "title": "First-depositor share inflation in PerpetualAtlanticVaultLP",
+  "where": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol convertToShares",
+  "reason": "Looked sound by reading: shares price off internal _totalCollateral/_rdpxCollateral, which donations do not change. Not tested."
+ },
+ {
+  "item_id": "r709d41-s01",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S01",
+  "title": "bond()/bondWithDelegate revert after each epoch boundary until someone calls updateFundingPaymentPointer",
+  "where": "RdpxV2Core.sol:1192-1194 calculateBondCost (nextFundingPaymentTimestamp() - block.timestamp before purchase() advances the pointer)",
+  "why": "liveness only; anyone can unstick it with a permissionless call. Test: CS_Seen.t.sol test_CS01_bondRevertsWhilePointerStale (passes). At exactly the boundary second the user is quoted a 0-time premium while purchase charges a full epoch to core's WETH reserve (1-second window)."
+ },
+ {
+  "item_id": "r709d41-s02",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S02",
+  "title": "rDPX oracle decimals: vendored RdpxEthOracle returns 1e18, all of core/vault/ReLP/AMO assume 1e8",
+  "where": "lib/rdpx-eth-oracle/src/RdpxEthOracle.sol:242; RdpxV2Core.sol:605,669,1160-1190; PerpetualAtlanticVault.sol purchase/settle (/1e8); PerpetualAtlanticVaultLP.convertToShares",
+  "why": "outside my lens (value/units, lens A) and depends on which oracle is deployed; but it is a deps mismatch with large impact: test_CS02 shows rdpxRequired falls 1e10x (1.225e18 -> 1.225e8) with a 1e18-scaled price. Rank as a HIGH lead for the other reviewers / step 02."
+ },
+ {
+  "item_id": "r709d41-s03",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S03",
+  "title": "calculateFunding underflows in epoch 0 (latestFundingPaymentPointer - 1)",
+  "where": "PerpetualAtlanticVault.sol calculateFunding timeToExpiry",
+  "why": "epoch-0 options already paid their premium to the end of epoch 0, so nothing is lost; just a revert. Test: test_CS03_calculateFundingRevertsInEpoch0."
+ },
+ {
+  "item_id": "r709d41-s04",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S04",
+  "title": "updateFundingDuration changes nextFundingPaymentTimestamp retroactively (genesis + pointer * duration)",
+  "where": "PerpetualAtlanticVault.sol updateFundingDuration / nextFundingPaymentTimestamp",
+  "why": "admin-only; shortening can make the current epoch already over (skips epochs), lengthening stretches streamed funding. Trusted admin, no test."
+ },
+ {
+  "item_id": "r709d41-s05",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S05",
+  "title": "Options stay settleable even for epochs whose funding was never paid",
+  "where": "PerpetualAtlanticVault.settle (no check on fundingPaidFor / latestFundingPerStrike)",
+  "why": "depends on admin not calling provideFunding; LPs carry risk without premium. Admin behaviour, noted only."
+ },
+ {
+  "item_id": "r709d41-s06",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S06",
+  "title": "Funding already streamed for an option keeps flowing to LPs after it is settled mid-epoch (no refund to core)",
+  "where": "PerpetualAtlanticVault._updateFundingRate / settle",
+  "why": "favours LPs, matches the 'funding paid per epoch' design."
+ },
+ {
+  "item_id": "r709d41-s07",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S07",
+  "title": "AMOs send tokens to core without calling core.sync()",
+  "where": "UniV2LiquidityAmo.sol:160, UniV3LiquidityAmo.sol:353",
+  "why": "core reserve figures stale until anyone calls the public sync(); admin-only paths."
+ },
+ {
+  "item_id": "r709d41-s08",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S08",
+  "title": "Vault emergencyWithdraw takes the WETH that is still to be streamed as funding; afterwards updateFunding's transfer reverts and LP deposit/redeem (which call updateFunding) brick after unpause",
+  "where": "PerpetualAtlanticVault.emergencyWithdraw, PerpetualAtlanticVaultLP.deposit/redeem",
+  "why": "needs admin emergency action first (documented admin behaviour)."
+ },
+ {
+  "item_id": "r709d41-s09",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S09",
+  "title": "RdpxEthOracle reverts when the TWAP is stale (UPDATE_TOLERANCE_EXCEEDED): bond, settle and LP deposit (convertToShares) all revert meanwhile",
+  "where": "lib/rdpx-eth-oracle/src/RdpxEthOracle.sol:243-247",
+  "why": "keeper liveness dependency; LP redeem does not price rDPX so exits still work."
+ },
+ {
+  "item_id": "r709d41-s10",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S10",
+  "title": "Unverifiable dependencies: deployed option pricing / volatility oracle output units, Curve pool, real RdpxV2ReceiptToken",
+  "where": "deps.json entries marked cannot check",
+  "why": "missing facts: deployed contracts are not in repo; only mocks. Leads for step 02 with real implementations."
+ },
+ {
+  "item_id": "r709d41-s11",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S11",
+  "title": "Delegate WETH is frozen while core is paused",
+  "where": "RdpxV2Core.withdraw _whenNotPaused",
+  "why": "pause is documented admin behaviour."
+ },
+ {
+  "item_id": "r709d41-s12",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S12",
+  "title": "RdpxDecayingBonds.bonds[id].owner is never updated on NFT transfer",
+  "where": "RdpxDecayingBonds.sol mint / _beforeTokenTransfer",
+  "why": "core uses ownerOf(), so the stale field only misleads off-chain readers."
+ },
+ {
+  "item_id": "r709d41-s13",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S13",
+  "title": "LP collateral backing perpetual options is locked indefinitely: redeem limited to totalAvailableCollateral and options never expire",
+  "where": "PerpetualAtlanticVaultLP.beforeWithdraw",
+  "why": "by design of perpetual puts; LPs can be stuck while active collateral is high."
+ },
+ {
+  "item_id": "r709d41-s14",
+  "run": "r709d41",
+  "list": "seen-low",
+  "id": "C-S14",
+  "title": "Swap / liquidity deadlines block.timestamp + 10",
+  "where": "RdpxV2Core.sol:1103, ReLPContract.sol:240-280",
+  "why": "bot-report M-02 (publicly known)."
+ },
+ {
+  "item_id": "r709d41-d01",
+  "run": "r709d41",
+  "list": "dropped",
+  "title": "_updateFundingRate else-branch 'if (endTime == startTime) return' leaves paid funding stuck in the vault",
+  "where": "PerpetualAtlanticVault._updateFundingRate",
+  "reason": "unreachable in practice: after updateFundingPaymentPointer the pointer's next timestamp is always > lastUpdateTime; purchase calls updateFunding first. Reasoned, no failing path found."
+ },
+ {
+  "item_id": "r709d41-d02",
+  "run": "r709d41",
+  "list": "dropped",
+  "title": "payFunding with a stale lastUpdateTime mis-streams funding",
+  "where": "PerpetualAtlanticVault.payFunding/_updateFundingRate vs updateFunding",
+  "reason": "rate * (end - lastUpdateTime) streams exactly the funding over the same window updateFunding later uses; conservation holds (sound)."
+ },
+ {
+  "item_id": "r709d41-d03",
+  "run": "r709d41",
+  "list": "dropped",
+  "title": "provideFunding callable twice per epoch",
+  "where": "RdpxV2Core.provideFunding",
+  "reason": "fundingPaidFor[pointer] guard; admin-only anyway (sound)."
+ },
+ {
+  "item_id": "r709d41-d04",
+  "run": "r709d41",
+  "list": "dropped",
+  "title": "Decaying bond reuse after expiry or by non-owner",
+  "where": "RdpxV2Core._transfer bondId branch",
+  "reason": "checks amount, expiry >= now and ownerOf == msg.sender; decreaseAmount writes remaining amount (sound)."
+ },
+ {
+  "item_id": "r709d41-d05",
+  "run": "r709d41",
+  "list": "dropped",
+  "title": "Pause of vault leaves LP functions open",
+  "where": "PerpetualAtlanticVaultLP deposit/redeem",
+  "reason": "updateFunding has no pause check, so LPs can still exit while paused: not a lock (sound)."
+ },
+ {
+  "item_id": "r3f8c32-s01",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "provideFunding pays the full epoch premium for options settled after calculateFunding",
+  "where": "PerpetualAtlanticVault.sol:405-459, 372-396; RdpxV2Core.sol:790-808",
+  "why": "Reverse ordering of A-04 (settle after provideFunding): the core keeps streaming funding for options that no longer exist. Value moves core -> LPs; bounded by one epoch's premium for the settled options. Not separately tested; A-04's test shows the accounting is not reduced on settle."
+ },
+ {
+  "item_id": "r3f8c32-s02",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "calculateFunding is permissionless and prices the whole epoch at the spot price at call time",
+  "where": "PerpetualAtlanticVault.sol:405-459",
+  "why": "Anyone picks the moment (within the epoch) at which the core's funding bill is priced; the price comes from a TWAP oracle, so manipulation needs the oracle moved. Low."
+ },
+ {
+  "item_id": "r3f8c32-s03",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "LP redeem reverts with ZERO_ASSETS when only rDPX is left (totalCollateral 0)",
+  "where": "PerpetualAtlanticVaultLP.sol:159-162",
+  "why": "Needs the WETH side fully lost to settles; rDPX share then cannot be withdrawn. Edge case, not reachable in normal sizing."
+ },
+ {
+  "item_id": "r3f8c32-s04",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "LP deposit divides by zero when supply > 0 and totalCollateral + rDPX value == 0",
+  "where": "PerpetualAtlanticVaultLP.sol:274-284",
+  "why": "Same edge state as A-S03; deposits revert instead of re-seeding."
+ },
+ {
+  "item_id": "r3f8c32-s05",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "LP constructor zero-address check uses || instead of &&",
+  "where": "PerpetualAtlanticVaultLP.sol:94-97",
+  "why": "Deployer-only input validation; passes if either address is non-zero. Informational."
+ },
+ {
+  "item_id": "r3f8c32-s06",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "removeAssetFromtokenReserves does not swap reserveTokens, leaving the symbol list wrong after a removal",
+  "where": "RdpxV2Core.sol:270-290",
+  "why": "Admin-only; reserveAsset/reservesIndex stay consistent (the last symbol's index is updated), only the public reserveTokens list keeps the removed symbol and loses the moved one. Informational/low."
+ },
+ {
+  "item_id": "r3f8c32-s07",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "purchase(amount, to) ignores `to`; options always minted to the core",
+  "where": "PerpetualAtlanticVault.sol:255-312, 588-592",
+  "why": "Only the core calls purchase and passes address(this); docs mismatch only."
+ },
+ {
+  "item_id": "r3f8c32-s08",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "UniV3LiquidityAMO.recoverERC721 safeTransferFroms the NFT to the core, which has no onERC721Received",
+  "where": "UniV3LiquidityAmo.sol:324-335",
+  "why": "Admin-only recovery path reverts; position stays in the AMO, removable via removeLiquidity. Low."
+ },
+ {
+  "item_id": "r3f8c32-s09",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "reLP addLiquidity uses 0/0 minimums",
+  "where": "ReLPContract.sol:286-295",
+  "why": "Part of the A-06 unprotected path; the amounts are bounded by what the reLP contract holds and any leftover rDPX goes to the core. Folded into A-06."
+ },
+ {
+  "item_id": "r3f8c32-s10",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "Mock rDPX oracle getLpPriceInEth returns 1e8 while lib oracle documents 1e18",
+  "where": "UniV2LiquidityAmo.sol:381-383, RdpxV2Core.sol:1206-1209",
+  "why": "Only feeds view functions (getLpTokenBalanceInWeth, getLpPrice); same scale issue as A-09 without value movement."
+ },
+ {
+  "item_id": "r3f8c32-s11",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "_calculateAmounts rounds the delegatee's share down, remainder goes to the delegate",
+  "where": "RdpxV2Core.sol:598-615",
+  "why": "Wei-level rounding in favour of the delegate; amount2 = _amount - amount1 so nothing is lost overall."
+ },
+ {
+  "item_id": "r3f8c32-s12",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S12",
+  "title": "UniV2 AMO deadlines are block.timestamp + 1 / reLP block.timestamp + 10",
+  "where": "UniV2LiquidityAmo.sol:224, 274, 334; ReLPContract.sol:252, 266, 294",
+  "why": "No effective deadline; covered by bot report M-02 (same root cause: block.timestamp as deadline)."
+ },
+ {
+  "item_id": "r3f8c32-s13",
+  "run": "r3f8c32",
+  "list": "seen-low",
+  "id": "A-S13",
+  "title": "Last LP cannot withdraw collateral that is locked as active collateral",
+  "where": "PerpetualAtlanticVaultLP.sol:286-292",
+  "why": "By design (writers' collateral backs open puts). Rounding: _convertToAssets rounds down, so the last redeemer gets at most 1 wei less; no revert found by reasoning (beforeWithdraw subtracts the rounded-down amount)."
+ },
+ {
+  "item_id": "r3f8c32-d01",
+  "run": "r3f8c32",
+  "list": "dropped",
+  "title": "First-depositor share inflation on PerpetualAtlanticVaultLP",
+  "where": "PerpetualAtlanticVaultLP.sol:118-135, 274-284",
+  "reason": "Share price uses the internal _totalCollateral/_rdpxCollateral, not balanceOf, so a direct donation does not move it; addProceeds/addRdpx are onlyPerpVault. No path for an attacker to raise the price per share before a victim deposits. Not tested (no exploit path found), observed: n/a."
+ },
+ {
+  "item_id": "r3f8c32-d02",
+  "run": "r3f8c32",
+  "list": "dropped",
+  "title": "payFunding without updateFunding first mis-streams funding",
+  "where": "PerpetualAtlanticVault.sol:372-396, 594-614",
+  "reason": "Checked the math: else-branch adds amount/(end - lastUpdateTime) and the next updateFunding streams from that same lastUpdateTime, so the total streamed equals the amount; lastUpdateTime cannot equal end without a pointer bump. Sound."
+ },
+ {
+  "item_id": "r3f8c32-d03",
+  "run": "r3f8c32",
+  "list": "dropped",
+  "title": "Decaying-bond path lets a bonder skip paying rDPX",
+  "where": "RdpxV2Core.sol:630-650",
+  "reason": "Intended: decaying bonds are rebates; ownerOf == msg.sender and expiry are checked, the bond amount is decreased, and calculateBondCost applies no discount. No unintended value."
+ },
+ {
+  "item_id": "r3f8c32-d04",
+  "run": "r3f8c32",
+  "list": "dropped",
+  "title": "Option IDs re-settled or OTM options settled",
+  "where": "PerpetualAtlanticVault.sol:328-344",
+  "reason": "settle sets strike to 0 and burns the token; a second settle fails the ITM check (0 >= price false) or _burn. Sound."
+ },
+ {
+  "item_id": "r3f8c32-d05",
+  "run": "r3f8c32",
+  "list": "dropped",
+  "title": "Funding stuck in the vault when the epoch passes with no pointer update",
+  "where": "PerpetualAtlanticVault.sol:462-496",
+  "reason": "updateFundingPaymentPointer loops over every missed epoch and streams each remainder; no stuck amount found by reasoning. Not tested."
+ },
+ {
+  "item_id": "r80f7c8-s01",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S01",
+  "title": "Shortening fundingDuration mid-epoch leaves the unpaid part of the epoch premium in the vault for good",
+  "where": "contracts/perp-vault/PerpetualAtlanticVault.sol:237-241, 462-496",
+  "why": "This is the downward version of C-05 (same root cause), kept as a seen item so C-05 stays a single claim. Test test_CS01_durationDecreaseStrandsPremium: about 3.75 of 5 WETH never reaches the LPs. Only admin emergencyWithdraw (while paused) can take it out."
+ },
+ {
+  "item_id": "r80f7c8-s02",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S02",
+  "title": "updateFunding underflows (so LP deposit reverts) whenever genesis - now > fundingDuration",
+  "where": "contracts/perp-vault/PerpetualAtlanticVault.sol:505-512",
+  "why": "This is a deployment-window issue only: with lastUpdateTime == 0, startTime = genesis - fundingDuration can be in the future. It fixes itself once inside the first window. Test test_CS02_updateFundingRevertsLongBeforeGenesis."
+ },
+ {
+  "item_id": "r80f7c8-s03",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S03",
+  "title": "Pausing the perp vault does not stop LP deposit/redeem; updateFunding and updateFundingPaymentPointer are not pausable",
+  "where": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol:118-175; PerpetualAtlanticVault.sol:462,502",
+  "why": "There is nothing to steal here, and redeeming during a pause is arguably wanted. Listed because an emergency pause does not freeze the LP accounting. Test test_CS03_lpWorksWhileVaultPaused."
+ },
+ {
+  "item_id": "r80f7c8-s04",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S04",
+  "title": "After a mid-epoch settle the funding rate keeps dripping the settled options' premium to the LPs",
+  "where": "contracts/perp-vault/PerpetualAtlanticVault.sol:315-369, 594-614",
+  "why": "The premium is paid up front per epoch by design, so the LPs keep it. The core loses the unused part of the premium. Economic design, low. Test test_CS04_dripContinuesAfterSettle."
+ },
+ {
+  "item_id": "r80f7c8-s05",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S05",
+  "title": "RdpxV2Core.redeem (bond) has no _whenNotPaused, unlike every other user entry point",
+  "where": "contracts/core/RdpxV2Core.sol:1016-1042",
+  "why": "Users can still redeem matured bonds while the core is paused, which is probably wanted. RdpxV2Bond.burn is still gated by the bond token's own pause. No test (the bond path needs the full core and receipt-token setup); found by reading the code."
+ },
+ {
+  "item_id": "r80f7c8-s06",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S06",
+  "title": "Delegates cannot withdraw unused WETH while the core is paused, while admin emergencyWithdraw sweeps the whole WETH balance including delegated WETH",
+  "where": "contracts/core/RdpxV2Core.sol:161-173, 975-978",
+  "why": "This needs trusted-admin behaviour (pause + emergencyWithdraw), so it is noise under the rules. Listed for the chain step."
+ },
+ {
+  "item_id": "r80f7c8-s07",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S07",
+  "title": "UniV2LiquidityAMO._sendTokensToRdpxV2Core does not call rdpxV2Core.sync() (the UniV3 AMO does)",
+  "where": "contracts/amo/UniV2LiquidityAmo.sol:160-178 vs UniV3LiquidityAmo.sol:353-364",
+  "why": "Core reserveAsset balances stay stale after admin-only AMO add/remove/swap until someone calls sync() (anyone can). An inconsistency with no direct gain, but stale reserves feed lowerDepeg/upperDepeg accounting. Read only."
+ },
+ {
+  "item_id": "r80f7c8-s08",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S08",
+  "title": "RdpxDecayingBonds.decreaseAmount sets the amount rather than decreasing it; Bond.owner is stale after an NFT transfer",
+  "where": "contracts/decaying-bonds/RdpxDecayingBonds.sol:42,141-146",
+  "why": "The core passes the remaining amount (amount - _rdpxAmount) and checks ownerOf, not bonds().owner, so it behaves correctly. Naming and docs only. Read only."
+ },
+ {
+  "item_id": "r80f7c8-s09",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S09",
+  "title": "_updateFundingRate's first-branch division has no endTime == startTime guard (the second branch has one)",
+  "where": "contracts/perp-vault/PerpetualAtlanticVault.sol:595-605",
+  "why": "Not reachable: updateFundingPaymentPointer always moves the pointer past a boundary when lastUpdateTime reaches it, so startTime < endTime. Robustness note only."
+ },
+ {
+  "item_id": "r80f7c8-s10",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S10",
+  "title": "LP collateral locked by perpetual options is released only by settle; LP redeem is capped by totalAvailableCollateral",
+  "where": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol:286-292; PerpetualAtlanticVault.sol:291",
+  "why": "Design of perpetual puts. Together with C-02 (settle can be blocked), locked collateral becomes stuck for good; a chain candidate."
+ },
+ {
+  "item_id": "r80f7c8-s11",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S11",
+  "title": "calculateFunding at pointer 0 underflows on (latestFundingPaymentPointer - 1)",
+  "where": "contracts/perp-vault/PerpetualAtlanticVault.sol:426-427",
+  "why": "Can only happen before genesis, when no funding calculation is due. Read only."
+ },
+ {
+  "item_id": "r80f7c8-s12",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S12",
+  "title": "Core settle and provideFunding are admin-only; LPs cannot exercise or force funding",
+  "where": "contracts/core/RdpxV2Core.sol:764-808",
+  "why": "Trusted-admin design; LP funding liveness depends on the admin calling provideFunding every epoch (C-03 makes that call fail in one ordering)."
+ },
+ {
+  "item_id": "r80f7c8-s13",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S13",
+  "title": "deps: dpxETH is pausable; while DpxEthToken is paused, bond / bondWithDelegate / lowerDepeg / upperDepeg revert",
+  "where": "contracts/dpxETH/DpxEthToken.sol:56-62; RdpxV2Core.sol:572,1059,1119",
+  "why": "Admin pause of a token the protocol owns; expected behaviour."
+ },
+ {
+  "item_id": "r80f7c8-s14",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S14",
+  "title": "deps cannot-check: real RdpxV2ReceiptToken.deposit (out of scope) is assumed to pull equal WETH and dpxETH and return a receipt amount",
+  "where": "contracts/core/RdpxV2Core.sol:578-579",
+  "why": "Only MockRdpxV2ReceiptToken is in the repo, and it pulls _amount of each and mints _amount/2. The core mints _amount/2 dpxETH and passes _amount/2, so it relies on the real contract's token-pull ratio and return value. Missing fact: the real deposit() source. Rank: medium lead."
+ },
+ {
+  "item_id": "r80f7c8-s15",
+  "run": "r80f7c8",
+  "list": "seen-low",
+  "id": "C-S15",
+  "title": "deps cannot-check: IOptionPricing / IVolatilityOracle units in production",
+  "where": "contracts/perp-vault/PerpetualAtlanticVault.sol:535,545-550",
+  "why": "OptionPricingSimple (in repo, contracts/libraries) returns a per-unit price in the oracle's price scale and treats expiry as seconds. Divided by 1e8 that is consistent only if the price is 1e8, so it inherits C-06. The volatility oracle has only a mock. Missing fact: the deployed volatility oracle scale."
+ },
+ {
+  "item_id": "r80f7c8-d01",
+  "run": "r80f7c8",
+  "list": "dropped",
+  "title": "Late payFunding after an epoch boundary pays into a stale epoch",
+  "where": "contracts/perp-vault/PerpetualAtlanticVault.sol:372-396; RdpxV2Core.sol:790-808",
+  "reason": "Traced by hand: calculateFunding always moves the pointer forward first, and _updateFundingRate plus the next updateFundingPaymentPointer drip the full amount up to the boundary. Total paid stays correct. No wrong behaviour seen; not tested."
+ },
+ {
+  "item_id": "r80f7c8-d02",
+  "run": "r80f7c8",
+  "list": "dropped",
+  "title": "setBondMaturity changes maturity of bonds already issued",
+  "where": "contracts/core/RdpxV2Core.sol:228-234, 495-505",
+  "reason": "Sound: maturity is stored per bond at issue (block.timestamp + bondMaturity), so later changes do not affect bonds already issued."
+ },
+ {
+  "item_id": "r80f7c8-d03",
+  "run": "r80f7c8",
+  "list": "dropped",
+  "title": "Double redeem of an RdpxV2Bond",
+  "where": "contracts/core/RdpxV2Core.sol:1016-1042",
+  "reason": "Sound: the bond NFT is burned, so a second ownerOf(id) reverts even though bonds[id] is not deleted."
+ },
+ {
+  "item_id": "r80f7c8-d04",
+  "run": "r80f7c8",
+  "list": "dropped",
+  "title": "Decaying bond used after expiry, or by a non-owner",
+  "where": "contracts/core/RdpxV2Core.sol:630-650",
+  "reason": "Sound: expiry >= block.timestamp and ownerOf == msg.sender are checked, and the amount is re-read for every loop iteration in bondWithDelegate."
+ },
+ {
+  "item_id": "r80f7c8-d05",
+  "run": "r80f7c8",
+  "list": "dropped",
+  "title": "First-depositor / donation share inflation on PerpetualAtlanticVaultLP",
+  "where": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol:118-135, 274-284",
+  "reason": "Off lens (value flows). Share price uses _totalCollateral, not balanceOf, so a direct donation does not move it (it only triggers C-02). Not tested further."
+ },
+ {
+  "item_id": "r80f7c8-d06",
+  "run": "r80f7c8",
+  "list": "dropped",
+  "title": "similar-patterns.json",
+  "where": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/r80f7c8/ai-tasks/review/similar-patterns.json",
+  "reason": "The file is an empty list ([]), so there were no library patterns to check or rule out."
+ }
+]

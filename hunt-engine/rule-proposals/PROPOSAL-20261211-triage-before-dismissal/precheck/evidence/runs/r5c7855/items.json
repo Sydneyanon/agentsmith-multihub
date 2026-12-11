@@ -1,0 +1,499 @@
+[
+ {
+  "item_id": "rfb2808-s01",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "WithdrawQueue.claim uses IERC20.transfer without checking the return value",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:305",
+  "why": "Collateral tokens (stETH, wBETH, mETH) revert on failure; a false-returning token would burn ezETH and pay nothing. Also in 4naly3er M-9."
+ },
+ {
+  "item_id": "rfb2808-s02",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "ezETH minting rounds down a few wei per deposit",
+  "where": "contracts/Oracle/RenzoOracle.sol:135-145",
+  "why": "Observed 5 ETH deposit -> 4.999999999999999994 ezETH in A-06 test; rounding favours the protocol, dust."
+ },
+ {
+  "item_id": "rfb2808-s03",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "DepositQueue.forwardFullWithdrawalETH has no caller check",
+  "where": "contracts/Deposits/DepositQueue.sol:146",
+  "why": "Anyone can send ETH that skips the protocol fee and totalEarned; caller only donates own ETH, nothing to gain except skewing reward stats."
+ },
+ {
+  "item_id": "rfb2808-s04",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "RenzoOracleL2.getMintRate has no price<=0 check",
+  "where": "contracts/Bridge/L2/Oracle/RenzoOracleL2.sol:51-55",
+  "why": "Negative int cast to uint256 would pass the >=1 ether check; Chainlink does not return negative ezETH prices."
+ },
+ {
+  "item_id": "rfb2808-s05",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "xRenzoBridge.xReceive reverts if RestakeManager is paused or maxDepositTVL reached",
+  "where": "contracts/Bridge/L1/xRenzoBridge.sol:175",
+  "why": "Bridged WETH cannot be converted while paused; outcome depends on Connext retry/forceReceive semantics, not verifiable offline (see dropped A-D03)."
+ },
+ {
+  "item_id": "rfb2808-s06",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "getStakedETHBalance can underflow if EigenPod shares go negative beyond queued+unverified",
+  "where": "contracts/Delegation/OperatorDelegator.sol:305-309",
+  "why": "Requires large beacon-chain slashing; would revert calculateTVLs and all deposits/withdrawals. Not tested (needs EigenLayer state)."
+ },
+ {
+  "item_id": "rfb2808-s07",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "OperatorDelegator._refundGas pays tx.origin from protocol rewards",
+  "where": "contracts/Delegation/OperatorDelegator.sol:474-486",
+  "why": "Only admins accrue adminGasSpentInWei; documented design."
+ },
+ {
+  "item_id": "rfb2808-s08",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "xRenzoDeposit charges bridgeRouterFeeBps on output without a matching transfer; fee stays as extra nextWETH swept to L1",
+  "where": "contracts/Bridge/L2/xRenzoDeposit.sol:384-388",
+  "why": "Intended to cover Connext router fee; excess is a donation to L1 holders."
+ },
+ {
+  "item_id": "rfb2808-s09",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "First-depositor / donation: TVL includes raw ETH balance of DepositQueue and WithdrawQueue, which anyone can increase",
+  "where": "contracts/RestakeManager.sol:352-355",
+  "why": "Protocol is live with supply; calculateMintAmount reverts on 0 mint; only rounding-size effect."
+ },
+ {
+  "item_id": "rfb2808-s10",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "DepositQueue.sweepERC20 uses approve not safeApprove",
+  "where": "contracts/Deposits/DepositQueue.sol:254",
+  "why": "Admin function, collateral tokens return bool."
+ },
+ {
+  "item_id": "rfb2808-s11",
+  "run": "rfb2808",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "No similar-patterns entries supplied",
+  "where": "ai-tasks/review/similar-patterns.json",
+  "why": "File is empty; nothing to check against."
+ },
+ {
+  "item_id": "rfb2808-d01",
+  "run": "rfb2808",
+  "list": "dropped",
+  "id": "A-D01",
+  "title": "stETH 1-2 wei transfer rounding makes WithdrawQueue balance < claimReserve, underflowing getAvailableToWithdraw (DoS of deposits) or making the last claimer revert",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:164, 305",
+  "reason": "Needs a faithful stETH share-rounding mock; not built in time. Lead: test with a token that delivers amount-1 on transferFrom into the WQ and a last-in-line claim.",
+  "observed": "not run"
+ },
+ {
+  "item_id": "rfb2808-d02",
+  "run": "rfb2808",
+  "list": "dropped",
+  "id": "A-D02",
+  "title": "Full validator withdrawals routed via DelayedWithdrawalRouter would reach OD.receive from a non-EigenPod sender and be charged protocol fee as rewards",
+  "where": "contracts/Delegation/OperatorDelegator.sol:501-523",
+  "reason": "Depends on EigenLayer M2 routing of full vs partial withdrawals; implementation not vendored.",
+  "observed": "not run"
+ },
+ {
+  "item_id": "rfb2808-d03",
+  "run": "rfb2808",
+  "list": "dropped",
+  "id": "A-D03",
+  "title": "xReceive failing on L1 (paused / TVL cap) leaves L2 xezETH unbacked",
+  "where": "contracts/Bridge/L1/xRenzoBridge.sol:139-198",
+  "reason": "Outcome depends on Connext's behaviour for reverting xReceive on fast-path transfers; no Connext core source available.",
+  "observed": "not run"
+ },
+ {
+  "item_id": "rc1cb04-s01",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S01: coolDownPeriod change applies retroactively to pending withdraw requests",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:129-133, :287",
+  "why": "claim() compares against the current coolDownPeriod, not one stored per request; raising it delays in-flight requests. Needs a WITHDRAW_QUEUE_ADMIN action (trusted), so noise under the rules."
+ },
+ {
+  "item_id": "rc1cb04-s02",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S02: withdraw amount is fixed at request time; holders who request before a slashing/price drop escape the loss",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:217-253, :290-308",
+  "why": "amountToRedeem is locked at request and paid in full at claim even if TVL fell during the 7-day cooldown; remaining holders absorb the loss. Common design (no discount at finalization). Requires an external loss event; not tested; judged design-level Medium/Low."
+ },
+ {
+  "item_id": "rc1cb04-s03",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S03: locked ezETH of pending requests stays in totalSupply while its claim is fixed, so rewards earned during the cooldown are mispriced",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:214, RestakeManager.sol:352-355",
+  "why": "Price used = TVL/S includes pending L ezETH whose backing R is fixed; true price for others is (TVL-R)/(S-L). Effect is a few days of yield on the pending fraction; small."
+ },
+ {
+  "item_id": "rc1cb04-s04",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S04: claim() uses IERC20.transfer without checking the return value",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:305",
+  "why": "Supported tokens (stETH, wBETH, mETH) revert on failure; a false-returning token would delete the request without paying. Low with current token set; bot report lists unsafe ERC20 ops."
+ },
+ {
+  "item_id": "rc1cb04-s05",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S05: DepositQueue.forwardFullWithdrawalETH is callable by anyone",
+  "where": "contracts/Deposits/DepositQueue.sol:152",
+  "why": "Caller only donates ETH (fills buffer, bypasses fee); nothing to gain. Bypasses totalEarned bookkeeping only for the donor's own ETH."
+ },
+ {
+  "item_id": "rc1cb04-s06",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S06: L2 _updatePrice 10% divergence check is against stored lastPrice, which may be old when the oracle path has been used",
+  "where": "contracts/Bridge/L2/xRenzoDeposit.sol:337-342, :292-297",
+  "why": "If lastPrice drifts >10% from reality, CCIP/Connext updates (and updatePriceByOwner) revert until the owner steps the price up in 10% increments. ezETH moves a few % per year, so needs years or a big depeg."
+ },
+ {
+  "item_id": "rc1cb04-s07",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S07: stakedButNotVerifiedEth decremented by effective balance at verification, not by the 32 ETH added",
+  "where": "contracts/Delegation/OperatorDelegator.sol:358, :381-389",
+  "why": "If a validator's effective balance at proof time is below 32 ETH, the difference stays in stakedButNotVerifiedEth forever and inflates TVL; above 32 (post-Pectra) it underflows and blocks verification. Depends on beacon-chain state; cannot check in repo."
+ },
+ {
+  "item_id": "rc1cb04-s08",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S08: _refundGas pays tx.origin from any ETH sent to the OperatorDelegator",
+  "where": "contracts/Delegation/OperatorDelegator.sol:482-489, :509-512",
+  "why": "Rewards sent to the OD by an admin-originated tx are first used to repay that admin's recorded gas; intended. tx.origin use is in the bot report."
+ },
+ {
+  "item_id": "rc1cb04-s09",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S09: xRenzoBridge.xReceive reverts when RestakeManager is paused or maxDepositTVL is reached",
+  "where": "contracts/Bridge/L1/xRenzoBridge.sol:171, RestakeManager.sol:592-599",
+  "why": "xezETH is already minted on L2; on Connext the bridged WETH would stay in xRenzoBridge un-deposited (depends on Connext failure semantics, not in repo). Recoverable by bridge admin via recoverERC20; pause is admin action. See deps lead."
+ },
+ {
+  "item_id": "rc1cb04-s10",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S10: removing a collateral token or an OD with balances / pending EigenLayer withdrawals drops it from TVL",
+  "where": "contracts/RestakeManager.sol:160-184, :244-263",
+  "why": "Admin action without a guard; trusted admin, noise under rules."
+ },
+ {
+  "item_id": "rc1cb04-s11",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S11: getAvailableToWithdraw underflows (reverts) if a token's balance falls below claimReserve",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:158",
+  "why": "stETH 1-2 wei transfer rounding can leave the queue a few wei short of claimReserve; then getBufferDeficit and so every deposit/buffer fill for that token reverts, and the last claimant's transfer comes up short. Not tested here (mock token has exact transfers); lead for the harness with a stETH-like rounding mock."
+ },
+ {
+  "item_id": "rc1cb04-s12",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S12: chooseOperatorDelegatorForDeposit / calculateTVLs loops over all ODs and tokens",
+  "where": "contracts/RestakeManager.sol:274-358",
+  "why": "Gas grows with ODs x tokens x oracle calls; admin controls list sizes."
+ },
+ {
+  "item_id": "rc1cb04-s13",
+  "run": "rc1cb04",
+  "list": "seen-low",
+  "title": "C-S13: L2 bridge fee is taken before the swap but the router fee is also deducted, and sweep sends collected fees to whichever whitelisted sweeper calls first",
+  "where": "contracts/Bridge/L2/xRenzoDeposit.sol:233-236, :385-388, :396-405",
+  "why": "Whitelisted sweeper only; intended fee design."
+ },
+ {
+  "item_id": "rc1cb04-d01",
+  "run": "rc1cb04",
+  "list": "dropped",
+  "title": "Connext xReceive failure leaves L2-minted xezETH unbacked until admin recovery",
+  "where": "contracts/Bridge/L1/xRenzoBridge.sol:139-209",
+  "reason": "Cannot check Connext failure semantics (only interfaces in node_modules/@connext, no deps-docs folder). The revert itself under pause/TVL cap is real (seen C-S09); the loss path is unproven."
+ },
+ {
+  "item_id": "rc1cb04-d02",
+  "run": "rc1cb04",
+  "list": "dropped",
+  "title": "stETH 1-2 wei rounding making claimReserve exceed balance (last claimant short / deposits revert)",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:158, :290-308",
+  "reason": "Needs a stETH-like rounding mock; not built in this pass. Kept as seen lead C-S11 for the harness."
+ },
+ {
+  "item_id": "rc1cb04-d03",
+  "run": "rc1cb04",
+  "list": "dropped",
+  "title": "Out-of-order price messages (CCIP vs Connext) permanently failing",
+  "where": "contracts/Bridge/L2/xRenzoDeposit.sol:345",
+  "reason": "Older timestamps revert by design; a later message carries a newer price, so no liveness loss shown. sound: monotonic timestamp check only rejects stale data."
+ },
+ {
+  "item_id": "rc1cb04-d04",
+  "run": "rc1cb04",
+  "list": "dropped",
+  "title": "Withdraw request index reuse after swap-and-pop lets a user claim the wrong request",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:293-296",
+  "reason": "sound: requests are per-user and claim reads the struct before swapping; only the user's own indices move. Cooldown checked on the actual struct."
+ },
+ {
+  "item_id": "r5c7855-s01",
+  "run": "r5c7855",
+  "list": "seen-low",
+  "title": "A-S01: OperatorDelegator.receive gas refund is taken from the whole contract balance; `remainingAmount -= gasRefunded` underflows when the refund exceeds msg.value",
+  "where": "contracts/Delegation/OperatorDelegator.sol:481-517",
+  "why": "Needs stray ETH in the OD plus tx.origin with gas debt (admin). Reward ETH sent in that transaction reverts (test_S01 in ai-tasks/review/A/test/ReviewASeen.t.sol PASSES). Retry from another origin works; also tx.origin-keyed refunds. Low."
+ },
+ {
+  "item_id": "r5c7855-s02",
+  "run": "r5c7855",
+  "list": "seen-low",
+  "title": "A-S02: Deposit event reports the amount after the buffer share was removed, not the user's deposit",
+  "where": "contracts/RestakeManager.sol:575",
+  "why": "Off-chain accounting only; test_S02 shows 90e18 emitted for a 100e18 deposit. Informational."
+ },
+ {
+  "item_id": "r5c7855-s03",
+  "run": "r5c7855",
+  "list": "seen-low",
+  "title": "A-S03: WithdrawQueue.claim uses IERC20.transfer without checking the return value",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:305-308",
+  "why": "Supported collaterals (stETH, wBETH, ezETH-family) revert on failure; a false-returning token would burn ezETH and pay nothing. Low; not tested with a false-returning token."
+ },
+ {
+  "item_id": "r5c7855-s04",
+  "run": "r5c7855",
+  "list": "seen-low",
+  "title": "A-S04: DepositQueue.forwardFullWithdrawalETH is callable by anyone",
+  "where": "contracts/Deposits/DepositQueue.sol:152",
+  "why": "Only donates ETH to the protocol (raises ezETH price for all holders, no fee taken). Nothing to gain. Low."
+ },
+ {
+  "item_id": "r5c7855-s05",
+  "run": "r5c7855",
+  "list": "seen-low",
+  "title": "A-S05: Withdraw amount fixed at request time; slashing/price changes during the 7-day cooldown are borne by remaining holders",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:216-253",
+  "why": "Accounting stays consistent (locked ezETH remains in supply, reserved assets remain in TVL until claim). Design choice; a withdrawer can exit at a pre-slash rate if slashing is announced. Low/design."
+ },
+ {
+  "item_id": "r5c7855-s06",
+  "run": "r5c7855",
+  "list": "seen-low",
+  "title": "A-S06: RenzoOracle fixed 24h+60s staleness window for every feed",
+  "where": "contracts/Oracle/RenzoOracle.sol:26,76,93",
+  "why": "Fine for 24h-heartbeat feeds (stETH/ETH); shims return block.timestamp. Too loose for feeds with shorter heartbeats. Cannot check each feed's heartbeat offline (no deps-docs). Low lead."
+ },
+ {
+  "item_id": "r5c7855-s07",
+  "run": "r5c7855",
+  "list": "seen-low",
+  "title": "A-S07: xRenzoDeposit mints xezETH on L2 at lastPrice which lags L1; L1 xReceive mints ezETH at the current price, so lockbox backing can diverge from L2 xezETH supply",
+  "where": "contracts/Bridge/L2/xRenzoDeposit.sol:245-266, contracts/Bridge/L1/xRenzoBridge.sol:175-193",
+  "why": "Price can only move 10% per update and is max 1 day stale; L1 burn is of what the lockbox minted, not of what L2 minted. Not proved here (needs L1+L2 integration); see dropped.json. Medium lead for lens B/C."
+ },
+ {
+  "item_id": "r5c7855-s08",
+  "run": "r5c7855",
+  "list": "seen-low",
+  "title": "A-S08: DepositQueue._refundGas pays the admin's gas from user-deposited ETH that counts in TVL",
+  "where": "contracts/Deposits/DepositQueue.sol:283-289",
+  "why": "Documented admin behaviour; small amounts. Low."
+ },
+ {
+  "item_id": "r5c7855-s09",
+  "run": "r5c7855",
+  "list": "seen-low",
+  "title": "A-S09: getStakedETHBalance keeps counting queuedShares[IS_NATIVE] forever because A-04 means native withdrawals never complete",
+  "where": "contracts/Delegation/OperatorDelegator.sol:338-345",
+  "why": "Consequence of A-04, not separate."
+ },
+ {
+  "item_id": "r5c7855-s10",
+  "run": "r5c7855",
+  "list": "seen-low",
+  "title": "A-S10: xRenzoDeposit._recoverBridgeFee assumes depositToken is WETH (IWeth.withdraw)",
+  "where": "contracts/Bridge/L2/xRenzoDeposit.sol:396-406",
+  "why": "If the L2 depositToken is not WETH-like, every sweep reverts. Deployment config; cannot check per chain offline. Low lead."
+ },
+ {
+  "item_id": "r5c7855-d01",
+  "run": "r5c7855",
+  "list": "dropped",
+  "title": "stETH 1-2 wei corner case makes RestakeManager.deposit revert",
+  "where": "contracts/RestakeManager.sol:540-562",
+  "reason": "Tested with a Lido-style share-rounding mock (test_D01_stethDepositDoesNotRevert, ReviewASeen.t.sol). observed: deposit succeeds, also with a buffer split. Transferring the same amount moves the same number of shares, and floor(a*k)+floor(b*k) <= floor((a+b)*k), so the RestakeManager always holds enough shares. No wrong behaviour seen."
+ },
+ {
+  "item_id": "r5c7855-d02",
+  "run": "r5c7855",
+  "list": "dropped",
+  "title": "L2 xezETH under-collateralisation via stale L2 price vs L1 mint price",
+  "where": "contracts/Bridge/L2/xRenzoDeposit.sol:245-266",
+  "reason": "Needs a Connext + L1 integration harness to show a lasting deficit; not built in this step. Kept as seen lead A-S07."
+ },
+ {
+  "item_id": "r5c7855-d03",
+  "run": "r5c7855",
+  "list": "dropped",
+  "title": "calculateTVLs index-out-of-bounds when ODs outnumber collateral tokens",
+  "where": "contracts/RestakeManager.sol:318",
+  "reason": "The flag is set after the first OD, so collateralTokens[i] is only read with i=0; no OOB. The wrong-price effect is claimed as A-01."
+ },
+ {
+  "item_id": "r32157b-s01",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S01: WithdrawQueue.claim pays ETH with transfer (2300 gas); a contract holder whose receive() does any work cannot claim and has no other recipient option, so its locked ezETH stays locked",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:303",
+  "why": "Proven (test_seen_contractWalletCannotClaimETH in ai-tasks/review/C/test/ReviewC_Seen.t.sol). Judged low/medium-candidate: affects only contract wallets with non-trivial receive; value-flow lens. Could be raised to Medium by the chain step (Safe-style wallets)."
+ },
+ {
+  "item_id": "r32157b-s02",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S02: WithdrawQueue.claim uses IERC20.transfer without checking the return value",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:305-308",
+  "why": "Only matters for tokens that return false instead of reverting; current collateral (stETH, wBETH) reverts. Request is already deleted and claimReserve reduced before the transfer, so a silent false would lose the claim. No test (needs a false-returning token)."
+ },
+ {
+  "item_id": "r32157b-s03",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S03: updateCoolDownPeriod applies retroactively to requests already in flight",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:129-133, 287",
+  "why": "Proven (test_seen_cooldownChangeIsRetroactive). Needs a WithdrawQueue admin action; admin config is a README known risk."
+ },
+ {
+  "item_id": "r32157b-s04",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S04: an asset once enabled for withdrawal can never be disabled (bufferAmount 0 rejected); a removed collateral token stays withdrawable",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:109-112, 211",
+  "why": "Proven (test_seen_withdrawAssetCannotBeDelisted). Admin-config consequence; combined with removeCollateralToken the token's buffer leaves TVL but stays redeemable. Low."
+ },
+ {
+  "item_id": "r32157b-s05",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S05: RestakeManager.removeCollateralToken / removeOperatorDelegator do not check for remaining balances, queued withdrawals or claim reserves; TVL drops at once",
+  "where": "contracts/RestakeManager.sol:160-184, 244-263",
+  "why": "Admin action; README known risk 'Incorrect configuration being set or admin privileged functions'. Not tested."
+ },
+ {
+  "item_id": "r32157b-s06",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S06: xRenzoDeposit accepts a pushed price up to 1 day old; L2 mints at a stale ezETH rate (arbitrage up to one day of drift, larger around a TVL drop or C-03 window)",
+  "where": "contracts/Bridge/L2/xRenzoDeposit.sol:248",
+  "why": "Daily ezETH drift is small (~0.01%); bigger only around a loss event. Design choice. Not separately tested."
+ },
+ {
+  "item_id": "r32157b-s07",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S07: _updatePrice rejects any move larger than 10% for both the receiver and updatePriceByOwner",
+  "where": "contracts/Bridge/L2/xRenzoDeposit.sol:337-342",
+  "why": "After a real >10% move (slashing) L2 keeps the old price until the owner steps it in 10% increments; deposits continue at the wrong price meanwhile. Admin can work around; low."
+ },
+ {
+  "item_id": "r32157b-s08",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S08: xRenzoDeposit.getRate() (Balancer) returns lastPrice even when the configured oracle has a newer price used for minting",
+  "where": "contracts/Bridge/L2/xRenzoDeposit.sol:456-458",
+  "why": "Pool rate and mint rate can differ; informational."
+ },
+ {
+  "item_id": "r32157b-s09",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S09: RenzoOracleL2.getMintRate casts int256 price to uint256 without a > 0 check",
+  "where": "contracts/Bridge/L2/Oracle/RenzoOracleL2.sol:54",
+  "why": "A negative answer becomes a huge price (passes the >= 1 ether check) and mints ~0 xezETH (slippage _minOut protects users who set it). Chainlink ezETH feed does not return negatives in practice. Low."
+ },
+ {
+  "item_id": "r32157b-s10",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S10: stakedButNotVerifiedEth is decremented by the validator's effective balance, not by the 32 ETH added in stakeEth",
+  "where": "contracts/Delegation/OperatorDelegator.sol:358, 381-386",
+  "why": "If effective balance differs from 32 ETH at proof time the residue stays in TVL forever. Needs beacon proofs; not tested. Low."
+ },
+ {
+  "item_id": "r32157b-s11",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S11: XERC20 per-bridge burning limit on xRenzoBridge can make xReceive revert for sweeps above the daily limit",
+  "where": "contracts/Bridge/xERC20/contracts/XERC20.sol:328-336; contracts/Bridge/L1/xRenzoBridge.sol:193",
+  "why": "Same failure shape as C-08 but driven by admin-set limits; low."
+ },
+ {
+  "item_id": "r32157b-s12",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S12: CCIP/Connext price receivers are paused at construction and while paused every price message reverts",
+  "where": "contracts/Bridge/L2/PriceFeed/CCIPReceiver.sol:57-66; ConnextReceiver.sol:76",
+  "why": "Admin pause, documented; CCIP failed messages can be manually re-executed but older timestamps are then rejected by _updatePrice. Low."
+ },
+ {
+  "item_id": "r32157b-s13",
+  "run": "r32157b",
+  "list": "seen-low",
+  "title": "C-S13: DepositQueue.forwardFullWithdrawalETH has no caller check",
+  "where": "contracts/Deposits/DepositQueue.sol:152",
+  "why": "Anyone can send ETH through it; it only fills the buffer (donation, no fee taken unlike receive()). Nothing to gain. Low/informational."
+ },
+ {
+  "item_id": "r32157b-d01",
+  "run": "r32157b",
+  "list": "dropped",
+  "title": "XERC20 rate-limit state corruption when limits are changed mid-window",
+  "where": "contracts/Bridge/xERC20/contracts/XERC20.sol:230-318",
+  "reason": "Read _changeMinterLimit/_calculateNewCurrentLimit/_getCurrentLimit: standard xERC20 logic, current limit is refreshed before the max changes and capped at max; no wrong state found. Not tested."
+ },
+ {
+  "item_id": "r32157b-d02",
+  "run": "r32157b",
+  "list": "dropped",
+  "title": "Withdraw-queue ezETH double counting (locked ezETH in totalSupply while reserved assets in TVL)",
+  "where": "contracts/Withdraw/WithdrawQueue.sol:214-253; RestakeManager.sol:355",
+  "reason": "Both stay counted until claim, which keeps the price consistent at request time; the real issue is the fixed payout (C-02). No separate bug."
+ },
+ {
+  "item_id": "r32157b-d03",
+  "run": "r32157b",
+  "list": "dropped",
+  "title": "similar-patterns.json",
+  "where": "ai-tasks/review/similar-patterns.json",
+  "reason": "File is an empty list: no library patterns to check against this code."
+ }
+]

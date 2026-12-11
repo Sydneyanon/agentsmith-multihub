@@ -1,0 +1,717 @@
+[
+ {
+  "item_id": "rc0d97a-s01",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "Staker rewards of a withdrawn or merged veNFT are lost: multiStakerClaim pays ownerOf(id), which is address(0) after _burn, and GOL transfer to 0 reverts",
+  "where": "RewardDistributor.sol:177,208-209; VoteEscrowCore.sol:906,1026",
+  "why": "Latent: unreachable today because ve can never be set (A-03). Becomes Medium once A-03 is fixed. Not tested (needs ve set)."
+ },
+ {
+  "item_id": "rc0d97a-s02",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "ETH fees of an epoch in which ve voting power is 0 (no locks, or all expired) are unclaimable: division by totalSupplyAt == 0",
+  "where": "RewardDistributor.sol:192,198,203",
+  "why": "Needs an epoch with zero voting power; masked by A-03."
+ },
+ {
+  "item_id": "rc0d97a-s03",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "traderClaim/exchangeClaim and traderRewards/exchangeRewards divide by epochTotalFee[e]; an epoch with no fees (e.g. epoch 0 with no pre-start trades) reverts the whole call, view functions revert for everyone",
+  "where": "RewardDistributor.sol:148,162,262,277",
+  "why": "User can drop that epoch from the list; view functions only. Low."
+ },
+ {
+  "item_id": "rc0d97a-s04",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "addFee divides by rewardToken.totalSupply(); with zero supply every trade reverts",
+  "where": "RewardDistributor.sol:112-114",
+  "why": "Deployment ordering only (mintAirdrop / mintGenesisReward give supply)."
+ },
+ {
+  "item_id": "rc0d97a-s05",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "Epoch advances by at most one per trade although comment says one per day: emission falls behind if a day has no trades",
+  "where": "RewardDistributor.sol:106-107",
+  "why": "Design acknowledged in comment; delays, no loss."
+ },
+ {
+  "item_id": "rc0d97a-s06",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "Taker chooses referrer in fillAsk (and seller in fillBid/fillCriteriaBid): taker can self-refer and pocket the maker's refererrAmt",
+  "where": "GolomTrader.sol:250-260,387-394",
+  "why": "Maker signs refererrAmt knowingly; effectively a discount. Design."
+ },
+ {
+  "item_id": "rc0d97a-s07",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "ERC721 transfer uses transferFrom, not safeTransferFrom: NFTs can be sent to a receiver contract that cannot handle them",
+  "where": "GolomTrader.sol:236,301,361",
+  "why": "Receiver is chosen by the taker himself."
+ },
+ {
+  "item_id": "rc0d97a-s08",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "GolomAidrop constructor calls trader.eip712DomainHash(), which GolomTrader does not implement (it exposes EIP712_DOMAIN_TYPEHASH): deploying the airdrop against the real trader reverts",
+  "where": "GolomAirdrop.sol:90; GolomTrader.sol:41",
+  "why": "Deployment-time failure, no funds at risk; seen in deps check (holds=false)."
+ },
+ {
+  "item_id": "rc0d97a-s09",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "Airdrop: 90% of an unlocked claim, and all unclaimed tokens after endTimestamp, stay in GolomAidrop with no withdraw function (TokensWithdrawn event declared but never used)",
+  "where": "GolomAirdrop.sol:79,203",
+  "why": "Forfeit is by design; only the missing sweep is a gap. Shown in test_A08 (balance assert)."
+ },
+ {
+  "item_id": "rc0d97a-s10",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "Approved operator (getApproved) cannot withdraw or merge: _burn calls approve() which needs owner/operator, and _removeTokenFrom(msg.sender) asserts msg.sender is owner",
+  "where": "VoteEscrowCore.sol:1226-1234",
+  "why": "Owner can still act. Low."
+ },
+ {
+  "item_id": "rc0d97a-s11",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "GolomTrader excess ETH from A-02 and A-09 has no sweep; also fallback() accepts arbitrary ETH",
+  "where": "GolomTrader.sol:459-461",
+  "why": "Consequence of other findings."
+ },
+ {
+  "item_id": "rc0d97a-s12",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S12",
+  "title": "validateOrder has a require on the signature and then a dead 'return 0' branch; cancelOrder needs a valid signature over the order",
+  "where": "GolomTrader.sol:177-180,312-317",
+  "why": "Dead code; cancelling by nonce still works."
+ },
+ {
+  "item_id": "rc0d97a-s13",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S13",
+  "title": "fillCriteriaBid does not check that totalAmt covers the 50 bps fee (fillAsk does); underflow reverts instead of a clear error",
+  "where": "GolomTrader.sol:342",
+  "why": "Reverts, no loss."
+ },
+ {
+  "item_id": "rc0d97a-s14",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S14",
+  "title": "GovernorAlpha.cancel passes proposal.proposer (a tokenId) correctly but getPriorVotes is always 0 (A-05), so anyone can cancel any proposal and nobody can propose",
+  "where": "GovernerBravo.sol:171,288",
+  "why": "Consequence of A-05; governance lens (B/C)."
+ },
+ {
+  "item_id": "rc0d97a-s15",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S15",
+  "title": "GolomToken.setMinter: first executeSetMinter has no timelock; RewardDistributor.setDistributor/addVoteEscrow first set has no timelock",
+  "where": "GolomToken.sol:65-71; GolomTrader.sol:444-451",
+  "why": "Trusted owner, documented."
+ },
+ {
+  "item_id": "rc0d97a-s16",
+  "run": "rc0d97a",
+  "list": "seen-low",
+  "id": "A-S16",
+  "title": "Staker GOL reward is sized by GOL held in ve (includes expired, not withdrawn locks) but shared by voting power",
+  "where": "RewardDistributor.sol:114,197",
+  "why": "Design choice; no over-distribution."
+ },
+ {
+  "item_id": "rc0d97a-d01",
+  "run": "rc0d97a",
+  "list": "dropped",
+  "title": "delegate() never removes the token from its previous delegatee's list, so one veNFT could be counted for several delegatees (double voting)",
+  "where": "VoteEscrowDelegation.sol:71-89",
+  "reason": "Unreachable in this code: delegate always reverts (A-05), so no checkpoint ever exists. Would be High once A-05 is fixed. observed: not run (forge absent)."
+ },
+ {
+  "item_id": "rc0d97a-d02",
+  "run": "rc0d97a",
+  "list": "dropped",
+  "title": "_writeCheckpoint same-block update writes to a memory copy (oldCheckpoint) so the update is lost",
+  "where": "VoteEscrowDelegation.sol:101-105",
+  "reason": "Unreachable: nCheckpoints > 0 never happens (A-05). Latent bug. observed: not run."
+ },
+ {
+  "item_id": "rc0d97a-d03",
+  "run": "rc0d97a",
+  "list": "dropped",
+  "title": "Sum of balanceOfAtNFT over all tokens could exceed totalSupplyAt (rounding), letting early claimants drain the last claimant's WETH",
+  "where": "RewardDistributor.sol:197-203; VoteEscrowCore.sol:1107-1224",
+  "reason": "Slopes are summed exactly into the global point and ends are week-aligned; no excess found by reading. Also unreachable while ve == 0 (A-03)."
+ },
+ {
+  "item_id": "rc0d97a-d04",
+  "run": "rc0d97a",
+  "list": "dropped",
+  "title": "Flash staking: lock and trigger the epoch rollover in the same block to share the epoch's fees",
+  "where": "RewardDistributor.sol:123; VoteEscrowCore.sol:1107",
+  "reason": "The staker must stay locked (min 1 week, rewards for a whole epoch need a lock at its start); this is the intended snapshot rule."
+ },
+ {
+  "item_id": "r2c9c4d-s01",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S01: delegate() never removes the token from its previous delegatee's list (double counting of votes)",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:71-89",
+  "why": "Real bug but unreachable today: every first delegation reverts (C-02). Becomes High the moment C-02 is fixed; harness should keep a property: each token appears in at most one delegatee's current list."
+ },
+ {
+  "item_id": "r2c9c4d-s02",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S02: delegate() pushes into the LATEST stored checkpoint array in place, rewriting history (getPriorVotes for past blocks changes retroactively)",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:79-81",
+  "why": "Unreachable while C-02 exists (numCheckpoints never > 0). After a fix it lets past-block votes for open proposals be inflated."
+ },
+ {
+  "item_id": "r2c9c4d-s03",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S03: same-block update in _writeCheckpoint writes to a memory copy (oldCheckpoint), so it is a no-op",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:101-104",
+  "why": "Masked by C-02; only matters for multiple delegation changes in one block."
+ },
+ {
+  "item_id": "r2c9c4d-s04",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S04: removeDelegation removes tokenId from its OWN checkpoint list, not from its delegatee's list; delegation can never be undone",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:210-216",
+  "why": "Masked by C-02/C-03 (it also underflows when numCheckpoints == 0). Real once delegation works."
+ },
+ {
+  "item_id": "r2c9c4d-s05",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S05: Governor queue() lets only one proposal be queued per block (global proposalLatestBlock)",
+  "where": "contracts/governance/GovernerBravo.sol:233,244",
+  "why": "Even after fixing C-01, only a liveness nuisance (queue next block)."
+ },
+ {
+  "item_id": "r2c9c4d-s06",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S06: votingPeriod 17280 blocks assumes 15s blocks; post-merge 12s blocks give ~2.4 days, not 3",
+  "where": "contracts/governance/GovernerBravo.sol:34-36",
+  "why": "Comment/doc mismatch, no loss."
+ },
+ {
+  "item_id": "r2c9c4d-s07",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S07: anyone can cancel any proposal whose proposer's prior votes are below threshold; with delegation broken (C-02) every proposer has 0 votes",
+  "where": "contracts/governance/GovernerBravo.sol:281-290",
+  "why": "Compound behaviour; only reachable together with C-02, and propose itself is then blocked."
+ },
+ {
+  "item_id": "r2c9c4d-s08",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S08: CompInterface.getPriorVotes returns uint96, VoteEscrow.getPriorVotes returns uint256; decode reverts above 2^96 (7.9e28)",
+  "where": "contracts/governance/GovernerBravo.sol:381,471 vs VoteEscrowDelegation.sol:185",
+  "why": "GOL supply cap ~1e27, so unreachable."
+ },
+ {
+  "item_id": "r2c9c4d-s09",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S09: executeChangeTrader / executeAddVoteEscrow / GolomTrader.executeSetDistributor can run with no pending change (enableDate 0) and set the target to address(0) instantly",
+  "where": "RewardDistributor.sol:291-294,308-311; GolomTrader.sol:454-457",
+  "why": "Owner-only; needs a trusted owner to misuse (drop rule)."
+ },
+ {
+  "item_id": "r2c9c4d-s10",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S10: GolomToken.executeSetMinter has no timelock while minter == 0; setMinter can be re-called to restart the timer",
+  "where": "contracts/governance/GolomToken.sol:58-72",
+  "why": "Documented ('If being called first time, there won't be any timelock'); owner-only."
+ },
+ {
+  "item_id": "r2c9c4d-s11",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S11: traderRewards/exchangeRewards/stakerRewards views divide by epochTotalFee[index]/totalSupplyAt for every index, so they revert when epoch 0 had no fees (no pre-start trades) or VE supply was 0",
+  "where": "RewardDistributor.sol:215-280",
+  "why": "View functions only; claims take explicit epoch lists. Front-end breakage."
+ },
+ {
+  "item_id": "r2c9c4d-s12",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S12: traderClaim/exchangeClaim revert for any epoch with epochTotalFee == 0 (fee rounds to 0 for totalAmt < 200 wei)",
+  "where": "RewardDistributor.sol:141-166",
+  "why": "Caller just omits that epoch; no loss."
+ },
+ {
+  "item_id": "r2c9c4d-s13",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S13: epochs where ve.totalSupplyAt(epochBeginTime) == 0 make multiStakerClaim divide by zero; that epoch's wrapped ETH is unclaimable",
+  "where": "RewardDistributor.sol:195-203",
+  "why": "Superseded by C-06 (ve can never be set). Would be Medium on its own after a C-06 fix (fees of epochs with no lockers locked forever)."
+ },
+ {
+  "item_id": "r2c9c4d-s14",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S14: staker rewards of a veNFT are lost if it is withdrawn or merged before claiming (ownerOf becomes 0, transfer to 0 reverts)",
+  "where": "RewardDistributor.sol:177-209; VoteEscrowCore.sol:893-908,1006-1033",
+  "why": "User-order issue; nothing to gain for an attacker."
+ },
+ {
+  "item_id": "r2c9c4d-s15",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S15: epochBeginTime stores block.number, not a time",
+  "where": "RewardDistributor.sol:65,123",
+  "why": "Naming/doc mismatch; used consistently as a block number."
+ },
+ {
+  "item_id": "r2c9c4d-s16",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S16: rewardStaker uses token balance held by ve (balanceOf(address(ve))), not ve voting power",
+  "where": "RewardDistributor.sol:112-114",
+  "why": "Design choice; ve is 0 anyway (C-06)."
+ },
+ {
+  "item_id": "r2c9c4d-s17",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S17: fillAsk accepts msg.value > required and keeps the excess in GolomTrader (no refund)",
+  "where": "contracts/core/GolomTrader.sol:217",
+  "why": "Outside lens C (value flows); user overpays only by own input. Not tested here; flag for reviewer A."
+ },
+ {
+  "item_id": "r2c9c4d-s18",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S18: _settleBalances subtracts protocolfee (already x amount) inside a (..)*amount expression: ERC1155 bids with amount > 1 over-charge / underflow",
+  "where": "contracts/core/GolomTrader.sol:381-399",
+  "why": "Outside lens C (value flows); not tested here. Flag for reviewer A."
+ },
+ {
+  "item_id": "r2c9c4d-s19",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S19: payEther uses transfer (2300 gas): smart-wallet sellers, exchanges or referrers cannot be paid, their orders cannot be filled",
+  "where": "contracts/core/GolomTrader.sol:151-156",
+  "why": "Self-inflicted for the order maker; liveness only for contract recipients."
+ },
+ {
+  "item_id": "r2c9c4d-s20",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S20: GolomAirdrop.updateEndTimestamp can move the end into the past; changeLockDuration has no bounds",
+  "where": "contracts/rewards/GolomAirdrop.sol:159-164,180-183",
+  "why": "Owner-only admin config."
+ },
+ {
+  "item_id": "r2c9c4d-s21",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S21: VoteEscrow.balanceOfNFT has flash-NFT protection (0 in the ownership-change block) but balanceOfAtNFT, used by rewards and governance, does not",
+  "where": "contracts/vote-escrow/VoteEscrowCore.sol:1093-1160",
+  "why": "veNFTs cannot be transferred (C-03), so no flash path today."
+ },
+ {
+  "item_id": "r2c9c4d-s22",
+  "run": "r2c9c4d",
+  "list": "seen-low",
+  "title": "C-S22: RewardDistributor.startTime hard-coded to 1659211200 (30 Jul 2022)",
+  "where": "contracts/rewards/RewardDistributor.sol:84",
+  "why": "Deploying after that date triggers C-04 catch-up immediately; covered by C-04."
+ },
+ {
+  "item_id": "r2c9c4d-d01",
+  "run": "r2c9c4d",
+  "list": "dropped",
+  "title": "Last staker claimant short because sum of balanceOfAtNFT over all tokens can exceed totalSupplyAt (rounding in VE interpolation)",
+  "where": "RewardDistributor.sol:195-203; VoteEscrowCore.sol:1107-1224",
+  "reason": "Not proven: needs a working ve in RewardDistributor, which C-06 prevents; no test written. observed: none."
+ },
+ {
+  "item_id": "r2c9c4d-d02",
+  "run": "r2c9c4d",
+  "list": "dropped",
+  "title": "Changing trader (changeTrader/executeChangeTrader) while an epoch is in flight strands fees or rewards",
+  "where": "RewardDistributor.sol:285-294",
+  "reason": "Checked by reading: epoch state is keyed by epoch, not by trader; the old trader's fees already in epochTotalFee stay claimable. Sound, not a bug."
+ },
+ {
+  "item_id": "r2c9c4d-d03",
+  "run": "r2c9c4d",
+  "list": "dropped",
+  "title": "GolomAirdrop pause/unpause blocks claims past endTimestamp",
+  "where": "contracts/rewards/GolomAirdrop.sol:151-157,185-206",
+  "reason": "claim() has no whenNotPaused modifier in the shown code, so pause does not block claims; nothing in-flight to strand. Not tested."
+ },
+ {
+  "item_id": "r2c9c4d-d04",
+  "run": "r2c9c4d",
+  "list": "dropped",
+  "title": "Timelock: queued tx stays executable after a governor change / admin handover",
+  "where": "contracts/governance/Timlock.sol",
+  "reason": "Standard Compound Timelock; only admin can execute, GRACE_PERIOD bounds staleness. Sound. Governor side is blocked by C-01 anyway."
+ },
+ {
+  "item_id": "rbdab37-s01",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S01: traderRewards / exchangeRewards views always revert when epoch 0 had no fee",
+  "where": "contracts/rewards/RewardDistributor.sol:254-280",
+  "why": "Loop starts at index 0 and divides by epochTotalFee[0], which is 0 unless trades happened before startTime. View-only, but front-ends cannot show trader rewards. Not tested."
+ },
+ {
+  "item_id": "rbdab37-s02",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S02: claims for an epoch with epochTotalFee == 0 revert (division by zero); that epoch's minted rewardTrader/rewardExchange stay in the distributor",
+  "where": "contracts/rewards/RewardDistributor.sol:145-148,159-162",
+  "why": "Needs an epoch opened only by zero-fee trades (totalAmt < 200 wei). Small, overlaps A-10 setup. Not tested."
+ },
+ {
+  "item_id": "rbdab37-s03",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S03: rewardTrader + rewardExchange use *67/100 and *33/100, leaving rounding dust per epoch",
+  "where": "contracts/rewards/RewardDistributor.sol:120-121",
+  "why": "Wei-level dust; tokens stay in distributor."
+ },
+ {
+  "item_id": "rbdab37-s04",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S04: delegate() does not remove the token from its previous delegatee and allows repeated delegation of the same token (double counting); removeDelegation edits the token's own checkpoint, not the delegatee's",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:71-89,210-216",
+  "why": "Currently unreachable because the first delegate() always reverts (A-02); becomes a vote-inflation bug as soon as A-02 is fixed. Belongs to lens B/C."
+ },
+ {
+  "item_id": "rbdab37-s05",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S05: _writeCheckpoint same-block branch writes to a memory copy (oldCheckpoint) so nothing is stored",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:101-105",
+  "why": "Masked by A-02; storage push in delegate() already updates the array."
+ },
+ {
+  "item_id": "rbdab37-s06",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S06: validateOrder never returns status 0 (require before the if) and does not reject o.signer == address(0)",
+  "where": "contracts/core/GolomTrader.sol:176-180",
+  "why": "ecrecover returns 0 only for bad sigs; an order with signer 0 then tries to move NFTs/WETH from address(0) and reverts. No loss found."
+ },
+ {
+  "item_id": "rbdab37-s07",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S07: fillCriteriaBid sanity require omits the protocol fee; under-provisioned orders fail with an arithmetic underflow instead of a clear error",
+  "where": "contracts/core/GolomTrader.sol:342,397",
+  "why": "Revert, no loss."
+ },
+ {
+  "item_id": "rbdab37-s08",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S08: Payment to address(0) (exchange.paymentAddress or prePayment) burns ETH",
+  "where": "contracts/core/GolomTrader.sol:245-248",
+  "why": "Maker-signed field; maker's own choice."
+ },
+ {
+  "item_id": "rbdab37-s09",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S09: in bids with refererrAmt > 0 and referrer == 0 the referrer share goes to the seller; in asks it goes to the maker",
+  "where": "contracts/core/GolomTrader.sol:250-266,387-400",
+  "why": "Taker can always set referrer to himself anyway; design."
+ },
+ {
+  "item_id": "rbdab37-s10",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S10: RewardDistributor epoch 0 -> 1 transition wraps the whole ETH balance (including stray ETH) into epochTotalFee[0]",
+  "where": "contracts/rewards/RewardDistributor.sol:125-127",
+  "why": "Documented in the inline comment; only matters if previousEpochFee > 0."
+ },
+ {
+  "item_id": "rbdab37-s11",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S11: addFee divides by rewardToken.totalSupply(); if genesis/airdrop were not minted first, every fill reverts",
+  "where": "contracts/rewards/RewardDistributor.sol:112-114",
+  "why": "Deployment ordering; admin setup."
+ },
+ {
+  "item_id": "rbdab37-s12",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S12: withdraw sends the locked tokens to msg.sender (an approved operator), not the owner",
+  "where": "contracts/vote-escrow/VoteEscrowCore.sol:1023",
+  "why": "Currently masked by A-08 (the call reverts in _burn); becomes relevant if _burn is fixed."
+ },
+ {
+  "item_id": "rbdab37-s13",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S13: GolomAidrop.changeLockDuration sets minLockDuration which is never used; locks always use maxLockDuration",
+  "where": "contracts/rewards/GolomAirdrop.sol (changeLockDuration, claim)",
+  "why": "Admin config, no loss."
+ },
+ {
+  "item_id": "rbdab37-s14",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S14: DummyRewardDistributor.withdrawEth uses transfer to the owner-chosen address",
+  "where": "contracts/rewards/DummyRewardDistributor.sol:43-45",
+  "why": "Owner-only; owner can pick an EOA."
+ },
+ {
+  "item_id": "rbdab37-s15",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S15: RewardDistributor imports hardhat/console.sol",
+  "where": "contracts/rewards/RewardDistributor.sol:9",
+  "why": "Informational."
+ },
+ {
+  "item_id": "rbdab37-s16",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S16: GovernorBravo IComp.getPriorVotes declares uint96 return while VoteEscrow returns uint256; values above 2^96 make the decode revert",
+  "where": "contracts/governance/GovernerBravo.sol:471 vs VoteEscrowDelegation.sol:185",
+  "why": "Requires >7.9e10 GOL of voting power in one token; unreachable at 1B cap."
+ },
+ {
+  "item_id": "rbdab37-s17",
+  "run": "rbdab37",
+  "list": "seen-low",
+  "title": "A-S17: tests for A-01..A-11 were written but could not be executed here",
+  "where": "test/reviewA/ReviewA.t.sol",
+  "why": "forge was not on PATH and the isolation guard refuses paths outside the run folder; foundry.toml sets test = 'test-forge-none', so replay needs FOUNDRY_TEST=test or --contracts test/reviewA."
+ },
+ {
+  "item_id": "rbdab37-d01",
+  "run": "rbdab37",
+  "list": "dropped",
+  "title": "Drain ETH stranded in GolomTrader (A-03/A-04) through a crafted fill",
+  "where": "contracts/core/GolomTrader.sol:203-271,375-403",
+  "reason": "sound: per fill, payouts sum to totalAmt*amount + p.paymentAmt for asks (<= msg.value) and to totalAmt*amount - fee*amount*(amount-1) for bids (<= WETH withdrawn); all subtractions are checked, so no fill pays out more than it brings in."
+ },
+ {
+  "item_id": "rbdab37-d02",
+  "run": "rbdab37",
+  "list": "dropped",
+  "title": "Reentrancy through ERC1155 onReceived / ETH receive hooks during fills",
+  "where": "contracts/core/GolomTrader.sol fillAsk/fillBid/fillCriteriaBid",
+  "reason": "sound: all fill and cancel entry points are nonReentrant; filled[] is updated before external calls; RewardDistributor.addFee is onlyTrader."
+ },
+ {
+  "item_id": "rbdab37-d03",
+  "run": "rbdab37",
+  "list": "dropped",
+  "title": "Double claim in multiStakerClaim via duplicated tokenids or epochs",
+  "where": "contracts/rewards/RewardDistributor.sol:180-186",
+  "reason": "sound: claimed[token][epoch] is set before accrual and checked, so a duplicate reverts."
+ },
+ {
+  "item_id": "rbdab37-d04",
+  "run": "rbdab37",
+  "list": "dropped",
+  "title": "Staker shares exceed rewardStaker / WETH (sum of balanceOfAtNFT > totalSupplyAt)",
+  "where": "contracts/rewards/RewardDistributor.sol:195-203, VoteEscrowCore.sol balanceOfAtNFT/totalSupplyAt",
+  "reason": "Could not prove; claims are unreachable anyway because ve can never be set (A-06). Lead for the fuzzer once A-06 is patched in a harness."
+ },
+ {
+  "item_id": "rbdab37-d05",
+  "run": "rbdab37",
+  "list": "dropped",
+  "title": "Stealing a bid by filling it with a different tokenId when root == 0 in fillCriteriaBid",
+  "where": "contracts/core/GolomTrader.sol:354-361",
+  "reason": "Documented: root 0 means collection-level bid; any tokenId is intended."
+ },
+ {
+  "item_id": "rbdab37-d06",
+  "run": "rbdab37",
+  "list": "dropped",
+  "title": "traderClaim / exchangeClaim / multiStakerClaim callable by anyone for anyone",
+  "where": "contracts/rewards/RewardDistributor.sol:141-210",
+  "reason": "sound: rewards always go to addr / ve.ownerOf, never to the caller."
+ },
+ {
+  "item_id": "r8ad3f3-s01",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S01",
+  "title": "GolomAidrop cannot be deployed with the real GolomTrader: constructor calls trader.eip712DomainHash(), which GolomTrader lacks",
+  "where": "contracts/rewards/GolomAirdrop.sol:90; contracts/core/GolomTrader.sol:41, :459",
+  "why": "Deployment-time failure, fixable by redeploying with a stub; the domain separator is only used by commented-out code. Test: test/GovAirdropC.t.sol::test_CS01_airdropCannotDeployWithRealTrader (passes)."
+ },
+ {
+  "item_id": "r8ad3f3-s02",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S02",
+  "title": "traderRewards / exchangeRewards views revert (division by zero) whenever any past epoch has epochTotalFee == 0, which is epoch 0 in a normal launch",
+  "where": "contracts/rewards/RewardDistributor.sol:258-263, :273-278",
+  "why": "View functions only; traderClaim/exchangeClaim still work if the user lists fee-bearing epochs. Breaks front-end reward display. Test: test_CS02_rewardViewsRevertWhenEpoch0Empty (passes)."
+ },
+ {
+  "item_id": "r8ad3f3-s03",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S03",
+  "title": "executeChangeTrader / executeSetDistributor / executeSetMinter can run with no pending change (enable date 0) and set trader/distributor/minter to address(0) immediately; pending values are never cleared, so the execute half can be re-run later",
+  "where": "contracts/rewards/RewardDistributor.sol:291-294; contracts/core/GolomTrader.sol:454-457; contracts/governance/GolomToken.sol:65-72",
+  "why": "Owner-only (trusted governance). Not a timelock bypass for a new value: setX always restarts the 1-day clock. Test: test_CS03_executeWithoutPendingZeroesTarget (passes)."
+ },
+ {
+  "item_id": "r8ad3f3-s04",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S04",
+  "title": "Approved operator cannot withdraw or merge: _burn calls _removeTokenFrom(msg.sender, id), which requires msg.sender to be the owner",
+  "where": "contracts/vote-escrow/VoteEscrowCore.sol:1226-1236, :1006-1007",
+  "why": "The owner can still withdraw; only operator convenience lost; outside lens C. Test: test_CS04_approvedOperatorCannotWithdraw (passes)."
+ },
+ {
+  "item_id": "r8ad3f3-s05",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S05",
+  "title": "addFee divides by rewardToken.totalSupply(); if the first trade after startTime precedes any GOL mint, every trade reverts",
+  "where": "contracts/rewards/RewardDistributor.sol:112-114",
+  "why": "Deployment ordering (genesis/airdrop mints are owner actions done at launch). Not separately tested; same line exercised by every RewardDistributor test after mintGenesisReward."
+ },
+ {
+  "item_id": "r8ad3f3-s06",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S06",
+  "title": "GovernorAlpha.queue uses a single global proposalLatestBlock: only one proposal can be queued per block",
+  "where": "contracts/governance/GovernerBravo.sol:233, :244",
+  "why": "Liveness nuisance only (queue next block); masked by C-04 anyway. Covered by the same require exercised in test_C04_queueBlockedForever."
+ },
+ {
+  "item_id": "r8ad3f3-s07",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S07",
+  "title": "GolomAidrop has no withdrawal of unclaimed or forfeited tokens (90% of each unlocked claim stays) although event TokensWithdrawn is declared",
+  "where": "contracts/rewards/GolomAirdrop.sol:79, :203",
+  "why": "Likely intended burn-by-lock design; documentation mismatch (declared but unused event). No test: no function exists to call."
+ },
+ {
+  "item_id": "r8ad3f3-s08",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S08",
+  "title": "Staker reward weight uses the veNFT balance at the block of the first trade of the epoch (epochBeginTime = block.number at switch); a lock created in the same block before that trade counts fully",
+  "where": "contracts/rewards/RewardDistributor.sol:123, :197-203",
+  "why": "Standard snapshot timing; unreachable today because ve can never be set (C-01). No test beyond C-01."
+ },
+ {
+  "item_id": "r8ad3f3-s09",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S09",
+  "title": "GovernorAlpha's CompInterface declares getPriorVotes returns uint96 while VoteEscrow returns uint256; > 2^96 would revert on decode",
+  "where": "contracts/governance/GovernerBravo.sol:471; contracts/vote-escrow/VoteEscrowDelegation.sol:185",
+  "why": "Needs > 7.9e10 GOL of voting power, above the 1e9 supply cap. Not tested."
+ },
+ {
+  "item_id": "r8ad3f3-s10",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S10",
+  "title": "fillAsk keeps any msg.value above totalAmt*amount + p.paymentAmt in GolomTrader with no refund or sweep",
+  "where": "contracts/core/GolomTrader.sol:217",
+  "why": "Value-flow item outside lens C (reviewer A); user over-payment only. Not tested here."
+ },
+ {
+  "item_id": "r8ad3f3-s11",
+  "run": "r8ad3f3",
+  "list": "seen-low",
+  "id": "C-S11",
+  "title": "GovernorAlpha voting power counts only tokens delegated into a checkpoint, never the token's own lock; propose/castVote for an undelegated token yields 0",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:185-193",
+  "why": "Design choice (self-delegation expected) but compounded by C-02; listed for the chain step."
+ },
+ {
+  "item_id": "r8ad3f3-d01",
+  "run": "r8ad3f3",
+  "list": "dropped",
+  "title": "Re-delegation does not remove the token from the previous delegatee's checkpoint (double counting of votes)",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:71-89",
+  "reason": "Unreachable while C-02 holds: no checkpoint can ever be created, so the nCheckpoints > 0 branch never runs. Observed: delegate reverts with Panic(0x11) (test_C02). Becomes a live issue the moment C-02 is fixed; harness should keep a property for it."
+ },
+ {
+  "item_id": "r8ad3f3-d02",
+  "run": "r8ad3f3",
+  "list": "dropped",
+  "title": "delegate pushes into the latest historical checkpoint's storage array, rewriting past vote history",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:79-81",
+  "reason": "Same reachability as above (needs nCheckpoints > 0). Observed: delegate always reverts (test_C02)."
+ },
+ {
+  "item_id": "r8ad3f3-d03",
+  "run": "r8ad3f3",
+  "list": "dropped",
+  "title": "_writeCheckpoint same-block update writes to a memory copy and is lost",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:101-104",
+  "reason": "Unreachable (C-02); also masked because the caller already mutated storage."
+ },
+ {
+  "item_id": "r8ad3f3-d04",
+  "run": "r8ad3f3",
+  "list": "dropped",
+  "title": "Delegation survives NFT transfer / withdraw (votes from a burned or sold lock)",
+  "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:233-256; VoteEscrowCore.sol:1006-1030",
+  "reason": "Transfers always revert (C-03) and delegations cannot exist (C-02). Withdraw burns without touching delegation, but there is no delegation to keep. Observed in test_C02/test_C03."
+ },
+ {
+  "item_id": "r8ad3f3-d05",
+  "run": "r8ad3f3",
+  "list": "dropped",
+  "title": "Pending timelocked change (trader/distributor/minter) overwritten while in flight",
+  "where": "RewardDistributor.sol:285-294; GolomTrader.sol:444-457; GolomToken.sol:58-72",
+  "reason": "Each new set restarts the 1-day clock; only the owner can do it; no user value in flight depends on the pending value."
+ },
+ {
+  "item_id": "r8ad3f3-d06",
+  "run": "r8ad3f3",
+  "list": "dropped",
+  "title": "Changing distributor while ETH fees of the current epoch sit in the old RewardDistributor",
+  "where": "GolomTrader.sol:444-457",
+  "reason": "Old distributor keeps its balance and claims; strands only the old contract's last epoch (same mechanism as C-06), owner-initiated."
+ }
+]

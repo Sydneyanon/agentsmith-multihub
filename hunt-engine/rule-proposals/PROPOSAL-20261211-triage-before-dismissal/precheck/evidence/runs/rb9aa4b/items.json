@@ -1,0 +1,664 @@
+[
+ {
+  "item_id": "r3c5bb0-s01",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "PULL_TOKEN matched on the full action word: cannot take an input mapping (other commands use actionToExecute)",
+  "where": "contracts/core/VaultRouter.sol:99",
+  "why": "usability only, no value moves; proven by test_SEEN_pullToken_with_mapping_rejected"
+ },
+ {
+  "item_id": "r3c5bb0-s02",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "input/output mappings cast to uint16: only two 8-bit slots usable instead of four",
+  "where": "contracts/core/VaultRouter.sol:88,91",
+  "why": "only positions 1-2 are used by handlers today"
+ },
+ {
+  "item_id": "r3c5bb0-s03",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "StrategySupplyBase.undeploy returns `amount`, not withdrawalValue (Morpho/AAVE paths)",
+  "where": "contracts/core/strategies/StrategySupplyBase.sol:128",
+  "why": "for AAVE/Morpho the two match or the excess stays idle in the vault; the harmful case is A-06"
+ },
+ {
+  "item_id": "r3c5bb0-s04",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "MultiStrategy deposit dust: _allocateAssets floors per strategy, remainder idles in the vault, not in totalAssets",
+  "where": "contracts/core/MultiStrategy.sol:146",
+  "why": "wei-level per deposit; manager rebalance redeploys dust; last withdrawer still gets full totalAssets (fract = cur when amount == total)"
+ },
+ {
+  "item_id": "r3c5bb0-s05",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "Leverage strategies rescale balances to 18 decimals while flash/repay amounts are debt-token units",
+  "where": "contracts/core/strategies/StrategyLeverageAAVEv3.sol:76-77, StrategyLeverageMorphoBlue.sol:125-126",
+  "why": "same class as A-05; not tested (needs full flash/oracle/swap harness); only matters for non-18 tokens"
+ },
+ {
+  "item_id": "r3c5bb0-s06",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "approve() with bool check / non-zero-to-non-zero approve for USDT-style tokens",
+  "where": "StrategySupplyAAVEv3.sol:37, StrategySupplyMorpho.sol:55, StrategyLeverageAAVEv3.sol:86,106, UseUnifiedSwapper.sol:71-73, UseIERC4626.sol:31",
+  "why": "deployment/config-time reverts, no funds at risk"
+ },
+ {
+  "item_id": "r3c5bb0-s07",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "mint(shares) transfers convertToAssets rounded down and may mint fewer shares than requested",
+  "where": "contracts/core/VaultBase.sol:174-182",
+  "why": "rounding favours the caller by <=1 wei of assets; for leverage strategies user gets fewer shares than asked (ERC4626 mint semantics, related to A-12)"
+ },
+ {
+  "item_id": "r3c5bb0-s08",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "StrategyLeverage.totalAssets uses PriceOptions maxAge 0 / maxConf 0",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:214",
+  "why": "share pricing could use a stale price; depends on oracle impl (out of scope)"
+ },
+ {
+  "item_id": "r3c5bb0-s09",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "StrategyLeverage.harvest returns balanceChange 0 when an LTV adjustment happens, hiding profit/loss from fees",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:452-462",
+  "why": "manager-driven path; fee precision is the README known issue 'Minting Fees Accuracy'"
+ },
+ {
+  "item_id": "r3c5bb0-s10",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "_harvestAndMintFees uses pre-harvest currentPosition and ignores dilution",
+  "where": "contracts/core/VaultBase.sol:134-149",
+  "why": "README known issue 'Minting Fees Accuracy' (same root cause)"
+ },
+ {
+  "item_id": "r3c5bb0-s11",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "removeStrategy re-allocates strategyAssets (pre-undeploy value) not the amount actually received; reverts if total weight becomes 0",
+  "where": "contracts/core/MultiStrategy.sol:251-279",
+  "why": "manager-only action; revert, no loss; event emits the moved strategy's address not the removed one"
+ },
+ {
+  "item_id": "r3c5bb0-s12",
+  "run": "r3c5bb0",
+  "list": "seen-low",
+  "id": "A-S12",
+  "title": "Router leftover tokens are sweepable by anyone",
+  "where": "contracts/core/hooks/UseTokenActions.sol:101-110",
+  "why": "router is meant to end each execute empty; harm only if a user leaves funds (A-10 is the forced case)"
+ },
+ {
+  "item_id": "r3c5bb0-d01",
+  "run": "r3c5bb0",
+  "list": "dropped",
+  "title": "PULL_TOKEN_WITH_PERMIT front-run: permit then pull to router, attacker sweeps",
+  "where": "contracts/core/hooks/UsePermitTransfers.sol:21-35",
+  "reason": "needs the victim's signed permit to be used in a separate tx; same theft is already covered by A-01 once the permit lands (allowance to router). Not separately tested."
+ },
+ {
+  "item_id": "r3c5bb0-d02",
+  "run": "r3c5bb0",
+  "list": "dropped",
+  "title": "Flash-loan callback spoofing in StrategyLeverage.onFlashLoan",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:295-330",
+  "reason": "sound: checks msg.sender == lender, initiator == this, and args hash set only inside deploy/undeploy/harvest; not exploitable"
+ },
+ {
+  "item_id": "r3c5bb0-d03",
+  "run": "r3c5bb0",
+  "list": "dropped",
+  "title": "Share inflation / first-depositor attack",
+  "where": "contracts/core/VaultBase.sol:241-264",
+  "reason": "sound-ish: totalAssets comes from strategy accounting (aToken/ERC4626/Morpho balances), _MINIMUM_SHARE_BALANCE=1000 on first deposit; donation to the strategy via aToken transfer could move price but needs >1000x donation per share; not proven"
+ },
+ {
+  "item_id": "r3c5bb0-d04",
+  "run": "r3c5bb0",
+  "list": "dropped",
+  "title": "Leverage undeploy last withdrawer short / revert from Morpho repay rounding",
+  "where": "contracts/core/strategies/StrategyLeverageMorphoBlue.sol:159-180",
+  "reason": "100% burn repays exactly expectedBorrowAssets == toAssetsUp; could not build a failing case without a Morpho fork"
+ },
+ {
+  "item_id": "reda011-s01",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S01: removeStrategy of the only weighted strategy reverts (division by zero in _allocateAssets)",
+  "where": "contracts/core/MultiStrategy.sol:removeStrategy / _allocateAssets",
+  "why": "Manager-only liveness; workaround exists (setWeights first). Proven by test_S_removeOnlyWeightedStrategyReverts."
+ },
+ {
+  "item_id": "reda011-s02",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S02: removeStrategy re-allocates strategyAssets (totalAssets) instead of the amount actually received from undeploy",
+  "where": "contracts/core/MultiStrategy.sol:removeStrategy",
+  "why": "If undeploy returns less (rounding, ERC4626 share/asset mismatch, Morpho rounding) _allocateAssets pulls more than the vault holds and removal reverts. Manager-only; liveness of an admin action. Not separately tested."
+ },
+ {
+  "item_id": "reda011-s03",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S03: removeStrategy emits RemoveStrategy with the moved last strategy's address, not the removed one, and does not revoke the vault's max approval to the removed strategy",
+  "where": "contracts/core/MultiStrategy.sol:removeStrategy",
+  "why": "Event is informational; leftover approval only matters if a removed strategy owner is malicious (trusted)."
+ },
+ {
+  "item_id": "reda011-s04",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S04: maxDeposit limit checks balanceOf(msg.sender), not the receiver; deposits to another receiver bypass it",
+  "where": "contracts/core/VaultBase.sol:_depositInternal",
+  "why": "Per-wallet cap is bypassable anyway via multiple wallets / share transfers. Proven by test_S_maxDepositByReceiver. Could be judged Medium (doc: max deposit per wallet)."
+ },
+ {
+  "item_id": "reda011-s05",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S05: removing the last whitelisted account silently opens the vault to everyone",
+  "where": "contracts/core/VaultSettings.sol:isAccountEnabled (length()==0 => true)",
+  "why": "Admin action; surprising state transition over time. Proven by test_S_emptyWhitelistOpensVault."
+ },
+ {
+  "item_id": "reda011-s06",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S06: de-whitelisting a depositor freezes their shares (withdraw/redeem are onlyWhiteListed)",
+  "where": "contracts/core/VaultBase.sol:withdraw/redeem/withdrawNative/redeemNative",
+  "why": "Requires admin action (trusted). Users can still transfer shares to a whitelisted address."
+ },
+ {
+  "item_id": "reda011-s07",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S07: deposits and withdrawals do not harvest first: depositors after unharvested yield are diluted by the later fee mint, withdrawers before harvest escape the fee",
+  "where": "contracts/core/VaultBase.sol:_depositInternal/_redeemInternal; fees only in rebalance",
+  "why": "Fee timing design; size bounded by performanceFee * yield since last harvest. Related to C-01/C-02."
+ },
+ {
+  "item_id": "reda011-s08",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S08: performance fee share formula uses totalAssets instead of totalAssets - fee (under-mints)",
+  "where": "contracts/core/VaultBase.sol:_harvestAndMintFees",
+  "why": "Known issue: README known issues 'Minting Fees Accuracy'. Drop as known."
+ },
+ {
+  "item_id": "reda011-s09",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S09: StrategyLeverage.harvest returns 0 whenever _adjustDebt ran (deltaDebt != 0) but still updates _deployedAssets: profit (or loss) of that period is never reported, so no performance fee",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:harvest",
+  "why": "Happens only when LTV drifted above max; profit masked for that period. Not tested (needs full leverage mock stack); severity likely Low/Medium."
+ },
+ {
+  "item_id": "reda011-s10",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S10: StrategyLeverage._undeploy leaves _pendingAmount set ('not cleared to save gas')",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:_undeploy",
+  "why": "Every path that reads it (deploy, _undeploy) rewrites it in the flash-loan callback first; checked sound in current paths."
+ },
+ {
+  "item_id": "reda011-s11",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S11: Vault share pricing (totalAssets/convertTo*) for leverage strategies uses maxAge 0 (no staleness check) while deploy/undeploy use configured maxAge",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:totalAssets",
+  "why": "Mismatch bounded: a stale price beyond maxAge makes deploy/undeploy revert; mispricing only inside the window. Oracles out of scope."
+ },
+ {
+  "item_id": "reda011-s12",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S12: StrategySupplyBase.undeploy returns `amount` rather than withdrawalValue for AAVE/Morpho too",
+  "where": "contracts/core/strategies/StrategySupplyBase.sol:undeploy",
+  "why": "For AAVE (1:1) harmless; for Morpho withdraw-all path (amount >= assetsMax) assetsWithdrawn can be < amount by rounding (expectedSupplyAssets vs toAssetsDown), so last withdrawer's redeem may revert by 1 wei. Same root cause as C-05; not separately tested."
+ },
+ {
+  "item_id": "reda011-s13",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S13: _rebalanceStrategies with a positive delta and no idle vault balance calls deploy(0) and reverts",
+  "where": "contracts/core/MultiStrategy.sol:_rebalanceStrategies",
+  "why": "Manager input ordering, documented in NatSpec; Low."
+ },
+ {
+  "item_id": "reda011-s14",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S15: Leverage strategies (AAVEv3 / MorphoBlue getBalances) also scale collateral and debt to 18 decimals while deploy amounts and flash-loan amounts are native units",
+  "where": "contracts/core/strategies/StrategyLeverageAAVEv3.sol:getBalances, StrategyLeverageMorphoBlue.sol:getBalances",
+  "why": "Same root cause as C-07 for non-18-decimal debt tokens; not separately tested (needs full leverage mock stack). Could be High if such a market is deployed."
+ },
+ {
+  "item_id": "reda011-s15",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S16: similar-patterns.json was empty ([]); no library patterns to check against this code",
+  "where": "ai-tasks/review/similar-patterns.json",
+  "why": "Informational for the operator."
+ },
+ {
+  "item_id": "reda011-s16",
+  "run": "reda011",
+  "list": "seen-low",
+  "title": "C-S14: Vault/MultiStrategyVault.rebalance ignores unknown action codes silently and always returns true",
+  "where": "contracts/core/Vault.sol:rebalance, MultiStrategyVault.sol:rebalance",
+  "why": "Manager-only; informational."
+ },
+ {
+  "item_id": "reda011-d01",
+  "run": "reda011",
+  "list": "dropped",
+  "title": "Morpho supply strategy last-withdrawer shortfall by rounding",
+  "where": "contracts/core/strategies/StrategySupplyMorpho.sol:_undeploy + StrategySupplyBase.undeploy",
+  "reason": "No Morpho Blue test double in time; kept as seen item C-S12. Not run, so no observation."
+ },
+ {
+  "item_id": "reda011-d02",
+  "run": "reda011",
+  "list": "dropped",
+  "title": "StrategyLeverage profit masking when _adjustDebt runs inside harvest",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:harvest",
+  "reason": "Needs oracle + flash lender + swapper + pool mocks; not tested; kept as seen item C-S09."
+ },
+ {
+  "item_id": "reda011-d03",
+  "run": "reda011",
+  "list": "dropped",
+  "title": "Admin change of flash lender / oracle (setDebtOracle) while a position is open changes valuation abruptly",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:setDebtOracle",
+  "reason": "Governor-only, trusted documented behaviour; noise per rules."
+ },
+ {
+  "item_id": "rb9aa4b-s01",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "PULL_TOKEN is matched with `action == Commands.PULL_TOKEN` instead of `actionToExecute`: a PULL_TOKEN with any input/output mapping bits is rejected as InvalidCommand",
+  "where": "contracts/core/VaultRouter.sol:98 (dispatch)",
+  "why": "Functional bug, no value lost (call reverts); tested in RouterA.t.sol::test_A_lowPullTokenMappingRejected"
+ },
+ {
+  "item_id": "rb9aa4b-s02",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "inputMapping / outputMapping are cast through uint16, so bits 16-31 of each 32-bit mapping are silently dropped",
+  "where": "contracts/core/VaultRouter.sol:89-92",
+  "why": "Handlers only use positions 1 and 2 (bits 0-15) today; latent"
+ },
+ {
+  "item_id": "rb9aa4b-s03",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "Anyone can take any tokens or ETH left in the router (SWEEP_TOKENS, PUSH_TOKEN, WRAP_ETH then sweep); excess msg.value in execute is not refunded",
+  "where": "contracts/core/hooks/UseTokenActions.sol:sweepTokens; contracts/core/MultiCommand.sol:execute",
+  "why": "Uniswap-router style design: leftovers are the user's own mistake if not swept in the same tx"
+ },
+ {
+  "item_id": "rb9aa4b-s04",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "MultiStrategy._allocateAssets rounds each slice down; remainder stays idle in the vault, outside totalAssets, and the depositor is credited only for the deployed part",
+  "where": "contracts/core/MultiStrategy.sol:144-151",
+  "why": "At most (n-1) wei per deposit, later swept by REBALANCE dust; tested test_A_lowAllocateDust"
+ },
+ {
+  "item_id": "rb9aa4b-s05",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "StrategySupplyBase.undeploy returns `amount` instead of the actually withdrawn `withdrawalValue`",
+  "where": "contracts/core/strategies/StrategySupplyBase.sol:110-129",
+  "why": "Harmless for AAVE (exact) and Morpho (assetsMax rounding equal to getBalance); root of A-05 for ERC4626. Would short the vault for any lossy integration"
+ },
+ {
+  "item_id": "rb9aa4b-s06",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "removeStrategy: emits the wrong address (the moved last strategy), leaves the removed strategy's max allowance in place, re-allocates the pre-undeploy value (reverts if fewer assets come back) and divides by zero when the only weighted strategy is removed",
+  "where": "contracts/core/MultiStrategy.sol:251-280",
+  "why": "Manager-only; failures revert rather than lose funds"
+ },
+ {
+  "item_id": "rb9aa4b-s07",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "_rebalanceStrategies: positive deltas deploy min(delta, idle) and leftover goes to the highest-weight strategy; uses _strategies[0].asset() for the dust read",
+  "where": "contracts/core/MultiStrategy.sol:211-242",
+  "why": "Manager-only; all strategies share the asset"
+ },
+ {
+  "item_id": "rb9aa4b-s08",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "_harvestAndMintFees mints fee*supply/(currentPosition) where currentPosition already includes the profit, so the fee receiver gets slightly less than performanceFee of the profit",
+  "where": "contracts/core/VaultBase.sol:_harvestAndMintFees",
+  "why": "Known issue: README 'Minting Fees Accuracy'"
+ },
+ {
+  "item_id": "rb9aa4b-s09",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "StrategyLeverage.harvest: when _adjustDebt runs, balanceChange stays 0 but _deployedAssets is reset to the new value, so profit in that period is never charged",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:harvest (deltaDebt != 0 branch)",
+  "why": "Fee leakage only in deleverage periods; not tested (needs full leverage mock stack)"
+ },
+ {
+  "item_id": "rb9aa4b-s10",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "StrategyLeverage.totalAssets uses PriceOptions{maxAge:0,maxConf:0}; share price for deposits/withdrawals is computed with no staleness bound while harvest/undeploy use configured limits",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:totalAssets",
+  "why": "Depends on oracle semantics of maxAge 0 (cannot check without deps docs); lead for C-lens"
+ },
+ {
+  "item_id": "rb9aa4b-s11",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "If maxSlippage is 0, _convertToCollateral/_convertToDebt swap with amountOutMinimum = 0",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:_convertToCollateral/_convertToDebt",
+  "why": "Admin configuration"
+ },
+ {
+  "item_id": "rb9aa4b-s12",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S12",
+  "title": "approve() with bool-return checks (StrategySupplyAAVEv3/Morpho constructors, StrategyLeverage _supply/_repay/deploy, UseIERC4626.approveTokenForVault, UseUnifiedSwapper.enableRoute) revert for USDT-style tokens",
+  "where": "multiple; e.g. contracts/core/strategies/StrategySupplyAAVEv3.sol:33, contracts/core/hooks/UseIERC4626.sol:approveTokenForVault",
+  "why": "Deployment/admin-time revert, no funds at risk; covered by 4naly3er M-5 (publicly known)"
+ },
+ {
+  "item_id": "rb9aa4b-s13",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S13",
+  "title": "maxWithdraw/maxRedeem ignore pause and withdrawal fee; previewRedeem/previewWithdraw ignore withdrawal fee",
+  "where": "contracts/core/VaultBase.sol",
+  "why": "Part of the ERC4626 non-compliance family (A-10); listed separately for completeness"
+ },
+ {
+  "item_id": "rb9aa4b-s14",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S14",
+  "title": "Withdrawal fee rounds up (mulDivUp) against the user",
+  "where": "contracts/core/VaultBase.sol:_redeemInternal",
+  "why": "1 wei, in protocol's favour, acceptable"
+ },
+ {
+  "item_id": "rb9aa4b-s15",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S15",
+  "title": "sound: last withdrawer can exit fully after yield and multiple holders (no rounding strand)",
+  "where": "contracts/core/VaultBase.sol:_redeemInternal",
+  "why": "Tested test_A_lastWithdrawer_exitsFully: totalSupply and totalAssets reach 0"
+ },
+ {
+  "item_id": "rb9aa4b-s16",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S16",
+  "title": "sound: StrategyLeverage.onFlashLoan checks lender, initiator, token and an args hash; deploy/undeploy/harvest are onlyOwner",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:onFlashLoan",
+  "why": "Outsider cannot inject a callback; hash cleared after each loan"
+ },
+ {
+  "item_id": "rb9aa4b-s17",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S17",
+  "title": "sound: first-deposit inflation guarded by _MINIMUM_SHARE_BALANCE and Rebase state check; donations to a supply strategy only raise price for existing holders",
+  "where": "contracts/core/VaultBase.sol:_depositInternal",
+  "why": "Attacker would need to donate more than victim deposit; minimum 1000 shares limits rounding gain"
+ },
+ {
+  "item_id": "rb9aa4b-s18",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S19",
+  "title": "Lead (deps cannot check): swap libraries' EXACT_OUTPUT/EXACT_INPUT bounds and leftover handling were not verified",
+  "where": "contracts/libraries/UniV3Library.sol, UniV2Library.sol, AerodromeLibrary.sol via UseUnifiedSwapper.swap",
+  "why": "Missing fact: library source review against router docs; libraries not in scope list"
+ },
+ {
+  "item_id": "rb9aa4b-s19",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S20",
+  "title": "Lead (deps cannot check): leverage strategies' 18-decimal getBalances vs native-unit amounts for Morpho/AAVE leverage",
+  "where": "StrategyLeverageAAVEv3.getBalances, StrategyLeverageMorphoBlue.getBalances",
+  "why": "Missing fact: a working mock stack to prove; see dropped.json"
+ },
+ {
+  "item_id": "rb9aa4b-s20",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S21",
+  "title": "Lead (deps cannot check): strategy ownership must be handed to the vault; no on-chain check that strategy.owner() == vault at initialize/addStrategy",
+  "where": "contracts/core/MultiStrategyVault.sol:initialize, MultiStrategy.sol:addStrategy",
+  "why": "Missing fact: deployment scripts; misconfiguration only reverts"
+ },
+ {
+  "item_id": "rb9aa4b-s21",
+  "run": "rb9aa4b",
+  "list": "seen-low",
+  "id": "A-S18",
+  "title": "Similar-patterns input was empty ([]); nothing to check against",
+  "where": "ai-tasks/review/similar-patterns.json",
+  "why": "Informational"
+ },
+ {
+  "item_id": "rb9aa4b-d01",
+  "run": "rb9aa4b",
+  "list": "dropped",
+  "title": "StrategyLeverageAAVEv3 / MorphoBlue mix 18-decimal system values (getBalances) with native token amounts (deploy amount, _withdraw(deltaCollateralAmount), _repay) for non-18-decimal collateral or debt tokens",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:_undeploy/_supplyBorrow, StrategyLeverageAAVEv3.sol:getBalances, StrategyLeverageMorphoBlue.sol:getBalances",
+  "reason": "Not proven: needs a working oracle + flash lender + swapper + lending mock stack; time-boxed. Same shape as A-06, high prior. observed: none (not run). Lead for the harness step."
+ },
+ {
+  "item_id": "rb9aa4b-d02",
+  "run": "rb9aa4b",
+  "list": "dropped",
+  "title": "StrategyLeverage._undeploy leaves _pendingAmount set (comment: 'not cleared to save gas'); a later path reading it could return a stale amount",
+  "where": "contracts/core/strategies/StrategyLeverage.sol:_undeploy",
+  "reason": "Every reader writes it first in the same tx (deploy -> _supplyBorrow, undeploy -> _repayAndWithdraw); no stale read path found. observed: code reading only."
+ },
+ {
+  "item_id": "rb9aa4b-d03",
+  "run": "rb9aa4b",
+  "list": "dropped",
+  "title": "StrategySupplyMorpho._undeploy full-exit branch could return less than `amount` and leave the vault short for the last withdrawer",
+  "where": "contracts/core/strategies/StrategySupplyMorpho.sol:_undeploy",
+  "reason": "getBalance uses expectedSupplyAssets (toAssetsDown) and assetsMax uses toAssetsDown of the same values, so withdrawn == amount at full exit; not tested on real Morpho. observed: code reading only."
+ },
+ {
+  "item_id": "r2380aa-s01",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S01",
+  "title": "removeStrategy of the only weighted strategy (while it holds assets) reverts with division by zero in _allocateAssets",
+  "where": "contracts/core/MultiStrategy.sol:259-265",
+  "why": "Only the manager can call it, and there is a workaround: first setWeights to move weight to another strategy. Tested: test_S_removeOnlyWeightedStrategy_div0 (ReviewCSeen.t.sol)."
+ },
+ {
+  "item_id": "r2380aa-s02",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S02",
+  "title": "RemoveStrategy event emits the address of the last strategy, not the removed one",
+  "where": "contracts/core/MultiStrategy.sol:275",
+  "why": "Wrong event data only, so off-chain indexers are misled. Tested: test_S_removeStrategyEmitsWrongAddress."
+ },
+ {
+  "item_id": "r2380aa-s03",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S03",
+  "title": "Per-wallet maxDeposit is checked against msg.sender's balance, not the receiver's, so it can be bypassed by depositing to another receiver (or by transferring shares)",
+  "where": "contracts/core/VaultBase.sol:249-254",
+  "why": "The cap is a soft limit and shares are freely transferable anyway, so it was never enforceable per holder. Tested: test_S_maxDepositBypassedViaReceiver."
+ },
+ {
+  "item_id": "r2380aa-s04",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S04",
+  "title": "_allocateAssets rounding leaves dust idle in MultiStrategyVault: not deployed, not in totalAssets, and the depositor is not credited for it",
+  "where": "contracts/core/MultiStrategy.sol:143-154; VaultBase.sol:256-259",
+  "why": "A few wei per deposit. _rebalanceStrategies later sweeps it to the highest-weight strategy. Tested: test_S_allocationDustIdle."
+ },
+ {
+  "item_id": "r2380aa-s05",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S05",
+  "title": "mint(shares) can mint fewer shares than requested, and withdraw(assets) rounds shares down and pays out less than `assets`: ERC4626 rounding and exact-amount non-compliance",
+  "where": "contracts/core/VaultBase.sol:174-182, 323-330",
+  "why": "The user is shorted by rounding only and the protocol is not drained (the rounding favours the vault). It is a compliance issue only. Tested: test_S_mintCanMintFewerShares."
+ },
+ {
+  "item_id": "r2380aa-s06",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S06",
+  "title": "addStrategy accepts duplicates and does not check that strategy.asset() == vault asset; a duplicate double-counts totalAssets",
+  "where": "contracts/core/MultiStrategy.sol:107-112",
+  "why": "Needs a manager mistake (trusted role). Tested: test_S_addStrategyDuplicateDoubleCounts."
+ },
+ {
+  "item_id": "r2380aa-s07",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S07",
+  "title": "StrategySupplyBase.undeploy returns the requested `amount`, not the `withdrawalValue` it actually transferred",
+  "where": "contracts/core/strategies/StrategySupplyBase.sol:118-128",
+  "why": "With AAVE and Morpho the withdrawn value equals the amount or is close to it. The real impact shows through ERC4626 (claimed as C-05). For the others it is a 1-wei class of mismatch."
+ },
+ {
+  "item_id": "r2380aa-s08",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S08",
+  "title": "_redeemInternal uses unchecked IERC20.transfer for receiver and fee",
+  "where": "contracts/core/VaultBase.sol:413-414, 421",
+  "why": "The README lists 'doesn't revert on failure' tokens as in scope. A false return would burn shares without paying out. No such vault asset is deployed in the tests, so I judged it low here (lens A item)."
+ },
+ {
+  "item_id": "r2380aa-s09",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S09",
+  "title": "StrategyLeverage.harvest swallows the P&L when it adjusts debt: balanceChange stays 0 when deltaDebt > 0 but _deployedAssets is reset",
+  "where": "contracts/core/strategies/StrategyLeverage.sol (harvest, deltaDebt branch)",
+  "why": "A performance fee is skipped only in the harvests that also deleverage. No test (the leverage setup is heavy); see dropped.json."
+ },
+ {
+  "item_id": "r2380aa-s10",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S10",
+  "title": "StrategyLeverage.totalAssets uses PriceOptions maxAge 0 (no staleness check) while deploy, undeploy and harvest use getPriceMaxAge",
+  "where": "contracts/core/strategies/StrategyLeverage.sol totalAssets",
+  "why": "Share pricing can use a stale price while the withdrawal itself reverts PriceOutdated. That is a liveness and pricing inconsistency, but the oracle is trusted and the window is short."
+ },
+ {
+  "item_id": "r2380aa-s11",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S11",
+  "title": "StrategySupplyMorpho._undeploy decides full vs partial withdrawal with stored totals (no accrueInterest), while getBalance uses expectedSupplyAssets",
+  "where": "contracts/core/strategies/StrategySupplyMorpho.sol:72-84, 92",
+  "why": "Morpho.withdraw accrues first. The difference only picks the share path a little early and sends a few extra wei to the vault idle."
+ },
+ {
+  "item_id": "r2380aa-s12",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S12",
+  "title": "Fee and settings changes (setPerformanceFee, setWithdrawalFee, setFeeReceiver) apply at once to positions in flight, with no timelock",
+  "where": "contracts/core/VaultSettings.sol:144-205",
+  "why": "Trusted admin behaviour (noise under the rules), recorded for the chain step."
+ },
+ {
+  "item_id": "r2380aa-s13",
+  "run": "r2380aa",
+  "list": "seen-low",
+  "id": "C-S13",
+  "title": "_rebalanceStrategies deploy with a positive delta while the vault holds 0 idle calls deploy(0), which reverts",
+  "where": "contracts/core/MultiStrategy.sol:220-223",
+  "why": "Manager-only input: the manager must undeploy first (the documented ordering). Not tested."
+ },
+ {
+  "item_id": "r2380aa-d01",
+  "run": "r2380aa",
+  "list": "dropped",
+  "title": "StrategyLeverage.harvest: profit or loss realised in a deleveraging harvest is never reported (balanceChange 0), so no fee is taken",
+  "where": "contracts/core/strategies/StrategyLeverage.sol harvest()",
+  "reason": "Not proven: needs a full flash-lender + AAVE leverage + oracle + swapper harness. Not attempted, so there is no observed behaviour. Kept as C-S09."
+ },
+ {
+  "item_id": "r2380aa-d02",
+  "run": "r2380aa",
+  "list": "dropped",
+  "title": "removeStrategy on a leverage strategy: undeploy returns less than totalAssets (swap and flash fees), then _allocateAssets(strategyAssets) tries to deploy more than the vault holds and reverts",
+  "where": "contracts/core/MultiStrategy.sol:256-266",
+  "reason": "Not tested with a leverage strategy; manager-only path. With supply strategies the amounts match, so it is not reproducible there."
+ },
+ {
+  "item_id": "r2380aa-d03",
+  "run": "r2380aa",
+  "list": "dropped",
+  "title": "Withdrawals revert while the oracle is stale (undeploy uses getPriceMaxAge), blocking exits",
+  "where": "contracts/core/strategies/StrategyLeverage.sol _undeploy",
+  "reason": "Intended protective behaviour, no test. Liveness depends on the trusted oracle."
+ },
+ {
+  "item_id": "r2380aa-d04",
+  "run": "r2380aa",
+  "list": "dropped",
+  "title": "Leverage _pendingAmount is not reset after undeploy",
+  "where": "contracts/core/strategies/StrategyLeverage.sol _undeploy",
+  "reason": "Every path that reads it (deploy, undeploy) sets it first inside the flash-loan callback, so a stale value is never consumed. Checked by reading the code; nothing to prove."
+ },
+ {
+  "item_id": "r2380aa-d05",
+  "run": "r2380aa",
+  "list": "dropped",
+  "title": "Similar-patterns library",
+  "where": "ai-tasks/review/similar-patterns.json",
+  "reason": "The file is an empty list, so there were no library patterns to check against this code."
+ }
+]

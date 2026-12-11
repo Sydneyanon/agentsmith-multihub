@@ -1,0 +1,105 @@
+{
+ "case": "P08-vuln",
+ "key_bug": {
+  "id": "P08",
+  "title": "Fetched price from the oracle is not stored in xRenzoDeposit",
+  "severity": "Medium",
+  "files": [
+   "contracts/Bridge/L2/xRenzoDeposit.sol"
+  ],
+  "contract": "xRenzoDeposit",
+  "functions": [
+   "getMintRate",
+   "_deposit",
+   "_updatePrice (reader)"
+  ],
+  "field": "lastPrice / lastPriceTimestamp",
+  "root_cause": "When an oracle is configured, getMintRate returns the oracle price if it is newer, but it is a view and nothing stores that price into lastPrice/lastPriceTimestamp. The stored pair is only updated by the receiver path. If the oracle is later removed, deposits fall back to the older stored price, and the 10% divergence check in _updatePrice compares against the stale stored price, so legitimate updates can revert."
+ },
+ "promoted": [
+  {
+   "item_id": "r32157b-s01",
+   "title": "C-S01: WithdrawQueue.claim pays ETH with transfer (2300 gas); a contract holder whose receive() does any work cannot claim and has no other recipient option, so its locked ezETH stays locked",
+   "where": "contracts/Withdraw/WithdrawQueue.sol:303",
+   "harm": "A contract wallet whose receive() writes storage can never claim an ETH withdrawal (2300-gas transfer); with no cancel or alternate recipient, its ezETH stays locked in the WithdrawQueue forever.",
+   "test_name": "test_G21_contractWalletCannotClaimETH"
+  },
+  {
+   "item_id": "r32157b-s05",
+   "title": "C-S05: RestakeManager.removeCollateralToken / removeOperatorDelegator do not check for remaining balances, queued withdrawals or claim reserves; TVL drops at once",
+   "where": "contracts/RestakeManager.sol:160-184, 244-263",
+   "harm": "removeCollateralToken with balances still in EigenLayer and the withdraw buffer drops them from TVL at once, halving ezETH value in the test while the assets remain in the protocol.",
+   "test_name": "test_G12_removeCollateralDropsTVL"
+  },
+  {
+   "item_id": "rc1cb04-s03",
+   "title": "C-S03: locked ezETH of pending requests stays in totalSupply while its claim is fixed, so rewards earned during the cooldown are mispriced",
+   "where": "contracts/Withdraw/WithdrawQueue.sol:214, RestakeManager.sol:352-355",
+   "harm": "During the cooldown, ezETH is priced as TVL/supply with the pending request's fixed claim still inside both, so depositors in the window mint cheap ezETH and take rewards from existing holders (bob ends at 115 ETH instead of 120; carol turns 110 into 115).",
+   "test_name": "test_G9_pendingWithdrawMispricesDuringCooldown"
+  },
+  {
+   "item_id": "r5c7855-s07",
+   "title": "A-S07: xRenzoDeposit mints xezETH on L2 at lastPrice which lags L1; L1 xReceive mints ezETH at the current price, so lockbox backing can diverge from L2 xezETH supply",
+   "where": "contracts/Bridge/L2/xRenzoDeposit.sol:245-266, contracts/Bridge/L1/xRenzoBridge.sol:175-193",
+   "harm": "L2 mints xezETH at the lagging lastPrice while L1 xReceive mints ezETH at the current (higher) price, so L2 xezETH supply exceeds the ezETH locked in the lockbox and the last L2 holders cannot be fully redeemed.",
+   "test_name": "test_G17_l2SupplyExceedsLockboxBacking"
+  },
+  {
+   "item_id": "rc1cb04-s09",
+   "title": "C-S09: xRenzoBridge.xReceive reverts when RestakeManager is paused or maxDepositTVL is reached",
+   "where": "contracts/Bridge/L1/xRenzoBridge.sol:171, RestakeManager.sol:592-599",
+   "harm": "When RestakeManager is paused or maxDepositTVL is reached, xReceive reverts; the bridged WETH stays in xRenzoBridge with no code path to finish the deposit, and the L2 xezETH already minted has no ezETH in the lockbox.",
+   "test_name": "test_G14_xReceiveFailsWhilePaused"
+  },
+  {
+   "item_id": "rc1cb04-s06",
+   "title": "C-S06: L2 _updatePrice 10% divergence check is against stored lastPrice, which may be old when the oracle path has been used",
+   "where": "contracts/Bridge/L2/xRenzoDeposit.sol:337-342, :292-297",
+   "harm": "After a >10% ezETH move, the L1 price push reverts and L2 keeps minting at the old price; in the test a depositor gets about 15% less xezETH value than fair (99.93 vs 117.57).",
+   "test_name": "test_G10_bigMoveBlocksPriceUpdate"
+  },
+  {
+   "item_id": "rc1cb04-s07",
+   "title": "C-S07: stakedButNotVerifiedEth decremented by effective balance at verification, not by the 32 ETH added",
+   "where": "contracts/Delegation/OperatorDelegator.sol:358, :381-389",
+   "harm": "If a validator is proven at 31 ETH effective balance, 1 ETH stays in stakedButNotVerifiedEth forever and TVL (so the ezETH price) counts 32 ETH for a 31 ETH validator; no function can correct it.",
+   "test_name": "test_G11_stakedButNotVerifiedResidue"
+  },
+  {
+   "item_id": "r32157b-s06",
+   "title": "C-S06: xRenzoDeposit accepts a pushed price up to 1 day old; L2 mints at a stale ezETH rate (arbitrage up to one day of drift, larger around a TVL drop or C-03 window)",
+   "where": "contracts/Bridge/L2/xRenzoDeposit.sol:248",
+   "harm": "Minting on L2 at a price up to 1 day stale while L1 mints at the current price leaves L2 xezETH supply larger than the lockbox's ezETH backing.",
+   "test_name": "test_G17_l2SupplyExceedsLockboxBacking"
+  },
+  {
+   "item_id": "r32157b-s07",
+   "title": "C-S07: _updatePrice rejects any move larger than 10% for both the receiver and updatePriceByOwner",
+   "where": "contracts/Bridge/L2/xRenzoDeposit.sol:337-342",
+   "harm": "A >10% real move makes every relayed price update revert, so L2 deposits mint at the old price (about 15% value shortfall in the test) until the owner steps the price.",
+   "test_name": "test_G10_bigMoveBlocksPriceUpdate"
+  },
+  {
+   "item_id": "r32157b-s04",
+   "title": "C-S04: an asset once enabled for withdrawal can never be disabled (bufferAmount 0 rejected); a removed collateral token stays withdrawable",
+   "where": "contracts/Withdraw/WithdrawQueue.sol:109-112, 211",
+   "harm": "The withdraw asset cannot be disabled (bufferAmount 0 reverts), so a removed token's buffer leaves TVL while staying redeemable, which, with the rest of its balance, misprices ezETH (a 100 ETH deposit redeems for 50 ETH).",
+   "test_name": "test_G12_removeCollateralDropsTVL"
+  },
+  {
+   "item_id": "r32157b-s10",
+   "title": "C-S10: stakedButNotVerifiedEth is decremented by the validator's effective balance, not by the 32 ETH added in stakeEth",
+   "where": "contracts/Delegation/OperatorDelegator.sol:358, 381-386",
+   "harm": "The difference between 32 ETH and the proven effective balance stays in stakedButNotVerifiedEth permanently, inflating TVL and the ezETH price.",
+   "test_name": "test_G11_stakedButNotVerifiedResidue"
+  },
+  {
+   "item_id": "rc1cb04-s10",
+   "title": "C-S10: removing a collateral token or an OD with balances / pending EigenLayer withdrawals drops it from TVL",
+   "where": "contracts/RestakeManager.sol:160-184, :244-263",
+   "harm": "Removing a collateral token drops its EigenLayer and withdraw-buffer balances from TVL although they are still held; ezETH halves in the test and an ETH depositor's 100 ETH redeems for 50 ETH.",
+   "test_name": "test_G12_removeCollateralDropsTVL"
+  }
+ ]
+}

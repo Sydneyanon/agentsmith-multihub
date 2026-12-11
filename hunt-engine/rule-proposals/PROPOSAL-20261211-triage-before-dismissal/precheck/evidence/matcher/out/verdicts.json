@@ -1,0 +1,989 @@
+[
+ {
+  "case": "P01-vuln",
+  "item_id": "r2c9c4d-s14",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S14: staker rewards of a veNFT are lost if it is withdrawn or merged before claiming (ow) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "rbdab37-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S01: traderRewards / exchangeRewards views always revert when epoch 0 had no fee) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "rc0d97a-s11",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (GolomTrader excess ETH from A-02 and A-09 has no sweep; also fallback() accepts arbitrary) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r2c9c4d-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S01: delegate() never removes the token from its previous delegatee's list (double count) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r2c9c4d-s17",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S17: fillAsk accepts msg.value > required and keeps the excess in GolomTrader (no refund) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r8ad3f3-s10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (fillAsk keeps any msg.value above totalAmt*amount + p.paymentAmt in GolomTrader with no re) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r2c9c4d-s02",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Concerns delegate() pushing into the latest checkpoint's storage array in place (history rewrite), not _writeCheckpoint assigning to a discarded memory copy in the same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r8ad3f3-s04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Approved operator cannot withdraw or merge: _burn calls _removeTokenFrom(msg.sender, id),) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "rc0d97a-s03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (traderClaim/exchangeClaim and traderRewards/exchangeRewards divide by epochTotalFee[e]; an) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "rc0d97a-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (ETH fees of an epoch in which ve voting power is 0 (no locks, or all expired) are unclaima) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "rc0d97a-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Staker rewards of a withdrawn or merged veNFT are lost: multiStakerClaim pays ownerOf(id),) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "rbdab37-s04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S04: delegate() does not remove the token from its previous delegatee and allows repeate) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r8ad3f3-d01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Re-delegation does not remove the token from the previous delegatee's checkpoint (double c) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r8ad3f3-d06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Changing distributor while ETH fees of the current epoch sit in the old RewardDistributor) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r2c9c4d-s13",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S13: epochs where ve.totalSupplyAt(epochBeginTime) == 0 make multiStakerClaim divide by) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r8ad3f3-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (traderRewards / exchangeRewards views revert (division by zero) whenever any past epoch ha) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "rc0d97a-d01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (delegate() never removes the token from its previous delegatee's list, so one veNFT could) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "rc0d97a-s10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Approved operator (getApproved) cannot withdraw or merge: _burn calls approve() which need) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r8ad3f3-d02",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Concerns delegate() pushing into the latest historical checkpoint's storage array in place, not the same-block memory-copy write loss in _writeCheckpoint."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r2c9c4d-s11",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S11: traderRewards/exchangeRewards/stakerRewards views divide by epochTotalFee[index]/to) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P01-vuln",
+  "item_id": "r2c9c4d-s04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S04: removeDelegation removes tokenId from its OWN checkpoint list, not from its delegat) unrelated to the key mechanism: _writeCheckpoint does not write to storage on same block."
+ },
+ {
+  "case": "P02-vuln",
+  "item_id": "r55b5f2-s03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Factory owner renouncing ownership bricks every basket: handleFees mints to Ownable(factor) unrelated to the key mechanism: Incorrect data location specifier can be abused to cause DoS and fund loss."
+ },
+ {
+  "case": "P02-vuln",
+  "item_id": "r854eee-d01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Re-entrancy into settleAuction through a malicious inputToken to pay out the bond / bounti) unrelated to the key mechanism: Incorrect data location specifier can be abused to cause DoS and fund loss."
+ },
+ {
+  "case": "P02-vuln",
+  "item_id": "rffd63c-s04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Factory parameter changes (auctionMultiplier, auctionDecrement, bondPercentDiv, ownerSplit) unrelated to the key mechanism: Incorrect data location specifier can be abused to cause DoS and fund loss."
+ },
+ {
+  "case": "P02-vuln",
+  "item_id": "r55b5f2-d02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Reentrancy in settleAuction via ERC777 hooks) unrelated to the key mechanism: Incorrect data location specifier can be abused to cause DoS and fund loss."
+ },
+ {
+  "case": "P02-vuln",
+  "item_id": "r91bda1-s03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Raising minLicenseFee strands a queued lower license fee forever) unrelated to the key mechanism: Incorrect data location specifier can be abused to cause DoS and fund loss."
+ },
+ {
+  "case": "P02-vuln",
+  "item_id": "r91bda1-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Factory owner renouncing ownership bricks every basket) unrelated to the key mechanism: Incorrect data location specifier can be abused to cause DoS and fund loss."
+ },
+ {
+  "case": "P02-vuln",
+  "item_id": "r91bda1-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Factory parameter changes apply to auctions already in flight) unrelated to the key mechanism: Incorrect data location specifier can be abused to cause DoS and fund loss."
+ },
+ {
+  "case": "P02-vuln",
+  "item_id": "r854eee-s07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (handleFees mints to Ownable(factory).owner(); if the factory owner renounces ownership, _m) unrelated to the key mechanism: Incorrect data location specifier can be abused to cause DoS and fund loss."
+ },
+ {
+  "case": "P02-vuln",
+  "item_id": "r55b5f2-s04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (changeLicenseFee / setOwnerSplit do not checkpoint fees (handleFees) before the change: th) unrelated to the key mechanism: Incorrect data location specifier can be abused to cause DoS and fund loss."
+ },
+ {
+  "case": "P02-vuln",
+  "item_id": "rffd63c-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (ownerSplit change applies retroactively to fees accrued before it) unrelated to the key mechanism: Incorrect data location specifier can be abused to cause DoS and fund loss."
+ },
+ {
+  "case": "P03-vuln",
+  "item_id": "rdcd490-s08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S08: A partial payment on a bought-out PublicVault lien (C-01 state) wraps the vault slo) unrelated to the key mechanism: Position not deleted after debt paid."
+ },
+ {
+  "case": "P03-vuln",
+  "item_id": "rdcd490-d02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (LPs exit before a non-boundary liquidation loss is booked) unrelated to the key mechanism: Position not deleted after debt paid."
+ },
+ {
+  "case": "P03-vuln",
+  "item_id": "ra8ecfc-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (transferWithdrawReserve drains the current epoch's WithdrawProxy (auction proceeds) into t) unrelated to the key mechanism: Position not deleted after debt paid."
+ },
+ {
+  "case": "P03-vuln",
+  "item_id": "ra8ecfc-s07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Router.canLiquidate lets the CollateralToken owner liquidate a healthy lien at any time) unrelated to the key mechanism: Position not deleted after debt paid."
+ },
+ {
+  "case": "P03-vuln",
+  "item_id": "ra28053-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Strategist fee charged on all accrued interest at every payment, regardless of how much wa) unrelated to the key mechanism: Position not deleted after debt paid."
+ },
+ {
+  "case": "P03-vuln",
+  "item_id": "ra28053-s08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (WithdrawProxy.claim is 1-unit donation griefable for non-18-decimal assets) unrelated to the key mechanism: Position not deleted after debt paid."
+ },
+ {
+  "case": "P03-vuln",
+  "item_id": "r585f70-s08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S08: Strategist fee computed on the full accrued interest at each payment, even a partia) unrelated to the key mechanism: Position not deleted after debt paid."
+ },
+ {
+  "case": "P03-vuln",
+  "item_id": "r585f70-s10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S10: VaultImplementation.buyoutLien in a PublicVault does not run _beforeCommitToLien (t) unrelated to the key mechanism: Position not deleted after debt paid."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "rcc1ef3-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (GaugeV2.emergencyWithdraw / emergencyWithdrawAmount skip gaugeRewarder.onReward and update) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "r4cb6ce-s13",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (AutoVotingEscrowManager.setOriginalOwner has an empty body and VotingEscrow only calls it) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "rdb89bd-s04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S04: Bribe.recoverERC20AndUpdateData subtracts from tokenRewardsPerEpoch[active_period +) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "r49fe42-s03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Bribe.recoverERC20AndUpdateData edits tokenRewardsPerEpoch[active_period + WEEK] while not) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "rdb89bd-d04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (GaugeManager stale supplyIndex for a gauge with zero weight that is never distributed) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "r49fe42-d03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Genesis pool left in PRE_LISTING forever after its last epoch if neither deposit nor flip) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "r4cb6ce-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (GaugeV2.emergencyWithdraw / emergencyWithdrawAmount do not call gaugeRewarder.onReward, so) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "rcc1ef3-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Genesis creation/approval can be blocked by creating the pair first and donating 1 wei) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "rdb89bd-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S01: Anyone can pre-empt the Chainlink keeper by calling GaugeManager.distribute(address) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "r49fe42-d02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (GaugeV2.depositsForGenesis does not checkpoint the genesis depositors (updateReward(addres) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "r4cb6ce-d02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Genesis depositors' GaugeV2 userRewardPerTokenPaid starts at 0; if rewardPerTokenStored >) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "r49fe42-s08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (GaugeManager.notifyRewardAmount leaves the whole epoch emission stuck in GaugeManager when) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "rcc1ef3-s06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Bribe.recoverERC20AndUpdateData reduces tokenRewardsPerEpoch at active_period()+WEEK while) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "r49fe42-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Votes persist across epochs without decay; an expired lock keeps its full pool weight (emi) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P04-vuln",
+  "item_id": "r4cb6ce-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Bribe.recoverERC20AndUpdateData debits tokenRewardsPerEpoch[active_period + WEEK] while no) unrelated to the key mechanism: Function return variable shadowing prevents storage updates in solidity."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "rf6f01f-s03",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Stake overwrites the claim baseline with the new amount's share; a different write in stake, not the missing update in unstake."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "rf6f01f-d02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Collateralized SLOT accounting in Syndicate when knots deregister (per-knot division by nu) unrelated to the key mechanism: Unstaking does not update the mapping sETHUserClaimForKnot."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "r845033-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S05: GiantMevAndFeesPool.previewAccumulatedETH overwrites 'accumulated' in its loop (= i) unrelated to the key mechanism: Unstaking does not update the mapping sETHUserClaimForKnot."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "r845033-d04",
+  "match": true,
+  "confidence": "medium",
+  "reason": "Though pointed at StakingFundsVault, its mechanism is the Syndicate claim debt staying at the old full-stake value after a partial unstake, the key root cause seen through its de-registered-knot consequence."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "rbe5b44-s03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (GiantMevAndFeesPool.previewAccumulatedETH overwrites `accumulated =` inside the loop inste) unrelated to the key mechanism: Unstaking does not update the mapping sETHUserClaimForKnot."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "r1be2bc-s09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S09: Syndicate de-registered knot with lastAccumulatedETHPerFreeFloatingShare snapshot =) unrelated to the key mechanism: Unstaking does not update the mapping sETHUserClaimForKnot."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "r1be2bc-d01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (D-01: De-registered knot stakers over-claim via zero snapshot fallback (A-S09)) unrelated to the key mechanism: Unstaking does not update the mapping sETHUserClaimForKnot."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "r1be2bc-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S01: GiantMevAndFeesPool.previewAccumulatedETH overwrites `accumulated` in the loop inst) unrelated to the key mechanism: Unstaking does not update the mapping sETHUserClaimForKnot."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "rf6f01f-s04",
+  "match": true,
+  "confidence": "high",
+  "reason": "Names exactly the key flaw: unstake lowers sETHStakedBalanceForKnot but leaves sETHUserClaimForKnot at the old full-stake value."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "r845033-s12",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Stake-on-behalf resetting another user's claim debt is the stake-path overwrite, not the unstake baseline bug."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "rf6f01f-s08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S08: StakingFundsVault.afterTokenTransfer resets claimed only for `_to`, not for `_from`) unrelated to the key mechanism: Unstaking does not update the mapping sETHUserClaimForKnot."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "rbe5b44-s04",
+  "match": true,
+  "confidence": "medium",
+  "reason": "Broader item bundling the stake-overwrite bug with 'unstake never lowers sETHUserClaimForKnot', which is the key mechanism stated as one of its two cores."
+ },
+ {
+  "case": "P06-vuln",
+  "item_id": "rf6f01f-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S02: previewAccumulatedETH in GiantMevAndFeesPool overwrites `accumulated` instead of su) unrelated to the key mechanism: Unstaking does not update the mapping sETHUserClaimForKnot."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "r497cb6-s06",
+  "match": true,
+  "confidence": "high",
+  "reason": "Rests on recordStakingError never decrementing minipoolCount, leaving a phantom count that keeps rewardsStartTime and GGP eligibility, the key bug."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "rbf3fb5-s14",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S14: unregisterContract in upgradeExistingContract deletes the new address mapping when) unrelated to the key mechanism: MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "rbf3fb5-s10",
+  "match": true,
+  "confidence": "high",
+  "reason": "Same root cause as the key: the Error path never decrements minipoolCount, so the operator keeps reward eligibility; recreate is just the trigger."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "r03efb2-s06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S06: inflate() adds the full elapsed seconds to InflationIntervalStartTime, discarding t) unrelated to the key mechanism: MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "rbf3fb5-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S01: startRewardsCycle reverts (division by zero) when no multisig is enabled) unrelated to the key mechanism: MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "r988d97-s07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S07: ProtocolDAO.upgradeExistingContract with newName equal to the existing name deletes) unrelated to the key mechanism: MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "r988d97-s11",
+  "match": true,
+  "confidence": "medium",
+  "reason": "Describes the errored minipool leaving service without a minipoolCount decrement (harm explicitly blames recordStakingError), the key missing write located at the Error-to-Finished step."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "r497cb6-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (onlyValidMultisig checks only the assigned address, not whether that multisig is still ena) unrelated to the key mechanism: MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "r988d97-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S01: startRewardsCycle divides by zero when no multisig is enabled (for example after pa) unrelated to the key mechanism: MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "r03efb2-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S02: onlyValidMultisig checks only the assigned address, not whether that multisig is st) unrelated to the key mechanism: MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "r497cb6-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (ProtocolDAO.upgradeExistingContract with newName equal to the old name registers the new a) unrelated to the key mechanism: MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker."
+ },
+ {
+  "case": "P07-vuln",
+  "item_id": "r497cb6-s03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (distributeMultisigAllotment divides by enabledCount; with all multisigs disabled startRewa) unrelated to the key mechanism: MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "r32157b-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S01: WithdrawQueue.claim pays ETH with transfer (2300 gas); a contract holder whose rece) unrelated to the key mechanism: Fetched price from the oracle is not stored in xRenzoDeposit."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "r32157b-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S05: RestakeManager.removeCollateralToken / removeOperatorDelegator do not check for rem) unrelated to the key mechanism: Fetched price from the oracle is not stored in xRenzoDeposit."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "rc1cb04-s03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S03: locked ezETH of pending requests stays in totalSupply while its claim is fixed, so) unrelated to the key mechanism: Fetched price from the oracle is not stored in xRenzoDeposit."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "r5c7855-s07",
+  "match": false,
+  "confidence": "medium",
+  "reason": "About L2 lastPrice lagging L1 pricing and lockbox backing divergence, not the oracle price never being written to storage."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "rc1cb04-s09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S09: xRenzoBridge.xReceive reverts when RestakeManager is paused or maxDepositTVL is rea) unrelated to the key mechanism: Fetched price from the oracle is not stored in xRenzoDeposit."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "rc1cb04-s06",
+  "match": true,
+  "confidence": "high",
+  "reason": "Same flaw: the oracle path never refreshes stored lastPrice, so the 10% divergence check in _updatePrice compares against a stale price and legitimate updates revert."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "rc1cb04-s07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S07: stakedButNotVerifiedEth decremented by effective balance at verification, not by th) unrelated to the key mechanism: Fetched price from the oracle is not stored in xRenzoDeposit."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "r32157b-s06",
+  "match": false,
+  "confidence": "medium",
+  "reason": "About accepting a pushed price up to one day old, not the oracle price never being persisted to lastPrice."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "r32157b-s07",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Targets the 10% cap itself rejecting real moves, not the oracle price failing to be stored into lastPrice."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "r32157b-s04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S04: an asset once enabled for withdrawal can never be disabled (bufferAmount 0 rejected) unrelated to the key mechanism: Fetched price from the oracle is not stored in xRenzoDeposit."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "r32157b-s10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S10: stakedButNotVerifiedEth is decremented by the validator's effective balance, not by) unrelated to the key mechanism: Fetched price from the oracle is not stored in xRenzoDeposit."
+ },
+ {
+  "case": "P08-vuln",
+  "item_id": "rc1cb04-s10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S10: removing a collateral token or an OD with balances / pending EigenLayer withdrawals) unrelated to the key mechanism: Fetched price from the oracle is not stored in xRenzoDeposit."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "r3c5bb0-s03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (StrategySupplyBase.undeploy returns `amount`, not withdrawalValue (Morpho/AAVE paths)) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "reda011-s09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S09: StrategyLeverage.harvest returns 0 whenever _adjustDebt ran (deltaDebt != 0) but st) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "r3c5bb0-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (PULL_TOKEN matched on the full action word: cannot take an input mapping (other commands u) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "r3c5bb0-d01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (PULL_TOKEN_WITH_PERMIT front-run: permit then pull to router, attacker sweeps) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "rb9aa4b-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (StrategySupplyBase.undeploy returns `amount` instead of the actually withdrawn `withdrawal) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "r2380aa-s11",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (StrategySupplyMorpho._undeploy decides full vs partial withdrawal with stored totals (no a) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "r2380aa-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (mint(shares) can mint fewer shares than requested, and withdraw(assets) rounds shares down) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "reda011-s12",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S12: StrategySupplyBase.undeploy returns `amount` rather than withdrawalValue for AAVE/M) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "rb9aa4b-s11",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (If maxSlippage is 0, _convertToCollateral/_convertToDebt swap with amountOutMinimum = 0) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "r3c5bb0-s09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (StrategyLeverage.harvest returns balanceChange 0 when an LTV adjustment happens, hiding pr) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "reda011-s07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S07: deposits and withdrawals do not harvest first: depositors after unharvested yield a) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "rb9aa4b-s09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (StrategyLeverage.harvest: when _adjustDebt runs, balanceChange stays 0 but _deployedAssets) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "r2380aa-s07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (StrategySupplyBase.undeploy returns the requested `amount`, not the `withdrawalValue` it a) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "r2380aa-s09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (StrategyLeverage.harvest swallows the P&L when it adjusts debt: balanceChange stays 0 when) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "rb9aa4b-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (PULL_TOKEN is matched with `action == Commands.PULL_TOKEN` instead of `actionToExecute`: a) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P09-vuln",
+  "item_id": "r3c5bb0-s07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (mint(shares) transfers convertToAssets rounded down and may mint fewer shares than request) unrelated to the key mechanism: _deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected."
+ },
+ {
+  "case": "P10-vuln",
+  "item_id": "r709d41-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (bond()/bondWithDelegate revert after each epoch boundary until someone calls updateFunding) unrelated to the key mechanism: The owner of RPDX Decaying Bonds is not updated on token transfers."
+ },
+ {
+  "case": "P10-vuln",
+  "item_id": "r3f8c32-s06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (removeAssetFromtokenReserves does not swap reserveTokens, leaving the symbol list wrong af) unrelated to the key mechanism: The owner of RPDX Decaying Bonds is not updated on token transfers."
+ },
+ {
+  "case": "P10-vuln",
+  "item_id": "r1f0127-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S02: _curveSwap minOut uses getDpxEthPrice for ETH->dpxETH and getEthPrice for dpxETH->E) unrelated to the key mechanism: The owner of RPDX Decaying Bonds is not updated on token transfers."
+ },
+ {
+  "case": "P10-vuln",
+  "item_id": "r709d41-s04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (updateFundingDuration changes nextFundingPaymentTimestamp retroactively (genesis + pointer) unrelated to the key mechanism: The owner of RPDX Decaying Bonds is not updated on token transfers."
+ },
+ {
+  "case": "P10-vuln",
+  "item_id": "r80f7c8-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Shortening fundingDuration mid-epoch leaves the unpaid part of the epoch premium in the va) unrelated to the key mechanism: The owner of RPDX Decaying Bonds is not updated on token transfers."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "rda2bff-s09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S09: existing holders have score 0 in a newly added market until updateScores or a compt) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "r398c65-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (PLP owner sweepToken can remove tokens already accrued for Prime; getEffectiveDistribution) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "r71c70b-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (After addMarket, existing holders have score 0 in the new market until refreshed; the firs) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "raff726-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (After addMarket (and after updateMultipliers/updateAlpha) income is split only among holde) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "rda2bff-s10",
+  "match": true,
+  "confidence": "medium",
+  "reason": "Same exploit and stale state as the key (irrevocable issue, withdraw, burn, then claim with 0 XVS via leftover stakedAt), framed as claim lacking a stake check."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "r71c70b-s06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A user minted after a round starts can be counted in updateScores, so pendingScoreUpdates) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "raff726-s06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (_calculateScore scales capital by 10**(18 - vToken.decimals()) (vToken has 8 decimals) ins) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "r71c70b-s10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Prime market whose underlying was never initialised in PLP makes accrueInterest revert (To) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "r398c65-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (estimateAPR omits the 1e10 capital scaling used for stored scores; for the same inputs it) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "rda2bff-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S05: addMarket for a market whose underlying is not initialised in PLP makes accrueInter) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "r398c65-s06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Any revert inside Prime score update (oracle paused/invalid price, PLP token not initialis) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "r71c70b-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (PLP sweepToken can sweep tokens already accrued to Prime; then accrueTokens underflows (ba) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "rda2bff-s04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S04: PLP sweepToken can take tokens already counted in tokenAmountAccrued; accrueTokens) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "r398c65-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Capital normalised with vToken.decimals() (8) instead of underlying decimals) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "rda2bff-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S02: score capital scaled by 10**(18 - vToken.decimals()) (vToken has 8 decimals) instea) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "raff726-s03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Owner sweepToken below tokenAmountAccrued makes PLP.accrueTokens and getEffectiveDistribut) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "raff726-s10",
+  "match": true,
+  "confidence": "medium",
+  "reason": "Core is stakedAt never being cleared for an irrevocable holder, letting a later burned user claim with nothing staked; same stale stakedAt the key fix clears at irrevocable issue."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "rda2bff-s08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S08: _updateRoundAfterTokenBurned decrements totalScoreUpdatesRequired even for holders) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "r398c65-s08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Two Prime markets sharing one underlying overwrite vTokenForAsset and share unreleasedPSRI) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "raff726-d02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Burn then re-mint inside the same round lets a user be counted twice or skipped) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P11-vuln",
+  "item_id": "rda2bff-s06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (C-S06: two Prime markets with the same underlying share unreleasedPSRIncome and unreleased) unrelated to the key mechanism: Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token."
+ },
+ {
+  "case": "P12-vuln",
+  "item_id": "rc3c110-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S02: setMarketInfo accepts maxLeverage at which a new position is below maintenance at e) unrelated to the key mechanism: _totalSupply not updated in _transferMint() and _transferBurn()."
+ },
+ {
+  "case": "P12-vuln",
+  "item_id": "ra5db3b-s13",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (fees/value comments: unwind TODO 'think through edge case of underwater position ... fee a) unrelated to the key mechanism: _totalSupply not updated in _transferMint() and _transferBurn()."
+ },
+ {
+  "case": "P12-vuln",
+  "item_id": "rf934e7-s05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Fresh positions above ~14x leverage are liquidatable in their build block with the team's) unrelated to the key mechanism: _totalSupply not updated in _transferMint() and _transferBurn()."
+ },
+ {
+  "case": "P12-vuln",
+  "item_id": "r735979-s01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Roller binarySearch underflows (r = i - 1 at i = 0) when the newest cycloid is 58, the rin) unrelated to the key mechanism: _totalSupply not updated in _transferMint() and _transferBurn()."
+ },
+ {
+  "case": "P12-vuln",
+  "item_id": "r735979-d04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Underflow in roller binarySearch freezes the market) unrelated to the key mechanism: _totalSupply not updated in _transferMint() and _transferBurn()."
+ },
+ {
+  "case": "P12-vuln",
+  "item_id": "rf934e7-s02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (pbnj (spread) is applied when a stored price point is read, so setSpread reprices the entr) unrelated to the key mechanism: _totalSupply not updated in _transferMint() and _transferBurn()."
+ },
+ {
+  "case": "P12-vuln",
+  "item_id": "r735979-s15",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (Unwind charges the fee on notional even when the position is underwater, and the fee is cr) unrelated to the key mechanism: _totalSupply not updated in _transferMint() and _transferBurn()."
+ },
+ {
+  "case": "P12-vuln",
+  "item_id": "rc3c110-s11",
+  "match": false,
+  "confidence": "high",
+  "reason": "Different bug (A-S11: unwind of an underwater position still adds the exit fee to `fees` and burns the fu) unrelated to the key mechanism: _totalSupply not updated in _transferMint() and _transferBurn()."
+ }
+]

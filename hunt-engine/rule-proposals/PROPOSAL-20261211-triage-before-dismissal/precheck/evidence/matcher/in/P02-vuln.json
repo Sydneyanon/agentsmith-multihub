@@ -1,0 +1,89 @@
+{
+ "case": "P02-vuln",
+ "key_bug": {
+  "id": "P02",
+  "title": "Incorrect data location specifier can be abused to cause DoS and fund loss",
+  "severity": "Medium",
+  "files": [
+   "contracts/contracts/Auction.sol"
+  ],
+  "contract": "Auction",
+  "functions": [
+   "withdrawBounty (internal, called from settleAuction)"
+  ],
+  "field": "_bounties[bountyIds[i]].active",
+  "root_cause": "withdrawBounty copies each Bounty from the _bounties storage array into memory, pays it out, and then clears the active flag on the memory copy only. The storage element stays active forever, so the same bounty id passes the require(bounty.active) check again on a later settlement and is paid again or makes settlement revert once the contract lacks the tokens."
+ },
+ "promoted": [
+  {
+   "item_id": "r55b5f2-s03",
+   "title": "Factory owner renouncing ownership bricks every basket: handleFees mints to Ownable(factory).owner() == address(0), which OZ _mint rejects even for 0 amount",
+   "where": "contracts/Basket.sol:121",
+   "harm": "After Factory.renounceOwnership, handleFees calls _mint(address(0), ...), which reverts even for 0, so every burn and mint of every basket reverts and all underlying is permanently locked.",
+   "test_name": "test_ownerRenounceBricksBurn"
+  },
+  {
+   "item_id": "r854eee-d01",
+   "title": "Re-entrancy into settleAuction through a malicious inputToken to pay out the bond / bounties twice",
+   "where": "contracts/Auction.sol:81-108",
+   "harm": "Re-entering settleAuction through a bonder-controlled inputToken compounds newRatio downward (0.99e18 -> 0.37e18 over 6 levels), letting the bonder take about 63% of the basket's underlying instead of 1%, while every bond copy is returned.",
+   "test_name": "test_reentrantSettleDrains"
+  },
+  {
+   "item_id": "rffd63c-s04",
+   "title": "Factory parameter changes (auctionMultiplier, auctionDecrement, bondPercentDiv, ownerSplit) apply to auctions and fees already in flight; auctionDecrement=0 divides by zero in settleAuction",
+   "where": "contracts/Factory.sol:39-59; contracts/Auction.sol:89-90; contracts/Basket.sol:120-121",
+   "harm": "Factory parameters are read live by a bonded auction: halving auctionDecrement after a bond lets the bonder settle at ratio 0.2e18 and take 80% of holder underlying, and auctionDecrement=0 makes settle revert (test_decrementZeroBlocksSettle).",
+   "test_name": "test_paramChangeDuringBondedAuction"
+  },
+  {
+   "item_id": "r55b5f2-d02",
+   "title": "Reentrancy in settleAuction via ERC777 hooks",
+   "where": "contracts/Auction.sol:333-356",
+   "harm": "A bonder contract passed as its own inputToken re-enters settleAuction; each nested level runs newRatio = auctionMultiplier*ibRatio - b on the ratio the inner level already lowered, so once b > ibRatio the ratio compounds down (0.99 -> 0.37 after 6 levels) and the bonder takes about 63% of the underlying instead of 1%, with the bond returned in full.",
+   "test_name": "test_reentrantSettleDrains"
+  },
+  {
+   "item_id": "r91bda1-s03",
+   "title": "Raising minLicenseFee strands a queued lower license fee forever",
+   "where": "Basket.sol:153-156",
+   "harm": "Once minLicenseFee is raised above a queued fee, pendingLicenseFee can never be finalised or replaced (every call reverts), so the publisher cannot change the license fee to any value until the owner lowers minLicenseFee again.",
+   "test_name": "test_minFeeStrandsQueuedFee"
+  },
+  {
+   "item_id": "r91bda1-s01",
+   "title": "Factory owner renouncing ownership bricks every basket",
+   "where": "Basket.sol:121 `_mint(Ownable(address(factory)).owner(), ...)`",
+   "harm": "After renounceOwnership every basket's burn and mint revert in handleFees (_mint to address(0)), permanently locking all underlying.",
+   "test_name": "test_ownerRenounceBricksBurn"
+  },
+  {
+   "item_id": "r91bda1-s02",
+   "title": "Factory parameter changes apply to auctions already in flight",
+   "where": "Factory.sol:43-59; read live at Auction.sol:61,89,90",
+   "harm": "auctionDecrement is read at settle time rather than snapshotted, so a setAuctionDecrement(10000->5000) after a bond at +9000 blocks drops newRatio from 1.1e18 to 0.2e18 and the bonder takes 80% of holder underlying; auctionDecrement=0 makes settle revert (test_decrementZeroBlocksSettle).",
+   "test_name": "test_paramChangeDuringBondedAuction"
+  },
+  {
+   "item_id": "r854eee-s07",
+   "title": "handleFees mints to Ownable(factory).owner(); if the factory owner renounces ownership, _mint(address(0)) reverts and every mint/burn of every basket reverts",
+   "where": "contracts/Basket.sol:121",
+   "harm": "Factory owner renounce makes handleFees revert on _mint(address(0)), locking every basket's underlying permanently.",
+   "test_name": "test_ownerRenounceBricksBurn"
+  },
+  {
+   "item_id": "r55b5f2-s04",
+   "title": "changeLicenseFee / setOwnerSplit do not checkpoint fees (handleFees) before the change: the new rate applies retroactively to the whole period since lastFee",
+   "where": "contracts/Basket.sol:152-166, contracts/Factory.sol:55-59",
+   "harm": "Fees are not checkpointed before changeLicenseFee takes effect, so the new rate covers the whole period since lastFee, including time before it was announced: after 300 quiet days a 0.1%->10% change takes about 7.6% of holder backing instead of about 0.08%.",
+   "test_name": "test_licenseFeeRetroactive"
+  },
+  {
+   "item_id": "rffd63c-s05",
+   "title": "ownerSplit change applies retroactively to fees accrued before it",
+   "where": "contracts/Basket.sol:120-121",
+   "harm": "setOwnerSplit does not checkpoint fees, so a 0->20% split set after a year moves 20% of the publisher's already-accrued license fee to the factory owner.",
+   "test_name": "test_ownerSplitRetroactive"
+  }
+ ]
+}

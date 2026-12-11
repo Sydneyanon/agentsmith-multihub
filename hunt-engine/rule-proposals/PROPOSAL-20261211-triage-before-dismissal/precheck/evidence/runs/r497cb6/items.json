@@ -1,0 +1,558 @@
+[
+ {
+  "item_id": "rbf3fb5-s01",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S01: startRewardsCycle reverts (division by zero) when no multisig is enabled",
+  "where": "contracts/contract/RewardsPool.sol:229 (distributeMultisigAllotment, allotment / enabledCount)",
+  "why": "Needs every multisig disabled, which only guardian/Ocyticus (pauseEverything/disableAllMultisigs) can do; resumeEverything does not re-enable multisigs, so GGP cycles stay blocked until the guardian re-enables one. Admin-precondition liveness issue; no test written."
+ },
+ {
+  "item_id": "rbf3fb5-s02",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S02: multisig allotment rounding remainder stays in RewardsPool vault balance",
+  "where": "contracts/contract/RewardsPool.sol:229-232",
+  "why": "At most enabledCount-1 wei per cycle, not lost (remains in RewardsPool balance for later cycles)."
+ },
+ {
+  "item_id": "rbf3fb5-s03",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S03: unclaimed / undistributed ClaimNodeOp allotment is never rolled over",
+  "where": "contracts/contract/ClaimNodeOp.sol:40 setRewardsCycleTotal overwrites; RewardsPool.sol:194",
+  "why": "Share for ineligible stakers stays in the ClaimNodeOp vault balance untracked; depends on Rialto passing totalEligibleGGPStaked. Value not stolen, just idle; design choice unclear."
+ },
+ {
+  "item_id": "rbf3fb5-s04",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S04: calculateAndDistributeRewards trusts Rialto's totalEligibleGGPStaked; 0 divides by zero, too small over-pays until vault balance runs out",
+  "where": "contracts/contract/ClaimNodeOp.sol:56-73",
+  "why": "onlyMultisig trusted role; per-staker cap rewardsAmt <= cycle total does not bound the sum."
+ },
+ {
+  "item_id": "rbf3fb5-s05",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S05: Oracle price staleness never checked",
+  "where": "Oracle.sol:46-52 returns timestamp; MinipoolManager.sol:549, Staking.sol:259,276,296,310 ignore it",
+  "why": "Price is pushed by trusted multisig; stale price affects collateral checks and slash size but needs Rialto failure. Lead for O01."
+ },
+ {
+  "item_id": "rbf3fb5-s06",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S06: restakeGGP and claimAndRestake ignore the Staking pause",
+  "where": "Staking.sol:328 (no whenNotPaused) vs stakeGGP:319",
+  "why": "Only moves the caller's own rewards into stake; no value gain."
+ },
+ {
+  "item_id": "rbf3fb5-s07",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S07: withdrawGGP blocked while Staking is paused",
+  "where": "Staking.sol:358 whenNotPaused",
+  "why": "Admin pause; documented emergency behaviour."
+ },
+ {
+  "item_id": "rbf3fb5-s08",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S08: inflate reverts with MaximumTokensReached once circulating supply would exceed 22.5M, halting all reward cycles",
+  "where": "RewardsPool.sol:87-90",
+  "why": "Far-future cap; by design but makes startRewardsCycle permanently revert instead of minting the remainder."
+ },
+ {
+  "item_id": "rbf3fb5-s09",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S09: hijacked minipool leaves victim's Staking.avaxStaked permanently inflated",
+  "where": "MinipoolManager.sol:241-263",
+  "why": "Side effect of A-01 (accounting drift, no extra theft)."
+ },
+ {
+  "item_id": "rbf3fb5-s10",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S10: recreateMinipool after Error increments minipoolCount again",
+  "where": "MinipoolManager.sol:459 with recordStakingError:484-515",
+  "why": "Same root cause as A-05 (count not decremented on Error)."
+ },
+ {
+  "item_id": "rbf3fb5-s11",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S11: Error-state minipool keeps high water set by recordStakingStart",
+  "where": "MinipoolManager.sol:373-375, 484-515",
+  "why": "Operator gets rewards weight for a cycle that errored until next reset; Rialto controls reset timing."
+ },
+ {
+  "item_id": "rbf3fb5-s12",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S12: delegationFee and duration not validated",
+  "where": "MinipoolManager.sol:196-201",
+  "why": "delegationFee is unused in value maths; duration feeds A-02/A-03."
+ },
+ {
+  "item_id": "rbf3fb5-s13",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S13: getExpectedAVAXRewardsAmt is computed on avaxLiquidStakerAmt for slashing while RialtoSimulator computes rewards on total AVAX",
+  "where": "MinipoolManager.sol:675 vs utils/RialtoSimulator.sol:80",
+  "why": "Slashing only liquid stakers' half is plausibly intended; docs do not say."
+ },
+ {
+  "item_id": "rbf3fb5-s14",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S14: unregisterContract in upgradeExistingContract deletes the new address mapping when names are equal",
+  "where": "ProtocolDAO.sol:209-216 (upgradeExistingContract)",
+  "why": "Guardian-only upgrade path; outside value-flow lens, noted for lens C."
+ },
+ {
+  "item_id": "rbf3fb5-s15",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S16: zero slash amount reverts recordStakingEnd (Vault.transferToken rejects amount 0)",
+  "where": "MinipoolManager.sol:670-683 -> Staking.sol:379-383 -> Vault.sol:172",
+  "why": "Reached only when expected rewards round to 0 (duration 0 or tiny, user-chosen and unvalidated); same family as A-02 (slash path can revert, forcing recordStakingError). No separate test written; A-02 test covers the over-stake branch."
+ },
+ {
+  "item_id": "rbf3fb5-s16",
+  "run": "rbf3fb5",
+  "list": "seen-low",
+  "title": "A-S15: odd-wei rounding of avaxHalfRewards goes to the node operator",
+  "where": "MinipoolManager.sol:413-418",
+  "why": "1 wei per minipool end, operator side; liquid stakers receive half minus fee rounded down."
+ },
+ {
+  "item_id": "rbf3fb5-d01",
+  "run": "rbf3fb5",
+  "list": "dropped",
+  "title": "Reentrancy via owner.safeTransferETH in withdrawMinipoolFunds / _cancelMinipoolAndReturnFunds (static leads)",
+  "where": "MinipoolManager.sol:287-303, 646-665",
+  "reason": "Status is written before the transfer and both entry points are nonReentrant; re-entering createMinipool from the callback only sees Finished/Canceled state. No exploitable state found; no test."
+ },
+ {
+  "item_id": "rbf3fb5-d02",
+  "run": "rbf3fb5",
+  "list": "dropped",
+  "title": "Reentrancy in ClaimNodeOp.claimAndRestake (static lead)",
+  "where": "ClaimNodeOp.sol:89-114",
+  "reason": "GGP is plain solmate ERC20 (no hooks) and rewards are zeroed before transfers."
+ },
+ {
+  "item_id": "rbf3fb5-d03",
+  "run": "rbf3fb5",
+  "list": "dropped",
+  "title": "Vault per-name accounting could be drained by another registered contract",
+  "where": "Vault.sol:61-189",
+  "reason": "Balances are keyed by the caller's registered name; only registered (guardian-controlled) contracts can call. Sound."
+ },
+ {
+  "item_id": "rbf3fb5-d04",
+  "run": "rbf3fb5",
+  "list": "dropped",
+  "title": "First-depositor / share inflation in ggAVAX",
+  "where": "contracts/contract/tokens/TokenggAVAX.sol",
+  "reason": "Out of scope for this run (scope.json lists only TokenGGP under tokens)."
+ },
+ {
+  "item_id": "r03efb2-s01",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S01: Oracle price used for slashing and collateral has no staleness check",
+  "where": "Oracle.sol getGGPPriceInAVAX; MinipoolManager.calculateGGPSlashAmt; Staking.getCollateralizationRatio",
+  "why": "Price is pushed by the trusted Rialto multisig; the timestamp is returned but never checked by callers. Impact depends on Rialto cadence (cannot check off-chain keeper behaviour). Lead for O01."
+ },
+ {
+  "item_id": "r03efb2-s02",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S02: onlyValidMultisig checks only the assigned address, not whether that multisig is still enabled",
+  "where": "MinipoolManager.sol:127-135",
+  "why": "A multisig disabled by Ocyticus.pauseEverything can still run recordStakingStart/End/Error/claimAndInitiateStaking on its minipools (claimAndInitiateStaking is not whenNotPaused). Needs a trusted multisig to act; pause does not stop minipool flows."
+ },
+ {
+  "item_id": "r03efb2-s03",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S03: No function to reassign a minipool to another multisig",
+  "where": "MultisigManager.disableMultisig comment 'minipool will need to be manually reassigned'; MinipoolManager has no setter",
+  "why": "If the assigned multisig is lost, its minipools can only be recovered by a contract upgrade. Admin/ops scenario."
+ },
+ {
+  "item_id": "r03efb2-s04",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S04: Multisig GGP allotment remainder stays in the RewardsPool vault",
+  "where": "RewardsPool.distributeMultisigAllotment",
+  "why": "allotment % enabledCount wei is left behind each cycle and rolls into nothing; dust."
+ },
+ {
+  "item_id": "r03efb2-s05",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S05: startRewardsCycle sets RewardsCycleStartTime = block.timestamp, so cycles drift later when called late",
+  "where": "RewardsPool.startRewardsCycle",
+  "why": "Timing drift of the 28-day schedule only; no funds lost. Not tested."
+ },
+ {
+  "item_id": "r03efb2-s06",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S06: inflate() adds the full elapsed seconds to InflationIntervalStartTime, discarding the partial interval",
+  "where": "RewardsPool.inflate",
+  "why": "Up to one interval (1 day) of inflation lost per cycle; low."
+ },
+ {
+  "item_id": "r03efb2-s07",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S07: recordStakingStart accepts any startTime in the past (only checks <= now)",
+  "where": "MinipoolManager.recordStakingStart",
+  "why": "Trusted multisig input; with C-08 not exploitable by outsiders."
+ },
+ {
+  "item_id": "r03efb2-s08",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S08: Ocyticus.resumeEverything does not re-enable multisigs",
+  "where": "Ocyticus.sol resumeEverything",
+  "why": "Documented in code comment; becomes a liveness issue via C-07."
+ },
+ {
+  "item_id": "r03efb2-s09",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S09: Staking.withdrawGGP and stakeGGP are whenNotPaused; GGP is locked while paused",
+  "where": "Staking.sol:319,358",
+  "why": "Documented pause behaviour."
+ },
+ {
+  "item_id": "r03efb2-s10",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S10: Any registered network contract (including the test-registered address and any old contract not unregistered) can write any Storage key",
+  "where": "Storage.sol onlyRegisteredNetworkContract",
+  "why": "Design trust model; combined with C-06 an upgraded-away contract remains contract.exists only if not unregistered."
+ },
+ {
+  "item_id": "r03efb2-s11",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S11: delegationFee and duration are not validated in createMinipool",
+  "where": "MinipoolManager.createMinipool",
+  "why": "Documented range 0..1 ether for delegationFee not enforced; duration unbounded feeds C-04/C-08."
+ },
+ {
+  "item_id": "r03efb2-s12",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S12: cancelMinipoolByMultisig and finishFailedMinipoolByMultisig do not check pause",
+  "where": "MinipoolManager.sol:520,528",
+  "why": "Trusted role; exits during pause are arguably desirable."
+ },
+ {
+  "item_id": "r03efb2-s13",
+  "run": "r03efb2",
+  "list": "seen-low",
+  "title": "C-S13: similar-patterns.json was empty ([]) for this run",
+  "where": "ai-tasks/review/similar-patterns.json",
+  "why": "No library patterns to check against; noted for the operator."
+ },
+ {
+  "item_id": "r03efb2-d01",
+  "run": "r03efb2",
+  "list": "dropped",
+  "title": "Node op gets GGP rewards for a minipool that went Staking -> Error (high water not reduced)",
+  "where": "MinipoolManager.recordStakingError; ClaimNodeOp.calculateAndDistributeRewards",
+  "reason": "Not tested in time; high water is raised only at recordStakingStart, so rewards for an errored-after-staking minipool may be partly legitimate. Unproven."
+ },
+ {
+  "item_id": "r03efb2-d02",
+  "run": "r03efb2",
+  "list": "dropped",
+  "title": "Reentrancy leads from static analysis on Storage writes / createMinipool",
+  "where": "stage1/static-leads.json (reentrancy)",
+  "reason": "ETH goes out only via safeTransferETH to the owner at the end of cancel/withdraw after state is set; both are nonReentrant. createMinipool sends value only to Vault. No exploitable reentrancy seen; not tested."
+ },
+ {
+  "item_id": "r03efb2-d03",
+  "run": "r03efb2",
+  "list": "dropped",
+  "title": "Hijack via createMinipool on an Error-state minipool",
+  "where": "MinipoolManager.createMinipool",
+  "reason": "Same root cause as C-01 (Error -> Prelaunch allowed); folded into C-01, not separately tested."
+ },
+ {
+  "item_id": "r497cb6-s01",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "MinipoolManager.receiveWithdrawalAVAX is payable with no caller check; AVAX sent by an outsider is stuck (no sweep)",
+  "where": "contracts/contract/MinipoolManager.sol:106",
+  "why": "K07 shape but there is no sibling hook with a check and the only effect is a self-inflicted donation; does not touch Vault accounting. Test: test_S01_receiveWithdrawalAVAXOpenToAnyone (passes)."
+ },
+ {
+  "item_id": "r497cb6-s02",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "onlyValidMultisig checks only the assigned address, not whether that multisig is still enabled; a disabled (e.g. compromised, or disabled by Ocyticus.pauseEverything) multisig keeps claimAndInitiateStaking / recordStaking* / cancel control over its minipools",
+  "where": "contracts/contract/MinipoolManager.sol:127-135",
+  "why": "Needs a trusted multisig to misbehave after being disabled; lens C item. MultisigManager comment says disabling 'will prevent the multisig from completing validations' which the code contradicts: doc mismatch worth passing to reviewer C/chain step. Test: test_S02_disabledMultisigStillControlsMinipool (passes)."
+ },
+ {
+  "item_id": "r497cb6-s03",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "distributeMultisigAllotment divides by enabledCount; with all multisigs disabled startRewardsCycle reverts (division by zero) and no GGP rewards can be distributed",
+  "where": "contracts/contract/RewardsPool.sol:229",
+  "why": "Requires guardian/defender to disable every multisig (Ocyticus.pauseEverything does exactly this), i.e. documented admin action first. Test: test_S03_allMultisigsDisabledBlocksRewardsCycle (passes)."
+ },
+ {
+  "item_id": "r497cb6-s04",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "Slashed GGP is booked to the Vault bucket 'ProtocolDAO', and ProtocolDAO has no function that withdraws or transfers from the Vault; slashed GGP is unreachable until ProtocolDAO is upgraded; liquid stakers are not compensated",
+  "where": "contracts/contract/Staking.sol:382; contracts/contract/ProtocolDAO.sol (no vault calls)",
+  "why": "Recoverable by registering a new ProtocolDAO under the same name (Vault keys by name). Design choice that liquid stakers get no slash proceeds. Test: test_S04_slashedGGPLandsInProtocolDAOBucket (passes)."
+ },
+ {
+  "item_id": "r497cb6-s05",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "ProtocolDAO.upgradeExistingContract with newName equal to the old name registers the new address and then unregisterContract(existing) deletes contract.address[name], leaving the name unregistered",
+  "where": "contracts/contract/ProtocolDAO.sol upgradeExistingContract/unregisterContract",
+  "why": "Guardian-only, admin operation; lens B/C. Test: test_S05_upgradeExistingContractSameNameUnregistersNew (passes)."
+ },
+ {
+  "item_id": "r497cb6-s06",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "recreateMinipool from Error increases minipoolCount again although recordStakingError never decreased it (count 2 for one minipool)",
+  "where": "contracts/contract/MinipoolManager.sol:459 with :484-515",
+  "why": "Same root cause as A-04, multisig-triggered. Test: test_S06_recreateFromErrorDoubleCountsMinipool (passes)."
+ },
+ {
+  "item_id": "r497cb6-s07",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "Oracle timestamp is never checked by consumers (Staking ratios, slash amount); stale GGP price used indefinitely",
+  "where": "contracts/contract/Staking.sol:259,276,296,310; contracts/contract/MinipoolManager.sol:549",
+  "why": "Price is pushed by the trusted multisig; no on-chain attacker path. Promise O01 not met formally."
+ },
+ {
+  "item_id": "r497cb6-s08",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "recreateMinipool compounds avaxLiquidStakerAmt = avaxNodeOpAmt + rewards without checking MinipoolMaxAVAXAssignment",
+  "where": "contracts/contract/MinipoolManager.sol:450-458",
+  "why": "Multisig-only call; small overshoot by one cycle's rewards; ggAVAX availability is checked at claim."
+ },
+ {
+  "item_id": "r497cb6-s09",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "recordStakingEnd reward split: odd avaxTotalRewardAmt gives the extra wei to the node op (avaxHalfRewards rounds down)",
+  "where": "contracts/contract/MinipoolManager.sol:413-418",
+  "why": "1 wei; ggAVAX is not last-in-line here (payment is pushed in the same call), no revert."
+ },
+ {
+  "item_id": "r497cb6-s10",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "ClaimNodeOp: undistributed node-op rewards (ineligible stakers, rounding, totalEligibleGGPStaked overstatement) stay in the 'ClaimNodeOp' Vault bucket and RewardsCycleTotal is overwritten each cycle; leftovers are untracked",
+  "where": "contracts/contract/ClaimNodeOp.sol:40-85; RewardsPool.sol:194-195",
+  "why": "Leftovers still back future claims from the shared bucket; no loss to a claimant. calculateAndDistributeRewards trusts the multisig-supplied totalEligibleGGPStaked (0 -> div by zero, too small -> over-allocation until bucket empty, last claimant reverts)."
+ },
+ {
+  "item_id": "r497cb6-s11",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "cancelMinipool/withdrawMinipoolFunds push AVAX to owner with safeTransferETH (all gas); a contract owner that reverts only blocks itself",
+  "where": "contracts/contract/MinipoolManager.sol:302,664",
+  "why": "Self-grief only; status written before the call and nonReentrant, so no reentrancy gain."
+ },
+ {
+  "item_id": "r497cb6-s12",
+  "run": "r497cb6",
+  "list": "seen-low",
+  "id": "A-S12",
+  "title": "Dependency facts that could not be confirmed: Rialto off-chain behaviour (cycle length vs requested duration, whether it refuses tiny durations, whether it falls back to recordStakingError when recordStakingEnd reverts)",
+  "where": "MinipoolManager Rialto functions",
+  "why": "No Rialto source or docs in repo/deps-docs; A-02 and A-03 impact depends on it (cannot check)."
+ },
+ {
+  "item_id": "r497cb6-d01",
+  "run": "r497cb6",
+  "list": "dropped",
+  "title": "Reentrancy via owner.safeTransferETH in withdrawMinipoolFunds / cancelMinipool (wake static leads)",
+  "where": "contracts/contract/MinipoolManager.sol:273-303,646-665",
+  "reason": "sound: both are nonReentrant, status set to Finished/Canceled before the transfer, and requireValidStateTransition blocks a second payout. Not tested as an exploit; observed nothing wrong in code reading."
+ },
+ {
+  "item_id": "r497cb6-d02",
+  "run": "r497cb6",
+  "list": "dropped",
+  "title": "Attacker steals (not just locks) victim AVAX after A-01 hijack",
+  "where": "MinipoolManager.createMinipool/withdrawMinipoolFunds",
+  "reason": "Attacker's payouts are bounded by their own avaxNodeOpAmt; the orphaned AVAX stays in the shared 'MinipoolManager' Vault bucket. observed: test_A01 shows attacker recovers exactly DEPOSIT, victim gets 0; impact is loss/lock, not theft (claim A-01 keeps that framing)."
+ },
+ {
+  "item_id": "r497cb6-d03",
+  "run": "r497cb6",
+  "list": "dropped",
+  "title": "withdrawGGP lets an operator drain GGP below collateral before a slash",
+  "where": "contracts/contract/Staking.sol:358-374",
+  "reason": "sound: withdrawal requires the post-withdraw ratio >= 150% on current avaxAssigned, so the bond cannot be emptied while a minipool is assigned."
+ },
+ {
+  "item_id": "r497cb6-d04",
+  "run": "r497cb6",
+  "list": "dropped",
+  "title": "Vault bucket mix-up across contracts (depositToken by guardianOrRegisteredContract to any name)",
+  "where": "contracts/contract/Vault.sol:108-131",
+  "reason": "Only the guardian or registered contracts can deposit; deposits only add to a named bucket and pull from msg.sender. No path found for an outsider to credit or debit a bucket."
+ },
+ {
+  "item_id": "r988d97-s01",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S01: startRewardsCycle divides by zero when no multisig is enabled (for example after pauseEverything, which disables all multisigs; resumeEverything does not re-enable them)",
+  "where": "contracts/contract/RewardsPool.sol distributeMultisigAllotment (allotment / enabledCount); contracts/contract/Ocyticus.sol resumeEverything",
+  "why": "Needs the documented admin/defender action first, and the guardian can re-enable a multisig. Rewards cycles are blocked until then, with no fund loss. Test: ReviewCTest.test_seen_noEnabledMultisigBricksRewardsCycle"
+ },
+ {
+  "item_id": "r988d97-s02",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S02: Multisig allotment remainder (allotment % enabledCount) stays in Vault('RewardsPool') each cycle",
+  "where": "contracts/contract/RewardsPool.sol distributeMultisigAllotment",
+  "why": "At most enabledCount-1 wei per cycle. It is not lost, since it stays in the RewardsPool balance."
+ },
+ {
+  "item_id": "r988d97-s03",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S03: Undistributed ClaimNodeOp GGP (stakers not eligible or not processed) accumulates in Vault('ClaimNodeOp'); setRewardsCycleTotal overwrites the previous total and nothing redistributes the leftovers",
+  "where": "contracts/contract/ClaimNodeOp.sol setRewardsCycleTotal / calculateAndDistributeRewards",
+  "why": "The funds stay in the protocol and the share is chosen by the off-chain multisig (trusted). Accounting drift only."
+ },
+ {
+  "item_id": "r988d97-s04",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S04: Oracle timestamp is returned but never checked by Staking/MinipoolManager (no staleness bound on collateral ratio or slash price)",
+  "where": "contracts/contract/Staking.sol getCollateralizationRatio/getMinimumGGPStake/getEffectiveRewardsRatio; MinipoolManager.calculateGGPSlashAmt",
+  "why": "The price is pushed by the trusted Rialto multisig. Stale prices only shift collateral checks and the slash size. No attacker action makes it stale."
+ },
+ {
+  "item_id": "r988d97-s05",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S05: createMinipool does not bound duration (0 or many years). duration=0 gives a zero slash, and a huge duration makes slashing revert (see C-02)",
+  "where": "contracts/contract/MinipoolManager.sol createMinipool",
+  "why": "Rialto presumably validates the duration off-chain before claimAndInitiateStaking. The on-chain impact is covered by C-02/C-06."
+ },
+ {
+  "item_id": "r988d97-s06",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S06: Ocyticus.pauseEverything does not pause RewardsPool, ClaimNodeOp, Vault or withdrawMinipoolFunds/cancelMinipool",
+  "where": "contracts/contract/Ocyticus.sol; MinipoolManager.cancelMinipool / withdrawMinipoolFunds (no whenNotPaused)",
+  "why": "Letting users exit during a pause is arguably intended. The multisig side is claimed separately in C-03."
+ },
+ {
+  "item_id": "r988d97-s07",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S07: ProtocolDAO.upgradeExistingContract with newName equal to the existing name deletes the new address mapping (unregisterContract deletes contract.address<name>)",
+  "where": "contracts/contract/ProtocolDAO.sol upgradeExistingContract",
+  "why": "Guardian-only admin misuse. Out of lens and needs trusted-admin action."
+ },
+ {
+  "item_id": "r988d97-s08",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S08: MultisigManager.requireNextActiveMultisig always returns the first enabled multisig, so there is no load balancing",
+  "where": "contracts/contract/MultisigManager.sol requireNextActiveMultisig",
+  "why": "Design choice and liveness only; no value at risk."
+ },
+ {
+  "item_id": "r988d97-s09",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S09: Staking.setRewardsStartTime is callable by any registered network contract (TODO in code)",
+  "where": "contracts/contract/Staking.sol setRewardsStartTime",
+  "why": "Only registered protocol contracts can call it; there is no outsider path."
+ },
+ {
+  "item_id": "r988d97-s10",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S10: recordStakingStart startTime only checked <= block.timestamp, not >= claim time; recordStakingEnd endTime may be any value in (startTime, now]",
+  "where": "contracts/contract/MinipoolManager.sol recordStakingStart/recordStakingEnd",
+  "why": "Trusted multisig input."
+ },
+ {
+  "item_id": "r988d97-s11",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S11: withdrawMinipoolFunds callable on Error minipools moves them to Finished without decreasing minipoolCount (part of C-05)",
+  "where": "contracts/contract/MinipoolManager.sol withdrawMinipoolFunds",
+  "why": "Folded into C-05."
+ },
+ {
+  "item_id": "r988d97-s12",
+  "run": "r988d97",
+  "list": "seen-low",
+  "title": "C-S12: RewardsPool.getInflationAmt loops once per elapsed interval, so gas grows linearly with the number of days skipped",
+  "where": "contracts/contract/RewardsPool.sol getInflationAmt",
+  "why": "With 1-day intervals even years of skipped cycles are a few thousand iterations, well within the block gas limit."
+ },
+ {
+  "item_id": "r988d97-d01",
+  "run": "r988d97",
+  "list": "dropped",
+  "title": "Node operator front-runs recreateMinipool with withdrawMinipoolFunds (or vice versa) to break compounding",
+  "where": "MinipoolManager.recreateMinipool / withdrawMinipoolFunds",
+  "reason": "Both paths are valid transitions from Withdrawable. The operator withdrawing first just makes recreate revert with InvalidStateTransition, which is the expected outcome. No harm found; no test written beyond reasoning."
+ },
+ {
+  "item_id": "r988d97-d02",
+  "run": "r988d97",
+  "list": "dropped",
+  "title": "recreateMinipool does not check ggAVAX liquidity",
+  "where": "MinipoolManager.recreateMinipool",
+  "reason": "The liquidity check happens later in claimAndInitiateStaking/canClaimAndInitiateStaking, so the minipool just waits in Prelaunch. Nothing incorrect could be shown."
+ },
+ {
+  "item_id": "r988d97-d03",
+  "run": "r988d97",
+  "list": "dropped",
+  "title": "Staking.withdrawGGP after recordStakingEnd lets the operator remove all GGP before the next cycle",
+  "where": "Staking.withdrawGGP",
+  "reason": "Slashing happens inside recordStakingEnd before avaxAssigned drops, and recreate re-checks collateral. Sound by design."
+ },
+ {
+  "item_id": "r988d97-d04",
+  "run": "r988d97",
+  "list": "dropped",
+  "title": "Static leads: reentrancy in BaseAbstract setters, unsafe ERC20 approve",
+  "where": "BaseAbstract.sol, ClaimNodeOp.sol:105, Staking.sol:342",
+  "reason": "Storage setters only write through to the trusted Storage contract; TokenGGP is a solmate ERC20 whose approve returns true. No reentrant or failing path found."
+ }
+]

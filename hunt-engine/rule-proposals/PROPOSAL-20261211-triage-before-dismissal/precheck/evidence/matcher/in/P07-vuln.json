@@ -1,0 +1,105 @@
+{
+ "case": "P07-vuln",
+ "key_bug": {
+  "id": "P07",
+  "title": "MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker",
+  "severity": "Medium",
+  "files": [
+   "contracts/contract/MinipoolManager.sol",
+   "contracts/contract/ClaimNodeOp.sol"
+  ],
+  "contract": "MinipoolManager",
+  "functions": [
+   "recordStakingError",
+   "ClaimNodeOp.calculateAndDistributeRewards (reader)"
+  ],
+  "field": "Staking minipoolCount of the node operator (staker.item<i>.minipoolCount)",
+  "root_cause": "Every path that takes a minipool out of service (recordStakingEnd, _cancelMinipoolAndReturnFunds) decrements the owner minipoolCount, but recordStakingError does not. The count then never returns to zero, and ClaimNodeOp relies on a zero count to reset rewardsStartTime, so a node operator whose minipool errored keeps reward eligibility it should have lost."
+ },
+ "promoted": [
+  {
+   "item_id": "r497cb6-s06",
+   "title": "recreateMinipool from Error increases minipoolCount again although recordStakingError never decreased it (count 2 for one minipool)",
+   "where": "contracts/contract/MinipoolManager.sol:459 with :484-515",
+   "harm": "recordStakingError never decrements minipoolCount, so after an Error (withdrawn or recreated) the operator keeps a phantom count, its rewardsStartTime is never reset, and on a new minipool it passes the 14-day eligibility check at once and took the whole node-op GGP allotment while an identical operator on the normal path got nothing.",
+   "test_name": "test_M8b_recreateFromErrorDoubleCountsForever"
+  },
+  {
+   "item_id": "rbf3fb5-s14",
+   "title": "A-S14: unregisterContract in upgradeExistingContract deletes the new address mapping when names are equal",
+   "where": "ProtocolDAO.sol:209-216 (upgradeExistingContract)",
+   "harm": "upgradeExistingContract with the same name (the natural upgrade) registers the new address and then deletes contract.address[name], so every lookup of that contract reverts (createMinipool reverts ContractNotFound) until the guardian re-registers it.",
+   "test_name": "test_M11_upgradeSameNameUnregistersNew"
+  },
+  {
+   "item_id": "rbf3fb5-s10",
+   "title": "A-S10: recreateMinipool after Error increments minipoolCount again",
+   "where": "MinipoolManager.sol:459 with recordStakingError:484-515",
+   "harm": "recordStakingError never decrements minipoolCount, so after an Error (withdrawn or recreated) the operator keeps a phantom count, its rewardsStartTime is never reset, and on a new minipool it passes the 14-day eligibility check at once and took the whole node-op GGP allotment while an identical operator on the normal path got nothing.",
+   "test_name": "test_M8b_recreateFromErrorDoubleCountsForever"
+  },
+  {
+   "item_id": "r03efb2-s06",
+   "title": "C-S06: inflate() adds the full elapsed seconds to InflationIntervalStartTime, discarding the partial interval",
+   "where": "RewardsPool.inflate",
+   "harm": "inflate() advances InflationIntervalStartTime by all elapsed seconds but mints only whole intervals, so two cycles started 28.5 days apart mint 56 instead of 57 days of inflation (~2424 GGP never emitted to reward recipients).",
+   "test_name": "test_M16_partialInflationIntervalLost"
+  },
+  {
+   "item_id": "rbf3fb5-s01",
+   "title": "A-S01: startRewardsCycle reverts (division by zero) when no multisig is enabled",
+   "where": "contracts/contract/RewardsPool.sol:229 (distributeMultisigAllotment, allotment / enabledCount)",
+   "harm": "Whenever no multisig is enabled (e.g. after Ocyticus.pauseEverything, which resumeEverything does not undo) the public startRewardsCycle panics on division by zero, so the node-operator and protocol-DAO GGP allotments cannot be distributed at all.",
+   "test_name": "test_M1_noEnabledMultisigBlocksRewardsCycle"
+  },
+  {
+   "item_id": "r988d97-s07",
+   "title": "C-S07: ProtocolDAO.upgradeExistingContract with newName equal to the existing name deletes the new address mapping (unregisterContract deletes contract.address<name>)",
+   "where": "contracts/contract/ProtocolDAO.sol upgradeExistingContract",
+   "harm": "upgradeExistingContract with the same name (the natural upgrade) registers the new address and then deletes contract.address[name], so every lookup of that contract reverts (createMinipool reverts ContractNotFound) until the guardian re-registers it.",
+   "test_name": "test_M11_upgradeSameNameUnregistersNew"
+  },
+  {
+   "item_id": "r988d97-s11",
+   "title": "C-S11: withdrawMinipoolFunds callable on Error minipools moves them to Finished without decreasing minipoolCount (part of C-05)",
+   "where": "contracts/contract/MinipoolManager.sol withdrawMinipoolFunds",
+   "harm": "recordStakingError never decrements minipoolCount, so after an Error (withdrawn or recreated) the operator keeps a phantom count, its rewardsStartTime is never reset, and on a new minipool it passes the 14-day eligibility check at once and took the whole node-op GGP allotment while an identical operator on the normal path got nothing.",
+   "test_name": "test_M8_errorPathKeepsMinipoolCountAndBypassesEligibility"
+  },
+  {
+   "item_id": "r497cb6-s02",
+   "title": "onlyValidMultisig checks only the assigned address, not whether that multisig is still enabled; a disabled (e.g. compromised, or disabled by Ocyticus.pauseEverything) multisig keeps claimAndInitiateStaking / recordStaking* / cancel control over its minipools",
+   "where": "contracts/contract/MinipoolManager.sol:127-135",
+   "harm": "A multisig disabled by the guardian (the documented way to stop it completing validations) still passes onlyValidMultisig and pulled 2000 AVAX of node-op and liquid-staker funds through claimAndInitiateStaking.",
+   "test_name": "test_M13_disabledMultisigStillWithdrawsLiquidity"
+  },
+  {
+   "item_id": "r988d97-s01",
+   "title": "C-S01: startRewardsCycle divides by zero when no multisig is enabled (for example after pauseEverything, which disables all multisigs; resumeEverything does not re-enable them)",
+   "where": "contracts/contract/RewardsPool.sol distributeMultisigAllotment (allotment / enabledCount); contracts/contract/Ocyticus.sol resumeEverything",
+   "harm": "Whenever no multisig is enabled (e.g. after Ocyticus.pauseEverything, which resumeEverything does not undo) the public startRewardsCycle panics on division by zero, so the node-operator and protocol-DAO GGP allotments cannot be distributed at all.",
+   "test_name": "test_M1_noEnabledMultisigBlocksRewardsCycle"
+  },
+  {
+   "item_id": "r03efb2-s02",
+   "title": "C-S02: onlyValidMultisig checks only the assigned address, not whether that multisig is still enabled",
+   "where": "MinipoolManager.sol:127-135",
+   "harm": "A multisig disabled by the guardian (the documented way to stop it completing validations) still passes onlyValidMultisig and pulled 2000 AVAX of node-op and liquid-staker funds through claimAndInitiateStaking.",
+   "test_name": "test_M13_disabledMultisigStillWithdrawsLiquidity"
+  },
+  {
+   "item_id": "r497cb6-s05",
+   "title": "ProtocolDAO.upgradeExistingContract with newName equal to the old name registers the new address and then unregisterContract(existing) deletes contract.address[name], leaving the name unregistered",
+   "where": "contracts/contract/ProtocolDAO.sol upgradeExistingContract/unregisterContract",
+   "harm": "upgradeExistingContract with the same name (the natural upgrade) registers the new address and then deletes contract.address[name], so every lookup of that contract reverts (createMinipool reverts ContractNotFound) until the guardian re-registers it.",
+   "test_name": "test_M11_upgradeSameNameUnregistersNew"
+  },
+  {
+   "item_id": "r497cb6-s03",
+   "title": "distributeMultisigAllotment divides by enabledCount; with all multisigs disabled startRewardsCycle reverts (division by zero) and no GGP rewards can be distributed",
+   "where": "contracts/contract/RewardsPool.sol:229",
+   "harm": "Whenever no multisig is enabled (e.g. after Ocyticus.pauseEverything, which resumeEverything does not undo) the public startRewardsCycle panics on division by zero, so the node-operator and protocol-DAO GGP allotments cannot be distributed at all.",
+   "test_name": "test_M1_noEnabledMultisigBlocksRewardsCycle"
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "case": "P09-vuln",
+ "key_bug": {
+  "id": "P09",
+  "title": "_deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected",
+  "severity": "High",
+  "files": [
+   "contracts/core/strategies/StrategySupplyBase.sol"
+  ],
+  "contract": "StrategySupplyBase",
+  "functions": [
+   "undeploy",
+   "harvest (reader)",
+   "deploy"
+  ],
+  "field": "_deployedAmount",
+  "root_cause": "_deployedAmount is the principal baseline that harvest compares against the live balance to find profit. deploy adds to it and harvest resets it, but undeploy withdraws assets without subtracting them, so after any withdrawal the baseline is too high, harvest reports a loss instead of the real profit, and the performance fee is not collected."
+ },
+ "promoted": [
+  {
+   "item_id": "r3c5bb0-s03",
+   "title": "StrategySupplyBase.undeploy returns `amount`, not withdrawalValue (Morpho/AAVE paths)",
+   "where": "contracts/core/strategies/StrategySupplyBase.sol:128",
+   "harm": "With real Morpho Blue, StrategySupplyMorpho picks the withdraw-all-shares branch from stale (un-accrued) totals and undeploy returns `amount`, so the extra assets withdrawn (here all of the other holder's 0.5e18) sit idle in the Vault outside totalAssets: the remaining holder's shares are worth 0, redeem reverts NoAssetsToWithdraw and new deposits revert InvalidAssetsState.",
+   "test_name": "test_triage_morphoStaleFullExitStrandsOtherHolder"
+  },
+  {
+   "item_id": "reda011-s09",
+   "title": "C-S09: StrategyLeverage.harvest returns 0 whenever _adjustDebt ran (deltaDebt != 0) but still updates _deployedAssets: profit (or loss) of that period is never reported, so no performance fee",
+   "where": "contracts/core/strategies/StrategyLeverage.sol:harvest",
+   "harm": "Profit realised in a harvest that also runs _adjustDebt is returned as 0 and absorbed into _deployedAssets, so the performance fee on it (~0.09e18 of a 0.91e18 profit) is never minted.",
+   "test_name": "test_triage_harvestAdjustHidesProfit"
+  },
+  {
+   "item_id": "r3c5bb0-s01",
+   "title": "PULL_TOKEN matched on the full action word: cannot take an input mapping (other commands use actionToExecute)",
+   "where": "contracts/core/VaultRouter.sol:99",
+   "harm": "Stated behaviour broken: dispatch compares the full action word to PULL_TOKEN, so any PULL_TOKEN with input-mapping bits reverts InvalidCommand and the mapping support in _handlePullToken is dead code, while PULL_TOKEN_FROM accepts the same mapping.",
+   "test_name": "test_triage_pullTokenWithMappingRejected"
+  },
+  {
+   "item_id": "r3c5bb0-d01",
+   "title": "PULL_TOKEN_WITH_PERMIT front-run: permit then pull to router, attacker sweeps",
+   "where": "contracts/core/hooks/UsePermitTransfers.sol:21-35",
+   "harm": "PULL_TOKEN_WITH_PERMIT takes `owner` from calldata and the permit spender is the router, so anyone who copies a victim's (v,r,s) from the mempool can execute [PULL_TOKEN_WITH_PERMIT, SWEEP_TOKENS->attacker] and steal the permitted amount (test: 500e18 stolen).",
+   "test_name": "test_triage_permitFrontRunTheft"
+  },
+  {
+   "item_id": "rb9aa4b-s05",
+   "title": "StrategySupplyBase.undeploy returns `amount` instead of the actually withdrawn `withdrawalValue`",
+   "where": "contracts/core/strategies/StrategySupplyBase.sol:110-129",
+   "harm": "Not harmless for Morpho: when the full-exit branch withdraws more than `amount`, undeploy still returns `amount` and the excess (the other holder's 0.5e18) is stuck idle in the Vault, leaving their shares worth 0 and the vault unable to take deposits.",
+   "test_name": "test_triage_morphoStaleFullExitStrandsOtherHolder"
+  },
+  {
+   "item_id": "r2380aa-s11",
+   "title": "StrategySupplyMorpho._undeploy decides full vs partial withdrawal with stored totals (no accrueInterest), while getBalance uses expectedSupplyAssets",
+   "where": "contracts/core/strategies/StrategySupplyMorpho.sol:72-84, 92",
+   "harm": "Using stored (un-accrued) Morpho totals for assetsMax makes a large-but-not-full redeem take the withdraw-all-shares branch; the excess goes idle to the Vault outside totalAssets, so the remaining holder (0.5e18) can redeem nothing and the vault rejects new deposits (InvalidAssetsState).",
+   "test_name": "test_triage_morphoStaleFullExitStrandsOtherHolder"
+  },
+  {
+   "item_id": "r2380aa-s05",
+   "title": "mint(shares) can mint fewer shares than requested, and withdraw(assets) rounds shares down and pays out less than `assets`: ERC4626 rounding and exact-amount non-compliance",
+   "where": "contracts/core/VaultBase.sol:174-182, 323-330",
+   "harm": "Stated ERC4626 compliance broken: mint(1e18) mints 0.995e18 shares when the strategy deploys less than received, so integrators relying on exact-share mint get fewer shares.",
+   "test_name": "test_triage_mintFewerShares"
+  },
+  {
+   "item_id": "reda011-s12",
+   "title": "C-S12: StrategySupplyBase.undeploy returns `amount` rather than withdrawalValue for AAVE/Morpho too",
+   "where": "contracts/core/strategies/StrategySupplyBase.sol:undeploy",
+   "harm": "Returning `amount` instead of withdrawalValue on the Morpho full-exit branch leaves the over-withdrawn assets idle in the Vault, stranding the remaining holder's entire balance (0.5e18 in the test) and blocking further deposits.",
+   "test_name": "test_triage_morphoStaleFullExitStrandsOtherHolder"
+  },
+  {
+   "item_id": "rb9aa4b-s11",
+   "title": "If maxSlippage is 0, _convertToCollateral/_convertToDebt swap with amountOutMinimum = 0",
+   "where": "contracts/core/strategies/StrategyLeverage.sol:_convertToCollateral/_convertToDebt",
+   "harm": "maxSlippage is 0 by default (_initLeverageSettings) and no deploy script sets it, so leverage deposit swaps run with amountOutMinimum 0: a 10% pool move before a 10e18 deposit leaves the depositor ~5.43e18 (leverage amplifies the loss), while with 1% slippage set the same deposit reverts.",
+   "test_name": "test_triage_defaultZeroSlippageDepositSandwiched"
+  },
+  {
+   "item_id": "r3c5bb0-s09",
+   "title": "StrategyLeverage.harvest returns balanceChange 0 when an LTV adjustment happens, hiding profit/loss from fees",
+   "where": "contracts/core/strategies/StrategyLeverage.sol:452-462",
+   "harm": "When harvest runs _adjustDebt it returns 0 but moves _deployedAssets to the new value, so a ~0.91e18 profit on a 10e18 vault is never charged the 10% performance fee (control test with no adjustment charges it): fee revenue is misallocated to depositors.",
+   "test_name": "test_triage_harvestAdjustHidesProfit"
+  },
+  {
+   "item_id": "reda011-s07",
+   "title": "C-S07: deposits and withdrawals do not harvest first: depositors after unharvested yield are diluted by the later fee mint, withdrawers before harvest escape the fee",
+   "where": "contracts/core/VaultBase.sol:_depositInternal/_redeemInternal; fees only in rebalance",
+   "harm": "Deposits do not harvest first, so a depositor joining after 10e18 of unharvested yield pays about half the 10% fee on yield earned before they joined (test: 110e18 depositor loses ~0.498e18 at the next harvest).",
+   "test_name": "test_triage_depositBeforeHarvestDilution"
+  },
+  {
+   "item_id": "rb9aa4b-s09",
+   "title": "StrategyLeverage.harvest: when _adjustDebt runs, balanceChange stays 0 but _deployedAssets is reset to the new value, so profit in that period is never charged",
+   "where": "contracts/core/strategies/StrategyLeverage.sol:harvest (deltaDebt != 0 branch)",
+   "harm": "A harvest that runs _adjustDebt reports 0 while resetting _deployedAssets, so the 0.91e18 profit is never charged the performance fee (control harvest without adjustment mints the fee).",
+   "test_name": "test_triage_harvestAdjustHidesProfit"
+  },
+  {
+   "item_id": "r2380aa-s07",
+   "title": "StrategySupplyBase.undeploy returns the requested `amount`, not the `withdrawalValue` it actually transferred",
+   "where": "contracts/core/strategies/StrategySupplyBase.sol:118-128",
+   "harm": "For Morpho the mismatch is not 1 wei: the full-exit branch withdraws the strategy's whole accrued position while undeploy returns `amount`, stranding the remaining holder's 0.5e18 idle in the Vault.",
+   "test_name": "test_triage_morphoStaleFullExitStrandsOtherHolder"
+  },
+  {
+   "item_id": "r2380aa-s09",
+   "title": "StrategyLeverage.harvest swallows the P&L when it adjusts debt: balanceChange stays 0 when deltaDebt > 0 but _deployedAssets is reset",
+   "where": "contracts/core/strategies/StrategyLeverage.sol (harvest, deltaDebt branch)",
+   "harm": "In a harvest that deleverages, balanceChange stays 0 but _deployedAssets absorbs the 0.91e18 profit, so no performance fee is ever minted on it.",
+   "test_name": "test_triage_harvestAdjustHidesProfit"
+  },
+  {
+   "item_id": "rb9aa4b-s01",
+   "title": "PULL_TOKEN is matched with `action == Commands.PULL_TOKEN` instead of `actionToExecute`: a PULL_TOKEN with any input/output mapping bits is rejected as InvalidCommand",
+   "where": "contracts/core/VaultRouter.sol:98 (dispatch)",
+   "harm": "Stated behaviour broken: PULL_TOKEN with input-mapping bits reverts InvalidCommand because dispatch tests `action == PULL_TOKEN`, so the handler's mapping support can never run.",
+   "test_name": "test_triage_pullTokenWithMappingRejected"
+  },
+  {
+   "item_id": "r3c5bb0-s07",
+   "title": "mint(shares) transfers convertToAssets rounded down and may mint fewer shares than requested",
+   "where": "contracts/core/VaultBase.sol:174-182",
+   "harm": "Stated behaviour broken: README declares Vault ERC4626 compliant, but mint(1e18) minted 0.995e18 shares when the strategy deploys less than it receives (leverage-style entry cost), violating ERC4626 'mints exactly shares'.",
+   "test_name": "test_triage_mintFewerShares"
+  }
+ ]
+}

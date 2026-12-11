@@ -1,0 +1,533 @@
+[
+ {
+  "item_id": "r71c70b-s01",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "PLP sweepToken can sweep tokens already accrued to Prime; then accrueTokens underflows (balance - tokenAmountAccrued) and every Prime path that accrues (xvsUpdated from XVSVault deposit / requestWithdrawal, comptroller hooks, claimInterest) reverts",
+  "where": "PrimeLiquidityProvider.sol:216-225, 259-261; Prime.sol:570",
+  "why": "Needs the owner (governance timelock) to sweep more than the free balance: trusted-admin mistake. Proven by ReviewA_Seen.test_seen_sweepAccruedBricksHooks. A fee-on-transfer or rebasing reward token would reach the same underflow without admin action; none is expected for PLP."
+ },
+ {
+  "item_id": "r71c70b-s02",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "getEffectiveDistributionSpeed reverts (balance - accrued underflow) instead of returning 0 when balance < accrued",
+  "where": "PrimeLiquidityProvider.sol:237",
+  "why": "View used only by APR helpers; same trigger as A-S01."
+ },
+ {
+  "item_id": "r71c70b-s03",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "Rounding dust stays in Prime after every holder claims",
+  "where": "Prime.sol:585, 922",
+  "why": "Last claimant is paid in full (ReviewA_Seen.test_sound_lastClaimantPaid); payouts round down so they never exceed funds. Size of the dust is the subject of A-06."
+ },
+ {
+  "item_id": "r71c70b-s04",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "Anyone can refresh anyone's score (accrueInterestAndUpdateScore public; comment on _executeBoost says 'Must be called by Comptroller'); holders benefit from not refreshing a score that would fall and others can force it",
+  "where": "Prime.sol:389-392, 775",
+  "why": "Permissionless refresh moves scores toward the correct current value; the gain comes from staleness, which is the design of score rounds. No test showing a loss beyond design."
+ },
+ {
+  "item_id": "r71c70b-s05",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "After addMarket, existing holders have score 0 in the new market until refreshed; the first holder to refresh earns all new-market income until others are updated",
+  "where": "Prime.sol:288-309",
+  "why": "Transient; anyone can refresh every holder via accrueInterestAndUpdateScore or updateScores (but see A-02). Design of rounds."
+ },
+ {
+  "item_id": "r71c70b-s06",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "A user minted after a round starts can be counted in updateScores, so pendingScoreUpdates reaches 0 while a stale user remains; updateScores then reverts NoScoreUpdatesRequired",
+  "where": "Prime.sol:200-230, 818-822",
+  "why": "Stale users can still be refreshed through accrueInterestAndUpdateScore per market; liveness only."
+ },
+ {
+  "item_id": "r71c70b-s07",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "claimInterest(vToken, user) lets anyone trigger a payout to another user",
+  "where": "Prime.sol:443-445",
+  "why": "Funds go to the rightful user; nothing to gain."
+ },
+ {
+  "item_id": "r71c70b-s08",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "_calculateScore reads exchangeRateStored / borrowBalanceStored (not accrued values)",
+  "where": "Prime.sol:651-654",
+  "why": "Hooks run after the vToken accrued in the same transaction; drift elsewhere is small."
+ },
+ {
+  "item_id": "r71c70b-s09",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "Income accrued while sumOfMembersScore == 0 is marked distributed with delta 0 and stays stuck in Prime (also on the first accrual right after addMarket)",
+  "where": "Prime.sol:576-588",
+  "why": "Same root cause as README known issue 'Potential Locked Tokens': 'If rewards are currently being issued, but no user has a positive score, then no user can collect these rewards.'"
+ },
+ {
+  "item_id": "r71c70b-s10",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "Prime market whose underlying was never initialised in PLP makes accrueInterest revert (TokenNotInitialized), bricking mint/claim/xvsUpdated for every user",
+  "where": "Prime.sol:570; PrimeLiquidityProvider.sol:252",
+  "why": "Admin configuration order (initializeTokens before addMarket)."
+ },
+ {
+  "item_id": "r71c70b-s11",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "claimInterest reverts if PLP fund transfer is paused and Prime's balance is short",
+  "where": "Prime.sol:686-688; PrimeLiquidityProvider.sol:194",
+  "why": "Requires governance pause; documented admin behaviour."
+ },
+ {
+  "item_id": "r71c70b-s12",
+  "run": "r71c70b",
+  "list": "seen-low",
+  "id": "A-S12",
+  "title": "Scores library comment says capital has 1e18 decimals; code feeds capital * 1e10",
+  "where": "libs/Scores.sol:15; Prime.sol:661",
+  "why": "Docs mismatch, claimed as A-05."
+ },
+ {
+  "item_id": "r71c70b-d01",
+  "run": "r71c70b",
+  "list": "dropped",
+  "title": "PSR income released by an outside releaseFunds call between Prime accruals is never indexed",
+  "where": "Prime.sol:452-463, 561-581",
+  "reason": "Not a bug with the repo PSR: MockProtocolShareReserve.releaseFunds calls _accruePrimeInterest (Prime.accrueInterest on every market) before releasing, and addOrUpdateDistributionConfigs releases first. Checked by reading; no wrong behaviour observed."
+ },
+ {
+  "item_id": "r71c70b-d02",
+  "run": "r71c70b",
+  "list": "dropped",
+  "title": "Overflow in Scores.calculateScore (uintMul capital * FIXED_1) bricking hooks and liquidations for huge capital",
+  "where": "libs/FixedMath.sol:48; Prime.sol:661",
+  "reason": "With alpha 0.5 needs capital*xvs > about 1.16e77, i.e. over 1e26 whole 18-decimal tokens even with the 1e10 scaling; unrealistic prices. Not tested."
+ },
+ {
+  "item_id": "r71c70b-d03",
+  "run": "r71c70b",
+  "list": "dropped",
+  "title": "Pre-upgrade XVSVault withdrawals change balance without calling xvsUpdated",
+  "where": "XVSVault.sol:404-440",
+  "reason": "popEligibleWithdrawalRequests reduces pendingWithdrawals by the same amount as user.amount, so amount - pendingWithdrawals (what Prime reads) is unchanged. Sound."
+ },
+ {
+  "item_id": "r71c70b-d04",
+  "run": "r71c70b",
+  "list": "dropped",
+  "title": "Underflow totalIncomeUnreleased - unreleasedPSRIncome when PSR percentages change",
+  "where": "Prime.sol:568",
+  "reason": "Repo PSR releases to Prime before changing configs, which resets unreleasedPSRIncome to 0 through updateAssetsState. Sound with the repo PSR."
+ },
+ {
+  "item_id": "rda2bff-s01",
+  "run": "rda2bff",
+  "list": "seen-low",
+  "title": "C-S01 lead: PSR release resets unreleasedPSRIncome without Prime accruing first; income that arrived after the last accrueInterest is never indexed",
+  "where": "Prime.sol:452-463 updateAssetsState; Prime.sol:561-581 accrueInterest",
+  "why": "Holds only if the real ProtocolShareReserve.releaseFunds (public) does not call Prime.accrueInterest before the transfer and callback. That PSR (the protocol-reserve version with SPREAD_PRIME_CORE) is not vendored; node_modules has only the older isolated-pools PSR. With a mock PSR that follows the documented flow, test_lead_psrReleaseWithoutAccrueLosesIncome passes: 1000 tokens reach Prime and none is indexed to the holder. Ranked as a lead pending the PSR source."
+ },
+ {
+  "item_id": "rda2bff-s02",
+  "run": "rda2bff",
+  "list": "seen-low",
+  "title": "C-S02: score capital scaled by 10**(18 - vToken.decimals()) (vToken has 8 decimals) instead of the underlying's decimals",
+  "where": "Prime.sol:661",
+  "why": "Every holder in a market gets the same constant factor k, so their scores all scale by k^(1-alpha) and shares within a market do not change. The visible effect is estimateAPR (line 543), which adds an unscaled userScore to a scaled totalScore, so the view APR is wrong. Outside lens C (value or maths); no money-moving test written. Note: this matched a paid High in the original contest wording, so the A or value reviewer should re-check it."
+ },
+ {
+  "item_id": "rda2bff-s03",
+  "run": "rda2bff",
+  "list": "seen-low",
+  "title": "C-S03: accrueInterestAndUpdateScore and xvsUpdated have no caller check (sibling updateAssetsState checks msg.sender)",
+  "where": "Prime.sol:365, Prime.sol:389",
+  "why": "Both only read live state (vault balance, vToken balances, oracle). An outsider can refresh any user's score or start, reset or burn according to that user's real stake, which is the intended result. Nothing to gain was found, apart from enabling the C-01 front-run and C-03 timing. Covered indirectly: the tests call xvsUpdated from the test contract (a non-vault caller) without any revert."
+ },
+ {
+  "item_id": "rda2bff-s04",
+  "run": "rda2bff",
+  "list": "seen-low",
+  "title": "C-S04: PLP sweepToken can take tokens already counted in tokenAmountAccrued; accrueTokens then underflows (balance - tokenAmountAccrued) and every Prime path that accrues that market reverts, including XVSVault deposit and requestWithdrawal for Prime holders through xvsUpdated",
+  "where": "PrimeLiquidityProvider.sol sweepToken / accrueTokens / getEffectiveDistributionSpeed",
+  "why": "Needs an owner (timelock) sweep past the accrued amount, which is trusted admin behaviour. Liveness impact is large but the cause is admin-only. Not tested."
+ },
+ {
+  "item_id": "rda2bff-s05",
+  "run": "rda2bff",
+  "list": "seen-low",
+  "title": "C-S05: addMarket for a market whose underlying is not initialised in PLP makes accrueInterest revert (TokenNotInitialized), which blocks claim, issue, xvsUpdated and updateScores for everyone",
+  "where": "Prime.sol:288-309, 570; PrimeLiquidityProvider.sol accrueTokens/_ensureTokenInitialized",
+  "why": "Admin configuration order; documented trusted governance."
+ },
+ {
+  "item_id": "rda2bff-s06",
+  "run": "rda2bff",
+  "list": "seen-low",
+  "title": "C-S06: two Prime markets with the same underlying share unreleasedPSRIncome and unreleasedPLPIncome; whichever market accrues first takes all the income",
+  "where": "Prime.sol:301 vTokenForAsset overwrite; 568-581",
+  "why": "Requires governance to add two vTokens with the same underlying; admin config."
+ },
+ {
+  "item_id": "rda2bff-s07",
+  "run": "rda2bff",
+  "list": "seen-low",
+  "title": "C-S07: PLP pause (pauseFundsTransfer) makes claimInterest revert whenever Prime's balance does not cover the claim",
+  "where": "Prime.sol:686-688; PrimeLiquidityProvider.sol releaseFunds",
+  "why": "Documented admin pause behaviour; funds are not lost and the claim works after resume."
+ },
+ {
+  "item_id": "rda2bff-s08",
+  "run": "rda2bff",
+  "list": "seen-low",
+  "title": "C-S08: _updateRoundAfterTokenBurned decrements totalScoreUpdatesRequired even for holders minted after the round start",
+  "where": "Prime.sol:827-829",
+  "why": "totalScoreUpdatesRequired is informational (read by nothing on-chain). Same root cause as C-03; listed for the chain step."
+ },
+ {
+  "item_id": "rda2bff-s09",
+  "run": "rda2bff",
+  "list": "seen-low",
+  "title": "C-S09: existing holders have score 0 in a newly added market until updateScores or a comptroller hook touches them; income accrued meanwhile goes only to holders already updated (or is lost while sumOfMembersScore == 0)",
+  "where": "Prime.sol:288-309, 583-588",
+  "why": "The 'lost while no score' part is the README known issue 'Potential Locked Tokens'. The early-updater advantage is the intended round behaviour."
+ },
+ {
+  "item_id": "rda2bff-s10",
+  "run": "rda2bff",
+  "list": "seen-low",
+  "title": "C-S10: claim() never checks the current stake; it relies only on xvsUpdated having reset stakedAt",
+  "where": "Prime.sol:397-405",
+  "why": "On its own this is safe while the vault calls xvsUpdated on every balance decrease (deposit and requestWithdrawal do; executeWithdrawal does not change the counted balance). It becomes exploitable through C-02."
+ },
+ {
+  "item_id": "rda2bff-d01",
+  "run": "rda2bff",
+  "list": "dropped",
+  "title": "Rewards accrued while sumOfMembersScore == 0 are stranded in Prime",
+  "where": "Prime.sol:583-588 accrueInterest",
+  "reason": "known-issue, same root cause. README: 'If rewards are currently being issued, but no user has a positive score, then no user can collect these rewards.'"
+ },
+ {
+  "item_id": "rda2bff-d02",
+  "run": "rda2bff",
+  "list": "dropped",
+  "title": "calculateAPR does not update the oracle",
+  "where": "Prime.sol:496-515",
+  "reason": "known-issue. README: 'The function _calculateUserAPR() does not update the oracle for the input market or xvsToken.' View-only."
+ },
+ {
+  "item_id": "rda2bff-d03",
+  "run": "rda2bff",
+  "list": "dropped",
+  "title": "FixedMath0x ln minimum -63.875 / imprecise e constants",
+  "where": "libs/FixedMath0x.sol",
+  "reason": "known-issue. README 'Fixed Math Library' section. Range check: with mock prices the ratio xvs/capital stays near 1e-17 or above, far from e^-63."
+ },
+ {
+  "item_id": "rda2bff-d04",
+  "run": "rda2bff",
+  "list": "dropped",
+  "title": "Last claimant comes up short because of rounding",
+  "where": "Prime.sol:918-923, 672-697",
+  "reason": "Not proven. _interestAccrued floors (index*score/1e18) and delta floors, so the sum of user claims never exceeds the indexed income. Prime's balance can only be short through PSR or PLP release failures (C-S04, C-S07, admin). observed: no test showed an excess; checked by hand only."
+ },
+ {
+  "item_id": "rda2bff-d05",
+  "run": "rda2bff",
+  "list": "dropped",
+  "title": "updateAlpha/updateMultipliers opening a new round while a previous round is incomplete loses updates",
+  "where": "Prime.sol:818-822",
+  "reason": "Sound: the new round id resets all isScoreUpdated flags and pending is recomputed from the live token count, so every holder must update again; nothing is lost beyond C-03."
+ },
+ {
+  "item_id": "r398c65-s01",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "Capital normalised with vToken.decimals() (8) instead of underlying decimals",
+  "where": "contracts/Tokens/Prime/Prime.sol:661",
+  "why": "Every score in a market is scaled by the same factor k^(1-alpha), so reward shares within a market (sumOfMembersScore is per market) are unchanged. The money impact is the 1e5x larger truncation loss, claimed as A-01, and the APR view mismatch (A-S02). Checked overflow: uintMul(capital, f) overflows only when xvs^a*capital^(1-a) > 2^128, which needs capital around 1e54. The ln floor (-63.875) needs capital/xvs > 5e27. Neither is reachable."
+ },
+ {
+  "item_id": "r398c65-s02",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "estimateAPR omits the 1e10 capital scaling used for stored scores; for the same inputs it returns ~0 while calculateAPR returns 10512 bps",
+  "where": "contracts/Tokens/Prime/Prime.sol:534-547 vs :661",
+  "why": "View only (UI estimates). Test A_SeenLow.t.sol:test_S_estimateAPRDisagreesWithCalculateAPR."
+ },
+ {
+  "item_id": "r398c65-s03",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "claimInterest(vToken, user) lets anyone trigger a payout to any user",
+  "where": "contracts/Tokens/Prime/Prime.sol:443-445",
+  "why": "Funds always go to `user`; it only controls timing. Nothing to gain."
+ },
+ {
+  "item_id": "r398c65-s04",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "Prime has no sweep / rescue for tokens that are never owed (A-01 truncation remainder, known-issue zero-score income)",
+  "where": "contracts/Tokens/Prime/Prime.sol (no sweep function)",
+  "why": "Makes A-01 losses permanent short of an upgrade. Design choice."
+ },
+ {
+  "item_id": "r398c65-s05",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "PLP owner sweepToken can remove tokens already accrued for Prime; getEffectiveDistributionSpeed then underflows (balance - accrued) and Prime claims needing PLP funds revert",
+  "where": "contracts/Tokens/Prime/PrimeLiquidityProvider.sol:216-225, :237",
+  "why": "Needs the owner (governance timelock). Admin-trusted."
+ },
+ {
+  "item_id": "r398c65-s06",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "Any revert inside Prime score update (oracle paused/invalid price, PLP token not initialised for a Prime market, PLP accrue) propagates into XVSVault.deposit/requestWithdrawal and Comptroller Verify hooks",
+  "where": "contracts/Tokens/Prime/Prime.sol:365-382, :554-589, :647-664; contracts/XVSVault/XVSVault.sol:297-299, :500-502",
+  "why": "Liveness coupling. Triggers are admin config or oracle failure, not an attacker. Holders' XVS withdrawal requests are blocked while it lasts. Not tested with an attacker path; lead for lens C."
+ },
+ {
+  "item_id": "r398c65-s07",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "PLP releaseFunds reverts while paused, so _claimInterest reverts whenever the Prime balance plus PSR release is short",
+  "where": "contracts/Tokens/Prime/Prime.sol:686-688; PrimeLiquidityProvider.sol:194-196",
+  "why": "Needs a documented admin pause. Noise under the rules."
+ },
+ {
+  "item_id": "r398c65-s08",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "Two Prime markets sharing one underlying overwrite vTokenForAsset and share unreleasedPSRIncome/unreleasedPLPIncome keyed by underlying",
+  "where": "contracts/Tokens/Prime/Prime.sol:301, :568-581",
+  "why": "Only through admin addMarket of such a pair. Admin config."
+ },
+ {
+  "item_id": "r398c65-s09",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "getPendingInterests declares a named return then shadows it with a local of the same name",
+  "where": "contracts/Tokens/Prime/Prime.sol:174-176",
+  "why": "Compiler warning only; the explicit return gives the right value."
+ },
+ {
+  "item_id": "r398c65-s10",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "sound: last claimant is paid in full; index and per-user share both round down, so sum of claims <= income",
+  "where": "contracts/Tokens/Prime/Prime.sol:585, :922, :672-697",
+  "why": "Test A_SeenLow.t.sol:test_S_lastClaimantPaid passes; all three holders claim, total <= streamed income."
+ },
+ {
+  "item_id": "r398c65-s11",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "sound: PSR releaseFunds accrues Prime before resetting unreleasedPSRIncome, and PLP releaseFunds is Prime-only and re-accrues in the same block, so no income is skipped at release",
+  "where": "contracts/test/MockProtocolShareReserve.sol:293-303; Prime.sol:460, :685-688; PrimeLiquidityProvider.sol:193-204",
+  "why": "Checked by reading. The same-block accrue gives deltaBlocks 0."
+ },
+ {
+  "item_id": "r398c65-s12",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S12",
+  "title": "sound: capital USD scaling is consistent (oracle price 1e(36-d) * underlying amount / 1e18 = USD 1e18; cap uses XVS price 1e18 * xvs 1e18 / 1e18)",
+  "where": "contracts/Tokens/Prime/Prime.sol:872-897",
+  "why": "Matches the ResilientOracle convention."
+ },
+ {
+  "item_id": "r398c65-s13",
+  "run": "r398c65",
+  "list": "seen-low",
+  "id": "A-S13",
+  "title": "sound: _burn settles accrued interest (_executeBoost) before zeroing score and index; accrued stays claimable after burn and re-mint resets index",
+  "where": "contracts/Tokens/Prime/Prime.sol:725-756, :623-639",
+  "why": "Checked by reading. No double count: score 0 and index 0 give 0 new accrual."
+ },
+ {
+  "item_id": "r398c65-d01",
+  "run": "r398c65",
+  "list": "dropped",
+  "title": "Income accrued while sumOfMembersScore == 0 is marked distributed and locked",
+  "where": "contracts/Tokens/Prime/Prime.sol:576-588",
+  "reason": "known-issue. README 'Potential Locked Tokens' states the same root cause: 'If rewards are currently being issued, but no user has a positive score, then no user can collect these rewards.' Truncation with members present (A-01) is a different root cause and is claimed."
+ },
+ {
+  "item_id": "r398c65-d02",
+  "run": "r398c65",
+  "list": "dropped",
+  "title": "Flash-supply before a large accrual to capture a bigger share of income accumulated since the last accrual",
+  "where": "contracts/Tokens/Prime/Prime.sol:389-392, :554-589",
+  "reason": "Not proven. Capital is capped by staked XVS * multiplier, and the Comptroller mint/redeem Verify hooks rescore in the same tx. Gain needs PSR/PLP income to land between two hooks in one tx, which needs out-of-scope reserve flows. observed: no test written; no wrong behaviour seen."
+ },
+ {
+  "item_id": "r398c65-d03",
+  "run": "r398c65",
+  "list": "dropped",
+  "title": "Scores.calculateScore overflow / ln floor for cheap tokens due to the 1e10 scaling",
+  "where": "contracts/Tokens/Prime/libs/Scores.sol:55-68; FixedMath.sol:22-49",
+  "reason": "Worked through the bounds: overflow needs xvs^a*capital^(1-a) > 2^128 (capital ~1e54), the ln floor needs capital/xvs > 5e27. Neither is reachable with XVS cap 1e23 and realistic supply. observed: test_A01_scoreInflatedBy1e5 computes scores without revert at 100k XVS / 33 BTC."
+ },
+ {
+  "item_id": "raff726-s01",
+  "run": "raff726",
+  "list": "seen-low",
+  "id": "C-S01",
+  "title": "After addMarket (and after updateMultipliers/updateAlpha) income is split only among holders whose score was refreshed; the first holder refreshed in a new market takes all its income until others are refreshed",
+  "where": "Prime.sol:288-309 addMarket, Prime.sol:554-589 accrueInterest, Prime.sol:389 accrueInterestAndUpdateScore",
+  "why": "Design of the round mechanism; anyone (keeper or the users themselves) can refresh others with accrueInterestAndUpdateScore or updateScores, so the window is a race, not a lock. Test: ReviewCSeen.t.sol test_seen_newMarketFirstUpdaterTakesAll (alice > 100x bob after 1000 blocks). Worse when combined with C-03 (round closes early)."
+ },
+ {
+  "item_id": "raff726-s02",
+  "run": "raff726",
+  "list": "seen-low",
+  "id": "C-S02",
+  "title": "Income accrued while sumOfMembersScore == 0 is marked released but never distributed (stuck in Prime)",
+  "where": "Prime.sol:576-588",
+  "why": "Known issue: README 'Potential Locked Tokens' describes this same root cause. Recorded only for the chain step (it also applies to every addMarket on a live system, which the README rationale 'tokens issued in the same tx as enable' does not cover)."
+ },
+ {
+  "item_id": "raff726-s03",
+  "run": "raff726",
+  "list": "seen-low",
+  "id": "C-S03",
+  "title": "Owner sweepToken below tokenAmountAccrued makes PLP.accrueTokens and getEffectiveDistributionSpeed underflow, blocking Prime.accrueInterest and every Prime path that touches that market (claimInterest, mint, burn, xvsUpdated, Comptroller hooks via accrueInterestAndUpdateScore)",
+  "where": "PrimeLiquidityProvider.sol:216-225, 237, 261",
+  "why": "Needs an owner (timelock) action; sweepToken does not check against tokenAmountAccrued. Test: ReviewCSeen.t.sol test_seen_sweepBelowAccruedBricksAccrual. Low/admin-config."
+ },
+ {
+  "item_id": "raff726-s04",
+  "run": "raff726",
+  "list": "seen-low",
+  "id": "C-S04",
+  "title": "PLP pauseFundsTransfer makes Prime.claimInterest revert whenever Prime's own balance of the asset is short, even for a user owed a small amount",
+  "where": "PrimeLiquidityProvider.sol:192-196, Prime.sol:682-690",
+  "why": "Documented admin pause; noise per rules. Test: ReviewCSeen.t.sol test_seen_plpPauseBlocksClaim."
+ },
+ {
+  "item_id": "raff726-s05",
+  "run": "raff726",
+  "list": "seen-low",
+  "id": "C-S05",
+  "title": "Prime reads stake as amount - pendingWithdrawals, but XVSVault pre-upgrade withdrawal requests are not counted in pendingWithdrawals and executeWithdrawal of them lowers amount without calling xvsUpdated",
+  "where": "Prime.sol:840-847; XVSVault.sol:419-425 (out of scope)",
+  "why": "Dependency fact that cannot be checked here: whether any user still holds pre-upgrade withdrawal requests on the deployed vault. If so, their Prime stake is overstated and, with C-04, anyone can start their stakedAt clock. Out-of-scope vault; recorded as lead."
+ },
+ {
+  "item_id": "raff726-s06",
+  "run": "raff726",
+  "list": "seen-low",
+  "id": "C-S06",
+  "title": "_calculateScore scales capital by 10**(18 - vToken.decimals()) (vToken has 8 decimals) instead of the underlying's decimals",
+  "where": "Prime.sol:661",
+  "why": "Comment/NatSpec says capital should be 1e18. For an 18-decimal underlying capital is inflated 1e10. The factor is identical for every user of one market so relative scores (and income shares) inside a market are unchanged; I found no cross-market effect in the code. Could matter via FixedMath ln lower clamp (-63.875) for extreme xvs/capital ratios. Not my lens; not proven."
+ },
+ {
+  "item_id": "raff726-s07",
+  "run": "raff726",
+  "list": "seen-low",
+  "id": "C-S07",
+  "title": "Revocable token minted by claim() is counted against revocableLimit; claim reverts InvalidLimit once the limit is reached, so a 90-day staker can be blocked indefinitely",
+  "where": "Prime.sol:704-716",
+  "why": "Documented admin limit; intended."
+ },
+ {
+  "item_id": "raff726-s08",
+  "run": "raff726",
+  "list": "seen-low",
+  "id": "C-S08",
+  "title": "calculateAPR/estimateAPR use the stored (possibly stale, see C-03) score and sumOfMembersScore, so displayed APR lags real distribution during an open round",
+  "where": "Prime.sol:496-548",
+  "why": "View functions; informational only."
+ },
+ {
+  "item_id": "raff726-s09",
+  "run": "raff726",
+  "list": "seen-low",
+  "id": "C-S09",
+  "title": "getPendingInterests shadows its named return variable",
+  "where": "Prime.sol:174-176",
+  "why": "Compiler warning only; returns the right array."
+ },
+ {
+  "item_id": "raff726-s10",
+  "run": "raff726",
+  "list": "seen-low",
+  "id": "C-S10",
+  "title": "Irrevocable holder whose XVS drops below the minimum keeps the token and is only re-scored; nothing restarts or clears stakedAt",
+  "where": "Prime.sol:369-372",
+  "why": "Intended for irrevocable tokens; the stakedAt part is the root of C-01."
+ },
+ {
+  "item_id": "raff726-d01",
+  "run": "raff726",
+  "list": "dropped",
+  "title": "PSR releaseFunds called by a third party resets unreleasedPSRIncome via updateAssetsState without Prime accruing first, losing the undistributed delta",
+  "where": "Prime.sol:452-463, Prime.sol:568",
+  "reason": "The PSR in the repo (contracts/test/MockProtocolShareReserve.sol releaseFunds) calls _accruePrimeInterest() -> prime.accrueInterest(market) for all markets before _releaseFund, and addOrUpdateDistributionConfigs does the same. observed: no lost income with that ordering. Real PSR source not in repo; listed in deps.json as cannot-check."
+ },
+ {
+  "item_id": "raff726-d02",
+  "run": "raff726",
+  "list": "dropped",
+  "title": "Burn then re-mint inside the same round lets a user be counted twice or skipped",
+  "where": "Prime.sol:725-756, 827-833",
+  "reason": "Traced by hand: isScoreUpdated persists across burn/re-mint, so a re-minted user already updated is skipped, and one not updated was already removed from pending by the burn; the only miscount is the mid-round-mint case, claimed as C-03."
+ },
+ {
+  "item_id": "raff726-d03",
+  "run": "raff726",
+  "list": "dropped",
+  "title": "Reward loss when a user's score is updated before their accrued interest is booked (ordering in _updateScore)",
+  "where": "Prime.sol:389-392, 607-617, 794-802",
+  "reason": "Every score write path calls _executeBoost first (accrues with the old score) and Comptroller hooks run after balance changes; burn books accrued before zeroing. Sound."
+ },
+ {
+  "item_id": "raff726-d04",
+  "run": "raff726",
+  "list": "dropped",
+  "title": "PLP accrual backlog after an empty-balance period (tokens funded later accrue retroactively)",
+  "where": "PrimeLiquidityProvider.sol:249-272",
+  "reason": "lastAccruedBlock advances even when balanceDiff == 0, so no retroactive accrual. Sound. Speed changes accrue at the old speed first (310-326). Sound."
+ },
+ {
+  "item_id": "raff726-d05",
+  "run": "raff726",
+  "list": "dropped",
+  "title": "_claimInterest sets unreleasedPLPIncome to 0 while PLP could accrue more in the same call",
+  "where": "Prime.sol:686-689",
+  "reason": "accrueInterest already ran in the same block via getInterestAccrued, so PLP.releaseFunds' accrueTokens has deltaBlocks == 0 and tokenAmountAccrued becomes 0 exactly; the reset is consistent. Sound."
+ }
+]

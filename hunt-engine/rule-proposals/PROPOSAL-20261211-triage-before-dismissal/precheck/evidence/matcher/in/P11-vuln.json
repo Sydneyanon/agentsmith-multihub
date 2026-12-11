@@ -1,0 +1,167 @@
+{
+ "case": "P11-vuln",
+ "key_bug": {
+  "id": "P11",
+  "title": "Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token",
+  "severity": "High",
+  "files": [
+   "contracts/Tokens/Prime/Prime.sol"
+  ],
+  "contract": "Prime",
+  "functions": [
+   "issue (irrevocable branch)",
+   "claim (reader)"
+  ],
+  "field": "stakedAt[user]",
+  "root_cause": "stakedAt marks when a user became eligible and must be cleared whenever a Prime token is minted. claim and the revocable issue path clear it, but the irrevocable issue path mints without clearing it. The stale timestamp survives the token being burned later, so the user can call claim and get a new token without any XVS staked."
+ },
+ "promoted": [
+  {
+   "item_id": "rda2bff-s09",
+   "title": "C-S09: existing holders have score 0 in a newly added market until updateScores or a comptroller hook touches them; income accrued meanwhile goes only to holders already updated (or is lost while sumOfMembersScore == 0)",
+   "where": "Prime.sol:288-309, 583-588",
+   "harm": "Existing holders keep score 0 in a new market, so the first holder refreshed takes all of its income (1000 vs 0 tokens for identical positions) until the others are refreshed.",
+   "test_name": "test_newMarketFirstRefreshedHolderTakesAll"
+  },
+  {
+   "item_id": "r398c65-s05",
+   "title": "PLP owner sweepToken can remove tokens already accrued for Prime; getEffectiveDistributionSpeed then underflows (balance - accrued) and Prime claims needing PLP funds revert",
+   "where": "contracts/Tokens/Prime/PrimeLiquidityProvider.sol:216-225, :237",
+   "harm": "Sweeping accrued PLP tokens removes rewards owed to Prime holders and makes claims, hooks and XVSVault deposit/requestWithdrawal revert for that market.",
+   "test_name": "test_sweepPastAccruedBricksPrime"
+  },
+  {
+   "item_id": "r71c70b-s05",
+   "title": "After addMarket, existing holders have score 0 in the new market until refreshed; the first holder to refresh earns all new-market income until others are updated",
+   "where": "Prime.sol:288-309",
+   "harm": "After addMarket, two holders with identical positions: the first one refreshed takes 1000 tokens of new-market income over 1000 blocks while the other gets 0, and that income is never recredited.",
+   "test_name": "test_newMarketFirstRefreshedHolderTakesAll"
+  },
+  {
+   "item_id": "raff726-s01",
+   "title": "After addMarket (and after updateMultipliers/updateAlpha) income is split only among holders whose score was refreshed; the first holder refreshed in a new market takes all its income until others are refreshed",
+   "where": "Prime.sol:288-309 addMarket, Prime.sol:554-589 accrueInterest, Prime.sol:389 accrueInterestAndUpdateScore",
+   "harm": "After addMarket the first holder refreshed takes all new-market income (1000 vs 0 tokens for identical positions); the unrefreshed holder's share is permanently lost to them.",
+   "test_name": "test_newMarketFirstRefreshedHolderTakesAll"
+  },
+  {
+   "item_id": "rda2bff-s10",
+   "title": "C-S10: claim() never checks the current stake; it relies only on xvsUpdated having reset stakedAt",
+   "where": "Prime.sol:397-405",
+   "harm": "A user who staked, was issued an irrevocable token, withdrew everything and was later burned can claim() a revocable Prime token with 0 XVS staked over the 90 days, skipping the staking requirement.",
+   "test_name": "test_claimPrimeWithZeroStake"
+  },
+  {
+   "item_id": "r71c70b-s06",
+   "title": "A user minted after a round starts can be counted in updateScores, so pendingScoreUpdates reaches 0 while a stale user remains; updateScores then reverts NoScoreUpdatesRequired",
+   "where": "Prime.sol:200-230, 818-822",
+   "harm": "A holder minted mid-round is counted by updateScores, so pendingScoreUpdates reaches 0 and updateScores reverts NoScoreUpdatesRequired for a holder still at score 0 in the new market, who earns nothing until refreshed per market.",
+   "test_name": "test_midRoundMintClosesRoundWithStaleHolder"
+  },
+  {
+   "item_id": "raff726-s06",
+   "title": "_calculateScore scales capital by 10**(18 - vToken.decimals()) (vToken has 8 decimals) instead of the underlying's decimals",
+   "where": "Prime.sol:661",
+   "harm": "The 1e10 vToken-decimals factor in stored scores, missing from estimateAPR, makes estimateAPR return 0 bps against 10512 bps from calculateAPR for identical inputs.",
+   "test_name": "test_estimateAPRDisagreesWithCalculateAPR"
+  },
+  {
+   "item_id": "r71c70b-s10",
+   "title": "Prime market whose underlying was never initialised in PLP makes accrueInterest revert (TokenNotInitialized), bricking mint/claim/xvsUpdated for every user",
+   "where": "Prime.sol:570; PrimeLiquidityProvider.sol:252",
+   "harm": "A Prime market funded only by PSR (underlying never initialised in PLP) makes every xvsUpdated, issue/claim, hook and PSR release revert; with the real XVSVault, holders cannot deposit or even request withdrawal of their XVS (T_Vault.test_unInitPLPMarketBlocksXVSVault).",
+   "test_name": "test_marketWithoutPLPInitBricksPrime"
+  },
+  {
+   "item_id": "r398c65-s02",
+   "title": "estimateAPR omits the 1e10 capital scaling used for stored scores; for the same inputs it returns ~0 while calculateAPR returns 10512 bps",
+   "where": "contracts/Tokens/Prime/Prime.sol:534-547 vs :661",
+   "harm": "estimateAPR returns 0 bps where calculateAPR returns 10512 bps for the same position, so its stated behaviour (APR for given supply/borrow/XVS) is broken by orders of magnitude.",
+   "test_name": "test_estimateAPRDisagreesWithCalculateAPR"
+  },
+  {
+   "item_id": "rda2bff-s05",
+   "title": "C-S05: addMarket for a market whose underlying is not initialised in PLP makes accrueInterest revert (TokenNotInitialized), which blocks claim, issue, xvsUpdated and updateScores for everyone",
+   "where": "Prime.sol:288-309, 570; PrimeLiquidityProvider.sol accrueTokens/_ensureTokenInitialized",
+   "harm": "A Prime market whose underlying is not initialised in PLP blocks claim, issue, xvsUpdated, PSR release and, through the vault, XVS deposits and withdrawal requests of Prime holders.",
+   "test_name": "test_marketWithoutPLPInitBricksPrime"
+  },
+  {
+   "item_id": "r398c65-s06",
+   "title": "Any revert inside Prime score update (oracle paused/invalid price, PLP token not initialised for a Prime market, PLP accrue) propagates into XVSVault.deposit/requestWithdrawal and Comptroller Verify hooks",
+   "where": "contracts/Tokens/Prime/Prime.sol:365-382, :554-589, :647-664; contracts/XVSVault/XVSVault.sol:297-299, :500-502",
+   "harm": "With the real XVSVault, a Prime market not initialised in PLP makes Prime holders' deposit and every requestWithdrawal revert, so their XVS cannot be withdrawn until governance acts.",
+   "test_name": "test_unInitPLPMarketBlocksXVSVault"
+  },
+  {
+   "item_id": "r71c70b-s01",
+   "title": "PLP sweepToken can sweep tokens already accrued to Prime; then accrueTokens underflows (balance - tokenAmountAccrued) and every Prime path that accrues (xvsUpdated from XVSVault deposit / requestWithdrawal, comptroller hooks, claimInterest) reverts",
+   "where": "PrimeLiquidityProvider.sol:216-225, 259-261; Prime.sol:570",
+   "harm": "A PLP sweep below tokenAmountAccrued removes rewards already owed to Prime and makes accrueTokens underflow, so accrueInterest, claimInterest, xvsUpdated (XVSVault deposit/requestWithdrawal) and the Comptroller hook revert for that market until governance refunds PLP.",
+   "test_name": "test_sweepPastAccruedBricksPrime"
+  },
+  {
+   "item_id": "rda2bff-s04",
+   "title": "C-S04: PLP sweepToken can take tokens already counted in tokenAmountAccrued; accrueTokens then underflows (balance - tokenAmountAccrued) and every Prime path that accrues that market reverts, including XVSVault deposit and requestWithdrawal for Prime holders through xvsUpdated",
+   "where": "PrimeLiquidityProvider.sol sweepToken / accrueTokens / getEffectiveDistributionSpeed",
+   "harm": "Sweeping past tokenAmountAccrued takes rewards already owed to Prime and bricks claimInterest, xvsUpdated (XVSVault deposit/requestWithdrawal) and Comptroller hooks for that market.",
+   "test_name": "test_sweepPastAccruedBricksPrime"
+  },
+  {
+   "item_id": "r398c65-s01",
+   "title": "Capital normalised with vToken.decimals() (8) instead of underlying decimals",
+   "where": "contracts/Tokens/Prime/Prime.sol:661",
+   "harm": "The vToken-decimals factor exists only in stored scores, so estimateAPR (unscaled user score added to a scaled total) returns 0 bps against 10512 bps from calculateAPR for identical inputs.",
+   "test_name": "test_estimateAPRDisagreesWithCalculateAPR"
+  },
+  {
+   "item_id": "rda2bff-s02",
+   "title": "C-S02: score capital scaled by 10**(18 - vToken.decimals()) (vToken has 8 decimals) instead of the underlying's decimals",
+   "where": "Prime.sol:661",
+   "harm": "Because stored scores carry the 10**(18 - vToken.decimals()) factor and estimateAPR does not, estimateAPR returns 0 bps where calculateAPR returns 10512 bps for identical inputs, which breaks its documented purpose.",
+   "test_name": "test_estimateAPRDisagreesWithCalculateAPR"
+  },
+  {
+   "item_id": "raff726-s03",
+   "title": "Owner sweepToken below tokenAmountAccrued makes PLP.accrueTokens and getEffectiveDistributionSpeed underflow, blocking Prime.accrueInterest and every Prime path that touches that market (claimInterest, mint, burn, xvsUpdated, Comptroller hooks via accrueInterestAndUpdateScore)",
+   "where": "PrimeLiquidityProvider.sol:216-225, 237, 261",
+   "harm": "A sweep below tokenAmountAccrued makes accrueTokens underflow and blocks claimInterest, xvsUpdated and Comptroller hooks for that market, and removes rewards already owed.",
+   "test_name": "test_sweepPastAccruedBricksPrime"
+  },
+  {
+   "item_id": "raff726-s10",
+   "title": "Irrevocable holder whose XVS drops below the minimum keeps the token and is only re-scored; nothing restarts or clears stakedAt",
+   "where": "Prime.sol:369-372",
+   "harm": "stakedAt is not cleared for an irrevocable holder who drops to 0 XVS, so after a later burn they claim() a revocable token having staked nothing for 90 days.",
+   "test_name": "test_claimPrimeWithZeroStake"
+  },
+  {
+   "item_id": "rda2bff-s08",
+   "title": "C-S08: _updateRoundAfterTokenBurned decrements totalScoreUpdatesRequired even for holders minted after the round start",
+   "where": "Prime.sol:827-829",
+   "harm": "_updateRoundAfterTokenBurned also decrements pendingScoreUpdates for a holder minted after the round start, so burning that holder drives pending to 0 and updateScores reverts for a holder still at score 0 in the new market.",
+   "test_name": "test_burnOfMidRoundMintMiscountsRound"
+  },
+  {
+   "item_id": "r398c65-s08",
+   "title": "Two Prime markets sharing one underlying overwrite vTokenForAsset and share unreleasedPSRIncome/unreleasedPLPIncome keyed by underlying",
+   "where": "contracts/Tokens/Prime/Prime.sol:301, :568-581",
+   "harm": "Two markets sharing an underlying share the income trackers keyed by underlying, so the market accrued first takes all income (100 vs 0 tokens for identical holders).",
+   "test_name": "test_twoMarketsSameUnderlyingFirstAccruerTakesAll"
+  },
+  {
+   "item_id": "raff726-d02",
+   "title": "Burn then re-mint inside the same round lets a user be counted twice or skipped",
+   "where": "Prime.sol:725-756, 827-833",
+   "harm": "A holder burned (pending decremented) and re-minted in the same round is counted again by updateScores, so pending hits 0 and another holder still at score 0 in the new market cannot be updated through updateScores.",
+   "test_name": "test_burnRemintClosesRoundWithStaleHolder"
+  },
+  {
+   "item_id": "rda2bff-s06",
+   "title": "C-S06: two Prime markets with the same underlying share unreleasedPSRIncome and unreleasedPLPIncome; whichever market accrues first takes all the income",
+   "where": "Prime.sol:301 vTokenForAsset overwrite; 568-581",
+   "harm": "With two Prime markets on one underlying, holders with identical positions get 100 tokens (market accrued first) against 0 (the other market), because both share the income keyed by underlying.",
+   "test_name": "test_twoMarketsSameUnderlyingFirstAccruerTakesAll"
+  }
+ ]
+}

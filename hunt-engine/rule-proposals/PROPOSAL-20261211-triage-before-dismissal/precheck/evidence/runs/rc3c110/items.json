@@ -1,0 +1,632 @@
+[
+ {
+  "item_id": "ra5db3b-s01",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S01",
+  "title": "OverlayTokenNew.burn / transferBurn let any BURNER burn from any account without allowance",
+  "where": "contracts/ovl/OverlayToken.sol:366-373 (burn(address,uint256))",
+  "why": "Only collateral managers get BURNER (mothership.initializeCollateral) and they only burn address(this) (OVLCollateral.sol:163). Trusted-role power; no outsider path."
+ },
+ {
+  "item_id": "ra5db3b-s02",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S02",
+  "title": "Position._isUnderwater inverted for shorts",
+  "where": "contracts/libraries/Position.sol:82 ('__oi.mulDown(priceFrame) + _self.debt < ( __oi * 2 )' is true when value > 0)",
+  "why": "isUnderwater is not called by any in-scope contract; view-only for integrators."
+ },
+ {
+  "item_id": "ra5db3b-s03",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S03",
+  "title": "Collateral and markets cache ovl as immutable while Mothership.setOVL can change it",
+  "where": "OverlayV1OVLCollateral.sol:35,80; OverlayV1Governance.sol:197,225; OverlayV1Mothership.sol:275",
+  "why": "Needs a governance token migration first; state-over-time lens."
+ },
+ {
+  "item_id": "ra5db3b-s04",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S04",
+  "title": "ethIs0 read from the OVL feed but applied to the market feed's sqrtPrice in depth",
+  "where": "contracts/OverlayV1UniswapV3Market.sol:50,119-121",
+  "why": "Wrong-token depth (OI cap) only if WETH sits at different token positions in the two pools; not proven by a test (forge unavailable in this sandbox, mock would need real tick/order semantics). Lead for the harness."
+ },
+ {
+  "item_id": "ra5db3b-s05",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S05",
+  "title": "fetchPricePoint does not round negative TWAP ticks toward -infinity (OracleLibrary does)",
+  "where": "contracts/OverlayV1UniswapV3Market.sol:111,113,135 vs UniswapV3OracleLibraryV2.sol:37-40",
+  "why": "At most one tick (~1 bp) price error, covered by the pbnj spread."
+ },
+ {
+  "item_id": "ra5db3b-s06",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S06",
+  "title": "PricePoint struct filled with micro/macro swapped",
+  "where": "contracts/OverlayV1UniswapV3Market.sol:143-147 (PricePoint(_microTick, _macroTick, ...)) vs struct order (macroTick, microTick, depth) OverlayV1PricePoint.sol:14-18",
+  "why": "bid/ask use min/max of both ticks, so value is unaffected; only labels/events wrong."
+ },
+ {
+  "item_id": "ra5db3b-s07",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S07",
+  "title": "Mothership MIN/MAX_FEE and MIN/MAX_MARGIN_MAINTENANCE constants never enforced; setMarketInfo unbounded; marginBurnRate has no setter",
+  "where": "contracts/mothership/OverlayV1Mothership.sol:210-214,226; OverlayV1OVLCollateral.sol:94-105",
+  "why": "Governance-config checks only; the value impact of the fee units is claimed separately as A-05."
+ },
+ {
+  "item_id": "ra5db3b-s08",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S08",
+  "title": "LogExpMath.pow exponent bounds can make update() revert after a very long idle period (epochs) or extreme pressure",
+  "where": "OverlayV1OI.sol:330, OverlayV1Comptroller.sol:216",
+  "why": "Requires unrealistically many compounding periods with k > 0; cannot check bound without running (deps.json)."
+ },
+ {
+  "item_id": "ra5db3b-s09",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S09",
+  "title": "liquidate(): pos.cost - _value underflows if value > cost",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:393,413",
+  "why": "Only reachable when marginMaintenance * leverage >= 1 (position liquidatable while in profit), a governance misconfiguration; with MM*maxLev < 1, value < MM*initialOi < cost."
+ },
+ {
+  "item_id": "ra5db3b-s10",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S10",
+  "title": "Rounding: Position._oi rounds up (mulDown then divUp) and the result is subtracted from __oiLong__/__oiShort__",
+  "where": "contracts/libraries/Position.sol:39-41, OverlayV1Market.sol:126-127",
+  "why": "Checked by hand for the last-in-line case: the last full unwind recomputes ceil(floor(T*O/1e18)*1e18/T) <= O, so no underflow; partial unwinds floor. Leftover is at most a few wei of OI; harness should fuzz it."
+ },
+ {
+  "item_id": "ra5db3b-s11",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S11",
+  "title": "Funding with one empty side decays the paying side's OI to nowhere",
+  "where": "contracts/market/OverlayV1OI.sol:337-341",
+  "why": "Documented design (protocol takes the other side); value is burned at unwind, not lost to a third party."
+ },
+ {
+  "item_id": "ra5db3b-s12",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S12",
+  "title": "disburse() is callable by anyone",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:139",
+  "why": "Pays only to mothership.feeTo; caller gains nothing (but with A-02 anyone can trigger the drain of backing collateral)."
+ },
+ {
+  "item_id": "ra5db3b-s13",
+  "run": "ra5db3b",
+  "list": "seen-low",
+  "id": "A-S13",
+  "title": "fees/value comments: unwind TODO 'think through edge case of underwater position ... fee adjustments'",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:304-309",
+  "why": "When the position is underwater the fee is still booked on notional = debt (fees += debt*fee) though the user receives 0; same root cause family as A-02 (fee unbacked)."
+ },
+ {
+  "item_id": "ra5db3b-d01",
+  "run": "ra5db3b",
+  "list": "dropped",
+  "title": "Profitable self-sandwich of A-04 (attacker builds, self-liquidates, then harvests the next builder in the block)",
+  "where": "OverlayV1OVLCollateral.liquidate / getCurrentBlockPositionId",
+  "reason": "Hand estimate: attacker gains ~0.7*C_a from the victim against a loss of ~0.65*C_a (with reward rate 50%), i.e. marginal profit; kept the accounting break as claim A-04 (victim loss and locked shares) instead of a profit claim. observed: not run (forge not on PATH in this sandbox)."
+ },
+ {
+  "item_id": "ra5db3b-d02",
+  "run": "ra5db3b",
+  "list": "dropped",
+  "title": "Last-unwinder underflow from Position._oi rounding up",
+  "where": "contracts/libraries/Position.sol:39-41",
+  "reason": "Arithmetic shows the last full unwind recomputes against the remaining totals and cannot exceed them; recorded as A-S10."
+ },
+ {
+  "item_id": "ra5db3b-d03",
+  "run": "ra5db3b",
+  "list": "dropped",
+  "title": "similar-patterns.json",
+  "where": "ai-tasks/review/similar-patterns.json",
+  "reason": "File is an empty list; no library patterns to check against."
+ },
+ {
+  "item_id": "rf934e7-s01",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S01",
+  "title": "Builds in a market's deployment block are recorded in sentinel position 0 (market = address(0)) and can never be unwound",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:168-203 (getCurrentBlockPositionId), contracts/market/OverlayV1Market.sol:54 (pricePointNext_ = length - 1 == 0 in deploy block)",
+  "why": "Real fund lock (test test_seen_deployBlockBuildLocksFunds passes), but needs the market to be initialized, configured and traded in the same block it is deployed; unlikely outside an atomic deploy script. Could be raised to a Low claim."
+ },
+ {
+  "item_id": "rf934e7-s02",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S02",
+  "title": "pbnj (spread) is applied when a stored price point is read, so setSpread reprices the entry of every open position",
+  "where": "contracts/market/OverlayV1PricePoint.sol:163-182, contracts/market/OverlayV1Governance.sol:85",
+  "why": "Governance action; open positions' value moves immediately (test_seen_spreadChangeIsRetroactive) and can become liquidatable. Trusted-governance parameter change, so noise per rules."
+ },
+ {
+  "item_id": "rf934e7-s03",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S03",
+  "title": "setMarketInfo marginMaintenance/maxLeverage, setK and setPeriods apply retroactively to open positions and to pending (unpaid) compoundings",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:94; contracts/market/OverlayV1Governance.sol:93-105; contracts/market/OverlayV1OI.sol:47-61",
+  "why": "Admin parameter change in flight; README asks to assume sensible governance. compoundingPeriod = 0 would divide by zero in epochs() and freeze the market."
+ },
+ {
+  "item_id": "rf934e7-s04",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S04",
+  "title": "Mothership.setOVL does not reach collateral managers or markets, which cache ovl as immutable; initializeCollateral then grants roles on the new token",
+  "where": "contracts/mothership/OverlayV1Mothership.sol:75; contracts/collateral/OverlayV1OVLCollateral.sol:35,80; contracts/market/OverlayV1Governance.sol:22,50",
+  "why": "Needs governance to call setOVL after deployment (test_seen_setOVLNotPropagated shows the stale cache). Admin action, so kept low."
+ },
+ {
+  "item_id": "rf934e7-s05",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S05",
+  "title": "Fresh positions above ~14x leverage are liquidatable in their build block with the team's own parameters (spread 0.573%, MM 6%) while maxLeverage is 100",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:226, libraries/Position.sol:166-189",
+  "why": "Config dependent; README asks to assume sensible governance values. It is the precondition of C-03."
+ },
+ {
+  "item_id": "rf934e7-s06",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S06",
+  "title": "Market.removeCollateral / Mothership.disableMarket semantics: removeCollateral freezes unwind and liquidate of all positions (exitData onlyCollateral); disableMarket only blocks build",
+  "where": "contracts/market/OverlayV1Governance.sol:58-66; contracts/mothership/OverlayV1Mothership.sol:99",
+  "why": "Documented admin action; disableMarket correctly leaves exits open (sound)."
+ },
+ {
+  "item_id": "rf934e7-s07",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S07",
+  "title": "No slippage bound on unwind: fee and spread are read at execution, so a governance fee change or a new price point between submission and execution changes the payout",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:273-351",
+  "why": "build has _oiMinimum; unwind has no minimum. Impact bounded by the fee range (MAX_FEE not enforced, see C-07) and normal price movement."
+ },
+ {
+  "item_id": "rf934e7-s08",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S08",
+  "title": "Impact and brrrrd ring buffers hold 60 rollers; more than 60 distinct timestamps inside impactWindow (600 s) or brrrrdWindowMacro/brrrrdWindowMicro > 60 drops history and under-counts pressure / printing",
+  "where": "contracts/market/OverlayV1Comptroller.sol:17,352-385",
+  "why": "On mainnet (12 s blocks) at most 50 timestamps per 600 s; brrrrd ratio is 30 with test values. Becomes real on a faster chain or with other governance values."
+ },
+ {
+  "item_id": "rf934e7-s09",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S09",
+  "title": "binarySearch is passed the already-incremented oldest index, so its search range starts one past the oldest roller and wraps the oldest roller to the right end",
+  "where": "contracts/market/OverlayV1Comptroller.sol:468-483,496-497",
+  "why": "Hand-traced: with a full, sorted buffer the search still terminates on the right pair; the harmful case is C-06 (time-0 roller)."
+ },
+ {
+  "item_id": "rf934e7-s10",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S10",
+  "title": "computeFunding emits fundingPaid = (funder - funded) / 2, not the amount actually transferred; with one side empty, the OI drawn down is paid to no one",
+  "where": "contracts/market/OverlayV1OI.sol:95-120",
+  "why": "Event only; the one-sided draw-down is documented in docs/module-system.md."
+ },
+ {
+  "item_id": "rf934e7-s11",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S11",
+  "title": "fetchPricePoint does not round negative TWAP ticks toward negative infinity (consult does), and stores (micro, macro) in a struct declared (macro, micro)",
+  "where": "contracts/OverlayV1UniswapV3Market.sol:111-113,143-147",
+  "why": "Off by at most one tick; min/max in readPricePoint makes the field swap harmless."
+ },
+ {
+  "item_id": "rf934e7-s12",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S12",
+  "title": "marginBurnRate has no setter; MIN_MARGIN_MAINTENANCE / MAX_MARGIN_MAINTENANCE / MIN_FEE / MAX_FEE are never enforced; `enabled` modifier checks a MARKET role that is never granted (unused)",
+  "where": "contracts/mothership/OverlayV1Mothership.sol:10-14,26; contracts/market/OverlayV1Governance.sol:40",
+  "why": "Dead code / missing bounds; governance trusted."
+ },
+ {
+  "item_id": "rf934e7-s13",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S13",
+  "title": "disburse() is callable by anyone",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:139",
+  "why": "Sends only to feeTo and burns; caller gains nothing. It is however the trigger that turns C-05 into a loss for open positions."
+ },
+ {
+  "item_id": "rf934e7-s14",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S14",
+  "title": "Position._isUnderwater for shorts has the comparison reversed (oi*pf + debt < 2*oi)",
+  "where": "contracts/libraries/Position.sol:82",
+  "why": "isUnderwater is not called anywhere in scope."
+ },
+ {
+  "item_id": "rf934e7-s15",
+  "run": "rf934e7",
+  "list": "seen-low",
+  "id": "C-S15",
+  "title": "Uniswap observe() reverts when macroWindow exceeds the pool's observation history (cardinality), and secondsPerLiquidity does not grow while pool liquidity is 0 (division by zero at line 117)",
+  "where": "contracts/OverlayV1UniswapV3Market.sol:109-117,132",
+  "why": "Either makes update() revert and freezes the market; depends on pool state (cardinality / liquidity) that cannot be checked here. Lead for the harness: mock observe() revert / zero liquidity delta."
+ },
+ {
+  "item_id": "rf934e7-d01",
+  "run": "rf934e7",
+  "list": "dropped",
+  "title": "Impact roller ring buffer search returns wrong roller once all 60 slots are used",
+  "where": "contracts/market/OverlayV1Comptroller.sol:437-516",
+  "reason": "Hand trace with a full sorted buffer terminates on the correct (oldest, oldest+1) pair; impact rollers have no time-0 entry, so the C-06 livelock does not occur there. Not tested on-chain; recorded as C-S09.",
+  "observed": "No wrong behaviour found by trace."
+ },
+ {
+  "item_id": "rf934e7-d02",
+  "run": "rf934e7",
+  "list": "dropped",
+  "title": "Funding rounding lets the last unwinder's OI exceed the remaining __oiLong__/__oiShort__ (underflow in exitOI)",
+  "where": "contracts/libraries/Position.sol:33-43, contracts/market/OverlayV1Market.sol:126-127",
+  "reason": "The last position owns all remaining oiShares, so mulDown/divUp gives <= remaining OI; computeFunding rounds both sides down. No underflow path found.",
+  "observed": "No revert reachable by reasoning; not fuzzed."
+ },
+ {
+  "item_id": "rf934e7-d03",
+  "run": "rf934e7",
+  "list": "dropped",
+  "title": "Attacker profit from C-03 (build + self-liquidate + orphan-share unwind)",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol",
+  "reason": "Victim loss is proven (C-03), but attacker's net profit depends on reward/size ratio and was not shown; claimed as loss/lock for the victim only.",
+  "observed": "carol received > 300 OVL from bob's position; bob's unwind reverted OVLV1:liquidated."
+ },
+ {
+  "item_id": "rc3c110-s01",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S01: liquidate() underflows on pos.cost - value when a profitable position is liquidatable (marginMaintenance * leverage > 1)",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:393,413; Position.sol:166-189",
+  "why": "Proven by test_S_liquidate_underflows_when_value_exceeds_cost (20x, 6%: value 107.8 > cost 92.0, liquidate reverts). Needs a market configured with maxLeverage above 1/marginMaintenance (the repo's own test config is 100x/6%); the effect is that the 'liquidatable' position cannot be liquidated, no loss to others. Root issue is no bound linking maxLeverage to marginMaintenance in setMarketInfo."
+ },
+ {
+  "item_id": "rc3c110-s02",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S02: setMarketInfo accepts maxLeverage at which a new position is below maintenance at entry (spread alone)",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:94-105",
+  "why": "Governor config (README: assume sensible values); no MIN/MAX_MARGIN_MAINTENANCE check is applied either (Mothership.sol:13-14 unused). Enabler for A-04."
+ },
+ {
+  "item_id": "rc3c110-s03",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S03: Position._isUnderwater for shorts is inverted",
+  "where": "contracts/libraries/Position.sol:82",
+  "why": "Returns true when oi*pf + debt < 2*oi, i.e. when the short has positive value. isUnderwater is not called anywhere in scope, so no effect today."
+ },
+ {
+  "item_id": "rc3c110-s04",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S04: fetchPricePoint builds PricePoint(micro, macro, depth) into fields (macroTick, microTick, depth)",
+  "where": "contracts/OverlayV1UniswapV3Market.sol:143-147; OverlayV1PricePoint.sol:14-18",
+  "why": "readPricePoint uses min/max of both ticks, so bid/ask are unaffected. Only the stored field names are wrong."
+ },
+ {
+  "item_id": "rc3c110-s05",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S05: mean ticks in fetchPricePoint are not rounded toward negative infinity",
+  "where": "contracts/OverlayV1UniswapV3Market.sol:111,113,135",
+  "why": "Off by one tick (~0.01%) for negative non-integral means; consult() in the constructor does round. Below the spread."
+ },
+ {
+  "item_id": "rc3c110-s06",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S06: computeFunding emits fundingPaid = (funder - funded)/2, not the amount actually moved",
+  "where": "contracts/market/OverlayV1OI.sol:112",
+  "why": "Only the FundingPaid event value is wrong; oi updates are correct."
+ },
+ {
+  "item_id": "rc3c110-s07",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S07: Mothership.setOVL does not reach collateral/market, which cache ovl as immutable",
+  "where": "contracts/mothership/OverlayV1Mothership.sol:75; OverlayV1OVLCollateral.sol:35,80; OverlayV1Governance.sol:22,50",
+  "why": "Admin action; later initializeCollateral would grant roles on the new token while the collateral still uses the old one."
+ },
+ {
+  "item_id": "rc3c110-s08",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S08: marginBurnRate has no setter",
+  "where": "contracts/mothership/OverlayV1Mothership.sol:26,71",
+  "why": "Fixed at deploy; governance limitation only."
+ },
+ {
+  "item_id": "rc3c110-s09",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S09: disburse() with feeTo == address(0) reverts",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:164; ovl/OverlayToken.sol:323",
+  "why": "Needs governor to set feeTo to zero (adjustGlobalParams has no check)."
+ },
+ {
+  "item_id": "rc3c110-s10",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S10: OverlayV1Market.lock and Governance.enabled modifiers are defined but never used",
+  "where": "contracts/market/OverlayV1Market.sol:19-21; OverlayV1Governance.sol:40-43",
+  "why": "enterOI/exitOI are onlyCollateral; the only re-entry found is through the collateral (A-03), which a market lock would not stop."
+ },
+ {
+  "item_id": "rc3c110-s11",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S11: unwind of an underwater position still adds the exit fee to `fees` and burns the full cost",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:305-311,330-334",
+  "why": "Subcase of A-02 (fee charged on a notional the trader does not get). Covered by the A-02 property."
+ },
+ {
+  "item_id": "rc3c110-s12",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S12: IOverlayV1Market interface declares getBrrrrd() returning one uint, market returns two; brrrrd(), adjustParams(), MAX_FUNDING_COMPOUND() do not exist",
+  "where": "contracts/interfaces/IOverlayV1Market.sol:48,69,94,100",
+  "why": "Not called by in-scope code; integration footgun only."
+ },
+ {
+  "item_id": "rc3c110-s13",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S13: OverlayTokenNew.transferFrom moves tokens before checking allowance",
+  "where": "contracts/ovl/OverlayToken.sol:127-133",
+  "why": "Reverts atomically if allowance is short; ordering only."
+ },
+ {
+  "item_id": "rc3c110-s14",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S14: OverlayTokenNew.decimals() returns uint256 instead of uint8",
+  "where": "contracts/ovl/OverlayToken.sol:23",
+  "why": "ABI-compatible for callers that decode uint8 (value 18 fits); strict ERC20 interface mismatch."
+ },
+ {
+  "item_id": "rc3c110-s15",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S15: OverlayToken (contracts/OverlayToken.sol) gives the deployer MINTER but never BURNER role",
+  "where": "contracts/OverlayToken.sol:13-19",
+  "why": "Legacy token; burn needs an explicit grant. No loss."
+ },
+ {
+  "item_id": "rc3c110-s16",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S16: positions sharing a block are merged across users; one liquidate() liquidates every holder in it",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:168-203,358-415",
+  "why": "By design (shares of a pooled position); noted because it is what makes A-04 hurt third parties."
+ },
+ {
+  "item_id": "rc3c110-s17",
+  "run": "rc3c110",
+  "list": "seen-low",
+  "title": "A-S17: vendored FullMath/TickMath and Balancer FixedPoint/LogExpMath not diffed against upstream",
+  "where": "contracts/libraries/UniswapV3OracleLibrary/*, contracts/libraries/FixedPoint.sol, LogExpMath.sol",
+  "why": "deps.json 'cannot check': missing fact is the upstream source (no deps-docs folder in this run). Ranked low: inputs are bounded TWAP ticks and 1e18 bases below 1."
+ },
+ {
+  "item_id": "rc3c110-d01",
+  "run": "rc3c110",
+  "list": "dropped",
+  "title": "Build in the market deployment block lands in dummy position 0 (market == address(0)), funds stuck",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:168-203",
+  "reason": "did-not-replay. observed: in the deployment block depth is 0, so intake divides by a 0 cap and build reverts with BAL#004 (test_S_build_in_deploy_block_lands_in_position_zero). No funds can reach position 0. sound."
+ },
+ {
+  "item_id": "rc3c110-d02",
+  "run": "rc3c110",
+  "list": "dropped",
+  "title": "Last unwinder underflows market oi because Position._oi rounds up (divUp)",
+  "where": "contracts/libraries/Position.sol:39-41; OverlayV1Market.sol:126-127",
+  "reason": "Reasoned: each unwind recomputes oi from the remaining market oi/shares, and a single holder's oi = ceil(floor(S*T/1e18)*1e18/S) <= T, so the last exit cannot exceed what is left. The A-02 and A-04 tests exit last holders without an oi underflow. sound."
+ },
+ {
+  "item_id": "rc3c110-d03",
+  "run": "rc3c110",
+  "list": "dropped",
+  "title": "Funding can push oi on one side below what positions are owed",
+  "where": "contracts/market/OverlayV1OI.sol:76-122",
+  "reason": "Funding scales __oi__ while shares stay; positions read oi pro rata from shares, so it is conserved within a side. Not tested further; no wrong behaviour seen."
+ },
+ {
+  "item_id": "r735979-s01",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S01",
+  "title": "Roller binarySearch underflows (r = i - 1 at i = 0) when the newest cycloid is 58, the ring has wrapped and the target falls between rollers[59] and rollers[0]",
+  "where": "contracts/market/OverlayV1Comptroller.sol:487-516 (called via scry/scryRollers from _intake and getBrrrrd -> oiCap -> update)",
+  "why": "Real revert path (it would freeze build/unwind/liquidate while it lasts, since every path calls update -> oiCap -> getBrrrrd), but reaching it needs 58 rolls inside one window: brrrrd rolls at most once per brrrrdWindowMicro (86400 s) against a 2592000 s macro window (30 rolls), and impact rolls need 58 distinct block timestamps inside the 600 s impact window (not possible with 12 s blocks). Only reachable with other parameters or on a fast L2. No test written; listed for the chain step."
+ },
+ {
+  "item_id": "r735979-s02",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S02",
+  "title": "Ring buffer of 60 rollers silently drops impact pressure older than the oldest roller still inside the window",
+  "where": "contracts/market/OverlayV1Comptroller.sol:467-478 (scryRollers returns the oldest roller when target <= its time)",
+  "why": "Would let a trader split a large build to dodge impact, but needs > 60 distinct timestamps with builds within impactWindow (600 s); same reachability limit as C-S01 on mainnet."
+ },
+ {
+  "item_id": "r735979-s03",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S03",
+  "title": "Builds in the market's deployment block always revert (depth of the constructor price point is 0, so cap = 0 and intake divides by zero)",
+  "where": "contracts/OverlayV1UniswapV3Market.sol:69-73 (PricePoint(_tick,_tick,0)); OverlayV1Comptroller.sol:203",
+  "why": "Liveness only for one block. It also means the placeholder positions[0] (market = address(0)) cannot be reached through pricePointNext == 0, which I first suspected as a fund-locking path."
+ },
+ {
+  "item_id": "r735979-s04",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S04",
+  "title": "feeBurnRate / marginBurnRate are read at disburse time, not when fees and liquidations accrued",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:139-166",
+  "why": "A governance change re-splits already-accrued fees between burn and feeTo; protocol-internal split only, no user loss."
+ },
+ {
+  "item_id": "r735979-s05",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S05",
+  "title": "marginBurnRate has no setter",
+  "where": "contracts/mothership/OverlayV1Mothership.sol:26, 71",
+  "why": "Set once in the constructor; a missing governance knob, no loss."
+ },
+ {
+  "item_id": "r735979-s06",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S06",
+  "title": "No bounds on governance setters: compoundingPeriod = 0 or brrrrdWindowMicro = 0 makes every update()/exitOI revert (division by zero); setMarketInfo ignores MIN/MAX_MARGIN_MAINTENANCE; MIN_FEE/MAX_FEE unused",
+  "where": "OverlayV1Governance.sol:289-311; OverlayV1OI.sol:57; OverlayV1Comptroller.sol:101-102; OverlayV1OVLCollateral.sol:94-105; OverlayV1Mothership.sol:10-14",
+  "why": "Needs a bad governance value; README tells wardens to assume sensible governance values."
+ },
+ {
+  "item_id": "r735979-s07",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S07",
+  "title": "removeCollateral on a market strands every open position of that manager (exitData/exitOI are onlyCollateral)",
+  "where": "contracts/market/OverlayV1Governance.sol:240-244; OverlayV1Market.sol:91, 122",
+  "why": "Documented admin action; no timelock or wind-down path, but trusted governor."
+ },
+ {
+  "item_id": "r735979-s08",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S08",
+  "title": "disableCollateral also blocks unwind and liquidation of open positions (roles revoked), not only new builds",
+  "where": "contracts/mothership/OverlayV1Mothership.sol:145-153",
+  "why": "Pause semantics trap in-flight funds while disabled; combined with C-04 the trap is permanent from the mothership's side. Folded into claim C-04."
+ },
+ {
+  "item_id": "r735979-s09",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S09",
+  "title": "Market 'enabled' modifier (MARKET role) is defined but never used; mothership never grants MARKET",
+  "where": "contracts/market/OverlayV1Governance.sol:40-43",
+  "why": "Dead code; market activity is enforced only by mothership.marketActive in OverlayV1OVLCollateral.build."
+ },
+ {
+  "item_id": "r735979-s10",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S10",
+  "title": "Mothership.disableMarket blocks builds only; unwind and liquidate on a disabled market keep working",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:225",
+  "why": "Sound for users (exits stay open); recorded as checked."
+ },
+ {
+  "item_id": "r735979-s11",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S11",
+  "title": "Funding when one side is empty: the open side's OI decays by (1-2k)^n and the difference goes to nobody",
+  "where": "contracts/market/OverlayV1OI.sol:100-104",
+  "why": "Design choice (acts as a burn on the lone side); not a state-over-time bug."
+ },
+ {
+  "item_id": "r735979-s12",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S12",
+  "title": "Micro/macro tick TWAPs truncate toward zero instead of rounding to negative infinity (unlike OracleLibraryV2.consult)",
+  "where": "contracts/OverlayV1UniswapV3Market.sol:111-113, 135",
+  "why": "Off by one tick for negative non-exact averages; ~0.01% price error."
+ },
+ {
+  "item_id": "r735979-s13",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S13",
+  "title": "IOverlayV1Mothership declares getGlobalParams, getMarginParams, updateMarket, massUpdateMarkets that OverlayV1Mothership does not implement",
+  "where": "contracts/interfaces/IOverlayV1Mothership.sol:56-86",
+  "why": "No in-scope caller uses them; a call would revert."
+ },
+ {
+  "item_id": "r735979-s14",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S14",
+  "title": "disburse ignores the return value of ovl.transfer",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:164",
+  "why": "OverlayTokenNew.transfer reverts on failure and returns true otherwise; no impact."
+ },
+ {
+  "item_id": "r735979-s15",
+  "run": "r735979",
+  "list": "seen-low",
+  "id": "C-S15",
+  "title": "Unwind charges the fee on notional even when the position is underwater, and the fee is credited to the pot even though the user receives 0",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:304-311",
+  "why": "Value-flow lens; the fee is carved out of collateral that would otherwise be burnt, so it moves value from burn to feeTo. Not tested here; lead for lens A."
+ },
+ {
+  "item_id": "r735979-d01",
+  "run": "r735979",
+  "list": "dropped",
+  "title": "Market liquidity conversion uses ethIs0 taken from the OVL/ETH feed's token order but applies it to the market feed's liquidity and sqrt price",
+  "where": "contracts/OverlayV1UniswapV3Market.sol:50 (ethIs0 from _ovlFeed.token0) and 119-121 (_marketLiquidity from marketFeed)",
+  "reason": "Lead, not tested (value/oracle lens, outside C). If the two pools order ETH differently, depth (and thus the OI cap) is computed with the wrong formula (L*sqrtP vs L/sqrtP), off by a factor of price. Needs a test with token orders differing between pools. observed: nothing run."
+ },
+ {
+  "item_id": "r735979-d02",
+  "run": "r735979",
+  "list": "dropped",
+  "title": "Position.isUnderwater returns the inverted result for shorts",
+  "where": "contracts/libraries/Position.sol:_isUnderwater (short branch: oi*pf + debt < 2*oi)",
+  "reason": "Logic is inverted (underwater should be oi*pf + debt > 2*oi), but no in-scope contract calls isUnderwater (grep finds no caller outside Position.sol), so there is no reachable effect to prove. Keep for anyone integrating the library."
+ },
+ {
+  "item_id": "r735979-d03",
+  "run": "r735979",
+  "list": "dropped",
+  "title": "Build in the deployment block lands in placeholder positions[0] (market = address(0)) and is locked forever",
+  "where": "contracts/collateral/OverlayV1OVLCollateral.sol:168-203 with pricePointNext == 0",
+  "reason": "Disproved by reading: in the deployment block depth() reads the constructor price point whose depth is 0, so oiCap() = 0 and intake() reverts on divDown(_oi, 0) before the placeholder is reached. Recorded as C-S03. observed: not run (forge not available in this sandbox); conclusion from code."
+ },
+ {
+  "item_id": "r735979-d04",
+  "run": "r735979",
+  "list": "dropped",
+  "title": "Underflow in roller binarySearch freezes the market",
+  "where": "contracts/market/OverlayV1Comptroller.sol:513",
+  "reason": "Code path is real but unreachable with the deployed windows (see C-S01); no test written."
+ }
+]

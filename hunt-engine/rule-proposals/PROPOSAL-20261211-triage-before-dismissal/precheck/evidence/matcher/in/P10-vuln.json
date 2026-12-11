@@ -1,0 +1,56 @@
+{
+ "case": "P10-vuln",
+ "key_bug": {
+  "id": "P10",
+  "title": "The owner of RPDX Decaying Bonds is not updated on token transfers",
+  "severity": "Medium",
+  "files": [
+   "contracts/decaying-bonds/RdpxDecayingBonds.sol"
+  ],
+  "contract": "RdpxDecayingBonds",
+  "functions": [
+   "mint",
+   "_beforeTokenTransfer (missing update)",
+   "bonds (public getter)"
+  ],
+  "field": "bonds[bondId].owner",
+  "root_cause": "Each bond NFT stores its owner in the bonds mapping at mint time, but the transfer hook never updates that field, and no other function writes it. After any transfer bonds[id].owner names the previous holder while ownerOf names the new one, so anything that trusts the stored owner acts on a stale value."
+ },
+ "promoted": [
+  {
+   "item_id": "r709d41-s01",
+   "title": "bond()/bondWithDelegate revert after each epoch boundary until someone calls updateFundingPaymentPointer",
+   "where": "RdpxV2Core.sol:1192-1194 calculateBondCost (nextFundingPaymentTimestamp() - block.timestamp before purchase() advances the pointer)",
+   "harm": "With the funding pointer not yet advanced, a bond at the exact epoch-boundary second is quoted a zero premium (pays 7.45 WETH) while purchase() charges a full-epoch premium (0.6125 WETH on a 10 ETH bond) out of the core's WETH reserve.",
+   "test_name": "test_boundarySecondPremiumPaidByCore"
+  },
+  {
+   "item_id": "r3f8c32-s06",
+   "title": "removeAssetFromtokenReserves does not swap reserveTokens, leaving the symbol list wrong after a removal",
+   "where": "RdpxV2Core.sol:270-290",
+   "harm": "Because reserveTokens is not kept in step with reserveAsset, a second removal points the moved asset's reservesIndex out of range: the listed reserve can no longer be queried, removed or re-added by its symbol, and removing an already-removed symbol deletes it instead (stated remove-by-symbol behaviour broken).",
+   "test_name": "test_removeAssetCorruptsIndex"
+  },
+  {
+   "item_id": "r1f0127-s02",
+   "title": "A-S02: _curveSwap minOut uses getDpxEthPrice for ETH->dpxETH and getEthPrice for dpxETH->ETH (inverted)",
+   "where": "contracts/core/RdpxV2Core.sol:545-551",
+   "harm": "With minOut=0 the computed slippage floor uses the inverse price (9.45 vs fair 10.53 dpxETH for 10 ETH at 0.95), so lowerDepeg/upperDepeg accept a swap about 9.7% below fair value although slippageTolerance is 0.5%, losing core reserves to a sandwich.",
+   "test_name": "test_curveSwapMinOutInverted"
+  },
+  {
+   "item_id": "r709d41-s04",
+   "title": "updateFundingDuration changes nextFundingPaymentTimestamp retroactively (genesis + pointer * duration)",
+   "where": "PerpetualAtlanticVault.sol updateFundingDuration / nextFundingPaymentTimestamp",
+   "harm": "Shortening fundingDuration mid-epoch moves the epoch end back retroactively, so 0.525 of 0.6125 WETH of paid funding (6/7) never streams to LPs and stays in the vault, even after the duration is restored.",
+   "test_name": "test_shortenDurationStrandsFunding"
+  },
+  {
+   "item_id": "r80f7c8-s01",
+   "title": "Shortening fundingDuration mid-epoch leaves the unpaid part of the epoch premium in the vault for good",
+   "where": "contracts/perp-vault/PerpetualAtlanticVault.sol:237-241, 462-496",
+   "harm": "Shortening fundingDuration mid-epoch leaves 6/7 of the epoch's paid funding (0.525 of 0.6125 WETH) in the vault for good instead of reaching the LPs.",
+   "test_name": "test_shortenDurationStrandsFunding"
+  }
+ ]
+}

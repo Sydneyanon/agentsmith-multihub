@@ -1,0 +1,166 @@
+{
+ "case": "P01-vuln",
+ "key_bug": {
+  "id": "P01",
+  "title": "_writeCheckpoint does not write to storage on same block",
+  "severity": "High",
+  "files": [
+   "contracts/vote-escrow/VoteEscrowDelegation.sol"
+  ],
+  "contract": "VoteEscrowDelegation",
+  "functions": [
+   "_writeCheckpoint (reached from delegate, removeDelegation, _transferFrom)"
+  ],
+  "field": "checkpoints[toTokenId][nCheckpoints - 1].delegatedTokenIds",
+  "root_cause": "When a second checkpoint write for the same token happens in the same block, _writeCheckpoint loads the latest checkpoint into a memory variable and assigns the new delegated-token array to that copy. The copy is discarded at function end, so storage keeps the array from the first write of that block. Any later read of the checkpoint (vote counting, further delegate/remove calls) sees the stale array, which lets delegation and removal in one block diverge (a removal can be lost and voting power multiplied)."
+ },
+ "promoted": [
+  {
+   "item_id": "r2c9c4d-s14",
+   "title": "C-S14: staker rewards of a veNFT are lost if it is withdrawn or merged before claiming (ownerOf becomes 0, transfer to 0 reverts)",
+   "where": "RewardDistributor.sol:177-209; VoteEscrowCore.sol:893-908,1006-1033",
+   "harm": "A user who merges or withdraws before claiming permanently loses that veNFT's earned staker GOL and WETH, which stay stuck in the distributor.",
+   "test_name": "test_staker_rewards_lost_after_merge_or_withdraw"
+  },
+  {
+   "item_id": "rbdab37-s01",
+   "title": "A-S01: traderRewards / exchangeRewards views always revert when epoch 0 had no fee",
+   "where": "contracts/rewards/RewardDistributor.sol:254-280",
+   "harm": "traderRewards and exchangeRewards always revert once epoch 0 had no fee, which is the normal launch case, so the stated reward views are permanently unusable.",
+   "test_name": "test_views_revert_when_epoch0_has_no_fee"
+  },
+  {
+   "item_id": "rc0d97a-s11",
+   "title": "GolomTrader excess ETH from A-02 and A-09 has no sweep; also fallback() accepts arbitrary ETH",
+   "where": "GolomTrader.sol:459-461",
+   "harm": "ETH sent above the price in fillAsk is not refunded and GolomTrader has no withdrawal path, so the buyer's excess is permanently stuck.",
+   "test_name": "test_fillAsk_excess_eth_stuck_in_trader"
+  },
+  {
+   "item_id": "r2c9c4d-s01",
+   "title": "C-S01: delegate() never removes the token from its previous delegatee's list (double counting of votes)",
+   "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:71-89",
+   "harm": "One veNFT's votes are counted for every delegatee it was ever delegated to, so governance votes can be inflated past the total ve supply.",
+   "test_name": "test_redelegation_double_counts"
+  },
+  {
+   "item_id": "r2c9c4d-s17",
+   "title": "C-S17: fillAsk accepts msg.value > required and keeps the excess in GolomTrader (no refund)",
+   "where": "contracts/core/GolomTrader.sol:217",
+   "harm": "Overpaid ETH in fillAsk is kept by GolomTrader with no refund or sweep, so the buyer's funds are permanently stuck.",
+   "test_name": "test_fillAsk_excess_eth_stuck_in_trader"
+  },
+  {
+   "item_id": "r8ad3f3-s10",
+   "title": "fillAsk keeps any msg.value above totalAmt*amount + p.paymentAmt in GolomTrader with no refund or sweep",
+   "where": "contracts/core/GolomTrader.sol:217",
+   "harm": "Excess msg.value in fillAsk is permanently stuck in GolomTrader, which has no refund or sweep.",
+   "test_name": "test_fillAsk_excess_eth_stuck_in_trader"
+  },
+  {
+   "item_id": "r2c9c4d-s02",
+   "title": "C-S02: delegate() pushes into the LATEST stored checkpoint array in place, rewriting history (getPriorVotes for past blocks changes retroactively)",
+   "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:79-81",
+   "harm": "A delegation made after a snapshot block is pushed into the older checkpoint in place, so getPriorVotes at a past block (for example a proposal startBlock) grows after the fact and the Governor counts votes that did not exist at the snapshot.",
+   "test_name": "test_delegate_rewrites_past_checkpoint"
+  },
+  {
+   "item_id": "r8ad3f3-s04",
+   "title": "Approved operator cannot withdraw or merge: _burn calls _removeTokenFrom(msg.sender, id), which requires msg.sender to be the owner",
+   "where": "contracts/vote-escrow/VoteEscrowCore.sol:1226-1236, :1006-1007",
+   "harm": "Approved and approved-for-all operators, whom withdraw/merge explicitly authorise, always revert, so the stated operator access is broken.",
+   "test_name": "test_approved_operator_cannot_withdraw_or_merge"
+  },
+  {
+   "item_id": "rc0d97a-s03",
+   "title": "traderClaim/exchangeClaim and traderRewards/exchangeRewards divide by epochTotalFee[e]; an epoch with no fees (e.g. epoch 0 with no pre-start trades) reverts the whole call, view functions revert for everyone",
+   "where": "RewardDistributor.sol:148,162,262,277",
+   "harm": "In a normal launch (no trades before startTime) epochTotalFee[0] is 0, so traderRewards and exchangeRewards revert for every address forever, which breaks the documented 'unclaimed rewards' functions.",
+   "test_name": "test_views_revert_when_epoch0_has_no_fee"
+  },
+  {
+   "item_id": "rc0d97a-s02",
+   "title": "ETH fees of an epoch in which ve voting power is 0 (no locks, or all expired) are unclaimable: division by totalSupplyAt == 0",
+   "where": "RewardDistributor.sol:192,198,203",
+   "harm": "In an epoch whose ve voting power at epochBeginTime is 0 (here: all locks expired but GOL still in ve), the wrapped ETH fees and the minted rewardStaker GOL are permanently stuck because every multiStakerClaim for that epoch divides by zero and no other function can move them.",
+   "test_name": "test_epoch_with_zero_voting_power_strands_fees"
+  },
+  {
+   "item_id": "rc0d97a-s01",
+   "title": "Staker rewards of a withdrawn or merged veNFT are lost: multiStakerClaim pays ownerOf(id), which is address(0) after _burn, and GOL transfer to 0 reverts",
+   "where": "RewardDistributor.sol:177,208-209; VoteEscrowCore.sol:906,1026",
+   "harm": "After a normal merge or withdraw, the burned veNFT's unclaimed staker GOL and WETH for past epochs can never be claimed (ownerOf is 0, GOL transfer to 0 reverts), so the owner loses them and they stay stuck in RewardDistributor.",
+   "test_name": "test_staker_rewards_lost_after_merge_or_withdraw"
+  },
+  {
+   "item_id": "rbdab37-s04",
+   "title": "A-S04: delegate() does not remove the token from its previous delegatee and allows repeated delegation of the same token (double counting); removeDelegation edits the token's own checkpoint, not the delegatee's",
+   "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:71-89,210-216",
+   "harm": "Re-delegation counts one veNFT for several delegatees, and removeDelegation cannot remove it from the delegatee (test_removeDelegation_cannot_undo), so governance votes are inflated and cannot be corrected.",
+   "test_name": "test_redelegation_double_counts"
+  },
+  {
+   "item_id": "r8ad3f3-d01",
+   "title": "Re-delegation does not remove the token from the previous delegatee's checkpoint (double counting of votes)",
+   "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:71-89",
+   "harm": "A re-delegated veNFT keeps voting through every earlier delegatee, so governance votes exceed the real ve supply.",
+   "test_name": "test_redelegation_double_counts"
+  },
+  {
+   "item_id": "r8ad3f3-d06",
+   "title": "Changing distributor while ETH fees of the current epoch sit in the old RewardDistributor",
+   "where": "GolomTrader.sol:444-457",
+   "harm": "After the timelocked distributor upgrade, the old distributor's current epoch can never close, so traders' already-minted rewardTrader/rewardExchange GOL and that epoch's ETH fees cannot be claimed (claims need epoch < current epoch, and the old contract can no longer mint to roll over).",
+   "test_name": "test_distributor_change_strands_inflight_epoch"
+  },
+  {
+   "item_id": "r2c9c4d-s13",
+   "title": "C-S13: epochs where ve.totalSupplyAt(epochBeginTime) == 0 make multiStakerClaim divide by zero; that epoch's wrapped ETH is unclaimable",
+   "where": "RewardDistributor.sol:195-203",
+   "harm": "The WETH fees and the staker GOL of an epoch with zero ve voting power are permanently stuck in RewardDistributor (every claim divides by zero, and there is no sweep).",
+   "test_name": "test_epoch_with_zero_voting_power_strands_fees"
+  },
+  {
+   "item_id": "r8ad3f3-s02",
+   "title": "traderRewards / exchangeRewards views revert (division by zero) whenever any past epoch has epochTotalFee == 0, which is epoch 0 in a normal launch",
+   "where": "contracts/rewards/RewardDistributor.sol:258-263, :273-278",
+   "harm": "traderRewards and exchangeRewards revert for everyone in a normal launch, so the stated reward views are broken for good.",
+   "test_name": "test_views_revert_when_epoch0_has_no_fee"
+  },
+  {
+   "item_id": "rc0d97a-d01",
+   "title": "delegate() never removes the token from its previous delegatee's list, so one veNFT could be counted for several delegatees (double voting)",
+   "where": "VoteEscrowDelegation.sol:71-89",
+   "harm": "Re-delegating a veNFT leaves it in the earlier delegatee's list, so its voting power is counted for several delegatees (getPriorVotes sum exceeds totalSupplyAt), letting one lock vote many times in governance.",
+   "test_name": "test_redelegation_double_counts"
+  },
+  {
+   "item_id": "rc0d97a-s10",
+   "title": "Approved operator (getApproved) cannot withdraw or merge: _burn calls approve() which needs owner/operator, and _removeTokenFrom(msg.sender) asserts msg.sender is owner",
+   "where": "VoteEscrowCore.sol:1226-1234",
+   "harm": "withdraw and merge explicitly authorise approved and approved-for-all callers (_isApprovedOrOwner, 'caller is not owner nor approved'), but they always revert for them, so a contract or operator that manages a user's veNFT can never withdraw or merge it.",
+   "test_name": "test_approved_operator_cannot_withdraw_or_merge"
+  },
+  {
+   "item_id": "r8ad3f3-d02",
+   "title": "delegate pushes into the latest historical checkpoint's storage array, rewriting past vote history",
+   "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:79-81",
+   "harm": "Delegations made after a snapshot are written into the older checkpoint, so getPriorVotes for past blocks (which the Governor uses at startBlock) is inflated retroactively.",
+   "test_name": "test_delegate_rewrites_past_checkpoint"
+  },
+  {
+   "item_id": "r2c9c4d-s11",
+   "title": "C-S11: traderRewards/exchangeRewards/stakerRewards views divide by epochTotalFee[index]/totalSupplyAt for every index, so they revert when epoch 0 had no fees (no pre-start trades) or VE supply was 0",
+   "where": "RewardDistributor.sol:215-280",
+   "harm": "traderRewards and exchangeRewards revert for every address permanently in a normal launch, so the reward-reporting functions never work.",
+   "test_name": "test_views_revert_when_epoch0_has_no_fee"
+  },
+  {
+   "item_id": "r2c9c4d-s04",
+   "title": "C-S04: removeDelegation removes tokenId from its OWN checkpoint list, not from its delegatee's list; delegation can never be undone",
+   "where": "contracts/vote-escrow/VoteEscrowDelegation.sol:210-216",
+   "harm": "removeDelegation either underflows or edits the token's own list, so the delegatee keeps counting the token's votes and the stated 'Remove delegation' behaviour never works.",
+   "test_name": "test_removeDelegation_cannot_undo"
+  }
+ ]
+}

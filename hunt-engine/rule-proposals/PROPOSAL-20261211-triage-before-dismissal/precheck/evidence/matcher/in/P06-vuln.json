@@ -1,0 +1,112 @@
+{
+ "case": "P06-vuln",
+ "key_bug": {
+  "id": "P06",
+  "title": "Unstaking does not update the mapping sETHUserClaimForKnot",
+  "severity": "High",
+  "files": [
+   "contracts/syndicate/Syndicate.sol"
+  ],
+  "contract": "Syndicate",
+  "functions": [
+   "unstake",
+   "_claimAsStaker",
+   "calculateUnclaimedFreeFloatingETHShare (reader)"
+  ],
+  "field": "sETHUserClaimForKnot[_blsPubKey][user]",
+  "root_cause": "sETHUserClaimForKnot is the per-user claimed baseline that must equal accumulatedPerShare times the current staked balance. unstake first settles via _claimAsStaker (which sets the baseline from the old balance) and then lowers sETHStakedBalanceForKnot, but never recomputes the baseline. Later claim math subtracts a baseline sized for the larger balance, so the user under-claims or the subtraction underflows."
+ },
+ "promoted": [
+  {
+   "item_id": "rf6f01f-s03",
+   "title": "A-S03: Syndicate.stake overwrites sETHUserClaimForKnot with the new amount's share instead of the total stake's share",
+   "where": "contracts/syndicate/Syndicate.sol stake: sETHUserClaimForKnot[_blsPubKey][_onBehalfOf] = (_sETHAmount * acc) / PRECISION",
+   "harm": "A staker who stakes 6 sETH, claims 1 ETH, then stakes 6 more can claim the same 1 ETH again with no new rewards, which leaves the collateralized owner unpaid.",
+   "test_name": "test_stakeOverwriteDoubleClaim"
+  },
+  {
+   "item_id": "rf6f01f-d02",
+   "title": "Collateralized SLOT accounting in Syndicate when knots deregister (per-knot division by numberOfRegisteredKnots)",
+   "where": "contracts/syndicate/Syndicate.sol updateAccruedETHPerShares / _updateCollateralizedSlotOwnersLiabilitySnapshot",
+   "harm": "When a knot leaves through the permissionless isActive path, numberOfRegisteredKnots and totalFreeFloatingShares drop before pending ETH is processed. Of 4 ETH earned while both knots were registered, knot one's owner and stakers get nothing and knot two's get all of it (2.5/2.5 vs 0.5/0.5 instead of 1.5 each).",
+   "test_name": "test_isActivePathMisallocatesPendingETH"
+  },
+  {
+   "item_id": "r845033-s05",
+   "title": "C-S05: GiantMevAndFeesPool.previewAccumulatedETH overwrites 'accumulated' in its loop (= instead of +=)",
+   "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:91",
+   "harm": "previewAccumulatedETH counts only the last vault: it reports 0.5 ETH where 1 ETH is actually claimable across two vaults.",
+   "test_name": "test_previewAccumulatedETHIgnoresAllButLastVault"
+  },
+  {
+   "item_id": "r845033-d04",
+   "title": "C-D04: Syndicate.unstakeSyndicateSharesForRageQuit path underflow (C-09 shape for the vault)",
+   "where": "contracts/liquid-staking/StakingFundsVault.sol:353-369",
+   "harm": "After a partial unstake on a de-registered knot, the claim debt stays at the old full-stake value and the index is frozen, so every later unstake underflows and the remaining sETH is locked in the syndicate for good.",
+   "test_name": "test_partialUnstakeOnDeregisteredKnotLocksSETH"
+  },
+  {
+   "item_id": "rbe5b44-s03",
+   "title": "GiantMevAndFeesPool.previewAccumulatedETH overwrites `accumulated =` inside the loop instead of `+=`, so the preview ignores every vault but the last",
+   "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:90-96",
+   "harm": "The preview ignores every vault but the last (0.5 ETH previewed vs 1 ETH claimable).",
+   "test_name": "test_previewAccumulatedETHIgnoresAllButLastVault"
+  },
+  {
+   "item_id": "r1be2bc-s09",
+   "title": "A-S09: Syndicate de-registered knot with lastAccumulatedETHPerFreeFloatingShare snapshot == 0 falls back to the live global accumulator",
+   "where": "contracts/syndicate/Syndicate.sol:618, 630-637",
+   "harm": "When a knot is de-registered before any free-floating accrual, its snapshot is 0, so its staker keeps claiming from the live index: here 5 ETH that belonged to the other knot's stakers, which leaves the remaining knot's collateralized owner unable to claim.",
+   "test_name": "test_zeroSnapshotDeregisteredKnotOverClaims"
+  },
+  {
+   "item_id": "r1be2bc-d01",
+   "title": "D-01: De-registered knot stakers over-claim via zero snapshot fallback (A-S09)",
+   "where": "contracts/syndicate/Syndicate.sol:618,630-637",
+   "harm": "A staker on a knot de-registered while the snapshot is 0 over-claims from the live accumulator (5 ETH here), leaving the syndicate insolvent towards the remaining collateralized owner.",
+   "test_name": "test_zeroSnapshotDeregisteredKnotOverClaims"
+  },
+  {
+   "item_id": "r1be2bc-s01",
+   "title": "A-S01: GiantMevAndFeesPool.previewAccumulatedETH overwrites `accumulated` in the loop instead of summing",
+   "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol:89-95",
+   "harm": "With LP in two LSDN staking funds vaults, previewAccumulatedETH reports 0.5 ETH while claimRewards then pays 1 ETH, so the function does not do what its NatSpec says (preview total ETH accumulated).",
+   "test_name": "test_previewAccumulatedETHIgnoresAllButLastVault"
+  },
+  {
+   "item_id": "rf6f01f-s04",
+   "title": "A-S04: Syndicate.unstake reduces sETHStakedBalanceForKnot but does not reset sETHUserClaimForKnot",
+   "where": "contracts/syndicate/Syndicate.sol unstake",
+   "harm": "Unstaking 6 of 12 sETH keeps the claim debt for 12. The staker then gets 0.5 ETH of the 1 ETH it later earns (0.5 ETH stranded), claims revert in between, and on a de-registered knot the rest of the stake is locked forever (test_partialUnstakeOnDeregisteredKnotLocksSETH).",
+   "test_name": "test_partialUnstakeLosesRewards"
+  },
+  {
+   "item_id": "r845033-s12",
+   "title": "C-S12: Syndicate.stake lets anyone stake on behalf of any address (_onBehalfOf) and so reset that address's claim debt (C-08 mechanism)",
+   "where": "contracts/syndicate/Syndicate.sol:203,228",
+   "harm": "A 1 gwei stake on behalf of an existing staker overwrites its claim debt, so it re-claims about 1 ETH already paid, and the collateralized owner can no longer be paid.",
+   "test_name": "test_stakeOnBehalfResetsDebt"
+  },
+  {
+   "item_id": "rf6f01f-s08",
+   "title": "A-S08: StakingFundsVault.afterTokenTransfer resets claimed only for `_to`, not for `_from`",
+   "where": "contracts/liquid-staking/StakingFundsVault.sol afterTokenTransfer; GiantMevAndFeesPool.afterTokenTransfer",
+   "harm": "After sending 2 of 4 LP, the sender's claimed stays at its old full-balance value. Its next claim reverts, and later it receives 0.3 ETH instead of the 0.8 ETH it earned on its remaining 2 LP, with 0.5 ETH stuck in the vault.",
+   "test_name": "test_afterTransferFromNotReset"
+  },
+  {
+   "item_id": "rbe5b44-s04",
+   "title": "Syndicate.stake sets sETHUserClaimForKnot = amount*acc (overwrites, ignoring the existing stake) and unstake never lowers sETHUserClaimForKnot",
+   "where": "contracts/syndicate/Syndicate.sol:228, 268-273",
+   "harm": "Stake overwrites the claim debt, so rewards can be claimed twice and the collateralized owner goes unpaid. Unstake keeps the stale debt, so rewards are lost and the remaining stake can be locked (test_partialUnstakeLosesRewards, test_partialUnstakeOnDeregisteredKnotLocksSETH).",
+   "test_name": "test_stakeOverwriteDoubleClaim"
+  },
+  {
+   "item_id": "rf6f01f-s02",
+   "title": "A-S02: previewAccumulatedETH in GiantMevAndFeesPool overwrites `accumulated` instead of summing across vaults",
+   "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol previewAccumulatedETH loop (`accumulated = ...`)",
+   "harm": "previewAccumulatedETH under-reports across several vaults (0.5 ETH previewed, 1 ETH claimable).",
+   "test_name": "test_previewAccumulatedETHIgnoresAllButLastVault"
+  }
+ ]
+}

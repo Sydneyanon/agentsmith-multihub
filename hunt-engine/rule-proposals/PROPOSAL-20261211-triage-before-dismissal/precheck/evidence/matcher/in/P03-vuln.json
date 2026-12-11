@@ -1,0 +1,79 @@
+{
+ "case": "P03-vuln",
+ "key_bug": {
+  "id": "P03",
+  "title": "Position not deleted after debt paid",
+  "severity": "Medium",
+  "files": [
+   "src/LienToken.sol",
+   "src/ClearingHouse.sol"
+  ],
+  "contract": "LienToken (state lives in ClearingHouse)",
+  "functions": [
+   "LienToken._paymentAH",
+   "LienToken._payDebt",
+   "LienToken.payDebtViaClearingHouse",
+   "ClearingHouse._execute (caller)"
+  ],
+  "field": "ClearingHouse storage s.auctionStack.stack[position]",
+  "root_cause": "ClearingHouse keeps the auction stack in its own storage and passes it to LienToken.payDebtViaClearingHouse, where it arrives as a memory array. After a lien is paid, _paymentAH runs delete stack[position] on that memory array, which has no effect on ClearingHouse storage. The paid position therefore stays in the stored auction stack, and anything that later reads the stored stack still sees the settled lien."
+ },
+ "promoted": [
+  {
+   "item_id": "rdcd490-s08",
+   "title": "C-S08: A partial payment on a bought-out PublicVault lien (C-01 state) wraps the vault slope",
+   "where": "src/PublicVault.sol:523, 565",
+   "harm": "After a buyout into a PublicVault (slope not raised), a 1 ether partial payment wraps the uint48 slope to 281451194366669 wei/s. totalAssets then grows by 24.3 ETH a day with no backing, so share prices are wrong (a 10 ETH deposit previews fewer than 9 shares).",
+   "test_name": "testBuyoutPartialPaymentWrapsSlope"
+  },
+  {
+   "item_id": "rdcd490-d02",
+   "title": "LPs exit before a non-boundary liquidation loss is booked",
+   "where": "src/PublicVault.sol:314-333, src/LienToken.sol:632-656",
+   "harm": "A lien was liquidated exactly maxAuctionWindow before the epoch end (not 'near boundary'), so its no-bid auction ends at the epoch end. processEpoch ran in that same second on the stale, inflated yIntercept, before liquidatorNFTClaim could book the 20 ETH loss. The exiting LP took 50.45 ETH and the remaining LP was left with 29.55 ETH, where a fair split is 40/40.",
+   "test_name": "testExitBeforeNoBidLossBooked"
+  },
+  {
+   "item_id": "ra8ecfc-s05",
+   "title": "transferWithdrawReserve drains the current epoch's WithdrawProxy (auction proceeds) into the previous proxy once the epoch is over",
+   "where": "src/PublicVault.sol:391-410",
+   "harm": "transferWithdrawReserve drained 52.88 ETH of epoch-1 auction proceeds from the epoch-1 WithdrawProxy into the epoch-0 proxy. That reserve was already removed from yIntercept at processEpoch 0, yet the epoch-1 proxy's claim booked the drained amount as a loss again via decreaseYIntercept. The remaining LP owns all 53.26 ETH of vault cash but the book shows 0.39 ETH, so their shares are worth 0.39 ETH.",
+   "test_name": "testDrainDoubleCountsLoss"
+  },
+  {
+   "item_id": "ra8ecfc-s07",
+   "title": "Router.canLiquidate lets the CollateralToken owner liquidate a healthy lien at any time",
+   "where": "src/AstariaRouter.sol:612-619",
+   "harm": "The borrower liquidated their own healthy 50 ETH lien right away, took the 13% liquidator fee and bought the NFT back from a second address for 50.07 ETH. The borrower side ends with the NFT and +6.44 ETH, and the vault books a 6.44 ETH principal loss (totalAssets 93.56 of 100) on a loan that was never in default.",
+   "test_name": "testOwnerLiquidatesHealthyLienAndUnderpays"
+  },
+  {
+   "item_id": "ra28053-s01",
+   "title": "Strategist fee charged on all accrued interest at every payment, regardless of how much was actually paid",
+   "where": "src/LienToken.sol:815-823 (beforePayment gets amount = stack.point.amount, the principal, not the payment); src/PublicVault.sol:597-609",
+   "harm": "A 1-wei payment makes beforePayment charge the strategist fee on all accrued interest. When the loan then defaults with no bid, the strategist keeps about 0.029 ETH of value taken from the LP for interest that was never paid.",
+   "test_name": "testStrategistFeeOnUnpaidInterest"
+  },
+  {
+   "item_id": "ra28053-s08",
+   "title": "WithdrawProxy.claim is 1-unit donation griefable for non-18-decimal assets",
+   "where": "src/WithdrawProxy.sol:264-277",
+   "harm": "In a 6-decimal vault with a no-bid boundary liquidation, a 1-unit donation to the WithdrawProxy makes claim() revert, because withdrawRatio (1e18-based) is scaled by 10**6, transferAmount exceeds the balance and the transfer fails. Every later processEpoch then reverts, freezing the vault's epochs and LP exits.",
+   "test_name": "testSixDecimalClaimDonationBricks"
+  },
+  {
+   "item_id": "r585f70-s08",
+   "title": "A-S08: Strategist fee computed on the full accrued interest at each payment, even a partial payment",
+   "where": "src/LienToken.sol _payment (BeforePaymentParams.amount = stack.point.amount), src/PublicVault.sol _handleStrategistInterestReward",
+   "harm": "A 1-wei makePayment (anyone, e.g. the strategist) mints fee shares on all accrued interest (0.0367e18 shares at 10% fee). The loan then defaults with no bid, so the vault never receives that interest, yet the strategist keeps about 0.029 ETH of the LP's 40 ETH.",
+   "test_name": "testStrategistFeeOnUnpaidInterest"
+  },
+  {
+   "item_id": "r585f70-s10",
+   "title": "A-S10: VaultImplementation.buyoutLien in a PublicVault does not run _beforeCommitToLien (transferWithdrawReserve / processEpoch) and spends balance that may be owed as withdrawReserve",
+   "where": "src/VaultImplementation.sol buyoutLien (balance check against ERC20.balanceOf(this))",
+   "harm": "After processEpoch set a 50 ETH withdrawReserve, buyoutLien (no _beforeCommitToLien/transferWithdrawReserve) lent out the vault's cash. The withdrawing LP's proxy received only 36.15 ETH, about 13.8 ETH of the reserve stays unpaid and lent out, and processEpoch reverts WITHDRAW_RESERVE_NOT_ZERO until that loan is repaid.",
+   "test_name": "testBuyoutSpendsWithdrawReserve"
+  }
+ ]
+}
