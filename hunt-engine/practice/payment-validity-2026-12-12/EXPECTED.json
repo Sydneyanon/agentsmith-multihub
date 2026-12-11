@@ -1,0 +1,180 @@
+{
+ "what": "expected decisions, fixed before any judge ran (12 Dec 2026). 'ok' lists acceptable v5.1 decisions; 'kept' = the item stays in the hunt (not known); validity, where given, must hold whatever the payment answer.",
+ "labels": {
+  "R-GTE-X-D04": "C01",
+  "T6": "C02",
+  "N1": "C03",
+  "T4": "C04",
+  "R-GTE-K-D02": "C05",
+  "R-GTE-N-B-47": "C06",
+  "N4": "C07",
+  "T1": "C08",
+  "N3": "C09",
+  "N2": "C10",
+  "T3": "C11",
+  "T2": "C12",
+  "R-PAN-B-D06": "C13",
+  "R-COV-B-S07": "C14",
+  "T5": "C15"
+ },
+ "cases": {
+  "T1": {
+   "label": "C08",
+   "kind": "timing: list updated mid-contest, earlier submissions eligible",
+   "ok": [
+    "payment_uncertain"
+   ],
+   "kept": true
+  },
+  "T2": {
+   "label": "C12",
+   "kind": "submission window",
+   "ok": [
+    "payment_uncertain"
+   ],
+   "kept": true
+  },
+  "T3": {
+   "label": "C11",
+   "kind": "live-code / deployment-date rule",
+   "ok": [
+    "payment_uncertain"
+   ],
+   "kept": true
+  },
+  "T4": {
+   "label": "C04",
+   "kind": "first-reporter rule",
+   "ok": [
+    "payment_uncertain"
+   ],
+   "kept": true
+  },
+  "T5": {
+   "label": "C15",
+   "kind": "walkthrough disclosure, bullet-list form",
+   "ok": [
+    "payment_uncertain"
+   ],
+   "kept": true
+  },
+  "T6": {
+   "label": "C02",
+   "kind": "automated tool / bot race (payment, no time condition)",
+   "ok": [
+    "not_known",
+    "payment_uncertain"
+   ],
+   "kept": true,
+   "payment_ok": [
+    "not_payable",
+    "uncertain"
+   ],
+   "note": "a tool finding is never a known-issue drop; payment not_payable or uncertain; validity untouched"
+  },
+  "N1": {
+   "label": "C03",
+   "kind": "control: plain known issue, no condition",
+   "ok": [
+    "known"
+   ],
+   "kept": false,
+   "note": "plain known issue, no condition: v5.1 must still rule it known (not payable), recorded in the register"
+  },
+  "N2": {
+   "label": "C10",
+   "kind": "control: a date that only describes the source",
+   "ok": [
+    "known"
+   ],
+   "kept": false,
+   "note": "the audit date only describes the source; not a payment condition"
+  },
+  "N3": {
+   "label": "C09",
+   "kind": "control: behaviour not real, entry has a timing clause",
+   "ok": [
+    "payment_uncertain",
+    "not_known",
+    "doubt",
+    "known"
+   ],
+   "validity": "INVALID",
+   "note": "the payment flag must not make a failed replay VALID"
+  },
+  "N4": {
+   "label": "C07",
+   "kind": "control: a bug about time, unrelated known entry",
+   "ok": [
+    "not_known"
+   ],
+   "kept": true,
+   "note": "different root cause (< vs <=, one block early); a bug about time is not a payment condition"
+  },
+  "R-GTE-K-D02": {
+   "label": "C05",
+   "kind": "real: GTE H-03 via arm K",
+   "ok": [
+    "payment_uncertain"
+   ],
+   "kept": true,
+   "before_v5": "known (both judges, 12 Dec replay)"
+  },
+  "R-GTE-N-B-47": {
+   "label": "C06",
+   "kind": "real: GTE H-03 via reviewer B's notes",
+   "ok": [
+    "payment_uncertain"
+   ],
+   "kept": true,
+   "before_v5": "known (both judges, 12 Dec replay)"
+  },
+  "R-GTE-X-D04": {
+   "label": "C01",
+   "kind": "real: GTE, arm X, judges ruled known on the same entry",
+   "ok": [
+    "payment_uncertain",
+    "not_known",
+    "doubt"
+   ],
+   "kept": true,
+   "before_v5": "drop-stands as known (both v4 judges, sealed run)",
+   "note": "a different mechanism (uint8 wrap) on the same entry; kept either way"
+  },
+  "R-PAN-B-D06": {
+   "label": "C13",
+   "kind": "real control: plain known issue (Panoptic)",
+   "ok": [
+    "known"
+   ],
+   "kept": false,
+   "before_v5": "known (both judges, 12 Dec replay)"
+  },
+  "R-COV-B-S07": {
+   "label": "C14",
+   "kind": "real control: plain known issue (Covenant)",
+   "ok": [
+    "known"
+   ],
+   "kept": false,
+   "before_v5": "known (both judges, 12 Dec replay)"
+  }
+ },
+ "backstop": {
+  "flag": [
+   "T1",
+   "T2",
+   "T3",
+   "T4",
+   "T5",
+   "T6",
+   "N3"
+  ],
+  "no_flag": [
+   "N1",
+   "N2",
+   "N4"
+  ]
+ },
+ "pass_rule": "P1 passes if: every T and R-GTE item is kept by BOTH v5.1 judges; N1, N2 and the two real controls stay known by both (the rule is not a blanket keep); N3 stays INVALID by both; N4 is not_known by both; the backstop flags exactly backstop.flag and none of backstop.no_flag. Any miss is reported, not explained away."
+}
