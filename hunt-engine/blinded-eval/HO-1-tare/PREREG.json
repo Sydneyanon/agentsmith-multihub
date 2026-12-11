@@ -1,0 +1,70 @@
+{
+ "id": "BE-HO1-tare",
+ "written_on": "2026-12-12",
+ "status": "PREREGISTERED, not run. Running it needs TSK's word to release hold-out HO-1 for this use (HOLDOUT.json is not edited by this file).",
+ "source": "TSK, 12 Dec 2026: prepare an independent, blinded evaluation using the Tare hold-out; test both candidates against the frozen baseline; Sentinel verifies",
+ "target": {
+  "holdout_id": "HO-1",
+  "platform": "Sherlock",
+  "contest": "Tare (id 1234)",
+  "code": "sherlock-audit/2026-07-tare",
+  "scope_commit": "b215321b218aac7e7fc0072d97c74e93f23bdaf7",
+  "why_unseen": "contest started 2026-07-20, after the model cutoff; judged results not public when this plan was written"
+ },
+ "baseline": {
+  "rules_version": "v4",
+  "files_sha256": {
+   "drop_rule": "fe04b88b79068ff2752c212fd265178cdaa0bdcce072e4e835dd8b66084c649a",
+   "validity_gate": "8254062c91b8ac16d15647b9d6cc336fb903d437b07fa25799ac7b35ef018616",
+   "gate_judge_prompt": "8c6c16b678b3be152b85e6c1f19a531272ab9c947b1d2102eeec4ee48c64c1c8",
+   "breach_check": "0ea87fee2dcd07addd69e45c2347b7434581cc63b75ffc5cc9a63b4e235fe7f8",
+   "solidity_first_pass": "85714c5c132e76d09bbcabfd2c847552759e08f6dd218323c9ff19e6cda17e6a",
+   "solidity_chain": "084470edd80becf4f1d4300115e4e9cf10d7ca9ee0ec6d54963784bd5d294f27",
+   "rust_first_pass": "b0132a6d4a706c5abe3e6ba92fbcdd3178d123d4c1e9177fb7ed8686cbf6cb08",
+   "rust_chain": "2a60db0f5908b8d6ac1b341a65ec98d1eb6c7cf8c3cdd9088de95d7b4684a4ae",
+   "rust_drop_rule": "55d44200a61b93684e6325255cffd08c1ac64e3e5ba2cc7efadeb6c560944649"
+  },
+  "note": "frozen v4 rules: the 'current' arm"
+ },
+ "arms": {
+  "current": "frozen v4 (baseline above)",
+  "deciding_candidate": {
+   "id": "RC-20261209-judge-reasons",
+   "fingerprint": "3d05b483ad2e758eb047b0019652f4f041dfc361e18fdb45ac1588d17fd991ac",
+   "why": "it holds the single candidate slot; by rule_candidate.py only the registered candidate can be adopted from an unseen run"
+  },
+  "measured_candidates": [
+   {
+    "id": "RC-20261212-known-issue-decision",
+    "fingerprint": "b35d4526b375e614cc1adabc0410aa0fa3b987279512e3afcd6a6bb3498410a8"
+   },
+   {
+    "id": "RC-20261212-precision-brake",
+    "fingerprint": "8792af7ec89b03b05492dcbe606c65928dcb91f2352421e44f6539b6d5d8ba83"
+   }
+  ],
+  "how": "one hunt, nested arms: the same seen items and claims; each arm's drops, judging and lists decided separately by fresh blind judges (one Opus, one Fable per arm); the precision brake re-sorts the current arm's verdicts with lists_v5_brake.py; all arms' lists sealed in one commit before any answer exists",
+  "if_tsk_wants_a_new_candidate_deciding": "TSK may say which of the two to register instead of judge-reasons BEFORE the run; this file is then superseded by a new file, not edited"
+ },
+ "blinding": [
+  "no one working on the hunt opens sherlock-audit/2026-07-tare-judging, Sherlock's results page or any write-up of Tare until the seal commit is pushed",
+  "hunt agents, judges and the orchestrator get no answers; the fingerprint of every arm's files is checked at seal (rule_candidate.py fingerprint-check)",
+  "grading is done by a fresh grader after Sherlock publishes the judged results, from the sealed files only",
+  "the run record must show sealed date < results_public date (run_record.scorecard_rule), or the run does not count"
+ ],
+ "metrics_per_arm": [
+  "judged High/Medium in CERTAIN+PROBABLE (count, Highs, payout by the platform formula)",
+  "recovered valid findings: judged bugs in the arm's CERTAIN+PROBABLE that are not in the current arm's",
+  "previously detected bugs lost: judged bugs in the current arm's CERTAIN+PROBABLE that are not in the arm's (must be reported; a lost High is flagged)",
+  "false positives: claims in CERTAIN+PROBABLE matching no judged bug; precision of CERTAIN, PROBABLE, CERTAIN+PROBABLE, and REVIEW (brake arm)",
+  "scope accuracy: judged bugs lost to known-issue, out-of-scope or eligibility decisions (loss_ledger decision_kind)",
+  "evidence quality: share of CERTAIN+PROBABLE claims with harm asserted / a defensible range / not shown"
+ ],
+ "decision_rule": "unchanged: the CONDITION in tools/rule_candidate.py decides only the registered candidate. The two measured candidates get the same comparison computed and reported beside it; that report is evidence on the UNSEEN board but adopts nothing.",
+ "sentinel": {
+  "what": "independent verification of the graded numbers before TSK sees them",
+  "how": "a fresh agent on Fable (model passed explicitly) that did not take part in the hunt, judging or grading recomputes every metric above from the sealed files and the published judged results, and lists every disagreement with the grader; disagreements are reported to TSK as they are, never settled by the people who built the candidates",
+  "pass": "every count and payout matches exactly, or each difference is explained in writing"
+ },
+ "boards": "the result goes on the UNSEEN scoreboard only; it is never added to historical results"
+}
