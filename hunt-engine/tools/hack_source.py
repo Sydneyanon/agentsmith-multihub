@@ -98,8 +98,8 @@ class Chain:
 
     def rpc(self, chain, method, params):
         if self.es.key and chain not in self.es.unsupported:
-            m = {"eth_getTransactionReceipt": ("eth_getTransactionReceipt", {"txhash": params[0]}),
-                 "eth_getStorageAt": ("eth_getStorageAt", {"address": params[0], "position": params[1], "tag": params[2]})}.get(method)
+            m = (("eth_getTransactionReceipt", {"txhash": params[0]}) if method == "eth_getTransactionReceipt" else
+                 ("eth_getStorageAt", {"address": params[0], "position": params[1], "tag": params[2]}) if method == "eth_getStorageAt" else None)
             if m:
                 d = self.es.call(chain, module="proxy", action=m[0], **m[1])
                 if d and "result" in d and not d.get("error"): return d["result"]
