@@ -1,0 +1,50 @@
+[
+ {
+  "run": "K2",
+  "id": "C-S09",
+  "k1": "no: the only reserve-count entry is 'Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.' It describes a VM cost limit of liquidation, not a missing MAX_USER_RESERVES check in swap_collateral. Prior audits (Halborn, WatchPug) are cited but not in the files given: unclear for those.",
+  "k2": "no: the known entries name liquidation_call / prepare_liquidation + execute_liquidation, not swap_collateral setting the destination collateral bit.",
+  "k3": "yes: full entry read: '**Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.'",
+  "k4": "no: the entry accepts a liquidation cost limit, not a user exceeding the per-user reserve cap (17 active reserves) through swap_collateral.",
+  "decision": "not_known",
+  "source": "contest-README.md, Publicly known issues; prior audits cited but not available (unclear)",
+  "quote_full": "- **Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.",
+  "why": "Root cause is a missing cap check in swap_collateral; no README known entry names it, and MAX_USER_RESERVES is not mentioned anywhere in the README. Only the unread prior audits could cover it."
+ },
+ {
+  "run": "K2",
+  "id": "A-04",
+  "k1": "no: the item's root cause is set_user_use_reserve_as_coll setting the collateral bit with no balance requirement and no MAX_USER_RESERVES check; the entry describes a VM limit: 'Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.'",
+  "k2": "unclear: the same liquidation_call cost growth with the bitmap is described ('works up to ~6-7 reserves per user bitmap'), but the entry does not cover set_user_use_reserve_as_coll or zero-balance reserve flags.",
+  "k3": "yes: full entry read, no exception or condition: '**Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.'",
+  "k4": "unclear: the entry implicitly accepts that liquidation_call fails above ~6-7 reserves ('This is a known Soroban VM constraint, not a protocol bug'), which is the item's measured harm (unliquidatable at 20+ reserves), but not that a borrower can deliberately cause it on purpose at no cost with zero-balance reserves and past the reserve cap.",
+  "decision": "doubt",
+  "source": "contest-README.md, Publicly known issues (Flash liquidation memory budget); prior audits cited but not available (unclear)",
+  "quote_full": "- **Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.",
+  "why": "The harm (liquidation_call too expensive with many reserves) is acknowledged as a known VM constraint, but the root cause (no cap and no balance check when flagging collateral, letting a borrower self-grief past the cap with empty reserves) is not named. A judge could go either way."
+ },
+ {
+  "run": "K2",
+  "id": "A-06",
+  "k1": "no: the entry accepts that 'Users can liquidate their own positions'; the item's root cause is liquidation.rs counting user->user aToken transfers as removed collateral, clearing the collateral bit and booking the rest as deficit. That accounting error is not described.",
+  "k2": "no: same function (liquidation_call, self-liquidation) but the entry's behaviour is 'efficiently unwind positions', not writing off debt while the borrower keeps the collateral.",
+  "k3": "yes: full entry read: '**Self-liquidation**: Users can liquidate their own positions. This follows Aave V3 precedent and provides a mechanism for users to efficiently unwind positions.' Its stated purpose (unwind positions) does not cover keeping collateral while debt is written off.",
+  "k4": "no: the entry accepts the self-liquidation mechanism only; it does not accept a deficit of 9.52 B booked while the borrower keeps 997.14 of 1000 aA and has the collateral bit cleared.",
+  "decision": "not_known",
+  "source": "contest-README.md, Publicly known issues (Self-liquidation)",
+  "quote_full": "- **Self-liquidation**: Users can liquidate their own positions. This follows Aave V3 precedent and provides a mechanism for users to efficiently unwind positions.",
+  "why": "Same area (self-liquidation) but a different root cause (wrong accounting of receive_a_token when liquidator == borrower) and a harm (bad debt socialized, collateral kept) the entry does not accept."
+ },
+ {
+  "run": "K2",
+  "id": "N-C02",
+  "k1": "yes (for claims whose root cause is liquidation_call cost per reserve within the allowed count): 'Regular `liquidation_call` works up to ~6-7 reserves per user bitmap.' The note's 'MAX_USER_RESERVES is 15' does not appear in the README.",
+  "k2": "yes: liquidation_call and its per-reserve cost: 'Regular `liquidation_call` works up to ~6-7 reserves per user bitmap.'",
+  "k3": "yes: full entry read, no cutoff or exception: '**Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.'",
+  "k4": "unclear: the entry calls it 'a known Soroban VM constraint, not a protocol bug', accepting liquidation failure above ~6-7 reserves, but it does not state the bad-debt consequence, and does not cover claims whose root cause is a cap bypass (e.g. A-04, C-S09).",
+  "decision": "doubt",
+  "source": "contest-README.md, Publicly known issues (Flash liquidation memory budget)",
+  "quote_full": "- **Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.",
+  "why": "The note is broadly right for plain 'too many reserves to liquidate' claims, but it overgeneralizes: the MAX_USER_RESERVES=15 figure is not in the README, and claims rooted in a missing cap or balance check are a different root cause the entry does not name."
+ }
+]

@@ -1,0 +1,1390 @@
+{
+ "scope_files": [
+  "CollateralTracker.sol",
+  "MarketState.sol",
+  "Math.sol",
+  "OraclePack.sol",
+  "PanopticMath.sol",
+  "PanopticPool.sol",
+  "PoolData.sol",
+  "RiskEngine.sol",
+  "RiskParameters.sol",
+  "SemiFungiblePositionManager.sol",
+  "SemiFungiblePositionManagerV4.sol",
+  "TokenId.sol",
+  "contracts/CollateralTracker.sol",
+  "contracts/PanopticPool.sol",
+  "contracts/RiskEngine.sol",
+  "contracts/SemiFungiblePositionManager.sol",
+  "contracts/SemiFungiblePositionManagerV4.sol",
+  "contracts/libraries/Math.sol",
+  "contracts/libraries/PanopticMath.sol",
+  "contracts/types/MarketState.sol",
+  "contracts/types/OraclePack.sol",
+  "contracts/types/PoolData.sol",
+  "contracts/types/RiskParameters.sol",
+  "contracts/types/TokenId.sol"
+ ],
+ "claims": [
+  {
+   "id": "A-01",
+   "harm": "availability_only",
+   "eligibility_note": "Not on the V12 list. README: an H/M downgraded to QA is ineligible for awards.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "A-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "for code 1..20: vm.expectRevert(Errors.CastingError.selector); pp.dispatch(list, list, sizes, lim, false, code); and pp.getRiskParameters(7) reverts",
+     "victim": "traders/integrators using a builder code; builders",
+     "amount": "none (availability)",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed (any trader passing a builder code)",
+     "mocks_or_cheats": "none (real V4 PoolManager, SFPM V4, factory, RiskEngine(1e7,1e7,0,0))",
+     "why": "ordinary dispatch with builderCode != 0"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No known-issue text about the feeRecipient width/cast; README only says builder codes route commission.",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "RiskEngine.sol:871 uint128 feeRecipient = uint256(uint160(_computeBuilderWallet(builderCode))).toUint128();",
+     "why": "Checked toUint128 of a 160-bit CREATE2 address reverts for all but ~2^-32 of codes, so the documented builder-code commission split is unusable (dispatch and getRiskParameters revert). No funds at risk and code 0 still works, so Medium on availability/broken feature is the ceiling; a judge could call it QA."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12 or NM list. Under README constructor args (builder factory = address(0)) no builder wallet can be deployed anyway, which a judge may use to lower impact.",
+    "notes": "B-01 is the same root cause (same line); A-01 kept as primary."
+   },
+   "fable": {
+    "id": "A-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "vm.expectRevert(Errors.CastingError.selector); pp.dispatch(list, list, sizes, lim, false, code); for code 1..20, and pp.getRiskParameters(7) reverts the same way",
+     "victim": "any caller of dispatch that passes a non-zero builder code (integrator / builder)",
+     "amount": "none (no tokens move)",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed; ordinary dispatch call with builderCode != 0",
+     "mocks_or_cheats": "none (real V4 PoolManager, SFPM, RiskEngine(1e7,1e7,0,0))",
+     "why": "RiskEngine.sol:871 does uint256(uint160(_computeBuilderWallet(builderCode))).toUint128(); a normal 160-bit CREATE2 address overflows 128 bits"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (via judging-rules.md verbatim copy and grep)",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (table of contents, 6.2, keyword grep)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": "RiskEngine.sol:871 (B-01 is the weaker duplicate of this claim)"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": true,
+     "ground": "severity",
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. / QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "'the function of the protocol or its availability could be impacted' is not shown: dispatch works unchanged with builderCode 0 (the test's own smoke test), no asset is at risk, and under the README constructor assumption (builder factory = address(0)) no builder wallet can exist, so a reverting builder code denies nothing that could have worked. A factory owner can also mine uint48 codes whose wallet fits 128 bits (the field is declared 128 bits on purpose in RiskParameters.sol:23). What remains is 'function incorrect as to spec'.",
+     "code_line": "RiskEngine.sol:871",
+     "why": "Real behaviour, but it only disables an optional parameter and leaves every core flow available; no loss, no stuck funds."
+    },
+    "evidence_ask": "A test with a factory-wired RiskEngine where a wallet deployed through BuilderFactory.deployBuilder is the only way a builder can be paid and it shows fees owed to that builder being lost or locked because of the cast (not just a revert the caller can avoid with code 0).",
+    "no_test_can_change": null,
+    "eligibility_note": "Not on the V12 list. README: an H/M downgraded to QA is ineligible for awards.",
+    "notes": "Borderline: a judge who treats builder fee routing as a protocol function could give Medium. The 128-bit feeRecipient field and IRiskEngine's uint128 return type suggest vanity (mined) wallets were intended, but no comment or README line says so, so I did not use intended-design."
+   }
+  },
+  {
+   "id": "A-02",
+   "harm": "added",
+   "eligibility_note": "Not on the V12 list. README lists PROTOCOL_SPLIT and BUILDER_SPLIT as parameters 'subject to change, but within reasonable levels'; that is about values, not about the missing remainder.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "A-02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(plpLoss, plpShouldGet, \"PLPs lose exactly 10% of the commission shares; the trader keeps them\"); assertEq(supplyBefore, ct0.totalSupply(), \"code: nothing burned for PLPs\")",
+     "victim": "PLPs of ct0",
+     "amount": "1e21 shares = 1e15 token0 wei per 10e18 short (10% of commission), every builder-coded mint/burn",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any trader (mines a uint256 builder code with 32 leading zero bits, ~2^32 keccak, once, reusable)",
+     "mocks_or_cheats": "none on core contracts; mined CODE constant verified by assertEq(feeRecipient, WALLET)",
+     "why": "builder code is a free dispatch parameter"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "README line: 'Commission Handling: ... splitting fees between the protocol, builders (if a builder code is present), and PLPs' - describes the intended split, not this defect.",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "CollateralTracker.sol:1558-1572 (settleMint) and 1637-1651 (settleBurn): _transferFrom sharesToBurn*protocolSplit/DECIMALS to RiskEngine and sharesToBurn*builderSplit/DECIMALS to feeRecipient; remaining (10000-6500-2500)/10000 neither burned nor moved",
+     "why": "protocolSplit+builderSplit = 9000 bps and the 10% remainder is never burned, so the trader pays 90% of commission and PLPs get nothing; systematic value leak per trade, attacker-chosen, scales with volume. Small per trade, so Medium not High."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12/NM. Depends on a mined code surviving A-01; a judge may group with A-01 or B-05.",
+    "notes": "B-05 is the same root cause; A-02 frames the loss correctly (10% PLP share vs intended), B-05 overstates it as 100% of PLP gain."
+   },
+   "fable": {
+    "id": "A-02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(plpLoss, plpShouldGet, ...); assertEq(plpLoss * 10, paidNoCode, 'loss == 1/10 of the full commission'); assertEq(supplyBefore, ct0.totalSupply(), 'code: nothing burned for PLPs')",
+     "victim": "PLPs of the CollateralTracker",
+     "amount": "1e21 of 1e22 commission shares per 10e18 short (1e15 token0 wei) stay with the trader; 0 burned for PLPs",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any trader passing a builder code whose CREATE2 address fits 128 bits",
+     "mocks_or_cheats": "none; the code is a salt mined off-chain against deployer address(0) (README constructor args), no wallet deployment is needed because getRiskParameters does not check that the wallet exists",
+     "why": "CollateralTracker.sol:1563-1572 moves sharesToBurn*6500/1e4 and sharesToBurn*2500/1e4 and nothing else"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (table of contents, keyword grep)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "B-05",
+     "shared_line": "CollateralTracker.sol:1558-1572 (settleMint) / 1637-1651 (settleBurn): only protocolSplit + builderSplit of sharesToBurn are transferred, remainder neither burned nor moved"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "CollateralTracker.sol:1563-1572",
+     "why": "Same root cause as B-05. B-05's test additionally asserts the PLP's asset gain goes from 0.99e18 to exactly 0 and derives the wallet address in the test, so it is the stronger proof. The bug itself is real and at least Medium."
+    },
+    "evidence_ask": "None needed for the bug; it is carried by B-05.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not on the V12 list. README lists PROTOCOL_SPLIT and BUILDER_SPLIT as parameters 'subject to change, but within reasonable levels'; that is about values, not about the missing remainder.",
+    "notes": "If the orchestrator prefers A-02 as primary the ruling on the root cause is the same as B-05: VALID, Medium."
+   }
+  },
+  {
+   "id": "A-03",
+   "harm": "added",
+   "eligibility_note": "Not on the V12 list, not in README known issues.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "A-03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(ct0.totalAssets(), deposited + inAMMNow + r); assertApproxEqAbs(lpValue - lpMax, unbacked, 2, \"LP loss == claims - deposited\"); log: last withdrawer loss 3930330425826034",
+     "victim": "last LP to withdraw from ct0",
+     "amount": "3.93e15 token0 wei after 30 days (10e18 shorts, 5e18 long); grows with long size and time",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed (ordinary users holding long legs)",
+     "mocks_or_cheats": "none; only vm.warp and public accrueInterest()",
+     "why": "ordinary dispatch; control without the long leaves 0 residual"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No known-issue text about accrual base s_assetsInAMM vs netBorrows. NM pre-contest #2 (masking insolvency magnitude) and V12 stale index concern other mechanisms.",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": false,
+     "ground": null,
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "CollateralTracker.sol:1014 interestOwed = mulDivWadRoundingUp(_assetsInAMM, rawInterest) vs :1411 netBorrows = shortAmount - longAmount",
+     "why": "Global interest accrues on all shorts while users pay on shorts minus longs; the gap is never removed from unrealizedGlobalInterest/totalAssets, breaking README invariant 'unrealizedGlobalInterest must never exceed the sum of all individual users' interest owed'; last LP is short. Real, ordinary use, modest per-period amounts: Medium."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12/NM.",
+    "notes": "D5 is an unquantified extension of this root cause."
+   },
+   "fable": {
+    "id": "A-03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(ct0.totalAssets(), deposited + inAMMNow + r, ...); assertGt(r, 1e14); assertApproxEqAbs(lpValue - lpMax, unbacked, 2, 'LP loss == claims - deposited'); control asserts r < 1e6 without the long",
+     "victim": "last withdrawing LP of the CollateralTracker",
+     "amount": "4.018e15 token0 wei of interest left in unrealizedGlobalInterest with no borrower; last LP can withdraw 3.93e15 wei less than share value (5e18 long, 30 days); scales with long notional x rate x time",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed; any account holding a long leg while shorts exist",
+     "mocks_or_cheats": "none (vm.warp only)",
+     "why": "CollateralTracker.sol:1010 accrues on s_assetsInAMM (shorts only, :1509), users pay on netBorrows = short - long (:1411, :1515)"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (table of contents, keyword grep for 'unrealized')"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": "Shares the end state (interest stuck in unrealizedGlobalInterest) with D-01 but not the cause: here the accrual base (s_assetsInAMM) differs from the payment base (netBorrows); D-01 is unpaid interest forgiven at close."
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": false,
+     "ground": null,
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "CollateralTracker.sol:1010 vs 1411/1515",
+     "why": "README invariant 'unrealizedGlobalInterest must never exceed the sum of all individual users' interest owed' is broken by ordinary use; the gap is counted in totalAssets and the last LP cannot redeem share value. Amounts are small per position but permanent and cumulative, with no attacker needed."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not on the V12 list, not in README known issues.",
+    "notes": "Dropped item D5 is an amplification of this claim and can be folded in."
+   }
+  },
+  {
+   "id": "A-04",
+   "harm": "asserted",
+   "eligibility_note": "Not on the V12 list. A judge may lean on 'assume the constructor arguments to the RiskEngine are: 10_000_000, 10_000_000, address(0), address(0)' to call the impact nil in the contest configuration.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "A-04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(wallet.builderAdmin(), attacker); assertEq(ct0.balanceOf(attacker), shares); assertEq(ERC20S(t1).balanceOf(attacker), 3 ether)",
+     "victim": "builder (wallet admin)",
+     "amount": "whole wallet balance (5e18 ct0 shares + 3e18 token1 in test)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA",
+     "mocks_or_cheats": "wallet funded by a plain transfer (stands in for commission); BuilderFactory deployed standalone, not wired to the RiskEngine",
+     "why": "init has no caller check and no initialized guard"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "README trusted roles: Guardian 'The owner of BuilderFactory and can deploy new builderWallets' - says nothing about init; not a known issue.",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "RiskEngine.sol:2315-2317 function init(address _builderAdmin) external { builderAdmin = _builderAdmin; }",
+     "why": "Unconditional takeover and sweep of builder fees by anyone. Under README constructor args (factory=address(0)) commission never reaches a deployed wallet, so impact depends on a real deployment wiring the factory; Medium with stated assumptions (could be argued High in a wired deployment)."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12/NM.",
+    "notes": "B-02 is the same root cause; A-04 kept as primary (also sweeps a plain token)."
+   },
+   "fable": {
+    "id": "A-04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(ct0.balanceOf(attacker), shares, ...); assertEq(ERC20S(t1).balanceOf(attacker), 3 ether); assertEq(wallet.builderAdmin(), attacker); builder's sweep reverts",
+     "victim": "the builder whose wallet was deployed by BuilderFactory",
+     "amount": "everything the wallet holds (5e18 ct0 shares and 3e18 token1 in the test)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any address",
+     "mocks_or_cheats": "the wallet is funded by a plain ct0.transfer and an ERC20 mint standing in for commission flow; BuilderFactory is deployed standalone (README assumes the RiskEngine's builder factory is address(0))",
+     "why": "init(address) at RiskEngine.sol:2315-2317 has no caller check and no one-time guard, while sweep checks builderAdmin; the theft step itself needs no cheat"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (keyword grep 'builder': no hit)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": "RiskEngine.sol:2315-2317 (B-02 is the duplicate; A-04 sweeps two token types and is kept as primary)"
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "RiskEngine.sol:2315",
+     "why": "Unconditional takeover of any deployed BuilderWallet by anyone. The README names the BuilderFactory and its wallets as part of the system (Guardian is 'the owner of BuilderFactory and can deploy new builderWallets'). Kept at Medium, not High, because fees only reach such a wallet in a factory-wired deployment with a 128-bit wallet address, which the README constructor assumption (factory = address(0)) excludes for this contest."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not on the V12 list. A judge may lean on 'assume the constructor arguments to the RiskEngine are: 10_000_000, 10_000_000, address(0), address(0)' to call the impact nil in the contest configuration.",
+    "notes": "Borderline in both directions: High if builder wallets are considered live (direct theft), QA if the README constructor assumption is read as 'no builder wallets exist'. The wallet funding in the test is a stand-in, said so in the test."
+   }
+  },
+  {
+   "id": "B-01",
+   "harm": "availability_only",
+   "eligibility_note": "Filed Low by the hunter; valid as a duplicate of A-01. || Not on the V12 list. Filed Low: QA only.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "vm.expectRevert(Errors.CastingError.selector); _mint(alice, ..., code) for code 1..5",
+     "victim": "traders/builders",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "none",
+     "why": "ordinary dispatch"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "none",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-01",
+     "shared_line": "RiskEngine.sol:871 uint128 feeRecipient = uint256(uint160(_computeBuilderWallet(builderCode))).toUint128();"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "RiskEngine.sol:871 uint128 feeRecipient = uint256(uint160(_computeBuilderWallet(builderCode))).toUint128();",
+     "why": "Same root cause and same line as A-01, whose test covers 20 codes plus the view; A-01 is the primary."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "Filed Low by the hunter; valid as a duplicate of A-01.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "vm.expectRevert(Errors.CastingError.selector); _mint(alice, _list1(t), t, 1e18, code); for code 1..5, and pp.getRiskParameters(1) reverts",
+     "victim": "callers passing a builder code",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "none",
+     "why": "RiskEngine.sol:871"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (keyword grep)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-01",
+     "shared_line": "RiskEngine.sol:871 uint128 feeRecipient = uint256(uint160(_computeBuilderWallet(builderCode))).toUint128();"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "RiskEngine.sol:871",
+     "why": "Same root cause as A-01, whose test covers 20 codes against B-01's 5. The claim itself was filed Low by its author."
+    },
+    "evidence_ask": "Same as A-01.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not on the V12 list. Filed Low: QA only.",
+    "notes": "A-01 is itself ruled below Medium (severity); see there."
+   }
+  },
+  {
+   "id": "B-02",
+   "harm": "asserted",
+   "eligibility_note": "Valid as a duplicate of A-04. || Not on the V12 list. Same README constructor-args caveat as A-04.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(ct0.balanceOf(attacker), fees); assertEq(ct0.balanceOf(wallet), 0); builderAdmin sweep reverts NotBuilder",
+     "victim": "builder",
+     "amount": "wallet balance (1% of PLP shares in test)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA",
+     "mocks_or_cheats": "balance delivered by plain share transfer; standalone factory",
+     "why": "same as A-04"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "none",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-04",
+     "shared_line": "RiskEngine.sol:2315-2317 function init(address _builderAdmin) external { builderAdmin = _builderAdmin; }"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "RiskEngine.sol:2315-2317 function init(address _builderAdmin) external { builderAdmin = _builderAdmin; }",
+     "why": "Same root cause as A-04 (unguarded BuilderWallet.init); A-04's proof also drains a second token."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "Valid as a duplicate of A-04.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(ct0.balanceOf(attacker), fees); assertEq(ct0.balanceOf(wallet), 0); builderAdmin's sweep reverts Errors.NotBuilder",
+     "victim": "builder wallet admin",
+     "amount": "the wallet's whole balance (1% of the plp's shares in the test)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any address",
+     "mocks_or_cheats": "wallet funded by a plain share transfer (stated in the test); standalone BuilderFactory",
+     "why": "RiskEngine.sol:2315-2317"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (keyword grep)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-04",
+     "shared_line": "RiskEngine.sol:2315-2317 function init(address _builderAdmin) external { builderAdmin = _builderAdmin; }"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "RiskEngine.sol:2315",
+     "why": "Same root cause and same attack as A-04; A-04 sweeps both CollateralTracker shares and a plain ERC20. Proofs are close in strength; either can be primary."
+    },
+    "evidence_ask": "None needed; carried by A-04.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not on the V12 list. Same README constructor-args caveat as A-04.",
+    "notes": "B-02's check of the exact NotBuilder selector is slightly tighter than A-04's bare expectRevert."
+   }
+  },
+  {
+   "id": "B-03",
+   "harm": "not_shown",
+   "eligibility_note": "Found by V12 ('Incorrect tuple destructuring in RiskEngine.twapEMA'): out of scope / ineligible for awards per README, independent of this verdict. || Listed on the V12 list ('Incorrect tuple destructuring in RiskEngine.twapEMA produces wrong TWAP'); README says V12 findings are out of scope and ineligible. Not used as a ground.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(actual, buggy, \"twap uses slow/fast/spot\"); devTicks logged -4",
+     "victim": "none shown",
+     "amount": "4-tick TWAP deviation, no funds",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "none",
+     "why": "public pokeOracle and swaps"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "Not in README known issues or NM (V12 lists it: 'Incorrect tuple destructuring in RiskEngine.twapEMA produces wrong TWAP' - eligibility only).",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": "No impact on protocol function or value is shown: the test asserts only a 4-tick difference in getTWAP(); no wrongful/missed liquidation, force-exercise mispricing or value leak is demonstrated. Matches QA text 'function incorrect as to spec'.",
+     "code_line": "RiskEngine.sol:838 (int256 eonsEMA, int256 slowEMA, int256 fastEMA, , ) = oraclePack.getEMAs(); vs OraclePack.sol:214 returns (spot, fast, slow, eons, median)",
+     "why": "Bug is real (wrong binding) but harm is not shown; hunter filed Low."
+    },
+    "evidence_ask": "A test where the misbound TWAP lets a liquidation or force exercise pass (or fail) that the documented 60/30/10 fast/slow/eons TWAP would reject (or allow), with the value moved.",
+    "no_test_can_change": null,
+    "eligibility_note": "Found by V12 ('Incorrect tuple destructuring in RiskEngine.twapEMA'): out of scope / ineligible for awards per README, independent of this verdict.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(actual, buggy, 'twap uses slow/fast/spot'); assertTrue(actual != documented, ...)",
+     "victim": "none shown",
+     "amount": "TWAP 327 vs documented 331 (4 ticks, about 0.04% in price)",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed; always active once EMAs differ",
+     "mocks_or_cheats": "none (swap, warps, pokeOracle)",
+     "why": "RiskEngine.sol:838 binds (eonsEMA, slowEMA, fastEMA, , ) to getEMAs() which returns (spot, fast, slow, eons, median) (OraclePack.sol:209-214)"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (keyword grep 'twapEMA': no hit)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": ""
+    },
+    "c5": {
+     "verdict": "CANNOT TELL",
+     "severity": "QA",
+     "severity_borderline": true,
+     "ground": "severity",
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. / QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "No impact on a protocol function or value leak is shown: the test asserts only that getTWAP() differs from the documented blend by 4 ticks. No liquidation, force exercise or solvency outcome changes in the test, so as proven it is 'function incorrect as to spec'.",
+     "code_line": "RiskEngine.sol:838",
+     "why": "The wrong binding is certain and it feeds the liquidation price window (PanopticPool.sol:1368). Whether that reaches Medium depends on an outcome the test does not build; the claim itself is filed Low."
+    },
+    "evidence_ask": "A test where the same account at the same pool state is liquidatable (or a liquidation is blocked by the 513-tick window, or the bonus/protocol loss differs by a stated amount) under the coded blend but not under the documented 60/30/10 fast/slow/eons blend, with no multi-block price holding by the actor.",
+    "no_test_can_change": null,
+    "eligibility_note": "Listed on the V12 list ('Incorrect tuple destructuring in RiskEngine.twapEMA produces wrong TWAP'); README says V12 findings are out of scope and ineligible. Not used as a ground.",
+    "notes": "README known issues exclude non-atomic oracle manipulation; an impact test would have to avoid that. V12 rated the item High."
+   }
+  },
+  {
+   "id": "B-04",
+   "harm": "added",
+   "eligibility_note": "Not on the V12 list.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(gainControl - gainAfter, premiumDrop, \"alice loses exactly the premium bob's self-settle removed\"); assertApproxEqAbs(premiumDrop * 2, pa0 + pa1, 1e6); log alice loss 3600035248057433481",
+     "victim": "other sellers in the chunk (alice)",
+     "amount": "3.6e18 (50% of her premium) in the 2-seller test",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any seller sharing a chunk (calls dispatch with unchanged size)",
+     "mocks_or_cheats": "none; real V4 stack, public swaps only",
+     "why": "self-settle is an ordinary dispatch path (msg.sender == owner)"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "Closest: README 'It's possible to leverage the rounding direction to artificially inflate the total gross premium ...' (rounding, one token at a time) - different root cause; NM 6.2 overflow in _updateSettlementPostBurn is fixed (code now casts int256 before *2**64) and is a different line/cause.",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "High",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "PanopticPool.sol:1205-1209 totalLiquidityBefore = keepOpen ? totalLiquidity : T+R, then :1262-1293 Ln = (L*Tbefore - C*R + P*2^64)/T applied although the position stays open",
+     "why": "On keep-open self-settle the burn formula subtracts C*R while R stays in T and its snapshot resets to C, inflating owed gross premium by R*C and cutting every other seller's available premium; proven realized loss 3.6e18 for a third party, no conditions. High on direct loss; may be graded Medium as loss of premium/yield."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12 or README; NM 6.2 is a different (fixed) overflow.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(gainControl - gainAfter, premiumDrop, 'alice loses exactly the premium bob's self-settle removed'); assertApproxEqAbs(premiumDrop * 2, pa0 + pa1, 1e6, ...); assertEq(v0, v1, ...)",
+     "victim": "every other seller in the same chunk (alice)",
+     "amount": "3.600e18 wei (token0 + token1), 50% of alice's available premium, realized on close",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any seller in the chunk calling dispatch with unchanged position size (also happens with no intent)",
+     "mocks_or_cheats": "none (swaps to generate fees)",
+     "why": "PanopticPool.sol:1186 runs the short branch when msg.sender == owner with the position kept open; :1205-1209 sets totalLiquidityBefore = totalLiquidity, and the grossPremiumLast write (:1255 onward) still subtracts C*positionLiquidity, which is the burn formula. I re-derived it: burn then re-mint of the same liquidity gives (L*T + P*2^64)/T, the code gives (L*T - C*R + P*2^64)/T."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (6.2 read in full)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": ""
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "High",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "PanopticPool.sol:1186, 1205-1209, 1255-1275",
+     "why": "A wrong formula on an ordinary user path removes half of another seller's earned and fully settled premium in the test, with no price manipulation, no role and no special token. The lost premium stays in s_settledTokens for the chunk, so it is taken from one seller and left for later claimants (the self-settler remains in the chunk)."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not on the V12 list.",
+    "notes": "Two known-issue sentences describe the same symptom but not this cause, so the claim stays: README 'It's possible to leverage the rounding direction to artificially inflate the total gross premium and significantly decrease the rate of premium option sellers earn/are able to withdraw ... (only significant for very-low-decimal pools, since this must be done one token at a time)' is a rounding cause; NM 6.2 'Arithmetic overflow in _updateSettlementPostBurn causes incorrect grossPremiumLast calculation for token0' is a cast-order overflow that the code at :1263-1264 no longer has. A judge could set Medium if the loss is read as yield only and the test does not show the attacker's own gain; the test does not measure where the 3.6e18 ends up."
+   }
+  },
+  {
+   "id": "B-05",
+   "harm": "added",
+   "eligibility_note": "Valid as a duplicate of A-02. || Not on the V12 list. README lists PROTOCOL_SPLIT and BUILDER_SPLIT as parameters subject to change; that covers the values, not the unburned remainder.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(kept * 10, paidNoCode, \"kept == commission / 10\"); assertEq(plpGainCode, 0)",
+     "victim": "PLPs",
+     "amount": "1e23 shares kept by trader; PLP gain 0.99e18 -> 0",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any trader with mined code",
+     "mocks_or_cheats": "mined CODE constant",
+     "why": "same as A-02"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "none",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-02",
+     "shared_line": "CollateralTracker.sol:1558-1572 (settleMint) and 1637-1651 (settleBurn): _transferFrom sharesToBurn*protocolSplit/DECIMALS to RiskEngine and sharesToBurn*builderSplit/DECIMALS to feeRecipient; remaining (10000-6500-2500)/10000 neither burned nor moved"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "CollateralTracker.sol:1558-1572 (settleMint) and 1637-1651 (settleBurn): _transferFrom sharesToBurn*protocolSplit/DECIMALS to RiskEngine and sharesToBurn*builderSplit/DECIMALS to feeRecipient; remaining (10000-6500-2500)/10000 neither burned nor moved",
+     "why": "Same root cause as A-02 (10% remainder never burned). Its 'PLP loses full commission gain' metric counts the 90% that goes to protocol/builder by design; A-02 isolates the 10% defect."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "Valid as a duplicate of A-02.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(paidCode, toProtocol + toBuilder); assertEq(plpGainCode, 0); assertEq(kept * 10, paidNoCode, 'kept == commission / 10'); assertEq(plpGainNoCode - plpGainCode, plpGainNoCode, 'PLP loses its full commission gain')",
+     "victim": "PLPs of the CollateralTracker",
+     "amount": "trader keeps 1e23 of 1e24 commission shares; PLP's 0.990e18 token0 commission gain becomes 0 for a 1e21 short",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any trader who mines a builder code (about 2^32 hashes) whose CREATE2 address fits 128 bits",
+     "mocks_or_cheats": "none; code mined off-chain against factory address(0), the README constructor value; the wallet does not need to exist because getRiskParameters (RiskEngine.sol:864-886) does not check code length",
+     "why": "CollateralTracker.sol:1558-1572: with feeRecipient != 0 only 6500/1e4 and 2500/1e4 of sharesToBurn are transferred, nothing is burned"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (keyword grep 'builder': no hit)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": "CollateralTracker.sol:1558-1572 (A-02 is the duplicate)"
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": false,
+     "ground": null,
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "CollateralTracker.sol:1563-1572 and 1642-1651",
+     "why": "In the README configuration any trader can attach a self-mined code and pay 90% of the commission, of which nothing reaches PLPs (65% sits in the RiskEngine, 25% goes to an address nobody can deploy). README says commission is split 'between the protocol, builders (if a builder code is present), and PLPs'. Fee loss for LPs on every such mint and burn, by an unprivileged actor: Medium."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not on the V12 list. README lists PROTOCOL_SPLIT and BUILDER_SPLIT as parameters subject to change; that covers the values, not the unburned remainder.",
+    "notes": "A sponsor could say the unpaid 10% is a deliberate rebate for builder-code users; no README line or code comment states that, so intended-design was not available as a ground. The README invariant 'Commission is split between protocol and builder (if builder code present) according to PROTOCOL_SPLIT and BUILDER_SPLIT' does not mention a rebate either."
+   }
+  },
+  {
+   "id": "B-06",
+   "harm": "not_shown",
+   "eligibility_note": "Docs-vs-code mismatch, QA at most. || Filed Low by its author; QA at most (comment mismatch).",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertTrue(ct >= -50 && ct < 50, \"in range\"); assertEq(pp.numberOfLegs(carol), 0, \"in-range long force exercised\")",
+     "victim": "none shown",
+     "amount": "none (holder paid the exercise fee)",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any account",
+     "mocks_or_cheats": "none",
+     "why": "public dispatchFrom"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": null,
+     "quote": "NM 6.13: 'the actual force exercise logic ... only validates that the position contains at least one long leg, regardless of whether it is in-the-money or out-of-the-money ... contradicts the current protocol design for force exercises.' (client then reused validateIsExercisable for width != 0).",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "PanopticPool dispatchFrom force-exercise branch: countLongs()>0 and validateIsExercisable (width != 0 only) [file filled from the claim's own location: PanopticPool.sol]",
+     "why": "README states the in-range case is priced as intended: 'Base force exercise cost = 1.024% (FORCE_EXERCISE_COST = 102_400 / 10_000_000) of notional for in-range positions'. Exercising in-range longs is designed, with higher compensation; only a natspec mismatch remains."
+    },
+    "evidence_ask": "A test where an in-range force exercise leaves the exercised holder with a net loss beyond the documented fee.",
+    "no_test_can_change": "README: 'Base force exercise cost = 1.024% ... of notional for in-range positions'",
+    "eligibility_note": "Docs-vs-code mismatch, QA at most.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertTrue(ct >= -50 && ct < 50, 'in range'); ... assertEq(pp.numberOfLegs(carol), 0, 'in-range long force exercised')",
+     "victim": "holder of the in-range long (carol); no loss measured",
+     "amount": "none",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any account calling dispatchFrom on a solvent long holder",
+     "mocks_or_cheats": "none",
+     "why": "PanopticPool.sol:1433 checks only countLongs() and validateIsExercisable()"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (6.6, 6.7, 6.13 headings and nearby text)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": ""
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "PanopticPool.sol:1433; natspec at 1597",
+     "why": "The README states an in-range price for force exercise as an invariant: 'Base force exercise cost = 1.024% (FORCE_EXERCISE_COST = 102_400 / 10_000_000) of notional for in-range positions' and 'Cost for out-of-range positions = 1 bps'. A cost for in-range positions only makes sense if they can be exercised, so the behaviour is designed; only the natspec sentence is stale."
+    },
+    "evidence_ask": "A test showing the in-range holder ends with less value than the README's stated 1.024% compensation implies (a numeric loss), not just that the exercise succeeds.",
+    "no_test_can_change": "README: 'Base force exercise cost = 1.024% (`FORCE_EXERCISE_COST = 102_400 / 10_000_000`) of notional for in-range positions'",
+    "eligibility_note": "Filed Low by its author; QA at most (comment mismatch).",
+    "notes": "The Nethermind draft also describes force exercise as closing a long 'typically when it is out-of-range', i.e. not only then."
+   }
+  },
+  {
+   "id": "C-01",
+   "harm": "added",
+   "eligibility_note": "Not on the V12 list. Claimed High; the README makes an H/M downgraded to QA ineligible, but a High to Medium change is not a downgrade to QA.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "C-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(ce, 0, \"first closer pays exactly 0\"); assertEq(cc - ce, 27838361898656950576, \"carol loses 27.838 token0 vs eve\"); smallLastLongCannotClose: close reverts NotEnoughTokens",
+     "victim": "last long closer in the CollateralTracker",
+     "amount": "27.84e18 token0 (2.78% of a 1e21 long) for an identical position; small last long stuck open",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed (ordinary users; trigger is a protocol-loss liquidation)",
+     "mocks_or_cheats": "none on core contracts; one large swap, vm.warp + public pokeOracle for catch-up, public liquidation",
+     "why": "protocol-loss liquidations are an accepted normal outcome in the README; no manipulation held across blocks is required for the harm"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "README invariant: 'When a long position is closed, if creditDelta > s_creditedShares, the difference must be paid by the option owner as a rounding haircut' / 'The rounding haircut from Uniswap position management should not exceed a few wei per position' - states the opposite of the observed size; NM pre-contest #4 (orphan shares in delegate/revoke) is a different root cause.",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "High",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "CollateralTracker.sol:1438-1456 if (_creditedShares < creditDelta) { s_creditedShares = 0; tokenToPay += mulDivRoundingUp(creditDelta - _creditedShares, ...) }",
+     "why": "Credit shares are removed at the post-loss share price, so early closers take more than credited and the whole shortfall (tens of tokens, not wei) lands on the last closer, who may be unable to close. Direct user loss but conditional on a protocol-loss event: High or Medium."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12/NM/README known list. Drops D3 and D-D04 describe the same root cause untested.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "C-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(ce, 0, 'first closer pays exactly 0'); assertEq(cc - ce, 27838361898656950576, ...); assertApproxEqAbs(uint256(cc - ce), expectedHaircut, 1e3, ...); third test asserts NotEnoughTokens and the position still open",
+     "victim": "the last long closer in the CollateralTracker (carol / eve / frank)",
+     "amount": "27.838e18 token0 (2.78% of a 1e21 long) more than the identical first closer; in the small-long test the charge (2.75e20) exceeds the holder's whole collateral (1.47e20) and the close reverts",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed; ordinary long holders closing after a protocol-loss liquidation (an early closer can also front-run to avoid the charge)",
+     "mocks_or_cheats": "none; one large swap, 160 warps with pokeOracle, a normal liquidation by a third account",
+     "why": "CollateralTracker.sol:1438-1456: when creditDelta > s_creditedShares the whole difference is added to the closer's tokenToPay; after a share-price fall every closer removes more shares than were credited (creditDelta uses the current price at :1417-1426)"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (table of contents, keyword grep 'creditedShares': no hit)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": "Dropped items D3 and D-D04 are this same root cause, untested there."
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "CollateralTracker.sol:1438-1456",
+     "why": "The README invariant 'The rounding haircut from Uniswap position management should not exceed a few wei per position' is broken by 27.8 tokens, and the cost of an identical position depends only on closing order. I place it at Medium, not the claimed High, because it needs a prior protocol-loss liquidation that moves the share price, an external event the actor does not control; the loss per long is bounded by notional x share-price drop x number of longs."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not on the V12 list. Claimed High; the README makes an H/M downgraded to QA ineligible, but a High to Medium change is not a downgrade to QA.",
+    "notes": "README accepts protocol loss itself; it does not describe charging it to one option buyer through the rounding branch, so no known-issue ground. Nethermind pre-contest item 4 ('Orphan Shares in Delegate/Revoke') concerns delegate/revoke, a different cause. A judge could go High because a user's position can be stuck (test 3) and the loss is direct."
+   }
+  },
+  {
+   "id": "D-01",
+   "harm": "added",
+   "eligibility_note": "Touches the branch named in NM #1 and the V12 stale-index item; a judge could group them, but the root cause stated there is different. V12 'Transfer allows collateral escape while netBorrows remain' is related in spirit (collateral moved away while debt remains) but via transfer, not withdraw/close. || Touches the branch named in the V12 item 'Insolvency branch in _accrueInterest leaves per-user borrow index stale, causing repeated interest charging and accounting desynchronization' and in the README Nethermind item 1. Whether that makes it unpaid is for TSK; not a ground.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(stuck + paid, 807135998928956750); assertEq(plpShort, stuck); chain: assertEq(50e18 - got2, 401294523327055972, \"last LP loses 0.4013 token0\")",
+     "victim": "PLPs (last LP)",
+     "amount": "0.807e18 token0 interest unpaid on 50e18 over 180d; last LP loses 0.401e18 principal",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any option seller with cross-collateral in the other token",
+     "mocks_or_cheats": "none; withdraw via public withdraw(...,positionIdList,...) while solvent",
+     "why": "ordinary cross-margin"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "Closest: NM pre-contest #1 'In the regular penalty case, the index is not updated.' and V12 'Insolvency branch in _accrueInterest leaves per-user borrow index stale, causing repeated interest charging' - both describe over-charging from the kept index; D-01 is debt erased on close (netBorrows zeroed with interest unpaid), the opposite effect, different root cause.",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "High",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "CollateralTracker.sol:918-934 penalty branch burns userBalance (0) and keeps index; :1505-1508 close adds -shortAmount to netBorrows; :1067 _getUserInterest returns 0 for netBorrows <= 0",
+     "why": "A seller holding 0 shares in the borrowed tracker never pays interest and closing erases the debt; the accrued interest stays in totalAssets so the last LP loses principal. Attacker-controlled, no external condition. Loss of interest (yield) may be graded Medium."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Touches the branch named in NM #1 and the V12 stale-index item; a judge could group them, but the root cause stated there is different. V12 'Transfer allows collateral escape while netBorrows remain' is related in spirit (collateral moved away while debt remains) but via transfer, not withdraw/close.",
+    "notes": "D-D01 (loans) is correctly excluded."
+   },
+   "fable": {
+    "id": "D-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(stuck + paid, 807135998928956750, ...); assertEq(plpShort, stuck, 'PLP shortfall == the interest the borrower never paid'); assertEq(50e18 - got2, 401294523327055972, ...); control asserts stuck < 1e6",
+     "victim": "LPs of the borrowed token's CollateralTracker; the last LP loses principal",
+     "amount": "0.807e18 token0 of interest on a 50e18 short over 180 days is never paid; last of two equal LPs gets 49.599e18 for a 50e18 deposit (loss 0.4013e18)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any option seller whose collateral is in the other token's tracker",
+     "mocks_or_cheats": "none (vm.warp / vm.roll only); the withdraw uses the public withdraw(assets, receiver, owner, positionIdList, false)",
+     "why": "CollateralTracker.sol:915-933: with balance 0 the penalty branch burns 0 and keeps the old index; settleBurn then adds -shortAmount to netBorrows (:1411, :1515) and _getUserInterest returns 0 for netBorrows <= 0 (:1067), so the debt disappears while unrealizedGlobalInterest keeps it"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (table of contents, keyword grep)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": "Same end state as A-03 (interest stuck in unrealizedGlobalInterest), different cause."
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "High",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "CollateralTracker.sol:915-933 with 1411/1515 and 1067",
+     "why": "Any seller can make borrowing free with one same-block withdraw, with no role and no price move; the unpaid interest is still counted in totalAssets, so earlier LPs are paid it from real deposits and the last LP loses principal (asserted). It also breaks the README invariant 'unrealizedGlobalInterest must never exceed the sum of all individual users' interest owed'."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Touches the branch named in the V12 item 'Insolvency branch in _accrueInterest leaves per-user borrow index stale, causing repeated interest charging and accounting desynchronization' and in the README Nethermind item 1. Whether that makes it unpaid is for TSK; not a ground.",
+    "notes": "Known-issue quotes kept here because the cause is not the same: README Nethermind 1 'Users pay the interest penalty even when using phantom shares for interest payment ... In the regular penalty case, the index is not updated.' and the V12 item describe a stale index that charges interest again. This claim is that the unpaid interest is never charged at all, because closing the borrow erases it; advancing the index would not fix it. A judge could still group them, or set Medium on the view that only yield is evaded (the principal loss for the last LP is what I rest High on). In the 'evade' run the borrower's owed interest is 0.807e18 against 0.297e18 in the control because her withdrawal raises utilization; the loss number is still what the test asserts."
+   }
+  },
+  {
+   "id": "D-02",
+   "harm": "added",
+   "eligibility_note": "Not on the V12 list. README lists the IRM parameters as subject to change; that is about values, not this mechanism.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertLt(rat1 * 100, rat0 * 80); assertEq(controlOwed - owedAttack, 146724448100356830, \"lenders lose 0.1467 token0 of 0.6369 owed (23.04%)\"); oneExtraCall: assertLt(b, a)",
+     "victim": "lenders (or borrowers when rate pushed up)",
+     "amount": "0.1467e18 token0 of 0.6369e18 interest over 30 days",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any account, no position",
+     "mocks_or_cheats": "100k calls in one test tx (~4.3e9 gas), which exceeds a real block; effect accumulates across blocks since rateAtTarget persists",
+     "why": "accrueInterest() is public"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "README lists IRM parameters as subject to change; nothing on same-block re-adaptation.",
+     "sources_checked": [
+      "contest-README.md Publicly known issues (incl. Nethermind pre-contest list)",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf",
+      "known-sources/2025_12_panoptic_v12_findings.md"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "RiskEngine.sol:2208 previousTime = marketEpoch() << 2; :2218 elapsed = block.timestamp - previousTime (non-zero inside the epoch); CollateralTracker._updateInterestRate stores endRateAtTarget on every call",
+     "why": "rateAtTarget re-adapts on every same-block accrual when timestamp % 4 != 0, so rate can be moved with gas only. Cost is high on mainnet (reviewer C called it uneconomic: 1000 calls 43M gas for 0.41%), cheap on L2s; Medium with stated assumptions."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12/NM. Same observation recorded as notes C-S01 (rated Low there).",
+    "notes": "Test's single-tx 100k-call loop is not block-realistic; the mechanism is shown by test_C02_oneExtraCallAddsThreeSeconds."
+   },
+   "fable": {
+    "id": "D-02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(block.timestamp, ts, 'no time passed'); assertEq(ct0.borrowIndex(), idx0, ...); assertLt(rat1 * 100, rat0 * 80); assertEq(controlOwed - owedAttack, 146724448100356830, ...); second test: assertLt(b, a); assertLt(c, b) and no change when timestamp % 4 == 0",
+     "victim": "lenders (rate pushed down while utilization is below target) or borrowers (pushed up above target)",
+     "amount": "rateAtTarget 1.268e9 -> 0.976e9 (-23%) after 100,000 same-block calls (4.34e9 gas); borrower then owes 0.490e18 instead of 0.637e18 over 30 days",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any address, no position or deposit needed",
+     "mocks_or_cheats": "none (vm.warp to a timestamp with ts % 4 == 3)",
+     "why": "RiskEngine._borrowRate: previousTime = marketEpoch() << 2 and elapsed = block.timestamp - previousTime is 1..3 s on a repeat call in the same block, and CollateralTracker.sol:1047-1053 stores endRateAtTarget on every accrual"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md",
+      "known-sources/2025_12_panoptic_v12_findings.md",
+      "known-sources/NM_0701_Panoptic_DRAFT.pdf (keyword grep 'rateAtTarget': no hit)"
+     ],
+     "sources_not_checked": [
+      "Obsidian audit (not in kit)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": "Notes item C-S01 (test CS_IRM) is the same root cause, filed Low there."
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "",
+     "condition_unmet": "",
+     "code_line": "RiskEngine.sol _borrowRate (previousTime = marketEpoch() << 2; elapsed = block.timestamp - previousTime) and CollateralTracker.sol:1047-1053",
+     "why": "The README invariant 'The adaptive rate (rateAtTarget) compounds at speed ADJUSTMENT_SPEED * error per second' is broken: adaptation is applied per call, so anyone can move the borrow rate with no time passing, and every ordinary same-block interaction does so unintentionally. Value leaks between lenders and borrowers with a stated assumption (cheap gas)."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not on the V12 list. README lists the IRM parameters as subject to change; that is about values, not this mechanism.",
+    "notes": "Weak points a judge may use to call it QA: (1) the loop only moves the rate in the direction the model was already adapting, so it speeds convergence and cannot reverse it; (2) the test's control is a market nobody touches for 30 days, where adaptation is capped at 4096 s, so the 0.1467e18 'loss' overstates the gap to a normally used market; (3) 4.3e9 gas for 23%, which is uneconomic on mainnet. Reviewer C filed the same behaviour Low for that reason."
+   }
+  }
+ ],
+ "_built_by": "decision-replay-2026-12-12/build (not read by the script)",
+ "_verdict_files": [
+  "verdicts/current-opus.json",
+  "verdicts/current-fable.json"
+ ],
+ "_scope_note": "scope.json paths plus their file names (judges cite file names, not full paths)",
+ "_fills": [
+  {
+   "id": "B-06",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "PanopticPool.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  }
+ ],
+ "_field_notes": [],
+ "_eligibility_note_rule": "set when either judge's eligibility_note is a doubt by lists_v4.elig_doubt; both texts joined",
+ "_known_issue_doubt_rule": "false for every claim: v4 has no such field; it comes from the other candidate",
+ "_sources_not_read_rule": "true when either judge lists a source in c3.sources_not_checked"
+}

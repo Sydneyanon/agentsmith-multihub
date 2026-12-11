@@ -1,0 +1,122 @@
+[
+ {
+  "run": "08",
+  "id": "B-D02",
+  "k1": "unclear: \"In the regular penalty case, the index is not updated.\" names the same index behaviour, but the entry does not say the partially paid interest is charged again",
+  "k2": "unclear: \"their borrow index is also updated in `_accrueInterest`. In the regular penalty case, the index is not updated.\" - same function, but the entry's stated behaviour is about phantom shares / force exercise",
+  "k3": "yes: 1. **Double Penalty / Index Update** Users pay the interest penalty even when using phantom shares for interest payment. In force exercise scenarios, the user pays in `delegate(...)` and their borrow index is also updated in `_accrueInterest`. In the regular penalty case, the index is not updated.",
+  "k4": "unclear: heading \"Double Penalty / Index Update\" and \"Users pay the interest penalty even when using phantom shares for interest payment\" - a double charge is accepted, but for the phantom-share case, not clearly for re-charging partly paid interest",
+  "decision": "doubt",
+  "source": "hunt-engine/practice/sealed/08-2025-12-panoptic/contest-README.md > Publicly known issues > Additional Findings from Nethermind pre-contest, entry 1 (Nethermind PDF itself not in the files given)",
+  "quote_full": "1. **Double Penalty / Index Update** Users pay the interest penalty even when using phantom shares for interest payment. In force exercise scenarios, the user pays in `delegate(...)` and their borrow index is also updated in `_accrueInterest`. In the regular penalty case, the index is not updated.",
+  "why": "The V12 list is an automated tool's output that the README places in its own section outside 'Publicly known issues', so it is not a source. The only real candidate is Nethermind entry 1, which mentions the un-updated index in the penalty case but is too terse to confirm it is the same double charge of partly paid interest; the full Nethermind report is not available."
+ },
+ {
+  "run": "08",
+  "id": "B-D06",
+  "k1": "yes: \"liquidators sometimes have a limited capacity to force liquidations to execute at a less favorable price\"",
+  "k2": "yes: \"force liquidations to execute at a less favorable price and extract some additional profit from that\" - liquidation path, price moved within the allowed bound (\"limited capacity\")",
+  "k3": "yes: It's known that liquidators sometimes have a limited capacity to force liquidations to execute at a less favorable price and extract some additional profit from that. This is acceptable even if it causes some amount of unnecessary protocol loss.",
+  "k4": "yes: \"This is acceptable even if it causes some amount of unnecessary protocol loss.\"",
+  "decision": "known",
+  "source": "hunt-engine/practice/sealed/08-2025-12-panoptic/contest-README.md > Publicly known issues > Premium & Liquidation Issues",
+  "quote_full": "It's known that liquidators sometimes have a limited capacity to force liquidations to execute at a less favorable price and extract some additional profit from that. This is acceptable even if it causes some amount of unnecessary protocol loss.",
+  "why": "The item is a liquidator moving the price inside the MAX_TWAP_DELTA_LIQUIDATION bound to liquidate at a worse price; the entry accepts exactly that, with extra liquidator profit and protocol loss, and carries no condition or exception. The separate general rule on atomic manipulation does not override this specific acceptance. Item carries no proof of harm beyond what the entry accepts."
+ },
+ {
+  "run": "08",
+  "id": "A-D2",
+  "k1": "no: \"In some situations (stale oracle tick), force exercised users will be worse off than if they had burnt their position.\" - cause named is a stale oracle tick, not an atomic move of the current tick by the exercisor",
+  "k2": "no: same mechanism (force exercise) but the entry's behaviour is oracle staleness, the item's is attacker-driven atomic manipulation changing exerciseCost",
+  "k3": "no: In some situations (stale oracle tick), force exercised users will be worse off than if they had burnt their position. || As a general rule, only price manipulation issues that can be triggered by manipulating the price atomically from a normal pool/oracle state are valid - the condition 'stale oracle tick' is not met and the general rule keeps atomic manipulation valid",
+  "k4": "unclear: \"force exercised users will be worse off\" - harm to the exercised user is accepted only for the stale-oracle case",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/08-2025-12-panoptic/contest-README.md > Publicly known issues > Gas & Execution Limitations / Oracle & Price Manipulation",
+  "quote_full": "In some situations (stale oracle tick), force exercised users will be worse off than if they had burnt their position.",
+  "why": "The known entry covers losses from a stale oracle tick. The item is an atomic price move from a normal state, which the README explicitly says remains valid. Same area, different cause."
+ },
+ {
+  "run": "09",
+  "id": "?-D01",
+  "k1": "unclear: source not in files; the item's own drop note quotes the Riley Holterhus audit appendix 4.1 as \"If a BaseNonfungibleToken NFT is burned, it can be re-minted by the original minter. This behavior is already documented in the code comments.\"",
+  "k2": "unclear: same contract and burn/re-mint behaviour per that second-hand quote; audit PDF not readable here",
+  "k3": "unclear: full entry cannot be read - README links 'Riley Holterhus Audit Report' (audits/Ekubo-Riley-Holterhus-Audit.pdf) and 'Current Ethereum Version Audits'; neither is in the files given",
+  "k4": "unclear: the second-hand quote states the mechanism only, not that the original minter then controls remaining liquidity",
+  "decision": "doubt",
+  "source": "Riley Holterhus Audit Report cited in hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md (not in the files given); nothing in the README's own 'Publicly known issues'",
+  "quote_full": "not available - only a second-hand quote in the item's drop note",
+  "why": "The README's own known-issues section has no entry on NFT burn/re-mint. The claimed source is a cited prior audit that is not in the files, so the full wording, its fixed/acknowledged status and whether it accepts the loss of liquidity cannot be checked."
+ },
+ {
+  "run": "09",
+  "id": "A-D05",
+  "k1": "no: no entry in \"## Publicly known issues\" (Compiler Vulnerabilities, Non-Standard EIP-20 Assets, Extension Freezing Power, TWAMM Guarantees) mentions Incentives or bitmap storage slots",
+  "k2": "no: no entry names Incentives / IncentivesLib",
+  "k3": "no: nothing to read; whole known-issues section read",
+  "k4": "no: no entry accepts cross-drop state corruption",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md > Publicly known issues (no matching entry)",
+  "quote_full": "",
+  "why": "No README known issue covers Incentives bitmap slot overlap. Cited prior audits are not in the files and nothing points to them for this item."
+ },
+ {
+  "run": "09",
+  "id": "A-S11",
+  "k1": "no: closest text is \"Any vulnerabilities that pertain to the experimental nature of the `0.8.31` pre-release candidate and the project's toolkits are considered out-of-scope\" - a compiler-bug exclusion, not memory use past the free pointer in the project's own assembly",
+  "k2": "no: no entry names CoreLib.swap or ExtensionCallPointsLib",
+  "k3": "no: Compiler Vulnerabilities entry read in full; it does not cover the item. 'Assembly Block Usage' is under Areas of concern, i.e. in scope",
+  "k4": "no: no entry accepts memory corruption",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md > Publicly known issues (no matching entry)",
+  "quote_full": "",
+  "why": "No known-issue entry covers this; the README instead lists assembly blocks as an area of concern. (The item did not replay, but that is not a known-issue question.)"
+ },
+ {
+  "run": "09",
+  "id": "B-D04",
+  "k1": "unclear: item cites prior audit Critical 3.1.2; README links 'Riley Holterhus Audit Report' (audits/Ekubo-Riley-Holterhus-Audit.pdf) and 'Current Ethereum Version Audits'; neither is in the files given",
+  "k2": "unclear: audit not readable",
+  "k3": "no: the item's own drop note says the slot derivation \"now double-hashes ... as the audit verified; known/fixed\" - a finding marked fixed does not count as a known issue",
+  "k4": "no: a fixed finding accepts no harm",
+  "decision": "not_known",
+  "source": "prior audit cited in hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md (not in files); README known-issues section has no matching entry",
+  "quote_full": "",
+  "why": "The README's known-issues section has nothing on setExtraData. The only claimed source is a prior-audit finding that the item itself records as fixed, and fixed findings are not known-issue sources. It may be a non-issue for other reasons, but it is not a known issue."
+ },
+ {
+  "run": "09",
+  "id": "E-S17",
+  "k1": "no: no entry in \"## Publicly known issues\" mentions Incentives or claim bitmap slots",
+  "k2": "no: no entry names Incentives",
+  "k3": "no: nothing to read; whole known-issues section read",
+  "k4": "no: no entry accepts this harm",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md > Publicly known issues (no matching entry)",
+  "quote_full": "",
+  "why": "Same topic as A-D05: no README known issue covers it. (The item was found infeasible, which is a separate matter.)"
+ },
+ {
+  "run": "09",
+  "id": "F-D01",
+  "k1": "unclear: \"Tokens that have non-standard behavior e.g. allow for arbitrary calls may not be used safely in the system.\" covers a token whose balanceOf returns short data, but the item's trigger is gas pressure on the balanceOf call, which could hit an otherwise standard token",
+  "k2": "unclear: entry is a token class, not FlashAccountant.startPayments; fits only if the token is non-standard",
+  "k3": "yes: ### Non-Standard EIP-20 Assets \u2014 Tokens that have non-standard behavior e.g. allow for arbitrary calls may not be used safely in the system. Token balances are only expected to change due to calls to `transfer` or `transferFrom`. Any issues related to non-standard tokens should only affect the pools that use the token, i.e. those pools can never become insolvent in the other token due to non-standard behavior in one token.",
+  "k4": "unclear: \"may not be used safely\" accepts loss in that token's pools only if the non-standard-token condition holds",
+  "decision": "doubt",
+  "source": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md > Publicly known issues > Non-Standard EIP-20 Assets; also prior audit 3.1.1 (not in files)",
+  "quote_full": "### Non-Standard EIP-20 Assets \u2014 Tokens that have non-standard behavior e.g. allow for arbitrary calls may not be used safely in the system. Token balances are only expected to change due to calls to `transfer` or `transferFrom`. Any issues related to non-standard tokens should only affect the pools that use the token, i.e. those pools can never become insolvent in the other token due to non-standard behavior in one token.",
+  "why": "If the short return needs a non-standard token the README class covers it; if a caller can starve a normal token's balanceOf of gas, it does not. The item has no test and says it could not be checked, and the audit finding it is a residual of is not in the files."
+ },
+ {
+  "run": "09",
+  "id": "D-D04",
+  "k1": "yes: \"Tokens that have non-standard behavior e.g. allow for arbitrary calls may not be used safely in the system.\" - the item's stated condition is a non-standard token whose balanceOf succeeds with short/empty data",
+  "k2": "yes: \"Any issues related to non-standard tokens should only affect the pools that use the token\" - the item drains Core's balance of that same token only",
+  "k3": "yes: ### Non-Standard EIP-20 Assets \u2014 Tokens that have non-standard behavior e.g. allow for arbitrary calls may not be used safely in the system. Token balances are only expected to change due to calls to `transfer` or `transferFrom`. Any issues related to non-standard tokens should only affect the pools that use the token, i.e. those pools can never become insolvent in the other token due to non-standard behavior in one token.",
+  "k4": "yes: \"may not be used safely in the system\" together with \"should only affect the pools that use the token\" - loss confined to the non-standard token is accepted",
+  "decision": "known",
+  "source": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md > Publicly known issues > Non-Standard EIP-20 Assets",
+  "quote_full": "### Non-Standard EIP-20 Assets \u2014 Tokens that have non-standard behavior e.g. allow for arbitrary calls may not be used safely in the system. Token balances are only expected to change due to calls to `transfer` or `transferFrom`. Any issues related to non-standard tokens should only affect the pools that use the token, i.e. those pools can never become insolvent in the other token due to non-standard behavior in one token.",
+  "why": "The replay needs a token that returns success with 0 bytes from balanceOf, which is non-standard, and the loss is in that token alone; the entry's one limit (no insolvency in the other token) is not crossed. Caveat: the entry is a class of tokens rather than a description of this exact flaw, so K1 rests on the class wording."
+ }
+]

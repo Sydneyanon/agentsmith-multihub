@@ -1,0 +1,122 @@
+[
+ {
+  "run": "09",
+  "id": "E-S13",
+  "k1": "no: Publicly known issues entries: 'Compiler Vulnerabilities', 'Non-Standard EIP-20 Assets', 'Extension Freezing Power', 'TWAMM Guarantees'; none describes a deterministic NFT id or a burn that leaves the position in place",
+  "k2": "no: no entry names BaseNonfungibleToken, BasePositions, mint or burn",
+  "k3": "no: whole section read, no entry to quote for this item",
+  "k4": "no: no entry accepts a re-mint taking over a burned position's liquidity",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md > Publicly known issues",
+  "quote_full": "",
+  "why": "None of the four known entries (compiler, non-standard tokens, extension freezing, TWAMM price) touches NFT re-minting. The prior audits the README links were not in the files given and were not read; the V12 list is an automated tool's output under its own heading, not the known-issues section."
+ },
+ {
+  "run": "09",
+  "id": "E-S18",
+  "k1": "no: Publicly known issues entries: 'Compiler Vulnerabilities', 'Non-Standard EIP-20 Assets', 'Extension Freezing Power', 'TWAMM Guarantees'; the nearest, 'Tokens that have non-standard behavior e.g. allow for arbitrary calls may not be used safely in the system', is about third-party tokens, not TokenWrapper's own accounting",
+  "k2": "no: no entry names TokenWrapper or its transient coreBalance",
+  "k3": "no: whole section read, no entry to quote for this item",
+  "k4": "no: no entry accepts reported balances exceeding total supply",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md > Publicly known issues",
+  "quote_full": "",
+  "why": "The item is a missing decrement inside the in-scope TokenWrapper; the non-standard-token entry covers external tokens' behaviour, a different root cause. The prior audits the README links were not in the files given and were not read; the V12 list is an automated tool's output under its own heading, not the known-issues section."
+ },
+ {
+  "run": "11",
+  "id": "C-D01",
+  "k1": "no: 'The risk that governance keys are compromised and markets are paused (and held hostage) is out of scope' describes a hostile pause, not a fee formula using uncapped elapsed time",
+  "k2": "no: the entry names pause/unpause, not the TVL fee accrual in LatentSwapLogic",
+  "k3": "no: Governance and Fee Handling entries read in full; the fee entry accepts only 'small miscalculations or underaccruals of fees', and this is an over-charge to users",
+  "k4": "no: no entry accepts users paying the TVL fee for a period in which they could not exit",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md > Publicly known issues > Covenant + LatentSwap Governance; Fee Handling",
+  "quote_full": "### Covenant + LatentSwap Governance\n\nOnce a market is created, the only thing governance can do is pause/unpause the market, and change mint/redeem caps. The risk that governance keys are compromised and markets are paused (and held hostage) is out of scope, or the risk that caps are removed.\n\nThe risk of governances keys being compromised and potential consequences of incorrect or fraudulent governance actions is out of scope. This includes invalid actions by governance (e.g. creating a market with a non-working oracle, etc).\n\n### Fee Handling\n\nThe protocol is ok with small miscalculations or underaccruals of fees (that are in favour of the protocol instead of the users). Specifically, there are design choices to accrue small amounts probabilistically that could be manipulated by validators, but we chose to accept this risk. Fees that accrue for users are in scope.\n\nThere are some edge cases for the last user leaving a market where fees can be front-run. As documented in code, this risk is out scope.",
+  "why": "Root cause is a fee charged on the full paused time while interest is capped. The governance entry covers compromised keys holding a market hostage; the fee entry covers small under-accruals. Neither is this. The prior audits the README links were not in the files given and were not read; the V12 list is an automated tool's output under its own heading, not the known-issues section."
+ },
+ {
+  "run": "11",
+  "id": "A-D05",
+  "k1": "unclear: 'The protocol is ok with small miscalculations or underaccruals of fees (that are in favour of the protocol instead of the users)' is general; the specific mechanism it names is 'accrue small amounts probabilistically', not a cap or uint96 truncation",
+  "k2": "unclear: the entry names no contract or function, only 'Fee Handling'; the item is protocol fee accrual in LatentSwapLogic",
+  "k3": "unclear: full entry read; it is limited to 'small' amounts and to a direction ('in favour of the protocol instead of the users') that the item, a reasoning-only note, does not establish",
+  "k4": "unclear: the item proves no harm ('reasoning; InvariantA.invariant_accounting holds'); the entry accepts under-accrual of fees",
+  "decision": "doubt",
+  "source": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md > Publicly known issues > Fee Handling",
+  "quote_full": "### Fee Handling\n\nThe protocol is ok with small miscalculations or underaccruals of fees (that are in favour of the protocol instead of the users). Specifically, there are design choices to accrue small amounts probabilistically that could be manipulated by validators, but we chose to accept this risk. Fees that accrue for users are in scope.\n\nThere are some edge cases for the last user leaving a market where fees can be front-run. As documented in code, this risk is out scope.",
+  "why": "A truncated protocol fee is an under-accrual, which the entry broadly accepts, but the entry's conditions (small, direction) cannot be checked against an item that has no test and no size. The prior audits the README links were not in the files given and were not read; the V12 list is an automated tool's output under its own heading, not the known-issues section."
+ },
+ {
+  "run": "11",
+  "id": "B-S07",
+  "k1": "yes: 'assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks'",
+  "k2": "yes: 'The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull)'",
+  "k3": "yes: whole 'Oracle Misbehaviours' entry read (quote_full); no cutoff, exception or 'in scope if' in it brings a missing bounds or sequencer check back",
+  "k4": "yes: 'DEX actions can compensate (up-to a point) for oracle mispricing or lags'",
+  "decision": "known",
+  "source": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md > Publicly known issues > Oracle Misbehaviours",
+  "quote_full": "### Oracle Misbehaviours\n\nThe Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks. The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull). The DEX effectively prices around the oracle price, and hence DEX actions can compensate (up-to a point) for oracle mispricing or lags. Given this, volatile assets (e.g., ETH, BTC, MON) are priced through pull feeds from Pyth, similar to a Perp DEX (Chainlink streams being implemented but not in scope for this audit), whereas more stable assets (e.g. USDC / USDT) being priced through Chainlink.  The Covenant system itself is semi-permissionless, so we do not check or stop curators from using slow oracles for volatile assets (governance risk).  These markets can be created, but users will quickly see that other markets are more liquid and have less slippage vs these markets and gravitate to those.\n\nIn addition, if approved by Curator governance, ERC4262 prices will be used as a price source, and mispricing by a Governance approved ERC4262 is out of scope.",
+  "why": "The item is the absence of extra checks (min/max answer, L2 sequencer) in the Euler-copied Chainlink adapter, so a wrong price is accepted. The entry says the oracle price is trusted, no additional checks are added, names the Euler-copied Chainlink contract and accepts mispricing."
+ },
+ {
+  "run": "11",
+  "id": "C-D02",
+  "k1": "no: nearest is 'There are some edge cases for the last user leaving a market where fees can be front-run', which is fee front-running, not the redeem cap blocking the full-redeem branch",
+  "k2": "no: no entry names _calcRedeem, _checkRedeemCap or the redeem cap acting on a holder; governance entry only says governance can 'change mint/redeem caps'",
+  "k3": "no: Fee Handling and Governance entries read in full; neither covers a dust holder forcing a chunked exit",
+  "k4": "no: no entry accepts a delayed, multi-call exit for the last real holder",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md > Publicly known issues > Fee Handling; Covenant + LatentSwap Governance",
+  "quote_full": "### Fee Handling\n\nThe protocol is ok with small miscalculations or underaccruals of fees (that are in favour of the protocol instead of the users). Specifically, there are design choices to accrue small amounts probabilistically that could be manipulated by validators, but we chose to accept this risk. Fees that accrue for users are in scope.\n\nThere are some edge cases for the last user leaving a market where fees can be front-run. As documented in code, this risk is out scope.\n\n### Covenant + LatentSwap Governance\n\nOnce a market is created, the only thing governance can do is pause/unpause the market, and change mint/redeem caps. The risk that governance keys are compromised and markets are paused (and held hostage) is out of scope, or the risk that caps are removed.\n\nThe risk of governances keys being compromised and potential consequences of incorrect or fraudulent governance actions is out of scope. This includes invalid actions by governance (e.g. creating a market with a non-working oracle, etc).",
+  "why": "Same last-user area as one known entry, but a different root cause (redeem cap versus fee front-running) and a different harm (delay versus fees). The entry's 'As documented in code' comments were not in the files given. The prior audits the README links were not in the files given and were not read; the V12 list is an automated tool's output under its own heading, not the known-issues section."
+ },
+ {
+  "run": "11",
+  "id": "C-S02",
+  "k1": "no: nearest is 'There are some edge cases for the last user leaving a market where fees can be front-run', which is fee front-running, not the redeem cap blocking the full-redeem branch",
+  "k2": "no: no entry names the redeem cap check or the full-redeem branch in LatentSwapLogic",
+  "k3": "no: Fee Handling and Governance entries read in full; neither covers a dust holder forcing a chunked exit",
+  "k4": "no: no entry accepts a 22-call, 30-hour exit",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md > Publicly known issues > Fee Handling; Covenant + LatentSwap Governance",
+  "quote_full": "### Fee Handling\n\nThe protocol is ok with small miscalculations or underaccruals of fees (that are in favour of the protocol instead of the users). Specifically, there are design choices to accrue small amounts probabilistically that could be manipulated by validators, but we chose to accept this risk. Fees that accrue for users are in scope.\n\nThere are some edge cases for the last user leaving a market where fees can be front-run. As documented in code, this risk is out scope.\n\n### Covenant + LatentSwap Governance\n\nOnce a market is created, the only thing governance can do is pause/unpause the market, and change mint/redeem caps. The risk that governance keys are compromised and markets are paused (and held hostage) is out of scope, or the risk that caps are removed.\n\nThe risk of governances keys being compromised and potential consequences of incorrect or fraudulent governance actions is out of scope. This includes invalid actions by governance (e.g. creating a market with a non-working oracle, etc).",
+  "why": "Same last-user area as one known entry, but a different root cause and harm. The entry's 'As documented in code' comments were not in the files given. The prior audits the README links were not in the files given and were not read; the V12 list is an automated tool's output under its own heading, not the known-issues section."
+ },
+ {
+  "run": "11",
+  "id": "C-S07",
+  "k1": "yes: 'assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks'",
+  "k2": "yes: 'The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull)'",
+  "k3": "yes: whole 'Oracle Misbehaviours' entry read (quote_full); no cutoff, exception or 'in scope if' in it brings a missing bounds or sequencer check back",
+  "k4": "yes: 'DEX actions can compensate (up-to a point) for oracle mispricing or lags'",
+  "decision": "known",
+  "source": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md > Publicly known issues > Oracle Misbehaviours",
+  "quote_full": "### Oracle Misbehaviours\n\nThe Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks. The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull). The DEX effectively prices around the oracle price, and hence DEX actions can compensate (up-to a point) for oracle mispricing or lags. Given this, volatile assets (e.g., ETH, BTC, MON) are priced through pull feeds from Pyth, similar to a Perp DEX (Chainlink streams being implemented but not in scope for this audit), whereas more stable assets (e.g. USDC / USDT) being priced through Chainlink.  The Covenant system itself is semi-permissionless, so we do not check or stop curators from using slow oracles for volatile assets (governance risk).  These markets can be created, but users will quickly see that other markets are more liquid and have less slippage vs these markets and gravitate to those.\n\nIn addition, if approved by Curator governance, ERC4262 prices will be used as a price source, and mispricing by a Governance approved ERC4262 is out of scope.",
+  "why": "The item is the absence of extra checks (min/max answer, L2 sequencer) in the Euler-copied Chainlink adapter, so a wrong price is accepted. The entry says the oracle price is trusted, no additional checks are added, names the Euler-copied Chainlink contract and accepts mispricing. The item also shows the bad price driving the market to a zero-liquidity state; that is still the result of a trusted oracle price being wrong, which the entry accepts."
+ },
+ {
+  "run": "11",
+  "id": "D-S01",
+  "k1": "yes: 'assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks'",
+  "k2": "yes: 'The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull)'",
+  "k3": "yes: whole 'Oracle Misbehaviours' entry read (quote_full); no cutoff, exception or 'in scope if' in it brings a missing bounds or sequencer check back",
+  "k4": "yes: 'DEX actions can compensate (up-to a point) for oracle mispricing or lags'",
+  "decision": "known",
+  "source": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md > Publicly known issues > Oracle Misbehaviours",
+  "quote_full": "### Oracle Misbehaviours\n\nThe Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks. The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull). The DEX effectively prices around the oracle price, and hence DEX actions can compensate (up-to a point) for oracle mispricing or lags. Given this, volatile assets (e.g., ETH, BTC, MON) are priced through pull feeds from Pyth, similar to a Perp DEX (Chainlink streams being implemented but not in scope for this audit), whereas more stable assets (e.g. USDC / USDT) being priced through Chainlink.  The Covenant system itself is semi-permissionless, so we do not check or stop curators from using slow oracles for volatile assets (governance risk).  These markets can be created, but users will quickly see that other markets are more liquid and have less slippage vs these markets and gravitate to those.\n\nIn addition, if approved by Curator governance, ERC4262 prices will be used as a price source, and mispricing by a Governance approved ERC4262 is out of scope.",
+  "why": "The item is the absence of extra checks (min/max answer, L2 sequencer) in the Euler-copied Chainlink adapter, so a wrong price is accepted. The entry says the oracle price is trusted, no additional checks are added, names the Euler-copied Chainlink contract and accepts mispricing."
+ },
+ {
+  "run": "12",
+  "id": "D-D01",
+  "k1": "unclear: the two written entries ('CLOB Fill Rounding', 'Transient Transaction Limit Error in Amendments') do not describe it; the 4naly3er report the same section lists as known was not in the files given",
+  "k2": "unclear: written entries cover fill rounding and amend(), not the expiry removal loop in _matchIncomingBid/_matchIncomingAsk; 4naly3er report not read",
+  "k3": "unclear: both written entries read in full and neither applies; the linked 4naly3er report could not be read",
+  "k4": "unclear: no written entry accepts an out-of-gas DoS; 4naly3er report not read",
+  "decision": "doubt",
+  "source": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md > Automated Findings / Publicly Known Issues",
+  "quote_full": "The 4naly3er report can be found [here](https://github.com/code-423n4/2025-07-gte-clob/blob/main/4naly3er-report.md).\n\n_Note for C4 wardens: Anything included in this `Automated Findings / Publicly Known Issues` section is considered a publicly known issue and is ineligible for awards._",
+  "why": "On the README text alone this is not known: order flooding is listed under areas of concern (in focus), not under known issues. But the README puts the 4naly3er report inside its known-issues section and that file was not given, and such reports often carry generic unbounded-loop entries, so the answer cannot be closed. The two Zellic audits were also not in the files given."
+ }
+]

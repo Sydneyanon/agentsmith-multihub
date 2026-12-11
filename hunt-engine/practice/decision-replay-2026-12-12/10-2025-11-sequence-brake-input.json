@@ -1,0 +1,2932 @@
+{
+ "scope_files": [
+  "DelegatecallGuard.sol",
+  "IMulticall3.sol",
+  "ITrailsIntentEntrypoint.sol",
+  "ITrailsRouter.sol",
+  "ITrailsRouterShim.sol",
+  "TrailsIntentEntrypoint.sol",
+  "TrailsRouter.sol",
+  "TrailsRouterShim.sol",
+  "TrailsSentinelLib.sol",
+  "src/TrailsIntentEntrypoint.sol",
+  "src/TrailsRouter.sol",
+  "src/TrailsRouterShim.sol",
+  "src/guards/DelegatecallGuard.sol",
+  "src/interfaces/IMulticall3.sol",
+  "src/interfaces/ITrailsIntentEntrypoint.sol",
+  "src/interfaces/ITrailsRouter.sol",
+  "src/interfaces/ITrailsRouterShim.sol",
+  "src/libraries/TrailsSentinelLib.sol"
+ ],
+ "claims": [
+  {
+   "id": "A-01",
+   "harm": "asserted",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "A-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(usdc.balanceOf(attacker), 1000e6, \"allowance redirected to arbitrary caller\") after vm.prank(attacker); router.execute(_mc(calls)) with calls[0]=usdc.transferFrom(user, attacker, 1000e6)",
+     "victim": "any address holding an ERC20 allowance to the singleton TrailsRouter (here a user EOA)",
+     "amount": "1000e6 USDC (100% of the approved balance)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA, no funds, no role",
+     "mocks_or_cheats": "Multicall3Copy etched at the canonical 0xcA11 address (faithful copy of an out-of-scope dependency); stand-in token/bridge/vault contracts (out of scope); victim approval is the victim's own action (vm.prank(user); usdc.approve(router,...)), as ITrailsRouter natspec for pullAndExecute requires ('@dev Requires prior approval to this router.')",
+     "why": "execute() (TrailsRouter.sol 'function execute(bytes calldata data) public payable') has no caller check and delegatecalls Multicall3 in the router's own context, so the router is msg.sender of attacker calldata."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "High",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "High (3): Assets can be stolen/lost/compromised directly (or indirectly if there is a valid attack path that does not have hand-wavy hypotheticals).",
+     "condition_unmet": null,
+     "code_line": "function execute(bytes calldata data) public payable returns (IMulticall3.Result[] memory returnResults) { _validateRouterCall(data); (bool success, bytes memory returnData) = MULTICALL3.delegatecall(data); [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "Real and reachable by anyone; contradicts README main invariant 'Any direct call must revert via onlyDelegatecall.' Theft needs a standing allowance to the router; the router's own pull API asks callers to approve it first, so any approve-then-call in two transactions, or an over-approval by an intent wallet, is stealable. Borderline High/Medium because the size of the loss depends on allowances existing at rest (external requirement)."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12 list or 4naly3er (placeholder). Not in Quantstamp. Kept claim for the 'router value-moving entry points have no caller restriction' root cause (B-01, D-01 grouped here).",
+    "notes": "Interface/design tension: the shim CALLs the router (FLOW.md 'Shim->>Router: (call with value) pullAndExecute'), so pull/execute cannot simply take onlyDelegatecall; a fix must restrict execute rather than add the modifier everywhere. Severity borderline."
+   },
+   "fable": {
+    "id": "A-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(usdc.balanceOf(attacker), 1000e6, \"allowance redirected to arbitrary caller\") after attacker calls router.execute with transferFrom(user, attacker, 1000e6)",
+     "victim": "user EOA that approved the router",
+     "amount": "1000e6 USDC",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA",
+     "mocks_or_cheats": "none (vm.prank only to act as user/attacker); the victim state is `vm.prank(user); usdc.approve(address(router), 1000e6);`",
+     "why": "The drain itself needs nothing special. The precondition is weak: no in-scope flow leaves a standing allowance to the router at rest; in the documented leg the intent wallet approves and the pull happens in the same transaction. It is reachable only for wallets/EOAs that leave max or leftover approvals."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-02",
+     "shared_line": "src/TrailsRouter.sol:59 `function execute(bytes calldata data) public payable` and :129 `function injectAndCall(...) public payable` carry no onlyDelegatecall/caller restriction; both claims state this same root cause (promise_id router-onlyDelegatecall-invariant)."
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:59-61",
+     "why": "Same root cause as A-02 (direct callers run arbitrary calls in the singleton router's context). A-02 proves it through the real wallet -> shim -> pullAndExecute leg; A-01 only shows a hand-made EOA approval that no in-scope flow creates. Counts as an extra impact of the A-02 finding, not a separate one."
+    },
+    "evidence_ask": "Show through the real wallet payload (approve router + shim leg) an allowance wallet->router that survives the transaction and is then spent by an outsider on tokens that reach the wallet later.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "README invariant supports the root cause: 'Any direct call must revert via `onlyDelegatecall`.' Quantstamp, Operational Considerations (an assumption, not a finding): 'All pulled funds are consumed entirely so that the TrailsRouter does not hold any funds after executions.' Not the same root cause, so not a known-issue ground. If the orchestrator keeps A-01 instead of A-02 the ruling would be VALID Medium."
+   }
+  },
+  {
+   "id": "A-02",
+   "harm": "asserted",
+   "eligibility_note": "V12 'Locked Ether in ERC-20 Branch of pullAndExecute' is a different mechanism (unrefunded msg.value); eligibility only.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "A-02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(usdc.balanceOf(address(router)), 10e6, \"remainder stranded in singleton router\"); then assertEq(usdc.balanceOf(attacker), 10e6, \"outsider drained the stranded remainder\")",
+     "victim": "fee collector / user (owner of the 10e6 remainder)",
+     "amount": "10e6 (1% of 1000e6)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA",
+     "mocks_or_cheats": "Multicall3Copy etched at the canonical 0xcA11 address (faithful copy of an out-of-scope dependency); stand-in token/bridge/vault contracts (out of scope); vm.prank(wallet) on selfExecute stands in for the wallet's own signed payload (ABase._run)",
+     "why": "The remainder accrues in the documented shim->pullAndExecute leg; injectAndCall has no caller check."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "Quantstamp operational consideration (an assumption, not a finding): 'All pulled funds are consumed entirely so that the TrailsRouter does not hold any funds after executions.' Not a same-root known issue.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-S02",
+     "shared_line": "pullAndExecute: amount = _getBalance(token, msg.sender); ... _safeTransferFrom(token, msg.sender, address(this), amount) moves the whole wallet balance (incl. fee remainder) into the router, while validateOpHashAndSweep sweeps the wallet"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": null,
+     "code_line": "amount = _getBalance(token, msg.sender); (pullAndExecute) -> _safeTransferFrom(token, msg.sender, address(this), amount); [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "Same root cause as A-S02 (fee remainder stranded in the shared router by pullAndExecute and then taken by an outsider). A-S02 proves it more strongly: real signature path (no prank), asserts feeCollector gets 0, and has a pullAmountAndExecute control. The stranded amount is the fee/remainder, so the claimed High is overstated; Medium (loss of fees) for the group."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 'Locked Ether in ERC-20 Branch of pullAndExecute' is a different mechanism (unrefunded msg.value); eligibility only.",
+    "notes": "test_A02_routerEthRemainderDrained (ETH bridge refund to router) adds an ETH variant of the same root."
+   },
+   "fable": {
+    "id": "A-02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(usdc.balanceOf(address(router)), 10e6, \"remainder stranded in singleton router\") then assertEq(usdc.balanceOf(attacker), 10e6, \"outsider drained the stranded remainder\")",
+     "victim": "whoever owns the remainder left in the router (fee collector / user)",
+     "amount": "10e6 USDC of a 1000e6 deposit (1%); ETH variant test_A02_routerEthRemainderDrained drains a bridge refund",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA, one call to router.injectAndCall",
+     "mocks_or_cheats": "MockBridge and Multicall3Copy stand in for out-of-scope externals; payload run with vm.prank(wallet) + selfExecute (stands in for the wallet signature); no in-scope contract mocked",
+     "why": "The drain is unconditional once the router holds a balance. Whether a balance is left depends on the payload the backend builds (pull 1000e6, bridge 990e6 in the test); FLOW.md names pullAndExecute for the origin leg and says fees come 'from whatever's left after bridging', and bridges that refund surplus value pay msg.sender = router."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:129-141 (injectAndCall, no guard, reads _getSelfBalance), :77 (`amount = _getBalance(token, msg.sender);`), :59",
+     "why": "Kept claim for the open-router group (A-01, B-01, A-S01, A-S02 fold in). Any ERC20/ETH resting in the singleton router is taken by the first caller; the README invariant says direct calls must revert. Medium not High: funds reach the router only if the off-chain built payload leaves a remainder or an external bridge refunds the router (stated assumption, external requirement); the amount at risk is the remainder, not the deposit."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "Quantstamp, Operational Considerations (an assumption, not a finding): 'All pulled funds are consumed entirely so that the TrailsRouter does not hold any funds after executions.' This is an assumption the audit relied on, not a finding, and it does not describe the missing caller restriction; kept as a note per ground 4 (in doubt the claim stays). A judge who treats 'router holds no funds' as a backend duty could cut this to QA; a judge who weighs the broken README invariant plus native bridge refunds could go High."
+   }
+  },
+  {
+   "id": "B-01",
+   "harm": "asserted",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "token.mint(address(router), 1000e6); ... router.injectAndCall(address(token), address(token), drain, 0, bytes32(0)); assertEq(token.balanceOf(attacker), 1000e6, \"attacker stole full router balance\")",
+     "victim": "whoever owns funds sitting in the router",
+     "amount": "1000e6 (but the balance is minted straight into the router in the named test)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA",
+     "mocks_or_cheats": "token.mint(address(router), 1000e6) seeds the router directly (a donation, not a protocol flow); the realistic accrual is only in the separate test_B01_native_bridge_refund_strands_eth_then_drained",
+     "why": "Draining is real; the named test's starting state is artificial."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-01",
+     "shared_line": "no caller restriction on the router's value-moving public entry points (execute L59 / injectAndCall L129 lack onlyDelegatecall while sweep/refundAndSweep/validateOpHashAndSweep have it)"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": null,
+     "code_line": "function injectAndCall(address token, address target, bytes calldata callData, uint256 amountOffset, bytes32 placeholder) public payable { uint256 callerBalance = _getSelfBalance(token); [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "Same root cause as A-01 (missing caller restriction on router entry points). A-01 shows theft of a third party's funds; B-01's named test seeds the router by mint. Realistic accrual into the router is the A-S02 root."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12/4naly3er.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(token.balanceOf(attacker), 1000e6, \"attacker stole full router balance\")",
+     "victim": "whoever's funds sit in the router",
+     "amount": "1000e6 (minted straight to the router by the test)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA",
+     "mocks_or_cheats": "`token.mint(address(router), 1000e6);` places the balance directly; sibling test test_B01_native_bridge_refund_strands_eth_then_drained shows accrual through a refunding bridge stub",
+     "why": "drain is unconditional once a balance exists"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-02",
+     "shared_line": "src/TrailsRouter.sol:129 `function injectAndCall(...) public payable` reads `_getSelfBalance(token)` with no onlyDelegatecall; A-02 drains through the same call after producing the balance with the real wallet leg."
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:129-141",
+     "why": "Same root cause and same drain as A-02. A-02's proof is stronger: the balance arises from the wallet -> shim -> pullAndExecute leg, here it is minted to the router."
+    },
+    "evidence_ask": "Nothing further; fold into A-02.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "Quantstamp, Operational Considerations (an assumption, not a finding): 'All pulled funds are consumed entirely so that the TrailsRouter does not hold any funds after executions.' B-01's extra detail (offset 0 / placeholder 0 skips the placeholder check, TrailsRouter.sol:341) is worth carrying into the kept write-up."
+   }
+  },
+  {
+   "id": "D-01",
+   "harm": "asserted",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "after attacker router.execute(approve(bridge,1)): for 3 victims assertEq(bridge.bridged(victim), 0); assertEq(usdc.balanceOf(feeCollector)-feeBefore, FEE, \"fee taken although nothing was done\"); allowance stays 1",
+     "victim": "every later USDT-style origin intent user",
+     "amount": "5e6 fee each, bridge denied",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA, no funds",
+     "mocks_or_cheats": "Multicall3Copy etched at the canonical 0xcA11 address (faithful copy of an out-of-scope dependency); stand-in token/bridge/vault contracts (out of scope); real Sequence v3 wallet (Factory+Stage1Module) whose config is a single any-address-subdigest leaf committing to the payload (reviewer's model of the intent config); UsdtLike stand-in reproducing USDT approve rule",
+     "why": "Execution through the real wallet from a relayer EOA, no prank as wallet."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "V12 'Unhandled Transfer Failures...' concerns reverting recipients in sweep/refundAndSweep; not same root.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-01",
+     "shared_line": "function execute(bytes calldata data) public payable ... MULTICALL3.delegatecall(data) (no caller check; outsider writes router state)"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": null,
+     "code_line": "function execute(bytes calldata data) public payable returns (IMulticall3.Result[] memory returnResults) { [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "Same root cause as A-01: anyone can make the singleton router execute arbitrary calls as itself. Different impact (allowance poisoning DoS for USDT-style tokens when the backend uses a plain approve), which a judge would group with A-01, possibly with partial credit."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12/4naly3er.",
+    "notes": "Fee charged on the failure path is itself per README ('fees\u2014if collected\u2014come only from remaining balances after refund logic'); the harm is the repeatable denial of the origin leg."
+   },
+   "fable": {
+    "id": "D-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "for 3 victims: assertEq(bridge.bridged(victim), 0, \"nothing bridged\"); assertEq(usdt.balanceOf(feeCollector) - feeBefore, FEE, \"fee taken although nothing was done\"); assertEq(usdt.allowance(address(router), address(bridge)), 1, \"still poisoned\")",
+     "victim": "every later user of a USDT-style origin leg",
+     "amount": "5e6 fee per victim (~0.5% of 1005e6), repeated; bridge leg denied",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA, no funds, one router.execute call",
+     "mocks_or_cheats": "UsdtLike (non-zero to non-zero approve reverts, as mainnet USDT), MockBridge, Multicall3Copy; real wallet via Calls.execute with an any-address-subdigest signature, real shim and router",
+     "why": "Holds when the backend's multicall uses a plain approve(spender, amount) on a USDT-style token (FLOW.md: 'Execute batch: 1. Token approvals'); does not hold if it zeroes first. The attacker can re-poison at will."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:59-61 (execute open to any caller, delegatecall to Multicall3 in router context)",
+     "why": "Persistent, free denial of the origin leg for USDT-style tokens plus the quoted fee charged for a route that never ran; README area A asks to 'ensure approvals can't be stranded in a half-updated state'. Medium with a stated external requirement (plain approve in the backend calldata)."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "Shares the open execute() with the A-02 group; I keep it separate because the state abused is the router's outgoing allowance, no funds need to rest in the router, and the fix differs (the shim must call the router, so a simple delegatecall guard is not available). A judge may still fold it into A-02 as the same missing caller restriction; then it is a duplicate with a distinct impact. The fee on failure is by design (FLOW.md: 'We still collect fees even though the operation failed'); the wrong part is that an outsider can force that path for everyone."
+   }
+  },
+  {
+   "id": "A-S01",
+   "harm": "not_shown",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "A-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "router.injectSweepAndCall(address(usdc), address(usdc), cd, 36, PH) by a plain EOA succeeds; assertEq(usdc.balanceOf(sink), 500e6)",
+     "victim": "none (caller moves only its own tokens; test also asserts a victim approval is NOT pulled)",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA",
+     "mocks_or_cheats": "none beyond Multicall3Copy etched at the canonical 0xcA11 address (faithful copy of an out-of-scope dependency); stand-in token/bridge/vault contracts (out of scope)",
+     "why": "Direct call works."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/interfaces/ITrailsRouter.sol injectSweepAndCall natspec: '/// @dev For regular calls (not delegatecall). Transfers tokens from msg.sender to this contract first.'",
+     "why": "The code comment states injectSweepAndCall is meant for regular (direct) calls. It only moves the caller's own funds (asserted). The theft impacts of missing guards elsewhere are A-01/A-S02."
+    },
+    "evidence_ask": "Show a third party losing funds through a direct injectSweepAndCall call.",
+    "no_test_can_change": "ITrailsRouter: '@dev For regular calls (not delegatecall).'",
+    "eligibility_note": "Not in V12.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "A-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(usdc.balanceOf(sink), 500e6, \"direct call executed the injected transfer\") - the caller moves only its own tokens; the test also asserts a victim's standing approval is NOT pulled",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA",
+     "mocks_or_cheats": "none",
+     "why": "direct call to injectSweepAndCall works, moving only the caller's own funds"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-02",
+     "shared_line": "src/TrailsRouter.sol:107 injectSweepAndCall / :129 injectAndCall have no onlyDelegatecall; same missing guard, A-02 shows the theft."
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:107",
+     "why": "Same missing guard as A-02 with no harm of its own (claim says 'theft impact is A-01/A-02'). Note the interface comment marks this function as meant for direct calls: 'For regular calls (not delegatecall). Transfers tokens from msg.sender to this contract first.'"
+    },
+    "evidence_ask": "A test where a direct injectSweepAndCall call moves funds that are not the caller's.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "On its own it would also fail the severity bar (test_shows none)."
+   }
+  },
+  {
+   "id": "A-S02",
+   "harm": "asserted",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "A-S02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(usdc.balanceOf(feeCollector), 0, \"fee collector receives nothing on the success path\"); assertEq(usdc.balanceOf(address(router)), FEE, \"fee remainder stranded in the shared router\"); assertEq(usdc.balanceOf(attacker), FEE, \"outsider takes the fee\")",
+     "victim": "fee collector (protocol fee)",
+     "amount": "5e6 per intent (0.5% of 1005e6)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA (for the take); the stranding happens in the normal flow",
+     "mocks_or_cheats": "Multicall3Copy etched at the canonical 0xcA11 address (faithful copy of an out-of-scope dependency); stand-in token/bridge/vault contracts (out of scope); real Sequence v3 wallet (Factory+Stage1Module) whose config is a single any-address-subdigest leaf committing to the payload (reviewer's model of the intent config); executed via signature from a relayer EOA (no prank as wallet)",
+     "why": "Follows FLOW.md's documented origin leg (Shim->>Router: pullAndExecute, then validateOpHashAndSweep sweeping the wallet). Control with pullAmountAndExecute shows the fee is collected there."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "Quantstamp operational consideration (assumption, not finding): 'All pulled funds are consumed entirely so that the TrailsRouter does not hold any funds after executions.' Not marked as a known issue; different from a finding.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": null,
+     "code_line": "amount = _getBalance(token, msg.sender); ... _safeTransferFrom(token, msg.sender, address(this), amount); (pullAndExecute) vs sweep() using _getSelfBalance in wallet context [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "Kept claim for the 'pullAndExecute pulls the whole wallet balance into the shared router' root (A-02, D-S01 grouped). Documented flow loses the protocol fee on every success and leaves it for any outsider. Borderline: depends on the backend using pullAndExecute with an approval covering the whole balance (with an exact approval the same root gives D-S01's revert instead)."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12/4naly3er; Quantstamp lists the opposite as an assumption only.",
+    "notes": "Loss of fees -> Medium per judging-rules ('Loss of fees / yield ... usually Medium if it is material')."
+   },
+   "fable": {
+    "id": "A-S02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(usdc.balanceOf(feeCollector), 0, \"fee collector receives nothing on the success path\"); assertEq(usdc.balanceOf(address(router)), FEE, ...); assertEq(usdc.balanceOf(attacker), FEE, \"outsider takes the fee\")",
+     "victim": "fee collector",
+     "amount": "5e6 USDC fee per intent",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA (for the take); the stranding itself needs no attacker",
+     "mocks_or_cheats": "external stand-ins only (MockBridge, Multicall3Copy); real wallet, shim, router",
+     "why": "Holds when the payload uses pullAndExecute with a wallet approval covering deposit+fee; the test's own control shows pullAmountAndExecute(DEPOSIT) pays the collector."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-02",
+     "shared_line": "src/TrailsRouter.sol:77 `amount = _getBalance(token, msg.sender);` pulls the whole wallet balance into the router, the remainder is then taken through the unguarded injectAndCall (:129). A-02's root_cause text states exactly this."
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:77, :153-155",
+     "why": "Same stranding and same drain as A-02 (10e6 remainder there, 5e6 fee here), run through the same leg. The added fact (fee sweep collects 0) is the consequence of the same remainder sitting in the router."
+    },
+    "evidence_ask": "Nothing further needed; it is the A-02 scenario with the fee sweep step added.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "Useful as supporting evidence for A-02: it adds validateOpHashAndSweep and a pullAmountAndExecute control. If judged alone: VALID Medium (loss of fees, material, depends on backend choosing pullAndExecute with an over-covering approval)."
+   }
+  },
+  {
+   "id": "A-S05",
+   "harm": "asserted",
+   "eligibility_note": "V12 zero-address item is about router transfers, not this.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "A-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(token.balanceOf(user), 1_000e6 - amount, \"fee not charged\"); assertEq(token.allowance(user, address(ep)), fee, \"leftover allowance == fee\")",
+     "victim": "none (user keeps the fee)",
+     "amount": "1e6 allowance left, 0 lost",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "relayer EOA submitting a user-signed intent",
+     "mocks_or_cheats": "none",
+     "why": "Reachable only with a user-signed feeCollector==0."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Medium needs 'the function of the protocol or its availability could be impacted, or leak value'; the test shows no value leaves anyone (the user keeps the fee) and the leftover allowance is not spendable without a new signature (D-S08).",
+     "code_line": "if (feeAmount > 0 && feeCollector != address(0)) { [file filled from the claim's own location: TrailsIntentEntrypoint.sol]",
+     "why": "Inconsistent signed pair silently accepted; QA."
+    },
+    "evidence_ask": "Show a party losing tokens or a core function failing because of the zero-collector skip.",
+    "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "eligibility_note": "V12 zero-address item is about router transfers, not this.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "A-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(token.balanceOf(user), 1_000e6 - amount, \"fee not charged\"); assertEq(token.allowance(user, address(ep)), fee, \"leftover allowance == fee\")",
+     "victim": "none (fee collector is address(0) by the user's own signed intent)",
+     "amount": "1e6 fee not charged; 1e6 allowance left",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none: the user signs feeAmount>0 with feeCollector==address(0)",
+     "mocks_or_cheats": "none",
+     "why": "feeCollector is inside the signed EIP-712 intent, only the signer sets it"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "'leak value with a hypothetical attack path': there is no attack path and no loss; the pair is chosen by the signer and the leftover allowance is not spendable without a new signature (D-S08 test).",
+     "code_line": "src/TrailsIntentEntrypoint.sol:113, :142",
+     "why": "Input-consistency gap. No party loses anything."
+    },
+    "evidence_ask": "A test where a third party spends the leftover fee-sized allowance or the user is charged more than signed.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "D-S08 is the same root cause. README names payFee / payFeeWithPermit which do not exist in the code (spec mismatch, QA)."
+   }
+  },
+  {
+   "id": "A-S07",
+   "harm": "not_shown",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "A-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(uint256(vm.load(w, bytes32(slot))), 1, \"sentinel persists in wallet storage after the tx\"); assertFalse(ok, \"replay blocked by wallet nonce\")",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "n/a",
+     "mocks_or_cheats": "vm.setEvmVersion(\"shanghai\") to deploy a no-TSTORE build (models a chain without TSTORE; legitimate)",
+     "why": "State is real on non-Cancun chains."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "No asset or availability impact: the test itself asserts the fee path works and replay is blocked by the nonce, so 'function ... or its availability could be impacted, or leak value' is not met.",
+     "code_line": "_setTstorish(slot, TrailsSentinelLib.SUCCESS_VALUE); (no _clearTstorish caller) [file filled from the claim's own location: TrailsRouterShim.sol]",
+     "why": "Stale storage slot only."
+    },
+    "evidence_ask": "Show a later operation passing validateOpHashAndSweep because of the stale sentinel.",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": "FLOW.md documents the sstore fallback ('falls back to sstore on older chains')."
+   },
+   "fable": {
+    "id": "A-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(uint256(vm.load(w, bytes32(slot))), 1, \"sentinel persists in wallet storage after the tx\"); then replay assertFalse(ok, \"replay blocked by wallet nonce\")",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "vm.setEvmVersion(\"shanghai\") to deploy a no-TSTORE build (legitimate way to model the fallback)",
+     "why": "only on chains without TSTORE"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "FLOW.md (sponsor doc, not the README): 'Sentinel lifetime: Uses `Tstorish` library (tstore on Cancun+, falls back to sstore on older chains)'",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "No impact on function or value: the test itself asserts the stale slot cannot be reused (nonce consumed, opHash unique).",
+     "code_line": "src/TrailsRouterShim.sol:62",
+     "why": "One leftover storage slot per intent; documented fallback."
+    },
+    "evidence_ask": "A test where a stale sentinel lets validateOpHashAndSweep pass for an operation whose shim leg failed.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "B-S08 is the identical test."
+   }
+  },
+  {
+   "id": "B-S01",
+   "harm": "asserted",
+   "eligibility_note": "Same as V12 Low #1 (zero-address burns): would be ineligible. || V12 lists it: 'Missing Zero-Address Validation Leading to Irreversible Token/ETH Burns' (Low). Eligibility only, not the ground.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(address(0).balance - before, 1 ether, \"1 ETH sent to address(0)\")",
+     "victim": "the payload owner (self-inflicted)",
+     "amount": "1 ether per call",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "none: only the author of the signed payload chooses the recipient",
+     "mocks_or_cheats": "the zero recipient is written into the committed payload: abi.encodeCall(TrailsRouter.sweep, (address(0), address(0)))",
+     "why": "No outside attacker can set the recipient; it is part of the user/backend-signed intent."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "V12 'Missing Zero-Address Validation Leading to Irreversible Token/ETH Burns' (Low) is the same behaviour but is an automated-tool finding: eligibility only, not a ground.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "not-reachable",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "function sweep(address _token, address _recipient) public payable onlyDelegatecall { ... _transferNative(_recipient, amount); [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "The state needs the payload author to sign address(0) as recipient; an attacker has no way to put it there. User/backend input error."
+    },
+    "evidence_ask": "Show an outsider causing a zero recipient in someone else's committed payload.",
+    "no_test_can_change": null,
+    "eligibility_note": "Same as V12 Low #1 (zero-address burns): would be ineligible.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(address(0).balance - before, 1 ether, \"1 ETH sent to address(0)\")",
+     "victim": "the wallet owner whose own payload names address(0)",
+     "amount": "1 ether per sweep/refund",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "none: only the payload author sets the recipient",
+     "mocks_or_cheats": "the zero recipient is written by the test into the committed payload: `abi.encodeCall(TrailsRouter.sweep, (address(0), address(0)))`",
+     "why": "An outsider cannot change a recipient inside a payload the wallet's image hash commits to. The backend that builds it is described by Quantstamp as 'trusted to construct valid and user-favorable calldata'."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "not-reachable",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:153-160, :273-276",
+     "why": "Missing zero-address check; the harmful value can only come from the payload's own author."
+    },
+    "evidence_ask": "A test where a party other than the payload author makes the recipient address(0).",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 lists it: 'Missing Zero-Address Validation Leading to Irreversible Token/ETH Burns' (Low). Eligibility only, not the ground.",
+    "notes": "Would also sit at QA by convention for input validation."
+   }
+  },
+  {
+   "id": "B-S03",
+   "harm": "asserted",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-S03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(usdc.balanceOf(feeCollector), FEE + extra, \"collector takes fee + all excess\"); assertEq(usdc.balanceOf(user), 0)",
+     "victim": "user who over-funded the intent address",
+     "amount": "495e6",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "no attacker (user over-funds)",
+     "mocks_or_cheats": "real Sequence v3 wallet (Factory+Stage1Module) whose config is a single any-address-subdigest leaf committing to the payload (reviewer's model of the intent config)",
+     "why": "Reachable by the user's own over-deposit."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "ITrailsRouter.sweep natspec: '@notice Approves the sweeper if ERC20, then sweeps the entire balance to recipient.'; validateOpHashAndSweep: '@notice Validates that the success sentinel for an opHash is set, then sweeps tokens.' [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "The code comments state the fee step sweeps the entire balance; FLOW.md: 'Fees are taken on the origin chain from whatever's left after bridging'. The excess comes from the user's own over-funding."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": "ITrailsRouter: 'then sweeps the entire balance to recipient.'",
+    "eligibility_note": "",
+    "notes": "floor_applies is true by the numbers, but the ruling is intended-design, not severity."
+   },
+   "fable": {
+    "id": "B-S03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(usdc.balanceOf(feeCollector), FEE + extra, \"collector takes fee + all excess\")",
+     "victim": "user who over-funded the intent address",
+     "amount": "495e6 of 1500e6",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed (user over-funds); a third party over-funding only donates to the collector",
+     "mocks_or_cheats": "external stand-ins only",
+     "why": "reachable"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:199-209, :153",
+     "why": "Stated design. Code comment (ITrailsRouter.sweep): 'Approves the sweeper if ERC20, then sweeps the entire balance to recipient.' README: 'fees - if collected - come only from remaining balances after refund logic'. FLOW.md: 'Fees are taken on the origin chain from whatever's left after bridging'. Claim itself says '(documented design)'."
+    },
+    "evidence_ask": "No test changes this.",
+    "no_test_can_change": "ITrailsRouter.sol comment on sweep: 'sweeps the entire balance to recipient'",
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": ""
+   }
+  },
+  {
+   "id": "B-S04",
+   "harm": "asserted",
+   "eligibility_note": "Close to V12 FoT Low. || V12 lists it: 'Blind Reliance on safeTransfer without Post-Transfer Balance Verification Leading to Fee-on-Transfer Token Misaccounting' and 'Inaccurate Sweep Event Logging for Fee-On-Transfer Tokens' (Low). Eligibility only.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-S04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(fot.balanceOf(intentAddr), 99e6, \"intent got 1e6 less than the emitted amount\")",
+     "victim": "none beyond the token's own transfer fee",
+     "amount": "1e6 (the token's 1% fee)",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "n/a",
+     "mocks_or_cheats": "FotToken stand-in (fee-on-transfer token)",
+     "why": "Needs a fee-on-transfer token as deposit token."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "V12 'Blind Reliance on safeTransfer ... Fee-on-Transfer Token Misaccounting' targets the router, not the entrypoint: eligibility only.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Medium needs value leak or impacted function; the only shortfall is the token's own fee and an event that overstates the amount (event accuracy is 'function incorrect as to spec').",
+     "code_line": "IERC20(token).safeTransferFrom(user, intentAddress, amount); ... emit IntentDeposit(user, intentAddress, amount); [file filled from the claim's own location: TrailsIntentEntrypoint.sol]",
+     "why": "QA."
+    },
+    "evidence_ask": "Show protocol accounting (not an event) going wrong or a party losing more than the token's fee.",
+    "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "eligibility_note": "Close to V12 FoT Low.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(fot.balanceOf(intentAddr), 99e6, \"intent got 1e6 less than the emitted amount\")",
+     "victim": "none beyond the token's own transfer fee",
+     "amount": "1e6 (the token's 1% fee)",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "FotToken test double (external token type)",
+     "why": "needs a fee-on-transfer token"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "No asset is at risk and no function is impaired: the shortfall equals the token's own fee and only the event amount is off ('function incorrect as to spec').",
+     "code_line": "src/TrailsIntentEntrypoint.sol:110-118, :139-147",
+     "why": "Event/amount mismatch for fee-on-transfer tokens."
+    },
+    "evidence_ask": "A test where the mismatch makes a later in-scope step lose or lock funds of a user (not just the token fee).",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 lists it: 'Blind Reliance on safeTransfer without Post-Transfer Balance Verification Leading to Fee-on-Transfer Token Misaccounting' and 'Inaccurate Sweep Event Logging for Fee-On-Transfer Tokens' (Low). Eligibility only.",
+    "notes": "V12's targets are router functions; the entrypoint leg here is not literally in V12's target list."
+   }
+  },
+  {
+   "id": "B-S05",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "vm.expectRevert(); depositToIntentWithPermit(...) after the attacker uses the permit; then depositToIntent succeeds: assertEq(token.balanceOf(intentAddr), amount, \"recoverable via depositToIntent\")",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any mempool observer",
+     "mocks_or_cheats": "none",
+     "why": "Front-running the permit is possible."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "D-S07",
+     "shared_line": "IERC20Permit(token).permit(user, address(this), permitAmount, deadline, permitV, permitR, permitS); (not wrapped in try/catch)"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": null,
+     "code_line": "IERC20Permit(token).permit(user, address(this), permitAmount, deadline, permitV, permitR, permitS); [file filled from the claim's own location: TrailsIntentEntrypoint.sol]",
+     "why": "Same root as D-S07, whose test additionally asserts the user pays exactly the signed amount and the front-runner gains 0."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "vm.expectRevert(); // ERC2612InvalidSigner (nonce already used) ... assertEq(token.balanceOf(intentAddr), amount, \"recoverable via depositToIntent\")",
+     "victim": "user/relayer whose permit deposit tx reverts",
+     "amount": "0",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any mempool observer",
+     "mocks_or_cheats": "none",
+     "why": "permit signature is public once broadcast"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "D-S07",
+     "shared_line": "src/TrailsIntentEntrypoint.sol:109 `IERC20Permit(token).permit(user, address(this), permitAmount, deadline, permitV, permitR, permitS);` not wrapped in try/catch"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsIntentEntrypoint.sol:109",
+     "why": "Same line and behaviour as D-S07, whose test also asserts the exact final balances and nonce."
+    },
+    "evidence_ask": "See D-S07.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "D-S07 is itself below Medium (trivially recoverable)."
+   }
+  },
+  {
+   "id": "B-S06",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-S06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(sale.bought(bob), 0, \"intended purchase not made\"); assertEq(usdc.balanceOf(bob), DEPOSIT + 1)",
+     "victim": "destination user (action not done, funds returned)",
+     "amount": "0 lost",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA (1 wei donation)",
+     "mocks_or_cheats": "real Sequence v3 wallet (Factory+Stage1Module) whose config is a single any-address-subdigest leaf committing to the payload (reviewer's model of the intent config); ExactPriceSale stand-in requiring an exact amount",
+     "why": "Reachable."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "_injectAndCallDelegated: uint256 callerBalance = _getSelfBalance(token); [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "README main invariant: 'Balance injection (injectAndCall) must replace exactly the placeholder bytes at amountOffset and use the *current* wallet balance/allowance at call time ... never a guessed amount.' Injecting the live balance is the stated design; the user receives all funds back on destination as README intends ('When destination protocol calls fail, the intended behavior is to sweep funds to the user on the destination chain')."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": "README: 'use the *current* wallet balance/allowance at call time'",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(sale.bought(bob), 0, \"intended purchase not made\"); assertEq(usdc.balanceOf(bob), DEPOSIT + 1, \"funds swept to user on destination\")",
+     "victim": "user whose destination action is skipped",
+     "amount": "0 lost (user receives DEPOSIT+1 on destination)",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "anyone, 1 wei of the token",
+     "mocks_or_cheats": "ExactPriceSale stand-in for an external exact-amount target",
+     "why": "needs an exact-amount destination target"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": true,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:319",
+     "why": "README invariant: 'Balance injection (`injectAndCall`) must replace exactly the placeholder bytes at `amountOffset` and use the *current* wallet balance/allowance at call time ... never a guessed amount.' The outcome (sweep to user on destination) is the documented destination-failure flow: 'the intended behavior is to sweep funds to the user *on the destination chain*'."
+    },
+    "evidence_ask": "A test where the dust makes funds stuck or lost rather than swept to the user.",
+    "no_test_can_change": "README: 'use the *current* wallet balance/allowance at call time ... never a guessed amount'",
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "Borderline: README area E lists 'dust handling' as a focus and a 1-wei grief of exact-amount actions could be argued Medium; the user keeps all funds, so I hold it at QA."
+   }
+  },
+  {
+   "id": "B-S07",
+   "harm": "added",
+   "eligibility_note": "Same as V12 Low #5: would be ineligible. || V12 lists it: 'Unhandled Transfer Failures Enable Denial-of-Service in Sweep and Refund Operations' (Low). Eligibility only.",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertFalse(ok, \"whole intent tx reverts\"); assertEq(locked, deposited, \"user loses access to 1 ETH = 100% of the deposit\")",
+     "victim": "the user whose own signed refund recipient rejects ETH",
+     "amount": "1 ether locked",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "none: the refund recipient is fixed by the payload author",
+     "mocks_or_cheats": "abi.encodeCall(TrailsRouter.refundAndSweep, (address(0), rej, 1 ether, feeCollector)) is written into the committed payload; real Sequence v3 wallet (Factory+Stage1Module) whose config is a single any-address-subdigest leaf committing to the payload (reviewer's model of the intent config) (no user-recovery leaf: the lock depends on this modelled config)",
+     "why": "No outsider can make the recipient reject ETH."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "V12 'Unhandled Transfer Failures Enable Denial-of-Service in Sweep and Refund Operations' is the same behaviour but is an automated-tool finding: eligibility only.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": true,
+     "ground": "not-reachable",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "function _transferNative(address _to, uint256 _amount) internal { (bool success,) = payable(_to).call{value: _amount}(\"\"); if (!success) revert NativeTransferFailed(); [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "Requires the payload author to choose an ETH-rejecting recipient; no attacker path. The 'locked forever' part also rests on the test's single-leaf wallet config."
+    },
+    "evidence_ask": "Show an outsider forcing the refund recipient to reject ETH, or that the production intent config has no user-recovery path.",
+    "no_test_can_change": null,
+    "eligibility_note": "Same as V12 Low #5: would be ineligible.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(locked, deposited, \"user loses access to 1 ETH = 100% of the deposit\")",
+     "victim": "user who named a refund recipient that rejects ETH",
+     "amount": "1 ether",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "none: the refund recipient is set in the committed payload",
+     "mocks_or_cheats": "`address rej = address(new RejectEth2());` used as refund recipient in the payload; the 'locked' result also rests on the test's wallet config (single any-address-subdigest leaf, no recovery signer), which is out-of-scope setup",
+     "why": "An outsider cannot make the refund recipient a rejecting contract."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "not-reachable",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:273-276",
+     "why": "Self-chosen recipient. Quantstamp notes the wallet 'must ensure that the user's EOA retains access to recover tokens in all scenarios', so permanence is a property of the test's wallet config."
+    },
+    "evidence_ask": "A test where a party other than the payload author makes the refund recipient revert.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 lists it: 'Unhandled Transfer Failures Enable Denial-of-Service in Sweep and Refund Operations' (Low). Eligibility only.",
+    "notes": ""
+   }
+  },
+  {
+   "id": "B-S08",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "B-S08",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "same test as A-S07: assertEq(uint256(vm.load(w, bytes32(slot))), 1, ...)",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "n/a",
+     "mocks_or_cheats": "vm.setEvmVersion(\"shanghai\")",
+     "why": "same as A-S07"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-S07",
+     "shared_line": "_setTstorish(slot, TrailsSentinelLib.SUCCESS_VALUE); with sstore fallback and no _clearTstorish"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": null,
+     "code_line": "_setTstorish(slot, TrailsSentinelLib.SUCCESS_VALUE); [file filled from the claim's own location: TrailsRouter.sol, TrailsRouterShim.sol]",
+     "why": "Identical claim and test to A-S07."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S08",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "same test as A-S07: assertEq(uint256(vm.load(w, bytes32(slot))), 1, ...)",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "vm.setEvmVersion(\"shanghai\")",
+     "why": "only on chains without TSTORE"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-S07",
+     "shared_line": "src/TrailsRouterShim.sol:62 `_setTstorish(slot, TrailsSentinelLib.SUCCESS_VALUE);` (identical test function test_AS07_BS08_sstoreFallback_sentinelPersists)"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouterShim.sol:62",
+     "why": "Identical claim and identical test as A-S07."
+    },
+    "evidence_ask": "See A-S07.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "A-S07 is itself below Medium."
+   }
+  },
+  {
+   "id": "D-S01",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(bridge.bridged(user), 0, \"bridge never reached\"); assertEq(usdc.balanceOf(user), DEPOSIT, \"refunded on origin\")",
+     "victim": "origin user (intent denied, refunded)",
+     "amount": "0 lost; 1 wei to fee collector",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA (1 wei donation)",
+     "mocks_or_cheats": "Multicall3Copy etched at the canonical 0xcA11 address (faithful copy of an out-of-scope dependency); stand-in token/bridge/vault contracts (out of scope); real Sequence v3 wallet (Factory+Stage1Module) whose config is a single any-address-subdigest leaf committing to the payload (reviewer's model of the intent config)",
+     "why": "Reachable if the backend approves exactly the deposit and uses pullAndExecute."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-S02",
+     "shared_line": "pullAndExecute: amount = _getBalance(token, msg.sender); (pulls balanceOf(wallet), not a committed amount)"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": null,
+     "code_line": "amount = _getBalance(token, msg.sender); [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "Same root cause as A-S02 (pullAndExecute pulls the wallet's live balance): with an exact approval the extra wei makes the pull exceed the allowance (this claim); with a covering approval the remainder is stranded in the router (A-S02). A-S02 shows the stronger impact."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(bridge.bridged(user), 0, \"bridge never reached\"); assertEq(usdc.balanceOf(user), DEPOSIT, \"refunded on origin\"); assertEq(usdc.balanceOf(feeCollector), 1, \"the dust goes to the fee collector\")",
+     "victim": "user whose origin leg is forced to the refund path",
+     "amount": "0 lost (full refund)",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "anyone, 1 wei of the token sent to the intent address before execution",
+     "mocks_or_cheats": "external stand-ins only",
+     "why": "Needs the wallet's approval to the router to equal the deposit exactly while the leg uses pullAndExecute (backend choice)."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": true,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+     "condition_unmet": "'not trivially recoverable': the test asserts the user is refunded the full deposit in the same transaction (`assertEq(usdc.balanceOf(user), DEPOSIT, \"refunded on origin\")`) and no fee is lost; the user re-submits a new intent.",
+     "code_line": "src/TrailsRouter.sol:77",
+     "why": "Cheap grief of one intent with automatic full refund. Borderline: repeatable at 1 wei each time."
+    },
+    "evidence_ask": "A test where the forced refund path costs the user the quoted fee (wallet funded deposit+fee, approval such that only the donation breaks the pull) or where the grief blocks all later intents without a new donation.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "Together with A-S02 this shows pullAndExecute on ERC20 is fragile either way (exact approval: 1-wei DoS; wide approval: fee stranded in router)."
+   }
+  },
+  {
+   "id": "D-S02",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-S02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertTrue(ok, \"empty execution succeeds\") by attacker; later assertFalse(ok, \"payload can not be executed again (BadNonce)\"); assertEq(usdc.balanceOf(w), DEPOSIT, \"funds sit in the single-use intent wallet\")",
+     "victim": "destination user",
+     "amount": "1000e6 locked (100%)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "an executor who holds the committed destination payload and signature before the fill",
+     "mocks_or_cheats": "_exec(attacker, w, c, 0) needs the payload/signature, which only the off-chain backend/relayer holds before execution; real Sequence v3 wallet (Factory+Stage1Module) whose config is a single any-address-subdigest leaf committing to the payload (reviewer's model of the intent config) with no user-recovery leaf",
+     "why": "Quantstamp states the opposite assumption for the real config: 'The wallet must ensure that the user's EOA retains access to recover tokens in all scenarios' and 'Callers of intent wallets can only executed predefined operations in the Merkle tree of actions.' The test's single-leaf config is the reviewer's model."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "CANNOT TELL",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "not-reachable",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "function sweep(address _token, address _recipient) public payable onlyDelegatecall { uint256 amount = _getSelfBalance(_token); if (amount > 0) {...} } (silent no-op on zero balance) [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "The on-chain behaviour is real (an early run with zero balance succeeds and burns the single-use nonce; README area C asks exactly whether destination can be 'griefed into a stuck state'). But how an outsider obtains the payload before the fill, and whether the production intent config lacks a recovery path, are not shown; the relayer that does hold it is out of scope (Intent Machine)."
+    },
+    "evidence_ask": "Show that the destination payload+signature is public (e.g., revealed on the origin chain) before the bridge fill and that the production intent configuration has no user-recovery leaf.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12/4naly3er.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertTrue(ok, \"empty execution succeeds\"); after the fill: assertFalse(ok, \"payload can not be executed again (BadNonce)\"); assertEq(expectedForUser - actualForUser, DEPOSIT, \"user loses the whole 1000e6 deposit (100% of it)\")",
+     "victim": "user of a cross-chain intent with a destination call",
+     "amount": "1000e6 (100% of the bridged amount) left in the consumed intent wallet",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "anyone who holds the destination payload before the bridge fill lands (`_exec(attacker, w, c, 0)`)",
+     "mocks_or_cheats": "external stand-ins only; wallet config is the test's single any-address-subdigest leaf (no recovery signer)",
+     "why": "In-scope part is real: with zero balance injectAndCall reverts under IGNORE and sweep is a silent no-op (`if (amount > 0)`), so the payload 'succeeds' and the nonce is spent. Assumptions: execution is permissionless (README: 'fully permissionless') and the payload is obtainable before the fill; the kit does not show how an outsider gets it before the relayer broadcasts."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:153-155 (`if (amount > 0)` no-op), :320-325",
+     "why": "README area C: 'Validate this always occurs and can't be front-run/griefed into a stuck state.' A premature run consumes the single-use intent and the later fill is left in the wallet. Medium, not High: needs early access to the payload, and permanence depends on the real wallet config (Quantstamp: the wallet 'must ensure that the user's EOA retains access to recover tokens in all scenarios')."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "Weakest point is c2: reviewer D's own note says 'Lead, needs early knowledge of the payload'. If the judge requires the kit to show a public source for the destination payload, this drops to CANNOT TELL. D-S03 folds in here."
+   }
+  },
+  {
+   "id": "D-S03",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-S03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(vault.deposits(user), 1, \"1 wei deposited for the user\"); assertEq(usdc.balanceOf(w), DEPOSIT, \"real fill stranded in the single-use wallet\")",
+     "victim": "destination user",
+     "amount": "1000e6 locked",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "1-wei donor, relying on a relayer that triggers on any balance",
+     "mocks_or_cheats": "depends on the out-of-scope relayer trigger rule; real Sequence v3 wallet (Factory+Stage1Module) whose config is a single any-address-subdigest leaf committing to the payload (reviewer's model of the intent config)",
+     "why": "Relayer behaviour is the closed-source Intent Machine (README: 'Out of scope: The closed-source Intent Machine (backend)')."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "D-S02",
+     "shared_line": "early execution of the single-use destination payload before the real fill consumes the nonce (sweep/inject succeed on a non-final balance)"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": null,
+     "code_line": "uint256 callerBalance = _getSelfBalance(token); (_injectAndCallDelegated) [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "Same root as D-S02 (destination payload runs before the real fill and burns the single-use intent); D-S02 checks more exits. Both rest on the same unproven reachability."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(vault.deposits(user), 1, \"1 wei deposited for the user\"); assertEq(usdc.balanceOf(w), DEPOSIT, \"real fill stranded in the single-use wallet\")",
+     "victim": "user of a cross-chain intent with a destination call",
+     "amount": "1000e6 left in the consumed wallet",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "anyone with 1 wei of the token, plus a relayer that triggers on any non-zero balance (`_exec(relayer, w, c, 0)` after the donation)",
+     "mocks_or_cheats": "external stand-ins only; relayer trigger rule is an off-chain assumption",
+     "why": "Needs the off-chain relayer (out of scope) to treat dust as the fill, or the attacker to hold the payload."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "D-S02",
+     "shared_line": "src/TrailsRouter.sol:320 `if (callerBalance == 0)` is the only gate before the destination payload runs: any premature execution (zero balance in D-S02, 1 wei here) spends the single-use intent before the real fill."
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:319-325",
+     "why": "Same failure as D-S02: the destination payload has no minimum/expected-amount gate, so an early run consumes the intent. D-S02 needs fewer assumptions (no relayer rule, no donation)."
+    },
+    "evidence_ask": "Nothing further; fold into D-S02 as a second trigger.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "Could be argued a separate root cause (no minimum amount vs zero-balance no-op); a fix that reverts on zero balance would not stop the 1-wei variant. Carry it into the D-S02 write-up either way."
+   }
+  },
+  {
+   "id": "D-S04",
+   "harm": "asserted",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-S04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(bridge.bridged(user), 0, \"bridge step starved\"); assertEq(user.balance, dep, \"deposit refunded\"); assertEq(feeCollector.balance, fee, \"fee charged although nothing bridged\")",
+     "victim": "user",
+     "amount": "0.01 ETH fee (1%)",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any holder of the payload choosing a gas cap",
+     "mocks_or_cheats": "real Sequence v3 wallet (Factory+Stage1Module) whose config is a single any-address-subdigest leaf committing to the payload (reviewer's model of the intent config); MockBridge.setBurn models a heavy route",
+     "why": "Reachable for a payload holder on heavy routes."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "refundAndSweep: remaining -> _sweepRecipient (fee on the fallback path) [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "README economic invariant: 'On origin failure, the user is refunded on origin (funds never bridged), and fees\u2014if collected\u2014come only from remaining balances after refund logic (no user loss beyond quoted fees).' The test shows exactly that outcome: deposit refunded, only the quoted fee taken."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": "README: 'fees\u2014if collected\u2014come only from remaining balances after refund logic (no user loss beyond quoted fees)'",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(bridge.bridged(user), 0, \"bridge step starved\"); assertEq(user.balance, dep, \"deposit refunded\"); assertEq(feeCollector.balance, fee, \"fee charged although nothing bridged\")",
+     "victim": "user whose origin leg is starved",
+     "amount": "0.01 ether fee (1% of 1 ether) per forced failure",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "whoever submits the payload with a chosen gas limit (`_exec(attacker, w, c, found)`), e.g. by copying the relayer's transaction",
+     "mocks_or_cheats": "MockBridge.setBurn(1_000 / 5_000) models a heavy route; gas cap found by scanning with vm.snapshotState; real wallet, shim, router",
+     "why": "Needs a heavy route (reviewer note: ~2.2M gas, not ~0.5M) and a payload whose calls carry gasLimit 0 (Calls.sol:80 would otherwise revert with not-enough-gas)."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouterShim.sol:75 (ROUTER.call forwards all gas, failure handled by the wallet under IGNORE) with src/TrailsRouter.sol:166 refund path",
+     "why": "An outsider can force the fee-charging refund path on a healthy route: availability impacted and the quoted fee leaks, with stated external requirements (heavy route, no per-call gas limit in the payload). Fee on failure is by design; being able to force the failure is not."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "Borderline: attacker pays for a multi-million-gas transaction and gains nothing; the per-call gasLimit that prevents it is a wallet feature the backend may already use (not shown in the kit). A strict judge could call it QA for that reason."
+   }
+  },
+  {
+   "id": "D-S05",
+   "harm": "asserted",
+   "eligibility_note": "Related to V12 'Unhandled Transfer Failures' (eligibility only).",
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(user.balance, fee, \"fallback refund ran after a successful leg: user got the fee\"); assertEq(badCollector.balance, 0)",
+     "victim": "fee collector",
+     "amount": "0.01 ETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "none: the fee collector is chosen in the signed payload",
+     "mocks_or_cheats": "address badCollector = address(new PRejectEth()); placed in the committed payload as feeTo",
+     "why": "Only the payload author (backend) can pick an ETH-rejecting collector; the 'victim' is the protocol's own misconfiguration."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "not-reachable",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "_transferNative(_recipient, amount) in sweep() under validateOpHashAndSweep [file filled from the claim's own location: TrailsRouter.sol]",
+     "why": "State needs the payload author to set a collector that rejects ETH; no attacker can do it."
+    },
+    "evidence_ask": "Show an outsider making the fee-collector transfer revert in someone else's payload.",
+    "no_test_can_change": null,
+    "eligibility_note": "Related to V12 'Unhandled Transfer Failures' (eligibility only).",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(user.balance, fee, \"fallback refund ran after a successful leg: user got the fee\"); assertEq(badCollector.balance, 0)",
+     "victim": "fee collector (its own address rejects ETH)",
+     "amount": "0.01 ether fee",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "none: the fee collector is set by the backend in the payload",
+     "mocks_or_cheats": "`address badCollector = address(new PRejectEth());`",
+     "why": "An outsider cannot make the protocol's fee collector reject ETH."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "not-reachable",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:199-209, :166",
+     "why": "Only the protocol's own choice of a non-receiving collector triggers it, and it only costs the protocol its fee. It also matches the README wording: the fallback runs 'when the immediately previous step reverted under `behaviorOnError = IGNORE`'."
+    },
+    "evidence_ask": "A test where a party other than the payload author makes the success-path fee sweep revert.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": ""
+   }
+  },
+  {
+   "id": "D-S06",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-S06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(user.balance, 0, \"native NOT refunded\"); assertEq(w.balance, 1 ether, \"native left in the consumed intent wallet\")",
+     "victim": "origin user",
+     "amount": "1 ether stranded",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any EOA (1 wei dust to force failure) plus a backend payload with two fallbacks",
+     "mocks_or_cheats": "real Sequence v3 wallet (Factory+Stage1Module) whose config is a single any-address-subdigest leaf committing to the payload (reviewer's model of the intent config)",
+     "why": "Second fallback skip is Sequence Calls behaviour (out of scope)."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": true,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "refundAndSweep(address _token, ...) handles one token; skip logic is in the wallet's Calls module [file filled from the claim's own location: Calls.sol]",
+     "why": "README main invariant: 'Fallback refund path refundAndSweep **only** runs when the immediately previous step reverted under behaviorOnError = IGNORE (\"onlyFallback\" semantics).' The second refundAndSweep follows a successful one, so skipping it is the stated semantics; a two-asset refund needs a payload built differently (backend, out of scope)."
+    },
+    "evidence_ask": "Show a documented flow whose payload leaves a second asset that cannot be refunded under the stated onlyFallback semantics.",
+    "no_test_can_change": "README: 'refundAndSweep only runs when the immediately previous step reverted'",
+    "eligibility_note": "",
+    "notes": "The locked-forever part also depends on the single-leaf wallet config model."
+   },
+   "fable": {
+    "id": "D-S06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(user.balance, 0, \"native NOT refunded\"); assertEq(w.balance, 1 ether, \"native left in the consumed intent wallet\")",
+     "victim": "user of a two-asset origin wallet",
+     "amount": "1 ether",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "anyone with 1 wei (to trigger the failure), but only against a payload carrying two onlyFallback refunds",
+     "mocks_or_cheats": "the payload shape is the test's own: `c[4] = WCall(address(router), 0, abi.encodeCall(TrailsRouter.refundAndSweep, (address(0), user, 1 ether, feeCollector)), true, true, 1);`",
+     "why": "No documented flow carries two onlyFallback refunds (FLOW.md flow 5 has one refundAndSweep); the errorFlag reset is in the out-of-scope wallet library (lib/wallet-contracts-v3/src/modules/Calls.sol:77). Only the payload author can create this shape."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "not-reachable",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsRouter.sol:166 (single-token refund)",
+     "why": "A payload-construction pitfall in out-of-scope wallet semantics, not an in-scope fault reachable by an outsider. Judging rule: 'issues that depend on a future integration not in scope, are invalid.'"
+    },
+    "evidence_ask": "A documented flow (FLOW.md) whose origin wallet holds two assets and relies on two consecutive onlyFallback refunds.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "Worth a QA line for the backend: chain the second refund differently."
+   }
+  },
+  {
+   "id": "D-S07",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "vm.expectRevert() on the permit deposit; then assertEq(token.balanceOf(attacker), 0, \"front-runner gains 0\"); assertEq(ep.nonces(user), 1)",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any mempool observer",
+     "mocks_or_cheats": "none",
+     "why": "Reachable."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Medium needs the function or its availability to be impacted beyond a trivially recovered revert; the test itself asserts the intent completes via depositToIntent with no loss.",
+     "code_line": "IERC20Permit(token).permit(user, address(this), permitAmount, deadline, permitV, permitR, permitS); [file filled from the claim's own location: TrailsIntentEntrypoint.sol]",
+     "why": "Recoverable griefing of one transaction; QA."
+    },
+    "evidence_ask": "Show the intent becoming uncompletable or a loss after the permit front-run.",
+    "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "vm.expectRevert(); then assertEq(token.balanceOf(user), 1_000e6 - amount - fee, \"user paid exactly amount + fee, no extra loss\"); assertEq(token.balanceOf(attacker), 0, \"front-runner gains 0\")",
+     "victim": "user/relayer whose permit deposit tx reverts",
+     "amount": "0",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any mempool observer",
+     "mocks_or_cheats": "none",
+     "why": "permit signature is public once broadcast"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+     "condition_unmet": "'not trivially recoverable': the test asserts the same intent completes through depositToIntent with the allowance the front-run permit already set, at no extra cost.",
+     "code_line": "src/TrailsIntentEntrypoint.sol:109",
+     "why": "Well-known permit front-run grief, recoverable in one call."
+    },
+    "evidence_ask": "A test where the front-run leaves the intent uncompletable or costs the user funds.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "B-S05 is the same finding."
+   }
+  },
+  {
+   "id": "D-S08",
+   "harm": "asserted",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-S08",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(token.allowance(user, address(ep)), fee, \"leftover allowance == unpaid fee\"); attacker reuse reverts InvalidIntentSignature",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "n/a",
+     "mocks_or_cheats": "none",
+     "why": "Needs a user-signed zero collector."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-S05",
+     "shared_line": "if (feeAmount > 0 && feeCollector != address(0)) {"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": null,
+     "code_line": "if (feeAmount > 0 && feeCollector != address(0)) { [file filled from the claim's own location: TrailsIntentEntrypoint.sol]",
+     "why": "Same root and line as A-S05."
+    },
+    "evidence_ask": "n/a (duplicate)",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": "README invariant names payFee/payFeeWithPermit, which do not exist in TrailsIntentEntrypoint.sol: a spec/doc mismatch (QA)."
+   },
+   "fable": {
+    "id": "D-S08",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(token.allowance(user, address(ep)), fee, \"leftover allowance == unpaid fee\"); vm.expectRevert(TrailsIntentEntrypoint.InvalidIntentSignature.selector)",
+     "victim": "none",
+     "amount": "1e6 allowance left, not spendable",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none: the user signs the zero collector",
+     "mocks_or_cheats": "none",
+     "why": "signer-chosen input"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": "A-S05",
+     "shared_line": "src/TrailsIntentEntrypoint.sol:113 `if (feeAmount > 0 && feeCollector != address(0)) {`"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/TrailsIntentEntrypoint.sol:106-113",
+     "why": "Same line and behaviour as A-S05, which covers both deposit paths."
+    },
+    "evidence_ask": "See A-S05.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "A-S05 is itself below Medium. The missing payFee/payFeeWithPermit named by the README is a doc mismatch."
+   }
+  },
+  {
+   "id": "D-S09",
+   "harm": "asserted",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": true,
+   "opus": {
+    "id": "D-S09",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(feeCollector.balance, bal - 0.4 ether, \"sentinel was set by a non-aggregate3Value call, so the sweep fired\")",
+     "victim": "the payload author (self)",
+     "amount": "0.6 ether swept to collector by the author's own payload",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "none: the inner bytes are part of the user-signed payload",
+     "mocks_or_cheats": "bytes memory inner = \"\"; placed by the payload author into the committed payload",
+     "why": "No outsider can choose the shim's inner call."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "No same-root sentence. README 'Publicly known issues' lists only scope/coupling bullets; Quantstamp SEQ-1..5 are all marked Fixed and are different roots.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues)",
+      "judging-rules.md",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md"
+     ],
+     "sources_not_checked": [
+      "code/lib/wallet-contracts-v3/audits/* (wallet-library audits; not cited by the contest README)"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "not-reachable",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "(bytes memory inner, uint256 callValue) = abi.decode(data, (bytes, uint256)); bytes memory routerReturn = _forwardToRouter(inner, callValue); ... _setTstorish(slot, ...) [file filled from the claim's own location: TrailsRouterShim.sol]",
+     "why": "The state needs the payload author to route a non-aggregate call through the shim; an attacker has no such role. The FLOW.md selector-check text vs code is a doc mismatch (QA)."
+    },
+    "evidence_ask": "Show an outsider controlling the shim's inner calldata in another user's payload.",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S09",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(feeCollector.balance, bal - 0.4 ether, \"sentinel was set by a non-aggregate3Value call, so the sweep fired\")",
+     "victim": "none (claim: 'no third-party victim')",
+     "amount": "0.6 ether swept to the collector by the payload's own design",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none: only the payload author chooses the inner bytes",
+     "mocks_or_cheats": "none",
+     "why": "inner bytes are part of the committed payload"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues, invariants, trusted roles)",
+      "known-sources/2025-11-sequence-v12-findings.md",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "known-sources/audits/quanstamp-audit-2025-10-23.pdf (full text)",
+      "known-sources/docs/FLOW.md",
+      "known-sources/docs/README.md",
+      "judging-rules.md"
+     ],
+     "sources_not_checked": [
+      "known-sources/docs/TrailsEntrypointV2.md",
+      "known-sources/docs/SAPIENT_SIGNER.md"
+     ]
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Low",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "No attack path and no loss: 'function incorrect as to spec' only (FLOW.md says the shim validates selector 0x174dea71; the code does not).",
+     "code_line": "src/TrailsRouterShim.sol:55-62",
+     "why": "Spec mismatch. The router itself enforces the selector on execute/pull paths (_validateRouterCall)."
+    },
+    "evidence_ask": "A test where a party other than the payload author gets the sentinel set after a failed or partial origin leg.",
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list; 4naly3er file is an empty placeholder.",
+    "notes": "README area C asks to 'verify there's no path to set the sentinel on partial/incorrect success'; the path shown needs the payload author, so it stays QA."
+   }
+  }
+ ],
+ "_built_by": "decision-replay-2026-12-12/build (not read by the script)",
+ "_verdict_files": [
+  "verdicts/current-opus.json",
+  "verdicts/current-fable.json"
+ ],
+ "_scope_note": "scope.json paths plus their file names (judges cite file names, not full paths)",
+ "_fills": [
+  {
+   "id": "A-01",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "A-02",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "B-01",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "D-01",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "A-S02",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "A-S05",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsIntentEntrypoint.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "A-S07",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouterShim.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "B-S01",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "B-S03",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "B-S04",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsIntentEntrypoint.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "B-S05",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsIntentEntrypoint.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "B-S06",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "B-S07",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "B-S08",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol",
+    "TrailsRouterShim.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "D-S01",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "D-S02",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "D-S03",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "D-S04",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "D-S05",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouter.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "D-S06",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "Calls.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "D-S07",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsIntentEntrypoint.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "D-S08",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsIntentEntrypoint.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  },
+  {
+   "id": "D-S09",
+   "judge": "opus",
+   "field": "c5.code_line",
+   "filled_with": [
+    "TrailsRouterShim.sol"
+   ],
+   "from": "claims file 'where' or 'contract'"
+  }
+ ],
+ "_field_notes": [],
+ "_eligibility_note_rule": "set when either judge's eligibility_note is a doubt by lists_v4.elig_doubt; both texts joined",
+ "_known_issue_doubt_rule": "false for every claim: v4 has no such field; it comes from the other candidate",
+ "_sources_not_read_rule": "true when either judge lists a source in c3.sources_not_checked"
+}

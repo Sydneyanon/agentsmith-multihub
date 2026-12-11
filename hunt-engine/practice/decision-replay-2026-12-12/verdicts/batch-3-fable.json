@@ -1,0 +1,122 @@
+[
+ {
+  "run": "12",
+  "id": "N-B-47",
+  "k1": "yes: \"the transient limit \\\"maximum limit orders placed per transaction\\\" is not properly incremented during `amend()` invocations\"",
+  "k2": "yes: \"not properly incremented during `amend()` invocations\" (CLOB.amend, per-tx limit counter)",
+  "k3": "yes: full entry read; the only exception is \"Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope\", a condition this item (made long after the contest) does not meet",
+  "k4": "yes: \"As this vulnerability was publicly disclosed, it should be considered out-of-scope\" (the whole vulnerability, i.e. the limit bypass, is excluded)",
+  "decision": "known",
+  "source": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md > Automated Findings / Publicly Known Issues > Transient Transaction Limit Error in Amendments",
+  "quote_full": "### Transient Transaction Limit Error in Amendments\n\nA finding was erroneously disclosed during the code walkthrough that was provided while the contest was ongoing. This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.\n\nAs this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.",
+  "why": "Same root cause (amend does not increment the per-tx limit counter), same function, and the entry excludes the vulnerability outright; its one exception (submitted before the walkthrough) does not apply."
+ },
+ {
+  "run": "12",
+  "id": "B-S14",
+  "k1": "no: the two README entries are fill rounding and the amend limit counter; neither describes eviction comparing price only",
+  "k2": "no: no known entry names this component or behaviour",
+  "k3": "no: every entry in the known-issues section was read in full; none concerns this item",
+  "k4": "no: no entry accepts this harm",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md > Automated Findings / Publicly Known Issues",
+  "quote_full": "### Transient Transaction Limit Error in Amendments\n\nA finding was erroneously disclosed during the code walkthrough that was provided while the contest was ongoing. This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.\n\nAs this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.\n\n### CLOB Fill Rounding\n\nOn CLOB fill, filled amounts are rounded down to the nearest lot. FOK fill orders *should* not revert if only the amount rounded off is left unfilled, and the user is not charged for the dust. How we state we handle it may have valid issues to target in case any severe loss or otherwise unintended consequence can be demonstrated.",
+  "why": "Eviction of a large far order by a min-size order is not in the README's known issues; the README in fact names order-book DoS and the min-size/limit protections as areas to attack. The Zellic prior-audit PDFs the README links are not in the files given and were not checked."
+ },
+ {
+  "run": "12",
+  "id": "N-notes-d.md:13",
+  "k1": "unclear: the README known-issues section has no entry on expired-order removal or gas DoS; the claimed source (Zellic GTE CLOB 4.1) is only linked as a previous audit and is not in the files given",
+  "k2": "unclear: Zellic PDF not in the files given",
+  "k3": "unclear: full Zellic entry (and whether it is marked fixed or acknowledged) cannot be read; the packet's own quote is cut off",
+  "k4": "unclear: Zellic PDF not in the files given",
+  "decision": "doubt",
+  "source": "README 'Previous audits: CLOB: https://github.com/Zellic/publications/blob/master/GTE%20CLOB%20-%20Zellic%20Audit%20Report.pdf' (not available)",
+  "quote_full": "(not available; only the truncated fragment in the packet: \"The removal of expired orders is done during matching, and if there ar\")",
+  "why": "Nothing in the README's own known-issues section covers this. The only possible source is the cited Zellic audit, which is not among the files, so its wording, status and accepted consequence cannot be verified. The README also lists order-flooding DoS as an area of concern, which cuts against treating it as known."
+ },
+ {
+  "run": "12",
+  "id": "K-D02",
+  "k1": "yes: \"the transient limit \\\"maximum limit orders placed per transaction\\\" is not properly incremented during `amend()` invocations\"",
+  "k2": "yes: \"not properly incremented during `amend()` invocations\" (CLOB.amend, per-tx limit counter)",
+  "k3": "yes: full entry read; the only exception is \"Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope\", a condition this item (made long after the contest) does not meet",
+  "k4": "yes: \"As this vulnerability was publicly disclosed, it should be considered out-of-scope\" (the whole vulnerability, i.e. the limit bypass, is excluded)",
+  "decision": "known",
+  "source": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md > Automated Findings / Publicly Known Issues > Transient Transaction Limit Error in Amendments",
+  "quote_full": "### Transient Transaction Limit Error in Amendments\n\nA finding was erroneously disclosed during the code walkthrough that was provided while the contest was ongoing. This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.\n\nAs this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.",
+  "why": "Same root cause (amend does not increment the per-tx limit counter), same function, and the entry excludes the vulnerability outright; its one exception (submitted before the walkthrough) does not apply."
+ },
+ {
+  "run": "12",
+  "id": "K-D03",
+  "k1": "no: no entry mentions AccountManager.deposit, credit-before-transfer or token hooks",
+  "k2": "no: no known entry names this component or behaviour",
+  "k3": "no: every entry in the known-issues section was read in full; none concerns this item",
+  "k4": "no: no entry accepts this harm",
+  "decision": "not_known",
+  "source": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md > Automated Findings / Publicly Known Issues",
+  "quote_full": "### Transient Transaction Limit Error in Amendments\n\nA finding was erroneously disclosed during the code walkthrough that was provided while the contest was ongoing. This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.\n\nAs this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.\n\n### CLOB Fill Rounding\n\nOn CLOB fill, filled amounts are rounded down to the nearest lot. FOK fill orders *should* not revert if only the amount rounded off is left unfilled, and the user is not charged for the dust. How we state we handle it may have valid issues to target in case any severe loss or otherwise unintended consequence can be demonstrated.",
+  "why": "Deposit ordering / ERC777 hook credit is not in the README's known issues. The Zellic prior-audit PDFs the README links are not in the files given and were not checked."
+ },
+ {
+  "run": "12",
+  "id": "K-D04",
+  "k1": "yes: \"On CLOB fill, filled amounts are rounded down to the nearest lot. FOK fill orders *should* not revert if only the amount rounded off is left unfilled\"",
+  "k2": "yes: \"FOK fill orders *should* not revert if only the amount rounded off is left unfilled\" (CLOB fill / FOK check, the same pass-with-sub-lot-remainder behaviour)",
+  "k3": "yes: full entry read; its reopening clause \"may have valid issues to target in case any severe loss or otherwise unintended consequence can be demonstrated\" is not met, the item is static and shows no loss",
+  "k4": "yes: \"FOK fill orders *should* not revert if only the amount rounded off is left unfilled, and the user is not charged for the dust\" (the only harm the item states is the FOK passing with under a lot unfilled)",
+  "decision": "known",
+  "source": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md > Automated Findings / Publicly Known Issues > CLOB Fill Rounding",
+  "quote_full": "### CLOB Fill Rounding\n\nOn CLOB fill, filled amounts are rounded down to the nearest lot. FOK fill orders *should* not revert if only the amount rounded off is left unfilled, and the user is not charged for the dust. How we state we handle it may have valid issues to target in case any severe loss or otherwise unintended consequence can be demonstrated.",
+  "why": "The item is the stated design: a FOK passes when only the lot-rounding remainder is unfilled. It was not tested and demonstrates no loss, so the entry's 'severe loss or unintended consequence' clause does not bring it back. If a test showed the taker being charged for the unfilled part, or more than the rounding remainder left unfilled, this would flip to not known."
+ },
+ {
+  "run": "K2",
+  "id": "A-S01",
+  "k1": "no: 'Self-liquidation' is about who may liquidate, not the collateral-cap deficit burn; the other two entries are memory budget and DEX depth",
+  "k2": "no: no known entry names this component or behaviour",
+  "k3": "no: every entry in the known-issues section was read in full; none concerns this item",
+  "k4": "no: no entry accepts this harm",
+  "decision": "not_known",
+  "source": "hunt-engine/rust-track/runs/k2/contest-README.md > Publicly known issues",
+  "quote_full": "- **Self-liquidation**: Users can liquidate their own positions. This follows Aave V3 precedent and provides a mechanism for users to efficiently unwind positions.\n- **Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.\n- **DEX integration**: Depth and liquidity of DEX pools that may impact liquidation is a known issue and is considered risk-parameter related and out of scope.",
+  "why": "Forgiving all remaining debt as deficit when one dust collateral is exhausted, while the borrower keeps other collateral, is not in the README's known issues. It does not need self-liquidation. The Halborn and WatchPug prior-audit PDFs the README links are not in the files given and were not checked; the V12 tool output is in its own section, not under 'Publicly known issues', so it is not a known-issue source (and is not in the files given)."
+ },
+ {
+  "run": "K2",
+  "id": "A-S02",
+  "k1": "no: no entry mentions aToken transfers or the collateral flag",
+  "k2": "no: no known entry names this component or behaviour",
+  "k3": "no: every entry in the known-issues section was read in full; none concerns this item",
+  "k4": "no: no entry accepts this harm",
+  "decision": "not_known",
+  "source": "hunt-engine/rust-track/runs/k2/contest-README.md > Publicly known issues",
+  "quote_full": "- **Self-liquidation**: Users can liquidate their own positions. This follows Aave V3 precedent and provides a mechanism for users to efficiently unwind positions.\n- **Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.\n- **DEX integration**: Depth and liquidity of DEX pools that may impact liquidation is a known issue and is considered risk-parameter related and out of scope.",
+  "why": "Third-party re-enabling of a disabled collateral by a dust aToken transfer is not in the README's known issues. The Halborn and WatchPug prior-audit PDFs the README links are not in the files given and were not checked; the V12 tool output is in its own section, not under 'Publicly known issues', so it is not a known-issue source (and is not in the files given)."
+ },
+ {
+  "run": "K2",
+  "id": "A-S12",
+  "k1": "no: no entry mentions withdraw rounding",
+  "k2": "no: no known entry names this component or behaviour",
+  "k3": "no: every entry in the known-issues section was read in full; none concerns this item",
+  "k4": "no: no entry accepts this harm",
+  "decision": "not_known",
+  "source": "hunt-engine/rust-track/runs/k2/contest-README.md > Publicly known issues",
+  "quote_full": "- **Self-liquidation**: Users can liquidate their own positions. This follows Aave V3 precedent and provides a mechanism for users to efficiently unwind positions.\n- **Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.\n- **DEX integration**: Depth and liquidity of DEX pools that may impact liquidation is a known issue and is considered risk-parameter related and out of scope.",
+  "why": "The 1-unit withdraw overpayment from half-up rounding is not in the README's known issues; rounding direction is listed as an area of concern. The Halborn and WatchPug prior-audit PDFs the README links are not in the files given and were not checked; the V12 tool output is in its own section, not under 'Publicly known issues', so it is not a known-issue source (and is not in the files given)."
+ },
+ {
+  "run": "K2",
+  "id": "B-S05",
+  "k1": "no: no entry mentions stale liquidity index in account data",
+  "k2": "no: no known entry names this component or behaviour",
+  "k3": "no: every entry in the known-issues section was read in full; none concerns this item",
+  "k4": "no: no entry accepts this harm",
+  "decision": "not_known",
+  "source": "hunt-engine/rust-track/runs/k2/contest-README.md > Publicly known issues",
+  "quote_full": "- **Self-liquidation**: Users can liquidate their own positions. This follows Aave V3 precedent and provides a mechanism for users to efficiently unwind positions.\n- **Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.\n- **DEX integration**: Depth and liquidity of DEX pools that may impact liquidation is a known issue and is considered risk-parameter related and out of scope.",
+  "why": "Valuing collateral with the stored index and debt with the current index is not in the README's known issues. The Halborn and WatchPug prior-audit PDFs the README links are not in the files given and were not checked; the V12 tool output is in its own section, not under 'Publicly known issues', so it is not a known-issue source (and is not in the files given)."
+ }
+]

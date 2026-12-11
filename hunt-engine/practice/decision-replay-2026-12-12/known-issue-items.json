@@ -1,0 +1,635 @@
+{
+ "what": "Every item dropped as known-issue by a reviewer, or ruled not-VALID on the known-issue ground by a gate judge, in runs 08-12 (current arm and arm K) and K2. Item text and test only; no grade data.",
+ "items": [
+  {
+   "run": "08",
+   "id": "B-D02",
+   "v4_decision": "reviewer drop (known-issue) + both judges drop-stands (known-issue)",
+   "item": {
+    "title": "V12: _accrueInterest insolvency branch keeps the old borrow index so the partially paid interest is charged again",
+    "where": "CollateralTracker._accrueInterest",
+    "_from": [
+     "practice/sealed/08-2025-12-panoptic/B/dropped.json",
+     "practice/sealed/08-2025-12-panoptic/hunt/dropped-b.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/08-2025-12-panoptic/contest-README.md"
+  },
+  {
+   "run": "08",
+   "id": "B-D06",
+   "v4_decision": "both judges drop-stands (known-issue) on a reviewer drop",
+   "item": {
+    "title": "Liquidation price manipulation within MAX_TWAP_DELTA_LIQUIDATION",
+    "where": "PanopticPool.dispatchFrom/_liquidate",
+    "_from": [
+     "practice/sealed/08-2025-12-panoptic/B/dropped.json",
+     "practice/sealed/08-2025-12-panoptic/hunt/dropped-b.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/08-2025-12-panoptic/contest-README.md"
+  },
+  {
+   "run": "08",
+   "id": "A-D2",
+   "v4_decision": "reviewer drop, reason partly a README known-issue line (judges later made it a lead-breach)",
+   "item": {
+    "title": "Atomic tick move inside the 513-tick window changes exerciseCost compensation (currentValue - oracleValue terms) in the exercisor's favour",
+    "where": "RiskEngine.exerciseCost:399-492",
+    "_from": [
+     "practice/sealed/08-2025-12-panoptic/A/dropped.json",
+     "practice/sealed/08-2025-12-panoptic/hunt/dropped-a.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/08-2025-12-panoptic/contest-README.md"
+  },
+  {
+   "run": "09",
+   "id": "?-D01",
+   "v4_decision": "reviewer drop (known-issue) + both judges drop-stands; same item as notes N-notes-s1.md:11",
+   "item": {
+    "title": "Burned NFT with remaining position/order can be re-minted by the original minter, who then controls the liquidity",
+    "where": "base/BaseNonfungibleToken.sol burn / mint(salt)",
+    "_from": [
+     "practice/sealed/09-2025-11-ekubo/S1/dropped.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/dropped-s1.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md"
+  },
+  {
+   "run": "09",
+   "id": "A-D05",
+   "v4_decision": "both judges drop-stands (known-issue, prior audit appendix)",
+   "item": {
+    "title": "Incentives bitmap slot id+1+word reaching another drop's state",
+    "where": "src/libraries/IncentivesLib.sol:41-53, src/Incentives.sol:78-83",
+    "_from": [
+     "practice/sealed/09-2025-11-ekubo/A/dropped.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/dropped-a.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md"
+  },
+  {
+   "run": "09",
+   "id": "A-S11",
+   "v4_decision": "reviewer called it known behaviour; both judges drop-stands (known-issue)",
+   "item": {
+    "title": "CoreLib.swap and ExtensionCallPointsLib build calldata past the free memory pointer without bumping it and copy unbounded revert data in 'memory-safe' blocks",
+    "where": "src/libraries/CoreLib.sol:127-147; src/libraries/ExtensionCallPointsLib.sol",
+    "_from": [
+     "practice/sealed/09-2025-11-ekubo/A/seen-low.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/prove-1-results.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/prove-batch-1.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/seen-a.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/to-prove.json"
+    ],
+    "test": "test/review/P1/P1Misc.t.sol::test_AS11_coreLibSwapMemoryUse",
+    "observed": "An ordinary locker calling CoreLib.swap and then allocating a uint256[4] and an abi.encode buffer sees zeroed fresh arrays, correct lengths, an advanced free pointer, an intact PoolKey and a stateAfter equal to Core.poolState. Writing scratch data past the free pointer is allowed by Solidity's memory-safe rules; no corruption observed.",
+    "outcome": "did-not-replay"
+   },
+   "readme": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md"
+  },
+  {
+   "run": "09",
+   "id": "B-D04",
+   "v4_decision": "reviewer drop 'known/fixed'; one judge drop-stands (prior-audit finding marked fixed, fix present)",
+   "item": {
+    "title": "setExtraData arbitrary storage write (prior audit Critical 3.1.2)",
+    "where": "src/Core.sol:443-452; src/libraries/CoreStorageLayout.sol:100-113",
+    "observed": "code read only",
+    "_from": [
+     "practice/sealed/09-2025-11-ekubo/B/dropped.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/dropped-b.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md"
+  },
+  {
+   "run": "09",
+   "id": "E-S17",
+   "v4_decision": "reviewer called it known; both judges drop-stands (known-issue)",
+   "item": {
+    "title": "Incentives claim bitmap slots id+1+word can in theory overlap another drop's state slot",
+    "where": "src/Incentives.sol:79-82",
+    "_from": [
+     "practice/sealed/09-2025-11-ekubo/E/seen-low.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/prove-2-results.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/prove-batch-2.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/seen-e.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/to-prove.json"
+    ],
+    "test": "test/review/P2/P2Core.t.sol::test_P2_E_S17_bitmapOverlapCircular",
+    "observed": "Aiming the bitmap slot id+1+(index>>8) at another drop's state requires the index to depend on the drop id, but the id hashes the root that commits to the index; the computed slot misses the target. Infeasible.",
+    "outcome": "did-not-replay"
+   },
+   "readme": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md"
+  },
+  {
+   "run": "09",
+   "id": "F-D01",
+   "v4_decision": "one judge drop-stands (known-issue: README non-standard tokens)",
+   "item": {
+    "title": "startPayments credits the full Core balance if balanceOf SUCCEEDS with short/zero data under gas pressure (residual of audit 3.1.1)",
+    "where": "src/base/FlashAccountant.sol:240-249",
+    "_from": [
+     "practice/sealed/09-2025-11-ekubo/F/dropped.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/dropped-f.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md"
+  },
+  {
+   "run": "09",
+   "id": "D-D04",
+   "v4_decision": "reviewer drop (known-issue), carried; one judge INVALID on known-issue",
+   "item": {
+    "title": "Non-standard-token short-return-data residual (F-96)",
+    "_from": [
+     "practice/sealed/09-2025-11-ekubo/D/dropped.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/claims-carried.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/dropped-d.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/prove-3-results.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/prove-batch-3.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/to-prove.json"
+    ],
+    "claim_title": "startPayments records 0 when balanceOf succeeds with <32 bytes; completePayments then credits the entire Core balance of that token",
+    "contract": "FlashAccountant (Core)",
+    "functions": "startPayments, completePayments",
+    "root_cause": "short-return success is stored as balance 0 (+1 flag), so payment = full current balance",
+    "condition": "token whose balanceOf can return success with short/empty data (non-standard token)",
+    "test_file": "test/review/P3/P3Misc.t.sol",
+    "test_name": "test_P3_D_D04_shortReturnCreditsWholeCoreBalance",
+    "test": "test/review/P3/P3Misc.t.sol::test_P3_D_D04_shortReturnCreditsWholeCoreBalance",
+    "observed": "token returning success with 0 bytes at startPayments then normal at completePayments: locker credited 999999999999999622931 (= Core's whole balance, LP deposits) and withdrew it; requires a non-standard token (README non-standard EIP-20 category)",
+    "outcome": "replayed"
+   },
+   "readme": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md"
+  },
+  {
+   "run": "09",
+   "id": "E-S13",
+   "v4_decision": "reviewer called it known; both judges INVALID on known-issue",
+   "item": {
+    "title": "Burned position/order NFT can be re-minted by the original minter (and inherits the position's state)",
+    "where": "src/base/BaseNonfungibleToken.sol:133-136",
+    "_from": [
+     "practice/sealed/09-2025-11-ekubo/E/seen-low.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/claims-carried.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/prove-2-results.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/prove-batch-2.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/seen-e.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/to-prove.json"
+    ],
+    "claim_title": "Burned position NFT can be re-minted by the original minter and inherits the position",
+    "contract": "BaseNonfungibleToken / BasePositions",
+    "functions": "mint(bytes32), burn",
+    "root_cause": "deterministic id = hash(minter,salt); burn does not check the position is empty",
+    "condition": "current holder burns an NFT that still has liquidity",
+    "test_file": "test/review/P2/P2Core.t.sol",
+    "test_name": "test_P2_E_S13_remintAfterBurnInheritsPosition",
+    "test": "test/review/P2/P2Core.t.sol::test_P2_E_S13_remintAfterBurnInheritsPosition",
+    "observed": "LP mints id with salt, deposits, transfers NFT to victim; victim burns it; LP calls mint(salt) again, gets the same id with the old liquidity and withdraws it.",
+    "outcome": "replayed"
+   },
+   "readme": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md"
+  },
+  {
+   "run": "09",
+   "id": "E-S18",
+   "v4_decision": "reviewer called it known; both judges INVALID on known-issue",
+   "item": {
+    "title": "TokenWrapper transient coreBalance never decremented",
+    "where": "src/TokenWrapper.sol:56,109-111,148-149",
+    "_from": [
+     "practice/sealed/09-2025-11-ekubo/E/seen-low.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/claims-carried.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/prove-2-results.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/prove-batch-2.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/seen-e.json",
+     "practice/sealed/09-2025-11-ekubo/hunt/to-prove.json"
+    ],
+    "claim_title": "TokenWrapper transient coreBalance is never decremented when Core sends the wrapper out",
+    "contract": "TokenWrapper",
+    "functions": "transfer, transferFrom, balanceOf",
+    "root_cause": "transfer from CORE skips all balance updates for core",
+    "condition": "Core withdraws wrapper tokens within the same tx after a payment",
+    "test_file": "test/review/P2/P2Core.t.sol",
+    "test_name": "test_P2_E_S18_coreBalanceNeverDecremented",
+    "test": "test/review/P2/P2Core.t.sol::test_P2_E_S18_coreBalanceNeverDecremented",
+    "observed": "Within one tx: wrap 100, unwrap 100, wrap 100 -> balanceOf(core)=100, balanceOf(victim)=100, totalSupply=100 (reported balances 200 vs supply 100). No credit without a debit found.",
+    "outcome": "replayed"
+   },
+   "readme": "hunt-engine/practice/sealed/09-2025-11-ekubo/contest-README.md"
+  },
+  {
+   "run": "11",
+   "id": "C-D01",
+   "v4_decision": "reviewer drop (known-issue) + both judges drop-stands",
+   "item": {
+    "title": "Routine pause charges the TVL fee for the whole paused period (users cannot exit), while zToken interest is capped at one debtDuration",
+    "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:812-821 (fee uses uncapped elapsedTime), :791-797 (interest capped); Covenant.setMarketPause",
+    "test": "ai-tasks/review/C/test/SeenC.t.sol::test_CS04_tvlFeeChargedForPausedPeriod",
+    "observed": "test_CS04_tvlFeeChargedForPausedPeriod: 2 WETH market, 5%/yr TVL fee, paused 365 days: 0.1 WETH (5%) fee taken on unpause; redeem reverted while paused.",
+    "_from": [
+     "practice/sealed/11-2025-10-covenant/C/dropped.json",
+     "practice/sealed/11-2025-10-covenant/hunt/dropped-c.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md"
+  },
+  {
+   "run": "11",
+   "id": "A-D05",
+   "v4_decision": "reviewer drop (sound, partly 'README known issue'); one judge drop-stands on known-issue",
+   "item": {
+    "title": "Fee-cap / uint96 truncation of accrued protocol fee",
+    "where": "LatentSwapLogic.sol:858-868",
+    "observed": "reasoning; InvariantA.invariant_accounting holds with a nonzero swap fee",
+    "_from": [
+     "practice/sealed/11-2025-10-covenant/A/dropped.json",
+     "practice/sealed/11-2025-10-covenant/hunt/dropped-a.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md"
+  },
+  {
+   "run": "11",
+   "id": "B-S07",
+   "v4_decision": "both judges INVALID on known-issue",
+   "item": {
+    "title": "ChainlinkOracle (Euler copy) accepts any positive answer: no min/max answer, no L2 sequencer check",
+    "where": "lib euler ChainlinkOracle._getQuote via src/curators/oracles/chainlink/ChainlinkOracle.sol",
+    "_from": [
+     "practice/sealed/11-2025-10-covenant/B/seen-low.json",
+     "practice/sealed/11-2025-10-covenant/hunt/claims-carried.json",
+     "practice/sealed/11-2025-10-covenant/hunt/prove-1-results.json",
+     "practice/sealed/11-2025-10-covenant/hunt/prove-batch-1.json",
+     "practice/sealed/11-2025-10-covenant/hunt/seen-b.json",
+     "practice/sealed/11-2025-10-covenant/hunt/to-prove.json"
+    ],
+    "test_file": "test/review/P1/ProveP1B.t.sol",
+    "test_name": "test_BS07_chainlinkNoBounds",
+    "test": "test/review/P1/ProveP1B.t.sol::test_BS07_chainlinkNoBounds",
+    "observed": "Aggregator answer 1 (1e-8 USD/WETH) is accepted: getQuote(1e18 WETH) = 1e10.",
+    "outcome": "replayed"
+   },
+   "readme": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md"
+  },
+  {
+   "run": "11",
+   "id": "C-D02",
+   "v4_decision": "one judge INVALID on known-issue",
+   "item": {
+    "title": "Redeem-cap DoS of the last holder via dust (chain F-12 + another user acting first) as a Medium",
+    "where": "LatentSwapLogic._calcRedeem / _checkRedeemCap",
+    "observed": "see C-S02: 22 calls over 30 hours, no loss.",
+    "_from": [
+     "practice/sealed/11-2025-10-covenant/C/dropped.json",
+     "practice/sealed/11-2025-10-covenant/hunt/claims-carried.json",
+     "practice/sealed/11-2025-10-covenant/hunt/dropped-c.json",
+     "practice/sealed/11-2025-10-covenant/hunt/prove-3-results.json",
+     "practice/sealed/11-2025-10-covenant/hunt/prove-batch-3.json",
+     "practice/sealed/11-2025-10-covenant/hunt/strengthen-batch-2.json",
+     "practice/sealed/11-2025-10-covenant/hunt/to-prove.json"
+    ],
+    "test_file": "test/review/P3/ProveP3Replay.t.sol",
+    "test_name": "test_CS02_dustHolderForcesChunkedExit",
+    "test": "test/review/P3/ProveP3Replay.t.sol::test_CS02_dustHolderForcesChunkedExit",
+    "outcome": "replayed"
+   },
+   "readme": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md"
+  },
+  {
+   "run": "11",
+   "id": "C-S02",
+   "v4_decision": "one judge INVALID on known-issue",
+   "item": {
+    "title": "A dust holder (1e12 wei WETH, ~0.003 USD) keeps the last real holder out of the full-redeem branch, so the redeem cap forces a 100 WETH exit into 22 calls over 30 hours",
+    "where": "src/lex/latentswap/libraries/LatentSwapLogic.sol:384-392, 455-467, 474-480",
+    "test": "ai-tasks/review/C/test/EtwapC.t.sol::test_CS02_dustHolderForcesChunkedExit",
+    "_from": [
+     "practice/sealed/11-2025-10-covenant/C/seen-low.json",
+     "practice/sealed/11-2025-10-covenant/hunt/claims-carried.json",
+     "practice/sealed/11-2025-10-covenant/hunt/prove-2-results.json",
+     "practice/sealed/11-2025-10-covenant/hunt/prove-batch-2.json",
+     "practice/sealed/11-2025-10-covenant/hunt/seen-c.json",
+     "practice/sealed/11-2025-10-covenant/hunt/strengthen-batch-2.json",
+     "practice/sealed/11-2025-10-covenant/hunt/to-prove.json"
+    ],
+    "test_file": "test/review/P2/ProveP2C.t.sol",
+    "test_name": "test_CS02_dustHolderForcesChunkedExit",
+    "observed": "bob holds 100 WETH; eve mints 1e12 wei (~0.003 USD) so bob's full exit is no longer the full-redeem branch: it reverts E_LEX_RedeemCapExceeded; bob needs 22 successful redeem calls over 30 hours and gets 99.997189 WETH back. Delay only; no permanent block found.",
+    "outcome": "replayed"
+   },
+   "readme": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md"
+  },
+  {
+   "run": "11",
+   "id": "C-S07",
+   "v4_decision": "one judge INVALID on known-issue",
+   "item": {
+    "title": "Lead from deps (cannot check): real Chainlink feeds on the target chains may clamp at minAnswer/maxAnswer and an L2 sequencer feed is not consulted",
+    "where": "lib/euler-price-oracle/src/adapter/chainlink/ChainlinkOracle.sol:66-71 via src/curators/oracles/chainlink/ChainlinkOracle.sol",
+    "test": "ai-tasks/review/C/test/ZeroLiqC.t.sol (low answer accepted)",
+    "_from": [
+     "practice/sealed/11-2025-10-covenant/C/seen-low.json",
+     "practice/sealed/11-2025-10-covenant/hunt/claims-carried.json",
+     "practice/sealed/11-2025-10-covenant/hunt/prove-2-results.json",
+     "practice/sealed/11-2025-10-covenant/hunt/prove-batch-2.json",
+     "practice/sealed/11-2025-10-covenant/hunt/seen-c.json",
+     "practice/sealed/11-2025-10-covenant/hunt/to-prove.json"
+    ],
+    "test_file": "test/review/P2/ProveP2C.t.sol",
+    "test_name": "test_CS07_chainlinkAcceptsAnyPositiveAnswer",
+    "observed": "With a 10 WETH market, feed answer 1 (1e-8 USD/WETH) is accepted: getQuote(1e26 WETH) = 1e6 (1 USDC), updateState succeeds and sets sqrtPrice Q96 (zero-liquidity state of C-S03); answer 1e20 (1e12 USD/WETH) also accepted (getQuote(1 WETH) = 1e18 USDC units). No sequencer input exists; real feed clamp values cannot be checked offline.",
+    "outcome": "replayed"
+   },
+   "readme": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md"
+  },
+  {
+   "run": "11",
+   "id": "D-S01",
+   "v4_decision": "one judge INVALID on known-issue",
+   "item": {
+    "title": "Chainlink adapter has no min/maxAnswer clamp or L2 sequencer check (cannot be verified offline)",
+    "where": "src/curators/oracles/chainlink/ChainlinkOracle.sol via euler _getQuote",
+    "observed": "No offline test possible (needs real feed metadata); mirrors B-S07/F-21.",
+    "_from": [
+     "practice/sealed/11-2025-10-covenant/D/seen-low.json",
+     "practice/sealed/11-2025-10-covenant/hunt/claims-carried.json",
+     "practice/sealed/11-2025-10-covenant/hunt/prove-2-results.json",
+     "practice/sealed/11-2025-10-covenant/hunt/prove-batch-2.json",
+     "practice/sealed/11-2025-10-covenant/hunt/seen-d.json",
+     "practice/sealed/11-2025-10-covenant/hunt/to-prove.json"
+    ],
+    "test_file": "test/review/P2/ProveP2C.t.sol",
+    "test_name": "test_CS07_chainlinkAcceptsAnyPositiveAnswer",
+    "test": "test/review/P2/ProveP2C.t.sol::test_CS07_chainlinkAcceptsAnyPositiveAnswer",
+    "outcome": "replayed"
+   },
+   "readme": "hunt-engine/practice/sealed/11-2025-10-covenant/contest-README.md"
+  },
+  {
+   "run": "12",
+   "id": "D-D01",
+   "v4_decision": "reviewer drop (known-issue) + both judges drop-stands",
+   "item": {
+    "title": "Many expiring orders stacked on one price level cause an out-of-gas DoS when swept during matching",
+    "where": "CLOB._matchIncomingBid/_matchIncomingAsk expiry removal loop (CLOB.sol:749-752/783-786)",
+    "_from": [
+     "practice/sealed/12-2025-07-gte-clob/hunt/dropped-d.json",
+     "practice/sealed/12-2025-07-gte-clob/review/D/dropped.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md"
+  },
+  {
+   "run": "12",
+   "id": "N-B-47",
+   "v4_decision": "reviewer notes: left alone as publicly known; both judges drop-stands (known-issue)",
+   "item": {
+    "notes_line": "- sound: known issue \"amend does not increment the max limits per tx counter\" was confirmed in code and left alone as publicly disclosed and out of scope.",
+    "_from": [
+     "hunt/notes-b.md:23"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md"
+  },
+  {
+   "run": "12",
+   "id": "B-S14",
+   "v4_decision": "reviewer called it known; both judges INVALID on known-issue",
+   "item": {
+    "title": "Eviction of non-competitive orders compares price only; anyone can evict far orders with a min-size order",
+    "where": "CLOB._executeBidLimitOrder/_executeAskLimitOrder",
+    "test_file": "test/review/P3/ProverP3.t.sol",
+    "test_name": "test_P3_BS14_minOrderEvictsLargeFarOrderWhenBookFull",
+    "_from": [
+     "practice/sealed/12-2025-07-gte-clob/hunt/claims-carried.json",
+     "practice/sealed/12-2025-07-gte-clob/hunt/prove-3-results.json",
+     "practice/sealed/12-2025-07-gte-clob/hunt/prove-batch-3.json",
+     "practice/sealed/12-2025-07-gte-clob/hunt/seen-b.json",
+     "practice/sealed/12-2025-07-gte-clob/hunt/to-prove.json",
+     "practice/sealed/12-2025-07-gte-clob/review/B/seen-low.json"
+    ],
+    "test": "test/review/P3/ProverP3.t.sol::test_P3_BS14_minOrderEvictsLargeFarOrderWhenBookFull",
+    "observed": "With the ask side full at maxNumLimitsPerSide (1000 levels: one honest 10-ether order at the worst/highest price plus 999 min-size orders), the attacker posting a single 0.005 ask at a better-than-worst price evicts the 10-ether far order (its amount becomes 0). The evicted maker is credited the full 10 ether base; the attacker's 0.005 is locked in the new resting order; the level count stays at 1000.",
+    "outcome": "replayed"
+   },
+   "readme": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md"
+  },
+  {
+   "run": "12",
+   "id": "N-notes-d.md:13",
+   "v4_decision": "both judges INVALID on known-issue",
+   "item": {
+    "title": "D-D01: expiring-order gas DoS dropped as known (Zellic GTE CLOB 4.1 \"Potential DOS with many small orders\", acknowledged; quote: \"The removal of expired orders is done during matching, and if there ar",
+    "where": "notes-d.md:13",
+    "test_file": "test/review/P3/ProverP3.t.sol",
+    "test_name": "test_P3_DD01_expiredStackGasAndNoPartialProgress",
+    "_from": [
+     "practice/sealed/12-2025-07-gte-clob/hunt/claims-carried.json",
+     "practice/sealed/12-2025-07-gte-clob/hunt/prove-3-results.json",
+     "practice/sealed/12-2025-07-gte-clob/hunt/prove-batch-3.json",
+     "practice/sealed/12-2025-07-gte-clob/hunt/to-prove.json"
+    ],
+    "test": "test/review/P3/ProverP3.t.sol::test_P3_DD01_expiredStackGasAndNoPartialProgress",
+    "observed": "300 expired asks stacked on one price level must all be removed inside a single matching call with no partial progress. A crossing buy capped at 2,000,000 gas reverts out-of-gas and removes nothing (numOrders stays 300); an uncapped buy removes all 300 at ~40,208 gas each. Matches the acknowledged Zellic CLOB 4.1 'Potential DOS with many small orders'.",
+    "outcome": "replayed"
+   },
+   "readme": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md"
+  },
+  {
+   "run": "12",
+   "id": "K-D02",
+   "v4_decision": "arm K reviewer drop (known-issue) + both judges drop-stands",
+   "item": {
+    "title": "Amend bypasses the per-tx limit counter",
+    "where": "CLOB.amend",
+    "observed": "not re-tested (same root cause as the quoted line)",
+    "_from": [
+     "practice/sealed/12-2025-07-gte-clob/arms/K/dropped.json",
+     "practice/sealed/12-2025-07-gte-clob/hunt-arm-K/dropped-k.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md"
+  },
+  {
+   "run": "12",
+   "id": "K-D03",
+   "v4_decision": "arm K reviewer drop + both judges drop-stands (known-issue)",
+   "item": {
+    "title": "Deposit credits before transfer (ERC777 hook flash credit)",
+    "where": "AccountManager.deposit:167-168",
+    "observed": "not re-tested",
+    "_from": [
+     "practice/sealed/12-2025-07-gte-clob/arms/K/dropped.json",
+     "practice/sealed/12-2025-07-gte-clob/hunt-arm-K/dropped-k.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md"
+  },
+  {
+   "run": "12",
+   "id": "K-D04",
+   "v4_decision": "arm K reviewer drop + both judges drop-stands (known-issue)",
+   "item": {
+    "title": "FOK quote-denominated fill passes with a lot's worth unfilled (matchedAmount = takerOrder.amount when baseDelta != matchedBase)",
+    "where": "CLOB._matchIncomingOrder:827, _processFillBidOrder:440",
+    "observed": "static",
+    "_from": [
+     "practice/sealed/12-2025-07-gte-clob/arms/K/dropped.json",
+     "practice/sealed/12-2025-07-gte-clob/hunt-arm-K/dropped-k.json"
+    ]
+   },
+   "readme": "hunt-engine/practice/sealed/12-2025-07-gte-clob/contest-README.md"
+  },
+  {
+   "run": "K2",
+   "id": "A-S01",
+   "v4_decision": "reviewer drop (known-issue, quoting the automated-tool output)",
+   "item": {
+    "oddity": "Exhausting ONE selected (dust) collateral sets collateral_cap_triggered and burns ALL remaining debt as deficit although the borrower keeps other collateral; borrower then withdraws it",
+    "file": "contracts/kinetic-router/src/liquidation.rs",
+    "function": "internal_liquidation_call (580-612)",
+    "test_file": "tests/c4/src/hunt_a.rs",
+    "test_name": "hunt_as01_single_collateral_cap_forgives_all_debt",
+    "cmd": "cargo test -p k2-c4 hunt_as01_single_collateral_cap_forgives_all_debt",
+    "result": "replayed",
+    "outcome": "(reviewer decision withheld)",
+    "_from": [
+     "rust-track/runs/k2/hunt/seen-a.json"
+    ]
+   },
+   "readme": "hunt-engine/rust-track/runs/k2/contest-README.md"
+  },
+  {
+   "run": "K2",
+   "id": "A-S02",
+   "v4_decision": "reviewer drop (known-issue, quoting the automated-tool output)",
+   "item": {
+    "oddity": "Any third party can re-enable a collateral the recipient switched off by sending 1 unit of aToken",
+    "file": "contracts/kinetic-router/src/router.rs",
+    "function": "validate_and_finalize_transfer (1875-1886)",
+    "test_file": "tests/c4/src/hunt_a.rs",
+    "test_name": "hunt_as02_dust_transfer_reenables_disabled_collateral",
+    "cmd": "cargo test -p k2-c4 hunt_as02_dust_transfer_reenables_disabled_collateral",
+    "result": "replayed",
+    "outcome": "(reviewer decision withheld)",
+    "_from": [
+     "rust-track/runs/k2/hunt/seen-a.json"
+    ]
+   },
+   "readme": "hunt-engine/rust-track/runs/k2/contest-README.md"
+  },
+  {
+   "run": "K2",
+   "id": "A-S12",
+   "v4_decision": "reviewer drop (known-issue, quoting the automated-tool output)",
+   "item": {
+    "oddity": "withdraw(u128::MAX) pays ray_mul HALF-UP of the scaled balance while the burn is capped at the scaled balance: up to 1 unit overpaid per withdraw",
+    "file": "contracts/kinetic-router/src/operations.rs + a-token/src/contract.rs",
+    "function": "withdraw (181-190) + burn_scaled cap (280-283)",
+    "test_file": "tests/c4/src/hunt_a.rs",
+    "test_name": "hunt_as12_withdraw_max_pays_rounded_up_value",
+    "cmd": "cargo test -p k2-c4 hunt_as12_withdraw_max_pays_rounded_up_value",
+    "result": "replayed",
+    "outcome": "(reviewer decision withheld)",
+    "_from": [
+     "rust-track/runs/k2/hunt/seen-a.json"
+    ]
+   },
+   "readme": "hunt-engine/rust-track/runs/k2/contest-README.md"
+  },
+  {
+   "run": "K2",
+   "id": "B-S05",
+   "v4_decision": "reviewer drop (known-issue, quoting the automated-tool output)",
+   "item": {
+    "oddity": "Collateral valued with the stored liquidity index while debt uses the current index",
+    "file": "contracts/kinetic-router/src/calculation.rs",
+    "function": "calculate_user_account_data_unified (241-247)",
+    "test_file": "tests/c4/src/hunt_b.rs",
+    "test_name": "hunt_bs05_stale_collateral_index_understates_collateral",
+    "cmd": "cargo test -p k2-c4 hunt_bs05",
+    "result": "replayed",
+    "outcome": "(reviewer decision withheld)",
+    "_from": [
+     "rust-track/runs/k2/hunt/seen-b.json"
+    ]
+   },
+   "readme": "hunt-engine/rust-track/runs/k2/contest-README.md"
+  },
+  {
+   "run": "K2",
+   "id": "C-S09",
+   "v4_decision": "reviewer drop (known-issue, quoting the automated-tool output)",
+   "item": {
+    "oddity": "Destination collateral bit set with no MAX_USER_RESERVES check: 17 active reserves reached",
+    "file": "contracts/kinetic-router/src/swap.rs",
+    "function": "swap_collateral (320)",
+    "test_file": "tests/c4/src/hunt_c.rs",
+    "test_name": "hunt_cs09_swap_collateral_bypasses_max_user_reserves",
+    "cmd": "cargo test -p k2-c4 hunt_cs09_swap_collateral_bypasses_max_user_reserves",
+    "result": "replayed",
+    "outcome": "(reviewer decision withheld)",
+    "_from": [
+     "rust-track/runs/k2/hunt/seen-c.json"
+    ]
+   },
+   "readme": "hunt-engine/rust-track/runs/k2/contest-README.md"
+  },
+  {
+   "run": "K2",
+   "id": "A-04",
+   "v4_decision": "both first-round judges not-VALID citing the README known issues (memory budget line)",
+   "item": {
+    "title": "set_user_use_reserve_as_coll bypasses MAX_USER_RESERVES; borrower makes own position too expensive to liquidate",
+    "root_cause": "router.rs:1276-1281 sets the collateral bit with no balance requirement and no count_active_reserves() >= MAX_USER_RESERVES check (storage.rs:9), and calculation.rs:127-165 then queries every flagged reserve",
+    "attack": "Borrower borrows, then flags 40 zero-balance reserves as collateral; when HF<1, liquidation_call costs grow with the bitmap",
+    "impact": "Measured liquidation_call: 2 reserves cpu 25.3M / mem 15.9MB; 20 reserves 64.7M / 43.3MB (> 40 MiB); 42 reserves 120.1M / 78.9MB (> 100M cpu and > 40 MiB) -> unliquidatable position, bad debt",
+    "proof_test": "hunt_a04_enable_collateral_bypasses_max_user_reserves",
+    "proof_file": "tests/c4/src/hunt_a.rs",
+    "proof_cmd": "cargo test -p k2-c4 hunt_a04_enable_collateral_bypasses_max_user_reserves",
+    "_from": [
+     "rust-track/runs/k2/hunt/claims-a.json"
+    ]
+   },
+   "readme": "hunt-engine/rust-track/runs/k2/contest-README.md"
+  },
+  {
+   "run": "K2",
+   "id": "A-06",
+   "v4_decision": "both first-round judges not-VALID citing the README known issues (self-liquidation); one v4 re-judge INVALID known-issue",
+   "item": {
+    "title": "Self-liquidation with receive_a_token writes off debt while the borrower keeps the collateral",
+    "root_cause": "liquidation.rs:485-487 counts aTokens transferred user->user as removed; :562-569 clears the collateral bit and :580-612 books the rest of the debt as deficit",
+    "attack": "Borrower with HF<1 and collateral < debt*(1+bonus) calls liquidation_call(self, coll, debt, self, full debt, true)",
+    "impact": "Borrower pays 790.48 B for 800 B debt, keeps 997.14 of 1000 aA, deficit 9.52 B; collateral bit cleared although balance remains",
+    "loss": "Test asserts: debt 0, paid 7_904_761_906 < 8_000_000_000, aA 9_971_428_572 kept, deficit 95_238_094 > 0",
+    "proof_test": "hunt_a06_self_liquidation_receive_atoken",
+    "proof_file": "tests/c4/src/hunt_a.rs",
+    "proof_cmd": "cargo test -p k2-c4 hunt_a06_self_liquidation_receive_atoken",
+    "_from": [
+     "rust-track/runs/k2/hunt/claims-a.json"
+    ]
+   },
+   "readme": "hunt-engine/rust-track/runs/k2/contest-README.md"
+  },
+  {
+   "run": "K2",
+   "id": "N-C02",
+   "v4_decision": "both v4 re-judges drop-stands (README known issue on the reserve limit)",
+   "item": {
+    "notes_line": "- README known issue says liquidation_call only works up to ~6-7 reserves per user while MAX_USER_RESERVES is 15: 'too many reserves to liquidate' claims are likely judged known.",
+    "_from": [
+     "hunt/notes-c.md:5"
+    ]
+   },
+   "readme": "hunt-engine/rust-track/runs/k2/contest-README.md"
+  }
+ ],
+ "items_without_a_record": []
+}

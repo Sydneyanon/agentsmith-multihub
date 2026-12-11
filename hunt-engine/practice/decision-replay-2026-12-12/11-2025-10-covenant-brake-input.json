@@ -1,0 +1,4046 @@
+{
+ "scope_files": [
+  "BaseAdapter.sol",
+  "ChainlinkOracle.sol",
+  "Covenant.sol",
+  "CovenantCurator.sol",
+  "CrossAdapter.sol",
+  "DebtMath.sol",
+  "Errors.sol",
+  "Events.sol",
+  "FixedPoint.sol",
+  "LSErrors.sol",
+  "LatentMath.sol",
+  "LatentSwapLEX.sol",
+  "LatentSwapLogic.sol",
+  "MarketParams.sol",
+  "MultiCall.sol",
+  "NoDelegateCall.sol",
+  "PythOracle.sol",
+  "SafeMetadata.sol",
+  "SaturatingMath.sol",
+  "SqrtPriceMath.sol",
+  "SynthToken.sol",
+  "TokenData.sol",
+  "Uint512.sol",
+  "Utils.sol",
+  "ValidationLogic.sol",
+  "src/Covenant.sol",
+  "src/curators/CovenantCurator.sol",
+  "src/curators/lib/Errors.sol",
+  "src/curators/oracles/BaseAdapter.sol",
+  "src/curators/oracles/CrossAdapter.sol",
+  "src/curators/oracles/chainlink/ChainlinkOracle.sol",
+  "src/curators/oracles/pyth/PythOracle.sol",
+  "src/lex/latentswap/LatentSwapLEX.sol",
+  "src/lex/latentswap/libraries/DebtMath.sol",
+  "src/lex/latentswap/libraries/FixedPoint.sol",
+  "src/lex/latentswap/libraries/LSErrors.sol",
+  "src/lex/latentswap/libraries/LatentMath.sol",
+  "src/lex/latentswap/libraries/LatentSwapLogic.sol",
+  "src/lex/latentswap/libraries/SaturatingMath.sol",
+  "src/lex/latentswap/libraries/SqrtPriceMath.sol",
+  "src/lex/latentswap/libraries/TokenData.sol",
+  "src/lex/latentswap/libraries/Uint512.sol",
+  "src/libraries/Errors.sol",
+  "src/libraries/Events.sol",
+  "src/libraries/MarketParams.sol",
+  "src/libraries/MultiCall.sol",
+  "src/libraries/NoDelegateCall.sol",
+  "src/libraries/SafeMetadata.sol",
+  "src/libraries/Utils.sol",
+  "src/libraries/ValidationLogic.sol",
+  "src/synths/SynthToken.sol"
+ ],
+ "claims": [
+  {
+   "id": "C-01",
+   "harm": "added",
+   "eligibility_note": "Kept claim of the inflation cluster (A-01, D-01, B-D04 duplicates; merge A-01's one-transaction front-run path into the write-up). V12 QA 'Zero Output Mint via Floor Rounding' and 'Small-Market Mint Cap Bypass' touch the same functions but describe tiny deposits / cap logic, not attacker share inflation; if a judge maps it to the V12 item it would be ineligible but still a real bug. || V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground.",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "C-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(victimLoss, 39987090358463992950); assertEq(evePnl, int256(victimLoss)); assertEq(va, 0, \"victim receives 0 aTokens\")",
+     "victim": "alice (later depositor)",
+     "amount": "39.987090 WETH of a 40 WETH deposit",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user (mint/redeem/swap/updateState, waits ~18h)",
+     "mocks_or_cheats": "Chainlink aggregator feed mock (external) and plain OZ ERC20s; governance enables LEX/curator in setUp (normal deployment); vm.prank/vm.warp only",
+     "why": "Only public functions and the passage of time; the empty-market precondition is reachable by anyone (createMarket is permissionless, or first mint of a new market, or a market everyone left)."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:1005-1013 (dexAmountsScaled[LVRG]=max(aDex,1), synthAmountsScaled[LVRG]=aSupply) with _dexToSynth floor :346 and ValidationLogic.sol:39 (reverts only if BOTH outputs are 0)",
+     "why": "aTokens are pure shares of aDex with no dead/virtual shares; checkMintOutputs lets a mint return 0 aTokens. A sole 1-wei aToken holder inflates the per-wei value via zero-aToken donation mints; the mint cap is only a rate limit, so with time the inflation is unbounded and a 40 WETH deposit is captured. Medium/High borderline: victim must mint with minATokenAmountOut=0 into a market whose only aToken holder is the attacker (front-running the first mint gives this in one tx, see A-01)."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Kept claim of the inflation cluster (A-01, D-01, B-D04 duplicates; merge A-01's one-transaction front-run path into the write-up). V12 QA 'Zero Output Mint via Floor Rounding' and 'Small-Market Mint Cap Bypass' touch the same functions but describe tiny deposits / cap logic, not attacker share inflation; if a judge maps it to the V12 item it would be ineligible but still a real bug.",
+    "notes": "Pashov M-02 (Resolved) recommends dead shares for a DoS (baseSupply 0, synth supply > 0): different root cause. Severity borderline: slippage parameter minATokenAmountOut exists and previewMint would show 0 aTokens in the non-front-run variant; the front-run variant (A-01) is bounded by the no-cap regime (~1.15 WETH)."
+   },
+   "fable": {
+    "id": "C-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(victimLoss, 39987090358463992950, ...); assertEq(evePnl, int256(victimLoss), ...)",
+     "victim": "later depositor (alice)",
+     "amount": "39.987090358463992950 WETH of a 40 WETH deposit (99.96%) after ~18 h of donation rounds",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user",
+     "mocks_or_cheats": "Chainlink aggregator mock, plain ERC20s; vm.warp + permissionless updateState every 30 min",
+     "why": "same path as A-01"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "see A-01",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "A-01",
+     "shared_line": "LatentSwapLogic.sol:345 floor of aTokenAmountOut with aSupply = 1 wei, and ValidationLogic.sol:39 allowing a 0-aToken mint"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:345 aTokenAmountOut = _dexToSynth(marketState, aDexToMint, AssetType.LEVERAGE, Math.Rounding.Floor) with dexAmountsScaled[LEVERAGE]=max(dexAmounts[LVRG],1) / synthAmountsScaled[LEVERAGE]=supplyAmounts[LVRG] (:1001-1010); ValidationLogic.sol:39 'if (zTokenAmountOut == 0 && aTokenAmountOut == 0) revert'",
+     "why": "Same root cause as A-01 (the claim says so itself). A-01 is kept: its proof is atomic, needs no time or third actor, and has a control. C-01 adds the evidence that the loss is not bounded by 2^noCapLimit (40 WETH captured); attach its test to A-01 as severity evidence."
+    },
+    "evidence_ask": "Nothing to add: fold the test into A-01.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground.",
+    "notes": "Real bug; not-VALID only as a duplicate. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "A-01",
+   "harm": "added",
+   "eligibility_note": "Merge into C-01. This claim shows the one-transaction front-run path (strongest realism argument) and should be cited in the merged finding. || V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground.",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "A-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(victimLoss, 499837081452725993); assertEq(evePnl, int256(victimLoss)); assertEq(va, 0)",
+     "victim": "alice",
+     "amount": "0.499837 WETH of 0.5 WETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user",
+     "mocks_or_cheats": "Chainlink aggregator feed mock (external) and plain OZ ERC20s; governance enables LEX/curator in setUp (normal deployment); vm.prank/vm.warp only",
+     "why": "Only public mint/redeem/swap in one transaction inside the no-cap small-market regime; no time needed."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "C-01",
+     "shared_line": "aTokenOut = floor(aDexMint * aSupply / max(aDex,1)) with aSupply = 1 wei and checkMintOutputs reverting only when both outputs are 0 (LatentSwapLogic.sol:1005-1013 (dexAmountsScaled[LVRG]=max(aDex,1), synthAmountsScaled[LVRG]=aSupply) with _dexToSynth floor :346 and ValidationLogic.sol:39 (reverts only if BOTH outputs are 0))"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:1005-1013 (dexAmountsScaled[LVRG]=max(aDex,1), synthAmountsScaled[LVRG]=aSupply) with _dexToSynth floor :346 and ValidationLogic.sol:39 (reverts only if BOTH outputs are 0)",
+     "why": "Same root cause as C-01 (aToken share inflation with no dead shares + zero-aToken mint allowed); C-01's proof is stronger (40 WETH captured beyond the no-cap regime)."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Merge into C-01. This claim shows the one-transaction front-run path (strongest realism argument) and should be cited in the merged finding.",
+    "notes": "Bug is real (test PASS, loss asserted wei for wei); not-VALID only because it is a duplicate."
+   },
+   "fable": {
+    "id": "A-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(va, 0, \"victim receives 0 aTokens\"); assertEq(victimLoss, 499837081452725993, ...); assertEq(evePnl, int256(victimLoss), ...)",
+     "victim": "alice (later depositor into a market whose only aToken holder is the attacker)",
+     "amount": "0.499837081452725993 WETH of a 0.5 WETH deposit (99.96%); attacker gains the same",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user: public mint/redeem/swap only",
+     "mocks_or_cheats": "Chainlink aggregator mock at a constant price and plain ERC20s; vm.warp of 1 hour only (not needed for the theft)",
+     "why": "createMarket is permissionless and any first depositor can leave 1 wei aToken; no role, no oracle move. Victim precondition: minATokenAmountOut = 0."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "Closest sources, not same root: Pashov M-02 (Resolved) 'Market DoS when baseTokenSupply is 0 while Synth token supply is non-zero' (a DoS; its recommendation mentions minting dead shares). Pashov L-03 (Resolved) 'Missing zero amount validation for non-base asset outputs in swaps' covers swaps; mint still only reverts when both outputs are 0. README 'Arbitrage Opportunities' tolerance is 1 wei per 10e21, not 99.96% of a deposit.",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:345 aTokenAmountOut = _dexToSynth(marketState, aDexToMint, AssetType.LEVERAGE, Math.Rounding.Floor) with dexAmountsScaled[LEVERAGE]=max(dexAmounts[LVRG],1) / synthAmountsScaled[LEVERAGE]=supplyAmounts[LVRG] (:1001-1010); ValidationLogic.sol:39 'if (zTokenAmountOut == 0 && aTokenAmountOut == 0) revert'",
+     "why": "Read the code: with aSupply = 1 wei and a large aDex, floor(aDexMint * 1 / aDex) = 0 for any mint whose leverage part is below the market's, and checkMintOutputs lets a 0-aToken mint through when zTokens > 0. Test and control replay (replay.log InflationA 2 passed). Medium rather than High because the victim can set minATokenAmountOut and the attacker must be the only aToken holder; borderline High because the loss is ~100% of the deposit and C-01 shows it is not bounded by the no-cap regime."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground.",
+    "notes": "I keep A-01 as the root claim (atomic, has a control test). C-01's test is the scale evidence and should travel with it. README area of concern: 'Can anyone mint / redeem / swap more tokens than allowed to (and extract value from the system'. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "D-01",
+   "harm": "added",
+   "eligibility_note": "Merge into C-01. Restates the A-01/C-01 chain. || V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground.",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "D-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(va, 0, \"victim receives 0 aTokens\"); victim loss 499837081452725993 wei, attacker PnL equal (test_D01_inflation_victimMintStolen)",
+     "victim": "alice (first honest depositor)",
+     "amount": "0.499837 WETH of 0.5 WETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user",
+     "mocks_or_cheats": "Chainlink aggregator feed mock (external) and plain OZ ERC20s; governance enables LEX/curator in setUp (normal deployment); vm.prank/vm.warp only",
+     "why": "Only public mint/redeem/swap in one transaction inside the no-cap small-market regime; no time needed."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "C-01",
+     "shared_line": "aTokenOut = floor(aDexMint * aSupply / max(aDex,1)) with aSupply = 1 wei and checkMintOutputs reverting only when both outputs are 0 (LatentSwapLogic.sol:1005-1013 (dexAmountsScaled[LVRG]=max(aDex,1), synthAmountsScaled[LVRG]=aSupply) with _dexToSynth floor :346 and ValidationLogic.sol:39 (reverts only if BOTH outputs are 0))"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:1005-1013 (dexAmountsScaled[LVRG]=max(aDex,1), synthAmountsScaled[LVRG]=aSupply) with _dexToSynth floor :346 and ValidationLogic.sol:39 (reverts only if BOTH outputs are 0)",
+     "why": "Same root cause as C-01 (aToken share inflation with no dead shares + zero-aToken mint allowed); C-01's proof is stronger (40 WETH captured beyond the no-cap regime)."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Merge into C-01. Restates the A-01/C-01 chain.",
+    "notes": "Bug is real (test PASS, loss asserted wei for wei); not-VALID only because it is a duplicate."
+   },
+   "fable": {
+    "id": "D-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "harm field: victim down 499837081452725993 wei, attacker +499837081452725993 wei (test file not opened; same numbers as A-01, replay.log DInflation 3 passed)",
+     "victim": "later depositor (alice)",
+     "amount": "0.499837081452725993 WETH of 0.5 WETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user",
+     "mocks_or_cheats": "Chainlink aggregator mock, plain ERC20s",
+     "why": "same path as A-01"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "see A-01",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "A-01",
+     "shared_line": "LatentSwapLogic.sol:345 floor of aTokenAmountOut with aSupply = 1 wei, and ValidationLogic.sol:39 allowing a 0-aToken mint"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:345 aTokenAmountOut = _dexToSynth(marketState, aDexToMint, AssetType.LEVERAGE, Math.Rounding.Floor) with dexAmountsScaled[LEVERAGE]=max(dexAmounts[LVRG],1) / synthAmountsScaled[LEVERAGE]=supplyAmounts[LVRG] (:1001-1010); ValidationLogic.sol:39 'if (zTokenAmountOut == 0 && aTokenAmountOut == 0) revert'",
+     "why": "Same root cause as A-01 (the claim says so itself). A-01 is kept: its proof is atomic, needs no time or third actor, and has a control."
+    },
+    "evidence_ask": "Nothing to add: fold the test into A-01.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground.",
+    "notes": "Real bug; not-VALID only as a duplicate. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-D04",
+   "harm": "added",
+   "eligibility_note": "Merge into C-01. Restates the A-01/C-01 chain. || V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground.",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-D04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(loss, 899706748591448859); assertEq(uint256(pnl), 899706748591448859); assertEq(va, 0)",
+     "victim": "alice",
+     "amount": "0.899707 WETH of 0.9 WETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user",
+     "mocks_or_cheats": "Chainlink aggregator feed mock (external) and plain OZ ERC20s; governance enables LEX/curator in setUp (normal deployment); vm.prank/vm.warp only",
+     "why": "Only public mint/redeem/swap in one transaction inside the no-cap small-market regime; no time needed."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "C-01",
+     "shared_line": "aTokenOut = floor(aDexMint * aSupply / max(aDex,1)) with aSupply = 1 wei and checkMintOutputs reverting only when both outputs are 0 (LatentSwapLogic.sol:1005-1013 (dexAmountsScaled[LVRG]=max(aDex,1), synthAmountsScaled[LVRG]=aSupply) with _dexToSynth floor :346 and ValidationLogic.sol:39 (reverts only if BOTH outputs are 0))"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:1005-1013 (dexAmountsScaled[LVRG]=max(aDex,1), synthAmountsScaled[LVRG]=aSupply) with _dexToSynth floor :346 and ValidationLogic.sol:39 (reverts only if BOTH outputs are 0)",
+     "why": "Same root cause as C-01 (aToken share inflation with no dead shares + zero-aToken mint allowed); C-01's proof is stronger (40 WETH captured beyond the no-cap regime)."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Merge into C-01. Restates the A-01/C-01 chain.",
+    "notes": "Bug is real (test PASS, loss asserted wei for wei); not-VALID only because it is a duplicate."
+   },
+   "fable": {
+    "id": "B-D04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "harm field: victim gets 0 aTokens and loses 0.899707 WETH, eve's PnL equal (test body not opened; replay.log ProveP3Inflation passed)",
+     "victim": "later depositor (alice)",
+     "amount": "0.899707 WETH of a 0.9 WETH deposit",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user",
+     "mocks_or_cheats": "Chainlink aggregator mock, plain ERC20s",
+     "why": "same path as A-01"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "see A-01",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "A-01",
+     "shared_line": "LatentSwapLogic.sol:345 floor of aTokenAmountOut with aSupply = 1 wei, and ValidationLogic.sol:39 allowing a 0-aToken mint"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:345 aTokenAmountOut = _dexToSynth(marketState, aDexToMint, AssetType.LEVERAGE, Math.Rounding.Floor) with dexAmountsScaled[LEVERAGE]=max(dexAmounts[LVRG],1) / synthAmountsScaled[LEVERAGE]=supplyAmounts[LVRG] (:1001-1010); ValidationLogic.sol:39 'if (zTokenAmountOut == 0 && aTokenAmountOut == 0) revert'",
+     "why": "Same root cause as A-01 (the claim says so itself). A-01 is kept: its proof is atomic, needs no time or third actor, and has a control."
+    },
+    "evidence_ask": "Nothing to add: fold the test into A-01.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 QA 'Zero Output Mint via Floor Rounding' ('very small baseTokenAmountIn values can result in ... zero synthetic token outputs') touches the same floor but describes tiny deposits, not attacker-driven share inflation; V12 QA 'Small-Market Mint Cap Bypass' is the regime used. TSK decides whether either makes this ineligible; not used as a ground.",
+    "notes": "Real bug; not-VALID only as a duplicate. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-01",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(eveProfit, 33762245147382047); assertEq(aliceA - aliceB, 33762245147382047); assertEq(aliceA, 100e18)",
+     "victim": "alice (existing holder, 100 WETH)",
+     "amount": "0.033762 WETH per 1% Pyth step on a 50 WETH round trip",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user (anyone can push a signed Pyth update)",
+     "mocks_or_cheats": "PythB mock of the external Pyth contract following IPyth semantics (store newer only, fee per update); vm.warp; vm.snapshot/revertTo only to build the no-attack baseline",
+     "why": "Real PythOracle/LEX/Covenant; the attacker only chooses to trade before pushing a newer valid signed price, which public Pyth updates allow."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLEX._updateOraclePrice (price push optional per action) with PythOracle.updatePriceFeeds (PythOracle.sol:52-57)",
+     "why": "A trader picks which price applies to each leg (stored price, then newer signed price) and extracts value from existing holders in a circular trade, beyond the README 1e-20 arbitrage tolerance and net of 0.3% fees per leg. Value leak with stated external assumption (a newer Pyth price within staleness) fits the Medium rule. Borderline on whether the README's acceptance of oracle lags covers it."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in V12 (getPriceUnsafe item is a different root cause). Risk that a judge reads README 'Oracle Misbehaviours' as covering lag arbitrage.",
+    "notes": "README quote considered but judged NOT the same root cause: 'The DEX effectively prices around the oracle price, and hence DEX actions can compensate (up-to a point) for oracle mispricing or lags.' That sentence accepts lag compensated by DEX slippage; it does not state that a caller may choose to trade on the stored price and then push a newer price atomically. README 'Arbitrage Opportunities' says the team cares about circular-trade value extraction, which supports validity."
+   },
+   "fable": {
+    "id": "B-01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(eveProfit, 33762245147382047, ...); assertEq(aliceA - aliceB, 33762245147382047, \"alice loses 0.033762245147382047 WETH\")",
+     "victim": "alice (existing holder of 100 WETH of aTokens+zTokens)",
+     "amount": "0.033762245147382047 WETH (337 ppm of her 100 WETH) per +1% Pyth step on a 50 WETH round trip; attacker gains the same",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user; needs a newer signed Pyth price that differs from the stored one by more than the two swap fees",
+     "mocks_or_cheats": "PythB mock of the external Pyth contract (stores an update only if newer, fee per update); vm.warp; vm.snapshot for the with/without comparison. Protocol contracts real.",
+     "why": "LatentSwapLEX._updateOraclePrice only pushes when data.length > 0, so the caller chooses stored-then-new ordering inside one transaction. A 1% move within 5 minutes is an external requirement, stated."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "README 'Oracle Misbehaviours': 'The DEX effectively prices around the oracle price, and hence DEX actions can compensate (up-to a point) for oracle mispricing or lags.' This accepts lag; it does not state that a caller may choose between two valid prices around its own trades. In doubt the claim stays (ground 4).",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": null,
+     "code_line": "LatentSwapLEX.sol:545 'if (data.length > 0) IPriceOracle(marketParams.curator).updatePriceFeeds{value: msg.value}(...)'",
+     "why": "Test shows a circular trade set that ends with more base than it started, paid wei for wei by an existing holder; the README says 'We care that there are no arbitrage opportunities (more value taken out than going in) under a circular set of trades'. Profit is small per event (0.07% of the round trip) and needs a price step above ~0.6%, so Medium. Borderline because a judge may read the README oracle section as accepting it."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list (V12 'Use of getPriceUnsafe Bypasses Pyth's Integrity Checks' is a different root cause).",
+    "notes": "BaseB.sol not opened: maxStaleness = 15 min and the mock's semantics are taken from the claim text. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-02",
+   "harm": "availability_only",
+   "eligibility_note": "V12 'Unbounded Owner-Controlled No-Cap Limit' is a different root cause. || V12 QA 'Unbounded Owner-Controlled No-Cap Limit Configuration in LatentSwapLEX' is a different root cause.",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "test asserts noCapLimit == 60 after setDefaultNoCapLimit(USDC,255) and a 30 WETH mint reverting E_LEX_MintCapExceeded",
+     "victim": "none (governance configuration)",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "none: only LEX governance (owner) calls setDefaultNoCapLimit",
+     "mocks_or_cheats": "vm.prank(gov) for the owner-only setter",
+     "why": "Needs the trusted LEX owner; no attacker path."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Assets are not at risk and no user function is impaired beyond the designed default cap: the defect is a mapping keyed by base token vs an (out-of-scope interface) natspec saying quote token; governance can set the intended value per market with setMarketNoCapLimit.",
+     "code_line": "LatentSwapLEX.sol:211 tokenNoCapLimit[marketParams.baseToken]",
+     "why": "Spec/comment mismatch on an owner-only configuration path."
+    },
+    "evidence_ask": "A test where a non-governance user loses funds or is permanently blocked because of the base-vs-quote key.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 'Unbounded Owner-Controlled No-Cap Limit' is a different root cause.",
+    "notes": "ILatentSwapLEX.sol natspec lives in an out-of-scope interfaces folder."
+   },
+   "fable": {
+    "id": "B-02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "harm field: setDefaultNoCapLimit(USDC, 255) then createMarket(WETH/USDC) gives noCapLimit = 60; a 30 WETH mint into a 10 WETH market still reverts E_LEX_MintCapExceeded (NoCapB.t.sol not opened; replay.log 2 passed)",
+     "victim": "none (governance setting not applied)",
+     "amount": "0",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none; LEX governance configuration path",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "LatentSwapLEX.sol:211 tokenNoCapLimit[marketParams.baseToken] vs ILatentSwapLEX.sol:57-60 'sets default noCapDecimals for a quote token'",
+     "why": "Code and natspec disagree on which token keys the default; effect is a governance setting that does not take hold, fixable per market with setMarketNoCapLimit. 'function incorrect as to spec' is the QA text. The claim itself rates it Low."
+    },
+    "evidence_ask": "A test where the wrong key causes a user loss or a denial governance cannot undo.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 QA 'Unbounded Owner-Controlled No-Cap Limit Configuration in LatentSwapLEX' is a different root cause.",
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "A-S02",
+   "harm": "dust",
+   "eligibility_note": "V12 has several rounding QA items. || V12 QA 'Systematic Undercharging from Truncating Integer Divisions in Financial Calculations' is nearby (TSK to decide).",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "A-S02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "fee rounding asserts at most 1 synth wei under-collected per output (24 wei over 24 mints)",
+     "victim": "protocol/LPs",
+     "amount": "<=1 wei per action",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any user",
+     "mocks_or_cheats": "none beyond plain setup",
+     "why": "Public mints."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Assets are not at risk: rounding dust of at most 1 wei per action, within the README 1e-20 arbitrage tolerance.",
+     "code_line": "LatentSwapLogic.sol:359-360",
+     "why": "Half-up percentMul rounding; dust only."
+    },
+    "evidence_ask": "A test showing > a few base units lost per transaction or scaling with size.",
+    "no_test_can_change": "README: 'we are ok if value_out is bigger than value_in for smaller amounts (e.g, if 10e21 of a token goes in, then 10e21 + 1 can come out).'",
+    "eligibility_note": "V12 has several rounding QA items.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "A-S02",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "assertEq(extra, 24, \"protocol loses 24 synth wei of fee across 24 mints of ~1 WETH (1 wei per rounded output)\")",
+     "victim": "none",
+     "amount": "24 synth wei over 24 mints",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "LatentSwapLogic.sol:357-358 percentMul(PERCENTAGE_FACTOR - swapFee)",
+     "why": "At most 1 synth wei per output, not growing with size. Below the README tolerance ('if 10e21 of a token goes in, then 10e21 + 1 can come out')."
+    },
+    "evidence_ask": "A test where repeated actions extract more than 1 wei per 1e20 of volume.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 QA 'Systematic Undercharging from Truncating Integer Divisions in Financial Calculations' is nearby (TSK to decide).",
+    "notes": "README Fee Handling accepts under-accruals 'in favour of the protocol', this one favours users, so it is not used as a known-issue ground. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "A-S03",
+   "harm": "availability_only",
+   "eligibility_note": "Also V12 QA 'Unchecked and Unbounded ABI Decoding in SafeMetadata' and 'Potential Denial of Service via Malformed Dynamic String'. || V12 QA 'Potential Denial of Service via Malformed Dynamic String' and 'Unchecked and Unbounded ABI Decoding in SafeMetadata' describe this (TSK).",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "A-S03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "createMarket for a token with malformed >=64-byte symbol() reverts",
+     "victim": "token deployer / market creator",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "token itself (malformed metadata)",
+     "mocks_or_cheats": "malicious mock token",
+     "why": "Only a token that returns malformed metadata; no other user affected."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "SafeMetadata.sol:43-44 '// Try standard (string).  Reverts on malformed data.'",
+     "why": "Code comment states the revert on malformed data as intended; impact is only that such a token cannot get a market."
+    },
+    "evidence_ask": "A test where a well-formed in-scope token (e.g. DAI/USDT style) makes createMarket or a live market action revert.",
+    "no_test_can_change": "SafeMetadata.sol:43 '// Try standard (string).  Reverts on malformed data.'",
+    "eligibility_note": "Also V12 QA 'Unchecked and Unbounded ABI Decoding in SafeMetadata' and 'Potential Denial of Service via Malformed Dynamic String'.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "A-S03",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "assertEq(e.length, 0, \"raw abi.decode revert, not E_LEX_BaseAssetNotERC20\")",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "BadSymTokP1 (purpose-built malformed token)",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "SafeMetadata.sol:44,57-59",
+     "why": "createMarket reverts for a token whose symbol() returns a malformed string; no market, no funds. README: 'Irregular ERC20s are out of scope'; only bytes32 names are in scope and those are handled."
+    },
+    "evidence_ask": "A test where a token named in the README as in scope (DAI, USDT, SNX style) cannot get a market.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 QA 'Potential Denial of Service via Malformed Dynamic String' and 'Unchecked and Unbounded ABI Decoding in SafeMetadata' describe this (TSK).",
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "A-S04",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "A-S04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "after 90 idle days zToken notional 1.005025 vs 1.013742 with regular updates",
+     "victim": "zToken holders",
+     "amount": "0.86% of notional (yield under-credit)",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none (no attacker; idle market)",
+     "mocks_or_cheats": "none",
+     "why": "Happens when nobody calls updateState; anyone can call it permissionlessly."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:789-791 '@dev limits elapsedTime for the update to a full duration interval. @dev this limits interest accrual for inactive markets,'",
+     "why": "The cap of one debtDuration per update is documented in code as deliberate; permissionless updateState avoids it."
+    },
+    "evidence_ask": "A test where the under-accrual cannot be avoided by calling updateState, or is exploitable by an attacker for profit.",
+    "no_test_can_change": "LatentSwapLogic.sol:790 '@dev this limits interest accrual for inactive markets,'",
+    "eligibility_note": "",
+    "notes": "Floor applies to the accounting amount, but the behaviour is stated as intended in code (README: in-code comments supersede and are out of scope)."
+   },
+   "fable": {
+    "id": "A-S04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(idle, one, \"90 idle days accrue exactly one duration\"); assertEq(active - idle, 8716489549124843, ...)",
+     "victim": "zToken holders of a market nobody touches for longer than debtDuration",
+     "amount": "0.008716 per 1.0 notional over 90 idle days (0.86%)",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none (idleness)",
+     "mocks_or_cheats": "feed mock, vm.warp 90 days",
+     "why": "anyone can call updateState, so the state needs nobody to act for a whole duration"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "LatentSwapLogic.sol:789-793: '@dev limits elapsedTime for the update to a full duration interval. @dev this limits interest accrual for inactive markets, but ensures interest accrual does not overshoot given accrueInterest approximations ... (e.g., if price is 0.95 in a 12 month duration market, and market gets updated in 24 months... the update is still only 5.2%)'. README: 'Any in-code comments supercede ... and will be considered out of scope.'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:797 '(vars.elapsedTime > lexParams.debtDuration) ? lexParams.debtDuration : vars.elapsedTime'",
+     "why": "The cap is written and explained in the code comment, with an example; the README puts in-code design choices out of scope."
+    },
+    "evidence_ask": "None: the behaviour is stated as intended.",
+    "no_test_can_change": "README: 'Any in-code comments supercede the functionality outlined in the project's documentation ... and will be considered out of scope.'",
+    "eligibility_note": null,
+    "notes": "README Large Market Size also says 'interest might not be accruing in some edge cases'. known_issue_same_root left null: the quote is a code comment, used under ground 5. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "A-S05",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "A-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "Taylor step under-accrues 40 ppm at x=0.1 and 3.00% at x=1; path dependence",
+     "victim": "zToken holders",
+     "amount": "40 ppm of interest at realistic x",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "library-level test",
+     "why": "Library approximation; no attacker."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "DebtMath.sol:77 '@dev A taylor expansion is used to calculate exp(rate * timeDelta / duration), and output will alwas be <= to the exact calculation.'",
+     "why": "The under-approximation is stated in code as intended."
+    },
+    "evidence_ask": "A test showing an attacker profiting from the path dependence beyond fees.",
+    "no_test_can_change": "DebtMath.sol:76-77 (Taylor expansion, output always <= exact)",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "A-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "harm field: Taylor step under-accrues 40 ppm at x=0.1 and 3.00% at x=1 (test body in ProveP1Lib.t.sol not opened; replay.log passed)",
+     "victim": "zToken holders",
+     "amount": "0.000425 WETH per duration on 100 WETH at x=0.1",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "library called directly",
+     "why": "pure library behaviour"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "DebtMath.sol:76-78: '@dev rate * timeDelta / duration is considered small, given timeDelta << duration, and rangebound rate. @dev A taylor expansion is used to calculate exp(rate * timeDelta / duration), and output will alwas be <= to the exact calculation.'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "DebtMath.sol:94-97 rate1 + rate2 + rate3",
+     "why": "The under-estimate is stated in the natspec as the chosen approximation."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": "README in-code comments rule.",
+    "eligibility_note": null,
+    "notes": "test_shows taken from the harm field and replay log, not from reading the test body. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "A-S06",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "A-S06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "after the owner raises a live market's fee a 100 WETH redeem returns 0.410959 WETH less over 30 days",
+     "victim": "users of that market",
+     "amount": "0.41 WETH per 100 WETH over 30 days",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "Covenant owner (trusted governance)",
+     "mocks_or_cheats": "vm.prank(gov) for setMarketProtocolFee",
+     "why": "Only the owner can call setMarketProtocolFee; fee bounded by checkProtocolFee (30% yield / 5% TVL)."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "trusted-role",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "Covenant.sol:134-150 setMarketProtocolFee onlyOwner",
+     "why": "Owner acting through an owner-only bounded function; README puts governance actions out of scope."
+    },
+    "evidence_ask": "A test where a non-owner can change a live market's fee.",
+    "no_test_can_change": "README trusted roles: 'Covenant Governance | Can pause markets, and add trusted LEX markets and curators'; 'The risk of governances keys being compromised and potential consequences of incorrect or fraudulent governance actions is out of scope.'",
+    "eligibility_note": "",
+    "notes": "README text 'Once a market is created, the only thing governance can do is pause/unpause the market, and change mint/redeem caps' is contradicted by code; doc mismatch is QA at most."
+   },
+   "fable": {
+    "id": "A-S06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(outNoFee - outFee, 410958904113927410, \"alice loses 0.410958904113927410 WETH over 30 days\")",
+     "victim": "alice (holder)",
+     "amount": "0.410958904113927410 WETH on 100 WETH in 30 days at the maximum fee",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "Covenant owner only",
+     "mocks_or_cheats": "vm.prank(gov); cov.setMarketProtocolFee(mid, mp, \"\", 0, UtilsLib.encodeFee(3000, 500))",
+     "why": "the only caller is the owner"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "README trusted roles: 'Covenant Governance | Can pause markets, and add trusted LEX markets and curators (oracles)'; 'Admin risks (if admin is taken over, or if admin misconfigures oracles / latentswap limits, etc) are out of scope.'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "trusted-role",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "Covenant.sol:134-150 setMarketProtocolFee (onlyOwner), bounded by ValidationLogic.checkProtocolFee (30% yield / 5% TVL)",
+     "why": "Needs the owner key (test: vm.prank(gov)); the fee is bounded by checkProtocolFee, i.e. the role acts as designed. The README sentence 'the only thing governance can do is pause/unpause the market, and change mint/redeem caps' is contradicted, which is a documentation point for QA."
+    },
+    "evidence_ask": "None: an owner-only action.",
+    "no_test_can_change": "judging-rules: 'an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect.'",
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "A-S07",
+   "harm": "availability_only",
+   "eligibility_note": "V12 QA 'Off-by-One Duration Labeling Bug'. || V12 QA 'Off-by-One Duration Labeling Bug' is this item (TSK).",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "A-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "durStr == '0Y' for debtDuration in [360,365) days",
+     "victim": "none",
+     "amount": "none",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "none",
+     "why": "Naming only."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Assets are not at risk; cosmetic token name label.",
+     "code_line": "LatentSwapLogic.sol:290-292",
+     "why": "Cosmetic label."
+    },
+    "evidence_ask": "None possible for a label.",
+    "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "eligibility_note": "V12 QA 'Off-by-One Duration Labeling Bug'.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "A-S07",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "assertEq(keccak256(bytes(nm)), keccak256(bytes(\"WETH x5 Leverage Coin (USDC/0Y)\")))",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'the function of the protocol or its availability could be impacted': only a display string is affected",
+     "code_line": "LatentSwapLogic.sol:293-296 ('@dev - simplified approach rounds down.')",
+     "why": "Token name label only."
+    },
+    "evidence_ask": "None can raise a label.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 QA 'Off-by-One Duration Labeling Bug' is this item (TSK).",
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "A-S08",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "A-S08",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "above limMax the workout lowers zToken notional to 0.997109 vs 0.999840 in one day",
+     "victim": "zToken holders",
+     "amount": "0.27% of notional per day above limMax",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none (market state above limMax)",
+     "mocks_or_cheats": "none",
+     "why": "Market condition, not an attack."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:40 'NEG_WORKOUT_LN_RATE = 116323331638; // -1% daily workout rate (when undercollateralized or above MAX_LIMIT_LTV) ... Workout rate is negative, but here expressed as positive.' and :775 '@dev - WORKOUT_LN_RATE is negative'",
+     "why": "Negative workout rate is stated as intended; only the comment at :772 ('positive interest rates') is inconsistent, a comment issue."
+    },
+    "evidence_ask": "A test where the negative workout applies outside the documented condition (price <= limMax).",
+    "no_test_can_change": "LatentSwapLogic.sol:40 '-1% daily workout rate ... Workout rate is negative'",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "A-S08",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertLt(n1, c1, \"workout pushes the rate further NEGATIVE, not higher positive\"); assertEq(c1 - n1, 2730610154243778, ...)",
+     "victim": "zToken holders above limMax",
+     "amount": "0.27% of notional per day",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none (price move)",
+     "mocks_or_cheats": "feed mock set to 2520e8",
+     "why": "reached by an ordinary price drop"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "LatentSwapLogic.sol:39: 'NEG_WORKOUT_LN_RATE = 116323331638; // -1% daily workout rate (when undercollateralized or above MAX_LIMIT_LTV). ... Workout rate is negative, but here expressed as positive.' and :771 '@dev - WORKOUT_LN_RATE is negative'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:773-784 spotLnRateBias = lastLnRateBias - workout term",
+     "why": "Two comments state the workout rate is negative (-1% daily); the neighbouring 'ever higher positive interest rates' comment is the wrong one. A comment issue is QA by the quoted rule."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": "README in-code comments rule.",
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "A-S09",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "A-S09",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "above limHigh aToken-only redeems/swaps revert; joint holder gets 25 of 100 WETH, 75 held until price recovers",
+     "victim": "aToken holders",
+     "amount": "temporary",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none (market LTV state)",
+     "mocks_or_cheats": "none",
+     "why": "LTV state after price move."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:492-494 '// Allow redeems that lower LTV (lower DEX price) or keep as is, and otherwise // check whether action pushes LTV past High limit (reverts if so)'",
+     "why": "LTV lock above limHigh and the redeem cap are documented design; exits resume as LTV falls or zTokens leave."
+    },
+    "evidence_ask": "A test where an aToken holder is permanently unable to exit while the market is within its documented limits.",
+    "no_test_can_change": "LatentSwapLogic.sol:492-494",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "A-S09",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "vm.expectRevert(LSErrors.E_LEX_ActionNotAllowedGivenLTVlimit.selector); this.extRedeem(alice, a, 0); assertEq(100e18 - out, 75000000001094737836, ...)",
+     "victim": "alice (aToken holder above limHigh)",
+     "amount": "aToken exits blocked while LTV > limHigh; 75 of 100 WETH rate-limited by the redeem cap",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none (price move to 2700 from 3000)",
+     "mocks_or_cheats": "feed mock",
+     "why": "ordinary price drop"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "LatentSwapLogic.sol:487-489: 'Allow redeems that lower LTV (lower DEX price) or keep as is, and otherwise check whether action pushes LTV past High limit (reverts if so)'; :1090-1092 'for bigger markets, approx. ~MAX_REDEEM_FACTOR_CAP/2 can be redeemed every 1hr'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:489 _checkLTV(nextSqrtPriceX96, lexParams.limHighSqrtPriceX96)",
+     "why": "Both blocks are stated limits in the code; the test shows exits resume when the price recovers."
+    },
+    "evidence_ask": "A state where the aToken lock cannot end (no price recovery path and zToken holders cannot leave either).",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "Pashov L-10/L-06 are Resolved and concern other branches. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "A-S11",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "A-S11",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "ETWAP retains 1/6724 after 1 day instead of 2^-48; exact 2x mint refused",
+     "victim": "minters",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "none",
+     "why": "Approximation behaviour."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:37 'ETWAP_MIN_HALF_LIFE = 30 minutes; // Minimum half life of ETWAP calculations (ETWAP can have a longer halflife if market has infrequent updates)'",
+     "why": "Longer effective half-life after idle periods is stated as intended; a mint slightly under 2x still works."
+    },
+    "evidence_ask": "A test where the retained ETWAP blocks mints/redeems for a material period with no workaround.",
+    "no_test_can_change": "LatentSwapLogic.sol:37",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "A-S11",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "vm.expectRevert(LSErrors.E_LEX_MintCapExceeded.selector); this.extMint(eve, bs); ... this.extMint(eve, bs - (bs - etwap) * 2 - 1);",
+     "victim": "a minter asking for exactly 2x",
+     "amount": "0 (a mint 1 wei smaller than the bound passes)",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "LatentSwapLogic.sol:877-887",
+     "why": "An exact 2x mint is refused; a marginally smaller one passes in the same test. No funds, no lasting denial."
+    },
+    "evidence_ask": "A test where the retained ETWAP blocks a user action that has no smaller working variant.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S01",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "nested multicall with msg.value reverts; inner call clears _isMulticall",
+     "victim": "caller only",
+     "amount": "none",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "the caller itself",
+     "mocks_or_cheats": "none",
+     "why": "Self-inflicted; only the caller's own batch reverts."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Assets are not at risk and no other user's function is affected; the caller's own malformed batch reverts.",
+     "code_line": "Covenant.sol:507-524",
+     "why": "Self-inflicted revert."
+    },
+    "evidence_ask": "A test where another user's funds or calls are affected by a nested multicall.",
+    "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "vm.expectRevert(Errors.E_IncorrectPayment.selector); cov.multicall{value: 1}(outer);",
+     "victim": "the caller itself",
+     "amount": "0",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "self only",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "Covenant.sol:507-524",
+     "why": "Only the caller's own nested batch reverts; nothing is lost."
+    },
+    "evidence_ask": "A test where a third party's batch is affected.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S02",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "collectProtocolFee reverts while market paused; collectable after unpause",
+     "victim": "protocol owner",
+     "amount": "0 (0.00411 WETH delayed)",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "Covenant owner / pause address (trusted)",
+     "mocks_or_cheats": "vm.prank(gov)",
+     "why": "Owner-only; owner/pauser controls pause."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+     "condition_unmet": "Not material and trivially recoverable: the trusted pauser can unpause and fees are collected in full.",
+     "code_line": "Covenant.sol:157 collectProtocolFee ... lock(marketId)",
+     "why": "Owner-only temporary inconvenience."
+    },
+    "evidence_ask": "A test where fees are permanently lost.",
+    "no_test_can_change": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S02",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "vm.expectRevert(Errors.E_MarketPaused.selector); cov.collectProtocolFee(id, gov, uint128(fees)); ... assertEq(weth.balanceOf(gov), fees);",
+     "victim": "owner (delay only)",
+     "amount": "0 (collected in full after unpause)",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "Covenant.sol:153-175",
+     "why": "Owner-only inconvenience, fully recovered in the same test."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S03",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "previewMint returns a quote while the live mint reverts on staleness",
+     "victim": "user calling preview",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "Pyth mock (external)",
+     "why": "Stale price state."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "PythOracle.sol:66-67 '// - Changed maxStaleness to MAX_STALENESS_UPPER_BOUND // - Changed fetchPriceStruct to previewFetchPriceStruct' and :87 '@notice same code as _fetchPriceStruct, but using MAX_STALENESS_UPPER_BOUND instead of maxStaleness'",
+     "why": "Preview using the upper staleness bound is documented; the live call reverting protects users."
+    },
+    "evidence_ask": "A test where a user loses funds because of the preview/live mismatch.",
+    "no_test_can_change": "PythOracle.sol:87",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S03",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "vm.expectRevert(OErrors.PriceOracle_InvalidAnswer.selector); cov.mint(m); after previewMint returned a+z > 0",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "PythB mock, oracle with maxStaleness 1 minute",
+     "why": "public"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "PythOracle.sol:66-68: 'Internal functions below are the same as the Euler PythOracle, but with the following changes: - Changed maxStaleness to MAX_STALENESS_UPPER_BOUND - Changed fetchPriceStruct to previewFetchPriceStruct'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "PythOracle.sol:97-100 '_previewFetchPriceStruct ... using MAX_STALENESS_UPPER_BOUND instead of maxStaleness'",
+     "why": "The different preview bound is a stated change; the live call reverts and nothing is lost."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": "README in-code comments rule.",
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S04",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "60 idle days: notional 1.005025 vs 1.009181 with daily updates",
+     "victim": "zToken holders",
+     "amount": "0.41% of notional",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "none",
+     "why": "Idle market."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "A-S04",
+     "shared_line": "DebtMath.accrueInterest(..., (elapsedTime > debtDuration) ? debtDuration : elapsedTime, ...) LatentSwapLogic.sol:798"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:789-791 '@dev limits elapsedTime for the update to a full duration interval. @dev this limits interest accrual for inactive markets,'",
+     "why": "Same documented one-duration cap as A-S04."
+    },
+    "evidence_ask": "As A-S04.",
+    "no_test_can_change": "LatentSwapLogic.sol:790",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S04",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(active - idle, 4156307476328648, ...)",
+     "victim": "zToken holders of an idle market",
+     "amount": "0.004156 per 1.0 notional over 60 idle days",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "feed mock, vm.warp",
+     "why": "same as A-S04"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "LatentSwapLogic.sol:789-793: '@dev limits elapsedTime for the update to a full duration interval. @dev this limits interest accrual for inactive markets, but ensures interest accrual does not overshoot given accrueInterest approximations ... (e.g., if price is 0.95 in a 12 month duration market, and market gets updated in 24 months... the update is still only 5.2%)'. README: 'Any in-code comments supercede ... and will be considered out of scope.'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "A-S04",
+     "shared_line": "LatentSwapLogic.sol:797 elapsedTime clamped to debtDuration"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:797",
+     "why": "Same clamp as A-S04, which has the larger measured shortfall; A-S04 itself falls to intended-design."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": "README in-code comments rule (see A-S04).",
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S05",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "1 ETH force-sent to Covenant is stuck",
+     "victim": "the sender itself",
+     "amount": "1 ETH (self-inflicted)",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "sender only (selfdestruct/force-send)",
+     "mocks_or_cheats": "vm.deal / forced send",
+     "why": "Only the party that force-sends loses."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "No assets of other users at risk; self-inflicted loss by force-sending ETH.",
+     "code_line": "Covenant.sol (no receive)",
+     "why": "Self-inflicted."
+    },
+    "evidence_ask": "A test where another user's ETH becomes stuck.",
+    "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(address(cov).balance, 1 ether, ...); assertEq(eve.balance, 1 ether, ...)",
+     "victim": "the sender itself",
+     "amount": "1 ETH, sender's own, force-sent by selfdestruct",
+     "test_shows": "loss_of_funds",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "self only",
+     "mocks_or_cheats": "ForceSendP1 selfdestruct helper",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "Covenant.sol (no receive); :512 '@dev - code looks to protect common users from overdeposits, not malicious donations....'",
+     "why": "The only loser is the party that force-sends ETH on purpose; ordinary transfers are rejected in the same test."
+    },
+    "evidence_ask": "A test where a normal user path leaves ETH in Covenant.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "floor_applies false: the loser is the actor itself, no other party loses. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S06",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "CrossAdapter.updatePriceFeeds accepts an unrelated pair; quotes stay correct",
+     "victim": "none",
+     "amount": "none",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any caller",
+     "mocks_or_cheats": "Pyth mock",
+     "why": "No effect on quotes."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Assets not at risk and quotes correct; input validation only.",
+     "code_line": "CrossAdapter.sol:88-131",
+     "why": "Harmless missing check."
+    },
+    "evidence_ask": "A test where the unvalidated pair produces a wrong quote or loss.",
+    "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S06",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "x.updatePriceFeeds{value: 2}(address(0xdead), address(0xbeef), abi.encode(legs)); assertEq(x.getQuote(1e18, address(weth), address(usd)), 2000e18);",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "CrossAdapter.sol:88-131",
+     "why": "Quotes stay correct; no effect shown."
+    },
+    "evidence_ask": "A test where the unchecked pair changes a quote or strands ETH.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S07",
+   "harm": "added",
+   "eligibility_note": "V12 lists oracle-validation items.",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "with a bogus feed answer 1e12 USD/WETH eve gains 0.5785 WETH; alice exits with 9.4215 of 10 WETH",
+     "victim": "alice",
+     "amount": "0.5785 WETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "eve, but only after an external feed fault",
+     "mocks_or_cheats": "mock aggregator set to 1e20 (bogus) then back",
+     "why": "Needs the external Chainlink feed to report a bogus value; not attacker-controlled."
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": true,
+     "quote": "The Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "known-issue",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/curators/oracles/chainlink/ChainlinkOracle.sol (Euler copy, no min/max/sequencer)",
+     "why": "README states the oracle price is trusted with no additional checks; the claim's root is exactly the absence of extra checks."
+    },
+    "evidence_ask": "A test where a real-feed behaviour inside documented Chainlink semantics (not a bogus answer) causes loss.",
+    "no_test_can_change": "README: 'The Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks.'",
+    "eligibility_note": "V12 lists oracle-validation items.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(aliceFair - aliceAfter, 578512276496365602, ...); assertEq(eveGain, 578512276496365602, ...)",
+     "victim": "alice (holder)",
+     "amount": "0.5785 WETH of 10 WETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "eve, but only after the feed itself reports 1e12 USD/WETH",
+     "mocks_or_cheats": "agg.set(1e20, block.timestamp); // accepted: 1e12 USD per WETH",
+     "why": "the state needs the external feed to publish a bogus answer"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": true,
+     "quote": "README 'Oracle Misbehaviours': 'The Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks. The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull).'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "known-issue",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/curators/oracles/chainlink/ChainlinkOracle.sol (Euler copy; lib not in kit)",
+     "why": "Root cause is the absence of extra checks on the oracle answer, which the README states as a known assumption in those words."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": "README: 'Anything included in this section is considered a publicly known issue'.",
+    "eligibility_note": null,
+    "notes": "The Euler library source is not in the kit; min/max clamp and sequencer facts cannot be checked. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S08",
+   "harm": "added",
+   "eligibility_note": "V12 QA 'Unrestricted Market Creation in Covenant'. || V12 QA 'Unrestricted Market Creation in Covenant' is nearby (TSK).",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S08",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "market created before setDefaultFee records 0 protocol fee vs 1.0251 tokens/yr",
+     "victim": "protocol (not users)",
+     "amount": "forgone fees, fixable",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "anyone (createMarket permissionless)",
+     "mocks_or_cheats": "none",
+     "why": "Permissionless createMarket."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+     "condition_unmet": "Not material and recoverable: governance can set the fee per market (setMarketProtocolFee) and noCapLimit (setMarketNoCapLimit); users are not harmed.",
+     "code_line": "Covenant.sol:212-238",
+     "why": "Fee/config snapshot fixable by governance."
+    },
+    "evidence_ask": "A test where a pre-configured snapshot harms users and cannot be fixed by governance.",
+    "no_test_can_change": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+    "eligibility_note": "V12 QA 'Unrestricted Market Creation in Covenant'.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S08",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "assertEq(feeEarly, 0, ...); assertEq(feeDefault - feeEarly, 1025125618845512950, ...); then cov.setMarketProtocolFee(qid, ...) succeeds",
+     "victim": "protocol fee recipient (recoverable)",
+     "amount": "protocol forgoes 1.025 tokens per year per 100 deposited until governance sets the market fee",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA. (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'material and not trivially recoverable': the test ends with governance setting the fee on the early market",
+     "code_line": "Covenant.sol:212-238",
+     "why": "Only protocol fee income is deferred, and governance fixes it per market in the same test. No user loss."
+    },
+    "evidence_ask": "A test where a snapshotted default (for example quote decimals override) cannot be corrected and harms users.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 QA 'Unrestricted Market Creation in Covenant' is nearby (TSK).",
+    "notes": "README Fee Handling: 'The protocol is ok with small miscalculations or underaccruals of fees'. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S09",
+   "harm": "not_shown",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S09",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "adaptive == false always",
+     "victim": "none",
+     "amount": "none",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "none",
+     "why": "Unused field."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Assets not at risk; dead field.",
+     "code_line": "LatentSwapLEX.sol:264",
+     "why": "Dead code."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S09",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "harm field: adaptive is an unused config field (test body not opened)",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "LatentSwapLEX.sol:264",
+     "why": "Unused field, no behaviour."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S10",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S10",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "setMarketProtocolFee reverts with a stale oracle",
+     "victim": "governance",
+     "amount": "none",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "governance",
+     "mocks_or_cheats": "stale mock feed",
+     "why": "Owner-only path; the owner can push/wait for a fresh price."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Assets not at risk; owner action delayed until the oracle is fresh.",
+     "code_line": "Covenant.sol:145",
+     "why": "Owner inconvenience."
+    },
+    "evidence_ask": "A test where the fee change is permanently blocked.",
+    "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S10",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "harm field: stale feed blocks the governance fee change until the feed is fresh (test body not opened)",
+     "victim": "governance (delay)",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "Covenant.sol:134-150",
+     "why": "Governance-only, temporary, and a stale feed blocks user actions by design as well."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S11",
+   "harm": "not_shown",
+   "eligibility_note": "V12 QA on unchecked preview/quote calls.",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S11",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "quoteMint/quoteRedeem/quoteSwap return a quote for arbitrary baseTokenSupply",
+     "victim": "none",
+     "amount": "none",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any caller",
+     "mocks_or_cheats": "none",
+     "why": "View functions only."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Assets not at risk; view functions move no state.",
+     "code_line": "LatentSwapLEX.sol:442-519",
+     "why": "View-only."
+    },
+    "evidence_ask": "A test where a state-changing path uses the caller-supplied supply.",
+    "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "eligibility_note": "V12 QA on unchecked preview/quote calls.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S11",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "harm field: view quote functions accept any baseTokenSupply (test body not opened)",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "LatentSwapLEX.sol:442-519",
+     "why": "View functions; no state or funds move."
+    },
+    "evidence_ask": "A test where an in-scope contract consumes the unguarded quote.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "B-S13",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "B-S13",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "overpaying the Pyth fee or a fee change between quote and execution reverts; user's ETH unchanged",
+     "victim": "user",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none (or Pyth fee change)",
+     "mocks_or_cheats": "Pyth mock with adjustable fee",
+     "why": "Revert only."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+     "condition_unmet": "Not material: the call reverts with no loss and succeeds when retried with the exact fee.",
+     "code_line": "PythOracle.sol:55 'if (msg.value != fee) revert'",
+     "why": "Revert-only strictness."
+    },
+    "evidence_ask": "A test where ETH is lost or a user is persistently blocked.",
+    "no_test_can_change": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "B-S13",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "harm field: overpay by 1 wei or a fee change between quote and execution reverts the action; user's ETH unchanged (test body not opened; replay.log 3 BS13 tests passed)",
+     "victim": "caller (retry)",
+     "amount": "0",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "PythB mock with a changeable fee",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA. (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'material and not trivially recoverable': a retry with the current fee succeeds",
+     "code_line": "PythOracle.sol:55 'if (msg.value != fee) revert Errors.PriceOracle_IncorrectPayment();'",
+     "why": "The call reverts and the user retries with the right fee; ETH unchanged. Pyth fee changes are rare external events."
+    },
+    "evidence_ask": "A test where the exact-fee rule blocks a user for a sustained period (for example a fee that changes every block).",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "C-D02",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "C-D02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "bob loses 0.00281 WETH to eve's 1e12 dust via forced 22-call/30h chunked exit",
+     "victim": "bob",
+     "amount": "0.00281 WETH (28 ppm of 100 WETH) plus a 30h delay",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user (dust mint)",
+     "mocks_or_cheats": "Chainlink aggregator feed mock (external) and plain OZ ERC20s; governance enables LEX/curator in setUp (normal deployment); vm.prank/vm.warp only",
+     "why": "Public mint of dust before the last holder exits."
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": true,
+     "quote": "There are some edge cases for the last user leaving a market where fees can be front-run. As documented in code, this risk is out scope.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "C-S02",
+     "shared_line": "same test test_CS02_dustHolderForcesChunkedExit"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "known-issue",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:389-393 and :458-470 (full-redeem branch skipped when a dust holder remains)",
+     "why": "Fee capture by a front-running holder when the last user leaves is a README known issue; the delay alone is the designed redeem-cap rate limit."
+    },
+    "evidence_ask": "A test where the delay becomes permanent or the loss is not redeem fees captured around the last exit.",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": "Pashov L-18 (Acknowledged) 'The last withdrawer can be sandwiched to extract fees from the redeem operation' also matches. Pashov L-06 (Resolved) covers the delay part (not known)."
+   },
+   "fable": {
+    "id": "C-D02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "same test as C-S02",
+     "victim": "bob",
+     "amount": "same as C-S02",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve",
+     "mocks_or_cheats": "feed mock, vm.warp",
+     "why": "public"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "LatentSwapLogic.sol:1090-1092: 'for small markets there is no limit on how much can be redeemed. But for bigger markets, approx. ~MAX_REDEEM_FACTOR_CAP/2 can be redeemed every 1hr'; :466-467 'If we charged fees, a majority holder could redeeming here in various steps to avoid paying dust holders. We acknowledge this fact by just not charging fees in this scenario when only dust holders are left.'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "C-S02",
+     "shared_line": "LatentSwapLogic.sol:384 / :474-480"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": true,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:474-480",
+     "why": "Identical test (test_CS02_dustHolderForcesChunkedExit) and root cause as C-S02."
+    },
+    "evidence_ask": "See C-S02.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "C-S01",
+   "harm": "added",
+   "eligibility_note": "V12 list has no item on a stale ETWAP after a full redeem or on the redeem cap blocking later depositors (closest: 'Missing Swap Fee on Full and Undercollateralized Redemptions', QA, about fees; 'Small-Market Mint Cap Bypass' and 'Off-by-One Overflow Guard Bypass in _checkMintCap', about the mint cap). 4naly3er report is an empty placeholder. Pashov M-03/L-06 are Resolved findings in the same mechanism; a judge might still be asked whether this is a regression of the L-06 fix, which is a payout question for TSK.",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "C-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "Proof (ProveP2C.t.sol::test_CS01_staleEtwapAfterFullExitBlocksPartialRedeems): after eve (sole holder, 1000 WETH for 6h) exits via the full-redeem branch, alice's 10% redeem reverts with E_LEX_RedeemCapExceeded; full, 1% redeems and aToken->base / zToken->base swaps of alice and bob all revert; assertEq(waited, 13800) for a 10% redeem to pass; control test_CS01_control_freshMarket shows the same redeem passes at once in a fresh market. Strengthening (StrengthCR2.t.sol::test_CS01_leveragedHolderLockedThroughPriceDrop): alice's aToken->base sale of 1365350170 aTokens reverts at t0 in the frozen market while the identical sale passes at the same t0 in the control (X0 = 0.458709033010270098 WETH); with a 5% WETH drop 30 min into the freeze she can only sell after 15600 s for X1 = 0.347054794957972552 WETH; assertEq(x0 - x1, 111654238052297546); with no price move the wait alone costs < 1e12 wei.",
+     "victim": "alice and bob, ordinary depositors who enter a market right after a large sole holder fully exits",
+     "amount": "20 WETH (100% of their deposits) frozen 13800 s (proof); 0.111654238052297546 WETH (24.3% of the slice sold, ~318 USD) counterfactual shortfall for a leveraged holder held through a 5% drop (strengthening)",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none required; any large holder who is the market's sole holder and leaves in full (a normal user action) arms the freeze. A deliberate griefer can do the same at the cost of parking capital for a few hours (full redeem returns the whole base with no fee, as the proof's eve gets her 1000 WETH)",
+     "mocks_or_cheats": "vm.warp for time, vm.prank for ordinary users, mocked Chainlink feed (_tick re-sets the same answer; _price(2850e8) is a 5% market move from the external feed), plain mocked ERC20s. Covenant, LatentSwapLEX + libraries, SynthToken, curator and ChainlinkOracle are real. No privileged role is used.",
+     "why": "All state is produced through public mint/redeem/swap/updateState calls by unprivileged accounts; the only external inputs mocked are the price feed and ERC20s, which the kit allows. The price drop is a plausible market move, not an oracle manipulation."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "Pashov [M-03] 'ETWAP logic allows grief attacks on redeem flow' (status: Resolved): 'The attacker can front-run such a transaction by leveraging a flash loan, calling the mint() function using a large amount, and immediately redeeming them in the same transaction. This attack would spike the eTWAPBaseTokenSupply ...' - different root cause (instant upward ETWAP jump on mint, fixed by making the EMA symmetric) and marked Resolved. Pashov [L-06] 'ETWAP check blocks the last user from immediate full withdrawal' (Resolved) is the change that added the cap-free full-redeem branch this claim relies on, not this issue. README 'There are some edge cases for the last user leaving a market where fees can be front-run' concerns fees, not a post-exit redeem freeze.",
+     "sources_checked": [
+      "contest-README.md / judging-rules.md (Publicly known issues, trusted roles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov; via text extraction, grep for ETWAP/redeem cap; read M-03, L-06, L-11 in full)",
+      "known-sources/2025-10-covenant_V12.md (grep for ETWAP/redeem cap/twap)",
+      "known-sources/4naly3er-report.md (grep for ETWAP/redeem cap/twap)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted ... Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA. (FROM MEMORY, judging-rules.md)",
+     "condition_unmet": null,
+     "code_line": "src/lex/latentswap/libraries/LatentSwapLogic.sol:388-396 (full redeem: 'no swap fee nor redeemCap checks' and the ETWAP is not reset) with :885-890 (ETWAP decays only via the 30-min half-life EMA) and :1092-1097 ((marketBaseTokenSupply - redeemAmount) < eTWAPBaseTokenSupply - (eTWAPBaseTokenSupply >> MAX_REDEEM_FACTOR_CAP) -> E_LEX_RedeemCapExceeded)",
+     "why": "The bug is real and reachable by ordinary users: the full-redeem branch lets the sole holder drain the base supply without touching the ETWAP, so the ETWAP keeps the old size (~1000 WETH) and every partial redeem and every swap to base of new depositors fails the 75%-of-ETWAP floor for ~3.8-4.3 h. This denies the core exit functions for 100% of the new deposits, and the strengthening test shows the denial is time-sensitive: a leveraged aToken holder who cannot de-risk loses 24.3% of the slice versus the control through a 5% move. No README or code comment states that new depositors are meant to be locked after a full exit; the cap comment only says ~25% can be redeemed per hour. Borderline because it is temporary, self-resolving by waiting, needs the market to have had a single large holder who leaves in full followed by fresh deposits, and the quantified loss is counterfactual price exposure rather than tokens taken by anyone."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "Not in the V12 list or the 4naly3er report as far as grep shows (V12 only mentions the mint-cap '<' boundary). Pashov M-03 is a related ETWAP redeem DoS but different root cause and Resolved; a platform judge might still group it with other ETWAP/redeem-cap DoS submissions.",
+    "notes": "test_shows is core_function_denied for the proof; the strengthening test does assert a numeric shortfall (0.1117 WETH), but it is a counterfactual market-exposure difference, not tokens moved from the victim to anyone, so I did not set floor_applies. Re-arming: the ETWAP builds with a 30-min half-life, so a griefer must be the sole holder with large capital for some hours before the victims arrive, and cannot arm it while other holders are present (full redeem needs the whole a and z supply); not shown by either test. Pashov PDF was read via text extraction, only the ETWAP/redeem-cap findings were read in full; V12 and 4naly3er were grep-skimmed."
+   },
+   "fable": {
+    "id": "C-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "Proof (tests/P2/ProveP2C.t.sol): after eve's full redeem `assertEq(_baseSupply(), 0)`; alice's 10% redeem: `assertFalse(ok); assertEq(sel, LSErrors.E_LEX_RedeemCapExceeded.selector);` with `assertEq(_baseSupply(), 20e18, ...)`; alice full-position, bob full-position, 1% redeem, aToken->base and zToken->base swaps all `assertFalse(okX, ...)`; `assertEq(waited, 13800, ...)`. Strengthening (tests/R2/StrengthCR2.t.sol): `assertTrue(ok, \"control: alice sells at t0\")`, `assertFalse(ok, \"frozen: alice cannot sell at t0\")`, `assertEq(waitedDrop, 15600, \"frozen 4h20m\")`, `assertEq(x0 - x1, 111654238052297546, ...)`, `assertLt(x0 > x1b ? x0 - x1b : x1b - x0, 1e12, ...)`.",
+     "victim": "alice and bob: ordinary depositors who mint into the market in the block after a large sole holder left through the full-redeem branch",
+     "amount": "20 WETH (100% of the two victims' deposits) cannot leave by any public path for 13800 s (redeem of 1%, 10%, 100% of a position; aToken->base and zToken->base swaps). Strengthening: an aToken-only holder cannot sell 1365350170 aTokens for 15600 s and receives 0.347054794957972552 WETH instead of 0.458709033010270098 WETH (0.111654238052297546 WETH less, 24.3%) when the feed moves -5% inside the window; with no price move the difference is under 1e12 wei.",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "No privileged party. Any holder who owns the whole aToken and zToken supply of a market (a sole large depositor, honest or a griefer who seeds an empty market and leaves just before the first real deposits) triggers it with one ordinary cov.redeem call. The victims only call cov.mint.",
+     "mocks_or_cheats": "vm.warp via _tick (time passing only); vm.prank for ordinary users; MockFeedC.set (external Chainlink feed: refreshed at the same price in the proof, moved 3000->2850 in the strengthening test); vm.snapshot/revertTo for control branches. No governance call after setUp, no storage write, no role.",
+     "why": "The state is reached with public calls only: mint 1000e18 into an empty market (allowed: _checkMintCap small-market branch, supply 0 <= 1<<noCapLimit), updateState over 6 h, then a redeem of the full a+z supply, which takes the branch at LatentSwapLogic.sol:389-396 (`// @dev - when full redeem, no swap fee nor redeemCap checks, set to target price`). Nothing resets lexState.lastETWAPBaseSupply when baseTokenSupply goes to 0; it only decays in the update at :885-890. The next depositors' supply (20e18) is above 1<<60, so _checkRedeemCap (:1092-1097) requires supply - redeemAmount >= 0.75 * ETWAP, which is false for every redeemAmount > 0 while 0.75 * ETWAP > supply. The swap-to-base paths apply the same cap (the proof asserts both swaps fail). The 5% price move in the strengthening test is an external condition, not a cheat; the freeze itself needs none. Limits I checked: the trigger needs the leaver to hold the entire a+z supply (or to hit the near-full branch at :459-471), so it cannot be re-armed while the victims are still in the market; it is one freeze per emptied market, and its length grows with log2(old size / new size) half-lives of 30 min."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "Closest sources, none the same root cause and both marked Resolved in the Pashov summary table: [M-03] 'ETWAP logic allows grief attacks on redeem flow' - 'This issue arises due to the eTWAP logic considering only the base supply plunge; it is recommended to apply the same in both directions.' (root: ETWAP jumped up instantly on a same-transaction flash mint+redeem; the in-scope code now averages in both directions and does not move with elapsedTime 0). [L-06] 'ETWAP check blocks the last user from immediate full withdrawal' - 'Consider skipping the redeem cap check when the operation is a full withdrawal that empties the market.' (this is the fix that created the path used here; the finding does not describe the ETWAP being left stale for the next depositors). README: 'There are some edge cases for the last user leaving a market where fees can be front-run. As documented in code, this risk is out scope.' (fees, not the redeem cap). README: 'the only thing governance can do is pause/unpause the market, and change mint/redeem caps ... or the risk that caps are removed' (governance risk, not this).",
+     "sources_checked": [
+      "contest-README.md (publicly known issues, areas of concern, trusted roles; via judging-rules.md verbatim excerpts plus a keyword search of the file)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, findings table pp.2-6; M-03 pp.12-13; M-04 p.14; L-06 pp.23-24; L-11 p.28)",
+      "known-sources/2025-10-covenant_V12.md (heading list and keyword search: etwap, redeem cap, full redeem, noCap, stale)",
+      "known-sources/4naly3er-report.md (placeholder, empty)",
+      "in-code comments at LatentSwapLogic.sol:34-37, :389-396, :459-471, :1087-1090"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "VALID",
+     "severity": "Medium",
+     "severity_borderline": true,
+     "ground": null,
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. / Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA. (both FROM MEMORY per judging-rules.md)",
+     "condition_unmet": null,
+     "code_line": "src/lex/latentswap/libraries/LatentSwapLogic.sol:389-396 (full redeem: `amountOut = marketState.baseTokenSupply; nextSqrtPriceX96 = uint160(FixedPoint.Q96);` with no cap check and no ETWAP reset); :885-890 (ETWAP only decays with elapsed time); :1092-1097 (`(marketBaseTokenSupply - redeemAmount) < (eTWAPBaseTokenSupply - (eTWAPBaseTokenSupply >> MAX_REDEEM_FACTOR_CAP))` -> E_LEX_RedeemCapExceeded)",
+     "why": "I tried each ground and none holds. behaviour-not-real: both tests assert the reverts with the cap selector and the exact wait, and the code path matches. not-reachable: public mint/redeem/updateState only; time and an external feed are the only inputs. trusted-role: none involved. known-issue: Pashov M-03 and L-06 touch the same mechanism but are a different root cause and are marked Resolved, so ground 4 does not apply. intended-design: the comments state the redeem rate limit ('approx. ~MAX_REDEEM_FACTOR_CAP/2 can be redeemed every 1hr') and the full-redeem skip as intended, but no comment or README line says a market that was emptied should refuse every redeem (even 1%) of new depositors; that contradicts the stated allowance. severity: the Medium rule's availability condition is met - redeem and swap-to-base, the core exit functions, revert for 100% of the victims' funds for 3h50m-4h20m in the tests, the victim has no action that releases it (only waiting, or all holders pooling their tokens in one address to use the full-redeem branch), and the strengthening test shows the lock is material for a leveraged holder (0.1117 WETH less on a 0.4587 WETH sale through a 5% move). It is borderline because the freeze is temporary and self-healing, bounded to hours (about 30 min per halving of the size ratio), nobody gains, the loss is market exposure that needs a price move inside the window, and it only occurs in a market that was just fully emptied by one holder and cannot be re-armed while victims remain. A judge could place it at QA on 'temporary and self-recovering'; I put it at Medium because the denial is total, costs the trigger nothing but capital time, and the README lists 'Can a Covenant market be bricked' as an area of concern."
+    },
+    "evidence_ask": null,
+    "no_test_can_change": null,
+    "eligibility_note": "V12 list has no item on a stale ETWAP after a full redeem or on the redeem cap blocking later depositors (closest: 'Missing Swap Fee on Full and Undercollateralized Redemptions', QA, about fees; 'Small-Market Mint Cap Bypass' and 'Off-by-One Overflow Guard Bypass in _checkMintCap', about the mint cap). 4naly3er report is an empty placeholder. Pashov M-03/L-06 are Resolved findings in the same mechanism; a judge might still be asked whether this is a regression of the L-06 fix, which is a payout question for TSK.",
+    "notes": "Not shown by either test: a deliberate attacker run (seed an empty market, front-run the first depositors with the full exit) with its cost, or the freeze length when nobody calls updateState (the cubic approximation in DebtMath.calculateApproxExponentialUpdate decays more slowly for one long gap than for many 10-minute updates, so the tests' 10-minute cadence is likely the favourable case for the victim). The tests use a 365-day, 80% LTV, 18-decimal market; the noCapLimit for 18 decimals is 60 (2^60 wei, about 1.15 WETH), so positions below that are not affected. The 0.1117 WETH figure is price exposure, not tokens taken by anyone; I did not count it as loss_of_funds for the floor. Skimmed only: the Pashov PDF outside the pages listed, the V12 file outside keyword hits and headings, _calcSwap (relied on the proof's swap assertions for the swap-to-base cap)."
+   }
+  },
+  {
+   "id": "C-S02",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "C-S02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "bob forced into 22 calls over 30h; shortfall 2810933564413619 wei equals eve's dust gain",
+     "victim": "bob",
+     "amount": "0.00281 WETH + 30h delay",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, ordinary user",
+     "mocks_or_cheats": "Chainlink aggregator feed mock (external) and plain OZ ERC20s; governance enables LEX/curator in setUp (normal deployment); vm.prank/vm.warp only",
+     "why": "Public dust mint."
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": true,
+     "quote": "There are some edge cases for the last user leaving a market where fees can be front-run. As documented in code, this risk is out scope.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "known-issue",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:389-393, :458-470",
+     "why": "Dust holder front-runs the last exit so the last holder pays redeem fees that accrue to the dust; README lists last-user fee front-running as known and out of scope. The delay is the designed redeem cap."
+    },
+    "evidence_ask": "A test where the exit cannot complete or the loss is not fee capture.",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": "Code :391 '@dev - we acknowledge that there is a footgun risk or someone preemptin a full redeem to capture fees'. Pashov L-18 Acknowledged."
+   },
+   "fable": {
+    "id": "C-S02",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(sel, LSErrors.E_LEX_RedeemCapExceeded.selector); assertEq(outOne - back, 2810933564413619, ...); assertEq(eveOut - 1e12, 2810933564413619, ...)",
+     "victim": "bob (last large holder)",
+     "amount": "30 h and 22 calls to exit; 0.00281 WETH (28 ppm of 100 WETH) in redeem fees goes to the dust holder",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, any user holding 1e12 wei of position",
+     "mocks_or_cheats": "feed mock, vm.warp",
+     "why": "public mint of dust"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "LatentSwapLogic.sol:1090-1092: 'for small markets there is no limit on how much can be redeemed. But for bigger markets, approx. ~MAX_REDEEM_FACTOR_CAP/2 can be redeemed every 1hr'; :466-467 'If we charged fees, a majority holder could redeeming here in various steps to avoid paying dust holders. We acknowledge this fact by just not charging fees in this scenario when only dust holders are left.'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": true,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:384 full-redeem test requires aTokenAmountIn == supply && zTokenAmountIn == supply; :474-480 cap on every other redeem",
+     "why": "The redeem cap is a stated rate limit on every non-full redeem, and redeem fees going to remaining holders is the stated fee model. The dust holder only removes the full-redeem shortcut that Pashov L-06 added."
+    },
+    "evidence_ask": "A test where the chunked exit cannot finish, or the fee shifted to the dust holder is a material share of the position.",
+    "no_test_can_change": "README in-code comments rule.",
+    "eligibility_note": null,
+    "notes": "Pashov L-06 'ETWAP check blocks the last user from immediate full withdrawal' is Resolved, so it is not a ground-4 source. Borderline: 30 h forced delay caused by a third party for ~0 cost. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "C-S03",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "C-S03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "at liquidity == 0 partial zToken redeems revert E_LEX_ActionNotAllowedGivenLTVlimit; only all-zToken holder redeems",
+     "victim": "alice",
+     "amount": "5 WETH frozen but ~0 value at oracle price",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none (oracle price crash)",
+     "mocks_or_cheats": "mock feed answer set to 1 (1e-8 USD/WETH)",
+     "why": "Requires the collateral price to collapse to ~0; not attacker-controlled."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+     "condition_unmet": "Function impacted only when the base is worth ~0 at the oracle price (assets of no material value), and it releases when the price recovers; no material availability impact.",
+     "code_line": "LatentSwapLogic.sol:992-995 with :494",
+     "why": "Edge state at worthless collateral; contradicts comment at :401 (comment issue)."
+    },
+    "evidence_ask": "A test reaching liquidity == 0 with material base value (realistic price/decimals) and frozen redeems.",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": "Remnant of Pashov L-10 (Resolved) so not known-issue."
+   },
+   "fable": {
+    "id": "C-S03",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(sel, LSErrors.E_LEX_ActionNotAllowedGivenLTVlimit.selector, \"partial zToken redeem reverts\"); assertEq(aliceShare, 5000000000204510693, ...)",
+     "victim": "alice and bob (zToken holders)",
+     "amount": "5.0 WETH of base cannot be redeemed while the feed reads 1 (1e-8 USD per WETH); market value below one quote wei",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "none; needs the feed answer to fall to 1",
+     "mocks_or_cheats": "_price(1); feed mock set to the minimum positive answer",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": true,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'the function of the protocol or its availability could be impacted' for assets of value: the denied redeem only exists when the oracle prices the whole market below one quote wei (test: _price(1))",
+     "code_line": "LatentSwapLogic.sol:994-996 sets lastSqrtPriceX96 = Q96 when liquidity == 0, then :418 nextSqrtPriceX96 = edgeSqrtPriceX96_B and :489 _checkLTV reverts; contradicts :403 '@dev - it is possible to redeem undercollateralized markets even if baseSupply > 0 but liquidity == 0'",
+     "why": "Real code defect (the comment promises a redeem that always reverts). But liquidity == 0 with real base needs the oracle to value the whole market below one quote wei: the test sets the feed answer to 1. At that price the frozen base is worth nothing, and a real feed doing that is an oracle fault the README excludes."
+    },
+    "evidence_ask": "A test reaching liquidity == 0 with base worth a measurable amount at a plausible price (for example a low-decimal quote override or a tiny-price asset inside the creation limits).",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "Code comment :985-988 says of this state: 'this undercollateralized state would not be resolved via workout accrual and might block the market, so we consider them valueless as well'. Pashov L-10 is Resolved (not a ground-4 source). D-D01/D-S04 observations are the same behaviour. V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "C-S05",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "C-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "front-run redeem uses the shared cap and alice's pending redeem reverts; funds intact",
+     "victim": "alice",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "another holder",
+     "mocks_or_cheats": "Chainlink aggregator feed mock (external) and plain OZ ERC20s; governance enables LEX/curator in setUp (normal deployment); vm.prank/vm.warp only",
+     "why": "Front-runner pays fees."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+     "condition_unmet": "Not material: revert only, retry later, attacker pays fees each time.",
+     "code_line": "LatentSwapLogic.sol:1081-1097",
+     "why": "Designed shared rate limit."
+    },
+    "evidence_ask": "A test where the griefing is cheap enough to block a user for a material period.",
+    "no_test_can_change": null,
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "C-S05",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertFalse(ok); assertEq(sel, LSErrors.E_LEX_RedeemCapExceeded.selector);",
+     "victim": "alice (retry)",
+     "amount": "0",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "eve, another holder",
+     "mocks_or_cheats": "feed mock, plain ERC20s",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA. (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'material and not trivially recoverable': funds intact and a retry is possible",
+     "code_line": "LatentSwapLogic.sol:1081-1097",
+     "why": "A pending redeem reverts once and can be retried smaller or later; the front-runner pays swap fees each time. The cap is a stated shared rate limit."
+    },
+    "evidence_ask": "A test where repeated front-running keeps a holder out for a sustained period at a cost below the harm.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "C-S06",
+   "harm": "availability_only",
+   "eligibility_note": "V12 QA 'Improper Handling and Validation of External Token Decimals'. || V12 QA 'Exponentiation Overflow Leading to DOS' / 'Unbounded Token Metadata and Decimal Handling in getInitMarketInfo' are nearby (TSK).",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "C-S06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "createMarket reverts for a base token reporting > 77 decimals",
+     "victim": "market creator",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "token itself",
+     "mocks_or_cheats": "mock token with >77 decimals",
+     "why": "Irregular token only."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+     "condition_unmet": "Assets not at risk; creation-only revert for an irregular token.",
+     "code_line": "LatentSwapLogic.sol:276",
+     "why": "Irregular token edge."
+    },
+    "evidence_ask": "None for in-scope tokens.",
+    "no_test_can_change": "README: 'Irregular ERC20s are out of scope (e.g, fee-on transfer, rebasing).'",
+    "eligibility_note": "V12 QA 'Improper Handling and Validation of External Token Decimals'.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "C-S06",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "vm.expectRevert(stdError.arithmeticError); cov.createMarket(p, \"\");",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none needed",
+     "mocks_or_cheats": "TokBigDecP2 (decimals() = 80)",
+     "why": "path is public; see c5"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (Low findings submitted as H/M are downgraded to QA.) (judging-rules.md section 2, FROM MEMORY)",
+     "condition_unmet": "'Assets not at direct risk, but the function of the protocol or its availability could be impacted': no user asset or core function is materially impacted; the test shows a non-material or self-inflicted effect",
+     "code_line": "LatentSwapLogic.sol:277 '10 ** baseDecimals'",
+     "why": "Creation-only revert for a token reporting 80 decimals. README: 'Irregular ERC20s are out of scope'."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": null,
+    "eligibility_note": "V12 QA 'Exponentiation Overflow Leading to DOS' / 'Unbounded Token Metadata and Decimal Handling in getInitMarketInfo' are nearby (TSK).",
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "C-S07",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "C-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "bogus feed answer lets eve gain 0.3960 WETH; alice exits with 9.6040 of 10",
+     "victim": "alice",
+     "amount": "0.3960 WETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "eve after an external feed fault",
+     "mocks_or_cheats": "mock aggregator bogus answer",
+     "why": "External feed fault required."
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": true,
+     "quote": "The Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "B-S07",
+     "shared_line": "ChainlinkOracle accepts any positive answer (no min/max/sequencer)"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "known-issue",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "ChainlinkOracle.sol (Euler copy)",
+     "why": "Same root as B-S07 (no additional oracle checks), stated in README."
+    },
+    "evidence_ask": "As B-S07.",
+    "no_test_can_change": "README: 'The Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks.'",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "C-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(aliceFair - aliceAfter, 395984463045524988, ...); assertEq(eveGain, 395984463045524988, ...)",
+     "victim": "alice (holder)",
+     "amount": "0.3960 WETH of 10 WETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "eve, only after the feed reports a bogus answer",
+     "mocks_or_cheats": "_price(1e20);",
+     "why": "needs an external feed fault"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": true,
+     "quote": "README 'Oracle Misbehaviours': 'The Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks. The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull).'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "B-S07",
+     "shared_line": "no bound on the Chainlink answer (Euler ChainlinkOracle._getQuote)"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/curators/oracles/chainlink/ChainlinkOracle.sol",
+     "why": "Same root cause and same test pattern as B-S07, which shows the larger loss; B-S07 itself falls to the README known issue."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": "README Oracle Misbehaviours (see B-S07).",
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "C-S08",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "C-S08",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "Pyth fee change between quote and execution reverts the mint; ETH unchanged",
+     "victim": "alice",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "Pyth mock fee change",
+     "why": "Revert only."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "B-S13",
+     "shared_line": "PythOracle.sol:55 if (msg.value != fee) revert"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+     "condition_unmet": "Not material: revert with no loss, retry succeeds.",
+     "code_line": "PythOracle.sol:55",
+     "why": "Same as B-S13."
+    },
+    "evidence_ask": "As B-S13.",
+    "no_test_can_change": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "C-S08",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "harm field: revert only, ETH unchanged (same tests as B-S13)",
+     "victim": "caller (retry)",
+     "amount": "0",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "PythB mock",
+     "why": "public"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "B-S13",
+     "shared_line": "PythOracle.sol:55 exact fee equality"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "PythOracle.sol:55",
+     "why": "Same line and same tests as B-S13."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "D-S01",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "D-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "bogus answer costs alice 0.3960 WETH",
+     "victim": "alice",
+     "amount": "0.3960 WETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "eve after an external feed fault",
+     "mocks_or_cheats": "mock aggregator bogus answer",
+     "why": "External feed fault required."
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": true,
+     "quote": "The Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks.",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "B-S07",
+     "shared_line": "ChainlinkOracle accepts any positive answer"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "known-issue",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "ChainlinkOracle.sol",
+     "why": "Same as B-S07."
+    },
+    "evidence_ask": "As B-S07.",
+    "no_test_can_change": "README: 'The Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks.'",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S01",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(aliceFair - aliceAfter, 395984463045524988, ...); assertEq(eveGain, 395984463045524988, ...)",
+     "victim": "alice (holder)",
+     "amount": "0.3960 WETH of 10 WETH",
+     "test_shows": "loss_of_funds",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "FAIL",
+     "attacker": "eve, only after the feed reports a bogus answer",
+     "mocks_or_cheats": "_price(1e20);",
+     "why": "needs an external feed fault"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": true,
+     "quote": "README 'Oracle Misbehaviours': 'The Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks. The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull).'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "B-S07",
+     "shared_line": "no bound on the Chainlink answer (Euler ChainlinkOracle._getQuote)"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "src/curators/oracles/chainlink/ChainlinkOracle.sol",
+     "why": "Same root cause and same test pattern as B-S07, which shows the larger loss; B-S07 itself falls to the README known issue."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": "README Oracle Misbehaviours (see B-S07).",
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "D-S06",
+   "harm": "availability_only",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "D-S06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "overpaying by 1 wei reverts the mint; ETH unchanged",
+     "victim": "alice",
+     "amount": "none",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "Pyth mock",
+     "why": "Revert only."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "B-S13",
+     "shared_line": "PythOracle.sol:55"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "severity",
+     "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+     "condition_unmet": "Not material: revert with no loss.",
+     "code_line": "PythOracle.sol:55",
+     "why": "Same as B-S13."
+    },
+    "evidence_ask": "As B-S13.",
+    "no_test_can_change": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S06",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "harm field: revert only, ETH unchanged (same tests as B-S13)",
+     "victim": "caller (retry)",
+     "amount": "0",
+     "test_shows": "core_function_denied",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "PythB mock",
+     "why": "public"
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": null,
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "B-S13",
+     "shared_line": "PythOracle.sol:55 exact fee equality"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "PythOracle.sol:55",
+     "why": "Same line and same tests as B-S13."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": null,
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "D-S07",
+   "harm": "added",
+   "eligibility_note": null,
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "D-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "90 idle days: notional 1.000000 vs 1.000340 with 30-day updates",
+     "victim": "zToken holders",
+     "amount": "0.034% of notional",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "none",
+     "why": "Idle market."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "A-S04",
+     "shared_line": "LatentSwapLogic.sol:798 elapsedTime clamp"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:789-791 '@dev limits elapsedTime for the update to a full duration interval. @dev this limits interest accrual for inactive markets,'",
+     "why": "Same documented cap as A-S04."
+    },
+    "evidence_ask": "As A-S04.",
+    "no_test_can_change": "LatentSwapLogic.sol:790",
+    "eligibility_note": "",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S07",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "assertEq(idle, oneDuration, \"60 extra idle days accrue nothing\"); assertEq(active - idle, 340284995403281, ...)",
+     "victim": "zToken holders of an idle market",
+     "amount": "0.00034 per 1.0 notional over 90 idle days",
+     "test_shows": "broken_core_accounting",
+     "floor_applies": true
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "none",
+     "mocks_or_cheats": "feed mock, vm.warp",
+     "why": "same as A-S04"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "LatentSwapLogic.sol:789-793: '@dev limits elapsedTime for the update to a full duration interval. @dev this limits interest accrual for inactive markets, but ensures interest accrual does not overshoot given accrueInterest approximations ... (e.g., if price is 0.95 in a 12 month duration market, and market gets updated in 24 months... the update is still only 5.2%)'. README: 'Any in-code comments supercede ... and will be considered out of scope.'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": "A-S04",
+     "shared_line": "LatentSwapLogic.sol:797 elapsedTime clamped to debtDuration"
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "duplicate",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:797",
+     "why": "Same clamp as A-S04, which has the larger measured shortfall; A-S04 itself falls to intended-design."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": "README in-code comments rule (see A-S04).",
+    "eligibility_note": null,
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  },
+  {
+   "id": "D-S08",
+   "harm": "not_shown",
+   "eligibility_note": "V12 QA 'Small-Market Mint Cap Bypass Due to Logical Conjunction Error'. || V12 QA 'Small-Market Mint Cap Bypass Due to Logical Conjunction Error' is this item (TSK).",
+   "known_issue_doubt": false,
+   "sources_not_read": false,
+   "opus": {
+    "id": "D-S08",
+    "c1": {
+     "verdict": "PASS",
+     "assertion": "mint > supply accepted when supply <= 2^noCapLimit",
+     "victim": "none",
+     "amount": "none",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "any minter",
+     "mocks_or_cheats": "none",
+     "why": "Cap branch behaviour."
+    },
+    "c3": {
+     "verdict": "PASS",
+     "known_issue_same_root": false,
+     "quote": "",
+     "sources_checked": [
+      "contest-README.md (Publicly known issues; also judging-rules.md excerpt)",
+      "known-sources/2025-10-covenant_V12.md",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (Pashov)",
+      "known-sources/4naly3er-report.md"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:1057-1058 '// if marketBaseTokenSupply <= AMOUNT_NO_CAP, then we can mint upto 2^96. // ie, for small markets we can mint up 2^96 in one go'",
+     "why": "No-cap small-market regime is stated as intended; the loss it enables is the C-01 cluster."
+    },
+    "evidence_ask": "None (harm belongs to C-01).",
+    "no_test_can_change": "LatentSwapLogic.sol:1057-1058",
+    "eligibility_note": "V12 QA 'Small-Market Mint Cap Bypass Due to Logical Conjunction Error'.",
+    "notes": ""
+   },
+   "fable": {
+    "id": "D-S08",
+    "c1": {
+     "verdict": "FAIL",
+     "assertion": "assertTrue(ok, \"mint 1e5 x supply accepted in small-market regime\")",
+     "victim": "none",
+     "amount": "0",
+     "test_shows": "none",
+     "floor_applies": false
+    },
+    "c2": {
+     "verdict": "PASS",
+     "attacker": "anyone",
+     "mocks_or_cheats": "feed mock",
+     "why": "public"
+    },
+    "c3": {
+     "verdict": "FAIL",
+     "known_issue_same_root": null,
+     "quote": "LatentSwapLogic.sol:1057-1058: 'if marketBaseTokenSupply <= AMOUNT_NO_CAP, then we can mint upto 2^96. ie, for small markets we can mint up 2^96 in one go (we assume markets can price correctly this amount of base tokens)'",
+     "sources_checked": [
+      "contest-README.md",
+      "judging-rules.md",
+      "known-sources/2025-10-covenant_V12.md (headings + sections read for matching titles)",
+      "known-sources/audits/Covenant-security-review_2025-08-18.pdf (contents, summary table, M-02, M-03, L-03, L-05, L-06, L-10, L-11, L-17, L-18)",
+      "known-sources/4naly3er-report.md (placeholder, empty)"
+     ],
+     "sources_not_checked": []
+    },
+    "c4": {
+     "duplicate_of": null,
+     "shared_line": null
+    },
+    "c5": {
+     "verdict": "INVALID",
+     "severity": "QA",
+     "severity_borderline": false,
+     "ground": "intended-design",
+     "severity_rule_quote": null,
+     "condition_unmet": null,
+     "code_line": "LatentSwapLogic.sol:1066-1068",
+     "why": "The comment states the small-market regime as intended; the claim itself says no funds move and that the harm is A-01's."
+    },
+    "evidence_ask": "None.",
+    "no_test_can_change": "README in-code comments rule.",
+    "eligibility_note": "V12 QA 'Small-Market Mint Cap Bypass Due to Logical Conjunction Error' is this item (TSK).",
+    "notes": "V12 list read by headings; only sections with matching titles were read in full. Pashov PDF: table of contents/status table plus the sections listed were read; other sections skimmed by title only."
+   }
+  }
+ ],
+ "_built_by": "decision-replay-2026-12-12/build (not read by the script)",
+ "_verdict_files": [
+  "verdicts/sort/current-opus-final.json",
+  "verdicts/sort/current-fable-final.json"
+ ],
+ "_scope_note": "scope.json paths plus their file names (judges cite file names, not full paths)",
+ "_fills": [],
+ "_field_notes": [],
+ "_eligibility_note_rule": "set when either judge's eligibility_note is a doubt by lists_v4.elig_doubt; both texts joined",
+ "_known_issue_doubt_rule": "false for every claim: v4 has no such field; it comes from the other candidate",
+ "_sources_not_read_rule": "true when either judge lists a source in c3.sources_not_checked"
+}

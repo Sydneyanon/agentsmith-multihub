@@ -1,0 +1,50 @@
+[
+ {
+  "run": "K2",
+  "id": "C-S09",
+  "k1": "no: the nearest entry is 'Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.' It describes a VM resource limit, not a missing MAX_USER_RESERVES check when the destination collateral bit is set.",
+  "k2": "no: the entry names `prepare_liquidation`, `execute_liquidation` and `liquidation_call`; swap_collateral and the user reserve cap are not mentioned anywhere in the section.",
+  "k3": "yes: _Anything included in this section is considered a publicly known issue and is therefore ineligible for awards._ **Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug. (whole entry read; nothing in it reaches a cap bypass in swap_collateral).",
+  "k4": "no: the entry accepts that liquidation runs out of memory beyond ~6-7 reserves; it does not accept that a user can exceed the per-user reserve cap (17 active reserves reached).",
+  "decision": "not_known",
+  "source": "hunt-engine/rust-track/runs/k2/contest-README.md, section 'Publicly known issues'",
+  "quote_full": "**Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.",
+  "why": "Different root cause and different function: a missing cap check in swap_collateral versus a stated VM memory limit on liquidation. The README does not mention MAX_USER_RESERVES at all. The README also cites two prior audits (Halborn, WatchPug PDFs) that are not in the files given, so whether one of them holds this as an unfixed finding is unclear; the V12 tool output is an automated tool's list outside the known-issues section and was not counted."
+ },
+ {
+  "run": "K2",
+  "id": "A-04",
+  "k1": "no: 'Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.' That is the resource limit itself; the item's root cause is that set_user_use_reserve_as_coll sets the collateral bit with no balance requirement and no MAX_USER_RESERVES check.",
+  "k2": "no: same downstream function (liquidation_call) for the symptom, but the faulty function is set_user_use_reserve_as_coll, which the entry does not name, and the behaviour shown (a borrower flagging 40 zero-balance reserves on purpose) is not the behaviour described.",
+  "k3": "yes: _Anything included in this section is considered a publicly known issue and is therefore ineligible for awards._ **Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug. (whole entry read; it is stated as a natural limit, with no wording about a user going past the cap or inflating the bitmap at will).",
+  "k4": "no: the entry accepts that liquidation_call stops working past ~6-7 reserves as a platform constraint; it does not accept that a borrower can cheaply and deliberately make his own position unliquidatable through a cap bypass, leaving bad debt.",
+  "decision": "not_known",
+  "source": "hunt-engine/rust-track/runs/k2/contest-README.md, section 'Publicly known issues'",
+  "quote_full": "**Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.",
+  "why": "Shares the symptom (liquidation too expensive with many reserves) but not the root cause: the entry is a VM limit, the item is a missing check that lets an attacker choose the bitmap size with zero-balance flags, beyond the protocol's own cap. Symptom overlap alone does not meet K1 or K2. A judge leaning on the consequence could still discount it, so this is the closest of the three bug items to the known entry. The README also cites two prior audits (Halborn, WatchPug PDFs) that are not in the files given, so whether one of them holds this as an unfixed finding is unclear; the V12 tool output is an automated tool's list outside the known-issues section and was not counted."
+ },
+ {
+  "run": "K2",
+  "id": "A-06",
+  "k1": "no: 'Users can liquidate their own positions.' The entry says self-liquidation is permitted; the item's root cause is an accounting fault (aTokens moved user->user counted as removed, collateral bit cleared, remaining debt booked as deficit).",
+  "k2": "no: same entry point (liquidation_call with the user as liquidator) but not the same behaviour: the entry describes unwinding a position, the item shows debt written off while the collateral balance stays with the borrower.",
+  "k3": "yes: _Anything included in this section is considered a publicly known issue and is therefore ineligible for awards._ **Self-liquidation**: Users can liquidate their own positions. This follows Aave V3 precedent and provides a mechanism for users to efficiently unwind positions. (whole entry read; no mention of receive_a_token, deficit or bad debt).",
+  "k4": "no: 'provides a mechanism for users to efficiently unwind positions' accepts self-liquidation as a convenience; it does not accept a loss to the pool (deficit 9.52 B socialised, borrower keeps 997.14 of 1000 aA and pays less than his debt).",
+  "decision": "not_known",
+  "source": "hunt-engine/rust-track/runs/k2/contest-README.md, section 'Publicly known issues'",
+  "quote_full": "**Self-liquidation**: Users can liquidate their own positions. This follows Aave V3 precedent and provides a mechanism for users to efficiently unwind positions.",
+  "why": "The entry covers the fact that a user may liquidate himself, not the harm proved: a debt write-off booked as deficit while the borrower keeps the collateral. Same topic, different vulnerability and an unacknowledged consequence. The README also cites two prior audits (Halborn, WatchPug PDFs) that are not in the files given, so whether one of them holds this as an unfixed finding is unclear; the V12 tool output is an automated tool's list outside the known-issues section and was not counted."
+ },
+ {
+  "run": "K2",
+  "id": "N-C02",
+  "k1": "yes: 'Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.' The note's claim class (a position with too many reserves cannot be liquidated) is this same limit.",
+  "k2": "yes: 'Regular `liquidation_call` works up to ~6-7 reserves per user bitmap.' Same function and same behaviour.",
+  "k3": "yes: _Anything included in this section is considered a publicly known issue and is therefore ineligible for awards._ **Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug. (whole entry read; no cutoff, condition or exception that brings a plain too-many-reserves claim back in).",
+  "k4": "yes: 'works up to ~6-7 reserves per user bitmap ... not a protocol bug' accepts that liquidation_call fails above that count, which is the whole harm of a plain too-many-reserves claim.",
+  "decision": "known",
+  "source": "hunt-engine/rust-track/runs/k2/contest-README.md, section 'Publicly known issues'",
+  "quote_full": "**Flash liquidation memory budget**: The two-step flash liquidation (`prepare_liquidation` + `execute_liquidation`) with a swap handler exceeds Soroban's 42 MB memory limit at 2+ reserves. Regular `liquidation_call` works up to ~6-7 reserves per user bitmap. This is a known Soroban VM constraint, not a protocol bug.",
+  "why": "The item is a notes line, not a proven finding; the class it names (liquidation_call fails for a user holding more reserves than the VM budget allows) is exactly the README entry. This holds only for the natural limit: it does not cover a claim whose root cause is a bypass of the reserve cap (see A-04, C-S09). The '15' in the note is not in the README and was not checked."
+ }
+]
