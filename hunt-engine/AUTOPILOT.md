@@ -373,6 +373,19 @@ rules as any claim: nothing is placed on a list by this step and no bar moves. `
 before the gate starts. `drop-ledger.json` (every drop: item, who dropped it, reason, allowed or not, carried,
 re-opened, outcome) is sealed with the run.
 
+**4c. No reviewer takes a finding out as "known" (12 Dec 2026, TSK: "Yes add the script check").** Right after 4b, on
+every hunt folder of the night (the main hunt and every arm):
+
+    python3 hunt-engine/tools/known_issue_check.py <run>/hunt <run>/hunt-arm-* > <run>/hunt/known-issue-check.txt
+
+It lists every dropped or seen item a reviewer set aside as a known issue, publicly disclosed, acknowledged or already
+audited, and every notes bullet that does so (including "sound:" bullets), in `known-issue-reopen.json` per folder.
+Each one goes to BOTH gate judges as a drop-rule item (`prompts/07-gate-judge-v4.md`, "Drop-rule items"); it stays out
+of the lists only if both rule `drop-stands` with a same-root-cause quote, and if it has a passing test and either
+judge rules otherwise it is gated as a claim. Nothing is placed on a list by this step. It enforces DROP-RULE v4 rule 1
+(it was not enforced: `breach_check.py` reads only `seen*.json` and skips "sound:" notes, which is how GTE H-03 was
+lost); no rule file changes, every arm alike, and `run.json` gets `"known_issue_check": true`.
+
 **Context note for every reviewer (11 Dec 2026).** Every reviewer the night starts (first pass, re-assigned areas,
 sweep, chain, prove, harm, strengthening, every arm alike) gets `prompts/00-context.md` placed before its own prompt.
 It changes no task, rule or list; it is part of the "prompts as sent" and identical in every arm. (GTE: the Opus chain
