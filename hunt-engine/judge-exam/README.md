@@ -159,5 +159,9 @@ Scoring (after all answers of the night are saved):
 once the test split is covered (PREREG.md). The night's summary gives the panel false-reject and false-accept rates of
 both arms with their intervals, and says "information only" until then.
 
+**Amendments (after the freeze):** `AMENDMENT-*.json` list items withdrawn from the test split because a later practice
+run opened their contest's answers or a rule candidate was tuned on it; test scores leave them out. The frozen files are
+not edited (first amendment: 12 Dec 2026, four items).
+
 Rebuild check (no writes): `python3 hunt-engine/judge-exam/build_exam.py --check`. The builder refuses to overwrite the
 frozen files; a new exam version goes in a new folder.

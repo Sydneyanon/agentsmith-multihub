@@ -1,0 +1,41 @@
+{
+ "id": "RC-20261212-known-issue-decision",
+ "status": "QUEUED, not registered; first in register order by TSK's word (12 Dec 2026). Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261212-known-issue-decision/PROPOSAL.json",
+ "weakness": "Real bugs are thrown away because a known-issue line seems to cover them. GTE H-03 (a reviewer dropped it on a README line whose second half kept it in scope), K2 H-02 and H-03 (dropped as known on an automated tool's list), K2 A-04/A-06 (judges ruled known from a bullet on a related area). v4 asks for the same root cause, but a reviewer can decide alone and nothing makes anyone read the whole entry or check that the harm itself is accepted.",
+ "honest_limits": "Written after the GTE and K2 answers were open; both are in tuned_on. Two contests, few cases. Keeping more items raises the number of claims the gate sees, so precision in CERTAIN+PROBABLE can fall; the fixed condition measures both. Rust track not covered (rust_drop_rule unchanged). Overlaps RC-20261209-judge-reasons, which also tightens the known-issue ground in the judge prompt.",
+ "source": "TSK, 12 Dec 2026: move the known-issue fix to the front; a known-issue reference never automatically invalidates a finding; test same vulnerability, same component and behaviour, the full wording, and whether the exploitable consequence is acknowledged; if unclear, keep it for review",
+ "from_run": "2025-07-gte-clob-20261210-212609",
+ "from_run_kind": "past (practice): where the candidate was motivated, never its test",
+ "tuned_on": [
+  "2025-07-gte-clob",
+  "2026-04-k2"
+ ],
+ "tuned_on_note": "motivated by GTE H-03 and the K2 known-issue drops and rulings; it can never be measured on either contest",
+ "replaces": {
+  "drop_rule": {
+   "path": "hunt-engine/rule-proposals/RC-20261212-known-issue-decision/DROP-RULE-v5-known-issue-decision-candidate.md",
+   "version": "5-candidate",
+   "section": "## Version 5 candidate: known-issue decisions"
+  },
+  "gate_judge_prompt": {
+   "path": "hunt-engine/rule-proposals/RC-20261212-known-issue-decision/07-gate-judge-v5-known-issue-decision-candidate.md",
+   "version": "5-candidate",
+   "section": "## Version 5 candidate: known-issue four-part test"
+  }
+ },
+ "changes": "DROP-RULE v1-v4 copied unchanged plus a v5 section; the judge prompt v4 copied with only ground 4, the c3 fields and drop-stands changed. A known-issue ruling needs four yes answers with quotes (same root cause; same component and behaviour; full entry read with no cutoff/exception bringing it back; the harm itself accepted). Any no or unclear keeps the item. Reviewers can no longer drop on known-issue alone: only both gate judges, independently, can. Every known-issue decision is recorded for the finding-loss ledger.",
+ "arms": "NESTED arms from one hunt: current arm = drops and judging under v4; candidate arm = the same seen items, with every known-issue drop and every known-issue ruling re-decided under the four-part test by fresh blind judges. Both arms' lists sealed in the same commit.",
+ "cost_per_run_tokens_estimate": "about +50k-150k per run (judges re-decide known-issue items; more items reach the gate)",
+ "measure": "Fixed 12 Dec 2026, before any arm has run. DECIDES: the condition below. REPORTED BESIDE IT, deciding nothing: judged bugs lost to known-issue drops or rulings in each arm (count, Highs, payout); items kept by the four-part test and how many matched a judged bug; precision of CERTAIN, PROBABLE and CERTAIN+PROBABLE; claims a previously caught judged bug lost (must be 0).",
+ "targets_stage": [
+  "suspected_dropped",
+  "proven_judged_out"
+ ],
+ "overlaps": "RC-20261209-judge-reasons (registered) also replaces gate_judge_prompt; RC-20261209-code-history and others replace other keys. Whichever is adopted first, the other is rewritten on top of it as a new candidate version, not edited. RC-20261210-known-issue-scope is about SEARCH near known-issue areas; this one is about DECISIONS; they are complementary.",
+ "origin": "practice",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring (fixed 9 Dec 2026, before any candidate); copied, not rewritten",
+ "written_on": "2026-12-12",
+ "adoption": "by the fixed condition only (rule_candidate.py decide on an unseen graded run), like every candidate; nothing switches it on before that",
+ "expected": "unknown. Practice records suggest it; that is a fit, not a measurement. A historical replay on sealed practice runs is reported on the historical scoreboard only and decides nothing."
+}

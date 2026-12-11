@@ -63,6 +63,14 @@ class ArmRotation(unittest.TestCase):
         self.assertEqual(MB.steer(L, {}, q)["information_tonight"], ["B", "D"])     # the rest get their turn next
 
 
+class RegisterFirst(unittest.TestCase):
+    def test_owner_pins_lead_and_unknown_ids_are_ignored(self):
+        L = {"top_loss": None}
+        q = {"queue": [{"id": i, "proposal": f"none/{i}.json"} for i in ("A", "B", "C")], "register_first": ["C", "nope"]}
+        s = MB.steer(L, {}, q)
+        self.assertEqual(s["register_order"], ["C", "A", "B"]); self.assertEqual(s["information_order"], ["C", "A", "B"])
+
+
 class PrepScript(unittest.TestCase):
     def test_prep_script_parses_and_stops_on_errors(self):
         p = HE / "tools/practice_prep.sh"

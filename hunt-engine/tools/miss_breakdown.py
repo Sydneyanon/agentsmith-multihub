@@ -102,6 +102,11 @@ def steer(ledger, rules, queue):
     aimed = [(c, st) for c, t, st in cands if top in t]
     s = {"top_loss": top, "plain": PLAIN.get(top), "basis": ledger.get("top_loss_basis"), "aimed_at_it": [{"id": c, "state": st} for c, st in aimed],
          "register_order": [c for c, t, st in cands if st == "waiting" and top in t] + [c for c, t, st in cands if st == "waiting" and top not in t]}
+    # register_first (QUEUE.json; TSK's word, 12 Dec 2026: "Move the known-issue-scope fix to the front"): candidates the
+    # owner put at the front go first in register_order, in the order given; the measured order follows for the rest.
+    # Written only by `rule_candidate.py first <id> ...`. It changes the order of testing, never adoption.
+    pinned = [c for c in dict.fromkeys((queue or {}).get("register_first") or []) if c in s["register_order"]]
+    s["register_order"] = pinned + [c for c in s["register_order"] if c not in pinned]
     # information_first (QUEUE.json; TSK's word, 10 Dec 2026): candidates whose information arm runs before the others on a
     # practice night. It changes which comparisons are run first when time is short, nothing else: which candidate is
     # registered next still follows register_order.

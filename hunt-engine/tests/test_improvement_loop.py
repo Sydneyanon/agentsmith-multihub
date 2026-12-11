@@ -77,12 +77,15 @@ class Misses(unittest.TestCase):
     def test_real_queue_targets(self):
         L = {"top_loss": "proven_judged_out", "top_loss_basis": "t"}
         s = MB.steer(L, MB.C.rules(), MB.C.load_json(MB.C.HE / "rule-proposals/QUEUE.json", {}))
-        self.assertEqual(s["register_order"][:2], ["RC-20261210-certain-evidence", "RC-20261209-code-history"])
-        self.assertIn("RC-20261209-objection-loop", s["register_order"][:3])
+        # TSK's register_first (12 Dec 2026) leads; the measured order follows for the rest
+        q = MB.C.load_json(MB.C.HE / "rule-proposals/QUEUE.json", {}); pinned = q.get("register_first") or []
+        self.assertEqual(s["register_order"][:len(pinned)], pinned)
+        self.assertEqual([c for c in s["register_order"] if c not in pinned][:2], ["RC-20261210-certain-evidence", "RC-20261209-code-history"])
+        self.assertIn("RC-20261209-objection-loop", [c for c in s["register_order"] if c not in pinned][:3])
         # TSK's information_first ids lead the comparison order; the rest keep the steered order
-        first = ["RC-20261210-stated-behaviour", "RC-20261210-extreme-input-fuzz", "RC-20261210-known-issue-scope"]
-        self.assertEqual(s["information_order"][:3], first)
-        self.assertEqual(s["information_order"][3:], [c for c in s["register_order"] if c not in first])
+        first = q.get("information_first")
+        self.assertEqual(s["information_order"][:len(first)], first)
+        self.assertEqual(s["information_order"][len(first):], [c for c in s["register_order"] if c not in first])
         self.assertEqual(sorted(s["information_order"]), sorted(s["register_order"]))
 
     def test_information_first_ignores_unknown_and_changes_nothing_when_absent(self):

@@ -1,0 +1,38 @@
+{
+ "id": "RC-20261212-precision-brake",
+ "status": "QUEUED, not registered; second in register order by TSK's word (12 Dec 2026). Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261212-precision-brake/PROPOSAL.json",
+ "weakness": "Too many wrong claims reach the top lists: 26 wrong against 10 right in CERTAIN+PROBABLE over the five practice runs with a full breakdown (precision 22-57% per contest). v4 lets ONE judge's VALID make a claim PROBABLE. On a live programme wrong reports cost reputation.",
+ "honest_limits": "Motivated by the five practice runs 08-12 (Panoptic, Ekubo, Sequence, Covenant, GTE), all before the model cutoff; all are in tuned_on. A stricter top list can lose real bugs from CERTAIN+PROBABLE into REVIEW, which the fixed condition counts as a loss of payout; that is the intended trade-off to be measured, not assumed. Judges' free-text amounts are taken as an impact estimate; a weak estimate can pass. Scope agreement is read from the judges' cited code line against the scope file list.",
+ "source": "TSK, 12 Dec 2026: build the precision brake as a candidate; independent judge agreement, demonstrated vulnerability, defensible impact and scope; no exact dollar figure required where it cannot reasonably be established; uncertain findings go to review, not rejection",
+ "from_run": "2025-07-gte-clob-20261210-212609",
+ "from_run_kind": "past (practice): where the candidate was motivated, never its test",
+ "tuned_on": [
+  "2025-12-panoptic",
+  "2025-11-ekubo",
+  "2025-11-sequence",
+  "2025-10-covenant",
+  "2025-07-gte-clob"
+ ],
+ "tuned_on_note": "motivated by the precision of these five practice runs; it can never be measured on any of them",
+ "replaces": {
+  "validity_gate": {
+   "path": "hunt-engine/rule-proposals/RC-20261212-precision-brake/VALIDITY-GATE-v5-precision-brake-candidate.md",
+   "version": "5-candidate",
+   "section": "## Version 5 candidate: precision brake"
+  }
+ },
+ "changes": "VALIDITY-GATE v1-v4 copied unchanged plus a v5 section replacing Rule 5 (lists): CERTAIN needs two independent VALIDs, a replaying proof, supported impact (asserted amount, or a defensible estimate/range from both judges, or a recorded denial of a core function), the same severity tier and agreed scope; PROBABLE needs two VALIDs, proof, impact and scope with one doubt; a new REVIEW list holds everything with at least one VALID that falls short, with what is missing; nothing is removed. Deterministic sorting script lists_v5_brake.py.",
+ "arms": "Same hunt and same judge verdicts: current arm = v4 Rule 5 lists; candidate arm = lists_v5_brake.py on the same verdicts. No extra judging. Both arms' lists sealed in the same commit.",
+ "cost_per_run_tokens_estimate": "about 0 extra tokens (a re-sort of the same verdicts); REVIEW items may later take deep-dive time",
+ "measure": "Fixed 12 Dec 2026, before any arm has run. DECIDES: the condition below (CERTAIN+PROBABLE only; REVIEW counts in neither). REPORTED BESIDE IT, deciding nothing: wrong claims removed from CERTAIN+PROBABLE; matched claims moved to REVIEW (count, Highs, payout); precision of CERTAIN, PROBABLE, REVIEW; scope accuracy (claims in the top lists whose judged scope was right).",
+ "targets_stage": [
+  "false_in_list"
+ ],
+ "overlaps": "None replace validity_gate today. Composes with RC-20261212-known-issue-decision (its known_issue_doubt feeds PROBABLE).",
+ "origin": "practice",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring (fixed 9 Dec 2026, before any candidate); copied, not rewritten",
+ "written_on": "2026-12-12",
+ "adoption": "by the fixed condition only (rule_candidate.py decide on an unseen graded run), like every candidate; nothing switches it on before that",
+ "expected": "unknown. Practice records suggest it; that is a fit, not a measurement. A historical replay on sealed practice runs is reported on the historical scoreboard only and decides nothing."
+}

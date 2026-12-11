@@ -108,7 +108,10 @@ class SplitByContest(unittest.TestCase):
     def test_every_tuned_on_contest_is_dev(self):
         key = jl(JX / "key.jsonl"); tuned = B.tuned_on_names()
         self.assertIn("2023-01-ajna", tuned)
+        # AMENDMENT-2026-12-12.json: items withdrawn from the test split after the freeze count as dev (frozen files unedited)
+        gone = {w["id"] for f in sorted(JX.glob("AMENDMENT-*.json")) for w in json.loads(f.read_text()).get("withdrawn_from_test", [])}
         for k in key:
+            if k["id"] in gone: continue
             if B.forced_dev_reason(k["contest"], tuned): self.assertEqual(k["split"], "dev", k["contest"])
             if k["split"] == "test":
                 self.assertFalse(any(B.norm(t) == B.norm(k["contest"]) for t in tuned))

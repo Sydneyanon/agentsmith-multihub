@@ -4,6 +4,7 @@
   python3 hunt-engine/tools/rule_candidate.py queue <hunt-engine/rule-proposals/<id>/PROPOSAL.json>
   python3 hunt-engine/tools/rule_candidate.py decide <run record.json> [--dry]
   python3 hunt-engine/tools/rule_candidate.py status
+  python3 hunt-engine/tools/rule_candidate.py first <id> [<id> ...]   (TSK's word only: these go first in register and information order)
   python3 hunt-engine/tools/rule_candidate.py fingerprint <id>            (sha256 of the candidate's files, for the run record)
   python3 hunt-engine/tools/rule_candidate.py fingerprint-check <id> <sha256>   (exit 1 if its files changed since)
 
@@ -117,6 +118,15 @@ def main(argv):
         print("unchanged" if now == argv[2] else f"CHANGED: files of {argv[1]} differ from {argv[2][:12]} (now {now[:12]})")
         return 0 if now == argv[2] else 1
     cmd = argv[0] if argv else "status"
+    if cmd == "first" and len(argv) >= 2:
+        # TSK's word only (12 Dec 2026): put queued candidates at the front of the register and information order
+        qf = C.HE / "rule-proposals/QUEUE.json"; q = C.load_json(qf, {}) or {}
+        ids = {e.get("id") for e in q.get("queue") or []}
+        miss = [i for i in argv[1:] if i not in ids]
+        if miss: print("REFUSED: not in the queue: " + ", ".join(miss)); return 1
+        q["register_first"] = list(dict.fromkeys(argv[1:] + [i for i in q.get("register_first") or [] if i not in argv[1:]]))
+        q["information_first"] = list(dict.fromkeys(argv[1:] + [i for i in q.get("information_first") or [] if i not in argv[1:]]))
+        C.write_json(qf, q); print("first: " + ", ".join(q["register_first"])); return 0
     if cmd == "queue" and len(argv) == 2:
         code, line = queue(argv[1]); print(line); return code
     if cmd == "status":
