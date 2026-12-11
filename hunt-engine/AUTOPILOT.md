@@ -360,6 +360,15 @@ like-for-like with runs where the step finished.
 
     python3 hunt-engine/tools/breach_check.py <run>/hunt     # repair every line, then record its output in the seal
 
+**The judging-rules file** the gate judges get (`validity-gate/rules/<platform>-<contest>.md`) is copied, never
+written from memory (11 Dec 2026, GTE: Code4rena's severity text was pasted "from memory", which dropped Code4rena's
+own exception for known issues, and the High the README's known-issues entry invited was lost): the contest README's
+awards, notes, known-issues section (every line, with its own exceptions), areas of concern, invariants and trusted
+roles verbatim, then for Code4rena the whole of `validity-gate/rules/platform/code4rena.md` (refetch it with
+`tools/judging_rules.py fetch-code4rena` if it is more than 30 days old). Before the first judge:
+
+    python3 hunt-engine/tools/judging_rules.py check <rules file> --readme <clone>/README.md   # exit 1 = fix it first
+
 Then the validity gate named in RULES-CURRENT.json (both judges, one strengthening round; the round is never skipped
 for tokens, hard rule 6). Right after the judges' first rulings:
 
