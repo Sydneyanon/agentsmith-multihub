@@ -73,5 +73,33 @@ class PrepScript(unittest.TestCase):
         self.assertIn("blind_check.py", s)
 
 
+class Fingerprints(unittest.TestCase):
+    def test_fingerprint_changes_with_files(self):
+        import rule_candidate as RCAND
+        d = Path(tempfile.mkdtemp()); he = d / "hunt-engine"; f = he / "rule-proposals/RC-x"; f.mkdir(parents=True)
+        (d / "prompts").mkdir(); (d / "prompts/p.md").write_text("v1")
+        (f / "PROPOSAL.json").write_text(json.dumps({"id": "RC-x", "replaces": {"judge": {"path": "prompts/p.md"}}}))
+        a = RCAND.fingerprint("RC-x", he)
+        self.assertIn("prompts/p.md", a["files"])
+        (f / "RESULT.json").write_text("{}")                       # a result never changes the fingerprint
+        self.assertEqual(RCAND.fingerprint("RC-x", he)["sha256"], a["sha256"])
+        (d / "prompts/p.md").write_text("v2")
+        self.assertNotEqual(RCAND.fingerprint("RC-x", he)["sha256"], a["sha256"])
+
+    def test_queued_candidates_fingerprint(self):
+        import rule_candidate as RCAND
+        for e in C.load_json(C.HE / "rule-proposals/QUEUE.json", {}).get("queue", []):
+            if (C.HE / "rule-proposals" / e["id"]).is_dir():
+                self.assertEqual(len(RCAND.fingerprint(e["id"])["sha256"]), 64)
+
+    def test_arm_without_fingerprint_refused_from_11_dec(self):
+        r = record(); r["dates"]["hunt_start"] = "2026-12-11"; r["candidate_info"] = [{"candidate_id": "RC-x", "lists": {}, "tokens": 1}]
+        self.assertTrue(any("no fingerprint" in p for p in RR.problems(r)))
+        r["candidate_info"][0]["fingerprint"] = {"sha256": "a" * 64}
+        self.assertFalse(any("no fingerprint" in p for p in RR.problems(r)))
+        old = record(); old["candidate_info"] = [{"candidate_id": "RC-x", "lists": {}, "tokens": 1}]
+        self.assertFalse(any("no fingerprint" in p for p in RR.problems(old)))   # earlier records stand as written
+
+
 if __name__ == "__main__":
     unittest.main()

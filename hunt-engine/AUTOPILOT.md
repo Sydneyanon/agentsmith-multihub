@@ -304,10 +304,17 @@ the prompts named in RULES-CURRENT.json, nothing older.
   candidate never finished, so they rotate). Only candidates whose files are on this branch. If the night would still be running at 18:00 UTC
   the next day, stop after the arm in progress, and start the next practice night from the first one not reached.
   Add {id, run} to `information_done` for each arm that finished. Same blind and seal rules as the candidate arm; the run
-  record carries them in `candidate_info`, a list of {candidate_id, lists, tokens}. It is information only: it never adopts, fails
+  record carries them in `candidate_info`, a list of {candidate_id, lists, tokens, fingerprint}. **Fingerprint** (TSK,
+  11 Dec 2026, "Yes"): before an arm starts, `python3 hunt-engine/tools/rule_candidate.py fingerprint <id>` and put
+  its output in the arm's `fingerprint` (the registered candidate's arm too, in `candidate_arm`); run_record.py refuses
+  an arm without one from 11 Dec 2026. It is information only: it never adopts, fails
   or registers anything, never touches RULES-CURRENT.json, and a contest used this way is added to that candidate's
-  `tuned_on` (it has been seen, so it can never be its test). Skip it on shadow, hold-out, hack-replay and live
-  nights. Count each arm's tokens separately in the run record. For RC-20261209-code-history, first run
+  `tuned_on` (it has been seen, so it can never be its test). **Unseen nights (shadow and hack replay; TSK, 11 Dec
+  2026, "Yes"): ONE information arm**, the first in `information_tonight`, after the current and registered arms and
+  only if the search was not cut; sealed in the same commit, graded when the run is graded. Still information only:
+  whether a sealed unseen arm whose fingerprint still matches (`rule_candidate.py fingerprint-check`) may count toward
+  adopting its candidate is TSK's decision later, not made here. Skip it on hold-out and live nights. Count each
+  arm's tokens separately in the run record. For RC-20261209-code-history, first run
   `tools/history_pack.py <clone> <scope commit> <run>/ai-tasks/review/history.md` on a clone that has history.
   Say in the summary which candidate ran and what each arm scored.
 - **No stone left unturned: the coverage ledger** (TSK, 9 Dec 2026; every night from 10 Dec, every arm alike; no rule

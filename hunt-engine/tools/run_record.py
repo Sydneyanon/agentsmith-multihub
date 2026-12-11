@@ -89,6 +89,11 @@ def problems(r):
         elif r["dates"][k] is not None and not DATE_RX.match(str(r["dates"][k])):     # audit 10 Dec 2026: any text passed
             out.append(f"dates.{k} is not a date: {r['dates'][k]!r} (YYYY-MM-DD or an ISO time)")
     if r["grade_state"] == "graded" and not r["dates"].get("graded"): out.append("graded without dates.graded")
+    # TSK, 11 Dec 2026: from that night every arm carries the fingerprint of the candidate files it ran
+    if str(r["dates"].get("hunt_start") or "") >= "2026-12-11":
+        arms = list(r.get("candidate_info") or []) + ([r["candidate_arm"]] if isinstance(r.get("candidate_arm"), dict) else [])
+        for a in arms:
+            if not (a.get("fingerprint") or {}).get("sha256"): out.append(f"arm {a.get('candidate_id')} has no fingerprint (rule_candidate.py fingerprint)")
     if r["grade_state"] == "sealed-grade-due" and not r["dates"].get("grade_due"): out.append("sealed-grade-due without dates.grade_due")
     if "scheme" not in r["lists"]: out.append("lists.scheme missing")
     for name, L in r["lists"].items():
