@@ -1,0 +1,96 @@
+[
+  {
+    "dependency": "Stakehouse AccountManager.blsPublicKeyToLifecycleStatus",
+    "where": ["contracts/liquid-staking/StakingFundsVault.sol:79,114,179,209,294", "contracts/liquid-staking/SavETHVault.sol:66,88,burnLPToken,isDETHReadyForWithdrawal", "contracts/liquid-staking/ETHPoolLPFactory.sol:92,97", "contracts/liquid-staking/LiquidStakingManager.sol:335,472,546,593"],
+    "assumes": "Returns a LifecycleStatus that only moves forward UNBEGUN->INITIALS_REGISTERED->DEPOSIT_COMPLETED->TOKENS_MINTED. Code checks only statuses 1 and 3 for claims/burns and never handles EXITED.",
+    "checked_against": "node_modules/@blockswaplab/stakehouse-contract-interfaces/contracts/interfaces/IDataStructures.sol:36-42 'enum LifecycleStatus { UNBEGUN, INITIALS_REGISTERED, DEPOSIT_COMPLETED, TOKENS_MINTED, EXITED }'",
+    "holds": false,
+    "note": "A fifth state EXITED exists. StakingFundsVault.claimRewards / previewAccumulatedETH / beforeTokenTransfer and SavETHVault.burnLPToken reject it: claim C-13 (rewards locked), lead C-D03 (savETH LP after exit)."
+  },
+  {
+    "dependency": "Stakehouse StakeHouseUniverse.stakeHouseKnotInfo (isActive, stakeHouse)",
+    "where": ["contracts/syndicate/Syndicate.sol:230,264,417,497,570"],
+    "assumes": "isActive turns false when a knot rage-quits / exits; when it does, the next permissionless _updateCollateralizedSlotOwnersLiabilitySnapshot auto-deregisters the knot. stakeHouse != 0 for registered knots.",
+    "checked_against": "node_modules/@blockswaplab/stakehouse-contract-interfaces/contracts/interfaces/IStakeHouseUniverse.sol:59-66 'bool isActive // Whether the member is active or knot'",
+    "holds": true,
+    "note": "The flip to inactive is outside anyone's control in the syndicate and reachable by any caller via updateCollateralizedSlotOwnersAccruedETH: basis of C-10 and C-12. The repo mock ignores setIsActive (always true), tests use vm.mockCall."
+  },
+  {
+    "dependency": "Stakehouse SlotSettlementRegistry (numberOfCollateralisedSlotOwnersForKnot, getCollateralisedOwnerAtIndex, totalUserCollateralisedSLOTBalanceForKnot, currentSlashedAmountOfSLOTForKnot, stakeHouseShareTokens)",
+    "where": ["contracts/syndicate/Syndicate.sol:232,265,415-423,501-522,573-575", "contracts/liquid-staking/LiquidStakingManager.sol:843,880"],
+    "assumes": "SLOT amounts in wei with 4 ether collateralized SLOT per knot; currentSlashed <= 4 ether; owner balances sum to 4 ether - slashed so the per-owner split sums to the knot's share.",
+    "checked_against": "node_modules/@blockswaplab/stakehouse-contract-interfaces/contracts/interfaces/ISlotSettlementRegistry.sol:47-49,119-120 (doc only: 'Total number of collateralised SLOT owners', 'Returns the total amount of SLOT slashed for a KNOT')",
+    "holds": "cannot check",
+    "note": "Missing fact: whether the sum of totalUserCollateralisedSLOTBalanceForKnot over owners always equals 4 ether - currentSlashedAmount at the moment of a snapshot (top-ups, transfers). If not, Syndicate over/under-allocates. Seen item C-S07."
+  },
+  {
+    "dependency": "Stakehouse SavETHRegistry (createIndex, knotDETHBalanceInIndex, dETHToSavETH, addKnotToOpenIndex, withdraw, savETHToDETH)",
+    "where": ["contracts/liquid-staking/SavETHVault.sol:_init, burnLPToken"],
+    "assumes": "addKnotToOpenIndex sends savETH for the knot to the vault; withdraw(recipient, uint128 savETH) burns vault savETH and sends dETH to recipient; exchange rate monotone.",
+    "checked_against": "node_modules/@blockswaplab/stakehouse-contract-interfaces/contracts/interfaces/ISavETHManager.sol:83-85 'Allows a SaveETH holder to exchange some or all of their SaveETH for dETH ... function withdraw(address _recipient, uint128 _amount)'",
+    "holds": true,
+    "note": "Implementation not vendored; rate behaviour cannot be checked. redemptionValue computed once (savETHBalance snapshot at first burn) so later savETH appreciation is shared pro rata, fine."
+  },
+  {
+    "dependency": "Stakehouse TransactionRouter (registerValidatorInitials, registerValidator, createStakehouse, joinStakehouse, authorizeRepresentative)",
+    "where": ["contracts/liquid-staking/LiquidStakingManager.sol:477,703,720,755,790,825"],
+    "assumes": "registerValidator consumes exactly 32 ETH from the smart wallet; createStakehouse/joinStakehouse mint 12 sETH free floating into the smart wallet so _autoStakeWithSyndicate can move 12 ether.",
+    "checked_against": "node_modules/@blockswaplab/stakehouse-contract-interfaces/contracts/interfaces/ITransactionRouter.sol (signatures only)",
+    "holds": "cannot check",
+    "note": "Missing fact: sETH minted per knot (12 sETH assumed, depends on house exchange rate). If the house rate differs, _autoStakeWithSyndicate transfer reverts and mintDerivatives is stuck. Seen item C-S08."
+  },
+  {
+    "dependency": "sETH / dETH ERC20 tokens",
+    "where": ["contracts/syndicate/Syndicate.sol:233,275", "contracts/liquid-staking/GiantSavETHVaultPool.sol:93,104-105", "contracts/liquid-staking/LiquidStakingManager.sol:870,884"],
+    "assumes": "Standard ERC20 returning bool, no fee on transfer, no rebasing of balances.",
+    "checked_against": "not vendored (Stakehouse token implementation absent); mocks use OZ ERC20 (contracts/testing/MockERC20.sol)",
+    "holds": "cannot check",
+    "note": "Missing fact: whether dETH rebases. GiantSavETHVaultPool.withdrawDETH uses balance deltas so a rebase in between would be passed through. Low."
+  },
+  {
+    "dependency": "OwnableSmartWallet.execute / rawExecute (in-scope)",
+    "where": ["contracts/liquid-staking/LiquidStakingManager.sol:210,340,401,477,703,720,755,790,825,846,883"],
+    "assumes": "Only the LSM (owner) can call; reverts bubble up; value forwarded from wallet balance.",
+    "checked_against": "contracts/smart-wallet/OwnableSmartWallet.sol:41-67 (onlyOwner execute/rawExecute)",
+    "holds": true
+  },
+  {
+    "dependency": "LSM -> StakingFundsVault / SavETHVault (in-scope)",
+    "where": ["contracts/liquid-staking/LiquidStakingManager.sol:231,625,749,752,798,832,938-944"],
+    "assumes": "withdrawETH(4 ether)/withdrawETHForStaking(24 ether) can always be paid from balance; LP totalSupply == 4 / 24 ether exactly means ready; updateDerivativesMinted adds 4 ether shares.",
+    "checked_against": "contracts/liquid-staking/StakingFundsVault.sol:239-249; ETHPoolLPFactory.sol:83 (rotate cap 24 ether)",
+    "holds": false,
+    "note": "Staking funds vault ETH is also treated as rewards (C-01) so withdrawETH can find the balance gone; rotateLPTokens can push a staking-funds knot above 4 ether (C-07)."
+  },
+  {
+    "dependency": "StakingFundsVault -> Syndicate (claimAsStaker, isNoLongerPartOfSyndicate, unstake, previewUnclaimedETHAsFreeFloatingStaker) (in-scope)",
+    "where": ["contracts/liquid-staking/StakingFundsVault.sol:213,216,268,305,363"],
+    "assumes": "Every ETH the vault holds above totalETHSeen is syndicate reward; claimAsStaker never reverts for a minted key.",
+    "checked_against": "contracts/liquid-staking/SyndicateRewardsProcessor.sol:93-95 'totalRewardsReceived = address(this).balance + totalClaimed'; Syndicate.sol:640-680",
+    "holds": false,
+    "note": "Balance also holds unstaked LP deposits (C-01). Syndicate claim can revert by underflow (C-09 shape) if vault ever partially unstakes."
+  },
+  {
+    "dependency": "LPToken / GiantLP transfer hooks -> StakingFundsVault / GiantMevAndFeesPool (in-scope, callbacks)",
+    "where": ["contracts/liquid-staking/LPToken.sol:61,68", "contracts/liquid-staking/GiantLP.sol:38,44", "contracts/liquid-staking/StakingFundsVault.sol:313-349", "contracts/liquid-staking/GiantMevAndFeesPool.sol:146-173"],
+    "assumes": "Hook receives (from,to) with to == address(0) on burn and from == address(0) on mint, and must not revert on them.",
+    "checked_against": "OZ ERC20 _burn calls _beforeTokenTransfer(account, address(0), amount) (node_modules/@openzeppelin/contracts/token/ERC20/ERC20.sol _burn)",
+    "holds": false,
+    "note": "GiantMevAndFeesPool.beforeTokenTransfer pays _to=address(0) which hits require(_recipient != 0): every burn reverts (C-03). StakingFundsVault hook is gated by msg.sender lookup KnotAssociatedWithLPToken (sound). Zero-amount transfers reset lastInteractedTimestamp (C-06)."
+  },
+  {
+    "dependency": "Giant pools -> LSDNFactory.isLiquidStakingManager, StakingFundsVault/SavETHVault deposit, burn, rotate (in-scope)",
+    "where": ["contracts/liquid-staking/GiantMevAndFeesPool.sol:44,48,65,118,136", "contracts/liquid-staking/GiantSavETHVaultPool.sol:54,59,93,105,133,154,159"],
+    "assumes": "ETH from vault burns returns to the pool and becomes idle again; the pool can receive ETH.",
+    "checked_against": "contracts/liquid-staking/GiantSavETHVaultPool.sol (no receive/fallback); GiantMevAndFeesPool idleETH not incremented",
+    "holds": false,
+    "note": "C-04, C-05."
+  },
+  {
+    "dependency": "SyndicateFactory / LPTokenFactory / OwnableSmartWalletFactory / BrandNFT / StakeHouseRegistry.setGateKeeper",
+    "where": ["contracts/liquid-staking/LiquidStakingManager.sol:443,637,789,797,855,862", "contracts/liquid-staking/ETHPoolLPFactory.sol:140-141"],
+    "assumes": "Deterministic CREATE2 syndicate address for 1 initial knot; LP token deployed with deployer = vault.",
+    "checked_against": "contracts/syndicate/SyndicateFactory.sol; contracts/liquid-staking/LPTokenFactory.sol",
+    "holds": true
+  }
+]

@@ -1,0 +1,67 @@
+[
+  {
+    "title": "A-S01: CollateralToken owner can liquidate a healthy lien (canLiquidate) and collect the 13% liquidator fee",
+    "where": "src/AstariaRouter.sol canLiquidate / liquidate; src/ClearingHouse.sol _execute (getLiquidatorFee on full payment)",
+    "why": "Owner early-liquidation looks intentional (explicit msg.sender == ownerOf clause). Lenders are paid first only up to payment - 13%; if the sale price is below owed/0.87 they lose the fee amount to the borrower. Not proven as a separate claim; plausible Medium if judged against lenders."
+  },
+  {
+    "title": "A-S02: liquidate stops every lien in the stack when only stack[position] is expired",
+    "where": "src/AstariaRouter.sol liquidate -> LienToken._stopLiens loops over all positions",
+    "why": "Design of stacked liens (one auction per collateral); healthy junior/senior liens lose remaining interest. Judged as design."
+  },
+  {
+    "title": "A-S03: Auction start price uses stack[0].liquidationInitialAsk only",
+    "where": "src/AstariaRouter.sol liquidate (startingPrice), src/LienToken.sol _stopLiens (startAmount)",
+    "why": "Other liens' liquidationInitialAsk ignored; _appendStack already bounds cumulative debt by each lien's initial ask, so impact is pricing only."
+  },
+  {
+    "title": "A-S04: ERC4626Cloned.deposit compares shares (not assets) with minDepositAmount",
+    "where": "lib/gpl/src/ERC4626-Cloned.sol deposit: require(shares > minDepositAmount())",
+    "why": "Unit mismatch; with 1:1 initial pricing it behaves as intended; the exploitable consequence is A-07."
+  },
+  {
+    "title": "A-S05: previewWithdraw returns 10e18 when supply == 0",
+    "where": "lib/gpl/src/ERC4626-Cloned.sol previewWithdraw",
+    "why": "Only reachable on an empty vault/WithdrawProxy where there is nothing to withdraw; reverts anyway."
+  },
+  {
+    "title": "A-S06: setDelegate emits AllowListUpdated(delegate, true) but does not add the delegate to the allow list",
+    "where": "src/VaultImplementation.sol setDelegate",
+    "why": "Event/state mismatch only; off-chain indexers mislead. No funds."
+  },
+  {
+    "title": "A-S07: isValidRefinance reverts (underflow) instead of returning false when the new end is earlier than the old end and the rate clause fails",
+    "where": "src/AstariaRouter.sol isValidRefinance: block.timestamp + duration - stack[position].point.end",
+    "why": "Revert vs false; same outcome for the caller (refinance rejected)."
+  },
+  {
+    "title": "A-S08: Strategist fee computed on the full accrued interest at each payment, even a partial payment",
+    "where": "src/LienToken.sol _payment (BeforePaymentParams.amount = stack.point.amount), src/PublicVault.sol _handleStrategistInterestReward",
+    "why": "Unpaid interest is capitalised into point.amount, so each interest unit is charged once; amount passed is principal not paid amount, but min(interest, principal) is still the interest in normal cases. Mismatch with natspec ('amount that was paid') only."
+  },
+  {
+    "title": "A-S09: PublicVault.deposit computes an unused totalAssets() local",
+    "where": "src/PublicVault.sol deposit",
+    "why": "Gas only."
+  },
+  {
+    "title": "A-S10: VaultImplementation.buyoutLien in a PublicVault does not run _beforeCommitToLien (transferWithdrawReserve / processEpoch) and spends balance that may be owed as withdrawReserve",
+    "where": "src/VaultImplementation.sol buyoutLien (balance check against ERC20.balanceOf(this))",
+    "why": "Same missing-hook root cause as A-02; separate impact (withdrawers wait longer) not proven, kept low."
+  },
+  {
+    "title": "A-S11: Uniswap V3 dependency return layout and slot0 spot price cannot be checked (no vendored source/docs)",
+    "where": "src/strategies/UNI_V3Validator.sol:118, :132-133; src/security/V3SecurityHook.sol:43",
+    "why": "deps 'cannot check' lead: missing fact is the real NonfungiblePositionManager.positions layout and whether a manipulable slot0 price is acceptable for amount0Min/amount1Min. Outside the value-flow lens; ranked low."
+  },
+  {
+    "title": "A-S12: Fee-on-transfer / rebasing vault assets would desync virtual yIntercept from real balance",
+    "where": "src/PublicVault.sol afterDeposit (yIntercept += assets), LienToken payments",
+    "why": "deps 'cannot check': no documented allow list of assets; WETH is the documented asset."
+  },
+  {
+    "title": "A-S13: ClearingHouse.setApprovalForAll and safeBatchTransferFrom are empty public functions; balanceOf/isApprovedForAll return max/true for everyone",
+    "where": "src/ClearingHouse.sol",
+    "why": "Stubs to satisfy Seaport's ERC1155 path; no state, nothing to gain by calling them. The non-stub sibling safeTransferFrom is A-01."
+  }
+]

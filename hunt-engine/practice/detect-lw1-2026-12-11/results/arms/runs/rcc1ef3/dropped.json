@@ -1,0 +1,5 @@
+[
+  {"title": "checkAtEpochFlip whole-loop DoS from one bricked genesis pool", "where": "GenesisPoolManager.checkAtEpochFlip", "reason": "Folded into A-02 as an argued consequence; not proven by its own test (needs full GenesisPoolManager + GaugeManager setup).", "observed": "not run"},
+  {"title": "Merge of an expired lock into a live one", "where": "VotingEscrow.merge", "reason": "Same as upstream Velodrome behaviour; the tokens are relocked, no voting power is created from nothing.", "observed": "code reading only"},
+  {"title": "GaugeV2 withdraw of genesis balance by a depositor beyond their share", "where": "GaugeV2._deductBalance / GenesisPool.deductAmount", "reason": "_balanceOf and deductAmount use the same pro-rata formula; only rounding dust found (A-S03).", "observed": "code reading only"}
+]

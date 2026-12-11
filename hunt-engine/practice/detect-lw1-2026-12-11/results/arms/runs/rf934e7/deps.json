@@ -1,0 +1,96 @@
+[
+  {
+    "dependency": "Uniswap V3 pool observe() on marketFeed",
+    "where": "contracts/OverlayV1UniswapV3Market.sol:109; constructor consult via contracts/libraries/UniswapV3OracleLibrary/UniswapV3OracleLibraryV2.sol:32",
+    "assumes": "Returns int56 tickCumulatives and uint160 secondsPerLiquidityCumulativeX128 for [0, microWindow, macroWindow] seconds ago; history covers macroWindow (cardinality large enough); secondsPerLiquidity strictly increases over microWindow (non-zero in-range liquidity), else division by zero at line 117; no revert.",
+    "checked_against": "contracts/interfaces/uniV3Pool/IUniswapV3PoolDerivedState.sol:15-21 ('Cumulative tick values as of each secondsAgos'; 'Cumulative seconds per liquidity-in-range value'). Revert on history older than oldest observation and zero growth at zero liquidity are Uniswap core behaviour not vendored here; no deps-docs folder in the run.",
+    "holds": "cannot check",
+    "lead": "C-S15: missing fact = observation cardinality of the chosen pools and whether in-range liquidity can be 0 over microWindow; either freezes update() and every unwind/liquidate."
+  },
+  {
+    "dependency": "Uniswap V3 pool token0()/token1() on marketFeed and ovlFeed",
+    "where": "contracts/OverlayV1UniswapV3Market.sol:50,57,58",
+    "assumes": "ETH's position (token0/token1) in ovlFeed equals its position in marketFeed (ethIs0 from ovlFeed is reused for marketFeed liquidity).",
+    "checked_against": "Uniswap pools sort tokens by address (token0 < token1); ETH position therefore depends on the other token's address and differs across pools.",
+    "holds": false,
+    "lead": "C-09"
+  },
+  {
+    "dependency": "Uniswap V3 pool observe() on ovlFeed (OVL/ETH price)",
+    "where": "contracts/OverlayV1UniswapV3Market.sol:132-139",
+    "assumes": "macroWindow TWAP of OVL in ETH, non-zero (divisor in computeDepth line 165).",
+    "checked_against": "contracts/interfaces/uniV3Pool/IUniswapV3PoolDerivedState.sol:15-21",
+    "holds": "cannot check",
+    "lead": "Same cardinality / manipulation fact as above; OVL/ETH TWAP feeds the OI cap."
+  },
+  {
+    "dependency": "OpenZeppelin ERC1155Supply 4.3.2 (_mint / totalSupply)",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:263 (_mint), 294 (totalSupply), 349 (_burn)",
+    "assumes": "totalSupply(id) already includes newly minted shares whenever external code can run (comment 'WARNING: last b/c erc1155 callback' assumes all state is final before the hook).",
+    "checked_against": "lib/openzeppelin-contracts/contracts/token/ERC1155/extensions/ERC1155Supply.sol:41-42 'super._mint(account, id, amount, data); _totalSupply[id] += amount;' and ERC1155.sol:277 '_doSafeTransferAcceptanceCheck(...)' runs inside super._mint before the supply update.",
+    "holds": false,
+    "lead": "C-04"
+  },
+  {
+    "dependency": "ERC1155 receiver hook (user contract onERC1155Received)",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:263 via ERC1155.sol:277",
+    "assumes": "Callback cannot observe inconsistent state.",
+    "checked_against": "See previous entry; unwind/liquidate have no reentrancy guard; market `lock` modifier is declared but unused (contracts/market/OverlayV1Market.sol:21).",
+    "holds": false,
+    "lead": "C-04"
+  },
+  {
+    "dependency": "OVL token (OverlayTokenNew) transferFromBurn / transferMint / transferBurn / burn / transfer",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:163,164,259,322,330,413",
+    "assumes": "Collateral manager holds MINTER and BURNER; functions revert on insufficient balance or allowance; transfer returns true or reverts (return value ignored at 164); 18 decimals; no fee-on-transfer.",
+    "checked_against": "contracts/ovl/OverlayToken.sol:145-286 (onlyBurner/onlyMinter, 'OVL:balance<amount+burnt', 'ERC20: transfer amount exceeds balance'), 74-90 transfer reverts via _transfer.",
+    "holds": true
+  },
+  {
+    "dependency": "Mothership -> OVL token grantRole/revokeRole through the ERC20 OverlayToken ABI",
+    "where": "contracts/mothership/OverlayV1Mothership.sol:127-151",
+    "assumes": "Token exposes MINTER_ROLE()/BURNER_ROLE()/grantRole/revokeRole with the same role ids, and mothership holds ADMIN on the token.",
+    "checked_against": "contracts/OverlayToken.sol:9-11 and contracts/ovl/OverlayToken.sol:16-18 both define MINTER_ROLE = keccak256(\"MINTER\"), BURNER_ROLE = keccak256(\"BURNER\"); deployment grants ADMIN (tests/markets/conftest.py create_mothership).",
+    "holds": true
+  },
+  {
+    "dependency": "In-scope: Collateral -> Mothership (fee(), getUpdateParams(), marketActive(), hasRole(GOVERNOR), ovl())",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:69,80,143,225,305; contracts/market/OverlayV1Market.sol:60; contracts/market/OverlayV1Governance.sol:36,50",
+    "assumes": "fee and feeBurnRate are 1e18 fixed point; feeBurnRate/marginBurnRate <= 1e18; ovl is fixed for the life of the system (cached immutable).",
+    "checked_against": "contracts/mothership/OverlayV1Mothership.sol:158-166 adjustGlobalParams(uint16 _fee, uint16 _feeBurnRate, ...) - cannot hold a 1e18-scaled value; :75 setOVL can change ovl without updating caches.",
+    "holds": false,
+    "lead": "C-07 (uint16 scale); C-S04 (setOVL cache). Mothership does not implement getGlobalParams/getMarginParams/updateMarket from IOverlayV1Mothership, but no in-scope code calls them."
+  },
+  {
+    "dependency": "In-scope: Mothership collateralActive vs Collateral/Market",
+    "where": "contracts/mothership/OverlayV1Mothership.sol:133-153",
+    "assumes": "Mothership flags track enable/disable state; build does not read collateralActive, the market keeps its own isCollateral list.",
+    "checked_against": "contracts/mothership/OverlayV1Mothership.sol:137 'require(!collateralActive[_collateral])' with no write of the flag in enable/disable.",
+    "holds": false,
+    "lead": "C-01"
+  },
+  {
+    "dependency": "In-scope: Collateral -> Market enterOI / exitData / exitOI / positionInfo",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:233-238,288-292,339-345,371-375,388-394,436-440",
+    "assumes": "enterOI returns (oiAdjusted, collateralAdjusted, debtAdjusted, fee, impact, pricePointNext) in OVL wei; oiAdjusted is both OI and shares at build; exitOI subtracts exactly the shares/OI the collateral passes; actor forwarded is the collateral contract (onlyCollateral). pricePointNext is the price point realized in the current block (index length-1), and index 0 in the market deployment block.",
+    "checked_against": "contracts/market/OverlayV1Market.sol:39-74 (return order matches the destructuring), 116-129 (exitOI unchecked against pos), contracts/market/OverlayV1PricePoint.sol:49 (updated = deploy timestamp, so no push in deploy block).",
+    "holds": true,
+    "lead": "Deploy-block index 0 collides with the sentinel position (C-S01); collateral passes ERC1155 shares as oiShares, which diverge from pos.oiShares in C-03/C-04."
+  },
+  {
+    "dependency": "In-scope: Market update -> Comptroller oiCap/getBrrrrd/scry",
+    "where": "contracts/market/OverlayV1Market.sol:163; contracts/shims/OverlayV1UniswapV3MarketZeroLambdaShim.sol:36-46; contracts/market/OverlayV1Comptroller.sol:113-129,397-516",
+    "assumes": "Roller search terminates for every timestamp.",
+    "checked_against": "Test test_C06_brrrrdBinarySearchLivelock: update() consumes the full 30M gas.",
+    "holds": false,
+    "lead": "C-06"
+  },
+  {
+    "dependency": "Balancer-style FixedPoint / LogExpMath powUp",
+    "where": "contracts/market/OverlayV1OI.sol:91-93, contracts/market/OverlayV1PricePoint.sol:165-167, contracts/market/OverlayV1Comptroller.sol:216",
+    "assumes": "k < 0.5e18 so ONE.sub(2k) does not revert; pow inputs within LogExpMath bounds.",
+    "checked_against": "contracts/libraries/FixedPoint.sol (sub reverts on underflow), contracts/libraries/LogExpMath.sol bounds; setK has no bound (governance trusted).",
+    "holds": "cannot check",
+    "lead": "Governance range only; missing fact = intended max k / epochs before pow overflow."
+  }
+]

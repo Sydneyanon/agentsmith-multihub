@@ -1,0 +1,27 @@
+[
+  {
+    "title": "Rewards accrued while sumOfMembersScore == 0 are stranded in Prime",
+    "where": "Prime.sol:583-588 accrueInterest",
+    "reason": "known-issue, same root cause. README: 'If rewards are currently being issued, but no user has a positive score, then no user can collect these rewards.'"
+  },
+  {
+    "title": "calculateAPR does not update the oracle",
+    "where": "Prime.sol:496-515",
+    "reason": "known-issue. README: 'The function _calculateUserAPR() does not update the oracle for the input market or xvsToken.' View-only."
+  },
+  {
+    "title": "FixedMath0x ln minimum -63.875 / imprecise e constants",
+    "where": "libs/FixedMath0x.sol",
+    "reason": "known-issue. README 'Fixed Math Library' section. Range check: with mock prices the ratio xvs/capital stays near 1e-17 or above, far from e^-63."
+  },
+  {
+    "title": "Last claimant comes up short because of rounding",
+    "where": "Prime.sol:918-923, 672-697",
+    "reason": "Not proven. _interestAccrued floors (index*score/1e18) and delta floors, so the sum of user claims never exceeds the indexed income. Prime's balance can only be short through PSR or PLP release failures (C-S04, C-S07, admin). observed: no test showed an excess; checked by hand only."
+  },
+  {
+    "title": "updateAlpha/updateMultipliers opening a new round while a previous round is incomplete loses updates",
+    "where": "Prime.sol:818-822",
+    "reason": "Sound: the new round id resets all isScoreUpdated flags and pending is recomputed from the live token count, so every holder must update again; nothing is lost beyond C-03."
+  }
+]

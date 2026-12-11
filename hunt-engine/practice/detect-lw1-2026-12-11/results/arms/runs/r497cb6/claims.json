@@ -1,0 +1,80 @@
+[
+  {
+    "id": "A-01",
+    "title": "Anyone can re-create a Withdrawable/Error minipool via createMinipool, take ownership and permanently lock the original owner's AVAX principal and rewards",
+    "contract": "MinipoolManager",
+    "functions": ["createMinipool", "withdrawMinipoolFunds", "requireValidStateTransition"],
+    "severity": "High",
+    "condition": "Victim's minipool is in Withdrawable (after recordStakingEnd, before the owner calls withdrawMinipoolFunds) or Error status. Attacker is any address with enough GGP staked for 10% collateral and the 1000 AVAX deposit (recoverable through cancelMinipool after the moratorium).",
+    "root_cause": "createMinipool only checks requireValidStateTransition(index, Prelaunch), which allows Withdrawable/Error -> Prelaunch, and never checks msg.sender == existing owner. It overwrites .owner, .avaxNodeOpAmt and resets .avaxNodeOpRewardAmt, so the victim's withdrawMinipoolFunds reverts OnlyOwner forever; the victim's AVAX stays in the Vault 'MinipoolManager' bucket with no claimant and their Staking avaxStake is never released. The same overwrite hits an owner who re-registers their own nodeID before withdrawing.",
+    "promise_id": "A01",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol (run copy: workspace/test/reviewA/ReviewA.t.sol)",
+    "test_name": "test_A01_hijackWithdrawableMinipoolLocksOwnerFunds",
+    "property_sketch": "For every minipool in Withdrawable or Error status, after any action by any non-owner, the stored owner and avaxNodeOpAmt + avaxNodeOpRewardAmt are unchanged, and the owner's withdrawMinipoolFunds still pays out exactly avaxNodeOpAmt + avaxNodeOpRewardAmt. Equivalently: sum over minipools in Withdrawable/Error of (avaxNodeOpAmt + avaxNodeOpRewardAmt) + sum over Prelaunch of avaxNodeOpAmt == vault.balanceOf('MinipoolManager')."
+  },
+  {
+    "id": "A-02",
+    "title": "Slashing reverts when the slash amount exceeds the node operator's GGP stake, so recordStakingEnd with zero rewards cannot finish and the only other exit returns funds unslashed",
+    "contract": "MinipoolManager",
+    "functions": ["recordStakingEnd", "slash", "Staking.slashGGP"],
+    "severity": "Medium",
+    "condition": "Node operator at or near the 10% minimum collateral ratio with a long requested duration (e.g. 365 days at the default 10% expected reward rate) and any GGP price decline before the end (test: 10% drop); validation ends with no rewards.",
+    "root_cause": "slash() computes slashGGPAmt = expectedRewards(duration, avaxLiquidStakerAmt) / ggpPrice and passes it to Staking.slashGGP, which does decreaseGGPStake(staker, amount) with no cap at the current stake. When slash > stake the subtraction underflows and recordStakingEnd reverts. Rialto can then only return the liquid stakers' AVAX through recordStakingError (Staking -> Error), which applies no slash at all, so the operator keeps the whole GGP bond.",
+    "promise_id": "L09",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol (run copy: workspace/test/reviewA/ReviewA.t.sol)",
+    "test_name": "test_A02_slashExceedingStakeRevertsRecordStakingEnd",
+    "property_sketch": "For any Staking minipool with endTime > startTime and msg.value == avaxNodeOpAmt + avaxLiquidStakerAmt, recordStakingEnd(nodeID, endTime, 0) by its multisig never reverts, whatever the GGP price or stake; after it, the operator's ggpStaked decreased by min(computedSlash, stakeBefore)."
+  },
+  {
+    "id": "A-03",
+    "title": "GGP slash is computed from the owner-requested duration instead of the period actually validated: over-slashes on 14-day cycles of long minipools, and a tiny requested duration escapes slashing",
+    "contract": "MinipoolManager",
+    "functions": ["slash", "recordStakingEnd", "createMinipool", "getExpectedAVAXRewardsAmt"],
+    "severity": "Medium",
+    "condition": "Any minipool that ends with zero rewards. Over-slash: requested duration longer than the cycle Rialto ran (test: 365 days requested, 14-day cycle -> 26x). Under-slash: node operator passes duration=1 at createMinipool (no validation of duration), so the slash is ~0.",
+    "root_cause": "slash() reads minipool.item.duration (free user input in createMinipool, never validated or tied to the cycle) instead of endTime - startTime recorded by recordStakingStart/recordStakingEnd.",
+    "promise_id": "L09",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol (run copy: workspace/test/reviewA/ReviewA.t.sol)",
+    "test_name": "test_A03_slashUsesRequestedDurationNotActualPeriod",
+    "property_sketch": "After recordStakingEnd(nodeID, endTime, 0): ggpSlashAmt == calculateGGPSlashAmt(getExpectedAVAXRewardsAmt(endTime - startTime, avaxLiquidStakerAmt)) (or min with stake), independent of the requested duration. Second witness: test_A03b_tinyDurationEscapesSlash. Third witness: test_A03c_zeroDurationMakesZeroRewardEndRevert (duration=0 -> slash 0 -> Vault.transferToken(...,0) reverts InvalidAmount, so recordStakingEnd(...,0) cannot finish and the operator is never slashed)."
+  },
+  {
+    "id": "A-04",
+    "title": "recordStakingError does not decrease the staker's minipoolCount, so a staker with no minipools keeps count 1, is never reset by calculateAndDistributeRewards and stays rewards-eligible",
+    "contract": "MinipoolManager",
+    "functions": ["recordStakingError", "withdrawMinipoolFunds", "recreateMinipool", "ClaimNodeOp.calculateAndDistributeRewards"],
+    "severity": "Medium",
+    "condition": "Rialto records a staking error for a minipool (normal Rialto behaviour, no admin misconfiguration); the owner withdraws from Error. If the multisig instead recreates from Error, the count becomes 2 for one minipool (seen A-S06).",
+    "root_cause": "recordStakingError decreases avaxAssigned but not minipoolCount (recordStakingEnd and _cancelMinipoolAndReturnFunds both call decreaseMinipoolCount), and withdrawMinipoolFunds never touches the count. calculateAndDistributeRewards only resets rewardsStartTime when minipoolCount == 0, so the staker keeps an old rewardsStartTime: isEligible stays true and a later minipool skips the 14-day eligibility wait and the cancel moratorium.",
+    "promise_id": "A01",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol (run copy: workspace/test/reviewA/ReviewA.t.sol)",
+    "test_name": "test_A04_recordStakingErrorLeavesMinipoolCount",
+    "property_sketch": "For every staker: staking.getMinipoolCount(s) == number of minipools owned by s in status Prelaunch, Launched or Staking."
+  },
+  {
+    "id": "A-05",
+    "title": "inflate() advances InflationIntervalStartTime by the full elapsed seconds and drops the partial interval, so GGP rewards are under-minted every cycle",
+    "contract": "RewardsPool",
+    "functions": ["inflate", "startRewardsCycle", "getInflationIntervalsElapsed"],
+    "severity": "Low",
+    "condition": "Any startRewardsCycle call that is not exactly on a day boundary (it is public; Rialto calls it once per 28-day cycle). Test: two calls 28d23h apart -> 57 days elapsed, 56 intervals minted.",
+    "root_cause": "inflate() does addUint(InflationIntervalStartTime, block.timestamp - start) while minting only floor(elapsed / intervalSeconds) intervals; it should add intervals * intervalSeconds. Up to one interval of inflation (node-op, multisig and pDAO rewards) is lost per cycle.",
+    "promise_id": "T03",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol (run copy: workspace/test/reviewA/ReviewA.t.sol)",
+    "test_name": "test_A05_inflationDropsPartialInterval",
+    "property_sketch": "TotalGGPCirculatingSupply == initialSupply * rate^floor((block.timestamp - initTime)/intervalSeconds) evaluated at each startRewardsCycle (equivalently InflationIntervalStartTime - initTime is always a multiple of intervalSeconds)."
+  },
+  {
+    "id": "A-06",
+    "title": "Cancel moratorium is measured from the staker's rewardsStartTime, not from the minipool's creation: a staker with an older minipool can create and cancel a new one in the same block",
+    "contract": "MinipoolManager",
+    "functions": ["cancelMinipool"],
+    "severity": "Low",
+    "condition": "Node operator already has (or had, see A-04) a minipool that set rewardsStartTime at least MinipoolCancelMoratoriumSeconds ago.",
+    "root_cause": "cancelMinipool checks block.timestamp - staking.getRewardsStartTime(msg.sender) < getMinipoolCancelMoratoriumSeconds(); rewardsStartTime is per staker and only set when 0, so it says nothing about when this minipool was created. The code comment says 'make sure they meet the wait period requirement' and the DAO setting is documented as 'The user must wait this amount of time before they can cancel their minipool'.",
+    "promise_id": "T03",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol (run copy: workspace/test/reviewA/ReviewA.t.sol)",
+    "test_name": "test_A06_cancelMoratoriumBypass",
+    "property_sketch": "cancelMinipool(nodeID) succeeds only if block.timestamp >= creation time of that minipool + MinipoolCancelMoratoriumSeconds (harness records the creation timestamp per nodeID)."
+  }
+]

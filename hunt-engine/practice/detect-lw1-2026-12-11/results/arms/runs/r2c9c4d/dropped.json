@@ -1,0 +1,6 @@
+[
+  {"title": "Last staker claimant short because sum of balanceOfAtNFT over all tokens can exceed totalSupplyAt (rounding in VE interpolation)", "where": "RewardDistributor.sol:195-203; VoteEscrowCore.sol:1107-1224", "reason": "Not proven: needs a working ve in RewardDistributor, which C-06 prevents; no test written. observed: none."},
+  {"title": "Changing trader (changeTrader/executeChangeTrader) while an epoch is in flight strands fees or rewards", "where": "RewardDistributor.sol:285-294", "reason": "Checked by reading: epoch state is keyed by epoch, not by trader; the old trader's fees already in epochTotalFee stay claimable. Sound, not a bug."},
+  {"title": "GolomAirdrop pause/unpause blocks claims past endTimestamp", "where": "contracts/rewards/GolomAirdrop.sol:151-157,185-206", "reason": "claim() has no whenNotPaused modifier in the shown code, so pause does not block claims; nothing in-flight to strand. Not tested."},
+  {"title": "Timelock: queued tx stays executable after a governor change / admin handover", "where": "contracts/governance/Timlock.sol", "reason": "Standard Compound Timelock; only admin can execute, GRACE_PERIOD bounds staleness. Sound. Governor side is blocked by C-01 anyway."}
+]

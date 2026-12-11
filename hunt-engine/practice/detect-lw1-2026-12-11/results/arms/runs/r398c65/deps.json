@@ -1,0 +1,51 @@
+[
+  {
+    "dependency": "XVSVault.getUserInfo / xvsAddress (in-repo, out of scope)",
+    "where": ["contracts/Tokens/Prime/Prime.sol:841", "contracts/Tokens/Prime/Prime.sol:656", "contracts/Tokens/Prime/Prime.sol:878"],
+    "assumes": "returns (amount, rewardDebt, pendingWithdrawals) in XVS wei (18 dec) with pendingWithdrawals <= amount; xvs - pendingWithdrawals is the stake that counts; reverts only for an invalid pool",
+    "checked_against": "contracts/XVSVault/XVSVault.sol:639-649 'amount = user.amount; ... pendingWithdrawals = user.pendingWithdrawals'; :471 'require(user.amount >= user.pendingWithdrawals.add(_amount))'",
+    "holds": true
+  },
+  {
+    "dependency": "XVSVault -> Prime.xvsUpdated (call into scope)",
+    "where": ["contracts/XVSVault/XVSVault.sol:298", "contracts/XVSVault/XVSVault.sol:501", "contracts/Tokens/Prime/Prime.sol:365"],
+    "assumes": "vault calls xvsUpdated(msg.sender) after every change of amount - pendingWithdrawals in the prime pool; a revert in Prime reverts the vault deposit / requestWithdrawal; Prime assumes it is the only caller but does not check it",
+    "checked_against": "XVSVault.sol:297-299 'if (primeRewardToken == _rewardToken && _pid == primePoolId) { primeToken.xvsUpdated(msg.sender); }' (deposit) and :500-502 (requestWithdrawal); executeWithdrawal reduces amount and pendingWithdrawals equally so no call is needed",
+    "holds": "true for the vault side; Prime does not restrict the caller (A-04); any revert inside xvsUpdated (oracle paused, PLP token not initialised) blocks XVS deposits and withdrawal requests of Prime holders (A-S06)"
+  },
+  {
+    "dependency": "ResilientOracle getPrice / getUnderlyingPrice / updatePrice / updateAssetPrice",
+    "where": ["contracts/Tokens/Prime/Prime.sol:657-658", "contracts/Tokens/Prime/Prime.sol:880", "contracts/Tokens/Prime/Prime.sol:884"],
+    "assumes": "getPrice(XVS) is USD 1e18; getUnderlyingPrice(vToken) is USD scaled 1e(36-underlyingDecimals) so price*amount/1e18 is USD 1e18; update* never revert",
+    "checked_against": "node_modules/@venusprotocol/oracle/contracts/ResilientOracle.sol:230-250 updates wrap updateTwap in try/catch; :274-290 'if (paused()) revert(\"resilient oracle is paused\")' - getters revert when paused or price invalid",
+    "holds": "partly: scaling holds (Venus convention); getters can revert (paused / invalid price), which reverts every score update path including the XVSVault and Comptroller hooks (A-S06)"
+  },
+  {
+    "dependency": "VToken decimals / exchangeRateStored / balanceOf / borrowBalanceStored / underlying",
+    "where": ["contracts/Tokens/Prime/Prime.sol:651-654", "contracts/Tokens/Prime/Prime.sol:661", "contracts/Tokens/Prime/Prime.sol:934"],
+    "assumes": "vToken.decimals() gives the decimals needed to normalise capital (underlying units) to 1e18",
+    "checked_against": "contracts/Tokens/VTokens/VBep20.sol:151-163 'decimals_ BEP-20 decimal precision of this token' - this is the vToken's own decimals (8 on Venus core), not the underlying's; capital is in underlying units (exchangeRate*balance/1e18)",
+    "holds": false
+  },
+  {
+    "dependency": "ProtocolShareReserve getUnreleasedFunds / releaseFunds / getPercentageDistribution / MAX_PERCENT, and PSR -> Prime.updateAssetsState (call into scope)",
+    "where": ["contracts/Tokens/Prime/Prime.sol:561-566", "contracts/Tokens/Prime/Prime.sol:685", "contracts/Tokens/Prime/Prime.sol:452-463", "contracts/Tokens/Prime/Prime.sol:959-973"],
+    "assumes": "getUnreleasedFunds is monotone between releases; releaseFunds accrues Prime first (so the reset of unreleasedPSRIncome loses nothing) and calls updateAssetsState only for (core comptroller, Prime-market asset)",
+    "checked_against": "contracts/test/MockProtocolShareReserve.sol:293-303 'releaseFunds ... _accruePrimeInterest()' (accrue first: holds); :420-431 '_releaseFund' calls 'IIncomeDestination(_config.destination).updateAssetsState(comptroller, asset)' for every target with no transferAmount / schema / comptroller filter (does not hold: A-06). The deployed protocol-reserve PSR source is not in the repo or deps-docs",
+    "holds": "false against the repo PSR copy; cannot check against the deployed PSR (missing fact: whether the real _releaseFund skips zero transfers / non-Prime assets / other comptrollers)"
+  },
+  {
+    "dependency": "PrimeLiquidityProvider accrueTokens / tokenAmountAccrued / releaseFunds / getEffectiveDistributionSpeed (in scope, both directions)",
+    "where": ["contracts/Tokens/Prime/Prime.sol:570-572", "contracts/Tokens/Prime/Prime.sol:687-688", "contracts/Tokens/Prime/Prime.sol:976-977", "contracts/Tokens/Prime/PrimeLiquidityProvider.sol:192-205"],
+    "assumes": "tokenAmountAccrued only grows until releaseFunds (caller = Prime) sets it to 0 and transfers it all to Prime; every Prime market underlying is initialised in PLP; releaseFunds not paused",
+    "checked_against": "PrimeLiquidityProvider.sol:193 'if (msg.sender != prime) revert InvalidCaller()'; :194 paused -> revert; :252 _ensureTokenInitialized reverts for uninitialised tokens; :216 owner sweepToken can remove accrued tokens; :237 'balance - accrued' underflows after such a sweep",
+    "holds": "true under correct admin config; uninitialised token or paused PLP or owner sweep breaks Prime (admin-only, A-S05)"
+  },
+  {
+    "dependency": "Comptroller (PolicyFacet) -> Prime.accrueInterestAndUpdateScore; Prime -> InterfaceComptroller.markets",
+    "where": ["contracts/Comptroller/Diamond/facets/PolicyFacet.sol:58-61,94-98,165-167,204-212,284-295,350-360,404-407", "contracts/Tokens/Prime/Prime.sol:292", "contracts/Tokens/Prime/Prime.sol:389"],
+    "assumes": "comptroller calls the hook after balance changes (Verify hooks); markets(vToken) returns bool listed (the real Comptroller returns a struct whose first field is isListed)",
+    "checked_against": "PolicyFacet.sol:58 'function mintVerify(...) { if (address(prime) != address(0)) prime.accrueInterestAndUpdateScore(minter, vToken); }' (post-change, holds). Comptroller markets() returns (bool isListed, uint collateralFactorMantissa, bool isVenus) - decoding the first word as bool works",
+    "holds": true
+  }
+]

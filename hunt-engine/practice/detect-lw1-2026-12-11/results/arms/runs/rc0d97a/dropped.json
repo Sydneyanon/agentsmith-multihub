@@ -1,0 +1,6 @@
+[
+  {"title": "delegate() never removes the token from its previous delegatee's list, so one veNFT could be counted for several delegatees (double voting)", "where": "VoteEscrowDelegation.sol:71-89", "reason": "Unreachable in this code: delegate always reverts (A-05), so no checkpoint ever exists. Would be High once A-05 is fixed. observed: not run (forge absent)."},
+  {"title": "_writeCheckpoint same-block update writes to a memory copy (oldCheckpoint) so the update is lost", "where": "VoteEscrowDelegation.sol:101-105", "reason": "Unreachable: nCheckpoints > 0 never happens (A-05). Latent bug. observed: not run."},
+  {"title": "Sum of balanceOfAtNFT over all tokens could exceed totalSupplyAt (rounding), letting early claimants drain the last claimant's WETH", "where": "RewardDistributor.sol:197-203; VoteEscrowCore.sol:1107-1224", "reason": "Slopes are summed exactly into the global point and ends are week-aligned; no excess found by reading. Also unreachable while ve == 0 (A-03)."},
+  {"title": "Flash staking: lock and trigger the epoch rollover in the same block to share the epoch's fees", "where": "RewardDistributor.sol:123; VoteEscrowCore.sol:1107", "reason": "The staker must stay locked (min 1 week, rewards for a whole epoch need a lock at its start); this is the intended snapshot rule."}
+]

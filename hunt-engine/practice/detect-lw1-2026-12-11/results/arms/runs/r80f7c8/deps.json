@@ -1,0 +1,137 @@
+[
+  {
+    "dependency": "RdpxEthOracle (rDPX/ETH TWAP, lib/rdpx-eth-oracle)",
+    "where": "PerpetualAtlanticVault.sol:530; RdpxV2Core.sol:1208,1240; ReLPContract.sol (getRdpxPriceInEth); PerpetualAtlanticVaultLP.sol:278 via vault",
+    "assumes": "getRdpxPriceInEth returns the WETH price of 1 rDPX in 1e8 precision; it never reverts once set; getLpPriceInEth is also 1e8.",
+    "checked_against": "lib/rdpx-eth-oracle/src/RdpxEthOracle.sol:241-253 '@return price price of rDPX in ETH in 1e18 decimals' ... price = consult(token0, 1e18); also reverts 'UPDATE_TOLERANCE_EXCEEDED' when stale. getLpPriceInEth: 'Returns the price of LP in ETH in 1e18 decimals'",
+    "holds": false,
+    "note": "Claim C-06. The staleness revert also means a stale TWAP stops purchase, settle, LP deposit (convertToShares) and bonding."
+  },
+  {
+    "dependency": "DpxEthOracle (dpxETH/ETH, out of scope)",
+    "where": "RdpxV2Core.sol:1218,1229",
+    "assumes": "getDpxEthPriceInEth / getEthPriceInDpxEth return 1e8 precision.",
+    "checked_against": "contracts/oracles/DpxEthOracle.sol:17 'uint256 public constant DECIMALS = 1e8'; :104-111 returns lastPrice, reverts HeartbeatNotFulfilled when stale; :123 '(DECIMALS * DECIMALS) / lastPrice'",
+    "holds": true,
+    "note": "Reverts when stale, so upperDepeg and lowerDepeg stop working; admin-only."
+  },
+  {
+    "dependency": "IOptionPricing (OptionPricingSimple)",
+    "where": "PerpetualAtlanticVault.sol:545-550",
+    "assumes": "getOptionPrice(strike, price, vol, timeToExpirySeconds) returns the premium per 1 rDPX in the same 1e8 price scale (divided by 1e8 after multiplying by an 18-decimal amount).",
+    "checked_against": "contracts/libraries/OptionPricingSimple.sol:66-91: timeToExpiry = expiry*100/86400 (seconds expected); price scale follows lastPrice, with minOptionPrice = lastPrice*pct/1e10",
+    "holds": "cannot check",
+    "note": "Holds only if the price is 1e8, so it inherits C-06; seen item C-S15."
+  },
+  {
+    "dependency": "IVolatilityOracle",
+    "where": "PerpetualAtlanticVault.sol:535",
+    "assumes": "getVolatility(strike) returns the volatility in the unit BlackScholes expects.",
+    "checked_against": "Only contracts/mocks/MockVolatilityOracle.sol (returns 100). No real implementation in the repo and no deps-docs folder.",
+    "holds": "cannot check",
+    "note": "Missing fact: the deployed oracle's scale. Seen item C-S15."
+  },
+  {
+    "dependency": "Curve StableSwap dpxETH/WETH pool",
+    "where": "RdpxV2Core.sol:524-557",
+    "assumes": "coins(0) identifies WETH; balances(i) are raw token balances; exchange(i,j,dx,min_dy) pulls dx using an allowance and reverts when below min_dy.",
+    "checked_against": "contracts/interfaces/IStableSwap.sol (interface only; no Curve source vendored)",
+    "holds": "cannot check",
+    "note": "Off lens; standard Curve plain-pool behaviour assumed."
+  },
+  {
+    "dependency": "Uniswap V2 router/pair (rDPX/WETH)",
+    "where": "RdpxV2Core.sol:1097-1104; ReLPContract.sol:240-289; UniV2LiquidityAmo.sol:189-330",
+    "assumes": "Standard UniswapV2Router02 semantics; swapExactTokensForTokens returns an amounts[] whose last entry is the output.",
+    "checked_against": "contracts/uniswap_V2/IUniswapV2Router.sol (interface); UniswapV2Library vendored at contracts/uniswap_V2/libraries",
+    "holds": true
+  },
+  {
+    "dependency": "Uniswap V3 NonfungiblePositionManager / SwapRouter",
+    "where": "UniV3LiquidityAmo.sol:119-310",
+    "assumes": "Standard V3 periphery behaviour.",
+    "checked_against": "contracts/uniswap_V3/periphery/interfaces (interfaces only)",
+    "holds": "cannot check",
+    "note": "Admin-only paths; off lens."
+  },
+  {
+    "dependency": "RdpxV2ReceiptToken (out of scope)",
+    "where": "RdpxV2Core.sol:578-579",
+    "assumes": "deposit(x) pulls x dpxETH and x WETH from the core, using its allowances, and returns the receipt amount minted to the core.",
+    "checked_against": "Only contracts/mocks/MockRdpxV2ReceiptToken.sol:26-32 (pulls _amount of each and mints _amount/2)",
+    "holds": "cannot check",
+    "note": "Seen item C-S14. Missing fact: the real contract source."
+  },
+  {
+    "dependency": "RdpxReserve (out of scope, in repo)",
+    "where": "RdpxV2Core.sol:648,677,1164; ReLPContract.sol (rdpxReserve())",
+    "assumes": "withdraw(x) sends x rDPX to the caller (RDPXV2CORE_ROLE); rdpxReserve() is its rDPX balance.",
+    "checked_against": "contracts/reserve/RdpxReserve.sol:80-87 'function withdraw(uint256 _amount) external onlyRole(RDPXV2CORE_ROLE) { _whenNotPaused(); IERC20WithBurn(rdpx).safeTransfer(msg.sender, _amount);' and rdpxReserve() returns balanceOf(this)",
+    "holds": true,
+    "note": "rdpxReserve() is a raw balance, so a donation to the reserve changes bondDiscount (off lens)."
+  },
+  {
+    "dependency": "WETH / rDPX / dpxETH ERC20s",
+    "where": "throughout",
+    "assumes": "Standard, non-rebasing 18-decimal tokens; dpxETH can be paused by its PAUSER_ROLE.",
+    "checked_against": "contracts/dpxETH/DpxEthToken.sol:56-62 (_beforeTokenTransfer -> _whenNotPaused)",
+    "holds": true,
+    "note": "Seen item C-S13."
+  },
+  {
+    "dependency": "in-scope: RdpxV2Core -> PerpetualAtlanticVault (purchase, settle, payFunding, latestFundingPaymentPointer, roundUp, nextFundingPaymentTimestamp, calculatePremium)",
+    "where": "RdpxV2Core.sol:481-483, 772-774, 796-801, 1189-1198",
+    "assumes": "purchase returns (premium, tokenId) and pulls the premium from the core; settle pulls rDPX from the core and pushes WETH to it; payFunding returns the amount it pulled; provideFunding's read of latestFundingPaymentPointer() matches the epoch payFunding uses (both read without updating, so they match).",
+    "checked_against": "PerpetualAtlanticVault.sol:255-312, 315-369, 372-396",
+    "holds": false,
+    "note": "payFunding can revert for the rest of an epoch after settle (claim C-03). The core's reserve accounting assumes the pulled amounts equal the returned amounts, which holds."
+  },
+  {
+    "dependency": "in-scope: PerpetualAtlanticVault -> PerpetualAtlanticVaultLP (lockCollateral, unlockLiquidity, addProceeds, subtractLoss, addRdpx, totalAvailableCollateral)",
+    "where": "PerpetualAtlanticVault.sol:279,291,359-366,479-483,515-517",
+    "assumes": "The LP's WETH balance equals _totalCollateral at all times except inside a settle.",
+    "checked_against": "PerpetualAtlanticVaultLP.sol:199-205 'require(collateral.balanceOf(address(this)) == _totalCollateral - loss'; any ERC20 transfer to the LP breaks it",
+    "holds": false,
+    "note": "Claim C-02."
+  },
+  {
+    "dependency": "in-scope: PerpetualAtlanticVaultLP -> PerpetualAtlanticVault (updateFunding, getUnderlyingPrice)",
+    "where": "PerpetualAtlanticVaultLP.sol:125,150,278",
+    "assumes": "updateFunding is called before any share-price read, so totalCollateral is current.",
+    "checked_against": "PerpetualAtlanticVaultLP.sol:123 (previewDeposit) runs before :125 (updateFunding)",
+    "holds": false,
+    "note": "Claim C-04. updateFunding can also revert (C-05), which blocks LP deposit and redeem."
+  },
+  {
+    "dependency": "in-scope: RdpxV2Core -> RdpxDecayingBonds (bonds, ownerOf, decreaseAmount)",
+    "where": "RdpxV2Core.sol:631-646",
+    "assumes": "bonds(id) returns (owner, expiry, rdpxAmount); decreaseAmount(id, x) sets the amount to x.",
+    "checked_against": "RdpxDecayingBonds.sol:37-43 struct Bond {owner, expiry, rdpxAmount}; :141-147 'bonds[bondId].rdpxAmount = amount'",
+    "holds": true,
+    "note": "Seen item C-S08 (naming). Reverts while the decaying-bond contract is paused."
+  },
+  {
+    "dependency": "in-scope: RdpxV2Core -> RdpxV2Bond (mint, ownerOf, burn)",
+    "where": "RdpxV2Core.sol:499,1026,1032",
+    "assumes": "burn(id) by the core succeeds after the user has approved the core.",
+    "checked_against": "OZ ERC721Burnable.burn requires _isApprovedOrOwner(msg.sender); RdpxV2Bond._beforeTokenTransfer -> _whenNotPaused",
+    "holds": true,
+    "note": "The user must approve the core first (the code comment at 1031 says so)."
+  },
+  {
+    "dependency": "in-scope: ReLPContract / UniV3LiquidityAMO -> RdpxV2Core.sync()",
+    "where": "ReLPContract.sol:306; UniV3LiquidityAmo.sol:361",
+    "assumes": "sync() never reverts.",
+    "checked_against": "RdpxV2Core.sol:1002 'balance = balance - totalWethDelegated' underflows once totalWethDelegated is above the WETH balance",
+    "holds": false,
+    "note": "Claim C-01: bonding with reLP active and the UniV3 AMO paths revert."
+  },
+  {
+    "dependency": "in-scope: RdpxV2Core -> ReLPContract.reLP; ReLPContract -> UniV2LiquidityAMO (LP transferFrom, sync)",
+    "where": "RdpxV2Core.sol:873,930; ReLPContract.sol:236-240,298-299",
+    "assumes": "The AMO has approved ReLP for its LP tokens; UniV2 AMO.sync only refreshes lpTokenBalance.",
+    "checked_against": "UniV2LiquidityAmo.sol:362-364",
+    "holds": "cannot check",
+    "note": "Whether the approval is in place depends on deployment; off lens."
+  }
+]

@@ -1,0 +1,4 @@
+[
+  {"title": "yIntercept not reduced when a liquidated lien's payee is a WithdrawProxy (updateAfterLiquidationPayment only runs for public-vault payees)", "where": "src/LienToken.sol:649-653, src/PublicVault.sol:632-638", "reason": "Suspected double-count/under-count of the shortfall between the vault and its WithdrawProxy (claim adjusts yIntercept via expected vs balance). Not tested in the time available; no observation either way.", "observed": "not run"},
+  {"title": "processEpoch withdrawReserve / yIntercept arithmetic with unchecked blocks", "where": "src/PublicVault.sol:321-334", "reason": "Read only; totalAssets > expected guard prevents the underflow inside unchecked. The A-06 control test ran processEpoch with a withdrawing LP and a liquidation and it completed normally.", "observed": "testA06_control18Decimals: processEpoch, transferWithdrawReserve and claim succeed with 18 decimals"}
+]

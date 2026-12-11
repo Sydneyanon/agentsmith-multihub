@@ -1,0 +1,96 @@
+[
+  {
+    "dependency": "Seaport AmountDeriver._locateCurrentAmount (vendored lib/seaport)",
+    "where": "src/ClearingHouse.sol:125",
+    "assumes": "Returns the current Dutch-auction price of the liquidation listing; implicitly assumes auction data is set (only after LienToken.stopLiens) and startTime <= now < endTime.",
+    "checked_against": "lib/seaport/contracts/lib/AmountDeriver.sol:46 'if (startAmount != endAmount)' and :52 '// Skip underflow checks as startTime <= block.timestamp < endTime.'",
+    "holds": false,
+    "note": "With no auction data (healthy loan) startAmount == endAmount == 0 so the price is 0 and any caller passes the 'not enough funds' check (A-01b). After endTime the unchecked 'remaining' underflows and the multiplication reverts, so the ClearingHouse cannot settle after the window (by design the liquidator claims instead)."
+  },
+  {
+    "dependency": "Seaport Consideration.validate / conduit (vendored lib/seaport)",
+    "where": "src/ClearingHouse.sol:201-208 (validateOrder), src/CollateralToken.sol:85-101 (initializer createConduit/updateChannel), src/CollateralToken.sol:_listUnderlyingOnSeaport",
+    "assumes": "Seaport pulls the NFT from the ClearingHouse via the CollateralToken conduit and pays the ERC20 consideration to the ClearingHouse, then 'transfers' the fake ERC1155 consideration item by calling ClearingHouse.safeTransferFrom, which is the only intended caller of safeTransferFrom.",
+    "checked_against": "src/CollateralToken.sol _generateValidOrderParameters: considerationItems[1] = ERC1155 item with token = clearingHouse, identifier = uint160(settlementToken); Seaport transfers ERC1155 items via the conduit calling token.safeTransferFrom(from,to,id,amount,data). Nothing in ClearingHouse restricts msg.sender to Seaport/conduit.",
+    "holds": false,
+    "note": "Assumption that only Seaport calls safeTransferFrom is not enforced: A-01."
+  },
+  {
+    "dependency": "Underlying ERC20 asset of vaults (WETH9 in tests, any ERC20 allowed by newVault/newPublicVault)",
+    "where": "src/Vault.sol:66, src/Vault.sol:72, src/VaultImplementation.sol:394, src/VaultImplementation.sol:406, src/PublicVault.sol:103-106, src/PublicVault.sol:384, src/WithdrawProxy.sol:255, :269, :271-274, :281, :298, src/TransferProxy.sol:34, src/AstariaRouter.sol:519",
+    "assumes": "(1) 18 decimals in WithdrawProxy.claim (ratio scaled by 10**decimals while ratio is 1e18-based); PublicVault.minDepositAmount explicitly supports non-18 decimals. (2) transferFrom(self, x) works without self-allowance in Vault.withdraw. (3) No fee-on-transfer / rebasing (balances are tracked virtually in yIntercept).",
+    "checked_against": "lib/solmate/src/tokens/ERC20.sol transferFrom: 'uint256 allowed = allowance[from][msg.sender]; if (allowed != type(uint256).max) allowance[from][msg.sender] = allowed - amount;' (no self exemption); mainnet WETH9 / DAI exempt src == msg.sender (not vendored: cannot check here). PublicVault.sol:103-106 shows non-18 decimals are expected.",
+    "holds": false,
+    "note": "(1) fails for non-18 assets: A-06. (2) fails for solmate/OpenZeppelin-style tokens: A-05 (holds for canonical WETH9). (3) cannot check: no list of allowed assets; fee-on-transfer assets would desync yIntercept from balance."
+  },
+  {
+    "dependency": "Collateral ERC721 contracts",
+    "where": "src/CollateralToken.sol:onERC721Received (ownerOf check, safeTransferFrom to ClearingHouse), src/ClearingHouse.sol:217, src/AstariaRouter.sol:795",
+    "assumes": "Standard ERC721; ownerOf reflects custody; safeTransferFrom calls onERC721Received.",
+    "checked_against": "lib/solmate/src/tokens/ERC721.sol safeTransferFrom -> onERC721Received check",
+    "holds": true
+  },
+  {
+    "dependency": "Uniswap V3 NonfungiblePositionManager / Factory / Pool (mainnet addresses hard-coded)",
+    "where": "src/strategies/UNI_V3Validator.sol:118, :132-133; src/security/V3SecurityHook.sol:43; src/actions/UNIV3/ClaimFees.sol:44",
+    "assumes": "positions() returns (nonce, operator, token0, token1, fee, tickLower, tickUpper, liquidity, ...); slot0 sqrtPriceX96 is the pool price; collect() sends fees to recipient.",
+    "checked_against": "only local interfaces in lib/gpl/src/interfaces (no Uniswap source or docs vendored, no deps-docs folder in the run)",
+    "holds": "cannot check",
+    "note": "Missing fact: real NonfungiblePositionManager.positions return layout and whether slot0 spot price (manipulable) is acceptable for amount0Min/amount1Min checks. Not in value-flow core; listed as lead in seen-low."
+  },
+  {
+    "dependency": "solmate MultiRolesAuthority (requiresAuth on TransferProxy, LienToken.createLien/stopLiens, CollateralToken.auctionVault)",
+    "where": "src/scripts/deployments/Deploy.sol:372-416, src/TransferProxy.sol:33",
+    "assumes": "Only Router and LienToken may call TransferProxy.tokenTransferFrom; users approve TransferProxy for their tokens.",
+    "checked_against": "src/scripts/deployments/Deploy.sol:377-381 and :402-406 setRoleCapability(ASTARIA_ROUTER|LIEN_TOKEN, tokenTransferFrom)",
+    "holds": true,
+    "note": "The Router exposes pullToken(token, amount, recipient) publicly but it always pulls from msg.sender (AstariaRouter.sol:209-214), so allowances given to TransferProxy cannot be spent by third parties through it."
+  },
+  {
+    "dependency": "in-scope: ClearingHouse -> LienToken.payDebtViaClearingHouse(token, collateralId, payment, stack)",
+    "where": "src/ClearingHouse.sol:153-158, src/ClearingHouse.sol:225-230, src/LienToken.sol:499-510",
+    "assumes": "LienToken trusts the ClearingHouse for token (address), payment amount (uint256) and the auction stack; it only checks msg.sender == clearingHouse[collateralId]. The ClearingHouse forwards an attacker-chosen token (decoded from the ERC1155 identifier) and its own balance of that token.",
+    "checked_against": "src/LienToken.sol payDebtViaClearingHouse: 'require(msg.sender == address(s.COLLATERAL_TOKEN.getClearingHouse(collateralId)))' - no check that token == lien.token",
+    "holds": false,
+    "note": "A-01: LienToken does not compare token with stack lien.token."
+  },
+  {
+    "dependency": "in-scope: ClearingHouse -> CollateralToken.settleAuction(collateralId)",
+    "where": "src/ClearingHouse.sol:166, src/CollateralToken.sol:524-538",
+    "assumes": "settleAuction only runs after a real sale; it deletes idToUnderlying and burns the CollateralToken. Its NO_AUCTION guard is skipped whenever the NFT still sits in the ClearingHouse.",
+    "checked_against": "src/CollateralToken.sol settleAuction: 'if (collateralIdToAuction == 0 && ownerOf(underlying) != clearingHouse) revert' - with no auction and NFT in custody the condition is false",
+    "holds": false,
+    "note": "A-01b"
+  },
+  {
+    "dependency": "in-scope: LienToken -> PublicVault hooks (beforePayment, afterPayment, decreaseEpochLienCount, handleBuyoutLien, updateVaultAfterLiquidation, updateAfterLiquidationPayment)",
+    "where": "src/LienToken.sol:181-195 (handleBuyoutLien), :266-277 (updateVaultAfterLiquidation), :648-652, :818-845; src/PublicVault.sol:515-667",
+    "assumes": "Every lien owned by a PublicVault was booked by _afterCommitToLien (slope + liensOpenForEpoch) and the vault accrued up to now before `last` is moved. Slope arithmetic is unchecked uint48; liensOpenForEpoch decrement is checked.",
+    "checked_against": "src/VaultImplementation.sol buyoutLien never calls _afterCommitToLien; src/PublicVault.sol handleBuyoutLien sets s.last without _accrue",
+    "holds": false,
+    "note": "A-02 (buyer side) and A-03 (seller side)."
+  },
+  {
+    "dependency": "in-scope: PublicVault <-> WithdrawProxy (mint, setWithdrawRatio, handleNewLiquidation, drain, increaseWithdrawReserveReceived, claim, increase/decreaseYIntercept)",
+    "where": "src/PublicVault.sol:189, :299, :318, :385, :400-409, :662; src/WithdrawProxy.sol:132-141, :235-317",
+    "assumes": "withdrawRatio is 1e18-scaled (PublicVault.sol:314-316 mulDivDown(1e18, totalSupply)); WithdrawProxy.claim divides by 10**asset.decimals; withdrawReserveReceived only ever <= balance.",
+    "checked_against": "src/WithdrawProxy.sol:271-274 'uint256(s.withdrawRatio).mulDivDown(balance, 10**ERC20(asset()).decimals())'",
+    "holds": false,
+    "note": "A-06. withdrawReserveReceived <= balance also fails if LPs redeem before claim (see dropped D-03)."
+  },
+  {
+    "dependency": "in-scope: VaultImplementation -> AstariaRouter.requestLienPosition / validateCommitment / getProtocolFee / feeTo",
+    "where": "src/VaultImplementation.sol:369-395, :331-339; src/AstariaRouter.sol requestLienPosition, _validateCommitment",
+    "assumes": "Router validates the strategy and creates the lien; the vault validates who may borrow (holder / receiver / operator). Router.requestLienPosition only checks msg.sender is a valid vault, not that the holder consented.",
+    "checked_against": "src/VaultImplementation.sol _validateCommitment: 'msg.sender != holder && receiver != holder && receiver != operator && !isApprovedForAll' - passes when receiver == holder",
+    "holds": false,
+    "note": "A-04"
+  },
+  {
+    "dependency": "ClonesWithImmutableArgs (vendored) for vaults, WithdrawProxy, ClearingHouse",
+    "where": "src/PublicVault.sol:220-229, src/CollateralToken.sol onERC721Received, src/AstariaRouter.sol _newVault",
+    "assumes": "Immutable args layout: router(20) | implType(1) | ... read with fixed offsets (WithdrawVaultBase: asset@21, vault@41, epoch@61; ClearingHouse: collateralId@21).",
+    "checked_against": "src/WithdrawVaultBase.sol:26-43 and src/PublicVault.sol:222-228 encodePacked(router, uint8, asset, this, uint64 epoch+1) - offsets match",
+    "holds": true
+  }
+]

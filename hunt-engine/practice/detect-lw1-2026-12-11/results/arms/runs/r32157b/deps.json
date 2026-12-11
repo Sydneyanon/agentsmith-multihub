@@ -1,0 +1,134 @@
+[
+  {
+    "dependency": "EigenLayer DelegationManager.queueWithdrawals",
+    "where": "contracts/Delegation/OperatorDelegator.sol:207,239",
+    "assumes": "Queues the withdrawal and returns its root; code assumes the queued amount must be tracked locally (queuedShares) to stay in TVL",
+    "checked_against": "contracts/EigenLayer/interfaces/IDelegationManager.sol:250-251 'Withdrawn shares/strategies are immediately removed from the staker'",
+    "holds": true,
+    "note": "Holds, which is why the read-side bug in getTokenBalanceFromStrategy (C-03) drops the queued ERC20 amount from TVL."
+  },
+  {
+    "dependency": "EigenLayer DelegationManager.completeQueuedWithdrawal (receiveAsTokens=true) / EigenPod.withdrawRestakedBeaconChainETH",
+    "where": "contracts/Delegation/OperatorDelegator.sol:274 (receiver: OperatorDelegator.sol:501)",
+    "assumes": "ETH from a beacon-chain withdrawal can be received by OperatorDelegator during completeQueuedWithdrawal",
+    "checked_against": "contracts/EigenLayer/interfaces/IEigenPod.sol:124 'Transfers `amountWei` in ether from this contract to the specified `recipient` address' (synchronous transfer inside the call)",
+    "holds": false,
+    "note": "Synchronous transfer re-enters the nonReentrant receive(): C-04. Full EigenPod source is not vendored (interfaces only, commit 90a0f6ae per contracts/EigenLayer/README.md)."
+  },
+  {
+    "dependency": "EigenLayer EigenPodManager.podOwnerShares / beaconChainETHStrategy / createPod / stake",
+    "where": "contracts/Delegation/OperatorDelegator.sol:96,212,340,355",
+    "assumes": "podOwnerShares is int256 and may be negative; code handles both signs",
+    "checked_against": "contracts/EigenLayer/interfaces/IEigenPodManager.sol:119 'function podOwnerShares(address podOwner) external view returns (int256);' and L127-138 (deficit semantics)",
+    "holds": true
+  },
+  {
+    "dependency": "EigenLayer IStrategy views (userUnderlyingView, sharesToUnderlyingView, underlyingToSharesView)",
+    "where": "contracts/Delegation/OperatorDelegator.sol:224-225,330-333",
+    "assumes": "View functions, no state change, values in underlying token units (18 decimals)",
+    "checked_against": "contracts/EigenLayer/interfaces/IStrategy.sol:65-85 ('this function guarantees no state modifications')",
+    "holds": true
+  },
+  {
+    "dependency": "EigenLayer StrategyManager.depositIntoStrategy",
+    "where": "contracts/Delegation/OperatorDelegator.sol:164-168",
+    "assumes": "Pulls exactly the approved amount (safeApprove then deposit; leftover allowance would break the next safeApprove)",
+    "checked_against": "interface only in repo (contracts/EigenLayer/interfaces/IStrategyManager.sol); StrategyManager implementation not vendored",
+    "holds": "cannot check",
+    "missing_fact": "Whether StrategyManager always transfers the full amount (it does in EigenLayer M2 source, not available offline). Lead: if not, safeApprove reverts on the next deposit."
+  },
+  {
+    "dependency": "Chainlink AggregatorV3Interface (L1 per-token feeds, L2 ezETH feed)",
+    "where": "contracts/Oracle/RenzoOracle.sol:75,92; contracts/Bridge/L2/Oracle/RenzoOracleL2.sol:51,54",
+    "assumes": "L1: 18 decimals (enforced at set), updatedAt within 24h+60s, price > 0. L2: decimals <= 18, updatedAt within 24h+60s, price not checked for <= 0; a stale feed reverts instead of returning",
+    "checked_against": "node_modules/@chainlink/contracts/src/v0.8/interfaces/AggregatorV3Interface.sol (returns int256 answer, uint256 updatedAt); heartbeat of the specific feeds not available offline",
+    "holds": "cannot check",
+    "missing_fact": "Actual heartbeat of the stETH/ETH and L2 ezETH/ETH feeds; if the heartbeat is 24h, deviation-free days put the L1 TVL and L2 deposits on the edge of OraclePriceExpired (see C-07)."
+  },
+  {
+    "dependency": "Binance wBETH exchangeRate / Mantle mETH staking mETHToETH (shims)",
+    "where": "contracts/Oracle/Binance/WBETHShim.sol:80; contracts/Oracle/Mantle/METHShim.sol:80",
+    "assumes": "Rate in 18 decimals; shims return block.timestamp as updatedAt so staleness is never detected",
+    "checked_against": "contracts/Oracle/Binance/IStakedTokenV2.sol:6, contracts/Oracle/Mantle/IMethStaking.sol:7 (interfaces only); README: 'hard codes the decimals to 18 decimals'",
+    "holds": "cannot check",
+    "missing_fact": "Units of exchangeRate()/mETHToETH(1 ether) on the live contracts."
+  },
+  {
+    "dependency": "Connext (swapExact on L2, xcall on L2/L1, xReceive delivery on L1)",
+    "where": "contracts/Bridge/L2/xRenzoDeposit.sol:375,434; contracts/Bridge/L1/xRenzoBridge.sol:139,265",
+    "assumes": "swapExact returns the amount out of assetOut; xReceive is called by the connext contract after the asset is delivered; a reverted xReceive can be retried or is otherwise handled",
+    "checked_against": "contracts/Bridge/Connext/core/IConnext.sol:14-22,126-133 (signatures only); node_modules/@connext/interfaces/core/IXReceiver.sol (signature only); no deps-docs folder in the run",
+    "holds": "cannot check",
+    "missing_fact": "Connext's behaviour when xReceive reverts on an unauthenticated (fast-path) transfer: whether funds remain at the target and whether execution is retried. Decides the severity of C-08."
+  },
+  {
+    "dependency": "Chainlink CCIP router (L1 send) and CCIPReceiver base (L2)",
+    "where": "contracts/Bridge/L1/xRenzoBridge.sol:232,241,244; contracts/Bridge/L2/PriceFeed/CCIPReceiver.sol:_ccipReceive",
+    "assumes": "Fees paid in LINK; only the router can call ccipReceive; failed messages are manually re-executable",
+    "checked_against": "node_modules/@chainlink/contracts-ccip/src/v0.8/ccip/applications/CCIPReceiver.sol:34 'function ccipReceive(...) external virtual override onlyRouter'",
+    "holds": true,
+    "note": "Manual re-execution of a failed message later hits _updatePrice's 'older timestamp' check (seen C-S12)."
+  },
+  {
+    "dependency": "WETH deposit/withdraw (L1 and L2)",
+    "where": "contracts/Bridge/L2/xRenzoDeposit.sol:180,401; contracts/Bridge/L1/xRenzoBridge.sol:166",
+    "assumes": "1:1 wrap/unwrap, ETH sent to caller; code measures balance deltas so it does not depend on the exact amount",
+    "checked_against": "contracts/Bridge/Connext/core/IWeth.sol (interface only)",
+    "holds": true
+  },
+  {
+    "dependency": "in-scope: WithdrawQueue -> RestakeManager.calculateTVLs / RenzoOracle.calculateRedeemAmount, lookupTokenAmountFromValue / ezETH.burn",
+    "where": "contracts/Withdraw/WithdrawQueue.sol:217,220,229,299",
+    "assumes": "TVL in ETH 18 decimals including WQ balances; redeem value fixed at request (no re-pricing at claim); WQ has the ezETH minter/burner role",
+    "checked_against": "contracts/RestakeManager.sol:274-358; contracts/Oracle/RenzoOracle.sol:152-164",
+    "holds": false,
+    "note": "TVL omits queued ERC20 shares (C-03) and misprices WQ tokens (C-09); fixed redeem amount (C-02)."
+  },
+  {
+    "dependency": "in-scope: RestakeManager -> OperatorDelegator.getTokenBalanceFromStrategy / getStakedETHBalance / deposit",
+    "where": "contracts/RestakeManager.sol:302,329,562,667",
+    "assumes": "Token balance includes queued shares; deposit accepts any amount the buffer leaves over, including 0",
+    "checked_against": "contracts/Delegation/OperatorDelegator.sol:147-148 (reverts on 0), 327-335 (queued shares gated on queuedShares[address(this)])",
+    "holds": false,
+    "note": "C-03, C-06."
+  },
+  {
+    "dependency": "in-scope: OperatorDelegator -> DepositQueue.fillERC20withdrawBuffer / forwardFullWithdrawalETH; -> restakeManager.depositQueue().withdrawQueue().getBufferDeficit",
+    "where": "contracts/Delegation/OperatorDelegator.sol:276,286,297-303,504",
+    "assumes": "OperatorDelegator may call fillERC20withdrawBuffer",
+    "checked_against": "contracts/Deposits/DepositQueue.sol:134-137 'external nonReentrant onlyRestakeManager'",
+    "holds": false,
+    "note": "C-05. forwardFullWithdrawalETH has no caller check (seen C-S13)."
+  },
+  {
+    "dependency": "in-scope: DepositQueue -> WithdrawQueue.fillEthWithdrawBuffer / fillERC20WithdrawBuffer; RestakeManager -> DepositQueue.depositETHFromProtocol / fillERC20withdrawBuffer",
+    "where": "contracts/Deposits/DepositQueue.sol:144,302; contracts/RestakeManager.sol:555,602",
+    "assumes": "WithdrawQueue checks msg.sender == restakeManager.depositQueue(); DepositQueue checks msg.sender == restakeManager",
+    "checked_against": "contracts/Withdraw/WithdrawQueue.sol:50-53,182,192-195; contracts/Deposits/DepositQueue.sol:123,134-137",
+    "holds": true
+  },
+  {
+    "dependency": "in-scope: xRenzoBridge -> RestakeManager.depositETH, XERC20Lockbox.deposit, XERC20.burn",
+    "where": "contracts/Bridge/L1/xRenzoBridge.sol:175,187,193",
+    "assumes": "depositETH always succeeds for bridged ETH; burn within the bridge's limit (or bridge is lockbox)",
+    "checked_against": "contracts/RestakeManager.sol:592-599 (notPaused, maxDepositTVL); XERC20.sol:328-336",
+    "holds": false,
+    "note": "C-08; C-S11."
+  },
+  {
+    "dependency": "in-scope: xRenzoDeposit -> RenzoOracleL2.getMintRate, IXERC20.mint; Receivers -> xRenzoDeposit.updatePrice",
+    "where": "contracts/Bridge/L2/xRenzoDeposit.sol:266,293,310; CCIPReceiver.sol/ConnextReceiver.sol:78",
+    "assumes": "Oracle returns (price, timestamp) even when stale so the newer of oracle/lastPrice is used; mint within xRenzoDeposit's bridge limit",
+    "checked_against": "contracts/Bridge/L2/Oracle/RenzoOracleL2.sol:52 'if (timestamp < block.timestamp - MAX_TIME_WINDOW) revert OraclePriceExpired();'",
+    "holds": false,
+    "note": "C-07."
+  },
+  {
+    "dependency": "in-scope: BalancerRateProvider -> RestakeManager.calculateTVLs, ezETH.totalSupply (feeds xRenzoBridge.sendPrice to L2)",
+    "where": "contracts/RateProvider/BalancerRateProvider.sol:29-41; contracts/Bridge/L1/xRenzoBridge.sol:215",
+    "assumes": "TVL/supply is the true ezETH rate",
+    "checked_against": "contracts/RestakeManager.sol:274-358",
+    "holds": false,
+    "note": "Inherits C-03 and C-09 mispricing, which is then pushed to every L2."
+  }
+]

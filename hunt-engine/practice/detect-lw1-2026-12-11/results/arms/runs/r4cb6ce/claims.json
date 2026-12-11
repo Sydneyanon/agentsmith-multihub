@@ -1,0 +1,93 @@
+[
+  {
+    "id": "A-01",
+    "title": "calculate_rebase subtracts smNFT balances that VotingEscrow already burned: rebase understated, and update_period (hence every GaugeManager.distribute*) reverts once total smNFT exceeds liquid BLACK",
+    "contract": "contracts/MinterUpgradeable.sol",
+    "functions": ["MinterUpgradeable.calculate_rebase", "MinterUpgradeable.update_period", "VotingEscrow._deposit_for", "VotingEscrow.updateToSMNFT", "VotingEscrow.merge", "GaugeManager.distributeAll", "GaugeManager.distribute"],
+    "severity": "High",
+    "condition": "Always for the understatement; the hard revert once cumulative smNFTBalance > (BLACK.totalSupply - BLACK.balanceOf(ve)). Any user can create or convert smNFT locks (create_lock(...,true), increase_unlock_time(...,true), merge into an smNFT, BlackClaims.claimAndStakeReward). No admin action needed.",
+    "root_cause": "VotingEscrow now burns smNFT deposits (_black.burnFrom / _black.burn; the old transfer-to-dEaD is commented out), so they already left totalSupply. calculate_rebase still computes circulatingBlack = (totalSupply + bonus) - (veBalance + smNFTBalance + bonus) = liquid - smNFTBalance, subtracting the burned amount a second time, and uses blackSupply = totalSupply + bonus (missing smNFTBalance). Result: rebase too small; when smNFTBalance > liquid the subtraction underflows and update_period reverts, and every GaugeManager.distribute* calls update_period first.",
+    "promise_id": "S02",
+    "test_file": "ai-tasks/review/A/test/A01_RebaseSmNFT.t.sol",
+    "test_name": "test_A01_rebaseDoubleSubtractsBurnedSmNFT",
+    "property_sketch": "Let L = black.totalSupply() - black.balanceOf(ve), S = ve.smNFTBalance(), B = ve.calculate_sm_nft_bonus(S). For any sequence of create_lock(isSMNFT)/increase_unlock_time(isSMNFT)/merge: (1) minter.calculate_rebase(w) never reverts; (2) calculate_rebase(w) == ((w*L)/(T+S+B))*L/(2*(T+S+B)) with T = totalSupply (circulating counts liquid BLACK only once); (3) after a week passes, minter.update_period() does not revert."
+  },
+  {
+    "id": "A-02",
+    "title": "Bribe.getReward pays the bribe and fee rewards of AVM-enrolled veNFTs to the AutoVotingEscrow contract, where they are stuck forever",
+    "contract": "contracts/Bribes.sol",
+    "functions": ["Bribe.getReward", "GaugeManager.claimBribes", "AutoVotingEscrowManager.enableAutoVoting"],
+    "severity": "High",
+    "condition": "Any veNFT enrolled in auto-voting (the documented AVM feature) with VotingEscrow.avm set to the AutoVotingEscrowManager as the deploy script deploy-avm.js does. The original owner, using the AVM branch of claimBribes, triggers the loss themselves.",
+    "root_cause": "Bribe.getReward redirects the payout only if ve.ownerOf(tokenId) == avm (the manager address). AutoVotingEscrowManager moves the NFT to a child AutoVotingEscrow contract, so ownerOf never equals avm and _owner stays the AutoVotingEscrow. That contract has no ERC20 withdrawal path. The fallback IAutomatedVotingManager.originalOwner mapping is also never written, because setOriginalOwner has an empty body.",
+    "promise_id": "S02",
+    "test_file": "ai-tasks/review/A/test/A02_AVMRewardsStuck.t.sol",
+    "test_name": "test_A02_bribeRewardsOfAVMLockGoToAVMEscrow",
+    "property_sketch": "For any tokenId with avmMgr.tokenIdToAVMId(tokenId) != 0: after gaugeManager.claimBribes(...) by the original owner, delta token.balanceOf(avmMgr.getOriginalOwner(tokenId)) == earned before the claim, and token.balanceOf(ve.ownerOf(tokenId)) does not increase. Equivalently, no ERC20 balance ever accrues at an AutoVotingEscrow address."
+  },
+  {
+    "id": "A-03",
+    "title": "Anyone can brick a Genesis Pool launch (and EpochController.performUpkeep) by donating 1 wei of funding token to the empty genesis pair and calling Pair.sync()",
+    "contract": "contracts/GenesisPool.sol",
+    "functions": ["GenesisPool.launch", "GenesisPool._addLiquidityAndDistribute", "RouterV2._addLiquidity", "RouterV2.quoteLiquidity", "Pair.sync", "GenesisPoolManager.checkAtEpochFlip", "EpochController.performUpkeep"],
+    "severity": "Medium",
+    "condition": "After approveGenesisPool (pair exists and is empty) and before launch. The attacker needs 1 wei of the connector funding token and has no role. Recovery requires the token owner to donate native tokens to the pair and sync, which itself sets the launch price.",
+    "root_cause": "The emptiness of the genesis pair is checked only in depositNativeToken and approveGenesisPool. Pair.sync is permissionless, so reserves can become (0, 1). RouterV2._addLiquidity then takes the quote branch (reserves not both zero) and quoteLiquidity requires reserveA > 0, so it reverts 'INL'. launch therefore always reverts. checkAtEpochFlip loops over all live pools in one transaction, so every genesis launch and the EpochController upkeep revert. The pool stays PRE_LAUNCH_DEPOSIT_DISABLED, where neither claimDeposits nor claimNative is allowed, so the funds are locked.",
+    "promise_id": "G11",
+    "test_file": "ai-tasks/review/A/test/A03_GenesisLaunchDoS.t.sol",
+    "test_name": "test_A03_oneWeiDonationAndSyncBricksLaunch",
+    "property_sketch": "With a genesis pool in PRE_LAUNCH_DEPOSIT_DISABLED and an attacker allowed arbitrary transfers to the pair plus Pair.sync/skim, the manager's launch(router, t) never reverts and afterwards poolStatus is LAUNCH or PARTIALLY_LAUNCHED (liveness of the genesis launch)."
+  },
+  {
+    "id": "A-04",
+    "title": "GaugeFactoryCL.createGauge has no caller check: an outsider makes the factory approve its reward-token float to an attacker contract and registers arbitrary gauges",
+    "contract": "contracts/AlgebraCLVe33/GaugeFactoryCL.sol",
+    "functions": ["GaugeFactoryCL.createGauge", "GaugeFactoryCL.createEternalFarming"],
+    "severity": "Medium",
+    "condition": "Whenever the factory holds reward tokens to seed farms (createEternalFarming requires 1e10 of the reward token per gauge, so the factory must be pre-funded). No role needed.",
+    "root_cause": "createGauge is external with no onlyAllowed or GaugeManager check, unlike its siblings setInternalBribe, setDibs and setReferralFee. It takes _rewardToken, _pool and farmingParam.algebraEternalFarming from the caller, does safeApprove(_algebraEternalFarming, 1e10) on the factory's own balance, and calls the caller-supplied farming contract, which can transferFrom the approved amount. Each call also pushes an attacker gauge into __gauges and last_gauge. With the real farming contract (where the factory holds INCENTIVE_MAKER) the same call can pre-create the incentive for a real pool, blocking GaugeManager's later CL gauge creation (not proven here; see dropped).",
+    "promise_id": "G01",
+    "test_file": "ai-tasks/review/A/test/A04_GaugeFactoryCLNoAuth.t.sol",
+    "test_name": "test_A04_outsiderDrainsFactoryFloatAndRegistersGauges",
+    "property_sketch": "For any caller != GaugeManager/owner/GAUGE_ADMIN: gaugeFactoryCL.createGauge(...) reverts; equivalently, IERC20(t).balanceOf(gaugeFactoryCL) decreases only inside a GaugeManager-initiated createGauge, and length() increases only by GaugeManager calls."
+  },
+  {
+    "id": "A-05",
+    "title": "GenesisPoolManager.depositToken trusts a caller-supplied genesisPool: anyone can whitelist an arbitrary token in TokenHandler and trigger gauge creation for an arbitrary pool",
+    "contract": "contracts/GenesisPoolManager.sol",
+    "functions": ["GenesisPoolManager.depositToken", "GenesisPoolManager._preLaunchPool", "TokenHandler.whitelistToken"],
+    "severity": "Medium",
+    "condition": "Always. The attacker deploys a contract that returns true from depositToken and returns its token and pool from getGenesisInfo and getLiquidityPoolInfo. No role needed.",
+    "root_cause": "depositToken never checks genesisPool against genesisFactory.getGenesisPool(...) or any registry. When the fake pool returns true it calls tokenHandler.whitelistToken(fake.getGenesisInfo().nativeToken) using the manager's GENESIS_MANAGER role, then gaugeManager.createGauge(fake pair) and fake.transferIncentives. This breaks the README rule 'Only the Governor and GenesisManager can whitelist / blacklist tokens'. A whitelisted junk token paired with a connector then qualifies for a permissionless gauge, bribes and emissions.",
+    "promise_id": "G01",
+    "test_file": "ai-tasks/review/A/test/A05_FakeGenesisPoolWhitelist.t.sol",
+    "test_name": "test_A05_outsiderWhitelistsArbitraryTokenAndCreatesGauge",
+    "property_sketch": "For any address p not returned by genesisFactory.getGenesisPool(x) for some x: genesisPoolManager.depositToken(p, a) reverts; and tokenHandler.isWhitelisted(t) flips from false to true only through calls by GOVERNANCE, or by GenesisPoolManager for a genuine factory-created pool."
+  },
+  {
+    "id": "A-06",
+    "title": "RewardsDistributor.claim_many (callable by anyone) sends the rebase of expired AVM-held locks to the AutoVotingEscrow contract, unlike claim(), which routes it to the original owner",
+    "contract": "contracts/RewardsDistributor.sol",
+    "functions": ["RewardsDistributor.claim_many", "RewardsDistributor.claim"],
+    "severity": "Medium",
+    "condition": "A non-permanent lock enrolled in AVM whose end has passed (AVM accepts normal locks, and resetLocks keeps expired locks in the AVM). Any outsider can call claim_many([tokenId]).",
+    "root_cause": "claim() maps the payee through avm.getOriginalOwner when tokenIdToAVMId != 0. Its sibling claim_many transfers straight to ve.ownerOf(tokenId), which is the AutoVotingEscrow, and that contract cannot release ERC20. The rebase is lost.",
+    "promise_id": "S02",
+    "test_file": "ai-tasks/review/A/test/A02_AVMRewardsStuck.t.sol",
+    "test_name": "test_A06_claimManySendsExpiredAVMLockRebaseToEscrow",
+    "property_sketch": "For any tokenId, rd.claim_many([tokenId]) and rd.claim(tokenId) credit the same recipient: if avm.tokenIdToAVMId(tokenId) != 0 and the lock is expired and not permanent, the payout goes to avm.getOriginalOwner(tokenId). BLACK balance of any AutoVotingEscrow never increases."
+  },
+  {
+    "id": "A-07",
+    "title": "Genesis-pair guard exists only in RouterV2.addLiquidity: anyone holding a little native token can seed the genesis pair at any price through Pair.mint or addLiquidityETH, and drain the depositors' funding after launch",
+    "contract": "contracts/Pair.sol",
+    "functions": ["Pair.mint", "RouterV2.addLiquidityETH", "RouterV2.addLiquidity", "GenesisPool.launch", "GenesisPool._addLiquidityAndDistribute"],
+    "severity": "High",
+    "condition": "After approveGenesisPool and before launch. The attacker holds any amount of the native token (or is the token owner or any early holder) plus a little funding token. No role needed.",
+    "root_cause": "isGenesis is enforced only by RouterV2.addLiquidity ('NA' when genesis and totalSupply == 0). Pair.mint and RouterV2.addLiquidityETH have no such check, so the empty genesis pair can be minted at an arbitrary ratio. At launch GenesisPool calls router.addLiquidity with amountMin 0, so the router uses the attacker's ratio. Most of one side stays stranded in GenesisPool (no sweep exists), and the pool is mispriced. The attacker sells native into it and takes most of the funding tokens: 900.6 of 1000 WAVAX in the test, at a cost of 1 WAVAX and 9.001 NAT.",
+    "promise_id": "G04",
+    "test_file": "ai-tasks/review/A/test/A07_GenesisPriceSeed.t.sol",
+    "test_name": "test_A07_seedPriceThenDrainDepositorFunding",
+    "property_sketch": "While factory.isGenesis(pair) is true, Pair(pair).totalSupply() stays 0 (no mint path succeeds). After launch, the pair's price equals the genesis allocation price (allocatedFunding/allocatedNative) within rounding, and GenesisPool holds no leftover native/funding beyond rounding."
+  }
+]

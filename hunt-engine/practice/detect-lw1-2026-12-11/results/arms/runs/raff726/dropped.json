@@ -1,0 +1,27 @@
+[
+  {
+    "title": "PSR releaseFunds called by a third party resets unreleasedPSRIncome via updateAssetsState without Prime accruing first, losing the undistributed delta",
+    "where": "Prime.sol:452-463, Prime.sol:568",
+    "reason": "The PSR in the repo (contracts/test/MockProtocolShareReserve.sol releaseFunds) calls _accruePrimeInterest() -> prime.accrueInterest(market) for all markets before _releaseFund, and addOrUpdateDistributionConfigs does the same. observed: no lost income with that ordering. Real PSR source not in repo; listed in deps.json as cannot-check."
+  },
+  {
+    "title": "Burn then re-mint inside the same round lets a user be counted twice or skipped",
+    "where": "Prime.sol:725-756, 827-833",
+    "reason": "Traced by hand: isScoreUpdated persists across burn/re-mint, so a re-minted user already updated is skipped, and one not updated was already removed from pending by the burn; the only miscount is the mid-round-mint case, claimed as C-03."
+  },
+  {
+    "title": "Reward loss when a user's score is updated before their accrued interest is booked (ordering in _updateScore)",
+    "where": "Prime.sol:389-392, 607-617, 794-802",
+    "reason": "Every score write path calls _executeBoost first (accrues with the old score) and Comptroller hooks run after balance changes; burn books accrued before zeroing. Sound."
+  },
+  {
+    "title": "PLP accrual backlog after an empty-balance period (tokens funded later accrue retroactively)",
+    "where": "PrimeLiquidityProvider.sol:249-272",
+    "reason": "lastAccruedBlock advances even when balanceDiff == 0, so no retroactive accrual. Sound. Speed changes accrue at the old speed first (310-326). Sound."
+  },
+  {
+    "title": "_claimInterest sets unreleasedPLPIncome to 0 while PLP could accrue more in the same call",
+    "where": "Prime.sol:686-689",
+    "reason": "accrueInterest already ran in the same block via getInterestAccrued, so PLP.releaseFunds' accrueTokens has deltaBlocks == 0 and tokenAmountAccrued becomes 0 exactly; the reset is consistent. Sound."
+  }
+]

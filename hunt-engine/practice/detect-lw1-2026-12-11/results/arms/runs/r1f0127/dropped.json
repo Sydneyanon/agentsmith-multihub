@@ -1,0 +1,6 @@
+[
+  {"title": "Stale totalWethDelegated makes ordinary bond() revert", "where": "contracts/core/RdpxV2Core.sol bond/_stake", "reason": "Tried (earlier version of test_A02b). observed: the revert I saw came from the test user lacking WETH, not from the reserve; bond adds wethRequired (75%) before _stake subtracts 50%, so the net reserve change is positive and bond itself does not underflow. Reframed: the DoS is via sync() (A-02), which reLP and the AMOs call."},
+  {"title": "reLP swap slippage minimum mis-scaled (A-S03)", "where": "contracts/reLP/ReLPContract.sol:270-273", "reason": "No local Uniswap V2 (project tests fork Arbitrum; no network here). Not run, so nothing observed. Kept as a seen lead."},
+  {"title": "Oracle 1e18 vs 1e8 (A-S01)", "where": "lib/rdpx-eth-oracle/src/RdpxEthOracle.sol:243", "reason": "Not run: needs a mocked pair for the real oracle; deployment fact unknown. Kept as a seen lead."},
+  {"title": "First-depositor share inflation in PerpetualAtlanticVaultLP", "where": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol convertToShares", "reason": "Looked sound by reading: shares price off internal _totalCollateral/_rdpxCollateral, which donations do not change. Not tested."}
+]

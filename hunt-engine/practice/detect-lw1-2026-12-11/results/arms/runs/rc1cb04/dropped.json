@@ -1,0 +1,6 @@
+[
+  {"title": "Connext xReceive failure leaves L2-minted xezETH unbacked until admin recovery", "where": "contracts/Bridge/L1/xRenzoBridge.sol:139-209", "reason": "Cannot check Connext failure semantics (only interfaces in node_modules/@connext, no deps-docs folder). The revert itself under pause/TVL cap is real (seen C-S09); the loss path is unproven."},
+  {"title": "stETH 1-2 wei rounding making claimReserve exceed balance (last claimant short / deposits revert)", "where": "contracts/Withdraw/WithdrawQueue.sol:158, :290-308", "reason": "Needs a stETH-like rounding mock; not built in this pass. Kept as seen lead C-S11 for the harness."},
+  {"title": "Out-of-order price messages (CCIP vs Connext) permanently failing", "where": "contracts/Bridge/L2/xRenzoDeposit.sol:345", "reason": "Older timestamps revert by design; a later message carries a newer price, so no liveness loss shown. sound: monotonic timestamp check only rejects stale data."},
+  {"title": "Withdraw request index reuse after swap-and-pop lets a user claim the wrong request", "where": "contracts/Withdraw/WithdrawQueue.sol:293-296", "reason": "sound: requests are per-user and claim reads the struct before swapping; only the user's own indices move. Cooldown checked on the actual struct."}
+]

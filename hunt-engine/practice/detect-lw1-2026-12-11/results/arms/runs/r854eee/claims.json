@@ -1,0 +1,68 @@
+[
+  {
+    "id": "A-01",
+    "title": "withdrawBounty marks a memory copy inactive, so a bounty can be claimed again and again: the bonder drains every bounty of the same token",
+    "contract": "Auction",
+    "functions": ["settleAuction", "withdrawBounty", "addBounty"],
+    "severity": "High",
+    "condition": "Any auction where the attacker is the bonder (anyone holding totalSupply/bondPercentDiv basket tokens can bond). No admin action needed. The bonder passes the same bounty id several times in one settleAuction, or reuses it in later auctions.",
+    "root_cause": "Auction.sol:142-147 copies the bounty into memory (`Bounty memory bounty = _bounties[id]`) and sets `bounty.active = false` on that copy; storage `_bounties[id].active` stays true forever, so `require(bounty.active)` never blocks a second claim.",
+    "promise_id": "G11",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A01_bountyClaimedTwice; test_A01_bountyStillActiveNextAuction",
+    "property_sketch": "For every bounty id: once it has been paid out by withdrawBounty, _bounties[id].active == false, and the total of BountyClaimed amounts per token never exceeds the total of BountyAdded amounts per token (sum paid <= sum deposited; Auction token balance >= sum of active bounty amounts).",
+    "eligibility_note": "Slither flagged only the unchecked transfer on the same line, not the memory-copy bug."
+  },
+  {
+    "id": "A-02",
+    "title": "bondBurn burns the bond without raising ibRatio: the underlying behind the burned bond is stranded in the basket and nobody can ever redeem it",
+    "contract": "Auction / Basket",
+    "functions": ["bondBurn", "auctionBurn", "handleFees"],
+    "severity": "Medium",
+    "condition": "Any bond that is not settled within ONE_DAY blocks; bondBurn is callable by anyone. No admin action.",
+    "root_cause": "Basket.auctionBurn (Basket.sol:102-108) calls _burn(auction, bondAmount) but leaves ibRatio unchanged, so each remaining basket token still redeems amount*weights*ibRatio; the bondAmount*weights of underlying stays in the basket with no claim on it (after every holder burns, totalSupply==0 while the basket still holds the tokens).",
+    "promise_id": "L09",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A02_bondBurnStrandsUnderlying",
+    "property_sketch": "After bondBurn, for each underlying token i: balanceOf(basket) <= totalSupply * weights[i] * ibRatio / 1e36 + dust; equivalently, when totalSupply == 0 the basket holds no more than rounding dust of any underlying."
+  },
+  {
+    "id": "A-03",
+    "title": "handleFees divides by totalSupply(): once supply reaches zero every mint reverts and the basket is dead for good (leftover underlying locked)",
+    "contract": "Basket",
+    "functions": ["handleFees", "mint", "mintTo", "burn"],
+    "severity": "Medium",
+    "condition": "Any basket after its first mint (lastFee != 0) whose totalSupply returns to 0 (all holders, including publisher fee shares, burn). Reached by ordinary holders, no admin action.",
+    "root_cause": "Basket.sol:124 `newIbRatio = ibRatio * startSupply / totalSupply()` with startSupply == 0 and fee == 0 gives 0/0 -> panic 0x12. There is no branch for an empty basket, so mintTo can never succeed again and any underlying left (A-02 bond leftovers, rounding dust, direct transfers) is locked.",
+    "promise_id": "G11",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A03_basketBrickedAfterFullBurn",
+    "property_sketch": "Liveness: when auctionOngoing == false, a user holding and approving enough underlying can always mint(amount) for amount > 0, including when totalSupply == 0."
+  },
+  {
+    "id": "A-04",
+    "title": "changeLicenseFee applies the new fee retroactively: fees for all time since lastFee (even before the change was proposed) are charged at the new rate",
+    "contract": "Basket",
+    "functions": ["changeLicenseFee", "handleFees"],
+    "severity": "Medium",
+    "condition": "Publisher raises the fee through the timelocked path while lastFee is old (no mint/burn since). The timelock is meant to protect holders from fee changes; it does not, for the period already elapsed.",
+    "root_cause": "changeLicenseFee (Basket.sol:152-166) sets licenseFee without calling handleFees() first, so the next handleFees computes feePct = (now - lastFee) * newLicenseFee / ONE_YEAR over the whole interval.",
+    "promise_id": "G01",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A04_licenseFeeRetroactive",
+    "property_sketch": "Fee minted for any interval [t0,t1] equals the integral of the licenseFee in force at each moment (within rounding): after a fee change at time tc, fees for [lastFee, tc] use the old licenseFee. Equivalently, lastFee == block.timestamp right after licenseFee changes."
+  },
+  {
+    "id": "A-05",
+    "title": "No upper bound on licenseFee: once (now - lastFee) * licenseFee >= ONE_YEAR * 1e18, handleFees reverts and holders can never burn",
+    "contract": "Basket / Factory",
+    "functions": ["handleFees", "burn", "proposeBasketLicense", "changeLicenseFee"],
+    "severity": "Low",
+    "condition": "Basket with a high licenseFee (accepted without limit) and no mint/burn for ONE_YEAR * 1e18 / licenseFee seconds (e.g. 1 year at 100%/yr, 36.5 days at 1000%/yr). Auctions block mint/burn and help reach this.",
+    "root_cause": "Basket.sol:117-118: feePct can reach or exceed BASE; `BASE - feePct` then divides by zero or underflows. Neither proposeBasketLicense nor changeLicenseFee caps licenseFee, and time only grows, so the state is permanent.",
+    "promise_id": "G11",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A05_highFeeLocksHolders",
+    "property_sketch": "Liveness: when auctionOngoing == false, a holder with balance >= amount > 0 can always burn(amount), at any block.timestamp."
+  }
+]

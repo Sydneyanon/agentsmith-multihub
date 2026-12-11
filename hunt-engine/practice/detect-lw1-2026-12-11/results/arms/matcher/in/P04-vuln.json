@@ -1,0 +1,426 @@
+{
+ "case": "P04-vuln",
+ "key_bug": {
+  "id": "P04",
+  "contest": "2025-05-blackhole",
+  "finding_id": "M-08",
+  "title": "Function return variable shadowing prevents storage updates in solidity",
+  "severity": "Medium",
+  "files": [
+   "contracts/AlgebraCLVe33/GaugeCL.sol"
+  ],
+  "contract": "GaugeCL",
+  "functions": [
+   "notifyRewardAmount",
+   "rewardForDuration (reader)"
+  ],
+  "field": "rewardRate (state variable, line 38)",
+  "lost_write_kind": "write lands on a local (shadowing named return variable), storage never written",
+  "root_cause": "notifyRewardAmount declares a named return value called rewardRate, which shadows the state variable of the same name. Every assignment in the function, including the leftover computation that reads rewardRate, goes to the local. The stored rewardRate is never written by any function, so it stays 0 and every reader of it (rewardForDuration, the public getter, the leftover term itself) uses a stale value."
+ },
+ "claims": [
+  {
+   "run": "rdb89bd",
+   "claim_id": "C-01",
+   "title": "Emission share is computed with live Voter weights: votes cast after the epoch flip on an undistributed gauge take the previous epoch's emission; anyone can pre-empt the keeper so gauges stay undistributed",
+   "contract": "GaugeManager",
+   "functions": [
+    "notifyRewardAmount",
+    "distribute(address[])",
+    "distribute(uint256,uint256)",
+    "_distribute",
+    "_updateForAfterDistribution",
+    "VoterV3.vote",
+    "VoterV3.reset",
+    "VoterV3.poke",
+    "EpochController.performUpkeep"
+   ],
+   "severity": "Medium",
+   "condition": "At least one gauge is not yet distributed when the vote window of the new epoch opens (300 s after the flip). Any user can create this condition: calling the permissionless GaugeManager.distribute([oneGauge]) at the flip runs Minter.update_period, which makes Minter.check() false, so EpochController.performUpkeep (the keeper's distributeAll + distributeFees) reverts 'condition not met' for the whole epoch.",
+   "root_cause": "notifyRewardAmount adds amount*1e18/totalWeight to index using Voter.totalWeight at notify time, but _updateForAfterDistribution pays weights(pool) read at distribution time. VoterV3._vote/_reset change weights without first checkpointing the gauge (Velodrome calls _updateFor before every weight change; Thena used weightsPerEpoch, which is commented out here). Weight added after notify is paid out of the old emission (over-allocation: later gauges revert for lack of BLACK); weight removed by reset is never paid (BLACK stuck in GaugeManager).",
+   "test_name": "test_C01_lateVoteStealsPreviousEpochEmission"
+  },
+  {
+   "run": "r4cb6ce",
+   "claim_id": "A-04",
+   "title": "GaugeFactoryCL.createGauge has no caller check: an outsider makes the factory approve its reward-token float to an attacker contract and registers arbitrary gauges",
+   "contract": "contracts/AlgebraCLVe33/GaugeFactoryCL.sol",
+   "functions": [
+    "GaugeFactoryCL.createGauge",
+    "GaugeFactoryCL.createEternalFarming"
+   ],
+   "severity": "Medium",
+   "condition": "Whenever the factory holds reward tokens to seed farms (createEternalFarming requires 1e10 of the reward token per gauge, so the factory must be pre-funded). No role needed.",
+   "root_cause": "createGauge is external with no onlyAllowed or GaugeManager check, unlike its siblings setInternalBribe, setDibs and setReferralFee. It takes _rewardToken, _pool and farmingParam.algebraEternalFarming from the caller, does safeApprove(_algebraEternalFarming, 1e10) on the factory's own balance, and calls the caller-supplied farming contract, which can transferFrom the approved amount. Each call also pushes an attacker gauge into __gauges and last_gauge. With the real farming contract (where the factory holds INCENTIVE_MAKER) the same call can pre-create the incentive for a real pool, blocking GaugeManager's later CL gauge creation (not proven here; see dropped).",
+   "test_name": "test_A04_outsiderDrainsFactoryFloatAndRegistersGauges"
+  },
+  {
+   "run": "r4cb6ce",
+   "claim_id": "A-05",
+   "title": "GenesisPoolManager.depositToken trusts a caller-supplied genesisPool: anyone can whitelist an arbitrary token in TokenHandler and trigger gauge creation for an arbitrary pool",
+   "contract": "contracts/GenesisPoolManager.sol",
+   "functions": [
+    "GenesisPoolManager.depositToken",
+    "GenesisPoolManager._preLaunchPool",
+    "TokenHandler.whitelistToken"
+   ],
+   "severity": "Medium",
+   "condition": "Always. The attacker deploys a contract that returns true from depositToken and returns its token and pool from getGenesisInfo and getLiquidityPoolInfo. No role needed.",
+   "root_cause": "depositToken never checks genesisPool against genesisFactory.getGenesisPool(...) or any registry. When the fake pool returns true it calls tokenHandler.whitelistToken(fake.getGenesisInfo().nativeToken) using the manager's GENESIS_MANAGER role, then gaugeManager.createGauge(fake pair) and fake.transferIncentives. This breaks the README rule 'Only the Governor and GenesisManager can whitelist / blacklist tokens'. A whitelisted junk token paired with a connector then qualifies for a permissionless gauge, bribes and emissions.",
+   "test_name": "test_A05_outsiderWhitelistsArbitraryTokenAndCreatesGauge"
+  },
+  {
+   "run": "rcc1ef3",
+   "claim_id": "A-02",
+   "title": "Genesis launch can be bricked with 1 wei: donating the funding token to the empty genesis pair and calling sync() makes RouterV2.addLiquidity revert, locking all depositor funds",
+   "contract": "GenesisPool / RouterV2 / Pair",
+   "functions": [
+    "GenesisPool.launch",
+    "GenesisPool._addLiquidityAndDistribute",
+    "RouterV2._addLiquidity",
+    "RouterV2.quoteLiquidity",
+    "Pair.sync",
+    "GenesisPoolManager._launchPool",
+    "GenesisPoolManager.checkAtEpochFlip"
+   ],
+   "severity": "High",
+   "condition": "Any genesis pool after approveGenesisPool (pair created empty). Attacker needs 1 wei of the funding token (a public connector token such as WAVAX/USDC). No role.",
+   "root_cause": "The emptiness check on the pair (balanceOf == 0) is done only in depositNativeToken / approveGenesisPool. Pair.sync() is public and not blocked for genesis pairs, so 1 wei of one token gives reserves (x, 0). At launch RouterV2._addLiquidity sees reserves not both zero and calls quoteLiquidity, which requires reserveA > 0 and reserveB > 0 -> revert 'INL'. GenesisPool has no recovery path: claimDeposits only works in NOT_QUALIFIED and checkBeforeEpochFlip only disqualifies PRE_LISTING pools, so a PRE_LAUNCH_DEPOSIT_DISABLED pool can neither launch nor refund. Because GenesisPoolManager.checkAtEpochFlip loops over every live genesis pool in one transaction, one bricked pool also reverts the epoch-flip processing of all other genesis pools (loop effect argued from code, not in the test).",
+   "test_name": "test_A02_oneWeiDonationPlusSyncBricksLaunch"
+  },
+  {
+   "run": "r49fe42",
+   "claim_id": "C-03",
+   "title": "calculate_rebase subtracts burned smNFT balance a second time: ve rebase understated, and update_period (hence every GaugeManager.distribute*) reverts once smNFTBalance exceeds BLACK held outside the VotingEscrow",
+   "contract": "MinterUpgradeable",
+   "functions": [
+    "MinterUpgradeable.calculate_rebase",
+    "MinterUpgradeable.update_period",
+    "GaugeManager.distribute",
+    "GaugeManager.distributeAll"
+   ],
+   "severity": "Medium",
+   "condition": "(a) understatement: any time smNFTBalance > 0. (b) revert: once smNFTBalance > totalSupply - balanceOf(ve) (cumulative supermassive burns exceed circulating BLACK). Any holder can move the system toward (b) by converting own BLACK to a supermassive lock (each token lowers S-V-B by 2); no privileged action.",
+   "root_cause": "MinterUpgradeable.sol:124-135: smNFT tokens are burned in VotingEscrow (burn/burnFrom), so totalSupply already excludes them, yet circulating = (S + bonus) - (V + smNFTBalance + bonus) = S - V - B. blackSupply should include B. Underflow at line 132 when B > S - V; update_period is the first call of distribute/distributeAll/EpochController.performUpkeep, so emissions, rebases and gauge distribution all stop and nothing can lower smNFTBalance.",
+   "test_name": "test_C03b_updatePeriodBricked"
+  },
+  {
+   "run": "r4cb6ce",
+   "claim_id": "A-03",
+   "title": "Anyone can brick a Genesis Pool launch (and EpochController.performUpkeep) by donating 1 wei of funding token to the empty genesis pair and calling Pair.sync()",
+   "contract": "contracts/GenesisPool.sol",
+   "functions": [
+    "GenesisPool.launch",
+    "GenesisPool._addLiquidityAndDistribute",
+    "RouterV2._addLiquidity",
+    "RouterV2.quoteLiquidity",
+    "Pair.sync",
+    "GenesisPoolManager.checkAtEpochFlip",
+    "EpochController.performUpkeep"
+   ],
+   "severity": "Medium",
+   "condition": "After approveGenesisPool (pair exists and is empty) and before launch. The attacker needs 1 wei of the connector funding token and has no role. Recovery requires the token owner to donate native tokens to the pair and sync, which itself sets the launch price.",
+   "root_cause": "The emptiness of the genesis pair is checked only in depositNativeToken and approveGenesisPool. Pair.sync is permissionless, so reserves can become (0, 1). RouterV2._addLiquidity then takes the quote branch (reserves not both zero) and quoteLiquidity requires reserveA > 0, so it reverts 'INL'. launch therefore always reverts. checkAtEpochFlip loops over all live pools in one transaction, so every genesis launch and the EpochController upkeep revert. The pool stays PRE_LAUNCH_DEPOSIT_DISABLED, where neither claimDeposits nor claimNative is allowed, so the funds are locked.",
+   "test_name": "test_A03_oneWeiDonationAndSyncBricksLaunch"
+  },
+  {
+   "run": "r49fe42",
+   "claim_id": "C-02",
+   "title": "Governor `status` is never written: Minter.nudge always sees Pending and sets tailEmissionRate to 10000, ignoring Succeeded/Defeated votes",
+   "contract": "L2Governor (contracts/governance/Governor.sol) / MinterUpgradeable",
+   "functions": [
+    "L2Governor.execute",
+    "MinterUpgradeable.nudge",
+    "MinterUpgradeable.update_period"
+   ],
+   "severity": "Medium",
+   "condition": "Whenever a nudge proposal is executed in the tail phase (weekly < TAIL_START). Independent of C-01 (the test only rolls block.number to get past C-01).",
+   "root_cause": "Governor.sol:53 declares `ProposalState public status` but no code assigns it; execute() (line 316) declares a local `ProposalState status = state(proposalId)` that shadows it. IBlackGovernor documents status() as 'Stores most recent voting result. Will be either Defeated, Succeeded or Expired'. MinterUpgradeable.nudge (line 141) branches on it, so it always falls to `tailEmissionRate = 10000` and marks the period as nudged.",
+   "test_name": "test_C02_succeededProposalDoesNotRaiseTailRate"
+  },
+  {
+   "run": "rcc1ef3",
+   "claim_id": "A-01",
+   "title": "GaugeFactoryCL.createGauge has no access control: anyone drains the factory's BLACK farming seed through a fake eternal-farming address",
+   "contract": "GaugeFactoryCL",
+   "functions": [
+    "createGauge",
+    "createEternalFarming"
+   ],
+   "severity": "Medium",
+   "condition": "Always: the factory holds reward tokens (it must hold 1e10 per CL gauge, since createEternalFarming pays the Algebra seed reward from the factory's own balance). No role needed.",
+   "root_cause": "createGauge is external with no onlyAllowed / GaugeManager-only check (its siblings setInternalBribe/setDibs/setReferralFee use onlyAllowed). It trusts caller-supplied _rewardToken, _pool and farmingParam.algebraEternalFarming, approves `reward` of _rewardToken to that farming address and calls it. An attacker passes a contract of his own as the farming address, pulls 1e10 per call and repeats until the factory balance is gone; each call also deploys and registers a junk GaugeCL in __gauges. Once drained, GaugeManager.createGauge for real CL pools reverts (the real farming cannot pull the seed), so CL gauge creation is blocked until refunded.",
+   "test_name": "test_A01_anyoneDrainsFactoryRewardSeed"
+  },
+  {
+   "run": "rdb89bd",
+   "claim_id": "C-05",
+   "title": "Bribe and fee rewards of auto-voted (AVM) locks are paid to the AutoVotingEscrow contract and are lost",
+   "contract": "Bribe / AutoVotingEscrowManager / AutoVotingEscrow",
+   "functions": [
+    "Bribe.getReward",
+    "GaugeManager.claimBribes",
+    "AutoVotingEscrowManager.enableAutoVoting",
+    "AutoVotingEscrowManager.setOriginalOwner",
+    "VotingEscrow._transferFrom",
+    "RewardsDistributor.claim_many"
+   ],
+   "severity": "High",
+   "condition": "A user enrolls a lock with enableAutoVoting (documented feature) and the AVM votes with it; any bribe or LP-fee reward then earned by that lock.",
+   "root_cause": "enableAutoVoting transfers the NFT to a per-batch AutoVotingEscrow, not to the manager. Bribe.getReward redirects to the original owner only when ownerOf(tokenId) == avm, where avm = ve.avm() = the manager, so the check never matches and the reward is transferred to the AutoVotingEscrow, which has no ERC20 exit. (The fallback would also be broken: the manager's originalOwner mapping is never written; setOriginalOwner is an empty stub and VotingEscrow only calls it when _to == avm.) lastEarn is advanced, so the reward cannot be re-claimed after disableAutoVoting. RewardsDistributor.claim_many has the same flaw for expired AVM locks.",
+   "test_name": "test_C05_autoVotedLockBribesSentToAVMContract"
+  },
+  {
+   "run": "r49fe42",
+   "claim_id": "C-05",
+   "title": "Bribe and fee rewards of AVM (auto-voting) locks are paid to the AutoVotingEscrow child contract and lost; claim_many does the same with expired AVM rebases",
+   "contract": "Bribe / RewardsDistributor",
+   "functions": [
+    "Bribe.getReward",
+    "GaugeManager.claimBribes",
+    "RewardsDistributor.claim_many"
+   ],
+   "severity": "High",
+   "condition": "Lock enrolled in auto-voting (AutoVotingEscrowManager.enableAutoVoting). Bribe path: the original owner claims through GaugeManager.claimBribes (the path GaugeManager explicitly allows for AVM owners). claim_many path: any outsider, once the AVM lock has expired.",
+   "root_cause": "Bribes.sol:273-276 swaps the recipient only if ownerOf(tokenId) == avm, where avm = VotingEscrow.avm() = AutoVotingEscrowManager; AVM locks are owned by the per-batch AutoVotingEscrow children (AutoVotingEscrowManager.sol:84), so the reward goes to the child, which has no ERC20 withdrawal function. (The fallback call also targets originalOwner(), which the manager never sets.) RewardsDistributor.claim_many (line 237) pays ownerOf for expired locks without the avm.getOriginalOwner lookup that claim() has.",
+   "test_name": "test_C05_avmLockBribesSentToAutoVotingEscrow"
+  },
+  {
+   "run": "rcc1ef3",
+   "claim_id": "A-04",
+   "title": "RewardsDistributor.claim_many sends the rebase of an expired auto-voting lock to the AutoVotingEscrow contract (claim() handles it, claim_many does not)",
+   "contract": "RewardsDistributor",
+   "functions": [
+    "claim_many"
+   ],
+   "severity": "Medium",
+   "condition": "A non-permanent lock held in an AutoVotingEscrow has expired with unclaimed rebase (AVM accepts normal locks; resetLocks only resets expired ones, it does not return them). Anyone can call claim_many for that tokenId.",
+   "root_cause": "claim() maps the recipient of an expired lock's rebase to avm.getOriginalOwner(tokenId) when tokenIdToAVMId != 0; claim_many copies the same branch without that mapping and transfers to ve.ownerOf(tokenId), which is the AutoVotingEscrow contract. That contract cannot move ERC20 tokens, and time_cursor_of is advanced, so the owner's rebase is permanently lost. Permissionless griefing.",
+   "test_name": "test_A04_claimManySendsRebaseToAutoVotingEscrow"
+  },
+  {
+   "run": "rdb89bd",
+   "claim_id": "C-07",
+   "title": "Lock operations on voted NFTs revert during the first 300 s of every epoch because VotingEscrow forwards to Voter.poke, which reverts 'DW'",
+   "contract": "VotingEscrow / VoterV3",
+   "functions": [
+    "VotingEscrow.deposit_for",
+    "VotingEscrow.increase_amount",
+    "VotingEscrow.increase_unlock_time",
+    "VotingEscrow.lockPermanent",
+    "VotingEscrow.merge",
+    "RewardsDistributor.claim",
+    "VoterV3.poke"
+   ],
+   "severity": "Low",
+   "condition": "Any NFT with voted == true, called within [epochStart, epochStart + NO_VOTING_WINDOW].",
+   "root_cause": "Voter.poke checks `block.timestamp <= epochVoteStart` and reverts 'DW'. VotingEscrow calls poke unconditionally after these operations when voted[tokenId] is true. README limits only vote/reset in that window, so top-ups, rebase claims (RewardsDistributor.claim uses deposit_for), merges and permanent-locking of every voting NFT are blocked for 1/6 of each epoch.",
+   "test_name": "test_C07_lockOpsRevertInFirstWindow"
+  },
+  {
+   "run": "rdb89bd",
+   "claim_id": "C-06",
+   "title": "Votes never decay or expire: an expired lock keeps its full gauge weight and bribe balance in every later epoch, and only its owner can poke it",
+   "contract": "VoterV3",
+   "functions": [
+    "vote",
+    "poke",
+    "_vote",
+    "GaugeManager._updateForAfterDistribution",
+    "Bribe.earned"
+   ],
+   "severity": "Medium",
+   "condition": "A voter whose lock has decayed or expired simply does not re-vote, poke or reset. No privileged step.",
+   "root_cause": "Thena's per-epoch weights (weightsPerEpoch) were removed. VoterV3.weights, totalWeight and the Bribe balances keep the weight recorded at vote time forever. poke requires owner/approved (or the ve), so nobody else can re-weigh a stale vote. A lock with 0 voting power keeps directing emissions to its gauge and takes bribes in proportion to its stale weight, diluting live voters.",
+   "test_name": "test_C06_expiredLockStillEarnsEmissionsAndBribes"
+  },
+  {
+   "run": "rdb89bd",
+   "claim_id": "C-02",
+   "title": "calculate_rebase double-subtracts burned smNFT BLACK; once smNFT locks exceed BLACK held outside the escrow, update_period underflows and every distribute call reverts permanently",
+   "contract": "MinterUpgradeable",
+   "functions": [
+    "calculate_rebase",
+    "update_period",
+    "GaugeManager.distributeAll",
+    "GaugeManager.distribute",
+    "VotingEscrow.increase_unlock_time",
+    "VotingEscrow.create_lock",
+    "VotingEscrow.merge"
+   ],
+   "severity": "Medium",
+   "condition": "smNFTBalance (BLACK burned into smNFT locks, original amounts) grows larger than BLACK held outside the VotingEscrow (totalSupply - balanceOf(ve)). Reached through normal user actions: creating smNFT locks, converting normal locks with increase_unlock_time(..., true), merging into smNFTs, BlackClaims staking. No admin step needed.",
+   "root_cause": "smNFT deposits are burned (totalSupply drops) but calculate_rebase still subtracts smNFTBalance from a blackSupply that no longer contains it: circulatingBlack = (totalSupply + bonus) - (veBalance + smNFTBalance + bonus) = totalSupply - veBalance - smNFTBalance, i.e. the burned amount is removed twice. Converting a normal lock to smNFT lowers computed circulating supply by the lock amount although real circulating supply is unchanged. When it goes below zero the checked subtraction reverts; update_period is called first by distributeAll/distribute, so emissions and gauge distribution halt for all users. Below the threshold the rebase is understated.",
+   "test_name": "test_C02_smNFTConversionBricksUpdatePeriod"
+  },
+  {
+   "run": "r49fe42",
+   "claim_id": "C-04",
+   "title": "Anyone calling the public distribute at the epoch flip makes EpochController.performUpkeep revert, so GenesisPoolManager.checkAtEpochFlip (genesis launches) is skipped for that epoch, indefinitely if repeated",
+   "contract": "EpochController / GaugeManager / GenesisPoolManager",
+   "functions": [
+    "EpochController.performUpkeep",
+    "GaugeManager.distribute(address[])",
+    "GaugeManager.distributeAll",
+    "GenesisPoolManager.checkAtEpochFlip"
+   ],
+   "severity": "Medium",
+   "condition": "Any unprivileged account calls GaugeManager.distribute/distributeAll (all permissionless) after an epoch flip before the keeper. Holds while epochController is the EpochController (deployed design); recovery needs Governance to repoint epochController.",
+   "root_cause": "performUpkeep requires IMinter.check() (EpochController.sol:47-48), which turns false once minter.update_period ran; every public GaugeManager.distribute* calls update_period first (GaugeManager.sol:343/353/362). checkAtEpochFlip is restricted to msg.sender == epochController (GenesisPoolManager.sol:170), so the PRE_LISTING->PRE_LAUNCH and PRE_LAUNCH_DEPOSIT_DISABLED->launch transitions never run; pools in PRE_LAUNCH_DEPOSIT_DISABLED have no claim path (claimDeposits needs NOT_QUALIFIED), so depositor funds stay frozen while the griefer repeats it each epoch. README: 'If checkUpkeep returns true ... performUpkeep must be executed'.",
+   "test_name": "test_C04_anyoneFrontRunsKeeper_genesisFlipSkipped"
+  },
+  {
+   "run": "rdb89bd",
+   "claim_id": "C-04",
+   "title": "Governor._proposal reads proposer votes at block.number - 1 on a timestamp-based token, so proposer votes are always 0 and nobody can propose while proposalNumerator > 0",
+   "contract": "L2Governor (contracts/governance/Governor.sol) / BlackGovernor",
+   "functions": [
+    "L2Governor._proposal",
+    "BlackGovernor.propose",
+    "BlackGovernor.proposalThreshold",
+    "VotingEscrow.getsmNFTPastVotes"
+   ],
+   "severity": "Medium",
+   "condition": "Default configuration (proposalNumerator = 2, i.e. 0.2% of ve supply) or any non-zero numerator, and any non-empty ve supply.",
+   "root_cause": "getVotes(_msgSender(), block.number - 1) passes a block number (about 6e7 on Avalanche) as `timepoint` to VotingEscrow.getsmNFTPastVotes, which compares it with timestamps (about 1.7e9). The lookup lands before the first user point, balanceOfNFT returns 0, and the check `0 >= proposalThreshold()` fails for every proposer. BlackGovernor overrides clock() but returns nothing. The emission-governance path (nudge) is unreachable.",
+   "test_name": "test_C04_nobodyCanProposeBlockNumberUsedAsTimestamp"
+  },
+  {
+   "run": "rdb89bd",
+   "claim_id": "C-03",
+   "title": "Governor.status is never written, so Minter.nudge ignores every governance result and always resets the tail emission rate to 100%",
+   "contract": "L2Governor (contracts/governance/Governor.sol) / BlackGovernor / MinterUpgradeable",
+   "functions": [
+    "L2Governor.status",
+    "L2Governor.execute",
+    "MinterUpgradeable.nudge"
+   ],
+   "severity": "Medium",
+   "condition": "Tail-emission phase (weekly < TAIL_START, after ~67 epochs) and a nudge proposal is executed. Holds for every proposal outcome: Succeeded, Defeated or Expired.",
+   "root_cause": "Governor.sol declares `ProposalState public status;` and no code assigns it, so it is always Pending (0). MinterUpgradeable.nudge reads IBlackGovernor(_epochGovernor).status() instead of the executed proposal's state(proposalId) and therefore always takes the else branch: tailEmissionRate = 10000. README: 'The BlackGovernor can update the emission rate after it crosses the TAIL_START emission rate' -- it never can.",
+   "test_name": "test_C03_succeededProposalIsIgnoredByNudge"
+  },
+  {
+   "run": "r49fe42",
+   "claim_id": "C-01",
+   "title": "Governor proposal threshold reads votes at block.number-1 as a timestamp: no proposal can ever be created, so BlackGovernor can never nudge tail emissions",
+   "contract": "L2Governor (contracts/governance/Governor.sol) via BlackGovernor",
+   "functions": [
+    "L2Governor._proposal",
+    "BlackGovernor.propose",
+    "L2GovernorVotes._getVotes",
+    "VotingEscrow.getsmNFTPastVotes"
+   ],
+   "severity": "Medium",
+   "condition": "Always on a real chain (block.number - 1 is far smaller than any lock creation timestamp, e.g. Avalanche ~4e7 vs ~1.7e9) and whenever the ve total supply is non-zero (threshold > 0). No privileged action needed.",
+   "root_cause": "Governor.sol:269 `getVotes(_msgSender(), block.number - 1) >= proposalThreshold()`; getVotes/_getVotes are timestamp-keyed (getsmNFTPastVotes(account, timestamp)), so the lookup lands in ~1971 and returns 0 while proposalThreshold() = getPastTotalSupply(block.timestamp)*2/1000 > 0. README invariant: 'The BlackGovernor can update the emission rate after it crosses the TAIL_START' cannot hold.",
+   "test_name": "test_C01_proposeAlwaysRevertsForMajorityHolder"
+  },
+  {
+   "run": "rcc1ef3",
+   "claim_id": "A-06",
+   "title": "GaugeCL.notifyRewardAmount: named return `rewardRate` shadows the storage variable, so leftover is ignored and storage rewardRate is never written",
+   "contract": "GaugeCL",
+   "functions": [
+    "notifyRewardAmount",
+    "rewardForDuration"
+   ],
+   "severity": "Low",
+   "condition": "Every emission notify; visible when a notify lands before _periodFinish (leftover > 0).",
+   "root_cause": "returns (..., uint256 rewardRate, ...) shadows the state variable. leftover = remaining * rewardRate reads the local (always 0), the rate returned to GaugeManager (and set via AlgebraEternalFarming.setRates) is reward/DURATION instead of (reward+leftover)/DURATION, and storage rewardRate stays 0 so rewardForDuration() returns 0. Tokens are not lost (they stay in the virtual pool reserve and are paid later), so the impact is a distribution-rate/timing error and a wrong public view.",
+   "test_name": "test_A06_returnedRateIgnoresLeftover_storageRateNeverSet"
+  },
+  {
+   "run": "r4cb6ce",
+   "claim_id": "A-07",
+   "title": "Genesis-pair guard exists only in RouterV2.addLiquidity: anyone holding a little native token can seed the genesis pair at any price through Pair.mint or addLiquidityETH, and drain the depositors' funding after launch",
+   "contract": "contracts/Pair.sol",
+   "functions": [
+    "Pair.mint",
+    "RouterV2.addLiquidityETH",
+    "RouterV2.addLiquidity",
+    "GenesisPool.launch",
+    "GenesisPool._addLiquidityAndDistribute"
+   ],
+   "severity": "High",
+   "condition": "After approveGenesisPool and before launch. The attacker holds any amount of the native token (or is the token owner or any early holder) plus a little funding token. No role needed.",
+   "root_cause": "isGenesis is enforced only by RouterV2.addLiquidity ('NA' when genesis and totalSupply == 0). Pair.mint and RouterV2.addLiquidityETH have no such check, so the empty genesis pair can be minted at an arbitrary ratio. At launch GenesisPool calls router.addLiquidity with amountMin 0, so the router uses the attacker's ratio. Most of one side stays stranded in GenesisPool (no sweep exists), and the pool is mispriced. The attacker sells native into it and takes most of the funding tokens: 900.6 of 1000 WAVAX in the test, at a cost of 1 WAVAX and 9.001 NAT.",
+   "test_name": "test_A07_seedPriceThenDrainDepositorFunding"
+  },
+  {
+   "run": "rcc1ef3",
+   "claim_id": "A-03",
+   "title": "Bribe and fee rewards of auto-voting (AVM) veNFTs are paid to the AutoVotingEscrow holder contract and are lost",
+   "contract": "Bribe",
+   "functions": [
+    "Bribe.getReward",
+    "GaugeManager.claimBribes"
+   ],
+   "severity": "High",
+   "condition": "Any veNFT that its owner put into auto voting (AutoVotingEscrowManager.enableAutoVoting), with VotingEscrow.avm set to the manager as deployed. Triggered whenever the original owner (or anyone allowed by claimBribes) claims.",
+   "root_cause": "Bribe.getReward resolves the recipient as ve.ownerOf(tokenId) and only remaps when that owner equals `avm` (the AutoVotingEscrowManager read from VotingEscrow at construction). enableAutoVoting transfers the NFT to an AutoVotingEscrow instance, never to the manager, so the remap never fires and rewards are sent to the AutoVotingEscrow contract. AutoVotingEscrow has no ERC20 transfer or sweep function, so the tokens are stuck forever; lastEarn is advanced, so the claim is consumed. (Even if the branch fired, manager.originalOwner is never written: setOriginalOwner is an empty stub.) Affects both external bribes and internal (LP fee) bribes of every AVM lock.",
+   "test_name": "test_A03_avmLockBribesGoToAutoVotingEscrow"
+  },
+  {
+   "run": "r4cb6ce",
+   "claim_id": "A-06",
+   "title": "RewardsDistributor.claim_many (callable by anyone) sends the rebase of expired AVM-held locks to the AutoVotingEscrow contract, unlike claim(), which routes it to the original owner",
+   "contract": "contracts/RewardsDistributor.sol",
+   "functions": [
+    "RewardsDistributor.claim_many",
+    "RewardsDistributor.claim"
+   ],
+   "severity": "Medium",
+   "condition": "A non-permanent lock enrolled in AVM whose end has passed (AVM accepts normal locks, and resetLocks keeps expired locks in the AVM). Any outsider can call claim_many([tokenId]).",
+   "root_cause": "claim() maps the payee through avm.getOriginalOwner when tokenIdToAVMId != 0. Its sibling claim_many transfers straight to ve.ownerOf(tokenId), which is the AutoVotingEscrow, and that contract cannot release ERC20. The rebase is lost.",
+   "test_name": "test_A06_claimManySendsExpiredAVMLockRebaseToEscrow"
+  },
+  {
+   "run": "r4cb6ce",
+   "claim_id": "A-01",
+   "title": "calculate_rebase subtracts smNFT balances that VotingEscrow already burned: rebase understated, and update_period (hence every GaugeManager.distribute*) reverts once total smNFT exceeds liquid BLACK",
+   "contract": "contracts/MinterUpgradeable.sol",
+   "functions": [
+    "MinterUpgradeable.calculate_rebase",
+    "MinterUpgradeable.update_period",
+    "VotingEscrow._deposit_for",
+    "VotingEscrow.updateToSMNFT",
+    "VotingEscrow.merge",
+    "GaugeManager.distributeAll",
+    "GaugeManager.distribute"
+   ],
+   "severity": "High",
+   "condition": "Always for the understatement; the hard revert once cumulative smNFTBalance > (BLACK.totalSupply - BLACK.balanceOf(ve)). Any user can create or convert smNFT locks (create_lock(...,true), increase_unlock_time(...,true), merge into an smNFT, BlackClaims.claimAndStakeReward). No admin action needed.",
+   "root_cause": "VotingEscrow now burns smNFT deposits (_black.burnFrom / _black.burn; the old transfer-to-dEaD is commented out), so they already left totalSupply. calculate_rebase still computes circulatingBlack = (totalSupply + bonus) - (veBalance + smNFTBalance + bonus) = liquid - smNFTBalance, subtracting the burned amount a second time, and uses blackSupply = totalSupply + bonus (missing smNFTBalance). Result: rebase too small; when smNFTBalance > liquid the subtraction underflows and update_period reverts, and every GaugeManager.distribute* calls update_period first.",
+   "test_name": "test_A01_rebaseDoubleSubtractsBurnedSmNFT"
+  },
+  {
+   "run": "rcc1ef3",
+   "claim_id": "A-05",
+   "title": "GenesisPoolManager.setRouter check is inverted: only the zero address can be set",
+   "contract": "GenesisPoolManager",
+   "functions": [
+    "setRouter"
+   ],
+   "severity": "Low",
+   "condition": "Whenever the owner needs to change the router used by genesis launches.",
+   "root_cause": "require(_router == address(0), \"ZA\") instead of != . A valid new router is refused, and the only accepted value (0) makes every later _launchPool -> GenesisPool.launch(router) call revert. Code contradicts its own error code ('ZA' = zero address not allowed).",
+   "test_name": "test_A05_ownerCannotSetNonZeroRouter_onlyZero"
+  },
+  {
+   "run": "r4cb6ce",
+   "claim_id": "A-02",
+   "title": "Bribe.getReward pays the bribe and fee rewards of AVM-enrolled veNFTs to the AutoVotingEscrow contract, where they are stuck forever",
+   "contract": "contracts/Bribes.sol",
+   "functions": [
+    "Bribe.getReward",
+    "GaugeManager.claimBribes",
+    "AutoVotingEscrowManager.enableAutoVoting"
+   ],
+   "severity": "High",
+   "condition": "Any veNFT enrolled in auto-voting (the documented AVM feature) with VotingEscrow.avm set to the AutoVotingEscrowManager as the deploy script deploy-avm.js does. The original owner, using the AVM branch of claimBribes, triggers the loss themselves.",
+   "root_cause": "Bribe.getReward redirects the payout only if ve.ownerOf(tokenId) == avm (the manager address). AutoVotingEscrowManager moves the NFT to a child AutoVotingEscrow contract, so ownerOf never equals avm and _owner stays the AutoVotingEscrow. That contract has no ERC20 withdrawal path. The fallback IAutomatedVotingManager.originalOwner mapping is also never written, because setOriginalOwner has an empty body.",
+   "test_name": "test_A02_bribeRewardsOfAVMLockGoToAVMEscrow"
+  }
+ ]
+}

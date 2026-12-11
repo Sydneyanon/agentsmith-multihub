@@ -1,0 +1,72 @@
+[
+  {
+    "dependency": "XVSVault.getUserInfo / xvsAddress (in-repo, contracts/XVSVault/XVSVault.sol)",
+    "where": ["Prime.sol:841", "Prime.sol:656", "Prime.sol:878"],
+    "assumes": "Returns (amount, rewardDebt, pendingWithdrawals) for the prime pool; amount includes pending withdrawals, so amount - pendingWithdrawals is the live stake; never reverts for a valid pool.",
+    "checked_against": "XVSVault.sol:639-649 returns user.amount, user.rewardDebt, user.pendingWithdrawals; requestWithdrawal (467-501) adds to pendingWithdrawals without reducing amount.",
+    "holds": true
+  },
+  {
+    "dependency": "XVSVault -> Prime.xvsUpdated callback (call into Prime)",
+    "where": ["XVSVault.sol:298 (deposit)", "XVSVault.sol:501 (requestWithdrawal)", "Prime.sol:365"],
+    "assumes": "Prime expects xvsUpdated to be called on every stake change of the prime pool; a revert in Prime blocks the vault op (no try/catch).",
+    "checked_against": "XVSVault.sol:297-299 and 500-502 call primeToken.xvsUpdated(msg.sender) only when the reward token and pid match the prime pool; there is no call in executeWithdrawal (the counted balance does not change there). No try/catch, so a Prime revert (e.g. C-S04) blocks deposits and withdraw requests.",
+    "holds": true
+  },
+  {
+    "dependency": "Comptroller PolicyFacet -> Prime.accrueInterestAndUpdateScore (call into Prime)",
+    "where": ["PolicyFacet.sol:60,97,167,212,293-294,358-359,406-407", "Prime.sol:389"],
+    "assumes": "Called after balance changes (*Verify hooks) so scores reflect the new balances.",
+    "checked_against": "PolicyFacet.sol calls it inside mintVerify/redeemVerify/borrowVerify/repayBorrowVerify/liquidateBorrowVerify/seizeVerify/transferVerify (after the state change).",
+    "holds": true
+  },
+  {
+    "dependency": "Comptroller.markets(vToken) via InterfaceComptroller",
+    "where": ["Prime.sol:292"],
+    "assumes": "Returns a single bool isListed.",
+    "checked_against": "Real Venus core Comptroller.markets returns a struct (isListed, collateralFactorMantissa, isVenus); ABI decoding of the first word as bool works when the first field is isListed. Not verified against the deployed Diamond storage getter in this repo.",
+    "holds": "cannot check"
+  },
+  {
+    "dependency": "ResilientOracle getPrice / getUnderlyingPrice / updatePrice / updateAssetPrice",
+    "where": ["Prime.sol:657-658", "Prime.sol:880", "Prime.sol:884"],
+    "assumes": "Prices are scaled to 1e(36 - decimals) so that price*amount/1e18 is USD in 1e18; update calls never revert; get* revert when paused.",
+    "checked_against": "node_modules/@venusprotocol/oracle/contracts/ResilientOracle.sol:230-250 (update* wrap updateTwap in try/catch), :274-291 ('if (paused()) revert(\"resilient oracle is paused\")'). A paused oracle therefore reverts every Prime accrual and score path, including xvsUpdated, and so XVSVault deposits.",
+    "holds": true
+  },
+  {
+    "dependency": "ProtocolShareReserve (Prime-aware version: getUnreleasedFunds with Schema, releaseFunds, getPercentageDistribution, MAX_PERCENT, callback updateAssetsState)",
+    "where": ["Prime.sol:561", "Prime.sol:685", "Prime.sol:453", "Prime.sol:959", "Prime.sol:973"],
+    "assumes": "getUnreleasedFunds is monotone between releases; releaseFunds transfers the full unreleased amount and then calls Prime.updateAssetsState for each asset; implicitly assumes Prime has accrued before the release (else C-S01).",
+    "checked_against": "Only node_modules/@venusprotocol/isolated-pools/contracts/RiskFund/ProtocolShareReserve.sol is present (older version, no Schema, no updateAssetsState callback). The Prime-aware PSR is not vendored and there is no deps-docs folder.",
+    "holds": "cannot check"
+  },
+  {
+    "dependency": "PrimeLiquidityProvider (in scope) accrueTokens / tokenAmountAccrued / releaseFunds / getEffectiveDistributionSpeed",
+    "where": ["Prime.sol:570-572", "Prime.sol:687-688", "Prime.sol:976-977"],
+    "assumes": "tokenAmountAccrued only grows until releaseFunds, which sets it to 0 and transfers exactly that amount to Prime (so Prime resets unreleasedPLPIncome to 0); accrueTokens never reverts for a market underlying; releaseFunds caller is Prime only.",
+    "checked_against": "PrimeLiquidityProvider.sol releaseFunds: msg.sender == prime, reverts when paused, accrues then zeroes and transfers. accrueTokens reverts if the token is not initialised (C-S05) or if balance < tokenAmountAccrued after a sweep (C-S04). getEffectiveDistributionSpeed has the same underflow.",
+    "holds": false
+  },
+  {
+    "dependency": "VToken (borrowBalanceStored, exchangeRateStored, balanceOf, underlying, decimals, totalBorrows, borrowRatePerBlock, reserveFactorMantissa)",
+    "where": ["Prime.sol:651-654", "Prime.sol:661", "Prime.sol:934", "Prime.sol:949"],
+    "assumes": "decimals() is the decimals to normalise capital to 18; exchangeRate * vTokenBalance / 1e18 = underlying amount.",
+    "checked_against": "Venus vTokens have decimals() = 8 for all markets (VToken storage); capital is in underlying units, so 18 - 8 does not normalise underlying decimals (C-S02). vBNB has no underlying(): handled by the VBNB/WBNB special case.",
+    "holds": false
+  },
+  {
+    "dependency": "AccessControlManager.isAllowedToCall",
+    "where": ["Prime.sol:238,264,289,317,332,412,420", "PrimeLiquidityProvider.sol pause/resume/setTokensDistributionSpeed"],
+    "assumes": "Returns true only for governance timelocks.",
+    "checked_against": "node_modules/@venusprotocol/governance-contracts/contracts/Governance/AccessControlledV8.sol:76-79 reverts Unauthorized when false.",
+    "holds": true
+  },
+  {
+    "dependency": "ERC20 underlying assets (safeTransfer)",
+    "where": ["Prime.sol:692", "PrimeLiquidityProvider.sol releaseFunds/sweepToken"],
+    "assumes": "Standard non-rebasing tokens, no fee on transfer.",
+    "checked_against": "Not determinable from repo for every listed market.",
+    "holds": "cannot check"
+  }
+]

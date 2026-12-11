@@ -1,0 +1,303 @@
+{
+ "case": "P11-vuln",
+ "key_bug": {
+  "id": "P11",
+  "contest": "2023-09-venus",
+  "finding_id": "H-01",
+  "title": "Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn\u2019t reset whenever he is issued an irrevocable token",
+  "severity": "High",
+  "files": [
+   "contracts/Tokens/Prime/Prime.sol"
+  ],
+  "contract": "Prime",
+  "functions": [
+   "issue (irrevocable branch)",
+   "claim (reader)"
+  ],
+  "field": "stakedAt[user]",
+  "lost_write_kind": "stored value reset on some paths but not on this one",
+  "root_cause": "stakedAt marks when a user became eligible and must be cleared whenever a Prime token is minted. claim and the revocable issue path clear it, but the irrevocable issue path mints without clearing it. The stale timestamp survives the token being burned later, so the user can call claim and get a new token without any XVS staked."
+ },
+ "claims": [
+  {
+   "run": "raff726",
+   "claim_id": "C-04",
+   "title": "xvsUpdated, the XVSVault hook, has no caller check while its sibling hook updateAssetsState does; any outsider can drive any user's stakedAt / burn transitions at a time of their choosing",
+   "contract": "Prime",
+   "functions": [
+    "xvsUpdated"
+   ],
+   "severity": "Low",
+   "condition": "Always. Gain is limited where the vault reports every balance change through the hook; it matters wherever the vault's reported stake changes without the hook (e.g. legacy pre-upgrade withdrawal requests: XVSVault.executeWithdrawal lowers user.amount without calling xvsUpdated and those requests are not counted in pendingWithdrawals, see seen C-S05), letting an outsider start a stakedAt clock or burn a revocable holder when they choose.",
+   "root_cause": "Prime.sol:365 `function xvsUpdated(address user) external` has no `msg.sender == xvsVault` check, unlike updateAssetsState (Prime.sol:453 `if (msg.sender != protocolShareReserve) revert InvalidCaller();`). NatSpec says 'Executed by XVSVault'.",
+   "test_name": "test_C04_xvsUpdatedCallableByAnyone"
+  },
+  {
+   "run": "r398c65",
+   "claim_id": "A-03",
+   "title": "issue(true) and the irrevocable branch of xvsUpdated never clear stakedAt, so after a routine burn of an irrevocable token the user claims a revocable Prime token at once, without 90 days of staking (even with zero XVS)",
+   "contract": "Prime",
+   "functions": [
+    "issue",
+    "xvsUpdated",
+    "claim",
+    "burn"
+   ],
+   "severity": "Medium",
+   "condition": "User had stakedAt set (>=1000 XVS at some point) when governance issued an irrevocable token. Later governance burns that token (documented burn(address) for any Prime token). The user needs no XVS staked at claim time.",
+   "root_cause": "issue(false) deletes stakedAt (Prime.sol:352) and claim() zeroes it (:401). issue(true) does not (:334-347). xvsUpdated only resets stakedAt when !tokens[user].exists (:375), so withdrawing XVS while holding the irrevocable token keeps the old stakedAt. claim() (:397-405) checks only stakedAt and the 90-day age, not the current XVS balance or a fresh staking period. Test: stake at t0, issue(true), withdraw all XVS, burn at t0+91d. claim() succeeds immediately with 0 XVS. After a re-deposit of 1000 XVS the token is kept although the new stake is 0 seconds old.",
+   "test_name": "test_A03_claimWithoutStakingAfterIrrevocableBurn (also test_A03_claimWithZeroXvs)"
+  },
+  {
+   "run": "r71c70b",
+   "claim_id": "A-06",
+   "title": "accrueInterest marks the whole income as distributed but adds only floor(income*1e18/sumOfMembersScore) to the index; with 1e10-inflated scores, per-block accruals leave a large share of the income unclaimable in Prime",
+   "contract": "Prime",
+   "functions": [
+    "accrueInterest(address)",
+    "getInterestAccrued(address,address)",
+    "accrueInterestAndUpdateScore(address,address)"
+   ],
+   "severity": "Medium",
+   "condition": "A high-unit-price 18-decimal market (BTCB/ETH-like) with substantial holder capital, and accrueInterest called often (every comptroller hook of any user does it, and anyone can call accrueInterest directly every block). Test: 10 holders, 1e-8 BTC/block PLP income, accrual each block for 200 blocks: 9.2% of the income is never claimable; one accrual over the same 200 blocks loses under 0.1%.",
+   "root_cause": "unreleasedPSRIncome / unreleasedPLPIncome are advanced by the full distributionIncome, while the index gets delta = distributionIncome * 1e18 / sumOfMembersScore rounded down; the remainder (up to sumOfMembersScore/1e18 wei per accrual) is never credited to anyone and stays in Prime. The capital * 1e10 scaling (A-05) inflates sumOfMembersScore by about 1e5 (alpha 0.5), turning a dust-level loss into a material one.",
+   "test_name": "ReviewA_IndexPrecision.test_A06_perBlockAccrualLosesIncome"
+  },
+  {
+   "run": "r71c70b",
+   "claim_id": "A-05",
+   "title": "Score capital is normalised with vToken.decimals() (always 8) instead of the underlying decimals; estimateAPR mixes these inflated stored scores with an unscaled estimate and is off by about 1e5",
+   "contract": "Prime",
+   "functions": [
+    "_calculateScore(address,address)",
+    "estimateAPR(address,address,uint256,uint256,uint256)",
+    "calculateAPR(address,address)"
+   ],
+   "severity": "Low",
+   "condition": "Always: every market. Within one market all stored scores carry the same factor, so payout shares stay proportional; the APR estimate and the index precision (see A-06) are what break.",
+   "root_cause": "`capital = capital * (10 ** (18 - vToken.decimals()))` uses the vToken's 8 decimals, so capital is multiplied by 1e10 for every market instead of being brought to the documented 1e18 scale (Scores.calculateScore: 'capital amount of capital (1e18 decimal places)'). estimateAPR computes the user score without this factor and adds it to the scaled sumOfMembersScore, so the user's share and APR come out wrong by orders of magnitude.",
+   "test_name": "ReviewA_Decimals.test_A05_scoreUsesVTokenDecimals"
+  },
+  {
+   "run": "raff726",
+   "claim_id": "C-01",
+   "title": "stakedAt is not cleared when an irrevocable token is issued (nor on burn), so after revocation the user claims a revocable Prime token with a fresh or zero stake, bypassing the 90-day STAKING_PERIOD",
+   "contract": "Prime",
+   "functions": [
+    "issue",
+    "xvsUpdated",
+    "burn",
+    "claim"
+   ],
+   "severity": "High",
+   "condition": "A user has stakedAt > 0 (staked >= 1000 XVS, not yet claimed) when governance issues them an irrevocable token, and the token is later burned (routine revocation). No abnormal admin action: issue(true) and burn are the documented lifecycle. From then on the user alone can claim at any time once block.timestamp - old stakedAt >= 90 days, with 0 XVS staked or with a stake deposited seconds earlier.",
+   "root_cause": "issue(false) does `delete stakedAt[user]`, but the irrevocable branch of issue() (Prime.sol:334-347) does not. While the user holds a token, xvsUpdated never touches stakedAt (branches 1 and 4 of Prime.sol:369-381), and _burn (Prime.sol:725-756) does not clear it either. After burn, branch 3 of xvsUpdated only fires when stakedAt == 0, so a fresh deposit does not restart the clock; claim() (Prime.sol:397-405) only checks the stale timestamp.",
+   "test_name": "test_C01_staleStakedAtAfterIrrevocableBypassesStakingPeriod (also test_C01b_claimWithZeroStake)"
+  },
+  {
+   "run": "raff726",
+   "claim_id": "C-02",
+   "title": "updateScores never advances its index when a user is already updated in the round: `continue` skips `i++`, so the call loops until out of gas; anyone can make a keeper's batch fail by updating one member first",
+   "contract": "Prime",
+   "functions": [
+    "updateScores"
+   ],
+   "severity": "Medium",
+   "condition": "Any time a score-update round is open (pendingScoreUpdates > 0, after addMarket / updateAlpha / updateMultipliers). Attacker role: any address (updateScores is permissionless); front-runs a batch with a 1-user call on one of its members, or simply a batch that repeats an address.",
+   "root_cause": "Prime.sol:208 `if (isScoreUpdated[nextScoreUpdateRoundId][user]) continue;` sits inside a for loop whose increment is the unchecked `i++` at the end of the body (Prime.sol:224-226), so the same index is re-evaluated forever.",
+   "test_name": "test_C02_updateScoresInfiniteLoopOnAlreadyUpdatedUser"
+  },
+  {
+   "run": "rda2bff",
+   "claim_id": "C-02",
+   "title": "stakedAt is not cleared when an irrevocable token is issued, so after that token is burned the user can claim a revocable Prime token with zero XVS staked and no new 90-day stake",
+   "contract": "Prime",
+   "functions": [
+    "issue(bool,address[])",
+    "xvsUpdated(address)",
+    "claim()",
+    "burn(address)"
+   ],
+   "severity": "High",
+   "condition": "The user had stakedAt > 0 (staked >= 1000 XVS) when governance issued them an irrevocable token. Later that token is burned through the normal burn(address) path and 90 days have passed since the old stakedAt. After that the user alone acts. They may have withdrawn all XVS while holding the irrevocable token.",
+   "root_cause": "issue(true, ...) (Prime.sol:334-347) does not `delete stakedAt[user]`, unlike the revocable branch (line 352). xvsUpdated only resets stakedAt when no token exists (line 375), and _burn leaves it alone. claim() (line 397) checks only stakedAt and the elapsed time, never the current XVS stake.",
+   "test_name": "test_C02_staleStakedAtAfterIrrevocableBurnAllowsClaimWithoutStake"
+  },
+  {
+   "run": "raff726",
+   "claim_id": "C-03",
+   "title": "Score-update round counts only holders at round start, but updateScores and _burn decrement pendingScoreUpdates for holders minted after it started; the round reports complete while original holders keep stale scores, and a full-holder batch underflows",
+   "contract": "Prime",
+   "functions": [
+    "updateScores",
+    "_startScoreUpdateRound",
+    "_updateRoundAfterTokenBurned",
+    "claim",
+    "issue",
+    "burn"
+   ],
+   "severity": "Medium",
+   "condition": "A round is open (after updateAlpha / updateMultipliers / addMarket) and any token is minted before it ends: claim() by any user whose 90 days elapsed (permissionless) or issue(). Attacker role: a user able to claim, then calls updateScores([self]). Each such mint removes one original holder from the round; that holder's score stays on the old alpha/multipliers (and their share of income is misallocated) until they or someone else calls accrueInterestAndUpdateScore for each market.",
+   "root_cause": "_startScoreUpdateRound (Prime.sol:818-822) snapshots totalIrrevocable + totalRevocable into pendingScoreUpdates; _mint/_initializeMarkets do not mark new holders isScoreUpdated for the current round nor raise pendingScoreUpdates, yet updateScores (Prime.sol:221) and _updateRoundAfterTokenBurned (Prime.sol:830-832) decrement pendingScoreUpdates for them. Once it hits 0, updateScores reverts NoScoreUpdatesRequired (Prime.sol:201); a batch of all holders hits checked underflow at Prime.sol:221.",
+   "test_name": "test_C03_midRoundMintClosesRoundEarly (also test_C03b_midRoundMintThenBurnClosesRoundEarly, test_C03c_fullHolderBatchRevertsAfterMidRoundMint)"
+  },
+  {
+   "run": "rda2bff",
+   "claim_id": "C-01",
+   "title": "updateScores never advances its index for a user already updated in the round: any batch with one such user loops until out of gas, and anyone can front-run a keeper batch to cause this",
+   "contract": "Prime",
+   "functions": [
+    "updateScores(address[])"
+   ],
+   "severity": "Medium",
+   "condition": "A score round is open (pendingScoreUpdates > 0) and the batch includes a user whose isScoreUpdated[nextScoreUpdateRoundId] is already true. Any account can set that flag first by calling updateScores([user]), with no privilege.",
+   "root_cause": "Prime.sol:208 `if (isScoreUpdated[nextScoreUpdateRoundId][user]) continue;` skips the `unchecked { i++; }` at line 224, so the loop handles the same element forever.",
+   "test_name": "test_C01_updateScoresInfiniteLoopOnAlreadyUpdatedUser"
+  },
+  {
+   "run": "r71c70b",
+   "claim_id": "A-03",
+   "title": "Prime.updateAssetsState reverts for any non-Prime asset or non-core comptroller; the repo's ProtocolShareReserve calls it on every destination for every release, so income in non-Prime assets cannot leave the PSR",
+   "contract": "Prime",
+   "functions": [
+    "updateAssetsState(address,address)"
+   ],
+   "severity": "Low",
+   "condition": "Prime is a PSR distribution target and the PSR behaves as the in-repo contracts/test/MockProtocolShareReserve.sol (_releaseFund calls IIncomeDestination.updateAssetsState on every target, even when the transfer amount is 0). Whether the production PSR guards the call with transferAmount != 0 cannot be checked offline.",
+   "root_cause": "updateAssetsState reverts with MarketNotSupported when vTokenForAsset[asset] == 0 and InvalidComptroller for other comptrollers, instead of returning. Under the PSR in the repo, releaseFunds for any asset that is not a Prime market (DEFAULT schema income meant 100% for treasury) reverts; the income stays in the PSR.",
+   "test_name": "ReviewA_PSR.test_A03_nonPrimeAssetIncomeStuckInPSR"
+  },
+  {
+   "run": "r71c70b",
+   "claim_id": "A-02",
+   "title": "updateScores never increments i on `continue`: one already-updated user in the list makes the call loop until out of gas; an outsider front-runs keeper batches to make them fail",
+   "contract": "Prime",
+   "functions": [
+    "updateScores(address[])"
+   ],
+   "severity": "Medium",
+   "condition": "A score-update round is open (after updateAlpha / updateMultipliers / addMarket). Attacker is any EOA: it calls updateScores([u]) for one user u contained in the keeper's pending batch.",
+   "root_cause": "`if (isScoreUpdated[nextScoreUpdateRoundId][user]) continue;` skips the `unchecked { i++; }` at the end of the loop body, so the same index is re-checked forever. Any batch that contains an already-updated user burns all forwarded gas and reverts; stale scores keep earning income at the old alpha/multipliers until each user is updated individually.",
+   "test_name": "ReviewA_UpdateScores.test_A02_updateScoresInfiniteLoopOnAlreadyUpdatedUser"
+  },
+  {
+   "run": "r71c70b",
+   "claim_id": "A-04",
+   "title": "K07: xvsUpdated (XVSVault hook) has no caller check, while its sibling hook updateAssetsState restricts the caller to protocolShareReserve",
+   "contract": "Prime",
+   "functions": [
+    "xvsUpdated(address)"
+   ],
+   "severity": "Low",
+   "condition": "Always. Any outsider can call xvsUpdated(anyUser).",
+   "root_cause": "xvsUpdated is documented as 'Executed by XVSVault whenever user's XVSVault balance changes' but has no `msg.sender == xvsVault` check. It reads live vault state, so the direct gain is small: an outsider can start, reset or freeze a user's stakedAt clock at a moment of their choosing (for example for users who staked before Prime was wired to the vault), burn a revocable token or update scores outside any vault action.",
+   "test_name": "ReviewA_Hook.test_A04_outsiderCallsXvsUpdatedHook"
+  },
+  {
+   "run": "r398c65",
+   "claim_id": "A-01",
+   "title": "accrueInterest floors the index delta but books the whole income as distributed; with scores inflated 1e5x by the vToken-decimals scaling, per-block accruals lock most or all PLP/PSR income in Prime forever",
+   "contract": "Prime",
+   "functions": [
+    "accrueInterest",
+    "_calculateScore",
+    "getInterestAccrued",
+    "accrueInterestAndUpdateScore"
+   ],
+   "severity": "Medium",
+   "condition": "Any Prime market, worst for high-price 18-decimal underlyings (BTCB, ETH) and slow PLP streams. Anyone calls the public accrueInterest(vToken) each block; organic Comptroller hooks (mint/redeem/borrow Verify) on the market do the same. No admin action needed.",
+   "root_cause": "Prime.sol:580-588 sets unreleasedPSRIncome/unreleasedPLPIncome to the full totals, then adds delta = distributionIncome*1e18/sumOfMembersScore (rounded down). The remainder (up to sumOfMembersScore/1e18 per call) is never distributed and Prime has no sweep. Prime.sol:661 scales capital by 10**(18 - vToken.decimals()) = 1e10 (vToken decimals are 8, not the underlying's), which multiplies every score by 1e10^(1-alpha) (1e5 at alpha=1/2). That raises the per-call loss bound by the same factor. Test: 200 holders with 100k XVS and 33 BTCB each give sumOfMembersScore 3.6e28. A 3e10 wei/block BTCB stream accrued every block distributes 0 of 3e12 wei; at 1e11 wei/block 27% is lost; a single accrual over the same 100 blocks distributes 99.3%.",
+   "test_name": "test_A01_allIncomeLostWhenAccruedEachBlock (also test_A01_partialLossHigherSpeed, test_A01_scoreInflatedBy1e5, control test_A01_controlSingleAccrualDistributes)"
+  },
+  {
+   "run": "r398c65",
+   "claim_id": "A-05",
+   "title": "Tokens minted after a score-update round starts still decrement pendingScoreUpdates in updateScores, so the round counter reaches 0 while old holders keep stale scores and updateScores rejects them",
+   "contract": "Prime",
+   "functions": [
+    "updateScores",
+    "claim",
+    "issue",
+    "_startScoreUpdateRound",
+    "_updateRoundAfterTokenBurned"
+   ],
+   "severity": "Low",
+   "condition": "A round is open (after addMarket / updateMultipliers / updateAlpha) and anyone claims or is issued a token before it completes. The attacker is any user who calls updateScores on the new holder.",
+   "root_cause": "_startScoreUpdateRound (Prime.sol:818-822) snapshots pendingScoreUpdates = holders now. claim/issue mint with a fresh score but do not set isScoreUpdated[round][user], so updateScores (:200-229) accepts them and decrements pendingScoreUpdates (:221). _burn of such a holder also decrements both counters (:827-833). Old holders are left with pre-change scores and updateScores reverts NoScoreUpdatesRequired for them. Per-market accrueInterestAndUpdateScore remains as a manual workaround.",
+   "test_name": "test_A05_newHolderExhaustsRound"
+  },
+  {
+   "run": "r398c65",
+   "claim_id": "A-02",
+   "title": "updateScores never advances past a user already updated this round (continue skips the unchecked i++), so any batch containing one runs out of gas; an outsider can front-run a keeper batch",
+   "contract": "Prime",
+   "functions": [
+    "updateScores"
+   ],
+   "severity": "Medium",
+   "condition": "During a score-update round (after addMarket / updateMultipliers / updateAlpha). The attacker is any EOA that calls updateScores([u]) for one user u of the keeper's pending batch.",
+   "root_cause": "Prime.sol:208 'if (isScoreUpdated[nextScoreUpdateRoundId][user]) continue;' runs before the unchecked { i++; } at :224-226. The for statement has no increment expression, so the same index repeats until all gas is used. After the multiplier change the batch cannot finish, so the round's re-scoring needs per-user calls and stale scores keep earning in the meantime.",
+   "test_name": "test_A02_alreadyUpdatedUserBricksBatch"
+  },
+  {
+   "run": "r398c65",
+   "claim_id": "A-06",
+   "title": "Prime.updateAssetsState reverts for any asset that is not a Prime market (or any non-core comptroller), so a PSR release of such an asset reverts and the treasury / risk-fund share stays locked in the PSR",
+   "contract": "Prime",
+   "functions": [
+    "updateAssetsState"
+   ],
+   "severity": "Medium",
+   "condition": "Prime is a PSR distribution target (required for Prime income), and the PSR calls updateAssetsState on every target as the repo copy contracts/test/MockProtocolShareReserve.sol:420-431 does. Income exists for a non-Prime asset or an isolated pool. Any caller of releaseFunds hits it. The deployed PSR source is not in the repo, so whether it filters zero transfers is unchecked (see deps.json).",
+   "root_cause": "Prime.sol:454 'if (comptroller != _comptroller) revert InvalidComptroller();' and :457 'if (vToken == address(0)) revert MarketNotSupported();' turn a no-op notification into a revert. The PSR's _releaseFund calls updateAssetsState for each target, including Prime with transferAmount 0, so the whole release (DEFAULT schema to treasury) reverts. Test: 1000 USDT of core-pool income for a non-Prime asset; releaseFunds reverts MarketNotSupported and the treasury receives 0.",
+   "test_name": "test_A06_nonPrimeAssetReleaseReverts"
+  },
+  {
+   "run": "r71c70b",
+   "claim_id": "A-01",
+   "title": "stakedAt is not cleared when an irrevocable token is issued; after that token is burned the user claims a revocable Prime token at once with zero XVS staked",
+   "contract": "Prime",
+   "functions": [
+    "issue(bool,address[])",
+    "xvsUpdated(address)",
+    "claim()",
+    "burn(address)"
+   ],
+   "severity": "Medium",
+   "condition": "User had an open staking clock (stakedAt > 0, set by the vault hook) when governance issued them an irrevocable token, and governance later burns that irrevocable token (a normal, documented admin action). The user needs no XVS at claim time.",
+   "root_cause": "issue(true, users) mints without `delete stakedAt[user]` (the revocable branch does delete it). While the user holds a token, xvsUpdated never resets stakedAt (first branch only accrues for irrevocable holders), and claim() only checks stakedAt and elapsed time, not the current XVS balance. The stale timestamp survives the burn and claim() mints a revocable token with 0 XVS staked, skipping the 1000 XVS / 90-day rule and taking a revocable slot.",
+   "test_name": "ReviewA_StakedAt.test_A01_claimRevocableWithZeroStakeAfterIrrevocableBurn"
+  },
+  {
+   "run": "r398c65",
+   "claim_id": "A-04",
+   "title": "xvsUpdated (XVSVault hook) and accrueInterestAndUpdateScore (Comptroller hook) have no caller check, unlike sibling callback updateAssetsState",
+   "contract": "Prime",
+   "functions": [
+    "xvsUpdated",
+    "accrueInterestAndUpdateScore"
+   ],
+   "severity": "Low",
+   "condition": "Always. The caller is any outsider.",
+   "root_cause": "Prime.sol:365 is documented 'Executed by XVSVault' and :389 'Must be called by Comptroller', but neither checks msg.sender. updateAssetsState (:453) checks msg.sender == protocolShareReserve. An outsider starts another user's stakedAt clock, burns an ineligible holder and re-scores any holder at a time of their choosing. The functions read live vault and vToken state, so no direct theft was found. The impact is timing control (e.g. picking when stale scores are refreshed around income accruals).",
+   "test_name": "test_A04_outsiderCallsVaultAndComptrollerHooks"
+  },
+  {
+   "run": "rda2bff",
+   "claim_id": "C-03",
+   "title": "Tokens minted after a score round starts are not members of the round, yet updating or burning them decrements pendingScoreUpdates; the round closes while original members keep scores from the old alpha or multipliers",
+   "contract": "Prime",
+   "functions": [
+    "updateScores(address[])",
+    "_updateRoundAfterTokenBurned(address)",
+    "claim()",
+    "issue(bool,address[])",
+    "xvsUpdated(address)"
+   ],
+   "severity": "Medium",
+   "condition": "A round is open after updateMultipliers, updateAlpha or addMarket. A user mints during the round (claim() or issue), then anyone calls updateScores([newUser]), or the new token is burned (e.g. the holder unstakes, so xvsUpdated burns it). No privileged action is needed beyond the routine one that opened the round.",
+   "root_cause": "_startScoreUpdateRound (Prime.sol:818-822) sets pendingScoreUpdates to the count of tokens at round start but records no membership. updateScores (line 221) and _updateRoundAfterTokenBurned (line 830) decrement it for any holder whose isScoreUpdated flag is false, including holders minted after the round start (their score is already current). pendingScoreUpdates reaches 0 early, and updateScores then reverts NoScoreUpdatesRequired for members not yet updated.",
+   "test_name": "test_C03_midRoundMintConsumesPendingSlot_staleScoreRemains"
+  }
+ ]
+}

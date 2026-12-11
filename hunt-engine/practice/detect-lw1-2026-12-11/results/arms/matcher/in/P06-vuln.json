@@ -1,0 +1,610 @@
+{
+ "case": "P06-vuln",
+ "key_bug": {
+  "id": "P06",
+  "contest": "2022-11-stakehouse",
+  "finding_id": "H-04",
+  "title": "Unstaking does not update the mapping sETHUserClaimForKnot",
+  "severity": "High",
+  "files": [
+   "contracts/syndicate/Syndicate.sol"
+  ],
+  "contract": "Syndicate",
+  "functions": [
+   "unstake",
+   "_claimAsStaker",
+   "calculateUnclaimedFreeFloatingETHShare (reader)"
+  ],
+  "field": "sETHUserClaimForKnot[_blsPubKey][user]",
+  "lost_write_kind": "stored value not updated on one path (stale debt baseline)",
+  "root_cause": "sETHUserClaimForKnot is the per-user claimed baseline that must equal accumulatedPerShare times the current staked balance. unstake first settles via _claimAsStaker (which sets the baseline from the old balance) and then lowers sETHStakedBalanceForKnot, but never recomputes the baseline. Later claim math subtracts a baseline sized for the larger balance, so the user under-claims or the subtraction underflows."
+ },
+ "claims": [
+  {
+   "run": "r1be2bc",
+   "claim_id": "A-06",
+   "title": "StakingFundsVault counts all ETH it holds (including deposits for not-yet-staked keys) as rewards: minted-knot LPs can claim other depositors' principal, and staking the next key bricks reward accounting (underflow)",
+   "contract": "contracts/liquid-staking/StakingFundsVault.sol",
+   "functions": [
+    "depositETHForStaking",
+    "batchDepositETHForStaking",
+    "updateAccumulatedETHPerLP",
+    "claimRewards",
+    "withdrawETH",
+    "burnLPForETH",
+    "totalRewardsReceived"
+   ],
+   "severity": "High",
+   "condition": "At least one knot of the network has minted derivatives (totalShares > 0) and a depositor funds another key in the same vault. Attacker role: any LP of a minted knot.",
+   "root_cause": "SyndicateRewardsProcessor.totalRewardsReceived = address(this).balance + totalClaimed (not overridden in StakingFundsVault), and depositETHForStaking calls updateAccumulatedETHPerLP after msg.value is in the balance (lines 120-123). Principal is thus distributed per share; when the manager later pulls 4 ETH (withdrawETH) or a depositor burns LP, balance + totalClaimed < totalETHSeen and `received - totalETHSeen` underflows in every reward path.",
+   "test_name": "test_A06_depositForOtherKnotStolenAsRewards"
+  },
+  {
+   "run": "rbe5b44",
+   "claim_id": "C-05",
+   "title": "DAO can never whitelist a node runner: updateNodeRunnerWhitelistStatus always reverts, so once whitelisting is enabled no node runner can ever register",
+   "contract": "LiquidStakingManager",
+   "functions": [
+    "updateNodeRunnerWhitelistStatus",
+    "registerBLSPublicKeys",
+    "_isNodeRunnerValid"
+   ],
+   "severity": "Medium",
+   "condition": "Always for the whitelist update. The registration lock-out applies while the network uses the documented whitelisting mode (enableWhitelisting = true).",
+   "root_cause": "LiquidStakingManager.sol:280 compares the stored value with itself: require(isNodeRunnerWhitelisted[_nodeRunner] != isNodeRunnerWhitelisted[_nodeRunner], ...). This is always false, so the setter always reverts. The NatSpec says the DAO can enable or disable whitelisting of a node runner.",
+   "test_name": "test_C05_whitelistStatusUpdateAlwaysReverts"
+  },
+  {
+   "run": "rf6f01f",
+   "claim_id": "A-01",
+   "title": "Anyone can drain all idle ETH from both giant pools by passing a fake vault that reports a genuine liquid staking manager",
+   "contract": "GiantMevAndFeesPool, GiantSavETHVaultPool",
+   "functions": [
+    "GiantMevAndFeesPool.batchDepositETHForStaking",
+    "GiantSavETHVaultPool.batchDepositETHForStaking"
+   ],
+   "severity": "High",
+   "condition": "Always, while the pool holds idle ETH. The attacker needs no role and no giant LP.",
+   "root_cause": "The only check on the target vault is factory.isLiquidStakingManager(vault.liquidStakingNetworkManager()/liquidStakingManager()), a value the vault itself reports. The function is permissionless and sends idleETH with {value: _ETHTransactionAmounts[i]} to the caller-chosen address (GiantMevAndFeesPool.sol:40-51, GiantSavETHVaultPool.sol:46-58).",
+   "test_name": "testA01_fakeVaultDrainsGiantPools"
+  },
+  {
+   "run": "rbe5b44",
+   "claim_id": "C-02",
+   "title": "StakingFundsVault books unstaked LP deposits as rewards once any knot has minted: LPs of minted knots take new depositors' principal, and after the next stake the vault underflows and is bricked",
+   "contract": "StakingFundsVault",
+   "functions": [
+    "depositETHForStaking",
+    "batchDepositETHForStaking",
+    "updateAccumulatedETHPerLP",
+    "claimRewards",
+    "burnLPForETH",
+    "withdrawETH"
+   ],
+   "severity": "High",
+   "condition": "After at least one knot of the network has minted derivatives (totalShares > 0) and while any other knot is still being funded, i.e. the normal steady state of a network with more than one validator.",
+   "root_cause": "totalRewardsReceived() = address(this).balance + totalClaimed (SyndicateRewardsProcessor.sol:250) counts every ETH in the vault, including LP deposits for knots not yet staked. depositETHForStaking calls updateAccumulatedETHPerLP after msg.value is in the balance, so the deposit raises accumulatedETHPerLPShare for the minted knots' LPs. They can claim it (theft). If they do not, the stake moves 4 ETH out via withdrawETH without touching totalETHSeen; the balance then falls below totalETHSeen and received - totalETHSeen underflows in every later updateAccumulatedETHPerLP, which bricks deposits, burns, claims and LP transfers.",
+   "test_name": "test_C02_depositAfterFirstMintIsDistributedAsRewards"
+  },
+  {
+   "run": "rf6f01f",
+   "claim_id": "A-02",
+   "title": "SyndicateRewardsProcessor sets claimed = due instead of the cumulative entitlement, so LP holders can claim the same rewards repeatedly and drain the vault and the giant MEV pool",
+   "contract": "SyndicateRewardsProcessor (StakingFundsVault, GiantMevAndFeesPool)",
+   "functions": [
+    "SyndicateRewardsProcessor._distributeETHRewardsToUserForToken",
+    "StakingFundsVault.claimRewards",
+    "GiantMevAndFeesPool.claimRewards"
+   ],
+   "severity": "High",
+   "condition": "Once rewards have arrived in at least two rounds, or once a holder's claimed was set non-zero by a deposit or transfer. The attacker is any LP holder; for the staking funds vault only the 30-minute last-transfer delay applies, and repeated claims don't reset it.",
+   "root_cause": "SyndicateRewardsProcessor.sol:63 `claimed[_user][_token] = due;` stores the latest payment, not the total entitlement (accumulatedETHPerLPShare * balance / PRECISION). The next call computes due = entitlement - lastPayment > 0 even with no new rewards, so holders get paid alternately X and Y with no end.",
+   "test_name": "testA02_vaultRepeatedClaimDrains"
+  },
+  {
+   "run": "r1be2bc",
+   "claim_id": "A-04",
+   "title": "GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool returns principal without restoring idleETH, so the principal is booked as rewards and paid out, leaving giant LP under-backed",
+   "contract": "contracts/liquid-staking/GiantMevAndFeesPool.sol",
+   "functions": [
+    "bringUnusedETHBackIntoGiantPool",
+    "totalRewardsReceived",
+    "updateAccumulatedETHPerLP"
+   ],
+   "severity": "High",
+   "condition": "Giant pool ETH was deployed to a staking funds vault for a key that is still INITIALS_REGISTERED; after 30 minutes anyone calls bringUnusedETHBackIntoGiantPool.",
+   "root_cause": "bringUnusedETHBackIntoGiantPool (lines 126-138) receives ETH from StakingFundsVault.burnLPForETH but never does idleETH += amount; totalRewardsReceived = balance + totalClaimed - idleETH (line 177) therefore counts the returned principal as rewards.",
+   "test_name": "test_A04_bringBackPrincipalBecomesRewards"
+  },
+  {
+   "run": "rf6f01f",
+   "claim_id": "A-06",
+   "title": "rotateLPTokens caps the destination at 24 ether even in StakingFundsVault (4 ether per validator): anyone can push a fully funded knot over 4 ETH and block its staking",
+   "contract": "ETHPoolLPFactory (StakingFundsVault)",
+   "functions": [
+    "ETHPoolLPFactory.rotateLPTokens",
+    "ETHPoolLPFactory.batchRotateLPTokens",
+    "LiquidStakingManager._assertEtherIsReadyForValidatorStaking"
+   ],
+   "severity": "Medium",
+   "condition": "Any holder of at least 0.001 ETH of staking funds LP on any INITIALS_REGISTERED knot, after the 30-minute freshness delay. The giant pools' batchRotateLPTokens can do the same for any 0.5 gLP holder.",
+   "root_cause": "ETHPoolLPFactory.sol:83 `require(_amount + _newLPToken.totalSupply() <= 24 ether)` hardcodes the savETH limit instead of maxStakingAmountPerValidator (4 ether in StakingFundsVault). LiquidStakingManager._assertEtherIsReadyForValidatorStaking requires stakingFundsLP.totalSupply() == 4 ether exactly, so the knot cannot be staked.",
+   "test_name": "testA06_rotationOverfundsStakingFundsKnot"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-07",
+   "title": "rotateLPTokens caps the new knot at 24 ether even in StakingFundsVault (max 4 ether), so a knot can be pushed above 4 ether and can no longer be staked",
+   "contract": "ETHPoolLPFactory (StakingFundsVault)",
+   "functions": [
+    "ETHPoolLPFactory.rotateLPTokens",
+    "LiquidStakingManager._assertEtherIsReadyForValidatorStaking",
+    "LiquidStakingManager.stake"
+   ],
+   "severity": "Medium",
+   "condition": "Any staking-funds LP holder of another INITIALS_REGISTERED knot (from 0.001 ether) rotates into a full knot.",
+   "root_cause": "rotateLPTokens checks _amount + newToken.totalSupply() <= 24 ether instead of maxStakingAmountPerValidator; stake requires stakingFundsLP.totalSupply() == 4 ether exactly.",
+   "test_name": "test_C07_rotateOverfillsStakingFundsKnot"
+  },
+  {
+   "run": "rf6f01f",
+   "claim_id": "A-05",
+   "title": "Bringing unused ETH back to the giant pools is broken: GiantSavETHVaultPool cannot receive ETH, and GiantMevAndFeesPool does not restore idleETH so returned principal is paid out as rewards",
+   "contract": "GiantSavETHVaultPool, GiantMevAndFeesPool",
+   "functions": [
+    "GiantSavETHVaultPool.bringUnusedETHBackIntoGiantPool",
+    "GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool",
+    "GiantMevAndFeesPool.totalRewardsReceived"
+   ],
+   "severity": "Medium",
+   "condition": "Whenever giant pool ETH was deployed to a knot that never gets staked (the case the function exists for). Permissionless trigger.",
+   "root_cause": "GiantSavETHVaultPool (and GiantPoolBase) has no receive()/fallback, so SavETHVault.burnLPToken's ETH call back to the pool fails ('Transfer failed'). Neither pool's bringUnusedETHBackIntoGiantPool adds the returned amount to idleETH. In GiantMevAndFeesPool totalRewardsReceived() = balance + totalClaimed - idleETH, so the returned principal is distributed as rewards while the giant LP it backed stays outstanding. A later batchDepositETHForStaking underflows on idleETH.",
+   "test_name": "testA05_giantSavETHCannotBringUnusedETHBack"
+  },
+  {
+   "run": "r1be2bc",
+   "claim_id": "A-05",
+   "title": "GiantSavETHVaultPool cannot receive ETH, so bringUnusedETHBackIntoGiantPool always reverts and unused ETH cannot be brought back",
+   "contract": "contracts/liquid-staking/GiantSavETHVaultPool.sol",
+   "functions": [
+    "bringUnusedETHBackIntoGiantPool"
+   ],
+   "severity": "Medium",
+   "condition": "Always: SavETHVault.burnLPToken sends ETH to msg.sender (the giant pool) with call; the pool has no receive/fallback. Also, even with receive(), idleETH would not be increased (same accounting gap as A-04).",
+   "root_cause": "GiantSavETHVaultPool / GiantPoolBase define no receive() or payable fallback; SavETHVault.sol:189-190 requires the ETH transfer to succeed.",
+   "test_name": "test_A05_giantSavETHPoolCannotReceiveUnusedETH"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-02",
+   "title": "_distributeETHRewardsToUserForToken sets claimed = due instead of adding it, so repeating claimRewards pays the same rewards again until the vault is empty",
+   "contract": "SyndicateRewardsProcessor (StakingFundsVault, GiantMevAndFeesPool)",
+   "functions": [
+    "SyndicateRewardsProcessor._distributeETHRewardsToUserForToken",
+    "StakingFundsVault.claimRewards"
+   ],
+   "severity": "High",
+   "condition": "User whose claimed[user][token] baseline is non-zero (received LP by transfer after rewards accrued, or deposited after accrual) and rewards have accrued since; any LP holder can set this up by moving LP between own addresses.",
+   "root_cause": "claimed[_user][_token] = due; overwrites the debt with the last payout. Next call computes acc*bal - lastDue which is the old baseline again, paid repeatedly.",
+   "test_name": "test_C02_repeatClaimsDrainVault"
+  },
+  {
+   "run": "r1be2bc",
+   "claim_id": "A-07",
+   "title": "Syndicate.stake overwrites sETHUserClaimForKnot with only the newly staked amount, so a staker can re-claim rewards already paid (taking the collateralized owners' / other stakers' ETH)",
+   "contract": "contracts/syndicate/Syndicate.sol",
+   "functions": [
+    "stake",
+    "claimAsStaker",
+    "calculateUnclaimedFreeFloatingETHShare"
+   ],
+   "severity": "High",
+   "condition": "Staker already has stake on a knot and has claimed (or has accrued) rewards; staker stakes any additional amount >= 1 gwei on the same knot (knot not full).",
+   "root_cause": "Syndicate.sol:228 `sETHUserClaimForKnot[_blsPubKey][_onBehalfOf] = (_sETHAmount * accumulatedETHPerFreeFloatingShare) / PRECISION;` uses the new amount instead of the full new balance, resetting the claim debt.",
+   "test_name": "test_A07_restakeOverwritesClaimDoubleClaim"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-09",
+   "title": "Syndicate.unstake does not rebase sETHUserClaimForKnot, so after a partial unstake the remaining stake cannot be unstaked or claimed (underflow) until the accumulator catches up",
+   "contract": "Syndicate",
+   "functions": [
+    "Syndicate.unstake",
+    "Syndicate._claimAsStaker",
+    "Syndicate.calculateUnclaimedFreeFloatingETHShare"
+   ],
+   "severity": "Medium",
+   "condition": "Any staker who unstakes part of a position after rewards accrued; also the StakingFundsVault if the DAO ever partially unstakes for rage quit.",
+   "root_cause": "_claimAsStaker sets the debt from the pre-unstake balance; unstake then lowers sETHStakedBalanceForKnot without lowering the debt, so accumulated*newBalance - debt underflows in later calls (unstake calls _claimAsStaker first).",
+   "test_name": "test_C09_partialUnstakeLocksRemainder"
+  },
+  {
+   "run": "rbe5b44",
+   "claim_id": "C-06",
+   "title": "GiantSavETHVaultPool has no receive function: bringUnusedETHBackIntoGiantPool always reverts, so giant ETH deployed to a knot that never stakes cannot come back",
+   "contract": "GiantSavETHVaultPool",
+   "functions": [
+    "bringUnusedETHBackIntoGiantPool"
+   ],
+   "severity": "Medium",
+   "condition": "Whenever giant pool ETH was deployed to a savETH vault knot that does not stake (for example the node runner withdrew or was banned).",
+   "root_cause": "SavETHVault.burnLPToken returns ETH to msg.sender with a plain call (SavETHVault.sol:189). Neither GiantSavETHVaultPool nor GiantPoolBase defines receive/fallback, so the call fails with 'Transfer failed'. Separately, idleETH is never increased on return.",
+   "test_name": "test_C06_giantSavETHCannotBringBackUnusedETH"
+  },
+  {
+   "run": "rbe5b44",
+   "claim_id": "C-09",
+   "title": "_distributeETHRewardsToUserForToken overwrites claimed with the last payout (claimed = due), so a holder with a non-zero checkpoint can claim the same amount again and again",
+   "contract": "SyndicateRewardsProcessor (GiantMevAndFeesPool, StakingFundsVault)",
+   "functions": [
+    "_distributeETHRewardsToUserForToken",
+    "GiantMevAndFeesPool.claimRewards",
+    "StakingFundsVault.claimRewards"
+   ],
+   "severity": "High",
+   "condition": "Any holder whose claimed checkpoint is non-zero (anyone who deposited after rewards accrued, or received a transfer) once new rewards arrive.",
+   "root_cause": "SyndicateRewardsProcessor.sol:220 writes claimed[_user][_token] = due instead of claimed + due (or acc*balance/PRECISION). After the first claim, claimed is smaller than acc*balance, so each further call pays the difference again until the contract, including idle principal, is drained.",
+   "test_name": "test_C09_repeatedClaimsDrainGiantMevPool"
+  },
+  {
+   "run": "r1be2bc",
+   "claim_id": "A-02",
+   "title": "SyndicateRewardsProcessor sets claimed[user] = due instead of adding it, so a holder can re-claim the same amount repeatedly and drain other LPs' rewards and idle principal",
+   "contract": "contracts/liquid-staking/SyndicateRewardsProcessor.sol",
+   "functions": [
+    "_distributeETHRewardsToUserForToken",
+    "GiantMevAndFeesPool.beforeTokenTransfer",
+    "GiantMevAndFeesPool.claimRewards",
+    "StakingFundsVault.claimRewards"
+   ],
+   "severity": "High",
+   "condition": "After at least two reward rounds with a claim in between (any LP holder; trigger with a zero-amount giant LP transfer or claimRewards). Affects GiantMevAndFeesPool and StakingFundsVault, which both inherit the processor.",
+   "root_cause": "SyndicateRewardsProcessor.sol:63 `claimed[_user][_token] = due;` overwrites the cumulative claimed amount with the last payment; after the second round claimed < accumulated*balance so the same `due` is payable on every subsequent call.",
+   "test_name": "test_A02_repeatClaimDrainsOtherLPsAndIdleETH"
+  },
+  {
+   "run": "rbe5b44",
+   "claim_id": "C-10",
+   "title": "Giant pools trust the manager address reported by a caller-supplied vault: anyone can send all idle giant-pool ETH to a fake vault",
+   "contract": "GiantSavETHVaultPool / GiantMevAndFeesPool",
+   "functions": [
+    "GiantSavETHVaultPool.batchDepositETHForStaking",
+    "GiantMevAndFeesPool.batchDepositETHForStaking"
+   ],
+   "severity": "High",
+   "condition": "Whenever the giant pool holds idle ETH (always after any deposit). Permissionless caller.",
+   "root_cause": "The allowlist check is liquidStakingDerivativeFactory.isLiquidStakingManager(address(vault.liquidStakingManager())) (GiantSavETHVaultPool.sol:50, GiantMevAndFeesPool.sol:37). It asks the untrusted vault address which manager it belongs to, so a contract returning any real manager address passes. The pool then sends _ETHTransactionAmounts to it via batchDepositETHForStaking{value:}. Nothing checks that the vault is the manager's savETHVault/stakingFundsVault.",
+   "test_name": "test_C10_fakeVaultDrainsGiantPoolIdleETH"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-10",
+   "title": "A knot de-registered while accumulatedETHPerFreeFloatingShare is still 0 keeps earning at the live rate after its shares left totalFreeFloatingShares, draining other holders",
+   "contract": "Syndicate",
+   "functions": [
+    "Syndicate._deRegisterKnot",
+    "Syndicate._getCorrectAccumulatedETHPerFreeFloatingShareForBLSPublicKey",
+    "Syndicate.updateCollateralizedSlotOwnersAccruedETH"
+   ],
+   "severity": "Medium",
+   "condition": "Knot leaves (isActive false) and is de-registered, by anyone via updateCollateralizedSlotOwnersAccruedETH or by the owner, before the first free-floating accrual (accumulator still 0).",
+   "root_cause": "The snapshot lastAccumulatedETHPerFreeFloatingShare[key] = 0 is indistinguishable from 'no snapshot' because the getter uses '> 0 ? snapshot : live'.",
+   "test_name": "test_C10_zeroSnapshotKnotKeepsEarning"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-01",
+   "title": "StakingFundsVault counts in-flight LP deposits for unstaked knots as syndicate rewards: minted-knot LPs take them, and staking the knot afterwards bricks reward accounting",
+   "contract": "StakingFundsVault / SyndicateRewardsProcessor",
+   "functions": [
+    "SyndicateRewardsProcessor.totalRewardsReceived",
+    "SyndicateRewardsProcessor._updateAccumulatedETHPerLP",
+    "StakingFundsVault.updateAccumulatedETHPerLP",
+    "StakingFundsVault.claimRewards",
+    "StakingFundsVault.depositETHForStaking",
+    "StakingFundsVault.withdrawETH"
+   ],
+   "severity": "High",
+   "condition": "At least one knot has minted derivatives (totalShares > 0) while another knot in the same LSDN has staking-funds deposits that are not yet staked. Attacker is any LP of a minted knot (or anyone, for the DoS variant).",
+   "root_cause": "totalRewardsReceived() = address(this).balance + totalClaimed, but the vault balance also holds the 4 ETH per knot deposited for staking. Those deposits are spread into accumulatedETHPerLPShare over totalShares and paid as rewards. If instead the accumulator was poked before the knot is staked, withdrawETH sends 4 ETH out, received < totalETHSeen and every later _updateAccumulatedETHPerLP underflows (claims, deposits, LP transfers revert).",
+   "test_name": "test_C01_pendingDepositPaidOutAsRewards, test_C01_stakingInFlightDepositBricksRewards"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-13",
+   "title": "Once a knot reaches lifecycle EXITED, rewards already credited to its staking-funds LPs can never be claimed",
+   "contract": "StakingFundsVault",
+   "functions": [
+    "StakingFundsVault.claimRewards",
+    "StakingFundsVault.previewAccumulatedETH",
+    "StakingFundsVault.beforeTokenTransfer"
+   ],
+   "severity": "Medium",
+   "condition": "Knot exits (rage quit / voluntary withdrawal moves Stakehouse status to EXITED) while its LPs have unclaimed rewards in the vault.",
+   "root_cause": "claimRewards requires blsPublicKeyToLifecycleStatus == TOKENS_MINTED; the hook also distributes only in TOKENS_MINTED. The Stakehouse enum has a later state EXITED (IDataStructures.sol:41) that the code never handles.",
+   "test_name": "test_C13_exitedKnotRewardsLocked"
+  },
+  {
+   "run": "rbe5b44",
+   "claim_id": "C-07",
+   "title": "GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool does not restore idleETH: returned principal is paid out as rewards to all giant LP holders and cannot be withdrawn",
+   "contract": "GiantMevAndFeesPool",
+   "functions": [
+    "bringUnusedETHBackIntoGiantPool",
+    "totalRewardsReceived",
+    "claimRewards"
+   ],
+   "severity": "High",
+   "condition": "After giant pool ETH was deployed to a staking funds vault knot that is not staked and anyone calls bringUnusedETHBackIntoGiantPool (permissionless).",
+   "root_cause": "batchDepositETHForStaking lowers idleETH when ETH leaves. The return path (burnLPTokensForETH into receive()) never adds it back. totalRewardsReceived() = balance + totalClaimed - idleETH then counts the returned principal as rewards, which any giant LP holder, including later depositors, can claim pro rata.",
+   "test_name": "test_C07_returnedPrincipalPaidOutAsRewards"
+  },
+  {
+   "run": "rf6f01f",
+   "claim_id": "A-03",
+   "title": "StakingFundsVault counts depositor principal (unstaked ETH) as rewards: LPs of minted knots can take new depositors' ETH, and the vault's reward accounting reverts once principal leaves for staking",
+   "contract": "StakingFundsVault",
+   "functions": [
+    "StakingFundsVault.updateAccumulatedETHPerLP",
+    "SyndicateRewardsProcessor.totalRewardsReceived",
+    "StakingFundsVault.depositETHForStaking",
+    "StakingFundsVault.claimRewards",
+    "StakingFundsVault.burnLPForETH",
+    "StakingFundsVault.withdrawETH"
+   ],
+   "severity": "High",
+   "condition": "Once at least one knot of the network has minted derivatives (totalShares > 0) and anyone deposits ETH for another knot that is still INITIALS_REGISTERED. Attacker: any LP holder of a minted knot. The bricking needs no attacker, only the normal flow of staking a second knot.",
+   "root_cause": "totalRewardsReceived() = address(this).balance + totalClaimed (SyndicateRewardsProcessor.sol:94) is not overridden in StakingFundsVault, yet the vault also holds unstaked deposits. depositETHForStaking/batchDepositETHForStaking call updateAccumulatedETHPerLP after msg.value is credited (StakingFundsVault.sol:75,123), so the principal is spread over totalShares of minted knots. When principal later leaves (withdrawETH for staking, or burnLPForETH), balance + totalClaimed < totalETHSeen and `received - totalETHSeen` underflows (SyndicateRewardsProcessor.sol:79).",
+   "test_name": "testA03_newDepositsPaidOutAsRewards"
+  },
+  {
+   "run": "rbe5b44",
+   "claim_id": "C-01",
+   "title": "GiantMevAndFeesPool giant LP can never be burnt: withdrawETH and withdrawLPTokens always revert, depositors' ETH and vault LP are locked",
+   "contract": "GiantMevAndFeesPool",
+   "functions": [
+    "withdrawETH",
+    "withdrawLPTokens",
+    "beforeTokenTransfer"
+   ],
+   "severity": "High",
+   "condition": "Always, from deployment on (the pool always sets itself as GiantLP transfer hook).",
+   "root_cause": "GiantLP._beforeTokenTransfer calls GiantMevAndFeesPool.beforeTokenTransfer with _to = address(0) on burn; that calls _distributeETHRewardsToUserForToken(address(0), ..., _recipient = address(0)), whose first line is require(_recipient != address(0), \"Zero address\"), before the balance > 0 check. Every lpTokenETH.burn reverts, so withdrawETH (GiantPoolBase.sol:59) and withdrawLPTokens (GiantPoolBase.sol:83) can never succeed.",
+   "test_name": "test_C01_giantMevLPCannotBeBurnt_withdrawETHAlwaysReverts"
+  },
+  {
+   "run": "rbe5b44",
+   "claim_id": "C-04",
+   "title": "Anyone can reset a holder's lastInteractedTimestamp with a zero-amount LP transfer and block their burns and withdrawals indefinitely",
+   "contract": "LPToken / GiantLP (used by SavETHVault, StakingFundsVault, GiantPoolBase, ETHPoolLPFactory)",
+   "functions": [
+    "LPToken._afterTokenTransfer",
+    "GiantLP._afterTokenTransfer",
+    "SavETHVault.burnLPToken",
+    "StakingFundsVault.burnLPForETH",
+    "GiantPoolBase.withdrawLPTokens",
+    "GiantSavETHVaultPool.withdrawDETH",
+    "ETHPoolLPFactory.rotateLPTokens"
+   ],
+   "severity": "Medium",
+   "condition": "Always. The attacker needs no balance and pays only gas, once per 30 minutes (vault LP) or once per day (giant LP) per victim, or front-runs the victim's call.",
+   "root_cause": "_afterTokenTransfer sets lastInteractedTimestamp[_to] = block.timestamp for any transfer, including OZ-permitted zero-amount transfers from any address. The burn and withdraw paths require lastInteractedTimestamp(msg.sender) + 30 minutes (or + 1 days) < block.timestamp, so an outsider controls the victim's cooldown.",
+   "test_name": "test_C04_zeroTransferResetsFreshnessAndBlocksBurn"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-03",
+   "title": "GiantMevAndFeesPool: every GiantLP burn reverts, so withdrawETH and withdrawLPTokens can never succeed and deposits are locked",
+   "contract": "GiantMevAndFeesPool",
+   "functions": [
+    "GiantMevAndFeesPool.beforeTokenTransfer",
+    "GiantPoolBase.withdrawETH",
+    "GiantPoolBase.withdrawLPTokens",
+    "SyndicateRewardsProcessor._distributeETHRewardsToUserForToken"
+   ],
+   "severity": "High",
+   "condition": "Always; any depositor of the giant MEV and fees pool.",
+   "root_cause": "GiantLP._burn calls beforeTokenTransfer(user, address(0)); the hook calls _distributeETHRewardsToUserForToken(_to=address(0), ..., recipient=address(0)), whose first line is require(_recipient != address(0), \"Zero address\").",
+   "test_name": "test_C03_giantMevWithdrawAlwaysReverts"
+  },
+  {
+   "run": "r1be2bc",
+   "claim_id": "A-03",
+   "title": "Giant MEV LP (and StakingFundsVault LP) transfer never resets the sender's claimed[], so the sender's later rewards are lost and their claims/transfers revert until accrual catches up",
+   "contract": "contracts/liquid-staking/GiantMevAndFeesPool.sol",
+   "functions": [
+    "afterTokenTransfer",
+    "beforeTokenTransfer",
+    "StakingFundsVault.afterTokenTransfer"
+   ],
+   "severity": "Medium",
+   "condition": "Any holder who transfers part of their LP after rewards have accrued.",
+   "root_cause": "afterTokenTransfer only calls _setClaimedToMax(_to) (GiantMevAndFeesPool.sol:170-173; StakingFundsVault.sol:343-351 sets only claimed[_to]); claimed[_from] stays sized for the old larger balance, so accumulated*newBalance - claimed underflows (revert) and then swallows the sender's share of new rewards, which stay stranded in the contract.",
+   "test_name": "test_A03_senderClaimedNotResetLosesRewards"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-11",
+   "title": "updateNodeRunnerWhitelistStatus always reverts (compares a value with itself), so with whitelisting enabled no node runner can ever be admitted",
+   "contract": "LiquidStakingManager",
+   "functions": [
+    "LiquidStakingManager.updateNodeRunnerWhitelistStatus",
+    "LiquidStakingManager.registerBLSPublicKeys"
+   ],
+   "severity": "Medium",
+   "condition": "DAO enables whitelisting (documented feature) and tries to whitelist a node runner.",
+   "root_cause": "require(isNodeRunnerWhitelisted[_nodeRunner] != isNodeRunnerWhitelisted[_nodeRunner]) is always false; should compare with isWhitelisted.",
+   "test_name": "test_C11_whitelistUpdateAlwaysReverts"
+  },
+  {
+   "run": "r1be2bc",
+   "claim_id": "A-08",
+   "title": "Syndicate.unstake does not lower sETHUserClaimForKnot for the remaining stake: the staker's further rewards are under-paid (stranded) and an immediate second unstake/claim reverts",
+   "contract": "contracts/syndicate/Syndicate.sol",
+   "functions": [
+    "unstake",
+    "_claimAsStaker"
+   ],
+   "severity": "Medium",
+   "condition": "A free-floating staker who has accrued rewards unstakes part of their sETH.",
+   "root_cause": "unstake (lines 259-279) reduces sETHStakedBalanceForKnot but leaves sETHUserClaimForKnot at acc * oldBalance set by _claimAsStaker, so later acc * newBalance - claim underflows or is short by acc_at_unstake * unstakedAmount.",
+   "test_name": "test_A08_partialUnstakeLosesRewards"
+  },
+  {
+   "run": "r1be2bc",
+   "claim_id": "A-09",
+   "title": "Public updateCollateralizedSlotOwnersAccruedETH de-registers an inactive knot without first processing accrued ETH, so ETH the knot earned while active is re-assigned to the remaining knots",
+   "contract": "contracts/syndicate/Syndicate.sol",
+   "functions": [
+    "updateCollateralizedSlotOwnersAccruedETH",
+    "batchUpdateCollateralizedSlotOwnersAccruedETH",
+    "_updateCollateralizedSlotOwnersLiabilitySnapshot",
+    "_deRegisterKnot"
+   ],
+   "severity": "Medium",
+   "condition": "A registered knot becomes inactive in the Stakehouse universe (rage quit / exit) while unprocessed ETH sits in the syndicate; anyone calls the public updater before updateAccruedETHPerShares runs.",
+   "root_cause": "updateCollateralizedSlotOwnersAccruedETH (line 337-339) and the batch variant call _updateCollateralizedSlotOwnersLiabilitySnapshot without updateAccruedETHPerShares(); the snapshot sees 0 unprocessed for the knot, then _deRegisterKnot decrements numberOfRegisteredKnots and totalFreeFloatingShares, so the next accrual divides the pre-exit ETH among fewer knots/shares. claimAsCollateralizedSLOTOwner and deRegisterKnots do update first (control test shows a fair 1 ETH).",
+   "test_name": "test_A09_deregisterWithoutAccrualShiftsEarnedETH"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-08",
+   "title": "Syndicate.stake overwrites sETHUserClaimForKnot, so a staker who claimed then tops up by 1 gwei can claim the same free-floating rewards again",
+   "contract": "Syndicate",
+   "functions": [
+    "Syndicate.stake",
+    "Syndicate.claimAsStaker"
+   ],
+   "severity": "High",
+   "condition": "Any sETH staker with an existing position and accrued (claimed or unclaimed) rewards; repeatable.",
+   "root_cause": "sETHUserClaimForKnot[key][user] = _sETHAmount * accumulatedETHPerFreeFloatingShare / PRECISION replaces the debt of the whole position with the debt of only the new amount (and does not first pay out pending).",
+   "test_name": "test_C08_restakeResetsClaimDebt"
+  },
+  {
+   "run": "rbe5b44",
+   "claim_id": "C-03",
+   "title": "LPs of a knot that mints later collect rewards earned before their knot minted, taking them from earlier knots' LPs",
+   "contract": "StakingFundsVault",
+   "functions": [
+    "updateDerivativesMinted",
+    "depositETHForStaking",
+    "claimRewards",
+    "claimFundsFromSyndicateForDistribution"
+   ],
+   "severity": "High",
+   "condition": "Two or more knots in one network: a knot's LPs deposit before an earlier knot has accrued rewards, and their own knot mints derivatives afterwards. This is the normal order of events.",
+   "root_cause": "claimed[user][token] is checkpointed at deposit time (StakingFundsVault.sol:103,140) while accumulatedETHPerLPShare is still growing from the already-minted knots. updateDerivativesMinted (line 56) only adds 4 ether to totalShares, with no checkpoint. The new knot's LPs can then claim balance * (acc_now - acc_at_deposit), which includes rewards from the period when their knot had no shares. The original LPs are left short and their claim reverts.",
+   "test_name": "test_C03_laterMintedKnotLPsTakeEarlierRewards"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-06",
+   "title": "Anyone can reset any holder's lastInteractedTimestamp with a zero-amount LP or GiantLP transfer, blocking time-gated exits and claims indefinitely",
+   "contract": "LPToken / GiantLP",
+   "functions": [
+    "LPToken._afterTokenTransfer",
+    "GiantLP._afterTokenTransfer",
+    "StakingFundsVault.burnLPForETH",
+    "StakingFundsVault.claimRewards",
+    "SavETHVault.burnLPToken",
+    "ETHPoolLPFactory.rotateLPTokens",
+    "GiantPoolBase.withdrawLPTokens"
+   ],
+   "severity": "Medium",
+   "condition": "Always; attacker needs no LP balance, only gas, and repeats one zero transfer every <30 minutes (or <1 day for giant LP).",
+   "root_cause": "_afterTokenTransfer stamps lastInteractedTimestamp[_to] = block.timestamp for every transfer, including amount 0 from an unrelated sender, and the vaults require lastInteractedTimestamp + 30 minutes (giant: 1 day) < now.",
+   "test_name": "test_C06_zeroTransferResetsCooldown"
+  },
+  {
+   "run": "r1be2bc",
+   "claim_id": "A-01",
+   "title": "GiantMevAndFeesPool: every burn of giant LP reverts (beforeTokenTransfer pays reward to address(0)), so withdrawETH and withdrawLPTokens are unusable and depositor ETH is locked",
+   "contract": "contracts/liquid-staking/GiantMevAndFeesPool.sol",
+   "functions": [
+    "beforeTokenTransfer",
+    "withdrawETH",
+    "withdrawLPTokens"
+   ],
+   "severity": "High",
+   "condition": "Always, for any holder of gMevETH (no special state needed). Burn calls GiantLP._beforeTokenTransfer(from, address(0)) -> pool.beforeTokenTransfer -> _distributeETHRewardsToUserForToken(_to=address(0), ..., _recipient=address(0)) which hits require(_recipient != address(0)) before the zero-balance check.",
+   "root_cause": "GiantMevAndFeesPool.beforeTokenTransfer (lines 160-166) unconditionally calls _distributeETHRewardsToUserForToken for _to, including _to == address(0) on burn; SyndicateRewardsProcessor line 57 requires recipient != 0 before checking balance.",
+   "test_name": "test_A01_giantMevWithdrawETHAlwaysReverts"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-12",
+   "title": "Permissionless auto de-registration (updateCollateralizedSlotOwnersAccruedETH / batch) does not call updateAccruedETHPerShares first: ETH accrued while the knot was active is reassigned to the remaining knots and stakers",
+   "contract": "Syndicate",
+   "functions": [
+    "Syndicate.updateCollateralizedSlotOwnersAccruedETH",
+    "Syndicate.batchUpdateCollateralizedSlotOwnersAccruedETH",
+    "Syndicate._updateCollateralizedSlotOwnersLiabilitySnapshot",
+    "Syndicate._deRegisterKnot"
+   ],
+   "severity": "Medium",
+   "condition": "A knot turns inactive (rage quit / exit) while ETH is pending in the syndicate; any caller (e.g. a staker of another knot) triggers de-registration before anyone calls updateAccruedETHPerShares.",
+   "root_cause": "deRegisterKnots (owner) updates accumulators first, but the permissionless path snapshots lastAccumulatedETHPerFreeFloatingShare and totalETHProcessedPerCollateralizedKnot from stale accumulators and then lowers totalFreeFloatingShares and numberOfRegisteredKnots, so the pending ETH is later divided only among the remaining knots.",
+   "test_name": "test_C12_autoDeregisterDropsPendingRewards"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-05",
+   "title": "GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool returns principal without restoring idleETH: it is booked as rewards and can be neither withdrawn nor redeployed",
+   "contract": "GiantMevAndFeesPool",
+   "functions": [
+    "GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool",
+    "GiantMevAndFeesPool.totalRewardsReceived",
+    "GiantPoolBase.withdrawETH",
+    "GiantMevAndFeesPool.batchDepositETHForStaking"
+   ],
+   "severity": "Medium",
+   "condition": "Giant pool ETH was deployed to a staking funds vault knot and is recalled (anyone may call, after 30 minutes).",
+   "root_cause": "batchDepositETHForStaking subtracts idleETH but the recall path never adds it back, while totalRewardsReceived = balance + totalClaimed - idleETH treats the returned principal as revenue.",
+   "test_name": "test_C05_giantMevRecalledETHNotIdle"
+  },
+  {
+   "run": "r845033",
+   "claim_id": "C-04",
+   "title": "GiantSavETHVaultPool has no receive(), so bringUnusedETHBackIntoGiantPool always reverts and ETH deployed to a knot that never stakes cannot be recalled",
+   "contract": "GiantSavETHVaultPool",
+   "functions": [
+    "GiantSavETHVaultPool.bringUnusedETHBackIntoGiantPool",
+    "SavETHVault.burnLPToken"
+   ],
+   "severity": "Medium",
+   "condition": "Giant pool ETH was deployed to a savETH vault knot that is still INITIALS_REGISTERED (e.g. node runner withdrew with withdrawETHForKnot). Individual users can still exit by withdrawLPTokens after the 1-day cooldown, so the pool-level recall/re-deploy is what breaks.",
+   "root_cause": "SavETHVault.burnLPToken pays ETH with msg.sender.call{value:_amount}; the giant savETH pool has neither receive nor fallback, so the call fails and burnLPToken reverts \"Transfer failed\".",
+   "test_name": "test_C04_giantSavETHCannotRecallUnusedETH"
+  },
+  {
+   "run": "rbe5b44",
+   "claim_id": "C-08",
+   "title": "rotateLPTokens caps the destination at 24 ether even in StakingFundsVault (max 4): any LP can overfill another knot's staking-funds LP so stake() can never succeed",
+   "contract": "ETHPoolLPFactory (StakingFundsVault)",
+   "functions": [
+    "rotateLPTokens",
+    "batchRotateLPTokens",
+    "LiquidStakingManager.stake"
+   ],
+   "severity": "Medium",
+   "condition": "The attacker holds at least 0.001 ETH of staking-funds LP in another knot of the same network that is still INITIALS_REGISTERED (30 minutes after their deposit). Repeatable.",
+   "root_cause": "ETHPoolLPFactory.sol:338 checks _amount + _newLPToken.totalSupply() <= 24 ether instead of maxStakingAmountPerValidator (4 ether for StakingFundsVault). LiquidStakingManager._assertEtherIsReadyForValidatorStaking requires stakingFundsLP.totalSupply() == 4 ether exactly, so a fully funded knot pushed to 4.001 ether can no longer be staked.",
+   "test_name": "test_C08_rotateOverfillsStakingFundsKnotBlockingStake"
+  },
+  {
+   "run": "rf6f01f",
+   "claim_id": "A-04",
+   "title": "GiantMevAndFeesPool: every burn of giant LP reverts, so withdrawETH and withdrawLPTokens can never succeed and depositors' ETH is locked",
+   "contract": "GiantMevAndFeesPool",
+   "functions": [
+    "GiantPoolBase.withdrawETH",
+    "GiantPoolBase.withdrawLPTokens",
+    "GiantMevAndFeesPool.beforeTokenTransfer"
+   ],
+   "severity": "High",
+   "condition": "Always. Any depositor of the giant MEV and fees pool.",
+   "root_cause": "GiantLP._beforeTokenTransfer calls pool.beforeTokenTransfer(_from, address(0), amount) on burn. GiantMevAndFeesPool.beforeTokenTransfer unconditionally calls _distributeETHRewardsToUserForToken(_to=address(0), ..., _recipient=address(0)), whose first line is require(_recipient != address(0), \"Zero address\") (GiantMevAndFeesPool.sol:161-166, SyndicateRewardsProcessor.sol:57). There is no `_to != address(0)` guard like the one for `_from`.",
+   "test_name": "testA04_giantMevWithdrawAlwaysReverts"
+  }
+ ]
+}

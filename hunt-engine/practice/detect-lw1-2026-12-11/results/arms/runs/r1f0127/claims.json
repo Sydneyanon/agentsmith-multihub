@@ -1,0 +1,60 @@
+[
+  {
+    "id": "A-01",
+    "title": "A 1-wei collateral donation to PerpetualAtlanticVaultLP makes every option settlement revert (strict equality in subtractLoss)",
+    "contract": "PerpetualAtlanticVaultLP",
+    "functions": ["PerpetualAtlanticVaultLP.subtractLoss", "PerpetualAtlanticVault.settle", "RdpxV2Core.settle"],
+    "severity": "High",
+    "condition": "Always, while any put option is ITM. Attacker is any account holding 1 wei of the collateral token (WETH); no role needed. The donation is permanent (no skim), so settle stays blocked until an admin redeploys or changes the LP.",
+    "root_cause": "subtractLoss requires collateral.balanceOf(LP) == _totalCollateral - loss. Any unsolicited transfer makes balanceOf exceed internal _totalCollateral, so the equality can never hold again; settle (the only way the core exercises its puts and gets WETH back for rDPX) always reverts with 'Not enough collateral was sent out'. The sibling addProceeds/addRdpx correctly use >=.",
+    "promise_id": "G11",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/r1f0127/ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A01_donationBlocksSettle",
+    "property_sketch": "For any ITM optionIds owned by the core: after an arbitrary actor transfers any amount of collateral directly to the LP, RdpxV2Core.settle(optionIds) must still succeed (liveness of settle is independent of LP balance surplus). Equivalently assert collateral.balanceOf(lp) >= lp.totalCollateral() is the only invariant settle relies on.",
+    "eligibility_note": "Not in bot-report.md (searched subtractLoss / strict equality)."
+  },
+  {
+    "id": "A-02",
+    "title": "RdpxV2Core.withdraw does not reduce totalWethDelegated: sync() then understates the WETH reserve and, once the stale total exceeds the balance, reverts",
+    "contract": "RdpxV2Core",
+    "functions": ["RdpxV2Core.withdraw", "RdpxV2Core.addToDelegate", "RdpxV2Core.sync"],
+    "severity": "High",
+    "condition": "Always while not paused. Happens on every honest delegate withdrawal (no attacker needed: test_A02b); an unprivileged attacker can deliberately loop addToDelegate+withdraw with the same capital (gets 100% back each time, fee param only needs >=1%) to push totalWethDelegated above the core's WETH balance, after which sync() underflows. sync() is called by ReLPContract.reLP (inside bond/bondWithDelegate when isReLPActive) and by the AMOs after liquidity moves, so those paths revert too.",
+    "root_cause": "withdraw sets delegate.amount = activeCollateral and transfers amount-activeCollateral out, but never does totalWethDelegated -= amountWithdrawn. sync() computes WETH reserve = balanceOf(core) - totalWethDelegated, so withdrawn delegate WETH is subtracted a second time.",
+    "promise_id": "A01",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/r1f0127/ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A02_withdrawLeavesTotalWethDelegated",
+    "extra_tests": ["test_A02b_honestDelegateWithdrawUnderstatesReserve"],
+    "property_sketch": "totalWethDelegated == sum over delegates of (amount - activeCollateral) at all times; and core.sync() never reverts; and after sync the WETH reserve equals weth.balanceOf(core) minus WETH still withdrawable by delegates.",
+    "eligibility_note": "Not in bot-report.md (only a code listing of the += line in an unrelated section)."
+  },
+  {
+    "id": "A-03",
+    "title": "PerpetualAtlanticVaultLP.deposit prices shares before updateFunding, so a depositor captures funding accrued before he joined",
+    "contract": "PerpetualAtlanticVaultLP",
+    "functions": ["PerpetualAtlanticVaultLP.deposit", "PerpetualAtlanticVaultLP.redeem", "PerpetualAtlanticVault.updateFunding"],
+    "severity": "Medium",
+    "condition": "Whenever funding has accrued since the last updateFunding (any time options are open and nobody has poked the vault). Attacker is any account; deposit and redeem in one transaction (redeem needs only enough available, unlocked collateral). In the test 100 WETH deposited, 100.13125 WETH redeemed in the same block: the attacker took half of the 3-day accrued drip from existing LPs.",
+    "root_cause": "deposit computes shares = previewDeposit(assets) using the stale _totalCollateral, then calls perpetualAtlanticVault.updateFunding(), which raises _totalCollateral via addProceeds. Shares are minted at the pre-accrual price; redeem calls updateFunding first, so the exit is at the post-accrual price.",
+    "promise_id": "R04",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/r1f0127/ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A03_depositBeforeUpdateFundingStealsAccrued",
+    "extra_tests": ["test_A03_control_noProfitAfterSync"],
+    "property_sketch": "For any actor, in one block: assets returned by redeem(deposit(x)) <= x (no free profit), regardless of how long since the last updateFunding.",
+    "eligibility_note": "Not in bot-report.md."
+  },
+  {
+    "id": "A-04",
+    "title": "Settling an option after calculateFunding for the epoch leaves fundingPaymentsAccountedFor > totalActiveOptions, so payFunding/provideFunding reverts (E6) for the rest of the epoch and LPs are not paid",
+    "contract": "PerpetualAtlanticVault",
+    "functions": ["PerpetualAtlanticVault.settle", "PerpetualAtlanticVault.payFunding", "PerpetualAtlanticVault.calculateFunding", "RdpxV2Core.provideFunding"],
+    "severity": "Medium",
+    "condition": "Normal operation, no malicious admin: in an epoch after the purchase epoch, calculateFunding (permissionless) has been run for a strike, and then the core settles any ITM option of that strike before provideFunding is called. calculateFunding cannot be rerun for that strike (E5), so the epoch's funding can never be paid; the LP loses that epoch's funding stream.",
+    "root_cause": "settle decrements optionsPerStrike and totalActiveOptions but not fundingPaymentsAccountedFor[latestFundingPaymentPointer] / fundingPaymentsAccountedForPerStrike, while payFunding requires totalActiveOptions == fundingPaymentsAccountedFor[pointer] exactly.",
+    "promise_id": "S02",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/r1f0127/ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A04_settleAfterCalculateFundingBlocksPayFunding",
+    "property_sketch": "fundingPaymentsAccountedFor[latestFundingPaymentPointer] <= totalActiveOptions at all times; and once every strike with open options has been calculated for the current epoch, core.provideFunding() succeeds (given WETH reserve covers it).",
+    "eligibility_note": "Not in bot-report.md (payFunding appears only in style/code listings)."
+  }
+]

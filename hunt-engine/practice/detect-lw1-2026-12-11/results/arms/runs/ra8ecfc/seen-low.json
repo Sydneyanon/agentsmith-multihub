@@ -1,0 +1,50 @@
+[
+  {
+    "id": "C-S01",
+    "title": "processEpoch reverts when every vault share is queued for withdrawal and interest accrued since the last accrue()",
+    "where": "src/PublicVault.sol:321-334 (processEpoch: _setYIntercept(s, s.yIntercept - totalAssets().mulDivDown(ratio,1e18)) inside unchecked; safeCastTo88 reverts on the wrapped value)",
+    "why": "Liveness only and recoverable: anyone can call the public accrue() first, after which processEpoch succeeds (testC_S01_processEpochRevertsFullWithdrawStaleYIntercept proves both the revert and the workaround). commitToLien also hits it through _beforeCommitToLien until someone calls accrue()."
+  },
+  {
+    "id": "C-S02",
+    "title": "WithdrawProxy.claim scales withdrawRatio (1e18 based) by 10**asset.decimals()",
+    "where": "src/WithdrawProxy.sol:271-278",
+    "why": "For 18-decimal assets (WETH, the only asset in tests) it is correct. For a 6-decimal asset transferAmount is 1e12x too large, the unchecked balance -= transferAmount wraps and the transfer reverts, bricking claim and hence processEpoch. Not tested here (value lens; no non-18 decimal vault set up); worth a test by lens A."
+  },
+  {
+    "id": "C-S03",
+    "title": "PublicVault.redeem / withdraw / redeemFutureEpoch are not blocked by pause or shutdown",
+    "where": "src/PublicVault.sol:117-146",
+    "why": "Exits stay open while deposits and lending are paused; that is the safe direction, no loss."
+  },
+  {
+    "id": "C-S04",
+    "title": "redeemFutureEpoch accepts any future epoch",
+    "where": "src/PublicVault.sol:138-190",
+    "why": "Only the owner (or an approved spender) can choose it; shares are locked by the user's own choice."
+  },
+  {
+    "id": "C-S05",
+    "title": "transferWithdrawReserve drains the current epoch's WithdrawProxy (auction proceeds) into the previous proxy once the epoch is over",
+    "where": "src/PublicVault.sol:391-410",
+    "why": "Moves value between epochs; the current proxy's later claim books the shortfall via decreaseYIntercept. Looks intended to fill the older reserve first; could not show a net loss in the time available."
+  },
+  {
+    "id": "C-S06",
+    "title": "deposit() computes an unused local `assets = totalAssets()`",
+    "where": "src/PublicVault.sol:262",
+    "why": "Dead code, gas only."
+  },
+  {
+    "id": "C-S07",
+    "title": "Router.canLiquidate lets the CollateralToken owner liquidate a healthy lien at any time",
+    "where": "src/AstariaRouter.sol:612-619",
+    "why": "Appears intentional (borrower-initiated sale). Combined with C-01 it gives the borrower a fast path to a no-bid auction, but the lien amount is still lost to the vault either way."
+  },
+  {
+    "id": "C-S08",
+    "title": "similar-patterns.json is empty",
+    "where": "ai-tasks/review/similar-patterns.json",
+    "why": "File contains []: no library patterns to check against this code."
+  }
+]

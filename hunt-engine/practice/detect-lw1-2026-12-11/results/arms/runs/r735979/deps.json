@@ -1,0 +1,74 @@
+[
+  {
+    "dependency": "Uniswap V3 pool observe() on marketFeed and ovlFeed",
+    "where": "contracts/OverlayV1UniswapV3Market.sol:63 (consult in constructor), 109 (marketFeed.observe [0, micro, macro]), 132 (ovlFeed.observe [0, macro])",
+    "assumes": "observe returns cumulative ticks and secondsPerLiquidityCumulativeX128 for every secondsAgo, never reverts for secondsAgo up to macroWindow, and secondsPerLiquidity strictly increases over microWindow (divisor _liqs[0]-_liqs[1] non-zero). Any revert here reverts update(), which every build, unwind and liquidate calls.",
+    "checked_against": "contracts/interfaces/uniV3Pool/IUniswapV3PoolDerivedState.sol:14-21 ('Cumulative tick values as of each secondsAgos'; no statement on reverts). Real Uniswap V3 Oracle.observe reverts 'OLD' when the oldest observation is newer than the target (cardinality too small): not vendored in this repo.",
+    "holds": "cannot check",
+    "missing_fact": "Pool observation cardinality for the chosen feeds must cover macroWindow (3600 s) at all times; if not, update() reverts and all exits and liquidations on that market freeze. Lead for liveness (L02/G05)."
+  },
+  {
+    "dependency": "Uniswap V3 pool token0()/token1()",
+    "where": "contracts/OverlayV1UniswapV3Market.sol:50, 57-58",
+    "assumes": "Token order of ovlFeed (ETH is token0 or not) is the same as the ETH side of marketFeed, because ethIs0 from ovlFeed is used to convert marketFeed liquidity.",
+    "checked_against": "contracts/interfaces/uniV3Pool/IUniswapV3PoolImmutables.sol:13-17 (token0/token1 are the sorted addresses of each pool independently)",
+    "holds": false,
+    "missing_fact": "Nothing ties the two pools' ordering; see dropped.json lead on ethIs0."
+  },
+  {
+    "dependency": "OpenZeppelin 4.3.2 ERC1155Supply",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:263 (_mint), 294 (totalSupply), 349 (_burn)",
+    "assumes": "totalSupply(id) is consistent with balances at every point an external party can observe or act, including inside the onERC1155Received callback.",
+    "checked_against": "lib/openzeppelin-contracts/contracts/token/ERC1155/extensions/ERC1155Supply.sol:41-42 'super._mint(account, id, amount, data); _totalSupply[id] += amount;' (callback runs inside super._mint, ERC1155.sol:274-277)",
+    "holds": false,
+    "missing_fact": "Claim C-01."
+  },
+  {
+    "dependency": "OVL token (OverlayTokenNew, contracts/ovl/OverlayToken.sol) called by the collateral manager",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:163 burn, 164 transfer, 259 transferFromBurn, 322 transferMint, 330 transferBurn, 413 transferBurn",
+    "assumes": "Manager holds MINTER and BURNER; transferFromBurn pulls amount + burnt against allowance; mint/burn variants keep totalSupply correct; transfer returns true or reverts.",
+    "checked_against": "contracts/ovl/OverlayToken.sol:139-196 (_transferBurn and _transferMint update balances only, never _totalSupply); onlyMinter/onlyBurner modifiers at 35-43",
+    "holds": false,
+    "missing_fact": "Supply drift: claim C-06. Role assumption breaks after disableCollateral: claim C-04."
+  },
+  {
+    "dependency": "OVL token role admin as seen by the mothership (typed as old contracts/OverlayToken.sol)",
+    "where": "contracts/mothership/OverlayV1Mothership.sol:127-129, 139-141, 149-151",
+    "assumes": "ovl exposes MINTER_ROLE(), BURNER_ROLE(), grantRole, revokeRole with role ids keccak256('MINTER') / keccak256('BURNER'), and the mothership holds the admin role (0x00) on the token.",
+    "checked_against": "contracts/ovl/OverlayToken.sol:16-18 (same role ids, ADMIN_ROLE = 0x00); contracts/ovl/utils/AccessControl.sol:130-147 (grantRole/revokeRole onlyRole(getRoleAdmin(role)); revoke of a non-holder is a silent no-op); scripts/deploy.py: ovl.grantRole(ovl.ADMIN_ROLE(), mothership)",
+    "holds": true,
+    "missing_fact": "Silent no-op on revoke is what makes C-07 invisible."
+  },
+  {
+    "dependency": "Mothership read by collateral manager (in-scope to in-scope)",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:69 hasRole, 80 ovl() (cached immutable), 143 getUpdateParams, 225 marketActive, 305 fee()",
+    "assumes": "fee and feeBurnRate are 1e18 fixed point (used with mulUp); marginBurnRate likewise; ovl never changes after construction.",
+    "checked_against": "contracts/mothership/OverlayV1Mothership.sol:158-166 adjustGlobalParams(uint16 _fee, uint16 _feeBurnRate, ...) and 75-79 setOVL (no restriction)",
+    "holds": false,
+    "missing_fact": "Unit mismatch: claim C-05. Cached ovl: claim C-07."
+  },
+  {
+    "dependency": "Mothership read by market (in-scope to in-scope)",
+    "where": "contracts/market/OverlayV1Governance.sol:36 hasRole(GOVERNOR), 41 hasRole(MARKET) (modifier unused), 50 ovl() cached; contracts/market/OverlayV1Market.sol:60 fee()",
+    "assumes": "fee is 1e18 fixed point; ovl immutable.",
+    "checked_against": "contracts/mothership/OverlayV1Mothership.sol:30, 158-166, 75-79",
+    "holds": false,
+    "missing_fact": "Same as above (C-05, C-07)."
+  },
+  {
+    "dependency": "Market called by collateral manager (in-scope to in-scope): enterOI, exitData, exitOI, positionInfo",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:233-238, 288-292, 339-345, 371-375, 388-394, 436-440",
+    "assumes": "enterOI returns (oiAdjusted, collateralAdjusted, debtAdjusted, fee, impact, pricePointNext) all in OVL wei with pricePointNext = index of the current block's price; exitData returns post-update side totals and priceFrame (1e18); exitOI subtracts exactly what was added. The actor is the collateral manager (onlyCollateral); user identity is not forwarded. Errors are not swallowed.",
+    "checked_against": "contracts/market/OverlayV1Market.sol:39-74, 88-104, 116-129, 186-210",
+    "holds": true,
+    "missing_fact": "Return order matches. pricePointNext is length-1 after update, i.e. the price of the build block itself (not a future price)."
+  },
+  {
+    "dependency": "Balancer FixedPoint / LogExpMath (vendored)",
+    "where": "contracts/market/OverlayV1OI.sol:91-93 powUp; contracts/market/OverlayV1PricePoint.sol:166-168 E.powUp(pbnj); contracts/market/OverlayV1Comptroller.sol:216, 330",
+    "assumes": "pow(x, y) is defined for x < 1e18 and y up to the epoch count * 1e18 and the spread; ONE.sub(_k.mulUp(2e18)) does not underflow.",
+    "checked_against": "contracts/libraries/FixedPoint.sol:123-131 (powUp returns ONE when x == ONE or y == 0; error margin MAX_POW_RELATIVE_ERROR); LogExpMath.pow bounds not re-derived here",
+    "holds": "cannot check",
+    "missing_fact": "Upper bound on epochs passed to powUp before LogExpMath reverts (very long idle market with small compoundingPeriod). Lead for liveness."
+  }
+]

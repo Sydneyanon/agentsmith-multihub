@@ -1,0 +1,2522 @@
+[
+ {
+  "case": "P01-vuln",
+  "run": "rc0d97a",
+  "claim_id": "A-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (fillAsk keeps excess msg.value: no refund and no way to recover it) in fillAsk differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rc0d97a",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (veNFT transfers always revert: _transferFrom calls this.removeDelegation, whose owner check sees the contract) in transferFrom, safeTransferFrom differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r2c9c4d",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Every veNFT transfer reverts: VoteEscrow._transferFrom calls this.removeDelegation(), whose owner check sees t) in _transferFrom, transferFrom differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rc0d97a",
+  "claim_id": "A-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GolomAidrop.claim has no whenNotPaused: pauseAirdrop does not stop claims) in claim, pauseAirdrop differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rc0d97a",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Epoch 0->1 rollover counts the triggering trade's fee twice: staker fee obligations exceed ETH held, and every) in addFee, GolomTrader.fillAsk differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GolomAidrop cannot be deployed with GolomTrader: constructor calls eip712DomainHash(), which GolomTrader does) in constructor differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r8ad3f3",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Epoch 1 switch wraps the whole ETH balance including the opening trade's epoch-1 fee; afterwards every epoch s) in addFee differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r2c9c4d",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (RewardDistributor.ve can never be set: addVoteEscrow's first-set branch assigns pendingVoteEscrow (always 0),) in addVoteEscrow, executeAddVoteEscrow differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r8ad3f3",
+  "claim_id": "C-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Epoch compression: epochs are anchored to startTime + epoch*1 day, so after a quiet day one actor opens severa) in addFee, traderClaim differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Every veNFT transfer reverts: _transferFrom calls this.removeDelegation, whose owner check sees the VoteEscrow) in _transferFrom, transferFrom differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rc0d97a",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (_settleBalances multiplies the protocol fee by amount twice: ERC1155 sellers filling a bid with amount > 1 are) in fillBid, fillCriteriaBid differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r8ad3f3",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Claim is the nCheckpoints-1 underflow on first delegation in _writeCheckpoint, a different mechanism from the key bug's memory-copy write of delegatedTokenIds that is never stored."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Claim is the nCheckpoints-1 underflow on first delegation in _writeCheckpoint, a different mechanism from the key bug's memory-copy write of delegatedTokenIds that is never stored."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rc0d97a",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (addVoteEscrow can never set ve: staker GOL and all WETH fees are locked forever) in addVoteEscrow, executeAddVoteEscrow differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rc0d97a",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (After GOL supply passes 1B, addFee returns early: the last epoch never closes and all later ETH fees are stran) in addFee, traderClaim differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (RewardDistributor.addVoteEscrow can never set the vote escrow: stakers' WETH fees and GOL staker rewards are l) in addVoteEscrow, executeAddVoteEscrow differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Lagging epochs are opened one per trade, so a wash trader paying 1 wei of fee per epoch takes the whole trader) in addFee, traderClaim differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r2c9c4d",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Claim is the nCheckpoints-1 underflow on first delegation in _writeCheckpoint, a different mechanism from the key bug's memory-copy write of delegatedTokenIds that is never stored."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (After GOL supply passes 1B, addFee returns early: fee ETH already sent by the trader is stranded unrecorded an) in addFee, traderClaim differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r2c9c4d",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (After GOL supply passes 1e9, addFee returns early forever but GolomTrader keeps sending the 0.5% protocol fee:) in addFee, GolomTrader.fillAsk differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r8ad3f3",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Every veNFT transfer reverts: VoteEscrow._transferFrom calls this.removeDelegation, whose owner check sees the) in _transferFrom, transferFrom differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (fillAsk keeps ETH sent above the price: no refund and no way to recover it) in fillAsk differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-11",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (pauseAirdrop does not stop claims, and the 90% forfeited by unlocked claims has no withdrawal path) in claim, pauseAirdrop differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r8ad3f3",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (After totalSupply passes 1e9 GOL, addFee silently returns: trading fees sent in ETH are stranded in RewardDist) in addFee, traderClaim differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r8ad3f3",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (addVoteEscrow assigns pendingVoteEscrow (always 0) instead of _voteEscrow, so ve can never be set and all stak) in addVoteEscrow, executeAddVoteEscrow differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rc0d97a",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Claim is the nCheckpoints-1 underflow on first delegation in _writeCheckpoint, a different mechanism from the key bug's memory-copy write of delegatedTokenIds that is never stored."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r2c9c4d",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Fee of the first post-start trade is counted in both epochTotalFee[0] and epochTotalFee[1]; every later epoch) in addFee, GolomTrader.fillAsk differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (payEther uses transfer (2300 gas): an order whose royalty/exchange/referrer receiver, or a bid taker, is a con) in payEther, fillAsk differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r2c9c4d",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (RewardDistributor epoch counter lags wall-clock time after any quiet day; one actor can open several catch-up) in addFee, traderClaim differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Approved operators cannot withdraw or merge veNFTs: _burn removes the token from msg.sender instead of the own) in _burn, withdraw differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r8ad3f3",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (pauseAirdrop does not stop claims: claim() has no whenNotPaused) in claim, pauseAirdrop differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rbdab37",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (fillBid / fillCriteriaBid multiply the protocol fee by amount twice: seller is underpaid by fee*amount*(amount) in _settleBalances, fillBid differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "rc0d97a",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (payEther uses transfer (2300 gas): orders whose exchange, royalty (prePayment), referrer or p.paymentAddress i) in payEther, fillAsk differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r2c9c4d",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GovernorAlpha.queue is blocked for ~1.6e9 blocks: proposalLatestBlock is seeded with block.timestamp, so no pa) in constructor, queue differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P01-vuln",
+  "run": "r8ad3f3",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GovernorAlpha.queue is blocked forever: proposalLatestBlock is initialised to block.timestamp and compared wit) in constructor, queue differs from the key bug: memory-copy assignment of delegatedTokenIds in _writeCheckpoint (same-block checkpoint never stored)."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r91bda1",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (bondBurn burns the bond without raising ibRatio: the bond's underlying is owed to nobody and stays stranded af) in auctionBurn, bondBurn differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "rffd63c",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (A queued publisher change can never be cancelled or replaced) in changePublisher differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r55b5f2",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Basket mint is permanently bricked once totalSupply reaches zero (handleFees divides by totalSupply())) in handleFees, mint differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "rffd63c",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Auction past full decay can never settle: bonds are still accepted then always burned, and mint/burn stay bloc) in bondForRebalance, settleAuction differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r55b5f2",
+  "claim_id": "A-01",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r854eee",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (handleFees divides by totalSupply(): once supply reaches zero every mint reverts and the basket is dead for go) in handleFees, mint differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r55b5f2",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (bondBurn burns the bonder's basket tokens without raising ibRatio: the underlying that backed the bond is orph) in bondBurn, Basket.auctionBurn differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r854eee",
+  "claim_id": "A-01",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r55b5f2",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (licenseFee has no upper bound: once timeDiff*licenseFee/ONE_YEAR >= 1e18, handleFees reverts and burn is block) in handleFees, changeLicenseFee differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r91bda1",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (After 20000 blocks an auction can no longer be settled, yet bondForRebalance still takes a bond; holders stay) in bondForRebalance, settleAuction differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r854eee",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (changeLicenseFee applies the new fee retroactively: fees for all time since lastFee (even before the change wa) in changeLicenseFee, handleFees differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "rffd63c",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Basket is permanently bricked when totalSupply reaches 0 (0/0 in handleFees)) in handleFees, mintTo differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "rffd63c",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (License fee change is charged retroactively: changeLicenseFee does not accrue fees at the old rate first) in changeLicenseFee, handleFees differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r854eee",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (bondBurn burns the bond without raising ibRatio: the underlying behind the burned bond is stranded in the bask) in bondBurn, auctionBurn differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r854eee",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (No upper bound on licenseFee: once (now - lastFee) * licenseFee >= ONE_YEAR * 1e18, handleFees reverts and hol) in handleFees, burn differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "rffd63c",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Rebalance auction ratio decays to near zero with no floor while holders cannot burn: a bonder who waits takes) in bondForRebalance, settleAuction differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "rffd63c",
+  "claim_id": "C-01",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r91bda1",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Queued publisher / license-fee changes cannot be cancelled or replaced) in changePublisher, changeLicenseFee differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "rffd63c",
+  "claim_id": "C-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Owner raising minLicenseFee while a fee change is pending freezes the basket's license fee forever) in changeLicenseFee differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "rffd63c",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (handleFees has no cap on feePct: once timeDiff*licenseFee >= ONE_YEAR*1e18 every mint, burn and bondBurn rever) in handleFees, burn differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r91bda1",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Linear fee over an idle gap: feePct reaches BASE and every mint/burn reverts forever (funds locked); just befo) in handleFees, burn differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r91bda1",
+  "claim_id": "C-01",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P02-vuln",
+  "run": "r91bda1",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Once totalSupply reaches zero, handleFees divides by zero and the basket can never be minted again) in handleFees, mint differs from the key bug: withdrawBounty clearing active on a memory copy of _bounties[id]."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "ra28053",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (WithdrawProxy.claim scales withdrawRatio by the asset's decimals instead of 1e18: for non-18-decimal assets cl) in WithdrawProxy.claim, PublicVault.processEpoch differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "ra8ecfc",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Lien bought out by a PublicVault is never booked by that vault: it can then be neither repaid nor liquidated () in VaultImplementation.buyoutLien, LienToken.buyoutLien differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "ra8ecfc",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (WithdrawProxy redemptions open before the withdraw reserve is fully transferred: an LP who redeems early gets) in WithdrawProxy.redeem, WithdrawProxy.withdraw differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "r585f70",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (First PublicVault.mint costs a flat 10e18 assets for any share amount (previewMint), letting anyone mint 1 wei) in ERC4626Cloned.previewMint, PublicVault.mint differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "r585f70",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (PublicVault.handleBuyoutLien moves `last` to now without accruing: the accrued interest of every other lien of) in PublicVault.handleBuyoutLien, LienToken._buyoutLien differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "ra28053",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (PublicVault slope is uint48 and lien slopes are summed unchecked: the vault slope wraps (totalAssets wrong) an) in PublicVault._afterCommitToLien, PublicVault.beforePayment differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "ra28053",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone can call ClearingHouse.safeTransferFrom: wipes a live loan's lien state and burns the CollateralToken () in ClearingHouse.safeTransferFrom, ClearingHouse._execute differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "ra28053",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Permissionless 1-wei makePayment capitalises accrued interest, turning the agreed simple interest into compoun) in LienToken.makePayment, LienToken._payment differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "ra8ecfc",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Private Vault.withdraw always reverts for standard ERC20s: it calls transferFrom(address(this), ...) without a) in Vault.withdraw differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "ra28053",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone can open a loan against another user's CollateralToken through VaultImplementation.commitToLien (receiv) in VaultImplementation.commitToLien, VaultImplementation._validateCommitment differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "r585f70",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (ClearingHouse.safeTransferFrom has no caller check and takes the payment token from the caller: anyone can set) in ClearingHouse.safeTransferFrom, ClearingHouse._execute differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "r585f70",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone can open a loan against another user's CollateralToken by calling VaultImplementation.commitToLien dire) in VaultImplementation.commitToLien, VaultImplementation._validateCommitment differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "r585f70",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (WithdrawProxy.claim scales the 1e18 withdrawRatio by 10**asset.decimals: for non-18-decimal assets the split u) in WithdrawProxy.claim, PublicVault.processEpoch differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "r585f70",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Private Vault.withdraw always reverts: it calls safeTransferFrom(address(this), owner) without any self-allowa) in Vault.withdraw differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "r585f70",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Buying out a lien into a PublicVault never books it (no slope, no liensOpenForEpoch): the borrower can no long) in VaultImplementation.buyoutLien, LienToken._buyoutLien differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "rdcd490",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (WithdrawProxy.claim scales the 1e18 withdrawRatio by the asset's decimals: for non-18-decimal assets any proce) in WithdrawProxy.claim, PublicVault.processEpoch differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "ra28053",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (PublicVault buying out a lien never updates its slope or liensOpenForEpoch: a later payment wraps the slope (t) in VaultImplementation.buyoutLien, LienToken._buyoutLien differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "ra8ecfc",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim is liquidatorNFTClaim not burning the CollateralToken / idToUnderlying, not the key bug's delete of stack[position] on a memory copy in LienToken._paymentAH."
+ },
+ {
+  "case": "P03-vuln",
+  "run": "rdcd490",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Lien refinanced into a PublicVault is never registered with the buying vault: the borrower can never repay it) in VaultImplementation.buyoutLien, LienToken._buyoutLien differs from the key bug: delete stack[position] in LienToken._paymentAH applied to a memory copy of ClearingHouse auction stack."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rdb89bd",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Emission share is computed with live Voter weights: votes cast after the epoch flip on an undistributed gauge) in notifyRewardAmount, distribute(address[]) differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r4cb6ce",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GaugeFactoryCL.createGauge has no caller check: an outsider makes the factory approve its reward-token float t) in GaugeFactoryCL.createGauge, GaugeFactoryCL.createEternalFarming differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r4cb6ce",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GenesisPoolManager.depositToken trusts a caller-supplied genesisPool: anyone can whitelist an arbitrary token) in GenesisPoolManager.depositToken, GenesisPoolManager._preLaunchPool differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rcc1ef3",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Genesis launch can be bricked with 1 wei: donating the funding token to the empty genesis pair and calling syn) in GenesisPool.launch, GenesisPool._addLiquidityAndDistribute differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r49fe42",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (calculate_rebase subtracts burned smNFT balance a second time: ve rebase understated, and update_period (hence) in MinterUpgradeable.calculate_rebase, MinterUpgradeable.update_period differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r4cb6ce",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone can brick a Genesis Pool launch (and EpochController.performUpkeep) by donating 1 wei of funding token) in GenesisPool.launch, GenesisPool._addLiquidityAndDistribute differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r49fe42",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim is a shadowing local status in L2Governor.execute leaving Governor.status unwritten, a different field and contract from the rewardRate shadowing in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rcc1ef3",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GaugeFactoryCL.createGauge has no access control: anyone drains the factory's BLACK farming seed through a fak) in createGauge, createEternalFarming differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rdb89bd",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Bribe and fee rewards of auto-voted (AVM) locks are paid to the AutoVotingEscrow contract and are lost) in Bribe.getReward, GaugeManager.claimBribes differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r49fe42",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Bribe and fee rewards of AVM (auto-voting) locks are paid to the AutoVotingEscrow child contract and lost; cla) in Bribe.getReward, GaugeManager.claimBribes differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rcc1ef3",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (RewardsDistributor.claim_many sends the rebase of an expired auto-voting lock to the AutoVotingEscrow contract) in claim_many differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rdb89bd",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Lock operations on voted NFTs revert during the first 300 s of every epoch because VotingEscrow forwards to Vo) in VotingEscrow.deposit_for, VotingEscrow.increase_amount differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rdb89bd",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Votes never decay or expire: an expired lock keeps its full gauge weight and bribe balance in every later epoc) in vote, poke differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rdb89bd",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (calculate_rebase double-subtracts burned smNFT BLACK; once smNFT locks exceed BLACK held outside the escrow, u) in calculate_rebase, update_period differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r49fe42",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone calling the public distribute at the epoch flip makes EpochController.performUpkeep revert, so GenesisP) in EpochController.performUpkeep, GaugeManager.distribute(address[]) differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rdb89bd",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Governor._proposal reads proposer votes at block.number - 1 on a timestamp-based token, so proposer votes are) in L2Governor._proposal, BlackGovernor.propose differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rdb89bd",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim is Governor.status never written (read by Minter.nudge), a different field and contract from the rewardRate shadowing in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r49fe42",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Governor proposal threshold reads votes at block.number-1 as a timestamp: no proposal can ever be created, so) in L2Governor._proposal, BlackGovernor.propose differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rcc1ef3",
+  "claim_id": "A-06",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r4cb6ce",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Genesis-pair guard exists only in RouterV2.addLiquidity: anyone holding a little native token can seed the gen) in Pair.mint, RouterV2.addLiquidityETH differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rcc1ef3",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Bribe and fee rewards of auto-voting (AVM) veNFTs are paid to the AutoVotingEscrow holder contract and are los) in Bribe.getReward, GaugeManager.claimBribes differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r4cb6ce",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (RewardsDistributor.claim_many (callable by anyone) sends the rebase of expired AVM-held locks to the AutoVotin) in RewardsDistributor.claim_many, RewardsDistributor.claim differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r4cb6ce",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (calculate_rebase subtracts smNFT balances that VotingEscrow already burned: rebase understated, and update_per) in MinterUpgradeable.calculate_rebase, MinterUpgradeable.update_period differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "rcc1ef3",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GenesisPoolManager.setRouter check is inverted: only the zero address can be set) in setRouter differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P04-vuln",
+  "run": "r4cb6ce",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Bribe.getReward pays the bribe and fee rewards of AVM-enrolled veNFTs to the AutoVotingEscrow contract, where) in Bribe.getReward, GaugeManager.claimBribes differs from the key bug: named return rewardRate shadowing the rewardRate state variable in GaugeCL.notifyRewardAmount."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r1be2bc",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StakingFundsVault counts all ETH it holds (including deposits for not-yet-staked keys) as rewards: minted-knot) in depositETHForStaking, batchDepositETHForStaking differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rbe5b44",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (DAO can never whitelist a node runner: updateNodeRunnerWhitelistStatus always reverts, so once whitelisting is) in updateNodeRunnerWhitelistStatus, registerBLSPublicKeys differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rf6f01f",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone can drain all idle ETH from both giant pools by passing a fake vault that reports a genuine liquid stak) in GiantMevAndFeesPool.batchDepositETHForStaking, GiantSavETHVaultPool.batchDepositETHForStaking differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rbe5b44",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StakingFundsVault books unstaked LP deposits as rewards once any knot has minted: LPs of minted knots take new) in depositETHForStaking, batchDepositETHForStaking differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rf6f01f",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (SyndicateRewardsProcessor sets claimed = due instead of the cumulative entitlement, so LP holders can claim th) in SyndicateRewardsProcessor._distributeETHRewardsToUserForToken, StakingFundsVault.claimRewards differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r1be2bc",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool returns principal without restoring idleETH, so the princi) in bringUnusedETHBackIntoGiantPool, totalRewardsReceived differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rf6f01f",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (rotateLPTokens caps the destination at 24 ether even in StakingFundsVault (4 ether per validator): anyone can) in ETHPoolLPFactory.rotateLPTokens, ETHPoolLPFactory.batchRotateLPTokens differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (rotateLPTokens caps the new knot at 24 ether even in StakingFundsVault (max 4 ether), so a knot can be pushed) in ETHPoolLPFactory.rotateLPTokens, LiquidStakingManager._assertEtherIsReadyForValidatorStaking differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rf6f01f",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Bringing unused ETH back to the giant pools is broken: GiantSavETHVaultPool cannot receive ETH, and GiantMevAn) in GiantSavETHVaultPool.bringUnusedETHBackIntoGiantPool, GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r1be2bc",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GiantSavETHVaultPool cannot receive ETH, so bringUnusedETHBackIntoGiantPool always reverts and unused ETH cann) in bringUnusedETHBackIntoGiantPool differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (_distributeETHRewardsToUserForToken sets claimed = due instead of adding it, so repeating claimRewards pays th) in SyndicateRewardsProcessor._distributeETHRewardsToUserForToken, StakingFundsVault.claimRewards differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r1be2bc",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Claim is Syndicate.stake overwriting sETHUserClaimForKnot with only the new amount; same field but a different function (stake, not unstake) and opposite error, so not the key bug's missing baseline update in unstake."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-09",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rbe5b44",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GiantSavETHVaultPool has no receive function: bringUnusedETHBackIntoGiantPool always reverts, so giant ETH dep) in bringUnusedETHBackIntoGiantPool differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rbe5b44",
+  "claim_id": "C-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (_distributeETHRewardsToUserForToken overwrites claimed with the last payout (claimed = due), so a holder with) in _distributeETHRewardsToUserForToken, GiantMevAndFeesPool.claimRewards differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r1be2bc",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (SyndicateRewardsProcessor sets claimed[user] = due instead of adding it, so a holder can re-claim the same amo) in _distributeETHRewardsToUserForToken, GiantMevAndFeesPool.beforeTokenTransfer differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rbe5b44",
+  "claim_id": "C-10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Giant pools trust the manager address reported by a caller-supplied vault: anyone can send all idle giant-pool) in GiantSavETHVaultPool.batchDepositETHForStaking, GiantMevAndFeesPool.batchDepositETHForStaking differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (A knot de-registered while accumulatedETHPerFreeFloatingShare is still 0 keeps earning at the live rate after) in Syndicate._deRegisterKnot, Syndicate._getCorrectAccumulatedETHPerFreeFloatingShareForBLSPublicKey differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StakingFundsVault counts in-flight LP deposits for unstaked knots as syndicate rewards: minted-knot LPs take t) in SyndicateRewardsProcessor.totalRewardsReceived, SyndicateRewardsProcessor._updateAccumulatedETHPerLP differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-13",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Once a knot reaches lifecycle EXITED, rewards already credited to its staking-funds LPs can never be claimed) in StakingFundsVault.claimRewards, StakingFundsVault.previewAccumulatedETH differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rbe5b44",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool does not restore idleETH: returned principal is paid out a) in bringUnusedETHBackIntoGiantPool, totalRewardsReceived differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rf6f01f",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StakingFundsVault counts depositor principal (unstaked ETH) as rewards: LPs of minted knots can take new depos) in StakingFundsVault.updateAccumulatedETHPerLP, SyndicateRewardsProcessor.totalRewardsReceived differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rbe5b44",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GiantMevAndFeesPool giant LP can never be burnt: withdrawETH and withdrawLPTokens always revert, depositors' E) in withdrawETH, withdrawLPTokens differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rbe5b44",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone can reset a holder's lastInteractedTimestamp with a zero-amount LP transfer and block their burns and w) in LPToken._afterTokenTransfer, GiantLP._afterTokenTransfer differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GiantMevAndFeesPool: every GiantLP burn reverts, so withdrawETH and withdrawLPTokens can never succeed and dep) in GiantMevAndFeesPool.beforeTokenTransfer, GiantPoolBase.withdrawETH differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r1be2bc",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Giant MEV LP (and StakingFundsVault LP) transfer never resets the sender's claimed[], so the sender's later re) in afterTokenTransfer, beforeTokenTransfer differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-11",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (updateNodeRunnerWhitelistStatus always reverts (compares a value with itself), so with whitelisting enabled no) in LiquidStakingManager.updateNodeRunnerWhitelistStatus, LiquidStakingManager.registerBLSPublicKeys differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r1be2bc",
+  "claim_id": "A-08",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r1be2bc",
+  "claim_id": "A-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Public updateCollateralizedSlotOwnersAccruedETH de-registers an inactive knot without first processing accrued) in updateCollateralizedSlotOwnersAccruedETH, batchUpdateCollateralizedSlotOwnersAccruedETH differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-08",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Claim is Syndicate.stake overwriting sETHUserClaimForKnot with only the new amount; same field but a different function (stake, not unstake) and opposite error, so not the key bug's missing baseline update in unstake."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rbe5b44",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (LPs of a knot that mints later collect rewards earned before their knot minted, taking them from earlier knots) in updateDerivativesMinted, depositETHForStaking differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone can reset any holder's lastInteractedTimestamp with a zero-amount LP or GiantLP transfer, blocking time) in LPToken._afterTokenTransfer, GiantLP._afterTokenTransfer differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r1be2bc",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GiantMevAndFeesPool: every burn of giant LP reverts (beforeTokenTransfer pays reward to address(0)), so withdr) in beforeTokenTransfer, withdrawETH differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-12",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Permissionless auto de-registration (updateCollateralizedSlotOwnersAccruedETH / batch) does not call updateAcc) in Syndicate.updateCollateralizedSlotOwnersAccruedETH, Syndicate.batchUpdateCollateralizedSlotOwnersAccruedETH differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool returns principal without restoring idleETH: it is booked) in GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool, GiantMevAndFeesPool.totalRewardsReceived differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "r845033",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GiantSavETHVaultPool has no receive(), so bringUnusedETHBackIntoGiantPool always reverts and ETH deployed to a) in GiantSavETHVaultPool.bringUnusedETHBackIntoGiantPool, SavETHVault.burnLPToken differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rbe5b44",
+  "claim_id": "C-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (rotateLPTokens caps the destination at 24 ether even in StakingFundsVault (max 4): any LP can overfill another) in rotateLPTokens, batchRotateLPTokens differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P06-vuln",
+  "run": "rf6f01f",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GiantMevAndFeesPool: every burn of giant LP reverts, so withdrawETH and withdrawLPTokens can never succeed and) in GiantPoolBase.withdrawETH, GiantPoolBase.withdrawLPTokens differs from the key bug: Syndicate.unstake not recomputing sETHUserClaimForKnot after lowering the staked balance."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r03efb2",
+  "claim_id": "C-05",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r497cb6",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GGP slash is computed from the owner-requested duration instead of the period actually validated: over-slashes) in slash, recordStakingEnd differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "rbf3fb5",
+  "claim_id": "A-05",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r988d97",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (The cancel moratorium uses the staker's rewardsStartTime rather than the minipool's creation time, so an estab) in cancelMinipool differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "rbf3fb5",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Operator is slashed for the full requested duration instead of the validation period that failed) in slash, recordStakingEnd differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r497cb6",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Slashing reverts when the slash amount exceeds the node operator's GGP stake, so recordStakingEnd with zero re) in recordStakingEnd, slash differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r497cb6",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (inflate() advances InflationIntervalStartTime by the full elapsed seconds and drops the partial interval, so G) in inflate, startRewardsCycle differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r03efb2",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (startRewardsCycle reverts (division by zero) whenever no multisig is enabled, e.g. after pauseEverything + res) in startRewardsCycle, distributeMultisigAllotment differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r497cb6",
+  "claim_id": "A-04",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r03efb2",
+  "claim_id": "C-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Slash amount uses the full requested duration instead of the validated period, so a node op failing one 14-day) in slash, recordStakingEnd differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r988d97",
+  "claim_id": "C-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (inflate() advances the inflation clock by the full elapsed time but mints only whole intervals, so the partial) in inflate, startRewardsCycle differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r988d97",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Disabling a multisig (including Ocyticus.pauseEverything) does not stop it from running its assigned minipools) in onlyValidMultisig, claimAndInitiateStaking differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r03efb2",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Cancel moratorium is measured from the staker's first-ever rewardsStartTime, so a brand-new minipool can be ca) in cancelMinipool differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r03efb2",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Slashing reverts when the computed slash exceeds staked GGP (price moved during validation); recordStakingEnd) in recordStakingEnd, slash differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r988d97",
+  "claim_id": "C-10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (MinipoolManager.receiveWithdrawalAVAX has no caller check (its sibling ggAVAX.receive accepts only WAVAX). AVA) in receiveWithdrawalAVAX differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "rbf3fb5",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Cancel moratorium is measured from the owner's rewardsStartTime, so a freshly created minipool can be cancelle) in cancelMinipool differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r988d97",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone can take over another operator's Withdrawable/Error minipool via createMinipool, so the original owner) in createMinipool, withdrawMinipoolFunds differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r497cb6",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Cancel moratorium is measured from the staker's rewardsStartTime, not from the minipool's creation: a staker w) in cancelMinipool differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r03efb2",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Any staker can overwrite (hijack) another owner's Withdrawable/Error minipool via createMinipool, stranding th) in createMinipool, requireValidStateTransition differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r03efb2",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (recordStakingStart after recreateMinipool adds the full compounded amount to AVAXAssignedHighWater, roughly do) in recordStakingStart, recreateMinipool differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r497cb6",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone can re-create a Withdrawable/Error minipool via createMinipool, take ownership and permanently lock the) in createMinipool, withdrawMinipoolFunds differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "rbf3fb5",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Anyone can re-create (hijack) another operator's minipool while it is Withdrawable or Error, locking the owner) in createMinipool, withdrawMinipoolFunds differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r988d97",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (A failed 14-day validation cycle is slashed as if the whole requested duration (for example one year) had fail) in slash, recordStakingEnd differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r988d97",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (recordStakingEnd reverts when the GGP slash exceeds the operator's stake (GGP price drop or long duration). En) in recordStakingEnd, slash differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "rbf3fb5",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (AVAX-assigned high-water mark is double counted after recreateMinipool, inflating the operator's GGP reward we) in recordStakingStart, recreateMinipool differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "rbf3fb5",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (GGP inflation for the partial interval at each startRewardsCycle is dropped forever) in inflate, startRewardsCycle differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r988d97",
+  "claim_id": "C-05",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "rbf3fb5",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Slash amount is not capped at the operator's GGP stake: recordStakingEnd for a failed validator reverts, so th) in recordStakingEnd, slash differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "rbf3fb5",
+  "claim_id": "A-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (MinipoolManager.receiveWithdrawalAVAX accepts AVAX from any caller (sibling TokenggAVAX.receive restricts to W) in receiveWithdrawalAVAX differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r988d97",
+  "claim_id": "C-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Once inflation would cross the GGP max supply, startRewardsCycle reverts forever: rewards cycles stop and the) in inflate, startRewardsCycle differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r988d97",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (The AVAX-assigned high-water mark is double-counted after recreateMinipool, inflating the operator's effective) in recordStakingStart, recreateMinipool differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P07-vuln",
+  "run": "r03efb2",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (ProtocolDAO.upgradeExistingContract with the same name deletes the new contract's name mapping, bricking every) in upgradeExistingContract, unregisterContract differs from the key bug: recordStakingError not decrementing the staker minipoolCount."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r32157b",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (ERC20 deposits not larger than the current withdraw-buffer deficit always revert) in deposit(IERC20,uint256,uint256), OperatorDelegator.deposit(IERC20,uint256) differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rc1cb04",
+  "claim_id": "C-09",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Claim is an unguarded oracle.getMintRate revert on a stale feed in xRenzoDeposit.getMintRate; same function but not the key bug's failure to store the fresher oracle price into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r32157b",
+  "claim_id": "C-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (calculateTVLs prices WithdrawQueue token balances with collateralTokens[i] (OD index) instead of collateralTok) in calculateTVLs() differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rc1cb04",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (ETH claims use transfer() with a 2300-gas stipend: smart-contract wallets can never claim and their ezETH stay) in WithdrawQueue.claim, WithdrawQueue.withdraw differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r32157b",
+  "claim_id": "C-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (L1 xRenzoBridge.xReceive reverts once RestakeManager's maxDepositTVL would be exceeded; L2 deposits are not ca) in xReceive(bytes32,uint256,address,address,uint32,bytes), RestakeManager.depositETH(uint256) differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rfb2808",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (getTokenBalanceFromStrategy checks queuedShares[address(this)] (always 0), so queued ERC20 withdrawals vanish) in getTokenBalanceFromStrategy, queueWithdrawals differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rc1cb04",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Native ETH withdrawals from EigenLayer can never be completed: OperatorDelegator.receive() is nonReentrant and) in OperatorDelegator.completeQueuedWithdrawal, OperatorDelegator.receive differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r5c7855",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (WithdrawQueue pause() has no effect: withdraw() and claim() lack whenNotPaused) in pause, withdraw differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rc1cb04",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Queued ERC20 withdrawals vanish from TVL while in flight: getTokenBalanceFromStrategy checks queuedShares[addr) in OperatorDelegator.getTokenBalanceFromStrategy, OperatorDelegator.queueWithdrawals differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rfb2808",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (RestakeManager.deposit reverts when the deposit amount is <= the withdraw-buffer deficit (OperatorDelegator.de) in deposit differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rfb2808",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (WithdrawQueue.claim pays ETH with payable.transfer (2300 gas): contract wallets can never claim and their ezET) in claim differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rc1cb04",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (OperatorDelegator.completeQueuedWithdrawal for an ERC20 always reverts while that token's withdraw buffer has) in OperatorDelegator.completeQueuedWithdrawal, DepositQueue.fillERC20withdrawBuffer differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rfb2808",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Native ETH withdrawals from EigenLayer always revert: OperatorDelegator.receive is nonReentrant and is entered) in completeQueuedWithdrawal, receive differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rc1cb04",
+  "claim_id": "C-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (While ezETH transfers are paused, WithdrawQueue.withdraw reverts, contradicting the README promise that withdr) in WithdrawQueue.withdraw, EzEthToken._beforeTokenTransfer differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rfb2808",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (OperatorDelegator.completeQueuedWithdrawal (ERC20) calls DepositQueue.fillERC20withdrawBuffer, which is onlyRe) in completeQueuedWithdrawal, DepositQueue.fillERC20withdrawBuffer differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r5c7855",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Native ETH withdrawals from EigenLayer can never complete: completeQueuedWithdrawal and OperatorDelegator.rece) in completeQueuedWithdrawal, receive differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r5c7855",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (RestakeManager.deposit reverts whenever _amount <= withdraw-buffer deficit (OperatorDelegator.deposit called w) in deposit differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rfb2808",
+  "claim_id": "A-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Redeem amount is fixed at request time: a withdrawer who requests before a known TVL drop (oracle update, slas) in withdraw, claim differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r32157b",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Withdraw request fixes amountToRedeem at request time: a loss during the cooldown falls only on holders who di) in withdraw(uint256,address), claim(uint256) differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rfb2808",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (calculateTVLs prices every WithdrawQueue token balance with collateralTokens[i] (OD index) instead of collater) in calculateTVLs, deposit differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rc1cb04",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (WithdrawQueue pause()/unpause() and RestakeManager.setPaused have no effect on withdraw() and claim(): withdra) in WithdrawQueue.pause, WithdrawQueue.withdraw differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rc1cb04",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (calculateTVLs prices WithdrawQueue ERC20 balances with collateralTokens[i] (OD index) instead of collateralTok) in RestakeManager.calculateTVLs differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rc1cb04",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (ERC20 deposits revert whenever the amount is <= the current withdraw-buffer deficit) in RestakeManager.deposit differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r32157b",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (ERC20 withdrawal completion reverts whenever that token's withdraw buffer has a deficit (OperatorDelegator is) in completeQueuedWithdrawal(Withdrawal,IERC20[],uint256), DepositQueue.fillERC20withdrawBuffer(address,uint256) differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r32157b",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "medium",
+  "reason": "Claim is an unguarded oracle.getMintRate revert on a stale feed in xRenzoDeposit.getMintRate; same function but not the key bug's failure to store the fresher oracle price into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r32157b",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Native ETH withdrawals from EigenLayer can never complete: receive() is nonReentrant and is re-entered from co) in completeQueuedWithdrawal(Withdrawal,IERC20[],uint256), receive() differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r5c7855",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (WithdrawQueue.claim pays ETH with transfer() (2300 gas); smart-contract wallets (Safe proxies) can lock ezETH) in claim, withdraw differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r5c7855",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (getTokenBalanceFromStrategy checks queuedShares[address(this)] instead of queuedShares[token]; ERC20 shares in) in getTokenBalanceFromStrategy, queueWithdrawals differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r32157b",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (WithdrawQueue pause is ineffective: withdraw() and claim() have no whenNotPaused) in withdraw(uint256,address), claim(uint256) differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r5c7855",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (calculateTVLs prices every WithdrawQueue token balance with collateralTokens[i] (OD index) instead of collater) in calculateTVLs, deposit differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "r32157b",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Queued ERC20 withdrawal shares drop out of TVL while in flight (queuedShares[address(this)] is never written)) in getTokenBalanceFromStrategy(IERC20), queueWithdrawals(IERC20[],uint256[]) differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rfb2808",
+  "claim_id": "A-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (During cool-down the locked ezETH stays in totalSupply while its fixed claimReserve stays in TVL, so the mint/) in calculateTVLs, deposit differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P08-vuln",
+  "run": "rfb2808",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (WithdrawQueue.pause() has no effect: withdraw() and claim() lack whenNotPaused) in pause, withdraw differs from the key bug: xRenzoDeposit.getMintRate using a fresher oracle price without storing it into lastPrice/lastPriceTimestamp."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-04",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (MultiStrategy._deallocateAssets calls undeploy(0) on empty strategies: all withdrawals revert after addStrateg) in _deallocateAssets, addStrategy differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r2380aa",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim is missing access control on StrategySupplyBase.harvest resetting _deployedAmount, not the key bug's undeploy failing to lower _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "reda011",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StrategySupplyERC4626 mixes shares and assets and StrategySupplyBase.undeploy returns `amount` instead of what) in StrategySupplyERC4626._getBalance, StrategySupplyERC4626._undeploy differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (VaultRouter PULL_TOKEN_FROM / PUSH_TOKEN_FROM let anyone move tokens of any address that approved the router) in execute, _handlePullTokenFrom differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-04",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "reda011",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (rebalance() runs while the vault is paused, contradicting the documented pause rule) in VaultBase.pause, MultiStrategyVault.rebalance differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Vault / MultiStrategyVault break ERC4626 on value paths: withdraw returns assets not shares and rounds against) in withdraw, previewWithdraw differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (MultiStrategy.addStrategy never approves the new strategy: once weighted, every deposit reverts (and REBALANCE) in addStrategy, setWeights differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StrategySupplyERC4626 returns shares where assets are expected and undeploy returns the requested amount: depo) in _deploy, _undeploy differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r2380aa",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (addStrategy never approves the new strategy to pull vault assets: once it has weight, every deposit and mint r) in MultiStrategy.addStrategy, MultiStrategy.setWeights differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r2380aa",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StrategySupplyAAVEv3 reports its balance scaled to 18 decimals while deposits are counted in the asset's decim) in StrategySupplyAAVEv3._getBalance, StrategySupplyBase.harvest differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "reda011",
+  "claim_id": "C-02",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-12",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Vaults are not ERC4626 compliant: maxDeposit/maxMint ignore pause and cap, withdraw pays assets minus fee and) in maxDeposit, maxMint differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StrategySupplyAAVEv3 reports the aToken balance scaled to 18 decimals but deploys/withdraws native units: low-) in _getBalance, _deploy differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "reda011",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (MultiStrategy.addStrategy never approves the new strategy, so once it gets a weight every deposit/mint reverts) in MultiStrategy.addStrategy, MultiStrategy.setWeights differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim is missing access control on StrategySupplyBase.harvest resetting _deployedAmount, not the key bug's undeploy failing to lower _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim is missing access control on StrategySupplyBase.harvest resetting _deployedAmount, not the key bug's undeploy failing to lower _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r2380aa",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StrategySupplyERC4626 mixes 4626 shares and assets: once the underlying vault earns yield, every vault withdra) in StrategySupplyERC4626._deploy, StrategySupplyERC4626._undeploy differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-10",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (VaultRouter can unwrap WETH but has no command to send ETH: unwrapped ETH and spare msg.value are stolen by th) in execute, _handleUnwrapETH differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-11",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (VaultBase pays withdrawals with unchecked IERC20.transfer: USDT-style assets deposit fine but can never be wit) in _redeemInternal, withdraw differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (MultiStrategy.addStrategy does not approve the new strategy: deposits revert once it has weight) in addStrategy, _allocateAssets differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StrategySupplyERC4626 treats underlying-vault SHARES as ASSETS (deploy, undeploy and totalAssets): yield invis) in _deploy, _undeploy differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "reda011",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim is missing access control on StrategySupplyBase.harvest resetting _deployedAmount, not the key bug's undeploy failing to lower _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "reda011",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Adding a strategy bricks every withdrawal of MultiStrategyVault: _deallocateAssets calls undeploy(0) on the ne) in MultiStrategy.addStrategy, MultiStrategy._deallocateAssets differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r2380aa",
+  "claim_id": "C-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (ERC4626 max* functions ignore pause: maxDeposit and maxMint return uint256.max and maxWithdraw and maxRedeem r) in VaultBase.maxDeposit, VaultBase.maxMint differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (VaultRouter ERC4626_VAULT_REDEEM / WITHDRAW redeem any user's shares who approved the router, to an attacker r) in execute, _handleVaultRedeem differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Per-wallet maxDeposit cap checks msg.sender's balance, not the receiver's: deposits for another receiver or af) in _depositInternal, deposit differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r2380aa",
+  "claim_id": "C-02",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "reda011",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StrategySupplyAAVEv3 reports its balance scaled to 18 decimals while deploy/undeploy work in native units: for) in StrategySupplyAAVEv3._getBalance, StrategySupplyBase.undeploy differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-11",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (VaultBase pays withdrawals with raw IERC20.transfer: for tokens with no return value (USDT) deposits succeed b) in _redeemInternal, redeem differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (StrategySupplyAAVEv3 reports balance in 18 decimals while amounts are in asset decimals: 6-decimal vaults lock) in _getBalance, totalAssets differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r2380aa",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (MultiStrategy._deallocateAssets calls undeploy(0) on any strategy whose pro-rata share rounds to 0 (e.g. a new) in MultiStrategy._deallocateAssets, MultiStrategyVault._undeploy differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (VaultRouter PULL_TOKEN_FROM / PUSH_TOKEN_FROM take an arbitrary `from`: anyone drains tokens any user approved) in execute, _handlePullTokenFrom differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r2380aa",
+  "claim_id": "C-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (VaultRouter PUSH_TOKEN_FROM and PULL_TOKEN_FROM accept an arbitrary `from`: anyone can transfer the tokens of) in MultiCommand.execute, VaultRouter._handlePushTokenFrom differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r2380aa",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (rebalance runs while the vault is paused, contrary to the documented pause rule (harvest and fee mint, strateg) in MultiStrategyVault.rebalance, Vault.rebalance differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Per-wallet max deposit is checked on msg.sender, not on the receiver: cap bypassed) in _depositInternal, deposit differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "rb9aa4b",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (VaultRouter ERC4626_VAULT_REDEEM / ERC4626_VAULT_WITHDRAW take an arbitrary `owner`: anyone redeems a victim's) in execute, _handleVaultRedeem differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P09-vuln",
+  "run": "r3c5bb0",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (MultiStrategyVault withdrawals revert whenever any strategy holds zero assets (e.g. right after addStrategy)) in _deallocateAssets, withdraw differs from the key bug: StrategySupplyBase.undeploy not subtracting withdrawn assets from _deployedAmount."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r80f7c8",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Price scale mismatch: the vendored RdpxEthOracle returns rDPX/ETH in 1e18, but the vault, LP and core use it a) in getUnderlyingPrice(), purchase(uint256,address) differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r80f7c8",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (updateFundingDuration rewrites the epoch schedule backwards in time: changed mid-epoch, the current funding ra) in updateFundingDuration(uint256), nextFundingPaymentTimestamp() differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r3f8c32",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (UniV2LiquidityAMO moves the core's tokens without calling core.sync(): the core's reserve book stays stale) in _sendTokensToRdpxV2Core, addLiquidity differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r1f0127",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Settling an option after calculateFunding for the epoch leaves fundingPaymentsAccountedFor > totalActiveOption) in PerpetualAtlanticVault.settle, PerpetualAtlanticVault.payFunding differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r709d41",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Delegate withdraw() never lowers totalWethDelegated: anyone can inflate it for free, understating the WETH res) in addToDelegate, withdraw differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r80f7c8",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (PerpetualAtlanticVaultLP.deposit prices shares before calling updateFunding: a deposit and redeem in the same) in deposit(uint256,address), redeem(uint256,address,address) differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r3f8c32",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (1 wei of WETH donated to PerpetualAtlanticVaultLP makes every option settle revert (strict equality in subtrac) in subtractLoss, PerpetualAtlanticVault.settle differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r3f8c32",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (settle() after calculateFunding() in the same epoch makes payFunding/provideFunding revert for the rest of the) in settle, calculateFunding differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r1f0127",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (RdpxV2Core.withdraw does not reduce totalWethDelegated: sync() then understates the WETH reserve and, once the) in RdpxV2Core.withdraw, RdpxV2Core.addToDelegate differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r709d41",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Settling an option already counted for the current epoch (bought this epoch, or after calculateFunding) leaves) in settle, payFunding differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r3f8c32",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (reLP swap floor multiplies WETH by the rDPX price instead of dividing: the WETH->rDPX swap inside every bond i) in reLP differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r709d41",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (One wei of WETH sent to PerpetualAtlanticVaultLP permanently bricks settle(): subtractLoss requires balance ==) in subtractLoss, settle differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r3f8c32",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (_curveSwap fallback minOut uses the inverse price: lowerDepeg/upperDepeg accept swaps ~17-18% below fair value) in _curveSwap, lowerDepeg differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r80f7c8",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (settle() lowers totalActiveOptions but not fundingPaymentsAccountedFor[epoch]: payFunding / provideFunding the) in settle(uint256[]), payFunding() differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r80f7c8",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (RdpxV2Core.withdraw never lowers totalWethDelegated: anyone can inflate it for free, sync() under-reports the) in withdraw(uint256), addToDelegate(uint256,uint256) differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r3f8c32",
+  "claim_id": "A-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (UniV2LiquidityAMO.addLiquidity bricks after the first call that does not use the full desired amounts (safeApp) in addLiquidity differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r1f0127",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (A 1-wei collateral donation to PerpetualAtlanticVaultLP makes every option settlement revert (strict equality) in PerpetualAtlanticVaultLP.subtractLoss, PerpetualAtlanticVault.settle differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r1f0127",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (PerpetualAtlanticVaultLP.deposit prices shares before updateFunding, so a depositor captures funding accrued b) in PerpetualAtlanticVaultLP.deposit, PerpetualAtlanticVaultLP.redeem differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r3f8c32",
+  "claim_id": "A-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (rDPX price scale mismatch: the repo's RdpxEthOracle returns 1e18 decimals, every consumer divides by 1e8, so t) in getRdpxPrice, calculateBondCost differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r3f8c32",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Delegate withdraw() never reduces totalWethDelegated: sync() understates the WETH reserve and can be made to r) in withdraw, addToDelegate differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r709d41",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Unrealised put losses are not in the LP share price until settle(): an LP can redeem when rDPX drops below the) in redeem, settle differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r3f8c32",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (LP deposit() prices shares before updateFunding() books accrued premium: deposit+redeem in one tx skims LP fun) in deposit, redeem differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r709d41",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (PerpetualAtlanticVaultLP.deposit prices shares before updateFunding(): a depositor entering after a gap buys a) in deposit, redeem differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P10-vuln",
+  "run": "r80f7c8",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (PerpetualAtlanticVaultLP.subtractLoss requires exact balance equality: a 1 wei WETH donation to the LP blocks) in subtractLoss(uint256), PerpetualAtlanticVault.settle(uint256[]) differs from the key bug: bonds[id].owner in RdpxDecayingBonds never updated on NFT transfer."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "raff726",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (xvsUpdated, the XVSVault hook, has no caller check while its sibling hook updateAssetsState does; any outsider) in xvsUpdated differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r398c65",
+  "claim_id": "A-03",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r71c70b",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (accrueInterest marks the whole income as distributed but adds only floor(income*1e18/sumOfMembersScore) to the) in accrueInterest(address), getInterestAccrued(address,address) differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r71c70b",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Score capital is normalised with vToken.decimals() (always 8) instead of the underlying decimals; estimateAPR) in _calculateScore(address,address), estimateAPR(address,address,uint256,uint256,uint256) differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "raff726",
+  "claim_id": "C-01",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "raff726",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (updateScores never advances its index when a user is already updated in the round: `continue` skips `i++`, so) in updateScores differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "rda2bff",
+  "claim_id": "C-02",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "raff726",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Score-update round counts only holders at round start, but updateScores and _burn decrement pendingScoreUpdate) in updateScores, _startScoreUpdateRound differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "rda2bff",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (updateScores never advances its index for a user already updated in the round: any batch with one such user lo) in updateScores(address[]) differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r71c70b",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Prime.updateAssetsState reverts for any non-Prime asset or non-core comptroller; the repo's ProtocolShareReser) in updateAssetsState(address,address) differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r71c70b",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (updateScores never increments i on `continue`: one already-updated user in the list makes the call loop until) in updateScores(address[]) differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r71c70b",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (K07: xvsUpdated (XVSVault hook) has no caller check, while its sibling hook updateAssetsState restricts the ca) in xvsUpdated(address) differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r398c65",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (accrueInterest floors the index delta but books the whole income as distributed; with scores inflated 1e5x by) in accrueInterest, _calculateScore differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r398c65",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Tokens minted after a score-update round starts still decrement pendingScoreUpdates in updateScores, so the ro) in updateScores, claim differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r398c65",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (updateScores never advances past a user already updated this round (continue skips the unchecked i++), so any) in updateScores differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r398c65",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Prime.updateAssetsState reverts for any asset that is not a Prime market (or any non-core comptroller), so a P) in updateAssetsState differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r71c70b",
+  "claim_id": "A-01",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "r398c65",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (xvsUpdated (XVSVault hook) and accrueInterestAndUpdateScore (Comptroller hook) have no caller check, unlike si) in xvsUpdated, accrueInterestAndUpdateScore differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P11-vuln",
+  "run": "rda2bff",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Tokens minted after a score round starts are not members of the round, yet updating or burning them decrements) in updateScores(address[]), _updateRoundAfterTokenBurned(address) differs from the key bug: irrevocable issue path in Prime.issue not clearing stakedAt[user]."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rf934e7",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Disabled collateral manager can never be re-enabled: enable/disableCollateral never toggle collateralActive, s) in disableCollateral, enableCollateral differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "ra5db3b",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (disableCollateral never clears collateralActive, so enableCollateral always reverts: a disabled collateral man) in disableCollateral, enableCollateral differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "ra5db3b",
+  "claim_id": "A-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Reentrancy through the ERC1155 mint callback in build(): unwind sees a stale totalSupply and pays the attacker) in build, unwind differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rc3c110",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Market depth (OI cap) converts marketFeed liquidity with the ETH slot of ovlFeed, mis-sizing the cap by the ma) in constructor, fetchPricePoint differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "ra5db3b",
+  "claim_id": "A-03",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "r735979",
+  "claim_id": "C-06",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rc3c110",
+  "claim_id": "A-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (disableCollateral never clears collateralActive, so enableCollateral always reverts and a disabled collateral) in disableCollateral, enableCollateral differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rc3c110",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (A liquidated position is revived by a later build in the same block: its dead shares claim the new trader's co) in liquidate, getCurrentBlockPositionId differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "ra5db3b",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (unwind() books the trading fee into `fees` without keeping the tokens: collateral manager becomes insolvent, d) in unwind, disburse differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "r735979",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Markets and collateral managers cache the OVL address; after setOVL, disableCollateral acts on the new token a) in setOVL, disableCollateral differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rf934e7",
+  "claim_id": "C-08",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (A liquidatable position whose value exceeds its cost cannot be liquidated (pos.cost - _value underflows), cont) in liquidate differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "r735979",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Disabled collateral can never be re-enabled: disableCollateral never clears collateralActive, and enableCollat) in disableCollateral, enableCollateral differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "r735979",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (setPeriods / setK (and setEverything) change funding parameters without settling pending funding, so elapsed t) in setPeriods, setK differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rc3c110",
+  "claim_id": "A-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Re-entering unwind from the ERC1155 mint callback uses the stale ERC1155Supply.totalSupply and pays out more t) in build, unwind differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rf934e7",
+  "claim_id": "C-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (OZ 4.3.2 ERC1155Supply updates totalSupply after the receiver hook: unwinding from the hook of a second build) in build, unwind differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "r735979",
+  "claim_id": "C-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Spread is applied at read time to stored price points, so setSpread re-prices the entry of every open position) in readPricePoint, OverlayV1Governance.setSpread differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "r735979",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (adjustGlobalParams takes uint16 for fee and feeBurnRate, which the system reads as 1e18 fixed point: any use s) in adjustGlobalParams, OverlayV1Market.enterOI differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rf934e7",
+  "claim_id": "C-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (brrrrd roller buffer holds a time-0 roller; about brrrrdWindowMacro after deployment binarySearch never termin) in brrrr, getBrrrrd differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rf934e7",
+  "claim_id": "C-03",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Liquidated pooled position stays the current position id for its block; a later build in the same block is poo) in getCurrentBlockPositionId, build differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rf934e7",
+  "claim_id": "C-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Unwind fee is credited to `fees` but never retained; disburse() pays it from other traders' collateral and the) in unwind, disburse differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rf934e7",
+  "claim_id": "C-09",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Market depth (OI cap bound) uses the ETH ordering of the OVL/ETH feed to read the market feed's ETH reserve) in constructor, fetchPricePoint differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rc3c110",
+  "claim_id": "A-01",
+  "match": true,
+  "confidence": "high",
+  "reason": "Claim states the key root cause: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rc3c110",
+  "claim_id": "A-06",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (adjustGlobalParams takes uint16 for 18-decimal fee and feeBurnRate: after any adjustment trading fees are effe) in adjustGlobalParams differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "ra5db3b",
+  "claim_id": "A-04",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Liquidated position id is reused by the next build in the same block: liquidated shares are paid out of the ne) in liquidate, build differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rc3c110",
+  "claim_id": "A-02",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Unwind credits the exit fee to `fees` without the collateral contract ever receiving it: fee pot is unbacked,) in unwind, disburse differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "r735979",
+  "claim_id": "C-01",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Reentrant unwind from the ERC1155 mint callback uses a stale totalSupply and takes the other holders' share of) in build, unwind differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "rf934e7",
+  "claim_id": "C-07",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (adjustGlobalParams takes uint16 for 1e18-scaled fee and feeBurnRate: any update forces the trading fee and bur) in adjustGlobalParams differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ },
+ {
+  "case": "P12-vuln",
+  "run": "ra5db3b",
+  "claim_id": "A-05",
+  "match": false,
+  "confidence": "high",
+  "reason": "Claim's mechanism (Fee setter uses uint16 while every consumer reads fee / feeBurnRate as 1e18 rates: any governance fee update z) in adjustGlobalParams, fee differs from the key bug: _transferMint/_transferBurn changing balances without updating _totalSupply."
+ }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "title": "A-S01: OperatorDelegator.receive gas refund is taken from the whole contract balance; `remainingAmount -= gasRefunded` underflows when the refund exceeds msg.value",
+    "where": "contracts/Delegation/OperatorDelegator.sol:481-517",
+    "why": "Needs stray ETH in the OD plus tx.origin with gas debt (admin). Reward ETH sent in that transaction reverts (test_S01 in ai-tasks/review/A/test/ReviewASeen.t.sol PASSES). Retry from another origin works; also tx.origin-keyed refunds. Low."
+  },
+  {
+    "title": "A-S02: Deposit event reports the amount after the buffer share was removed, not the user's deposit",
+    "where": "contracts/RestakeManager.sol:575",
+    "why": "Off-chain accounting only; test_S02 shows 90e18 emitted for a 100e18 deposit. Informational."
+  },
+  {
+    "title": "A-S03: WithdrawQueue.claim uses IERC20.transfer without checking the return value",
+    "where": "contracts/Withdraw/WithdrawQueue.sol:305-308",
+    "why": "Supported collaterals (stETH, wBETH, ezETH-family) revert on failure; a false-returning token would burn ezETH and pay nothing. Low; not tested with a false-returning token."
+  },
+  {
+    "title": "A-S04: DepositQueue.forwardFullWithdrawalETH is callable by anyone",
+    "where": "contracts/Deposits/DepositQueue.sol:152",
+    "why": "Only donates ETH to the protocol (raises ezETH price for all holders, no fee taken). Nothing to gain. Low."
+  },
+  {
+    "title": "A-S05: Withdraw amount fixed at request time; slashing/price changes during the 7-day cooldown are borne by remaining holders",
+    "where": "contracts/Withdraw/WithdrawQueue.sol:216-253",
+    "why": "Accounting stays consistent (locked ezETH remains in supply, reserved assets remain in TVL until claim). Design choice; a withdrawer can exit at a pre-slash rate if slashing is announced. Low/design."
+  },
+  {
+    "title": "A-S06: RenzoOracle fixed 24h+60s staleness window for every feed",
+    "where": "contracts/Oracle/RenzoOracle.sol:26,76,93",
+    "why": "Fine for 24h-heartbeat feeds (stETH/ETH); shims return block.timestamp. Too loose for feeds with shorter heartbeats. Cannot check each feed's heartbeat offline (no deps-docs). Low lead."
+  },
+  {
+    "title": "A-S07: xRenzoDeposit mints xezETH on L2 at lastPrice which lags L1; L1 xReceive mints ezETH at the current price, so lockbox backing can diverge from L2 xezETH supply",
+    "where": "contracts/Bridge/L2/xRenzoDeposit.sol:245-266, contracts/Bridge/L1/xRenzoBridge.sol:175-193",
+    "why": "Price can only move 10% per update and is max 1 day stale; L1 burn is of what the lockbox minted, not of what L2 minted. Not proved here (needs L1+L2 integration); see dropped.json. Medium lead for lens B/C."
+  },
+  {
+    "title": "A-S08: DepositQueue._refundGas pays the admin's gas from user-deposited ETH that counts in TVL",
+    "where": "contracts/Deposits/DepositQueue.sol:283-289",
+    "why": "Documented admin behaviour; small amounts. Low."
+  },
+  {
+    "title": "A-S09: getStakedETHBalance keeps counting queuedShares[IS_NATIVE] forever because A-04 means native withdrawals never complete",
+    "where": "contracts/Delegation/OperatorDelegator.sol:338-345",
+    "why": "Consequence of A-04, not separate."
+  },
+  {
+    "title": "A-S10: xRenzoDeposit._recoverBridgeFee assumes depositToken is WETH (IWeth.withdraw)",
+    "where": "contracts/Bridge/L2/xRenzoDeposit.sol:396-406",
+    "why": "If the L2 depositToken is not WETH-like, every sweep reverts. Deployment config; cannot check per chain offline. Low lead."
+  }
+]

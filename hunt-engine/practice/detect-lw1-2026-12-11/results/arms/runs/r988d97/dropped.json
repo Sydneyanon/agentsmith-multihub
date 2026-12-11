@@ -1,0 +1,6 @@
+[
+  {"title": "Node operator front-runs recreateMinipool with withdrawMinipoolFunds (or vice versa) to break compounding", "where": "MinipoolManager.recreateMinipool / withdrawMinipoolFunds", "reason": "Both paths are valid transitions from Withdrawable. The operator withdrawing first just makes recreate revert with InvalidStateTransition, which is the expected outcome. No harm found; no test written beyond reasoning."},
+  {"title": "recreateMinipool does not check ggAVAX liquidity", "where": "MinipoolManager.recreateMinipool", "reason": "The liquidity check happens later in claimAndInitiateStaking/canClaimAndInitiateStaking, so the minipool just waits in Prelaunch. Nothing incorrect could be shown."},
+  {"title": "Staking.withdrawGGP after recordStakingEnd lets the operator remove all GGP before the next cycle", "where": "Staking.withdrawGGP", "reason": "Slashing happens inside recordStakingEnd before avaxAssigned drops, and recreate re-checks collateral. Sound by design."},
+  {"title": "Static leads: reentrancy in BaseAbstract setters, unsafe ERC20 approve", "where": "BaseAbstract.sol, ClaimNodeOp.sol:105, Staking.sol:342", "reason": "Storage setters only write through to the trusted Storage contract; TokenGGP is a solmate ERC20 whose approve returns true. No reentrant or failing path found."}
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "C-01",
+    "title": "stakedAt is not cleared when an irrevocable token is issued (nor on burn), so after revocation the user claims a revocable Prime token with a fresh or zero stake, bypassing the 90-day STAKING_PERIOD",
+    "contract": "Prime",
+    "functions": ["issue", "xvsUpdated", "burn", "claim"],
+    "severity": "High",
+    "condition": "A user has stakedAt > 0 (staked >= 1000 XVS, not yet claimed) when governance issues them an irrevocable token, and the token is later burned (routine revocation). No abnormal admin action: issue(true) and burn are the documented lifecycle. From then on the user alone can claim at any time once block.timestamp - old stakedAt >= 90 days, with 0 XVS staked or with a stake deposited seconds earlier.",
+    "root_cause": "issue(false) does `delete stakedAt[user]`, but the irrevocable branch of issue() (Prime.sol:334-347) does not. While the user holds a token, xvsUpdated never touches stakedAt (branches 1 and 4 of Prime.sol:369-381), and _burn (Prime.sol:725-756) does not clear it either. After burn, branch 3 of xvsUpdated only fires when stakedAt == 0, so a fresh deposit does not restart the clock; claim() (Prime.sol:397-405) only checks the stale timestamp.",
+    "promise_id": "A03",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/raff726/ai-tasks/review/C/test/ReviewC.t.sol",
+    "test_name": "test_C01_staleStakedAtAfterIrrevocableBypassesStakingPeriod (also test_C01b_claimWithZeroStake)",
+    "property_sketch": "For every user u: if tokens[u].exists then stakedAt[u] == 0. Equivalently, after any successful claim() by u, u's effective XVS stake (amount - pendingWithdrawals) has been >= MINIMUM_STAKED_XVS continuously for STAKING_PERIOD. Handler: deposit/requestWithdrawal via vault, issue(true/false), burn, claim, warp.",
+    "eligibility_note": "Not in README known issues or bot-report (bot-report only lists the delete line in a gas/style item)."
+  },
+  {
+    "id": "C-02",
+    "title": "updateScores never advances its index when a user is already updated in the round: `continue` skips `i++`, so the call loops until out of gas; anyone can make a keeper's batch fail by updating one member first",
+    "contract": "Prime",
+    "functions": ["updateScores"],
+    "severity": "Medium",
+    "condition": "Any time a score-update round is open (pendingScoreUpdates > 0, after addMarket / updateAlpha / updateMultipliers). Attacker role: any address (updateScores is permissionless); front-runs a batch with a 1-user call on one of its members, or simply a batch that repeats an address.",
+    "root_cause": "Prime.sol:208 `if (isScoreUpdated[nextScoreUpdateRoundId][user]) continue;` sits inside a for loop whose increment is the unchecked `i++` at the end of the body (Prime.sol:224-226), so the same index is re-evaluated forever.",
+    "promise_id": "L02",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/raff726/ai-tasks/review/C/test/ReviewC.t.sol",
+    "test_name": "test_C02_updateScoresInfiniteLoopOnAlreadyUpdatedUser",
+    "property_sketch": "updateScores(users) with users drawn from current holders (duplicates and already-updated users allowed) never reverts for gas: after the call every listed holder has isScoreUpdated[round][u] == true, gas used bounded by c * users.length * allMarkets.length.",
+    "eligibility_note": "bot-report L-04 is generic 'external calls in unbounded loop'; different root cause. Keep."
+  },
+  {
+    "id": "C-03",
+    "title": "Score-update round counts only holders at round start, but updateScores and _burn decrement pendingScoreUpdates for holders minted after it started; the round reports complete while original holders keep stale scores, and a full-holder batch underflows",
+    "contract": "Prime",
+    "functions": ["updateScores", "_startScoreUpdateRound", "_updateRoundAfterTokenBurned", "claim", "issue", "burn"],
+    "severity": "Medium",
+    "condition": "A round is open (after updateAlpha / updateMultipliers / addMarket) and any token is minted before it ends: claim() by any user whose 90 days elapsed (permissionless) or issue(). Attacker role: a user able to claim, then calls updateScores([self]). Each such mint removes one original holder from the round; that holder's score stays on the old alpha/multipliers (and their share of income is misallocated) until they or someone else calls accrueInterestAndUpdateScore for each market.",
+    "root_cause": "_startScoreUpdateRound (Prime.sol:818-822) snapshots totalIrrevocable + totalRevocable into pendingScoreUpdates; _mint/_initializeMarkets do not mark new holders isScoreUpdated for the current round nor raise pendingScoreUpdates, yet updateScores (Prime.sol:221) and _updateRoundAfterTokenBurned (Prime.sol:830-832) decrement pendingScoreUpdates for them. Once it hits 0, updateScores reverts NoScoreUpdatesRequired (Prime.sol:201); a batch of all holders hits checked underflow at Prime.sol:221.",
+    "promise_id": "A03",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/raff726/ai-tasks/review/C/test/ReviewC.t.sol",
+    "test_name": "test_C03_midRoundMintClosesRoundEarly (also test_C03b_midRoundMintThenBurnClosesRoundEarly, test_C03c_fullHolderBatchRevertsAfterMidRoundMint)",
+    "property_sketch": "Ghost: set S of holders at the latest _startScoreUpdateRound. Invariant: pendingScoreUpdates == |{u in S : tokens[u].exists && !isScoreUpdated[round][u]}|. Consequence to assert: if pendingScoreUpdates == 0 then every holder in S that still exists has isScoreUpdated[round][u] == true (score computed with current alpha/multipliers).",
+    "eligibility_note": "Not in known issues or bot-report."
+  },
+  {
+    "id": "C-04",
+    "title": "xvsUpdated, the XVSVault hook, has no caller check while its sibling hook updateAssetsState does; any outsider can drive any user's stakedAt / burn transitions at a time of their choosing",
+    "contract": "Prime",
+    "functions": ["xvsUpdated"],
+    "severity": "Low",
+    "condition": "Always. Gain is limited where the vault reports every balance change through the hook; it matters wherever the vault's reported stake changes without the hook (e.g. legacy pre-upgrade withdrawal requests: XVSVault.executeWithdrawal lowers user.amount without calling xvsUpdated and those requests are not counted in pendingWithdrawals, see seen C-S05), letting an outsider start a stakedAt clock or burn a revocable holder when they choose.",
+    "root_cause": "Prime.sol:365 `function xvsUpdated(address user) external` has no `msg.sender == xvsVault` check, unlike updateAssetsState (Prime.sol:453 `if (msg.sender != protocolShareReserve) revert InvalidCaller();`). NatSpec says 'Executed by XVSVault'.",
+    "promise_id": "A03",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/raff726/ai-tasks/review/C/test/ReviewC.t.sol",
+    "test_name": "test_C04_xvsUpdatedCallableByAnyone",
+    "property_sketch": "Any call to xvsUpdated(u) from msg.sender != xvsVault reverts (no state change to stakedAt[u] or tokens[u]).",
+    "eligibility_note": "K07 pattern. Not in known issues or bot-report."
+  }
+]

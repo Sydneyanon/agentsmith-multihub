@@ -1,0 +1,17 @@
+[
+  {
+    "title": "stETH 1-2 wei corner case makes RestakeManager.deposit revert",
+    "where": "contracts/RestakeManager.sol:540-562",
+    "reason": "Tested with a Lido-style share-rounding mock (test_D01_stethDepositDoesNotRevert, ReviewASeen.t.sol). observed: deposit succeeds, also with a buffer split. Transferring the same amount moves the same number of shares, and floor(a*k)+floor(b*k) <= floor((a+b)*k), so the RestakeManager always holds enough shares. No wrong behaviour seen."
+  },
+  {
+    "title": "L2 xezETH under-collateralisation via stale L2 price vs L1 mint price",
+    "where": "contracts/Bridge/L2/xRenzoDeposit.sol:245-266",
+    "reason": "Needs a Connext + L1 integration harness to show a lasting deficit; not built in this step. Kept as seen lead A-S07."
+  },
+  {
+    "title": "calculateTVLs index-out-of-bounds when ODs outnumber collateral tokens",
+    "where": "contracts/RestakeManager.sol:318",
+    "reason": "The flag is set after the first OD, so collateralTokens[i] is only read with i=0; no OOB. The wrong-price effect is claimed as A-01."
+  }
+]

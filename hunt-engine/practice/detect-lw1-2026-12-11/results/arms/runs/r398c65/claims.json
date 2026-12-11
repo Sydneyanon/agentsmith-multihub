@@ -1,0 +1,81 @@
+[
+  {
+    "id": "A-01",
+    "title": "accrueInterest floors the index delta but books the whole income as distributed; with scores inflated 1e5x by the vToken-decimals scaling, per-block accruals lock most or all PLP/PSR income in Prime forever",
+    "contract": "Prime",
+    "functions": ["accrueInterest", "_calculateScore", "getInterestAccrued", "accrueInterestAndUpdateScore"],
+    "severity": "Medium",
+    "condition": "Any Prime market, worst for high-price 18-decimal underlyings (BTCB, ETH) and slow PLP streams. Anyone calls the public accrueInterest(vToken) each block; organic Comptroller hooks (mint/redeem/borrow Verify) on the market do the same. No admin action needed.",
+    "root_cause": "Prime.sol:580-588 sets unreleasedPSRIncome/unreleasedPLPIncome to the full totals, then adds delta = distributionIncome*1e18/sumOfMembersScore (rounded down). The remainder (up to sumOfMembersScore/1e18 per call) is never distributed and Prime has no sweep. Prime.sol:661 scales capital by 10**(18 - vToken.decimals()) = 1e10 (vToken decimals are 8, not the underlying's), which multiplies every score by 1e10^(1-alpha) (1e5 at alpha=1/2). That raises the per-call loss bound by the same factor. Test: 200 holders with 100k XVS and 33 BTCB each give sumOfMembersScore 3.6e28. A 3e10 wei/block BTCB stream accrued every block distributes 0 of 3e12 wei; at 1e11 wei/block 27% is lost; a single accrual over the same 100 blocks distributes 99.3%.",
+    "promise_id": "R05",
+    "test_file": "ai-tasks/review/A/test/A01_AccrueTruncation.t.sol",
+    "test_name": "test_A01_allIncomeLostWhenAccruedEachBlock (also test_A01_partialLossHigherSpeed, test_A01_scoreInflatedBy1e5, control test_A01_controlSingleAccrualDistributes)",
+    "property_sketch": "Ghost-track income booked by accrueInterest (increase of unreleasedPLPIncome+unreleasedPSRIncome). Assert sum_users(accrued + (rewardIndex - userIndex)*score/1e18) >= bookedIncome - nAccruals - nUsers, i.e. the per-accrual loss is at most 1 wei, not sumOfMembersScore/1e18. Also assert score(user) == Scores.calculateScore(xvs, capital * 10**(18 - underlyingDecimals)).",
+    "eligibility_note": "Not covered by the README known issue 'Potential Locked Tokens'. That issue is income with no member score (sumOfMembersScore == 0). This one is truncation with members present, amplified by the decimals bug. The bot report may list divide-before-multiply or decimals in general."
+  },
+  {
+    "id": "A-02",
+    "title": "updateScores never advances past a user already updated this round (continue skips the unchecked i++), so any batch containing one runs out of gas; an outsider can front-run a keeper batch",
+    "contract": "Prime",
+    "functions": ["updateScores"],
+    "severity": "Medium",
+    "condition": "During a score-update round (after addMarket / updateMultipliers / updateAlpha). The attacker is any EOA that calls updateScores([u]) for one user u of the keeper's pending batch.",
+    "root_cause": "Prime.sol:208 'if (isScoreUpdated[nextScoreUpdateRoundId][user]) continue;' runs before the unchecked { i++; } at :224-226. The for statement has no increment expression, so the same index repeats until all gas is used. After the multiplier change the batch cannot finish, so the round's re-scoring needs per-user calls and stale scores keep earning in the meantime.",
+    "promise_id": "G11",
+    "test_file": "ai-tasks/review/A/test/A02_UpdateScoresLoop.t.sol",
+    "test_name": "test_A02_alreadyUpdatedUserBricksBatch",
+    "property_sketch": "For any list of holders, updateScores(list) with gas >= c * list.length either succeeds or reverts with a named error (UserHasNoPrimeToken/NoScoreUpdatesRequired), never out-of-gas; and after a successful call every listed holder has isScoreUpdated[round][u] == true."
+  },
+  {
+    "id": "A-03",
+    "title": "issue(true) and the irrevocable branch of xvsUpdated never clear stakedAt, so after a routine burn of an irrevocable token the user claims a revocable Prime token at once, without 90 days of staking (even with zero XVS)",
+    "contract": "Prime",
+    "functions": ["issue", "xvsUpdated", "claim", "burn"],
+    "severity": "Medium",
+    "condition": "User had stakedAt set (>=1000 XVS at some point) when governance issued an irrevocable token. Later governance burns that token (documented burn(address) for any Prime token). The user needs no XVS staked at claim time.",
+    "root_cause": "issue(false) deletes stakedAt (Prime.sol:352) and claim() zeroes it (:401). issue(true) does not (:334-347). xvsUpdated only resets stakedAt when !tokens[user].exists (:375), so withdrawing XVS while holding the irrevocable token keeps the old stakedAt. claim() (:397-405) checks only stakedAt and the 90-day age, not the current XVS balance or a fresh staking period. Test: stake at t0, issue(true), withdraw all XVS, burn at t0+91d. claim() succeeds immediately with 0 XVS. After a re-deposit of 1000 XVS the token is kept although the new stake is 0 seconds old.",
+    "promise_id": "S01",
+    "test_file": "ai-tasks/review/A/test/A03_StakedAtIrrevocable.t.sol",
+    "test_name": "test_A03_claimWithoutStakingAfterIrrevocableBurn (also test_A03_claimWithZeroXvs)",
+    "property_sketch": "Ghost: lastBecameEligible[u] = time of the latest xvsUpdated where u went from ineligible to eligible. Whenever claim() by u succeeds: xvsBalance(u) >= MINIMUM_STAKED_XVS and block.timestamp - lastBecameEligible[u] >= STAKING_PERIOD, with no ineligible observation in between. Equivalently: tokens[u].exists implies stakedAt[u] == 0."
+  },
+  {
+    "id": "A-04",
+    "title": "xvsUpdated (XVSVault hook) and accrueInterestAndUpdateScore (Comptroller hook) have no caller check, unlike sibling callback updateAssetsState",
+    "contract": "Prime",
+    "functions": ["xvsUpdated", "accrueInterestAndUpdateScore"],
+    "severity": "Low",
+    "condition": "Always. The caller is any outsider.",
+    "root_cause": "Prime.sol:365 is documented 'Executed by XVSVault' and :389 'Must be called by Comptroller', but neither checks msg.sender. updateAssetsState (:453) checks msg.sender == protocolShareReserve. An outsider starts another user's stakedAt clock, burns an ineligible holder and re-scores any holder at a time of their choosing. The functions read live vault and vToken state, so no direct theft was found. The impact is timing control (e.g. picking when stale scores are refreshed around income accruals).",
+    "promise_id": "K07",
+    "test_file": "ai-tasks/review/A/test/A04_UncheckedHooks.t.sol",
+    "test_name": "test_A04_outsiderCallsVaultAndComptrollerHooks",
+    "property_sketch": "For any caller c not in {xvsVault}: xvsUpdated(u) from c reverts. For any c not in {comptroller}: accrueInterestAndUpdateScore(u, m) from c reverts (or the docs are wrong). Stated as: state changes to stakedAt/tokens/interests[*][u].score come only from the vault, comptroller, admin or u's own claim."
+  },
+  {
+    "id": "A-05",
+    "title": "Tokens minted after a score-update round starts still decrement pendingScoreUpdates in updateScores, so the round counter reaches 0 while old holders keep stale scores and updateScores rejects them",
+    "contract": "Prime",
+    "functions": ["updateScores", "claim", "issue", "_startScoreUpdateRound", "_updateRoundAfterTokenBurned"],
+    "severity": "Low",
+    "condition": "A round is open (after addMarket / updateMultipliers / updateAlpha) and anyone claims or is issued a token before it completes. The attacker is any user who calls updateScores on the new holder.",
+    "root_cause": "_startScoreUpdateRound (Prime.sol:818-822) snapshots pendingScoreUpdates = holders now. claim/issue mint with a fresh score but do not set isScoreUpdated[round][user], so updateScores (:200-229) accepts them and decrements pendingScoreUpdates (:221). _burn of such a holder also decrements both counters (:827-833). Old holders are left with pre-change scores and updateScores reverts NoScoreUpdatesRequired for them. Per-market accrueInterestAndUpdateScore remains as a manual workaround.",
+    "promise_id": "S04",
+    "test_file": "ai-tasks/review/A/test/A05_PendingMiscount.t.sol",
+    "test_name": "test_A05_newHolderExhaustsRound",
+    "property_sketch": "pendingScoreUpdates == number of holders h with tokens[h].exists && !isScoreUpdated[round][h] && h held a token at round start. Weaker: pendingScoreUpdates == 0 implies every holder that existed at round start has isScoreUpdated[round][h]."
+  },
+  {
+    "id": "A-06",
+    "title": "Prime.updateAssetsState reverts for any asset that is not a Prime market (or any non-core comptroller), so a PSR release of such an asset reverts and the treasury / risk-fund share stays locked in the PSR",
+    "contract": "Prime",
+    "functions": ["updateAssetsState"],
+    "severity": "Medium",
+    "condition": "Prime is a PSR distribution target (required for Prime income), and the PSR calls updateAssetsState on every target as the repo copy contracts/test/MockProtocolShareReserve.sol:420-431 does. Income exists for a non-Prime asset or an isolated pool. Any caller of releaseFunds hits it. The deployed PSR source is not in the repo, so whether it filters zero transfers is unchecked (see deps.json).",
+    "root_cause": "Prime.sol:454 'if (comptroller != _comptroller) revert InvalidComptroller();' and :457 'if (vToken == address(0)) revert MarketNotSupported();' turn a no-op notification into a revert. The PSR's _releaseFund calls updateAssetsState for each target, including Prime with transferAmount 0, so the whole release (DEFAULT schema to treasury) reverts. Test: 1000 USDT of core-pool income for a non-Prime asset; releaseFunds reverts MarketNotSupported and the treasury receives 0.",
+    "promise_id": "G05",
+    "test_file": "ai-tasks/review/A/test/A06_PSRReleaseDoS.t.sol",
+    "test_name": "test_A06_nonPrimeAssetReleaseReverts",
+    "property_sketch": "For any (comptroller, asset) with PSR reserves > 0, PSR.releaseFunds(comptroller, [asset]) succeeds, and non-Prime destinations' balances increase by their share; equivalently Prime.updateAssetsState called by the PSR never reverts (it is a no-op for assets/comptrollers it does not track)."
+  }
+]

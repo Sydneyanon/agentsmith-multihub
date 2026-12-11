@@ -1,0 +1,72 @@
+[
+  {
+    "id": "C-01",
+    "title": "Delegate withdraw() never lowers totalWethDelegated: anyone can inflate it for free, understating the WETH reserve and making sync() (and every bond while reLP is active) revert",
+    "contract": "RdpxV2Core",
+    "functions": ["addToDelegate", "withdraw", "sync", "bond", "bondWithDelegate"],
+    "severity": "High",
+    "condition": "Always for the reserve understatement; DoS of sync() once the phantom total exceeds core's WETH balance, and of bond/bondWithDelegate while isReLPActive (ReLPContract.reLP ends with core.sync()). Attacker: any EOA with some WETH, capital fully returned.",
+    "root_cause": "RdpxV2Core.sol:975-990 withdraw() sets delegate.amount = activeCollateral and transfers the free WETH out but leaves totalWethDelegated (raised at :964) unchanged; sync() at :1002 computes balance - totalWethDelegated.",
+    "promise_id": "A01",
+    "test_file": "ai-tasks/review/C/test/C01_DelegateWithdraw.t.sol",
+    "test_name": "test_C01_withdrawLeavesTotalWethDelegated_bricksSyncAndBond",
+    "property_sketch": "After any sequence of addToDelegate/withdraw/bondWithDelegate: core.totalWethDelegated() == sum over delegates of (amount - activeCollateral) and <= weth.balanceOf(core); and core.sync() never reverts.",
+    "eligibility_note": "not in bot-report.md"
+  },
+  {
+    "id": "C-02",
+    "title": "Settling an option already counted for the current epoch (bought this epoch, or after calculateFunding) leaves fundingPaymentsAccountedFor > totalActiveOptions: payFunding for that epoch reverts forever and LPs lose the epoch's funding",
+    "contract": "PerpetualAtlanticVault",
+    "functions": ["settle", "payFunding", "calculateFunding", "purchase"],
+    "severity": "Medium",
+    "condition": "Admin settle() (normal operation when rDPX < strike) happens in an epoch before provideFunding() for that epoch. Either an option bought in the same epoch is settled (no third party needed), or anyone front-runs the settle with the permissionless calculateFunding(strike). Holds until the epoch ends; the epoch's funding is never paid.",
+    "root_cause": "settle() (PerpetualAtlanticVault.sol:337-338) lowers optionsPerStrike and totalActiveOptions but never fundingPaymentsAccountedFor[pointer] / fundingPaymentsAccountedForPerStrike[pointer][strike] that purchase (:303) and calculateFunding (:440) raised; payFunding (:376-379) requires strict equality, and calculateFunding can neither be redone (error 5) nor run (underflow at optionsPerStrike - accountedPerStrike) for that strike.",
+    "promise_id": "R06",
+    "test_file": "ai-tasks/review/C/test/C02_SettleBlocksFunding.t.sol",
+    "test_name": "test_C02_calculateThenSettle_blocksPayFundingForEpoch",
+    "property_sketch": "For the current pointer p: fundingPaymentsAccountedFor[p] <= totalActiveOptions at all times, and if every live strike has been calculated for p then core.provideFunding() succeeds (unless fundingPaidFor[p]). Second test: test_C02_buyAndSettleSameEpoch_blocksPayFunding.",
+    "eligibility_note": "not in bot-report.md"
+  },
+  {
+    "id": "C-03",
+    "title": "PerpetualAtlanticVaultLP.deposit prices shares before updateFunding(): a depositor entering after a gap buys at the stale price and captures funding earned by existing LPs (same-block deposit+redeem profit)",
+    "contract": "PerpetualAtlanticVaultLP",
+    "functions": ["deposit", "redeem", "convertToShares"],
+    "severity": "Medium",
+    "condition": "Any time funding has accrued since the last updateFunding() (options live, funding rate > 0) and available collateral covers the redeem. Attacker: any account with WETH; no privilege.",
+    "root_cause": "PerpetualAtlanticVaultLP.sol:123 computes shares = previewDeposit(assets) and only then :125 calls perpetualAtlanticVault.updateFunding(), which raises _totalCollateral via addProceeds; redeem (:150) updates first, so the exit is at the post-funding price.",
+    "promise_id": "A02",
+    "test_file": "ai-tasks/review/C/test/C03_DepositBeforeFunding.t.sol",
+    "test_name": "test_C03_depositPricedBeforeUpdateFunding_stealsAccruedFunding",
+    "property_sketch": "For any actor: deposit(x) immediately followed by redeem(all minted shares) returns <= x WETH (plus rDPX worth 0); equivalently shares minted == previewDeposit evaluated after updateFunding(). Control test test_C03_control_updateFirst_noProfit passes.",
+    "eligibility_note": "not in bot-report.md"
+  },
+  {
+    "id": "C-04",
+    "title": "One wei of WETH sent to PerpetualAtlanticVaultLP permanently bricks settle(): subtractLoss requires balance == _totalCollateral - loss",
+    "contract": "PerpetualAtlanticVaultLP",
+    "functions": ["subtractLoss", "settle"],
+    "severity": "High",
+    "condition": "Always, after any direct transfer of collateral to the LP contract by anyone; no later deposit/redeem/funding call heals it (they move balance and books equally). Put options can never be exercised, so the peg backstop is gone.",
+    "root_cause": "PerpetualAtlanticVaultLP.sol:199-203 strict equality on collateral.balanceOf(this) against tracked _totalCollateral - loss.",
+    "promise_id": "G11",
+    "test_file": "ai-tasks/review/C/test/C04_DonationBricksSettle.t.sol",
+    "test_name": "test_C04_oneWeiDonation_bricksSettleForever",
+    "property_sketch": "With any ITM option held by core and LP collateral sufficient, core.settle(ids) succeeds regardless of unsolicited transfers to the LP contract (weth.balanceOf(LP) >= totalCollateral() is the only invariant needed).",
+    "eligibility_note": "not in bot-report.md (bot lists the subtractLoss line only under fee-on-transfer M-03, a different root cause)"
+  },
+  {
+    "id": "C-05",
+    "title": "Unrealised put losses are not in the LP share price until settle(): an LP can redeem when rDPX drops below the strike and leave the whole settlement loss to remaining LPs",
+    "contract": "PerpetualAtlanticVaultLP",
+    "functions": ["redeem", "settle"],
+    "severity": "Medium",
+    "condition": "While options are in the money (rDPX price < strike, public oracle) and before the admin settles them; the leaver is limited to totalAvailableCollateral. Attacker: any LP.",
+    "root_cause": "PerpetualAtlanticVaultLP._convertToAssets uses _totalCollateral and _rdpxCollateral only; the option liability (strike - price) * amount is booked only in settle() (subtractLoss/addRdpx), and redeem has no lock or delay.",
+    "promise_id": "L08",
+    "test_file": "ai-tasks/review/C/test/C05_RedeemBeforeSettle.t.sol",
+    "test_name": "test_C05_lpRedeemsBeforeSettle_shiftsLossToOthers",
+    "property_sketch": "Value per LP share after settle of ITM options is the same whether or not another LP redeemed in between (loss shared pro rata): for two equal LPs, |valueLeaver - valueStayer| <= dust.",
+    "eligibility_note": "not in bot-report.md"
+  }
+]

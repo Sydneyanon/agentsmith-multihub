@@ -1,0 +1,5 @@
+[
+  {"title": "Re-entrancy into settleAuction through a malicious inputToken to pay out the bond / bounties twice", "where": "contracts/Auction.sol:81-108", "reason": "Not tested. Only the bonder can call; inner call clears auctionOngoing but the outer continues and would transfer bondAmount again, which needs extra basket tokens in Auction; gain beyond A-01 unclear. Lead for the fuzzer."},
+  {"title": "Re-initialize a live Basket clone to take the underlying approvals", "where": "contracts/Basket.sol:37-48", "reason": "Basket.initialize has no guard of its own, but __ERC20_init carries OZ 4.3.2 `initializer` (node_modules/@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:32), so a second call reverts. Sound."},
+  {"title": "Bonder takes non-pending tokens via outputTokens", "where": "contracts/Auction.sol:85-87", "reason": "By design of the rebalance auction: only pending tokens must cover totalSupply*weights*newRatio; old tokens are meant to be sold. Not a bug."}
+]

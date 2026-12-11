@@ -1,0 +1,67 @@
+[
+  {
+    "title": "C-S01: WithdrawQueue.claim pays ETH with transfer (2300 gas); a contract holder whose receive() does any work cannot claim and has no other recipient option, so its locked ezETH stays locked",
+    "where": "contracts/Withdraw/WithdrawQueue.sol:303",
+    "why": "Proven (test_seen_contractWalletCannotClaimETH in ai-tasks/review/C/test/ReviewC_Seen.t.sol). Judged low/medium-candidate: affects only contract wallets with non-trivial receive; value-flow lens. Could be raised to Medium by the chain step (Safe-style wallets)."
+  },
+  {
+    "title": "C-S02: WithdrawQueue.claim uses IERC20.transfer without checking the return value",
+    "where": "contracts/Withdraw/WithdrawQueue.sol:305-308",
+    "why": "Only matters for tokens that return false instead of reverting; current collateral (stETH, wBETH) reverts. Request is already deleted and claimReserve reduced before the transfer, so a silent false would lose the claim. No test (needs a false-returning token)."
+  },
+  {
+    "title": "C-S03: updateCoolDownPeriod applies retroactively to requests already in flight",
+    "where": "contracts/Withdraw/WithdrawQueue.sol:129-133, 287",
+    "why": "Proven (test_seen_cooldownChangeIsRetroactive). Needs a WithdrawQueue admin action; admin config is a README known risk."
+  },
+  {
+    "title": "C-S04: an asset once enabled for withdrawal can never be disabled (bufferAmount 0 rejected); a removed collateral token stays withdrawable",
+    "where": "contracts/Withdraw/WithdrawQueue.sol:109-112, 211",
+    "why": "Proven (test_seen_withdrawAssetCannotBeDelisted). Admin-config consequence; combined with removeCollateralToken the token's buffer leaves TVL but stays redeemable. Low."
+  },
+  {
+    "title": "C-S05: RestakeManager.removeCollateralToken / removeOperatorDelegator do not check for remaining balances, queued withdrawals or claim reserves; TVL drops at once",
+    "where": "contracts/RestakeManager.sol:160-184, 244-263",
+    "why": "Admin action; README known risk 'Incorrect configuration being set or admin privileged functions'. Not tested."
+  },
+  {
+    "title": "C-S06: xRenzoDeposit accepts a pushed price up to 1 day old; L2 mints at a stale ezETH rate (arbitrage up to one day of drift, larger around a TVL drop or C-03 window)",
+    "where": "contracts/Bridge/L2/xRenzoDeposit.sol:248",
+    "why": "Daily ezETH drift is small (~0.01%); bigger only around a loss event. Design choice. Not separately tested."
+  },
+  {
+    "title": "C-S07: _updatePrice rejects any move larger than 10% for both the receiver and updatePriceByOwner",
+    "where": "contracts/Bridge/L2/xRenzoDeposit.sol:337-342",
+    "why": "After a real >10% move (slashing) L2 keeps the old price until the owner steps it in 10% increments; deposits continue at the wrong price meanwhile. Admin can work around; low."
+  },
+  {
+    "title": "C-S08: xRenzoDeposit.getRate() (Balancer) returns lastPrice even when the configured oracle has a newer price used for minting",
+    "where": "contracts/Bridge/L2/xRenzoDeposit.sol:456-458",
+    "why": "Pool rate and mint rate can differ; informational."
+  },
+  {
+    "title": "C-S09: RenzoOracleL2.getMintRate casts int256 price to uint256 without a > 0 check",
+    "where": "contracts/Bridge/L2/Oracle/RenzoOracleL2.sol:54",
+    "why": "A negative answer becomes a huge price (passes the >= 1 ether check) and mints ~0 xezETH (slippage _minOut protects users who set it). Chainlink ezETH feed does not return negatives in practice. Low."
+  },
+  {
+    "title": "C-S10: stakedButNotVerifiedEth is decremented by the validator's effective balance, not by the 32 ETH added in stakeEth",
+    "where": "contracts/Delegation/OperatorDelegator.sol:358, 381-386",
+    "why": "If effective balance differs from 32 ETH at proof time the residue stays in TVL forever. Needs beacon proofs; not tested. Low."
+  },
+  {
+    "title": "C-S11: XERC20 per-bridge burning limit on xRenzoBridge can make xReceive revert for sweeps above the daily limit",
+    "where": "contracts/Bridge/xERC20/contracts/XERC20.sol:328-336; contracts/Bridge/L1/xRenzoBridge.sol:193",
+    "why": "Same failure shape as C-08 but driven by admin-set limits; low."
+  },
+  {
+    "title": "C-S12: CCIP/Connext price receivers are paused at construction and while paused every price message reverts",
+    "where": "contracts/Bridge/L2/PriceFeed/CCIPReceiver.sol:57-66; ConnextReceiver.sol:76",
+    "why": "Admin pause, documented; CCIP failed messages can be manually re-executed but older timestamps are then rejected by _updatePrice. Low."
+  },
+  {
+    "title": "C-S13: DepositQueue.forwardFullWithdrawalETH has no caller check",
+    "where": "contracts/Deposits/DepositQueue.sol:152",
+    "why": "Anyone can send ETH through it; it only fills the buffer (donation, no fee taken unlike receive()). Nothing to gain. Low/informational."
+  }
+]

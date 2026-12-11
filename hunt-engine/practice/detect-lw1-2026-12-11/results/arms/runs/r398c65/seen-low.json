@@ -1,0 +1,80 @@
+[
+  {
+    "id": "A-S01",
+    "title": "Capital normalised with vToken.decimals() (8) instead of underlying decimals",
+    "where": "contracts/Tokens/Prime/Prime.sol:661",
+    "why": "Every score in a market is scaled by the same factor k^(1-alpha), so reward shares within a market (sumOfMembersScore is per market) are unchanged. The money impact is the 1e5x larger truncation loss, claimed as A-01, and the APR view mismatch (A-S02). Checked overflow: uintMul(capital, f) overflows only when xvs^a*capital^(1-a) > 2^128, which needs capital around 1e54. The ln floor (-63.875) needs capital/xvs > 5e27. Neither is reachable."
+  },
+  {
+    "id": "A-S02",
+    "title": "estimateAPR omits the 1e10 capital scaling used for stored scores; for the same inputs it returns ~0 while calculateAPR returns 10512 bps",
+    "where": "contracts/Tokens/Prime/Prime.sol:534-547 vs :661",
+    "why": "View only (UI estimates). Test A_SeenLow.t.sol:test_S_estimateAPRDisagreesWithCalculateAPR."
+  },
+  {
+    "id": "A-S03",
+    "title": "claimInterest(vToken, user) lets anyone trigger a payout to any user",
+    "where": "contracts/Tokens/Prime/Prime.sol:443-445",
+    "why": "Funds always go to `user`; it only controls timing. Nothing to gain."
+  },
+  {
+    "id": "A-S04",
+    "title": "Prime has no sweep / rescue for tokens that are never owed (A-01 truncation remainder, known-issue zero-score income)",
+    "where": "contracts/Tokens/Prime/Prime.sol (no sweep function)",
+    "why": "Makes A-01 losses permanent short of an upgrade. Design choice."
+  },
+  {
+    "id": "A-S05",
+    "title": "PLP owner sweepToken can remove tokens already accrued for Prime; getEffectiveDistributionSpeed then underflows (balance - accrued) and Prime claims needing PLP funds revert",
+    "where": "contracts/Tokens/Prime/PrimeLiquidityProvider.sol:216-225, :237",
+    "why": "Needs the owner (governance timelock). Admin-trusted."
+  },
+  {
+    "id": "A-S06",
+    "title": "Any revert inside Prime score update (oracle paused/invalid price, PLP token not initialised for a Prime market, PLP accrue) propagates into XVSVault.deposit/requestWithdrawal and Comptroller Verify hooks",
+    "where": "contracts/Tokens/Prime/Prime.sol:365-382, :554-589, :647-664; contracts/XVSVault/XVSVault.sol:297-299, :500-502",
+    "why": "Liveness coupling. Triggers are admin config or oracle failure, not an attacker. Holders' XVS withdrawal requests are blocked while it lasts. Not tested with an attacker path; lead for lens C."
+  },
+  {
+    "id": "A-S07",
+    "title": "PLP releaseFunds reverts while paused, so _claimInterest reverts whenever the Prime balance plus PSR release is short",
+    "where": "contracts/Tokens/Prime/Prime.sol:686-688; PrimeLiquidityProvider.sol:194-196",
+    "why": "Needs a documented admin pause. Noise under the rules."
+  },
+  {
+    "id": "A-S08",
+    "title": "Two Prime markets sharing one underlying overwrite vTokenForAsset and share unreleasedPSRIncome/unreleasedPLPIncome keyed by underlying",
+    "where": "contracts/Tokens/Prime/Prime.sol:301, :568-581",
+    "why": "Only through admin addMarket of such a pair. Admin config."
+  },
+  {
+    "id": "A-S09",
+    "title": "getPendingInterests declares a named return then shadows it with a local of the same name",
+    "where": "contracts/Tokens/Prime/Prime.sol:174-176",
+    "why": "Compiler warning only; the explicit return gives the right value."
+  },
+  {
+    "id": "A-S10",
+    "title": "sound: last claimant is paid in full; index and per-user share both round down, so sum of claims <= income",
+    "where": "contracts/Tokens/Prime/Prime.sol:585, :922, :672-697",
+    "why": "Test A_SeenLow.t.sol:test_S_lastClaimantPaid passes; all three holders claim, total <= streamed income."
+  },
+  {
+    "id": "A-S11",
+    "title": "sound: PSR releaseFunds accrues Prime before resetting unreleasedPSRIncome, and PLP releaseFunds is Prime-only and re-accrues in the same block, so no income is skipped at release",
+    "where": "contracts/test/MockProtocolShareReserve.sol:293-303; Prime.sol:460, :685-688; PrimeLiquidityProvider.sol:193-204",
+    "why": "Checked by reading. The same-block accrue gives deltaBlocks 0."
+  },
+  {
+    "id": "A-S12",
+    "title": "sound: capital USD scaling is consistent (oracle price 1e(36-d) * underlying amount / 1e18 = USD 1e18; cap uses XVS price 1e18 * xvs 1e18 / 1e18)",
+    "where": "contracts/Tokens/Prime/Prime.sol:872-897",
+    "why": "Matches the ResilientOracle convention."
+  },
+  {
+    "id": "A-S13",
+    "title": "sound: _burn settles accrued interest (_executeBoost) before zeroing score and index; accrued stays claimable after burn and re-mint resets index",
+    "where": "contracts/Tokens/Prime/Prime.sol:725-756, :623-639",
+    "why": "Checked by reading. No double count: score 0 and index 0 give 0 new accrual."
+  }
+]

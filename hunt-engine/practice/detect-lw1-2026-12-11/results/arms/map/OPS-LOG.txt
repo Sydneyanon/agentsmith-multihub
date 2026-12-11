@@ -1,0 +1,10 @@
+guard v2 installed 2026-12-11T22:05:19Z: path check matches only tokens that start a word (relative globs like contracts/*/*.sol were wrongly denied). Applies to all wave-1 runs at once (both arms), and to all later waves. sha256 v1 784f9da1ad363d03 v2 24c98a61c2686fb0
+forge symlinked into /usr/local/bin at 2026-12-11T22:09:54Z: some wave-1 reviewers could not find forge on PATH (r55b5f2 ran no tests). All claims' tests are replayed by the operator regardless, both arms.
+Noted 2026-12-11T22:11:21Z: the promises checklist path in 01b-review.md points outside the run folder (hunt-library), so the guard blocks it in every run, both arms, all waves. Kept unchanged for consistency.
+WRAPPER v2 2026-12-11T22:12:45Z: adds the forge path. In wave 1, 4 of 11 finished reviewers (r55b5f2, r988d97, rbdab37, rbf3fb5) could not find forge and ran no tests; the /usr/local/bin symlink did not reach their shells. v2 is used for every run of waves 2+, both arms of each case alike. Wave 1 stays on v1; all tests are replayed by the operator.
+Noted: some reviewers say claims resemble the original contest's findings (recognised from training). Possible prior exposure applies to both arms equally; matcher counts it anyway.
+r735979 (wave 1, WRAPPER v1) also reports forge not on PATH; tests not run by reviewer. Wave 2 launched with WRAPPER v2.
+Wave 3 launched in two parts for disk space: P04+P11 first, P10 after wave 2 frees space. Finished runs' out/ and cache/ removed (forge rebuilds on replay).
+ra8ecfc reports its tests need --ffi (repo merkle helper calls node); replay will allow --ffi for any run that needs it, both arms.
+Replay rule (set before any matching): tests are replayed as written. A test that does not compile counts as not reproduced, in both arms. rbdab37 (P01) imports forge-std under the project's pinned solc 0.8.11, so it cannot compile; recorded as not reproduced. modified_sources hits that are reviewer test copies (Review*.t.sol under artifacts-forge/) are not source changes.
+modified_sources hits under cache_forge/ are forge build-cache artifacts, not sources; the source check ignores cache*/out*/artifacts* paths.

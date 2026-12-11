@@ -1,0 +1,70 @@
+[
+  {
+    "dependency": "Uniswap V3 pool observe() (market feed and OVL/ETH feed)",
+    "where": ["contracts/OverlayV1UniswapV3Market.sol:63 (OracleLibraryV2.consult in constructor)", "contracts/OverlayV1UniswapV3Market.sol:109", "contracts/OverlayV1UniswapV3Market.sol:132"],
+    "assumes": "observe(secondsAgos) returns cumulative ticks and secondsPerLiquidityCumulativeX128 for each secondsAgo; the pool keeps >= macroWindow of history (otherwise it reverts 'OLD' and every build/unwind/liquidate reverts); the average tick can be taken by plain integer division; secondsPerLiquidity delta over microWindow is non-zero.",
+    "checked_against": "No Uniswap V3 core source vendored (lib/ has only openzeppelin, forge-std, chimera; no deps-docs/ folder). In-repo OracleLibraryV2.consult (contracts/libraries/UniswapV3OracleLibrary/UniswapV3OracleLibraryV2.sol:37-40) rounds the average tick toward negative infinity: 'if (tickCumulativesDelta < 0 && (tickCumulativesDelta % int56(int32(period)) != 0)) timeWeightedAverageTick--;' while fetchPricePoint (OverlayV1UniswapV3Market.sol:111,113,135) does not.",
+    "holds": "cannot check",
+    "missing_fact": "Uniswap V3 Oracle.observe revert behaviour when cardinality < window and whether a zero secondsPerLiquidity delta is possible (in-range liquidity zero for the whole micro window -> division by zero at line 117). Rounding difference vs OracleLibrary is real (one tick, ~1bp) and listed as seen item A-S05."
+  },
+  {
+    "dependency": "Uniswap V3 pool token0()/token1()",
+    "where": ["contracts/OverlayV1UniswapV3Market.sol:50", "contracts/OverlayV1UniswapV3Market.sol:57-58"],
+    "assumes": "ethIs0 is read from the OVL feed (ovlFeed.token0() == eth) and then used to convert the MARKET feed's liquidity into ETH terms (line 119-121); i.e. it assumes WETH has the same token position in both pools.",
+    "checked_against": "contracts/OverlayV1UniswapV3Market.sol:50 'ethIs0 = IUniswapV3Pool(_ovlFeed).token0() == _eth;' and :119 '_marketLiquidity = ethIs0 ? ( uint256(_liquidity) << 96 ) / _sqrtPrice : FullMath.mulDiv(...)' applied to marketFeed's sqrtPrice.",
+    "holds": false,
+    "missing_fact": "Which deployed feeds pair WETH as token0 vs token1; if they differ, depth (and so the OI cap) is computed in the wrong token. Seen item A-S04 (not proven by test)."
+  },
+  {
+    "dependency": "OpenZeppelin ERC1155Supply v4.3.2 (_mint / acceptance callback)",
+    "where": ["contracts/collateral/OverlayV1OVLCollateral.sol:263 (_mint)", "contracts/collateral/OverlayV1OVLCollateral.sol:294 (totalSupply(_positionId) in unwind)", "contracts/collateral/OverlayV1OVLCollateral.sol:349 (_burn)"],
+    "assumes": "Comment at :263 'WARNING: last b/c erc1155 callback' assumes all state is final before the receiver callback runs, including totalSupply(id).",
+    "checked_against": "lib/openzeppelin-contracts/contracts/token/ERC1155/extensions/ERC1155Supply.sol: '_mint(...) { super._mint(account, id, amount, data); _totalSupply[id] += amount; }' and ERC1155.sol:277 '_doSafeTransferAcceptanceCheck(...)' inside super._mint, i.e. the callback runs before _totalSupply is increased.",
+    "holds": false,
+    "missing_fact": "",
+    "claim": "A-01"
+  },
+  {
+    "dependency": "OverlayTokenNew (in scope) called by OVLCollateral: transferFromBurn, transferBurn, transferMint, burn, transfer",
+    "where": ["contracts/collateral/OverlayV1OVLCollateral.sol:259", "contracts/collateral/OverlayV1OVLCollateral.sol:322", "contracts/collateral/OverlayV1OVLCollateral.sol:330", "contracts/collateral/OverlayV1OVLCollateral.sol:413", "contracts/collateral/OverlayV1OVLCollateral.sol:163", "contracts/collateral/OverlayV1OVLCollateral.sol:164"],
+    "assumes": "Each call moves exactly the stated amounts, reverts on shortfall (return values are ignored), mints/burns change total supply; transferFromBurn spends allowance amount+burnt; collateral holds MINTER and BURNER roles.",
+    "checked_against": "contracts/ovl/OverlayToken.sol:194-212 _transferBurn and :268-286 _transferMint change _balances only, never _totalSupply; all functions revert on failure (require) so ignoring the bool is safe.",
+    "holds": false,
+    "missing_fact": "",
+    "claim": "A-03"
+  },
+  {
+    "dependency": "OverlayV1Mothership (in scope): fee(), getUpdateParams(), marketActive(), hasRole(GOVERNOR), ovl()",
+    "where": ["contracts/collateral/OverlayV1OVLCollateral.sol:69", "contracts/collateral/OverlayV1OVLCollateral.sol:80", "contracts/collateral/OverlayV1OVLCollateral.sol:143", "contracts/collateral/OverlayV1OVLCollateral.sol:225", "contracts/collateral/OverlayV1OVLCollateral.sol:305", "contracts/market/OverlayV1Market.sol:60", "contracts/market/OverlayV1Governance.sol:211", "contracts/market/OverlayV1Governance.sol:225"],
+    "assumes": "fee, feeBurnRate, marginBurnRate are 1e18 fixed-point rates (used with mulDown/mulUp); ovl() is fixed for the life of the collateral/market (cached as immutable).",
+    "checked_against": "contracts/mothership/OverlayV1Mothership.sol:358-366 'function adjustGlobalParams(uint16 _fee, uint16 _feeBurnRate, address _feeTo)' (max 65535 = 6.5e-14 in 1e18 scale); :210-211 MIN_FEE = 1 // 0.01%, MAX_FEE = 100 // 1.00% (bps scale, never enforced); :275 setOVL can change ovl while collateral/market cache the old one.",
+    "holds": false,
+    "missing_fact": "",
+    "claim": "A-05"
+  },
+  {
+    "dependency": "Mothership -> OverlayToken roles (grantRole / revokeRole) and collateralActive flag",
+    "where": ["contracts/mothership/OverlayV1Mothership.sol:327-329", "contracts/mothership/OverlayV1Mothership.sol:339-341", "contracts/mothership/OverlayV1Mothership.sol:349-351"],
+    "assumes": "disableCollateral / enableCollateral are inverse operations; mothership holds the token admin role.",
+    "checked_against": "disableCollateral (:345-353) never writes collateralActive=false; enableCollateral (:337) 'require(!collateralActive[_collateral], \"OVLV1:!disabled\")'.",
+    "holds": false,
+    "missing_fact": "",
+    "claim": "A-06"
+  },
+  {
+    "dependency": "OverlayV1Market (in scope) called by OVLCollateral: enterOI, exitData, exitOI, positionInfo",
+    "where": ["contracts/collateral/OverlayV1OVLCollateral.sol:233", "contracts/collateral/OverlayV1OVLCollateral.sol:288", "contracts/collateral/OverlayV1OVLCollateral.sol:339", "contracts/collateral/OverlayV1OVLCollateral.sol:371", "contracts/collateral/OverlayV1OVLCollateral.sol:388", "contracts/collateral/OverlayV1OVLCollateral.sol:437"],
+    "assumes": "enterOI returns (oi, collateral, debt, fee, impact, pricePointIndex) in that order with collateral = input - impact - fee; pricePointIndex is the index of the price set in this block (same index for every build in a block); exitData returns side totals after funding; exitOI subtracts exactly what is passed (checked arithmetic, reverts on underflow); only isCollateral callers allowed.",
+    "checked_against": "contracts/interfaces/IOverlayV1Market.sol:108-136 matches contracts/market/OverlayV1Market.sol:39-129 (order and widths uint256); pricePointNext_ = _pricePoints.length - 1 (OverlayV1Market.sol:54) - the current point, not the next, so all builds in a block share one id (used in A-01, A-04).",
+    "holds": true,
+    "missing_fact": ""
+  },
+  {
+    "dependency": "LogExpMath.pow via FixedPoint.powUp (in scope library, Balancer copy)",
+    "where": ["contracts/market/OverlayV1PricePoint.sol:165,167", "contracts/market/OverlayV1Comptroller.sol:216,330", "contracts/market/OverlayV1OI.sol:330"],
+    "assumes": "pow handles bases < 1 (INVERSE_E, 1-2k) and exponents up to lmbda*pressure and number of epochs without reverting.",
+    "checked_against": "contracts/libraries/LogExpMath.sol (Balancer) bounds: x < 2^255, y < MILD_EXPONENT_BOUND, result within MIN/MAX_NATURAL_EXPONENT; very large epochs (long idle market) or pressure could hit the exponent bound and revert update().",
+    "holds": "cannot check",
+    "missing_fact": "Realistic upper bound for compoundings*ln(1-2k) and lmbda*pressure; seen item A-S08."
+  }
+]

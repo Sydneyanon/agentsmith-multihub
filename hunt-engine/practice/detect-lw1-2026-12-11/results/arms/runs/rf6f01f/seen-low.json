@@ -1,0 +1,42 @@
+[
+  {
+    "title": "A-S01: withdrawETHForKnot sends 4 ETH before writing bannedBLSPublicKeys (CEI breach, no nonReentrant)",
+    "where": "contracts/liquid-staking/LiquidStakingManager.sol withdrawETHForKnot (rawExecute before bannedBLSPublicKeys write)",
+    "why": "Re-entry only works if the node runner is itself a contract (msg.sender must be the runner). The runner can then pull 4 ETH per extra registered key while those keys stay unbanned, but all of that ETH is the runner's own deposit. Third parties lose at most the gas of depositing into a key that later can't stake, and they can still burn their LP for ETH because the key stays INITIALS_REGISTERED. Test attempt: test/ReviewALow.t.sol::testS_withdrawETHForKnotReentrancy shows a non-runner recipient cannot re-enter. The contract-runner path was not tested."
+  },
+  {
+    "title": "A-S02: previewAccumulatedETH in GiantMevAndFeesPool overwrites `accumulated` instead of summing across vaults",
+    "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol previewAccumulatedETH loop (`accumulated = ...`)",
+    "why": "View function only. It under-reports with more than one vault and moves no value. Not tested."
+  },
+  {
+    "title": "A-S03: Syndicate.stake overwrites sETHUserClaimForKnot with the new amount's share instead of the total stake's share",
+    "where": "contracts/syndicate/Syndicate.sol stake: sETHUserClaimForKnot[_blsPubKey][_onBehalfOf] = (_sETHAmount * acc) / PRECISION",
+    "why": "A second stake would let a staker re-claim earlier rewards. In the LSDN flow, though, LiquidStakingManager auto-stakes the full 12 sETH per knot (KnotIsFullyStakedWithFreeFloatingSlotTokens), and only the manager can register knots. So nobody else can stake on an LSDN knot. Kept as low because it is unreachable in scope, not because it is harmless."
+  },
+  {
+    "title": "A-S04: Syndicate.unstake reduces sETHStakedBalanceForKnot but does not reset sETHUserClaimForKnot",
+    "where": "contracts/syndicate/Syndicate.sol unstake",
+    "why": "A partially unstaked staker's later claims underflow (userShare < old claim). The only staker is the StakingFundsVault, and only the DAO can trigger unstaking (restoreFreeFloatingSharesToSmartWalletForRageQuit, onlyDAO, knot already deregistered). This is documented admin behaviour, so per the rules it is noise. Not tested."
+  },
+  {
+    "title": "A-S05: giant pools' batchRotateLPTokens lets any holder of >=0.5 gLP rotate the pool's vault LP into any INITIALS_REGISTERED knot and pass any vault address",
+    "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol batchRotateLPTokens, contracts/liquid-staking/GiantSavETHVaultPool.sol batchRotateLPTokens",
+    "why": "Griefing and allocation control over pooled capital. With a fake vault address the pool only calls out to the attacker, with no transfer of value. Through the staking funds vault it feeds A-06 (overfunding a knot). No direct theft found. Not tested separately."
+  },
+  {
+    "title": "A-S06: GiantSavETHVaultPool.withdrawDETH accepts any vault address",
+    "where": "contracts/liquid-staking/GiantSavETHVaultPool.sol withdrawDETH",
+    "why": "A fake vault can only make the caller burn their own gLP for 0 dETH, because the dETH paid is measured as a balance delta of the pool. Re-entering from a fake burnLPTokens only shrinks the outer delta. No gain to an attacker. Not tested."
+  },
+  {
+    "title": "A-S07: SavETHVault dETH redemption rounds down per burner (savETHBalance * amount / 24 ether)",
+    "where": "contracts/liquid-staking/SavETHVault.sol burnLPToken",
+    "why": "The sum of the floors is never more than savETHBalance, so the last burner is never short or reverted. At most a few wei of savETH stay in the vault. Not tested."
+  },
+  {
+    "title": "A-S08: StakingFundsVault.afterTokenTransfer resets claimed only for `_to`, not for `_from`",
+    "where": "contracts/liquid-staking/StakingFundsVault.sol afterTokenTransfer; GiantMevAndFeesPool.afterTokenTransfer",
+    "why": "After a transfer out, the sender keeps a claimed value computed on the larger old balance, so their next claim can underflow until accrual catches up. In practice A-02's `claimed = due` sets claimed to the last payment, which masks this, so I could not separate the impact. Fixing A-02 will expose it. Not tested on its own."
+  }
+]

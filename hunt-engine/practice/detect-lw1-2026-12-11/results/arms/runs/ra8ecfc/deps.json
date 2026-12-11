@@ -1,0 +1,58 @@
+[
+  {
+    "dependency": "Underlying ERC20 asset (WETH or any token a vault is created with)",
+    "where": "src/Vault.sol:66,72; src/TransferProxy.sol:34; src/PublicVault.sol:103-106,372,384; src/WithdrawProxy.sol:96,255,269-281,298; src/VaultImplementation.sol:326,334,394,406; src/ClearingHouse.sol:132,143-164",
+    "assumes": "18 decimals (WithdrawProxy.claim, minDepositAmount); transferFrom(from=self) works without self-allowance (Vault.withdraw); no fee-on-transfer, no rebasing (balances used as accounting).",
+    "checked_against": "lib/solmate/src/tokens/ERC20.sol:95-97 'uint256 allowed = allowance[from][msg.sender]; if (allowed != type(uint256).max) allowance[from][msg.sender] = allowed - amount;' - self-transferFrom needs allowance. Canonical WETH9 (not vendored as source) skips allowance when src == msg.sender.",
+    "holds": false
+  },
+  {
+    "dependency": "Seaport (ConsiderationInterface.validate, conduit, zone callbacks isValidOrder)",
+    "where": "src/ClearingHouse.sol:197-208; src/CollateralToken.sol:154-183,486-502; src/ClearingHouse.sol:169-178 (Seaport calls safeTransferFrom on the ClearingHouse as a fake ERC1155)",
+    "assumes": "Seaport calls the ERC1155 consideration item's safeTransferFrom after the ERC20 consideration reached the ClearingHouse, so balanceOf(ClearingHouse) holds the bid at _execute; no-bid auctions are settled only through liquidatorNFTClaim.",
+    "checked_against": "lib/seaport/contracts (vendored); repo test testLiquidationNftTransfer passes the full path. Item ordering of consideration transfers not re-verified line by line.",
+    "holds": "cannot check"
+  },
+  {
+    "dependency": "Collateral ERC721 contracts (any NFT)",
+    "where": "src/CollateralToken.sol:553-601 (onERC721Received), :217 ClearingHouse.transferUnderlying, :325 flashAction ownerOf check; src/AstariaRouter.sol:794-800",
+    "assumes": "ownerOf/safeTransferFrom standard; the NFT stays in the ClearingHouse while the CollateralToken exists.",
+    "checked_against": "Own code: liquidatorNFTClaim moves the NFT out without burning the CollateralToken (claim C-01).",
+    "holds": false
+  },
+  {
+    "dependency": "Uniswap V3 NonfungiblePositionManager / Factory / Pool (UNI_V3Validator, V3SecurityHook, ClaimFees)",
+    "where": "src/strategies/UNI_V3Validator.sol:61-62,118,132; src/security/V3SecurityHook.sol:43; src/actions/UNIV3/ClaimFees.sol:44",
+    "assumes": "positions() field order and types as in IV3PositionManager; slot0 shape; mainnet addresses hard-coded.",
+    "checked_against": "No Uniswap source vendored in lib/ and no deps-docs folder in the run; interface files in src/interfaces only.",
+    "holds": "cannot check"
+  },
+  {
+    "dependency": "In-scope: LienToken -> PublicVault hooks (beforePayment, afterPayment, decreaseEpochLienCount, handleBuyoutLien, updateVaultAfterLiquidation, updateAfterLiquidationPayment)",
+    "where": "src/LienToken.sol:189,316,650,816,833,840; src/PublicVault.sol:515-667",
+    "assumes": "Every lien that triggers a payment or liquidation hook on a PublicVault was earlier booked into that vault's slope and liensOpenForEpoch (via commitToLien). Slope arithmetic is unchecked uint48; lien count arithmetic is checked.",
+    "checked_against": "src/VaultImplementation.sol:313-351 buyoutLien never calls _afterCommitToLien; LienToken._buyoutLien only updates the seller vault (LienToken.sol:188-197).",
+    "holds": false
+  },
+  {
+    "dependency": "In-scope: PublicVault <-> WithdrawProxy (mint, setWithdrawRatio, getExpected, drain, increaseWithdrawReserveReceived, claim, handleNewLiquidation; proxy -> vault increase/decreaseYIntercept)",
+    "where": "src/PublicVault.sol:189,299,318-319,385,400-409,662; src/WithdrawProxy.sol:240-317",
+    "assumes": "withdrawRatio is 1e18-scaled; proxy redemptions happen after the withdraw reserve is delivered; yIntercept callbacks only from epochData[currentEpoch-1].withdrawProxy.",
+    "checked_against": "WithdrawProxy.redeem gating (WithdrawProxy.sol:152-196) only checks finalAuctionEnd; claim C-03 shows redemptions before full reserve delivery.",
+    "holds": false
+  },
+  {
+    "dependency": "In-scope: AstariaRouter <-> CollateralToken / LienToken / vaults (commitToLiens, requestLienPosition, liquidate, stopLiens, auctionVault, isValidVault, paused)",
+    "where": "src/AstariaRouter.sol:483-509,546-576,621-649,764-789",
+    "assumes": "CollateralToken.ownerOf(collateralId) implies the underlying NFT is held; isValidVault set only by _newVault; timeToSecondEpochEnd from the vault caps duration.",
+    "checked_against": "CollateralToken.sol:109-142 liquidatorNFTClaim leaves the token minted (claim C-01).",
+    "holds": false
+  },
+  {
+    "dependency": "In-scope: ClearingHouse -> LienToken.payDebtViaClearingHouse, CollateralToken.settleAuction / settleLiquidatorNFTClaim",
+    "where": "src/ClearingHouse.sol:153-166,220-231; src/LienToken.sol:497-510",
+    "assumes": "Payment of zero on the NFT-claim path writes the full owed amount off the vault (updateAfterLiquidationPayment remaining = owing) when the payee is the vault; when the payee is a WithdrawProxy the shortfall is booked in claim().",
+    "checked_against": "LienToken.sol:636-653 and WithdrawProxy.sol:258-266 read by hand.",
+    "holds": true
+  }
+]

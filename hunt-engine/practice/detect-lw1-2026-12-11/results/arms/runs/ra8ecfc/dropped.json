@@ -1,0 +1,14 @@
+[
+  {
+    "title": "WithdrawProxy.claim reaching increase/decreaseYIntercept after currentEpoch moved two past CLAIMABLE_EPOCH (sender check uses epochData[currentEpoch-1])",
+    "where": "src/WithdrawProxy.sol:240-266, src/PublicVault.sol:669-692",
+    "reason": "processEpoch claims the previous proxy before incrementing and reverts until finalAuctionEnd passes, and updateVaultAfterLiquidation can only target the current (unprocessed) epoch, so the epoch cannot move past an unclaimed proxy. No test written; reasoning only.",
+    "observed": "not run"
+  },
+  {
+    "title": "processEpoch blocked forever by withdrawReserve > 0 while loans are out",
+    "where": "src/PublicVault.sol:282-284",
+    "reason": "Reserve gets paid as loans repay or are liquidated; testC03 shows it clearing after repayment. By design waiting, not a permanent lock.",
+    "observed": "testC03: reserve cleared after repayment and transferWithdrawReserve"
+  }
+]

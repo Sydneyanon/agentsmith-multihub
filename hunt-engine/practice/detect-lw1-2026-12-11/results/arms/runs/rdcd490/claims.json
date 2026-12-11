@@ -1,0 +1,28 @@
+[
+  {
+    "id": "C-01",
+    "title": "Lien refinanced into a PublicVault is never registered with the buying vault: the borrower can never repay it in full, it can never be liquidated, and the vault moves through the lien's epoch as if no loan were open",
+    "contract": "VaultImplementation / LienToken / PublicVault",
+    "functions": ["VaultImplementation.buyoutLien", "LienToken._buyoutLien", "LienToken._payment", "PublicVault.updateVaultAfterLiquidation", "PublicVault._decreaseEpochLienCount", "PublicVault.processEpoch"],
+    "severity": "High",
+    "condition": "Any time a collateral holder refinances an open lien into a PublicVault through buyoutLien (a normal borrower action, needing only a strategist-signed commitment from the buying vault). No admin action needed.",
+    "root_cause": "VaultImplementation.buyoutLien (src/VaultImplementation.sol:313-351) creates the new lien with receiver = the buying vault but, unlike commitToLien, never calls _beforeCommitToLien/_afterCommitToLien, so the buying PublicVault's slope and epochData[lienEpoch].liensOpenForEpoch are not incremented. Later, LienToken._payment (full payoff, src/LienToken.sol:840) and PublicVault.updateVaultAfterLiquidation (src/PublicVault.sol:655) call _decreaseEpochLienCount, whose checked `liensOpenForEpoch--` (src/PublicVault.sol:539) underflows and reverts. beforePayment's unchecked `s.slope - lienSlope` (src/PublicVault.sol:523) also wraps the uint48 slope. processEpoch does not wait for the lien because liensOpenForEpoch is 0.",
+    "promise_id": "L06",
+    "test_file": "ai-tasks/review/C/test/ReviewC.t.sol (replayed from workspace/test/reviewC/ReviewC.t.sol)",
+    "test_name": "testC01_buyoutIntoPublicVault_lienUnregistered_repayAndLiquidateRevert",
+    "property_sketch": "For every PublicVault V and epoch e: epochData[e].liensOpenForEpoch == number of live liens owned by V whose getLienEpoch(end) == e, and V.slope == sum of calculateSlope over live liens owned by V. Liveness: for any live lien before end, makePayment(owed) succeeds; after end, liquidate succeeds."
+  },
+  {
+    "id": "C-02",
+    "title": "WithdrawProxy.claim scales the 1e18 withdrawRatio by the asset's decimals: for non-18-decimal assets any proceeds in the proxy make claim revert, so processEpoch is blocked forever and that epoch's withdrawers are locked",
+    "contract": "WithdrawProxy / PublicVault",
+    "functions": ["WithdrawProxy.claim", "PublicVault.processEpoch", "WithdrawProxy.redeem", "WithdrawProxy.withdraw"],
+    "severity": "High",
+    "condition": "PublicVault whose asset has fewer than 18 decimals (any vault can be created with any underlying via newPublicVault, e.g. USDC), with at least one withdrawer in epoch n (withdrawRatio > 0) and a liquidation near the end of epoch n (finalAuctionEnd != 0), and any asset in the proxy beyond withdrawReserveReceived: auction proceeds, or 1 token unit sent by anyone.",
+    "root_cause": "src/WithdrawProxy.sol:271-278: transferAmount = withdrawRatio.mulDivDown(balance, 10**decimals) while withdrawRatio is WAD-scaled (set from mulDivDown(1e18, totalSupply) in PublicVault.processEpoch:314). With 6 decimals transferAmount is 1e12 times too large; `balance -= transferAmount` is unchecked, so it wraps, and safeTransfer(VAULT, balance) reverts. processEpoch (src/PublicVault.sol:295-300) must call previousWithdrawProxy.claim() when finalAuctionEnd != 0, so the vault can never leave the epoch; commitToLien (which processes the epoch in _beforeCommitToLien) stops too; WithdrawProxy redeem/withdraw stay blocked by onlyWhenNoActiveAuction (NOT_CLAIMED).",
+    "promise_id": "S03",
+    "test_file": "ai-tasks/review/C/test/ReviewC.t.sol (replayed from workspace/test/reviewC/ReviewC.t.sol)",
+    "test_name": "testC02_claimDecimals_blocksEpochForever",
+    "property_sketch": "For any asset decimals: once block.timestamp >= finalAuctionEnd and vault.currentEpoch >= CLAIMABLE_EPOCH, WithdrawProxy.claim() does not revert, and the amount it keeps for LPs is <= balance (transferAmount == withdrawRatio * balance / 1e18). Liveness: after the epoch ends and liens are resolved, processEpoch() succeeds."
+  }
+]

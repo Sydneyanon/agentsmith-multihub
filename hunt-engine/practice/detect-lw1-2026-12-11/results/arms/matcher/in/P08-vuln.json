@@ -1,0 +1,503 @@
+{
+ "case": "P08-vuln",
+ "key_bug": {
+  "id": "P08",
+  "contest": "2024-04-renzo",
+  "finding_id": "M-11",
+  "title": "Fetched price from the oracle is not stored in xRenzoDeposit",
+  "severity": "Medium",
+  "files": [
+   "contracts/Bridge/L2/xRenzoDeposit.sol"
+  ],
+  "contract": "xRenzoDeposit",
+  "functions": [
+   "getMintRate",
+   "_deposit",
+   "_updatePrice (reader)"
+  ],
+  "field": "lastPrice / lastPriceTimestamp",
+  "lost_write_kind": "fresher value fetched but never stored",
+  "root_cause": "When an oracle is configured, getMintRate returns the oracle price if it is newer, but it is a view and nothing stores that price into lastPrice/lastPriceTimestamp. The stored pair is only updated by the receiver path. If the oracle is later removed, deposits fall back to the older stored price, and the 10% divergence check in _updatePrice compares against the stale stored price, so legitimate updates can revert."
+ },
+ "claims": [
+  {
+   "run": "r32157b",
+   "claim_id": "C-06",
+   "title": "ERC20 deposits not larger than the current withdraw-buffer deficit always revert",
+   "contract": "contracts/RestakeManager.sol",
+   "functions": [
+    "deposit(IERC20,uint256,uint256)",
+    "OperatorDelegator.deposit(IERC20,uint256)"
+   ],
+   "severity": "Medium",
+   "condition": "While WithdrawQueue.getBufferDeficit(token) >= deposit amount (fresh deployment, or after withdrawals drain the buffer). Any depositor.",
+   "root_cause": "RestakeManager.deposit sends min(amount, deficit) to the buffer and subtracts it from _amount (L543-556), then unconditionally calls operatorDelegator.deposit(token, _amount) (L562); OperatorDelegator.deposit reverts InvalidZeroInput when tokenAmount == 0 (OperatorDelegator.sol L147-148). So every deposit that the buffer could fully absorb is rejected, and the buffer can only be refilled by a single deposit larger than the deficit.",
+   "test_name": "test_C06_smallDepositRevertsWhileBufferHasDeficit"
+  },
+  {
+   "run": "rc1cb04",
+   "claim_id": "C-09",
+   "title": "A stale L2 Chainlink feed blocks all L2 deposits even when the CCIP/Connext-delivered price is fresh",
+   "contract": "contracts/Bridge/L2/xRenzoDeposit.sol",
+   "functions": [
+    "xRenzoDeposit.getMintRate",
+    "xRenzoDeposit.deposit",
+    "xRenzoDeposit.depositETH",
+    "RenzoOracleL2.getMintRate"
+   ],
+   "severity": "Low",
+   "condition": "An L2 where both receiver and oracle are configured, and the oracle feed has not updated for > 24h + 60s (feed outage or a heartbeat longer than 24h) while L1 keeps pushing prices.",
+   "root_cause": "xRenzoDeposit.getMintRate (xRenzoDeposit.sol:292-297) calls oracle.getMintRate() unguarded; RenzoOracleL2.getMintRate reverts OraclePriceExpired when stale (RenzoOracleL2.sol:52) instead of letting xRenzoDeposit pick the newer of the two prices, so the fresh lastPrice is never used.",
+   "test_name": "test_C09_staleL2OracleBlocksDepositsDespiteFreshReceiverPrice"
+  },
+  {
+   "run": "r32157b",
+   "claim_id": "C-09",
+   "title": "calculateTVLs prices WithdrawQueue token balances with collateralTokens[i] (OD index) instead of collateralTokens[j]",
+   "contract": "contracts/RestakeManager.sol",
+   "functions": [
+    "calculateTVLs()"
+   ],
+   "severity": "Medium",
+   "condition": "More than one collateral token with different prices and a non-zero WithdrawQueue balance of a token other than collateralTokens[0]. Always true in production (stETH + wBETH).",
+   "root_cause": "In the withdraw-queue branch (L316-321) the value is looked up as renzoOracle.lookupTokenValue(collateralTokens[i], collateralTokens[j].balanceOf(withdrawQueue)); i is the operator-delegator index (0 on the only pass), so every buffered token is priced at token 0's price. TVL, mint and redeem amounts are off by the price ratio of the buffered balances. Outside lens C (value flow) but proven here.",
+   "test_name": "test_C09_withdrawQueueTokensPricedWithWrongOracle"
+  },
+  {
+   "run": "rc1cb04",
+   "claim_id": "C-06",
+   "title": "ETH claims use transfer() with a 2300-gas stipend: smart-contract wallets can never claim and their ezETH stays locked in the queue forever",
+   "contract": "contracts/Withdraw/WithdrawQueue.sol",
+   "functions": [
+    "WithdrawQueue.claim",
+    "WithdrawQueue.withdraw"
+   ],
+   "severity": "Medium",
+   "condition": "Requester is a contract whose receive/fallback needs more than 2300 gas (e.g. Safe proxy that delegatecalls, any wallet that writes storage). There is no cancel path and no recipient parameter, so the request and its ezETH are stuck permanently and claimReserve stays reserved.",
+   "root_cause": "WithdrawQueue.sol:303 payable(msg.sender).transfer(amountToRedeem); a withdraw request can only be claimed by msg.sender, to msg.sender, and cannot be cancelled.",
+   "test_name": "test_C06_contractWalletCannotClaimEth"
+  },
+  {
+   "run": "r32157b",
+   "claim_id": "C-08",
+   "title": "L1 xRenzoBridge.xReceive reverts once RestakeManager's maxDepositTVL would be exceeded; L2 deposits are not capped, so swept funds cannot be processed",
+   "contract": "contracts/Bridge/L1/xRenzoBridge.sol",
+   "functions": [
+    "xReceive(bytes32,uint256,address,address,uint32,bytes)",
+    "RestakeManager.depositETH(uint256)"
+   ],
+   "severity": "Low",
+   "condition": "maxDepositTVL is set (non-zero) and L1 TVL + swept amount exceeds it at delivery time; L2 users keep depositing with no matching cap.",
+   "root_cause": "xReceive (L139-201) deposits the bridged ETH through restakeManager.depositETH (L175), which reverts MaxTVLReached (RestakeManager.sol L597-599) (and ContractPaused when paused). xReceive has no fallback, so the bridged WETH stays unprocessed in xRenzoBridge while the matching xezETH was already minted on L2 and no ezETH is locked in the lockbox for it; recovery needs a manual admin recoverERC20/re-deposit. Connext's behaviour on a reverted xReceive could not be checked offline.",
+   "test_name": "test_C08_xReceiveRevertsWhenL1DepositCapReached"
+  },
+  {
+   "run": "rfb2808",
+   "claim_id": "A-02",
+   "title": "getTokenBalanceFromStrategy checks queuedShares[address(this)] (always 0), so queued ERC20 withdrawals vanish from TVL and new depositors mint cheap ezETH",
+   "contract": "OperatorDelegator",
+   "functions": [
+    "getTokenBalanceFromStrategy",
+    "queueWithdrawals",
+    "RestakeManager.calculateTVLs",
+    "RestakeManager.deposit"
+   ],
+   "severity": "High",
+   "condition": "Whenever an ERC20 withdrawal is queued in EigenLayer (routine admin action to refill buffers), for the whole EigenLayer delay",
+   "root_cause": "OperatorDelegator.sol:292 tests queuedShares[address(this)] which is never written (queueWithdrawals writes queuedShares[token]); EigenLayer removes the shares from userUnderlyingView at queue time, so the queued amount is counted nowhere. Test: queue 50 of 90 A -> TVL 100 -> 50; bob deposits 50 and gets as much ezETH as alice's 100.",
+   "test_name": "test_A02_queuedSharesExcludedFromTVL"
+  },
+  {
+   "run": "rc1cb04",
+   "claim_id": "C-03",
+   "title": "Native ETH withdrawals from EigenLayer can never be completed: OperatorDelegator.receive() is nonReentrant and ETH arrives inside nonReentrant completeQueuedWithdrawal",
+   "contract": "contracts/Delegation/OperatorDelegator.sol",
+   "functions": [
+    "OperatorDelegator.completeQueuedWithdrawal",
+    "OperatorDelegator.receive"
+   ],
+   "severity": "High",
+   "condition": "Any queued withdrawal containing beaconChainETHStrategy shares (queued via queueWithdrawals with IS_NATIVE). Holds for EigenLayer M2 where DelegationManager.completeQueuedWithdrawal(receiveAsTokens=true) -> EigenPodManager.withdrawSharesAsTokens -> EigenPod.withdrawRestakedBeaconChainETH sends ETH to the withdrawer synchronously (IEigenPod.sol:124 'Transfers amountWei in ether from this contract to the specified recipient').",
+   "root_cause": "completeQueuedWithdrawal (OperatorDelegator.sol:269) is nonReentrant; the ETH transfer from the EigenPod back to the OD triggers receive() (:501), also nonReentrant, which reverts 'ReentrancyGuard: reentrant call'. Native ETH stays stuck in the EigenPod and queuedShares[IS_NATIVE] never clears.",
+   "test_name": "test_C03_completeQueuedWithdrawalNativeEthAlwaysReverts"
+  },
+  {
+   "run": "r5c7855",
+   "claim_id": "A-06",
+   "title": "WithdrawQueue pause() has no effect: withdraw() and claim() lack whenNotPaused",
+   "contract": "WithdrawQueue",
+   "functions": [
+    "pause",
+    "withdraw",
+    "claim"
+   ],
+   "severity": "Medium",
+   "condition": "After the WithdrawQueue admin pauses (e.g. during an incident or mispricing). The bug is that documented pause behaviour does not exist; any user keeps withdrawing and claiming at the (possibly wrong) rate.",
+   "root_cause": "WithdrawQueue inherits PausableUpgradeable and exposes pause()/unpause() ('Pause the contract', lines 135-149) but no function uses whenNotPaused (lines 206, 279).",
+   "test_name": "test_A06_pauseDoesNotStopWithdrawOrClaim"
+  },
+  {
+   "run": "rc1cb04",
+   "claim_id": "C-04",
+   "title": "Queued ERC20 withdrawals vanish from TVL while in flight: getTokenBalanceFromStrategy checks queuedShares[address(this)] instead of queuedShares[token]",
+   "contract": "contracts/Delegation/OperatorDelegator.sol",
+   "functions": [
+    "OperatorDelegator.getTokenBalanceFromStrategy",
+    "OperatorDelegator.queueWithdrawals",
+    "RestakeManager.calculateTVLs",
+    "RestakeManager.deposit",
+    "WithdrawQueue.withdraw"
+   ],
+   "severity": "High",
+   "condition": "Between queueWithdrawals (ERC20) and completeQueuedWithdrawal (at least the EigenLayer withdrawal delay, ~7 days; longer given C-02). Any depositor during the window mints ezETH at a deflated price and any withdrawer redeems at a deflated price.",
+   "root_cause": "OperatorDelegator.sol:329 tests queuedShares[address(this)] == 0, a key that is never written (queueWithdrawals writes queuedShares[address(tokens[i])], :232), so the queued shares are never added; EigenLayer removes them from userUnderlyingView at queue time. TVL drops by the queued value; RestakeManager mints ezETH against the lower TVL.",
+   "test_name": "test_C04_queuedERC20SharesDropOutOfTVL"
+  },
+  {
+   "run": "rfb2808",
+   "claim_id": "A-03",
+   "title": "RestakeManager.deposit reverts when the deposit amount is <= the withdraw-buffer deficit (OperatorDelegator.deposit(0) reverts)",
+   "contract": "RestakeManager",
+   "functions": [
+    "deposit"
+   ],
+   "severity": "Medium",
+   "condition": "While WithdrawQueue.getBufferDeficit(token) >= amount, i.e. after any withdrawal request or buffer-target raise; any user deposit of that size",
+   "root_cause": "RestakeManager.sol:547-562 sets _amount -= bufferToFill (to 0 when amount <= deficit) and still calls operatorDelegator.deposit(token, 0), which reverts InvalidZeroInput (OperatorDelegator.sol:146). Deposits that would refill the buffer are exactly the ones blocked.",
+   "test_name": "test_A03_depositRevertsWhenAmountFitsInBuffer"
+  },
+  {
+   "run": "rfb2808",
+   "claim_id": "A-06",
+   "title": "WithdrawQueue.claim pays ETH with payable.transfer (2300 gas): contract wallets can never claim and their ezETH is locked with no cancel path",
+   "contract": "WithdrawQueue",
+   "functions": [
+    "claim"
+   ],
+   "severity": "Medium",
+   "condition": "Withdrawer is a contract whose receive/fallback needs >2300 gas (Safe proxies, AA wallets, vaults) and chose ETH as asset out",
+   "root_cause": "WithdrawQueue.sol:303 payable(msg.sender).transfer(amountToRedeem); claim always pays msg.sender, there is no recipient argument and no way to cancel or change the asset of a request, so the locked ezETH and its reserve are stuck forever.",
+   "test_name": "test_A06_contractWalletCannotClaimETH"
+  },
+  {
+   "run": "rc1cb04",
+   "claim_id": "C-02",
+   "title": "OperatorDelegator.completeQueuedWithdrawal for an ERC20 always reverts while that token's withdraw buffer has a deficit (DepositQueue.fillERC20withdrawBuffer is onlyRestakeManager)",
+   "contract": "contracts/Delegation/OperatorDelegator.sol",
+   "functions": [
+    "OperatorDelegator.completeQueuedWithdrawal",
+    "DepositQueue.fillERC20withdrawBuffer"
+   ],
+   "severity": "High",
+   "condition": "Whenever WithdrawQueue.getBufferDeficit(token) > 0 at completion time, which is the normal state after users withdraw from the buffer (the very case the EigenLayer withdrawal is queued to fix). The queued shares stay stuck in EigenLayer and the buffer cannot be refilled from restaked funds.",
+   "root_cause": "OperatorDelegator.sol:300 calls restakeManager.depositQueue().fillERC20withdrawBuffer(...) directly, so msg.sender at DepositQueue is the OperatorDelegator, but DepositQueue.sol:137 restricts fillERC20withdrawBuffer to onlyRestakeManager -> revert NotRestakeManager. The whole completion (including the EigenLayer call) reverts. Admin role runs the call, but no admin choice can make it succeed while a deficit exists.",
+   "test_name": "test_C02_completeQueuedWithdrawalERC20RevertsWhileBufferDeficit"
+  },
+  {
+   "run": "rfb2808",
+   "claim_id": "A-05",
+   "title": "Native ETH withdrawals from EigenLayer always revert: OperatorDelegator.receive is nonReentrant and is entered during nonReentrant completeQueuedWithdrawal",
+   "contract": "OperatorDelegator",
+   "functions": [
+    "completeQueuedWithdrawal",
+    "receive"
+   ],
+   "severity": "High",
+   "condition": "Any completion of a queued beaconChainETHStrategy withdrawal with receiveAsTokens=true, if EigenPod sends ETH to the withdrawer synchronously (IEigenPod.sol:124 says it 'Transfers amountWei in ether from this contract to the specified recipient')",
+   "root_cause": "completeQueuedWithdrawal (OperatorDelegator.sol:248) holds the reentrancy lock; the EigenPod's ETH transfer lands in receive() (OperatorDelegator.sol:501, nonReentrant) -> 'ReentrancyGuard: reentrant call' -> whole completion reverts; restaked ETH cannot leave EigenLayer. Proven with a mock pod following the M2 interface; real EigenPod implementation is not vendored.",
+   "test_name": "test_A05_completeQueuedWithdrawalNativeRevertsOnReentrancyGuard"
+  },
+  {
+   "run": "rc1cb04",
+   "claim_id": "C-08",
+   "title": "While ezETH transfers are paused, WithdrawQueue.withdraw reverts, contradicting the README promise that withdrawals stay available",
+   "contract": "contracts/Withdraw/WithdrawQueue.sol",
+   "functions": [
+    "WithdrawQueue.withdraw",
+    "EzEthToken._beforeTokenTransfer"
+   ],
+   "severity": "Low",
+   "condition": "While EzEthToken.paused == true (the launch state described in README 'ezETH Transfer Restrictions').",
+   "root_cause": "WithdrawQueue.withdraw pulls ezETH with safeTransferFrom(user, queue) (WithdrawQueue.sol:214), a user-to-user transfer that EzEthToken._beforeTokenTransfer blocks when paused (EzEthToken.sol:69-70). README: 'If the withdrawal flow is enabled, they can still withdraw from the protocol (token can be minted and burned by RestakeManager, even if transfers are restricted).'",
+   "test_name": "test_C08_withdrawBlockedWhileEzEthTransfersPaused"
+  },
+  {
+   "run": "rfb2808",
+   "claim_id": "A-04",
+   "title": "OperatorDelegator.completeQueuedWithdrawal (ERC20) calls DepositQueue.fillERC20withdrawBuffer, which is onlyRestakeManager: ERC20 withdrawals cannot complete while the buffer has a deficit",
+   "contract": "OperatorDelegator",
+   "functions": [
+    "completeQueuedWithdrawal",
+    "DepositQueue.fillERC20withdrawBuffer"
+   ],
+   "severity": "High",
+   "condition": "Whenever the WithdrawQueue buffer for the withdrawn token has any deficit (the normal reason to withdraw from EigenLayer); no admin misconfiguration needed",
+   "root_cause": "OperatorDelegator.sol:272 restakeManager.depositQueue().fillERC20withdrawBuffer(...) is called by the OD, but DepositQueue.sol:129 restricts it to msg.sender == restakeManager -> NotRestakeManager. Queued ERC20 stays in EigenLayer, user withdrawal requests cannot be served from it.",
+   "test_name": "test_A04_completeQueuedWithdrawalERC20RevertsWhenBufferHasDeficit"
+  },
+  {
+   "run": "r5c7855",
+   "claim_id": "A-04",
+   "title": "Native ETH withdrawals from EigenLayer can never complete: completeQueuedWithdrawal and OperatorDelegator.receive share the nonReentrant lock",
+   "contract": "OperatorDelegator",
+   "functions": [
+    "completeQueuedWithdrawal",
+    "receive"
+   ],
+   "severity": "High",
+   "condition": "Any queued withdrawal containing beaconChainETHStrategy shares (queueWithdrawals with IS_NATIVE). Always; not dependent on admin misbehaviour (the admin's normal completion call reverts).",
+   "root_cause": "contracts/Delegation/OperatorDelegator.sol:265-274 completeQueuedWithdrawal is nonReentrant and calls delegationManager.completeQueuedWithdrawal(..., receiveAsTokens=true); EigenLayer M2 routes to EigenPodManager.withdrawSharesAsTokens -> EigenPod.withdrawRestakedBeaconChainETH, which transfers ETH to the OD inside the same call; OperatorDelegator.receive (line 501) is also nonReentrant and reverts 'ReentrancyGuard: reentrant call'. The ETH stays in the EigenPod and the shares stay queued (queuedShares[IS_NATIVE] is never cleared).",
+   "test_name": "test_A04_nativeEthWithdrawalCannotComplete"
+  },
+  {
+   "run": "r5c7855",
+   "claim_id": "A-03",
+   "title": "RestakeManager.deposit reverts whenever _amount <= withdraw-buffer deficit (OperatorDelegator.deposit called with 0)",
+   "contract": "RestakeManager",
+   "functions": [
+    "deposit"
+   ],
+   "severity": "Medium",
+   "condition": "Whenever the WithdrawQueue ERC20 buffer for the deposited token has a deficit >= the deposit amount: right after setup and again every time withdrawals drain the buffer. Affects every ordinary user; no special role.",
+   "root_cause": "contracts/RestakeManager.sol:546-562: `_amount -= bufferToFill` can make _amount 0, but the code still calls `operatorDelegator.deposit(_collateralToken, 0)` which reverts InvalidZeroInput (OperatorDelegator.sol:147-148). The whole deposit (and the buffer refill it was meant to do) reverts.",
+   "test_name": "test_A03_depositRevertsWhenAmountWithinBufferDeficit"
+  },
+  {
+   "run": "rfb2808",
+   "claim_id": "A-08",
+   "title": "Redeem amount is fixed at request time: a withdrawer who requests before a known TVL drop (oracle update, slashing) claims full pre-drop value and shifts the loss to remaining holders",
+   "contract": "WithdrawQueue",
+   "functions": [
+    "withdraw",
+    "claim"
+   ],
+   "severity": "Medium",
+   "condition": "Any ezETH holder who requests a withdrawal before a TVL decrease that is visible in advance (pending Chainlink update, slashing, depeg) and claims after the cool-down",
+   "root_cause": "WithdrawQueue.withdraw (WithdrawQueue.sol:213-226) computes amountToRedeem from current TVL and stores it; claim pays exactly that amount (no min with claim-time value), and the cool-down does no re-pricing. Test: 200 TVL split 100/100; bob requests 100 ETH, A falls 20%; bob receives 100, alice keeps 80 instead of 90. Also gives risk-free deposit-before-rise / request-after-rise arbitrage across assets.",
+   "test_name": "test_A08_requestLocksPreLossValue"
+  },
+  {
+   "run": "r32157b",
+   "claim_id": "C-02",
+   "title": "Withdraw request fixes amountToRedeem at request time: a loss during the cooldown falls only on holders who did not request",
+   "contract": "contracts/Withdraw/WithdrawQueue.sol",
+   "functions": [
+    "withdraw(uint256,address)",
+    "claim(uint256)"
+   ],
+   "severity": "High",
+   "condition": "A TVL drop (LST oracle price fall, slashing, depeg) lands between a withdraw request and its claim; the requester can also front-run a visible price update. Any ezETH holder.",
+   "root_cause": "withdraw() computes amountToRedeem from TVL/supply at request time (L217-233) and stores it; claim() (L279-311) pays that stored amount after the cooldown with no re-pricing (no min(requestValue, currentValue)). Locked ezETH still counts in totalSupply and the reserved assets still count in TVL, so during the cooldown the loss is spread over all ezETH, but at claim the requester takes the full pre-loss amount and the remaining holders absorb the requester's share of the loss. Test: 200 ETH TVL, 50 ETH loss, requester receives 100 ETH (fair 75), the other holder is left with 50 (fair 75).",
+   "test_name": "test_C02_requestLocksPreLossRate"
+  },
+  {
+   "run": "rfb2808",
+   "claim_id": "A-01",
+   "title": "calculateTVLs prices every WithdrawQueue token balance with collateralTokens[i] (OD index) instead of collateralTokens[j], mispricing TVL for mint and redeem",
+   "contract": "RestakeManager",
+   "functions": [
+    "calculateTVLs",
+    "deposit",
+    "depositETH",
+    "WithdrawQueue.withdraw"
+   ],
+   "severity": "High",
+   "condition": "Always, as soon as the WithdrawQueue holds a buffer of any collateral token whose price differs from collateralTokens[0] (normal operation: buffers are filled by every deposit)",
+   "root_cause": "RestakeManager.sol:317-320 lookupTokenValue(collateralTokens[i], collateralTokens[j].balanceOf(withdrawQueue)); i is the OD loop index (0 on the only pass), so all WQ balances use token 0's price. Test: 10 B (price 2.0) in WQ counted as 10 instead of 20; next depositor gets ezETH worth >101 for 100 deposited, existing holder diluted. If more ODs than tokens it can also index out of bounds only on i=0 pass (not reachable).",
+   "test_name": "test_A01_withdrawQueueBalancePricedWithWrongToken"
+  },
+  {
+   "run": "rc1cb04",
+   "claim_id": "C-01",
+   "title": "WithdrawQueue pause()/unpause() and RestakeManager.setPaused have no effect on withdraw() and claim(): withdrawals cannot be paused",
+   "contract": "contracts/Withdraw/WithdrawQueue.sol",
+   "functions": [
+    "WithdrawQueue.pause",
+    "WithdrawQueue.withdraw",
+    "WithdrawQueue.claim",
+    "RestakeManager.setPaused"
+   ],
+   "severity": "Medium",
+   "condition": "Always: after WITHDRAW_QUEUE_ADMIN calls WithdrawQueue.pause() (and DEPOSIT_WITHDRAW_PAUSER sets RestakeManager paused), any ezETH holder can still create withdraw requests and claim them. No admin misbehaviour is needed; the documented pause control itself does nothing.",
+   "root_cause": "WithdrawQueue inherits PausableUpgradeable and exposes pause()/unpause() (WithdrawQueue.sol:139-149), but neither withdraw() (:206) nor claim() (:279) carries whenNotPaused. RestakeManager.notPaused only guards deposit/depositETH. README role table: DEPOSIT_WITHDRAW_PAUSER 'allows the admin to pause/unpause deposits and withdraws'. During an incident (bad oracle, TVL bug) the protocol cannot stop redemptions at a wrong price.",
+   "test_name": "test_C01_withdrawQueuePauseHasNoEffect"
+  },
+  {
+   "run": "rc1cb04",
+   "claim_id": "C-07",
+   "title": "calculateTVLs prices WithdrawQueue ERC20 balances with collateralTokens[i] (OD index) instead of collateralTokens[j]",
+   "contract": "contracts/RestakeManager.sol",
+   "functions": [
+    "RestakeManager.calculateTVLs"
+   ],
+   "severity": "High",
+   "condition": "Whenever there are 2+ collateral tokens with different prices (stETH, wBETH, mETH) and the WithdrawQueue holds a buffer of a token other than collateralTokens[0]. TVL and so every ezETH mint/redeem rate is wrong; it also reverts if operatorDelegators index exceeds token count (not reachable because the flag stops after i=0).",
+   "root_cause": "RestakeManager.sol:317-319 uses renzoOracle.lookupTokenValue(collateralTokens[i], collateralTokens[j].balanceOf(withdrawQueue)); i is the operator-delegator loop index (always 0 when the branch runs), so all WQ token balances are priced at collateralTokens[0]'s price.",
+   "test_name": "test_C07_withdrawQueueBalancesPricedWithWrongToken"
+  },
+  {
+   "run": "rc1cb04",
+   "claim_id": "C-05",
+   "title": "ERC20 deposits revert whenever the amount is <= the current withdraw-buffer deficit",
+   "contract": "contracts/RestakeManager.sol",
+   "functions": [
+    "RestakeManager.deposit"
+   ],
+   "severity": "Medium",
+   "condition": "While WithdrawQueue.getBufferDeficit(token) >= amount (always true right after deployment / buffer target raise, and after users drain the buffer by withdrawing). Small and medium deposits of that token are blocked until someone deposits more than the deficit.",
+   "root_cause": "RestakeManager.sol:547-562: bufferToFill = min(amount, deficit); amount -= bufferToFill; then operatorDelegator.deposit(token, amount) is called unconditionally and OperatorDelegator.deposit reverts InvalidZeroInput when tokenAmount == 0 (OperatorDelegator.sol:147).",
+   "test_name": "test_C05_smallDepositRevertsWhileBufferDeficit"
+  },
+  {
+   "run": "r32157b",
+   "claim_id": "C-05",
+   "title": "ERC20 withdrawal completion reverts whenever that token's withdraw buffer has a deficit (OperatorDelegator is not allowed to call DepositQueue.fillERC20withdrawBuffer)",
+   "contract": "contracts/Delegation/OperatorDelegator.sol",
+   "functions": [
+    "completeQueuedWithdrawal(Withdrawal,IERC20[],uint256)",
+    "DepositQueue.fillERC20withdrawBuffer(address,uint256)"
+   ],
+   "severity": "Medium",
+   "condition": "While WithdrawQueue.getBufferDeficit(token) > 0, which is the normal state after users request withdrawals in that token \u2014 exactly when the buffer needs refilling. Any user withdrawal request creates it.",
+   "root_cause": "completeQueuedWithdrawal (L286-303) calls restakeManager.depositQueue().fillERC20withdrawBuffer when bufferToFill > 0, but DepositQueue.fillERC20withdrawBuffer is onlyRestakeManager (DepositQueue.sol L134-137), so the call reverts NotRestakeManager and the whole completion reverts. The buffer can never be refilled from EigenLayer and the queued LST stays locked (and out of TVL, see C-03) until enough new user deposits happen to clear the deficit.",
+   "test_name": "test_C05_erc20CompletionRevertsWhileBufferHasDeficit"
+  },
+  {
+   "run": "r32157b",
+   "claim_id": "C-07",
+   "title": "A stale L2 Chainlink feed blocks all L2 deposits even when a fresh CCIP/Connext price is on chain",
+   "contract": "contracts/Bridge/L2/xRenzoDeposit.sol",
+   "functions": [
+    "getMintRate()",
+    "deposit(uint256,uint256,uint256)",
+    "depositETH(uint256,uint256)",
+    "RenzoOracleL2.getMintRate()"
+   ],
+   "severity": "Low",
+   "condition": "An L2 oracle is configured (oracle != 0) and its latest round is older than 24h+60s (feed outage / heartbeat miss), while the receiver keeps pushing fresh prices.",
+   "root_cause": "xRenzoDeposit.getMintRate (L289-301) is written to pick the newer of the oracle price and the pushed lastPrice, but it calls RenzoOracleL2.getMintRate, which reverts OraclePriceExpired when stale (RenzoOracleL2.sol L52) instead of returning the timestamp, so the fallback branch is unreachable and _deposit reverts for every user until the owner unsets the oracle.",
+   "test_name": "test_C07_staleL2OracleBlocksDepositsDespiteFreshPushedPrice"
+  },
+  {
+   "run": "r32157b",
+   "claim_id": "C-04",
+   "title": "Native ETH withdrawals from EigenLayer can never complete: receive() is nonReentrant and is re-entered from completeQueuedWithdrawal",
+   "contract": "contracts/Delegation/OperatorDelegator.sol",
+   "functions": [
+    "completeQueuedWithdrawal(Withdrawal,IERC20[],uint256)",
+    "receive()"
+   ],
+   "severity": "High",
+   "condition": "Whenever a queued withdrawal containing beaconChainETHStrategy shares is completed (receiveAsTokens is hard-coded true). No attacker needed: liveness failure.",
+   "root_cause": "completeQueuedWithdrawal is nonReentrant (L265-269) and calls delegationManager.completeQueuedWithdrawal(..., true) (L274); for beacon chain ETH EigenLayer has the EigenPod transfer the ETH straight to the withdrawer (IEigenPod.sol L124: 'Transfers amountWei in ether from this contract to the specified recipient'), which enters OperatorDelegator.receive() (L501) \u2014 also nonReentrant \u2014 and reverts with 'ReentrancyGuard: reentrant call'. The ETH stays in the pod/EigenLayer and queuedShares[IS_NATIVE] stays inflated forever; the ETH withdraw buffer cannot be refilled from EigenLayer.",
+   "test_name": "test_C04_nativeWithdrawalCompletionAlwaysReverts"
+  },
+  {
+   "run": "r5c7855",
+   "claim_id": "A-05",
+   "title": "WithdrawQueue.claim pays ETH with transfer() (2300 gas); smart-contract wallets (Safe proxies) can lock ezETH in a request they can never claim",
+   "contract": "WithdrawQueue",
+   "functions": [
+    "claim",
+    "withdraw"
+   ],
+   "severity": "Medium",
+   "condition": "Withdrawer is a contract whose receive/fallback needs > 2300 gas (e.g. Gnosis Safe proxy delegatecalling its singleton) and chooses IS_NATIVE as asset. No admin action involved.",
+   "root_cause": "contracts/Withdraw/WithdrawQueue.sol:303 `payable(msg.sender).transfer(...)`; claim pays only msg.sender and there is no claim-to-recipient or cancel path, so the ezETH stays locked in the queue and claimReserve keeps the ETH reserved forever.",
+   "test_name": "test_A05_contractWalletCannotClaimEth"
+  },
+  {
+   "run": "r5c7855",
+   "claim_id": "A-02",
+   "title": "getTokenBalanceFromStrategy checks queuedShares[address(this)] instead of queuedShares[token]; ERC20 shares in a queued EigenLayer withdrawal disappear from TVL, letting depositors mint cheap ezETH",
+   "contract": "OperatorDelegator",
+   "functions": [
+    "getTokenBalanceFromStrategy",
+    "queueWithdrawals",
+    "RestakeManager.calculateTVLs",
+    "RestakeManager.deposit"
+   ],
+   "severity": "High",
+   "condition": "While any ERC20 withdrawal queued by the OD in EigenLayer is pending (routine operation by the native-ETH restake admin to refill the withdraw buffer; lasts the EigenLayer delay). Attacker is any unprivileged depositor; profit realised after completion via WithdrawQueue.withdraw.",
+   "root_cause": "contracts/Delegation/OperatorDelegator.sol:327-335: the ternary tests `queuedShares[address(this)] == 0`, a key that is never written (queueWithdrawals writes queuedShares[address(tokens[i])], line 232). It is always 0, so the queued-shares branch is dead and queued ERC20 value is dropped from TVL.",
+   "test_name": "test_A02_queuedErc20WithdrawalDropsOutOfTVL"
+  },
+  {
+   "run": "r32157b",
+   "claim_id": "C-01",
+   "title": "WithdrawQueue pause is ineffective: withdraw() and claim() have no whenNotPaused",
+   "contract": "contracts/Withdraw/WithdrawQueue.sol",
+   "functions": [
+    "withdraw(uint256,address)",
+    "claim(uint256)",
+    "pause()"
+   ],
+   "severity": "Medium",
+   "condition": "While the WithdrawQueue is paused by its admin (pause() at L139). Any ezETH holder, no role needed.",
+   "root_cause": "WithdrawQueue inherits PausableUpgradeable and exposes pause()/unpause() (L139-149), but neither user entry point withdraw (L206) nor claim (L279) carries whenNotPaused, so pausing changes nothing for users. Incident response (oracle fault, TVL bug, exploit) cannot stop redemptions.",
+   "test_name": "test_C01_withdrawAndClaimWhilePaused"
+  },
+  {
+   "run": "r5c7855",
+   "claim_id": "A-01",
+   "title": "calculateTVLs prices every WithdrawQueue token balance with collateralTokens[i] (OD index) instead of collateralTokens[j], misstating TVL and the ezETH mint/redeem rate",
+   "contract": "RestakeManager",
+   "functions": [
+    "calculateTVLs",
+    "deposit",
+    "depositETH",
+    "WithdrawQueue.withdraw"
+   ],
+   "severity": "High",
+   "condition": "Two or more collateral tokens with different oracle prices and a non-zero WithdrawQueue balance of any token other than collateralTokens[0] (the normal state once buffers fill from deposits). Any unprivileged depositor/withdrawer benefits.",
+   "root_cause": "contracts/RestakeManager.sol:317-320 `renzoOracle.lookupTokenValue(collateralTokens[i], collateralTokens[j].balanceOf(withdrawQueue))` - index i (the operator delegator loop, always 0 because the flag is set after the first OD) is used instead of j, so every WQ token balance is valued at collateralTokens[0]'s price. TVL feeds calculateMintAmount (deposit) and calculateRedeemAmount (withdraw).",
+   "test_name": "test_A01_withdrawQueueBalanceValuedWithWrongTokenPrice"
+  },
+  {
+   "run": "r32157b",
+   "claim_id": "C-03",
+   "title": "Queued ERC20 withdrawal shares drop out of TVL while in flight (queuedShares[address(this)] is never written)",
+   "contract": "contracts/Delegation/OperatorDelegator.sol",
+   "functions": [
+    "getTokenBalanceFromStrategy(IERC20)",
+    "queueWithdrawals(IERC20[],uint256[])",
+    "RestakeManager.calculateTVLs()"
+   ],
+   "severity": "High",
+   "condition": "While any ERC20 (LST) withdrawal queued through OperatorDelegator.queueWithdrawals is pending in EigenLayer (routine operation by the native ETH restake admin, takes the EigenLayer withdrawal delay). Attacker: any depositor.",
+   "root_cause": "getTokenBalanceFromStrategy (L327-335) adds queued shares only when queuedShares[address(this)] != 0, but queueWithdrawals writes queuedShares[address(token)] (L232) and nothing ever writes queuedShares[address(this)]. EigenLayer removes the shares from the staker immediately on queueWithdrawals (IDelegationManager.sol L250-251), so the queued amount vanishes from TVL for the whole delay. ezETH is underpriced: deposits mint too much, and redemptions (WithdrawQueue) pay too little. Test: 40 of 80 stETH queued, TVL reads 60 instead of 100; a 60 ETH depositor mints 100 ezETH and holds 80 ETH of value after completion (20 ETH taken from existing holders).",
+   "test_name": "test_C03_queuedERC20SharesDropFromTVL"
+  },
+  {
+   "run": "rfb2808",
+   "claim_id": "A-09",
+   "title": "During cool-down the locked ezETH stays in totalSupply while its fixed claimReserve stays in TVL, so the mint/redeem rate is wrong after any price move and depositors in the window capture holders' gains",
+   "contract": "RestakeManager",
+   "functions": [
+    "calculateTVLs",
+    "deposit",
+    "depositETH",
+    "WithdrawQueue.withdraw"
+   ],
+   "severity": "Medium",
+   "condition": "Any pending withdrawal request (cool-down >= 1 day) plus any TVL change before it is claimed; the depositor is any user",
+   "root_cause": "TVL adds the WithdrawQueue's whole balance including claimReserve (RestakeManager.sol:355, :317) and ezETH.totalSupply() still includes ezETHLocked until claim burns it (WithdrawQueue.sol:290); the locked pair has a fixed value, so the rate (R+X)/(L+S) differs from the live holders' X/S. Test: after a 20% gain on alice's collateral, charlie deposits 110 at rate 1.1 instead of 1.2 and ends with ~115; alice ends with ~115 instead of 120.",
+   "test_name": "test_A09_lockedEzETHDistortsRateDuringCooldown"
+  },
+  {
+   "run": "rfb2808",
+   "claim_id": "A-07",
+   "title": "WithdrawQueue.pause() has no effect: withdraw() and claim() lack whenNotPaused",
+   "contract": "WithdrawQueue",
+   "functions": [
+    "pause",
+    "withdraw",
+    "claim"
+   ],
+   "severity": "Medium",
+   "condition": "After the WithdrawQueue admin pauses the queue (e.g. during an incident or oracle failure), any ezETH holder",
+   "root_cause": "WithdrawQueue inherits PausableUpgradeable and exposes pause()/unpause() ('Pause the contract'), but no function uses whenNotPaused, so value keeps leaving while the admin believes the queue is frozen.",
+   "test_name": "test_A07_pauseDoesNotStopWithdrawOrClaim"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+[
+  {"title": "_updateFundingRate else-branch 'if (endTime == startTime) return' leaves paid funding stuck in the vault", "where": "PerpetualAtlanticVault._updateFundingRate", "reason": "unreachable in practice: after updateFundingPaymentPointer the pointer's next timestamp is always > lastUpdateTime; purchase calls updateFunding first. Reasoned, no failing path found."},
+  {"title": "payFunding with a stale lastUpdateTime mis-streams funding", "where": "PerpetualAtlanticVault.payFunding/_updateFundingRate vs updateFunding", "reason": "rate * (end - lastUpdateTime) streams exactly the funding over the same window updateFunding later uses; conservation holds (sound)."},
+  {"title": "provideFunding callable twice per epoch", "where": "RdpxV2Core.provideFunding", "reason": "fundingPaidFor[pointer] guard; admin-only anyway (sound)."},
+  {"title": "Decaying bond reuse after expiry or by non-owner", "where": "RdpxV2Core._transfer bondId branch", "reason": "checks amount, expiry >= now and ownerOf == msg.sender; decreaseAmount writes remaining amount (sound)."},
+  {"title": "Pause of vault leaves LP functions open", "where": "PerpetualAtlanticVaultLP deposit/redeem", "reason": "updateFunding has no pause check, so LPs can still exit while paused: not a lock (sound)."}
+]

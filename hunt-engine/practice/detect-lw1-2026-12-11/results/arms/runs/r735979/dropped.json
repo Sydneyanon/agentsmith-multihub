@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Market liquidity conversion uses ethIs0 taken from the OVL/ETH feed's token order but applies it to the market feed's liquidity and sqrt price",
+    "where": "contracts/OverlayV1UniswapV3Market.sol:50 (ethIs0 from _ovlFeed.token0) and 119-121 (_marketLiquidity from marketFeed)",
+    "reason": "Lead, not tested (value/oracle lens, outside C). If the two pools order ETH differently, depth (and thus the OI cap) is computed with the wrong formula (L*sqrtP vs L/sqrtP), off by a factor of price. Needs a test with token orders differing between pools. observed: nothing run."
+  },
+  {
+    "title": "Position.isUnderwater returns the inverted result for shorts",
+    "where": "contracts/libraries/Position.sol:_isUnderwater (short branch: oi*pf + debt < 2*oi)",
+    "reason": "Logic is inverted (underwater should be oi*pf + debt > 2*oi), but no in-scope contract calls isUnderwater (grep finds no caller outside Position.sol), so there is no reachable effect to prove. Keep for anyone integrating the library."
+  },
+  {
+    "title": "Build in the deployment block lands in placeholder positions[0] (market = address(0)) and is locked forever",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:168-203 with pricePointNext == 0",
+    "reason": "Disproved by reading: in the deployment block depth() reads the constructor price point whose depth is 0, so oiCap() = 0 and intake() reverts on divDown(_oi, 0) before the placeholder is reached. Recorded as C-S03. observed: not run (forge not available in this sandbox); conclusion from code."
+  },
+  {
+    "title": "Underflow in roller binarySearch freezes the market",
+    "where": "contracts/market/OverlayV1Comptroller.sol:513",
+    "reason": "Code path is real but unreachable with the deployed windows (see C-S01); no test written."
+  }
+]

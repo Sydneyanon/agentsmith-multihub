@@ -1,0 +1,6 @@
+[
+  {"title": "PSR income released by an outside releaseFunds call between Prime accruals is never indexed", "where": "Prime.sol:452-463, 561-581", "reason": "Not a bug with the repo PSR: MockProtocolShareReserve.releaseFunds calls _accruePrimeInterest (Prime.accrueInterest on every market) before releasing, and addOrUpdateDistributionConfigs releases first. Checked by reading; no wrong behaviour observed."},
+  {"title": "Overflow in Scores.calculateScore (uintMul capital * FIXED_1) bricking hooks and liquidations for huge capital", "where": "libs/FixedMath.sol:48; Prime.sol:661", "reason": "With alpha 0.5 needs capital*xvs > about 1.16e77, i.e. over 1e26 whole 18-decimal tokens even with the 1e10 scaling; unrealistic prices. Not tested."},
+  {"title": "Pre-upgrade XVSVault withdrawals change balance without calling xvsUpdated", "where": "XVSVault.sol:404-440", "reason": "popEligibleWithdrawalRequests reduces pendingWithdrawals by the same amount as user.amount, so amount - pendingWithdrawals (what Prime reads) is unchanged. Sound."},
+  {"title": "Underflow totalIncomeUnreleased - unreleasedPSRIncome when PSR percentages change", "where": "Prime.sol:568", "reason": "Repo PSR releases to Prime before changing configs, which resets unreleasedPSRIncome to 0 through updateAssetsState. Sound with the repo PSR."}
+]

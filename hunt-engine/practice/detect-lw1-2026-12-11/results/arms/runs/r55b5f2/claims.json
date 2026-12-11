@@ -1,0 +1,59 @@
+[
+  {
+    "id": "A-01",
+    "title": "withdrawBounty marks the bounty inactive on a memory copy: one bounty id is paid any number of times, draining every bounty held by the Auction",
+    "contract": "contracts/Auction.sol",
+    "functions": ["settleAuction", "withdrawBounty", "addBounty"],
+    "severity": "High",
+    "condition": "Any user who holds bondAmount (totalSupply/400) of basket tokens and bonds an ongoing auction; settle must pass the pending-weights balance check (true with no token movement once newRatio <= ibRatio, e.g. bonding 10000 blocks after start with default factory params). Other users have deposited bounties.",
+    "root_cause": "Auction.sol:395-399: `Bounty memory bounty = _bounties[id]; ... bounty.active = false;` writes the memory copy, never storage, so `require(bounty.active)` never fails for a claimed id. Duplicate ids in one call and the same id in later auctions are all paid.",
+    "promise_id": "B01",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/r55b5f2/ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A01_bountyClaimedTwice_drainsOthers, test_A01_bountyStillActiveAfterClaim",
+    "property_sketch": "For every bounty id: total paid out for that id over all settleAuction calls <= its deposited amount (at most one payout per id); Auction's bounty-token balance >= sum of amounts of bounties not yet paid.",
+    "tested": "written, NOT executed: forge is not on PATH in this sandbox (bash: forge: command not found)"
+  },
+  {
+    "id": "A-02",
+    "title": "Basket mint is permanently bricked once totalSupply reaches zero (handleFees divides by totalSupply())",
+    "contract": "contracts/Basket.sol",
+    "functions": ["handleFees", "mint", "mintTo", "burn"],
+    "severity": "Medium",
+    "condition": "After the basket's first mint, all holders (including publisher/owner fee balances) burn to zero supply. Reached by ordinary exits; no privileged action.",
+    "root_cause": "Basket.sol:124: `ibRatio * startSupply / totalSupply()` with startSupply == totalSupply() == 0 panics (division by zero) whenever lastFee != 0, so every later mintTo/burn reverts; the basket can never be re-seeded and any underlying left (e.g. A-03 orphans, rounding dust) is stuck.",
+    "promise_id": "G11",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/r55b5f2/ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A02_mintBrickedAfterSupplyHitsZero",
+    "property_sketch": "If no auction is ongoing and the caller has approved the required underlying, mint(amount>0) never reverts, including when totalSupply() == 0.",
+    "tested": "written, NOT executed: forge is not on PATH in this sandbox"
+  },
+  {
+    "id": "A-03",
+    "title": "bondBurn burns the bonder's basket tokens without raising ibRatio: the underlying that backed the bond is orphaned (owned by no holder, locked forever)",
+    "contract": "contracts/Auction.sol",
+    "functions": ["bondBurn", "Basket.auctionBurn", "Basket.handleFees"],
+    "severity": "Medium",
+    "condition": "An auction is bonded and the bonder fails to settle within ONE_DAY blocks; anyone then calls bondBurn.",
+    "root_cause": "Auction.sol:368 -> Basket.sol:102-107: auctionBurn calls handleFees (which recomputes ibRatio before the burn) and then _burn(bondAmount); ibRatio is not scaled by supplyBefore/supplyAfter, so per-share redemption (weights*ibRatio) is unchanged and bondAmount*weights/BASE of each underlying can never be redeemed by anyone; with A-02 the basket cannot be reused to recover it.",
+    "promise_id": "L09",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/r55b5f2/ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A03_bondBurnLeavesUnderlyingOrphaned",
+    "property_sketch": "Outside an auction, for each underlying token i: balanceOf(basket) - totalSupply*weights[i]*ibRatio/1e36 <= rounding dust (n burns * 1 wei); in particular after all holders burn, basket underlying balances are ~0.",
+    "tested": "written, NOT executed: forge is not on PATH in this sandbox"
+  },
+  {
+    "id": "A-04",
+    "title": "licenseFee has no upper bound: once timeDiff*licenseFee/ONE_YEAR >= 1e18, handleFees reverts and burn is blocked forever, locking all holders' underlying",
+    "contract": "contracts/Basket.sol",
+    "functions": ["handleFees", "changeLicenseFee", "Factory.proposeBasketLicense", "burn"],
+    "severity": "Medium",
+    "condition": "Publisher (not a protocol admin; any address can be a publisher via proposeBasketLicense) sets a large fee through changeLicenseFee after the 5760-block timelock, or sets a high-but-accepted fee (e.g. 1e18 = 100%/yr) and the basket sees no mint/burn for a year. Holders who did not exit during the timelock are locked.",
+    "root_cause": "Basket.sol:152-153 and Factory.sol:74 only enforce licenseFee >= minLicenseFee; Basket.sol:117-118 computes `BASE - feePct`, which underflows (or divides by zero at equality) when feePct >= BASE. feePct grows with time since lastFee and lastFee is only updated by a successful handleFees, so the revert is permanent.",
+    "promise_id": "G11",
+    "test_file": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/r55b5f2/ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A04_unboundedLicenseFee_locksBurn, test_A04_highButLegalFee_bricksAfterIdleYear",
+    "property_sketch": "For any licenseFee accepted by changeLicenseFee/proposeBasketLicense and any elapsed time, a holder with balance > 0 can burn(balance) when no auction is ongoing.",
+    "tested": "written, NOT executed: forge is not on PATH in this sandbox",
+    "eligibility_note": "Needs publisher action or a publisher-chosen high fee; judge may rate it as centralisation. Kept because the publisher is an untrusted proposer, not the protocol owner."
+  }
+]

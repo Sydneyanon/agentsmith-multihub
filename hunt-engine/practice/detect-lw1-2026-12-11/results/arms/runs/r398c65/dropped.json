@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Income accrued while sumOfMembersScore == 0 is marked distributed and locked",
+    "where": "contracts/Tokens/Prime/Prime.sol:576-588",
+    "reason": "known-issue. README 'Potential Locked Tokens' states the same root cause: 'If rewards are currently being issued, but no user has a positive score, then no user can collect these rewards.' Truncation with members present (A-01) is a different root cause and is claimed."
+  },
+  {
+    "title": "Flash-supply before a large accrual to capture a bigger share of income accumulated since the last accrual",
+    "where": "contracts/Tokens/Prime/Prime.sol:389-392, :554-589",
+    "reason": "Not proven. Capital is capped by staked XVS * multiplier, and the Comptroller mint/redeem Verify hooks rescore in the same tx. Gain needs PSR/PLP income to land between two hooks in one tx, which needs out-of-scope reserve flows. observed: no test written; no wrong behaviour seen."
+  },
+  {
+    "title": "Scores.calculateScore overflow / ln floor for cheap tokens due to the 1e10 scaling",
+    "where": "contracts/Tokens/Prime/libs/Scores.sol:55-68; FixedMath.sol:22-49",
+    "reason": "Worked through the bounds: overflow needs xvs^a*capital^(1-a) > 2^128 (capital ~1e54), the ln floor needs capital/xvs > 5e27. Neither is reachable with XVS cap 1e23 and realistic supply. observed: test_A01_scoreInflatedBy1e5 computes scores without revert at 100k XVS / 33 BTC."
+  }
+]

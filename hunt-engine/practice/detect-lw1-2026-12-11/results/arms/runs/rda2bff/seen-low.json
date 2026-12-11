@@ -1,0 +1,52 @@
+[
+  {
+    "title": "C-S01 lead: PSR release resets unreleasedPSRIncome without Prime accruing first; income that arrived after the last accrueInterest is never indexed",
+    "where": "Prime.sol:452-463 updateAssetsState; Prime.sol:561-581 accrueInterest",
+    "why": "Holds only if the real ProtocolShareReserve.releaseFunds (public) does not call Prime.accrueInterest before the transfer and callback. That PSR (the protocol-reserve version with SPREAD_PRIME_CORE) is not vendored; node_modules has only the older isolated-pools PSR. With a mock PSR that follows the documented flow, test_lead_psrReleaseWithoutAccrueLosesIncome passes: 1000 tokens reach Prime and none is indexed to the holder. Ranked as a lead pending the PSR source."
+  },
+  {
+    "title": "C-S02: score capital scaled by 10**(18 - vToken.decimals()) (vToken has 8 decimals) instead of the underlying's decimals",
+    "where": "Prime.sol:661",
+    "why": "Every holder in a market gets the same constant factor k, so their scores all scale by k^(1-alpha) and shares within a market do not change. The visible effect is estimateAPR (line 543), which adds an unscaled userScore to a scaled totalScore, so the view APR is wrong. Outside lens C (value or maths); no money-moving test written. Note: this matched a paid High in the original contest wording, so the A or value reviewer should re-check it."
+  },
+  {
+    "title": "C-S03: accrueInterestAndUpdateScore and xvsUpdated have no caller check (sibling updateAssetsState checks msg.sender)",
+    "where": "Prime.sol:365, Prime.sol:389",
+    "why": "Both only read live state (vault balance, vToken balances, oracle). An outsider can refresh any user's score or start, reset or burn according to that user's real stake, which is the intended result. Nothing to gain was found, apart from enabling the C-01 front-run and C-03 timing. Covered indirectly: the tests call xvsUpdated from the test contract (a non-vault caller) without any revert."
+  },
+  {
+    "title": "C-S04: PLP sweepToken can take tokens already counted in tokenAmountAccrued; accrueTokens then underflows (balance - tokenAmountAccrued) and every Prime path that accrues that market reverts, including XVSVault deposit and requestWithdrawal for Prime holders through xvsUpdated",
+    "where": "PrimeLiquidityProvider.sol sweepToken / accrueTokens / getEffectiveDistributionSpeed",
+    "why": "Needs an owner (timelock) sweep past the accrued amount, which is trusted admin behaviour. Liveness impact is large but the cause is admin-only. Not tested."
+  },
+  {
+    "title": "C-S05: addMarket for a market whose underlying is not initialised in PLP makes accrueInterest revert (TokenNotInitialized), which blocks claim, issue, xvsUpdated and updateScores for everyone",
+    "where": "Prime.sol:288-309, 570; PrimeLiquidityProvider.sol accrueTokens/_ensureTokenInitialized",
+    "why": "Admin configuration order; documented trusted governance."
+  },
+  {
+    "title": "C-S06: two Prime markets with the same underlying share unreleasedPSRIncome and unreleasedPLPIncome; whichever market accrues first takes all the income",
+    "where": "Prime.sol:301 vTokenForAsset overwrite; 568-581",
+    "why": "Requires governance to add two vTokens with the same underlying; admin config."
+  },
+  {
+    "title": "C-S07: PLP pause (pauseFundsTransfer) makes claimInterest revert whenever Prime's balance does not cover the claim",
+    "where": "Prime.sol:686-688; PrimeLiquidityProvider.sol releaseFunds",
+    "why": "Documented admin pause behaviour; funds are not lost and the claim works after resume."
+  },
+  {
+    "title": "C-S08: _updateRoundAfterTokenBurned decrements totalScoreUpdatesRequired even for holders minted after the round start",
+    "where": "Prime.sol:827-829",
+    "why": "totalScoreUpdatesRequired is informational (read by nothing on-chain). Same root cause as C-03; listed for the chain step."
+  },
+  {
+    "title": "C-S09: existing holders have score 0 in a newly added market until updateScores or a comptroller hook touches them; income accrued meanwhile goes only to holders already updated (or is lost while sumOfMembersScore == 0)",
+    "where": "Prime.sol:288-309, 583-588",
+    "why": "The 'lost while no score' part is the README known issue 'Potential Locked Tokens'. The early-updater advantage is the intended round behaviour."
+  },
+  {
+    "title": "C-S10: claim() never checks the current stake; it relies only on xvsUpdated having reset stakedAt",
+    "where": "Prime.sol:397-405",
+    "why": "On its own this is safe while the vault calls xvsUpdated on every balance decrease (deposit and requestWithdrawal do; executeWithdrawal does not change the counted balance). It becomes exploitable through C-02."
+  }
+]

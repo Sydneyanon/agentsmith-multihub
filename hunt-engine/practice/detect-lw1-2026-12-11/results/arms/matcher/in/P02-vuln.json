@@ -1,0 +1,368 @@
+{
+ "case": "P02-vuln",
+ "key_bug": {
+  "id": "P02",
+  "contest": "2021-09-defiprotocol",
+  "finding_id": "M-22",
+  "title": "Incorrect data location specifier can be abused to cause DoS and fund loss",
+  "severity": "Medium",
+  "files": [
+   "contracts/contracts/Auction.sol"
+  ],
+  "contract": "Auction",
+  "functions": [
+   "withdrawBounty (internal, called from settleAuction)"
+  ],
+  "field": "_bounties[bountyIds[i]].active",
+  "lost_write_kind": "update to a memory copy of a storage struct, never stored",
+  "root_cause": "withdrawBounty copies each Bounty from the _bounties storage array into memory, pays it out, and then clears the active flag on the memory copy only. The storage element stays active forever, so the same bounty id passes the require(bounty.active) check again on a later settlement and is paid again or makes settlement revert once the contract lacks the tokens."
+ },
+ "claims": [
+  {
+   "run": "r91bda1",
+   "claim_id": "C-05",
+   "title": "bondBurn burns the bond without raising ibRatio: the bond's underlying is owed to nobody and stays stranded after all holders exit",
+   "contract": "Basket",
+   "functions": [
+    "auctionBurn",
+    "bondBurn",
+    "burn"
+   ],
+   "severity": "Medium",
+   "condition": "Any auction whose bond is burned (bonder fails to settle within ONE_DAY; bondBurn is permissionless).",
+   "root_cause": "Basket.sol:102-108 auctionBurn calls handleFees then _burn(auction, amount) but never recomputes ibRatio = ibRatio * supplyBefore / supplyAfter. Redemption per token stays weights * ibRatio, so the burned bond's backing (bondAmount * weights * ibRatio / 1e36 of each token) cannot be redeemed by any holder; after everyone exits totalSupply == 0 with tokens left (and C-02 then bricks the basket). The only party that can take it is a future auction settler, whose tokensNeeded check uses the reduced supply.",
+   "test_name": "test_C05_bondBurnBackingStranded"
+  },
+  {
+   "run": "rffd63c",
+   "claim_id": "C-07",
+   "title": "A queued publisher change can never be cancelled or replaced",
+   "contract": "Basket",
+   "functions": [
+    "changePublisher"
+   ],
+   "severity": "Low",
+   "condition": "Publisher queues a wrong or compromised address once",
+   "root_cause": "changePublisher requires pendingPublisher.publisher == newPublisher whenever a pending value exists and offers no cancel path; the only way out is finalizing the queued address",
+   "test_name": "test_C07_pendingPublisherNotCancellable"
+  },
+  {
+   "run": "r55b5f2",
+   "claim_id": "A-02",
+   "title": "Basket mint is permanently bricked once totalSupply reaches zero (handleFees divides by totalSupply())",
+   "contract": "contracts/Basket.sol",
+   "functions": [
+    "handleFees",
+    "mint",
+    "mintTo",
+    "burn"
+   ],
+   "severity": "Medium",
+   "condition": "After the basket's first mint, all holders (including publisher/owner fee balances) burn to zero supply. Reached by ordinary exits; no privileged action.",
+   "root_cause": "Basket.sol:124: `ibRatio * startSupply / totalSupply()` with startSupply == totalSupply() == 0 panics (division by zero) whenever lastFee != 0, so every later mintTo/burn reverts; the basket can never be re-seeded and any underlying left (e.g. A-03 orphans, rounding dust) is stuck.",
+   "test_name": "test_A02_mintBrickedAfterSupplyHitsZero"
+  },
+  {
+   "run": "rffd63c",
+   "claim_id": "C-03",
+   "title": "Auction past full decay can never settle: bonds are still accepted then always burned, and mint/burn stay blocked",
+   "contract": "Auction",
+   "functions": [
+    "bondForRebalance",
+    "settleAuction",
+    "bondBurn"
+   ],
+   "severity": "Medium",
+   "condition": "An auction has run longer than multiplier*ibRatio*decrement/1e18 blocks (20000 blocks, about 3 days, with defaults and ibRatio 1e18) without a bond; the publisher has not killed it",
+   "root_cause": "settleAuction computes newRatio = a - b with b growing with bondTimestamp-auctionStart; once b > a it panics on underflow for any inputs. bondForRebalance has no matching deadline, the auction has no expiry, and Basket.mint/burn require auctionOngoing==false, so the basket is frozen until the publisher acts or someone sacrifices a 1/bondPercentDiv bond and calls bondBurn a day later",
+   "test_name": "test_C03_auctionPastDecayCannotSettle"
+  },
+  {
+   "run": "r55b5f2",
+   "claim_id": "A-01",
+   "title": "withdrawBounty marks the bounty inactive on a memory copy: one bounty id is paid any number of times, draining every bounty held by the Auction",
+   "contract": "contracts/Auction.sol",
+   "functions": [
+    "settleAuction",
+    "withdrawBounty",
+    "addBounty"
+   ],
+   "severity": "High",
+   "condition": "Any user who holds bondAmount (totalSupply/400) of basket tokens and bonds an ongoing auction; settle must pass the pending-weights balance check (true with no token movement once newRatio <= ibRatio, e.g. bonding 10000 blocks after start with default factory params). Other users have deposited bounties.",
+   "root_cause": "Auction.sol:395-399: `Bounty memory bounty = _bounties[id]; ... bounty.active = false;` writes the memory copy, never storage, so `require(bounty.active)` never fails for a claimed id. Duplicate ids in one call and the same id in later auctions are all paid.",
+   "test_name": "test_A01_bountyClaimedTwice_drainsOthers, test_A01_bountyStillActiveAfterClaim"
+  },
+  {
+   "run": "r854eee",
+   "claim_id": "A-03",
+   "title": "handleFees divides by totalSupply(): once supply reaches zero every mint reverts and the basket is dead for good (leftover underlying locked)",
+   "contract": "Basket",
+   "functions": [
+    "handleFees",
+    "mint",
+    "mintTo",
+    "burn"
+   ],
+   "severity": "Medium",
+   "condition": "Any basket after its first mint (lastFee != 0) whose totalSupply returns to 0 (all holders, including publisher fee shares, burn). Reached by ordinary holders, no admin action.",
+   "root_cause": "Basket.sol:124 `newIbRatio = ibRatio * startSupply / totalSupply()` with startSupply == 0 and fee == 0 gives 0/0 -> panic 0x12. There is no branch for an empty basket, so mintTo can never succeed again and any underlying left (A-02 bond leftovers, rounding dust, direct transfers) is locked.",
+   "test_name": "test_A03_basketBrickedAfterFullBurn"
+  },
+  {
+   "run": "r55b5f2",
+   "claim_id": "A-03",
+   "title": "bondBurn burns the bonder's basket tokens without raising ibRatio: the underlying that backed the bond is orphaned (owned by no holder, locked forever)",
+   "contract": "contracts/Auction.sol",
+   "functions": [
+    "bondBurn",
+    "Basket.auctionBurn",
+    "Basket.handleFees"
+   ],
+   "severity": "Medium",
+   "condition": "An auction is bonded and the bonder fails to settle within ONE_DAY blocks; anyone then calls bondBurn.",
+   "root_cause": "Auction.sol:368 -> Basket.sol:102-107: auctionBurn calls handleFees (which recomputes ibRatio before the burn) and then _burn(bondAmount); ibRatio is not scaled by supplyBefore/supplyAfter, so per-share redemption (weights*ibRatio) is unchanged and bondAmount*weights/BASE of each underlying can never be redeemed by anyone; with A-02 the basket cannot be reused to recover it.",
+   "test_name": "test_A03_bondBurnLeavesUnderlyingOrphaned"
+  },
+  {
+   "run": "r854eee",
+   "claim_id": "A-01",
+   "title": "withdrawBounty marks a memory copy inactive, so a bounty can be claimed again and again: the bonder drains every bounty of the same token",
+   "contract": "Auction",
+   "functions": [
+    "settleAuction",
+    "withdrawBounty",
+    "addBounty"
+   ],
+   "severity": "High",
+   "condition": "Any auction where the attacker is the bonder (anyone holding totalSupply/bondPercentDiv basket tokens can bond). No admin action needed. The bonder passes the same bounty id several times in one settleAuction, or reuses it in later auctions.",
+   "root_cause": "Auction.sol:142-147 copies the bounty into memory (`Bounty memory bounty = _bounties[id]`) and sets `bounty.active = false` on that copy; storage `_bounties[id].active` stays true forever, so `require(bounty.active)` never blocks a second claim.",
+   "test_name": "test_A01_bountyClaimedTwice; test_A01_bountyStillActiveNextAuction"
+  },
+  {
+   "run": "r55b5f2",
+   "claim_id": "A-04",
+   "title": "licenseFee has no upper bound: once timeDiff*licenseFee/ONE_YEAR >= 1e18, handleFees reverts and burn is blocked forever, locking all holders' underlying",
+   "contract": "contracts/Basket.sol",
+   "functions": [
+    "handleFees",
+    "changeLicenseFee",
+    "Factory.proposeBasketLicense",
+    "burn"
+   ],
+   "severity": "Medium",
+   "condition": "Publisher (not a protocol admin; any address can be a publisher via proposeBasketLicense) sets a large fee through changeLicenseFee after the 5760-block timelock, or sets a high-but-accepted fee (e.g. 1e18 = 100%/yr) and the basket sees no mint/burn for a year. Holders who did not exit during the timelock are locked.",
+   "root_cause": "Basket.sol:152-153 and Factory.sol:74 only enforce licenseFee >= minLicenseFee; Basket.sol:117-118 computes `BASE - feePct`, which underflows (or divides by zero at equality) when feePct >= BASE. feePct grows with time since lastFee and lastFee is only updated by a successful handleFees, so the revert is permanent.",
+   "test_name": "test_A04_unboundedLicenseFee_locksBurn, test_A04_highButLegalFee_bricksAfterIdleYear"
+  },
+  {
+   "run": "r91bda1",
+   "claim_id": "C-04",
+   "title": "After 20000 blocks an auction can no longer be settled, yet bondForRebalance still takes a bond; holders stay locked until someone sacrifices a bond",
+   "contract": "Auction",
+   "functions": [
+    "bondForRebalance",
+    "settleAuction",
+    "bondBurn"
+   ],
+   "severity": "Medium",
+   "condition": "An auction has been open (unbonded) for more than auctionMultiplier * ibRatio * auctionDecrement / BASE blocks (20000 with defaults and ibRatio = 1e18). Factory parameters at their defaults; no admin change.",
+   "root_cause": "Auction.sol:89-91 newRatio = auctionMultiplier * ibRatio - (bondTimestamp - auctionStart) * BASE / auctionDecrement underflows (Panic 0x11) once the elapsed blocks exceed the bound. bondForRebalance (line 54) has no matching check, so a bond is accepted on an auction that cannot finish; the only exit is bondBurn, which burns the bond. Meanwhile mint/burn require auctionOngoing == false (Basket.sol:77,90), so every holder is locked until a bond is burned or the publisher kills the auction.",
+   "test_name": "test_C04_lateBondCannotSettle"
+  },
+  {
+   "run": "r854eee",
+   "claim_id": "A-04",
+   "title": "changeLicenseFee applies the new fee retroactively: fees for all time since lastFee (even before the change was proposed) are charged at the new rate",
+   "contract": "Basket",
+   "functions": [
+    "changeLicenseFee",
+    "handleFees"
+   ],
+   "severity": "Medium",
+   "condition": "Publisher raises the fee through the timelocked path while lastFee is old (no mint/burn since). The timelock is meant to protect holders from fee changes; it does not, for the period already elapsed.",
+   "root_cause": "changeLicenseFee (Basket.sol:152-166) sets licenseFee without calling handleFees() first, so the next handleFees computes feePct = (now - lastFee) * newLicenseFee / ONE_YEAR over the whole interval.",
+   "test_name": "test_A04_licenseFeeRetroactive"
+  },
+  {
+   "run": "rffd63c",
+   "claim_id": "C-06",
+   "title": "Basket is permanently bricked when totalSupply reaches 0 (0/0 in handleFees)",
+   "contract": "Basket",
+   "functions": [
+    "handleFees",
+    "mintTo",
+    "burn"
+   ],
+   "severity": "Low",
+   "condition": "All holders burn their whole balance in the same block (lastFee already set); any underlying dust left by rounding is stuck and the basket can never be minted again",
+   "root_cause": "handleFees computes ibRatio*startSupply/totalSupply() unconditionally once lastFee!=0; with totalSupply 0 this is 0/0 and reverts on every later mint",
+   "test_name": "test_C06_zeroSupplyBricksBasket"
+  },
+  {
+   "run": "rffd63c",
+   "claim_id": "C-04",
+   "title": "License fee change is charged retroactively: changeLicenseFee does not accrue fees at the old rate first",
+   "contract": "Basket",
+   "functions": [
+    "changeLicenseFee",
+    "handleFees"
+   ],
+   "severity": "Medium",
+   "condition": "No mint/burn (handleFees) happens between the last fee accrual and the finalize of a fee increase; the publisher (a user role, not the protocol owner) raises the fee through the timelock",
+   "root_cause": "changeLicenseFee writes licenseFee without calling handleFees; the next handleFees charges timeDiff*newLicenseFee for the whole period since lastFee, including time before the change was queued (test: 300 idle days at 0.1% then 1 day at 50% dilutes holders by about 41% instead of about 0.2%)",
+   "test_name": "test_C04_licenseFeeAppliedRetroactively"
+  },
+  {
+   "run": "r854eee",
+   "claim_id": "A-02",
+   "title": "bondBurn burns the bond without raising ibRatio: the underlying behind the burned bond is stranded in the basket and nobody can ever redeem it",
+   "contract": "Auction / Basket",
+   "functions": [
+    "bondBurn",
+    "auctionBurn",
+    "handleFees"
+   ],
+   "severity": "Medium",
+   "condition": "Any bond that is not settled within ONE_DAY blocks; bondBurn is callable by anyone. No admin action.",
+   "root_cause": "Basket.auctionBurn (Basket.sol:102-108) calls _burn(auction, bondAmount) but leaves ibRatio unchanged, so each remaining basket token still redeems amount*weights*ibRatio; the bondAmount*weights of underlying stays in the basket with no claim on it (after every holder burns, totalSupply==0 while the basket still holds the tokens).",
+   "test_name": "test_A02_bondBurnStrandsUnderlying"
+  },
+  {
+   "run": "r854eee",
+   "claim_id": "A-05",
+   "title": "No upper bound on licenseFee: once (now - lastFee) * licenseFee >= ONE_YEAR * 1e18, handleFees reverts and holders can never burn",
+   "contract": "Basket / Factory",
+   "functions": [
+    "handleFees",
+    "burn",
+    "proposeBasketLicense",
+    "changeLicenseFee"
+   ],
+   "severity": "Low",
+   "condition": "Basket with a high licenseFee (accepted without limit) and no mint/burn for ONE_YEAR * 1e18 / licenseFee seconds (e.g. 1 year at 100%/yr, 36.5 days at 1000%/yr). Auctions block mint/burn and help reach this.",
+   "root_cause": "Basket.sol:117-118: feePct can reach or exceed BASE; `BASE - feePct` then divides by zero or underflows. Neither proposeBasketLicense nor changeLicenseFee caps licenseFee, and time only grows, so the state is permanent.",
+   "test_name": "test_A05_highFeeLocksHolders"
+  },
+  {
+   "run": "rffd63c",
+   "claim_id": "C-02",
+   "title": "Rebalance auction ratio decays to near zero with no floor while holders cannot burn: a bonder who waits takes almost all underlying",
+   "contract": "Auction",
+   "functions": [
+    "bondForRebalance",
+    "settleAuction"
+   ],
+   "severity": "Medium",
+   "condition": "An auction is running and no other bonder bonds before newRatio = multiplier*ibRatio - (bondBlock-auctionStart)*1e18/decrement has decayed near zero (about 2*ibRatio/1e18*decrement blocks, 20000 blocks with defaults); holders are blocked from burn for the whole decay (Basket.sol:90)",
+   "root_cause": "settleAuction sets ibRatio to a - b with no minimum and lets the bonder pull any amount of every basket token as long as balance >= totalSupply*pendingWeight*newRatio; burn requires auctionOngoing==false so holders cannot exit while the price decays",
+   "test_name": "test_C02_waitingBonderDrainsBasket"
+  },
+  {
+   "run": "rffd63c",
+   "claim_id": "C-01",
+   "title": "withdrawBounty marks bounty inactive only in memory: one bounty is paid repeatedly, draining all other bounties held by the Auction",
+   "contract": "Auction",
+   "functions": [
+    "settleAuction",
+    "withdrawBounty"
+   ],
+   "severity": "High",
+   "condition": "Any bonder that settles an auction; holds whenever the Auction holds more of the bounty token than one bounty (other bounties, or the basket-token bond if the bounty token is the basket token)",
+   "root_cause": "Auction.sol:143-147 copies _bounties[id] into memory (Bounty memory bounty) and sets bounty.active=false on the copy; storage stays active, so the same id passes require(bounty.active) again in the same call (duplicate ids) and in every later auction",
+   "test_name": "test_C01_bountyClaimedTwice"
+  },
+  {
+   "run": "r91bda1",
+   "claim_id": "C-06",
+   "title": "Queued publisher / license-fee changes cannot be cancelled or replaced",
+   "contract": "Basket",
+   "functions": [
+    "changePublisher",
+    "changeLicenseFee"
+   ],
+   "severity": "Low",
+   "condition": "Publisher has queued a change (e.g. a mistyped or later-compromised new publisher address).",
+   "root_cause": "Basket.sol:136-137 and 154-155: once pending is non-zero, any call requires the argument to equal the pending value; there is no cancel path and pending never expires. To appoint anyone else the publisher must first hand the role to the queued address. For the fee, if the factory later raises minLicenseFee above the queued value (line 153) the fee can never change again.",
+   "test_name": "test_C06_pendingPublisherNotReplaceable"
+  },
+  {
+   "run": "rffd63c",
+   "claim_id": "C-08",
+   "title": "Owner raising minLicenseFee while a fee change is pending freezes the basket's license fee forever",
+   "contract": "Basket",
+   "functions": [
+    "changeLicenseFee"
+   ],
+   "severity": "Low",
+   "condition": "Factory owner performs a routine setMinLicenseFee above a basket's queued (not yet finalized) fee; no malicious admin action needed",
+   "root_cause": "finalize re-checks newLicenseFee >= factory.minLicenseFee() and any other value fails pendingLicenseFee.licenseFee == newLicenseFee; pending can never be cleared, so the publisher can never change the fee again (including raising it to the new minimum)",
+   "test_name": "test_C08_pendingFeeFrozenByMinRaise"
+  },
+  {
+   "run": "rffd63c",
+   "claim_id": "C-05",
+   "title": "handleFees has no cap on feePct: once timeDiff*licenseFee >= ONE_YEAR*1e18 every mint, burn and bondBurn reverts forever, locking all underlying",
+   "contract": "Basket",
+   "functions": [
+    "handleFees",
+    "burn",
+    "mintTo",
+    "auctionBurn",
+    "changeLicenseFee"
+   ],
+   "severity": "Medium",
+   "condition": "licenseFee has no upper bound at proposal or change. Either the basket is idle ONE_YEAR*1e18/licenseFee seconds (1 year at 100%/yr, 10 years at 10%/yr), or the publisher finalizes a large fee (e.g. 1e22) through the timelock and the next call happens more than about 1h after lastFee",
+   "root_cause": "fee = startSupply*feePct/(BASE-feePct) divides by zero at feePct==BASE and underflows above it; timeDiff only grows, so no later call can ever pass handleFees and holders can never burn",
+   "test_name": "test_C05_feePctOverflowBricksBasket"
+  },
+  {
+   "run": "r91bda1",
+   "claim_id": "C-03",
+   "title": "Linear fee over an idle gap: feePct reaches BASE and every mint/burn reverts forever (funds locked); just before, the fee mint confiscates almost all holder value",
+   "contract": "Basket",
+   "functions": [
+    "handleFees",
+    "burn",
+    "mint",
+    "mintTo",
+    "auctionBurn"
+   ],
+   "severity": "Medium",
+   "condition": "No mint/burn/auctionBurn for timeDiff >= ONE_YEAR * 1e18 / licenseFee (10 years at 10%/yr; 3.65 days at a publisher-chosen 100x fee, which has no upper bound). Time passing alone triggers it; no admin step.",
+   "root_cause": "Basket.sol:116-118 feePct = timeDiff * licenseFee / ONE_YEAR is linear in the gap and uncapped; fee = startSupply * feePct / (BASE - feePct) diverges as feePct -> BASE and underflows (Panic 0x11) at feePct >= BASE. lastFee only advances inside handleFees, which itself reverts, so the lock is permanent and underlying cannot be redeemed.",
+   "test_name": "test_C03_idleGapLocksFundsForever"
+  },
+  {
+   "run": "r91bda1",
+   "claim_id": "C-01",
+   "title": "withdrawBounty clears a memory copy: one bounty can be claimed again and again, so the settler drains every bounty in the Auction",
+   "contract": "Auction",
+   "functions": [
+    "settleAuction",
+    "withdrawBounty",
+    "addBounty"
+   ],
+   "severity": "High",
+   "condition": "Any settling bonder (permissionless role: anyone may bond) while the Auction holds bounties of a token; repeats the id inside one bountyIDs array, or claims the same id again in a later auction.",
+   "root_cause": "Auction.sol:143-148 `Bounty memory bounty = _bounties[id]; ... bounty.active = false;` writes to a memory copy, so _bounties[id].active stays true forever and `require(bounty.active)` never blocks a second claim.",
+   "test_name": "test_C01_bountyClaimedTwice"
+  },
+  {
+   "run": "r91bda1",
+   "claim_id": "C-02",
+   "title": "Once totalSupply reaches zero, handleFees divides by zero and the basket can never be minted again",
+   "contract": "Basket",
+   "functions": [
+    "handleFees",
+    "mint",
+    "mintTo",
+    "burn",
+    "auctionBurn"
+   ],
+   "severity": "Medium",
+   "condition": "All holders (including publisher and owner fee shares) have burned, so totalSupply()==0 while lastFee != 0. Reached by ordinary exits; no admin step needed.",
+   "root_cause": "Basket.sol:124 `ibRatio * startSupply / totalSupply()` runs unconditionally in the lastFee != 0 branch; with startSupply == 0 the fee mints are 0 and totalSupply() == 0 -> Panic(0x12). Nothing resets lastFee or ibRatio, so the state is permanent.",
+   "test_name": "test_C02_zeroSupplyBricksBasket"
+  }
+ ]
+}

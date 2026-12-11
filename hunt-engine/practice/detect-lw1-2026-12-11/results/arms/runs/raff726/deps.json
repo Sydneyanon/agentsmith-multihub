@@ -1,0 +1,87 @@
+[
+  {
+    "dependency": "XVSVault.getUserInfo / xvsAddress (out of scope)",
+    "where": ["Prime.sol:841-846", "Prime.sol:656", "Prime.sol:878"],
+    "assumes": "getUserInfo returns (amount, rewardDebt, pendingWithdrawals) in XVS 18 decimals; amount - pendingWithdrawals is the user's live stake and never underflows; every change of that value is followed by a call to Prime.xvsUpdated.",
+    "checked_against": "contracts/XVSVault/XVSVault.sol:639-649 returns user.amount, user.rewardDebt, user.pendingWithdrawals; :471 `require(user.amount >= user.pendingWithdrawals.add(_amount))` so no underflow; :297-298 and :500-501 call primeToken.xvsUpdated on deposit and requestWithdrawal; :419-425 executeWithdrawal of pre-upgrade requests lowers user.amount without touching pendingWithdrawals and without calling xvsUpdated.",
+    "holds": false,
+    "note": "Holds for post-upgrade requests; fails for legacy pre-upgrade requests (seen C-S05). Whether such requests still exist on chain cannot be checked."
+  },
+  {
+    "dependency": "XVSVault -> Prime.xvsUpdated (call into in-scope code)",
+    "where": ["XVSVault.sol:298", "XVSVault.sol:501", "Prime.sol:365"],
+    "assumes": "Only the vault calls it, right after the user's stake changes, with msg.sender as user.",
+    "checked_against": "Prime.sol:365 has no caller check.",
+    "holds": false,
+    "note": "Claim C-04."
+  },
+  {
+    "dependency": "ResilientOracle getPrice / getUnderlyingPrice / updatePrice / updateAssetPrice (out of scope)",
+    "where": ["Prime.sol:657-658", "Prime.sol:880", "Prime.sol:884"],
+    "assumes": "getPrice(xvs) is USD 1e18 for an 18-decimal token; getUnderlyingPrice(vToken) is USD scaled 1e(36 - underlyingDecimals) so tokenPrice * supply / 1e18 is USD 1e18; reverts on stale/invalid price; update* are permissionless and non-reverting.",
+    "checked_against": "node_modules/@venusprotocol/oracle/contracts/oracles/ChainlinkOracle.sol:143-144 `uint256 decimalDelta = 18 - decimals; return price * (10 ** decimalDelta);` ResilientOracle.sol:274-279 getUnderlyingPrice -> _getPrice(asset), reverts when paused.",
+    "holds": true,
+    "note": "Oracle pause reverts every Prime score path (mint, burn, xvsUpdated, Comptroller hooks): liveness coupling, admin action."
+  },
+  {
+    "dependency": "VToken borrowBalanceStored / exchangeRateStored / balanceOf / decimals / underlying (out of scope)",
+    "where": ["Prime.sol:651-654", "Prime.sol:661", "Prime.sol:934"],
+    "assumes": "exchangeRateStored scaled so exchangeRate * vTokenBalance / 1e18 = underlying amount; decimals() is the decimals that convert capital to 1e18.",
+    "checked_against": "contracts/Tokens/VTokens/VTokenInterfaces.sol:35 `uint8 public decimals;` (vToken decimals, 8 on Venus) and VToken.sol:519 exchangeRateStored.",
+    "holds": false,
+    "note": "decimals() is the vToken's, not the underlying's (seen C-S06): uniform within a market."
+  },
+  {
+    "dependency": "Comptroller.markets(vToken) (out of scope)",
+    "where": ["Prime.sol:292"],
+    "assumes": "First return word is isListed.",
+    "checked_against": "contracts/Comptroller/ComptrollerStorage.sol:59-61,78 `struct Market { bool isListed; ...}` public getter returns (isListed, collateralFactorMantissa, isVenus); interface decodes only the first word.",
+    "holds": true
+  },
+  {
+    "dependency": "Comptroller PolicyFacet -> Prime.accrueInterestAndUpdateScore (call into in-scope code)",
+    "where": ["PolicyFacet.sol:60,97,167,212,293-294,358-359,406-407", "Prime.sol:389"],
+    "assumes": "Called after every balance change of the user in a Prime market (mint, redeem, borrow, repay, liquidate, seize, transfer) so scores track positions.",
+    "checked_against": "VToken.sol:601,693,788,960,1054,1170,1293,1363 call the matching *Verify hooks.",
+    "holds": true,
+    "note": "Interest growth on borrow balance is not a balance-change event; scores lag accrued interest (design)."
+  },
+  {
+    "dependency": "ProtocolShareReserve getUnreleasedFunds / releaseFunds / getPercentageDistribution / MAX_PERCENT, and its callback updateAssetsState (out of scope)",
+    "where": ["Prime.sol:561-566", "Prime.sol:685", "Prime.sol:452-463", "Prime.sol:958-973"],
+    "assumes": "getUnreleasedFunds is monotone between releases; releaseFunds is preceded by Prime.accrueInterest for each market before it calls updateAssetsState (which zeroes unreleasedPSRIncome); funds arrive before the callback; one asset maps to one vToken.",
+    "checked_against": "Only contracts/test/MockProtocolShareReserve.sol in repo: releaseFunds calls _accruePrimeInterest() then _releaseFund which safeTransfers then calls updateAssetsState; addOrUpdateDistributionConfigs calls _accrueAndReleaseFundsToPrime first.",
+    "holds": "cannot check",
+    "note": "Missing fact: the production ProtocolShareReserve source (protocol-reserve repo) is not vendored; if it releases without accruing Prime first, PSR income since the last accrual is lost (dropped item 1)."
+  },
+  {
+    "dependency": "PrimeLiquidityProvider accrueTokens / tokenAmountAccrued / releaseFunds / getEffectiveDistributionSpeed (in scope, Prime -> PLP)",
+    "where": ["Prime.sol:570-572", "Prime.sol:687-688", "Prime.sol:976-978", "PrimeLiquidityProvider.sol:192-205,232-272"],
+    "assumes": "tokenAmountAccrued is cumulative and only drops to 0 on releaseFunds, which only Prime calls; accrueTokens never reverts for an initialized token; releaseFunds sends exactly tokenAmountAccrued.",
+    "checked_against": "PrimeLiquidityProvider.sol:193 `if (msg.sender != prime) revert InvalidCaller();` :199-204 sends accrued and zeroes it; :252 accrueTokens reverts TokenNotInitialized for a token never initialized; :261 underflows if owner swept below accrued.",
+    "holds": false,
+    "note": "Prime.accrueInterest reverts for any Prime market whose underlying was not initialized in PLP (addMarket does not check) and after an over-sweep (C-S03). Admin-config."
+  },
+  {
+    "dependency": "AccessControlManager.isAllowedToCall (out of scope)",
+    "where": ["Prime.sol:238,264,289,317,332,412,420", "PrimeLiquidityProvider.sol:133,142,154"],
+    "assumes": "Returns true only for governance timelocks.",
+    "checked_against": "node_modules/@venusprotocol/governance-contracts/contracts/Governance/AccessControlledV8.sol:76-79 reverts Unauthorized when false.",
+    "holds": true
+  },
+  {
+    "dependency": "Underlying ERC20 tokens (safeTransfer, balanceOf)",
+    "where": ["Prime.sol:682-692", "PrimeLiquidityProvider.sol:204,217-224,234,259"],
+    "assumes": "Standard, non-rebasing, no fee on transfer; balanceOf of Prime covers all claims after release.",
+    "checked_against": "No token list in repo for Prime markets.",
+    "holds": "cannot check",
+    "note": "Missing fact: which underlyings are Prime markets; a fee-on-transfer underlying would leave the last claimant short."
+  },
+  {
+    "dependency": "Scores / FixedMath / FixedMath0x libraries (in scope)",
+    "where": ["Prime.sol:543", "Prime.sol:663"],
+    "assumes": "calculateScore(xvs, capital, a) = xvs^a * capital^(1-a), 0 if either is 0, no revert for realistic ranges.",
+    "checked_against": "contracts/Tokens/Prime/libs/Scores.sol:44-75; ln lower clamp -63.875 is a README known issue.",
+    "holds": true
+  }
+]

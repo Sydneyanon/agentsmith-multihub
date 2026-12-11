@@ -1,0 +1,5 @@
+[
+  {"title": "Basket.initialize has no access control: re-initialize a live clone, become publisher, set auction=attacker, approveUnderlying(attacker) and drain", "where": "contracts/Basket.sol:36-47", "reason": "Disproved by reading OZ 4.3.2: __ERC20_init (ERC20Upgradeable.sol:54) carries `initializer`, so a second initialize reverts at the end of the call and all state changes roll back. Test test_sound_basketReinitReverts expects the revert (not executed: no forge)."},
+  {"title": "Reentrancy in settleAuction via ERC777 hooks", "where": "contracts/Auction.sol:333-356", "reason": "Only the bonder can enter; re-entering settleAuction yields nothing beyond A-01 (bounties are already re-claimable). No test."},
+  {"title": "Bonder drains basket via outputTokens that are not in the pending index", "where": "contracts/Auction.sol:337-351", "reason": "Taking removed tokens is the auction's design; every pending token is still balance-checked against newRatio. Not a bug."}
+]

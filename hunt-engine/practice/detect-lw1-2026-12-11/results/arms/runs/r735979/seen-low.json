@@ -1,0 +1,92 @@
+[
+  {
+    "id": "C-S01",
+    "title": "Roller binarySearch underflows (r = i - 1 at i = 0) when the newest cycloid is 58, the ring has wrapped and the target falls between rollers[59] and rollers[0]",
+    "where": "contracts/market/OverlayV1Comptroller.sol:487-516 (called via scry/scryRollers from _intake and getBrrrrd -> oiCap -> update)",
+    "why": "Real revert path (it would freeze build/unwind/liquidate while it lasts, since every path calls update -> oiCap -> getBrrrrd), but reaching it needs 58 rolls inside one window: brrrrd rolls at most once per brrrrdWindowMicro (86400 s) against a 2592000 s macro window (30 rolls), and impact rolls need 58 distinct block timestamps inside the 600 s impact window (not possible with 12 s blocks). Only reachable with other parameters or on a fast L2. No test written; listed for the chain step."
+  },
+  {
+    "id": "C-S02",
+    "title": "Ring buffer of 60 rollers silently drops impact pressure older than the oldest roller still inside the window",
+    "where": "contracts/market/OverlayV1Comptroller.sol:467-478 (scryRollers returns the oldest roller when target <= its time)",
+    "why": "Would let a trader split a large build to dodge impact, but needs > 60 distinct timestamps with builds within impactWindow (600 s); same reachability limit as C-S01 on mainnet."
+  },
+  {
+    "id": "C-S03",
+    "title": "Builds in the market's deployment block always revert (depth of the constructor price point is 0, so cap = 0 and intake divides by zero)",
+    "where": "contracts/OverlayV1UniswapV3Market.sol:69-73 (PricePoint(_tick,_tick,0)); OverlayV1Comptroller.sol:203",
+    "why": "Liveness only for one block. It also means the placeholder positions[0] (market = address(0)) cannot be reached through pricePointNext == 0, which I first suspected as a fund-locking path."
+  },
+  {
+    "id": "C-S04",
+    "title": "feeBurnRate / marginBurnRate are read at disburse time, not when fees and liquidations accrued",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:139-166",
+    "why": "A governance change re-splits already-accrued fees between burn and feeTo; protocol-internal split only, no user loss."
+  },
+  {
+    "id": "C-S05",
+    "title": "marginBurnRate has no setter",
+    "where": "contracts/mothership/OverlayV1Mothership.sol:26, 71",
+    "why": "Set once in the constructor; a missing governance knob, no loss."
+  },
+  {
+    "id": "C-S06",
+    "title": "No bounds on governance setters: compoundingPeriod = 0 or brrrrdWindowMicro = 0 makes every update()/exitOI revert (division by zero); setMarketInfo ignores MIN/MAX_MARGIN_MAINTENANCE; MIN_FEE/MAX_FEE unused",
+    "where": "OverlayV1Governance.sol:289-311; OverlayV1OI.sol:57; OverlayV1Comptroller.sol:101-102; OverlayV1OVLCollateral.sol:94-105; OverlayV1Mothership.sol:10-14",
+    "why": "Needs a bad governance value; README tells wardens to assume sensible governance values."
+  },
+  {
+    "id": "C-S07",
+    "title": "removeCollateral on a market strands every open position of that manager (exitData/exitOI are onlyCollateral)",
+    "where": "contracts/market/OverlayV1Governance.sol:240-244; OverlayV1Market.sol:91, 122",
+    "why": "Documented admin action; no timelock or wind-down path, but trusted governor."
+  },
+  {
+    "id": "C-S08",
+    "title": "disableCollateral also blocks unwind and liquidation of open positions (roles revoked), not only new builds",
+    "where": "contracts/mothership/OverlayV1Mothership.sol:145-153",
+    "why": "Pause semantics trap in-flight funds while disabled; combined with C-04 the trap is permanent from the mothership's side. Folded into claim C-04."
+  },
+  {
+    "id": "C-S09",
+    "title": "Market 'enabled' modifier (MARKET role) is defined but never used; mothership never grants MARKET",
+    "where": "contracts/market/OverlayV1Governance.sol:40-43",
+    "why": "Dead code; market activity is enforced only by mothership.marketActive in OverlayV1OVLCollateral.build."
+  },
+  {
+    "id": "C-S10",
+    "title": "Mothership.disableMarket blocks builds only; unwind and liquidate on a disabled market keep working",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:225",
+    "why": "Sound for users (exits stay open); recorded as checked."
+  },
+  {
+    "id": "C-S11",
+    "title": "Funding when one side is empty: the open side's OI decays by (1-2k)^n and the difference goes to nobody",
+    "where": "contracts/market/OverlayV1OI.sol:100-104",
+    "why": "Design choice (acts as a burn on the lone side); not a state-over-time bug."
+  },
+  {
+    "id": "C-S12",
+    "title": "Micro/macro tick TWAPs truncate toward zero instead of rounding to negative infinity (unlike OracleLibraryV2.consult)",
+    "where": "contracts/OverlayV1UniswapV3Market.sol:111-113, 135",
+    "why": "Off by one tick for negative non-exact averages; ~0.01% price error."
+  },
+  {
+    "id": "C-S13",
+    "title": "IOverlayV1Mothership declares getGlobalParams, getMarginParams, updateMarket, massUpdateMarkets that OverlayV1Mothership does not implement",
+    "where": "contracts/interfaces/IOverlayV1Mothership.sol:56-86",
+    "why": "No in-scope caller uses them; a call would revert."
+  },
+  {
+    "id": "C-S14",
+    "title": "disburse ignores the return value of ovl.transfer",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:164",
+    "why": "OverlayTokenNew.transfer reverts on failure and returns true otherwise; no impact."
+  },
+  {
+    "id": "C-S15",
+    "title": "Unwind charges the fee on notional even when the position is underwater, and the fee is credited to the pot even though the user receives 0",
+    "where": "contracts/collateral/OverlayV1OVLCollateral.sol:304-311",
+    "why": "Value-flow lens; the fee is carved out of collateral that would otherwise be burnt, so it moves value from burn to feeTo. Not tested here; lead for lens A."
+  }
+]

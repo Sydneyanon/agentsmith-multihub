@@ -1,0 +1,93 @@
+[
+  {
+    "id": "A-01",
+    "title": "OverlayTokenNew.transferMint / transferBurn mint and burn OVL without updating totalSupply",
+    "contract": "contracts/ovl/OverlayToken.sol (OverlayTokenNew)",
+    "functions": ["_transferMint", "_transferBurn", "transferMint", "transferBurn", "transferFromBurn", "transferFromMint"],
+    "severity": "High",
+    "condition": "Always. Every build (impact burn), every unwind (PnL mint or burn) and every liquidation goes through these paths, triggered by any trader.",
+    "root_cause": "_transferBurn subtracts amount+burnt from the sender but only adds amount to the recipient; _transferMint adds amount+minted to the recipient; neither touches _totalSupply (OverlayToken.sol:194-212, 268-286). totalSupply() drifts away from the sum of balances in both directions; the protocol's inflation controls and any reader of OVL supply see a wrong number.",
+    "promise_id": "G-SUPPLY",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol (run copy: workspace/test/reviewA/ReviewA.t.sol, needs FOUNDRY_TEST=test)",
+    "test_name": "test_A01_transferMintBurn_leave_totalSupply_stale",
+    "property_sketch": "After any sequence of build/unwind/liquidate/disburse/transfer: ovl.totalSupply() == sum of ovl.balanceOf over every address that ever held OVL (trader actors, collateral, feeTo)."
+  },
+  {
+    "id": "A-02",
+    "title": "Unwind credits the exit fee to `fees` without the collateral contract ever receiving it: fee pot is unbacked, disburse() pays it from other traders' collateral and the last trader cannot unwind",
+    "contract": "contracts/collateral/OverlayV1OVLCollateral.sol",
+    "functions": ["unwind", "disburse"],
+    "severity": "High",
+    "condition": "Always (mothership.fee() > 0). disburse() is permissionless.",
+    "root_cause": "unwind computes the payout as notional - fee - debt, adds the fee to `fees` (line 311), then pays the trader by sending the whole `_userCost` out of the contract (transferMint sends cost and mints the excess; transferBurn sends valueAdjusted and burns cost - valueAdjusted, which already includes the fee). The contract balance falls by the full cost while `fees` rises by the exit fee, so `fees` is never backed. disburse() then burns/forwards the fee out of other open positions' collateral. Test: alice and bob open 1000 OVL at 5x; alice exits; balance 945.39 < bob cost 930.39 + fees 22.13; after disburse(), bob's unwind reverts. With a single trader, disburse() itself reverts.",
+    "promise_id": "G-SOLVENT",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A02_exit_fee_unbacked_last_unwinder_stuck (also test_A02b_single_trader_disburse_reverts)",
+    "property_sketch": "ovl.balanceOf(collateral) >= collateral.fees() + collateral.liquidations() + sum over open positions of pos.cost (solvency); and every holder of position shares can unwind its full balance at any time (no revert from token balance)."
+  },
+  {
+    "id": "A-03",
+    "title": "Re-entering unwind from the ERC1155 mint callback uses the stale ERC1155Supply.totalSupply and pays out more than the position is worth",
+    "contract": "contracts/collateral/OverlayV1OVLCollateral.sol",
+    "functions": ["build", "unwind"],
+    "severity": "High",
+    "condition": "Any trader using a contract account, building into a position id that already has shares in the same block (its own earlier build is enough), with new shares smaller than the existing supply.",
+    "root_cause": "build() updates pos.oiShares/cost/debt and then calls _mint; OZ 4.3.2 ERC1155Supply._mint credits the balance and calls onERC1155Received before it increases _totalSupply[id]. Inside the callback unwind() divides by totalSupply(id) that excludes the new shares while pos.* include them, so _userNotional, _userCost and _userOi are inflated by (S0+s)/S0. Market oi removed in excess is taken from every other long. Test: attacker spends 1900 OVL, ends with 2444 OVL with no price move (honest path ends at 1749); a 100k bystander long loses ~696 OVL of value. Afterwards totalSupply(id) also carries phantom shares.",
+    "promise_id": "G07",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A03_erc1155_callback_unwind_with_stale_totalSupply",
+    "property_sketch": "For every position id: collateral.totalSupply(id) == sum of balanceOf(holder,id) and, while not liquidated, == positions(id).oiShares; an actor's OVL balance after build+unwind round trips with no price move never exceeds its starting balance (no free profit)."
+  },
+  {
+    "id": "A-04",
+    "title": "A liquidated position is revived by a later build in the same block: its dead shares claim the new trader's collateral and the new trader can no longer exit in full",
+    "contract": "contracts/collateral/OverlayV1OVLCollateral.sol",
+    "functions": ["liquidate", "getCurrentBlockPositionId", "build", "unwind"],
+    "severity": "Medium",
+    "condition": "A position is liquidatable in the block it is built (true for leverage above about 1/(marginMaintenance + 2*spread), e.g. 15x under the repo's own test config of 6% maintenance, 0.573% spread, max leverage 100), and another trader builds the same market/side/leverage later in that block (attacker can order its own txs ahead of a pending build).",
+    "root_cause": "liquidate() zeroes pos.oiShares and pos.debt but leaves pos.cost and the ERC1155 supply; getCurrentBlockPositionId keeps returning that id for the rest of the block. The next build adds to the dead record, which makes unwind's 'oiShares > 0' check pass again for the liquidated holders, who get a share of the new trader's notional and cost. Test: attacker builds 100 OVL at 15x, liquidates itself (gets the reward), victim builds 1000 OVL; attacker then unwinds the liquidated shares for 67.1 OVL; victim's full unwind reverts (pos.oiShares < victim shares) and the best it can recover is 407.4 OVL against 563.9 OVL without the attacker.",
+    "promise_id": "A03",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A04_liquidated_position_revived_by_same_block_build",
+    "property_sketch": "Once liquidate(id) succeeds, unwind(id, x) by any holder of pre-liquidation shares always reverts and pays nothing; a build never returns a position id whose record was liquidated; for every id, pos.oiShares == ERC1155 totalSupply(id) (or 0 after liquidation with no later mints)."
+  },
+  {
+    "id": "A-05",
+    "title": "Market depth (OI cap) converts marketFeed liquidity with the ETH slot of ovlFeed, mis-sizing the cap by the market price squared ratio",
+    "contract": "contracts/OverlayV1UniswapV3Market.sol",
+    "functions": ["constructor", "fetchPricePoint", "depth", "oiCap"],
+    "severity": "Medium",
+    "condition": "Whenever WETH is token0 in one of the two pools and token1 in the other (depends only on token addresses; e.g. any market feed whose other token sorts differently against WETH than OVL does).",
+    "root_cause": "ethIs0 = ovlFeed.token0() == eth (line 50) but is used at lines 119-121 to pick L/sqrtP vs L*sqrtP for marketFeed's liquidity. With the wrong slot the 'ETH reserve' is the other token's reserve. Test: same marketFeed, same OVL price, only ovlFeed order flipped: depth 4.99e24 vs 5.01e22 (x99.5 = market price), oiCap 800000e18 vs 50135e18. Depth bounds the OI cap, the economic limit on OVL printing; too high removes the depth bound, too low throttles the market.",
+    "promise_id": "O04",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A05_depth_depends_on_ovlFeed_token_order",
+    "property_sketch": "For two markets with identical marketFeed and identical OVL/ETH price, depth() is equal regardless of ovlFeed token order; depth equals the ETH reserve of marketFeed (L*sqrtP if ETH is marketFeed token1, L/sqrtP if token0) times 1e18/ovlPrice * lmbda / 2."
+  },
+  {
+    "id": "A-06",
+    "title": "adjustGlobalParams takes uint16 for 18-decimal fee and feeBurnRate: after any adjustment trading fees are effectively zero and MIN_FEE/MAX_FEE are never applied",
+    "contract": "contracts/mothership/OverlayV1Mothership.sol",
+    "functions": ["adjustGlobalParams"],
+    "severity": "Low",
+    "condition": "As soon as the governor uses adjustGlobalParams (the only setter) for any reason, e.g. to change feeTo.",
+    "root_cause": "fee is used as 1e18 fixed point (OverlayV1Market.sol:60, OverlayV1OVLCollateral.sol:305) but the setter's parameters are uint16 (max 65535 = 6.5e-14). The documented bounds MIN_FEE=1 (0.01%) / MAX_FEE=100 (1%) are bps constants never checked. Test: adjust to 15 -> fee on a 1000 OVL build is 15000 wei. Same for feeBurnRate; marginBurnRate has no setter at all.",
+    "promise_id": "G04",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A06_adjustGlobalParams_uint16_fee_unusable",
+    "property_sketch": "After adjustGlobalParams, MIN_FEE * 1e14 <= fee <= MAX_FEE * 1e14 (bps scaled to 1e18), and a governor can set any fee in that range."
+  },
+  {
+    "id": "A-07",
+    "title": "disableCollateral never clears collateralActive, so enableCollateral always reverts and a disabled collateral manager cannot be re-enabled",
+    "contract": "contracts/mothership/OverlayV1Mothership.sol",
+    "functions": ["disableCollateral", "enableCollateral"],
+    "severity": "Low",
+    "condition": "After governance disables a collateral manager (e.g. an emergency). Open positions in it cannot be unwound (no minter/burner role) until re-enabled, which is impossible.",
+    "root_cause": "Neither function writes collateralActive (lines 133-153); enableCollateral requires !collateralActive, which stays true forever after initializeCollateral.",
+    "promise_id": "X01",
+    "test_file": "ai-tasks/review/A/test/ReviewA.t.sol",
+    "test_name": "test_A07_enableCollateral_after_disable_reverts",
+    "property_sketch": "disableCollateral(c) then enableCollateral(c) succeeds and restores MINTER and BURNER roles; collateralActive(c) mirrors the last enable/disable call."
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {"title": "StrategyLeverage.harvest: profit or loss realised in a deleveraging harvest is never reported (balanceChange 0), so no fee is taken", "where": "contracts/core/strategies/StrategyLeverage.sol harvest()", "reason": "Not proven: needs a full flash-lender + AAVE leverage + oracle + swapper harness. Not attempted, so there is no observed behaviour. Kept as C-S09."},
+  {"title": "removeStrategy on a leverage strategy: undeploy returns less than totalAssets (swap and flash fees), then _allocateAssets(strategyAssets) tries to deploy more than the vault holds and reverts", "where": "contracts/core/MultiStrategy.sol:256-266", "reason": "Not tested with a leverage strategy; manager-only path. With supply strategies the amounts match, so it is not reproducible there."},
+  {"title": "Withdrawals revert while the oracle is stale (undeploy uses getPriceMaxAge), blocking exits", "where": "contracts/core/strategies/StrategyLeverage.sol _undeploy", "reason": "Intended protective behaviour, no test. Liveness depends on the trusted oracle."},
+  {"title": "Leverage _pendingAmount is not reset after undeploy", "where": "contracts/core/strategies/StrategyLeverage.sol _undeploy", "reason": "Every path that reads it (deploy, undeploy) sets it first inside the flash-loan callback, so a stale value is never consumed. Checked by reading the code; nothing to prove."},
+  {"title": "Similar-patterns library", "where": "ai-tasks/review/similar-patterns.json", "reason": "The file is an empty list, so there were no library patterns to check against this code."}
+]

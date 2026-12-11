@@ -1,0 +1,82 @@
+[
+  {
+    "dependency": "Stakehouse AccountManager.blsPublicKeyToLifecycleStatus",
+    "where": "StakingFundsVault.sol:81,116,181,211,296,322; SavETHVault.sol:66,86,132,230; ETHPoolLPFactory.sol:92,97; LiquidStakingManager registerBLSPublicKeys/withdrawETHForKnot/stake/mintDerivatives",
+    "assumes": "Returns enum LifecycleStatus {UNBEGUN, INITIALS_REGISTERED, DEPOSIT_COMPLETED, TOKENS_MINTED, EXITED}. For an empty/unknown key it returns UNBEGUN, so foreign LP tokens fail the status checks.",
+    "checked_against": "node_modules/@blockswaplab/stakehouse-contract-interfaces/contracts/interfaces/IDataStructures.sol:36-42 `enum LifecycleStatus { UNBEGUN, INITIALS_REGISTERED, DEPOSIT_COMPLETED, TOKENS_MINTED, EXITED }`",
+    "holds": "cannot check",
+    "note": "The enum order holds. The return for an empty or unknown key comes from the implementation, which is not vendored (only the interface and test mocks are). Missing fact: the real AccountManager's value for unregistered keys."
+  },
+  {
+    "dependency": "Stakehouse SavETHRegistry (knotDETHBalanceInIndex, dETHToSavETH, addKnotToOpenIndex, withdraw, savETHToDETH, createIndex)",
+    "where": "SavETHVault.sol:158-179, 247",
+    "assumes": "addKnotToOpenIndex credits the knot's savETH to the vault (the recipient); withdraw(recipient, uint128 savETH) burns the caller's savETH and sends dETH to the recipient; dETH balance of a minted knot >= 24 ether.",
+    "checked_against": "node_modules/@blockswaplab/stakehouse-contract-interfaces/contracts/interfaces/ISavETHManager.sol:43-47 `@param _recipient Address receiving savETH` and :83-85 `Allows a SaveETH holder to exchange some or all of their SaveETH for dETH ... function withdraw(address _recipient, uint128 _amount)`",
+    "holds": "cannot check",
+    "note": "The interface docs agree with these assumptions. Exchange-rate rounding and the uint128 cast (fine for realistic values) cannot be checked without the implementation."
+  },
+  {
+    "dependency": "Stakehouse TransactionRouter (registerValidatorInitials, registerValidator{32 ETH}, createStakehouse, joinStakehouse, authorizeRepresentative)",
+    "where": "LiquidStakingManager registerBLSPublicKeys, _stake, _createLSDNStakehouse, _joinLSDNStakehouse, _authorizeRepresentative",
+    "assumes": "registerValidator takes exactly 32 ETH from the smart wallet. createStakehouse/joinStakehouse mint 12 sETH to the smart wallet and send the savETH to the vault's index.",
+    "checked_against": "node_modules/@blockswaplab/stakehouse-contract-interfaces/contracts/interfaces/ITransactionRouter.sol (interface only); contracts/testing/stakehouse/MockTransactionRouter.sol (mock, no-op)",
+    "holds": "cannot check",
+    "note": "Missing fact: how much sETH a knot actually mints to the depositor (12 is assumed by _autoStakeWithSyndicate)."
+  },
+  {
+    "dependency": "Stakehouse universe / SlotSettlementRegistry (stakeHouseKnotInfo, numberOfCollateralisedSlotOwnersForKnot, getCollateralisedOwnerAtIndex, totalUserCollateralisedSLOTBalanceForKnot, currentSlashedAmountOfSLOTForKnot, stakeHouseShareTokens)",
+    "where": "Syndicate.sol stake/unstake/_updateCollateralizedSlotOwnersLiabilitySnapshot/_registerKnotsToSyndicate; LiquidStakingManager _createLSDNStakehouse/_autoStakeWithSyndicate",
+    "assumes": "Collateralized SLOT balances of all owners of a knot sum to 4 ether - currentSlashedAmount. isActive becomes false after rage quit or exit.",
+    "checked_against": "node_modules/@blockswaplab/stakehouse-contract-interfaces/contracts/interfaces/ISlotSettlementRegistry.sol, IStakeHouseUniverse.sol (interfaces only)",
+    "holds": "cannot check",
+    "note": "If the balances do not sum to 4 - slashed, the per-owner distribution over- or under-pays. Missing fact: that the registry keeps that sum invariant."
+  },
+  {
+    "dependency": "sETH / dETH ERC20 tokens",
+    "where": "Syndicate.sol stake (transferFrom), unstake (transfer); GiantSavETHVaultPool.withdrawDETH (balanceOf, transfer)",
+    "assumes": "Standard ERC20 that returns bool, has no fee on transfer, does not rebase, and has no callbacks.",
+    "checked_against": "contracts/testing/MockERC20.sol (mock only)",
+    "holds": "cannot check",
+    "note": "Missing fact: the Stakehouse sETH/dETH implementations. The return value of GiantSavETHVaultPool's dETH transfer is not checked."
+  },
+  {
+    "dependency": "In-scope: GiantMevAndFeesPool/GiantSavETHVaultPool -> StakingFundsVault/SavETHVault (batchDepositETHForStaking, burnLPTokens(ForETH), batchRotateLPTokens, claimRewards, isDETHReadyForWithdrawal, liquidStakingManager())",
+    "where": "GiantMevAndFeesPool.sol:40-51,65-69,118,136; GiantSavETHVaultPool.sol:46-58,79-101,129,145-155",
+    "assumes": "The address passed is a vault deployed by an LSDN of the trusted factory. The pool checks this only through the vault's self-reported manager address.",
+    "checked_against": "LSDNFactory.sol deployNewLiquidStakingDerivativeNetwork (records only managers, not vaults)",
+    "holds": false,
+    "note": "Breaks: claim A-01. A fake vault returns a real manager address and receives the ETH."
+  },
+  {
+    "dependency": "In-scope: StakingFundsVault -> Syndicate (claimAsStaker, isNoLongerPartOfSyndicate, previewUnclaimedETHAsFreeFloatingStaker, unstake)",
+    "where": "StakingFundsVault.sol:215-221, 262-270, 307, 326, 365",
+    "assumes": "ETH from claimAsStaker arrives in the vault and is pure reward. The vault's balance is otherwise only rewards.",
+    "checked_against": "StakingFundsVault depositETHForStaking/withdrawETH/burnLPForETH (the balance also holds principal)",
+    "holds": false,
+    "note": "Breaks: claim A-03. The balance mixes principal and rewards."
+  },
+  {
+    "dependency": "In-scope: LPToken / GiantLP -> transfer hook processor (beforeTokenTransfer/afterTokenTransfer)",
+    "where": "LPToken.sol _beforeTokenTransfer/_afterTokenTransfer; GiantLP.sol same; hooks in StakingFundsVault.sol:315-351 and GiantMevAndFeesPool.sol:146-176",
+    "assumes": "Hooks accept mint (_from=0) and burn (_to=0).",
+    "checked_against": "GiantMevAndFeesPool.beforeTokenTransfer guards _from only; SyndicateRewardsProcessor.sol:57 require(_recipient != address(0))",
+    "holds": false,
+    "note": "Breaks: claim A-04. Burns of gMevETH revert. StakingFundsVault hook callers are checked through KnotAssociatedWithLPToken[msg.sender] (sound)."
+  },
+  {
+    "dependency": "In-scope: LiquidStakingManager -> SavETHVault.withdrawETHForStaking / StakingFundsVault.withdrawETH / updateDerivativesMinted",
+    "where": "LiquidStakingManager _stake, mintDerivatives",
+    "assumes": "The staking funds LP supply per knot is exactly 4 ether (asserted by _assertEtherIsReadyForValidatorStaking). Withdrawing 4 ETH does not disturb reward accounting.",
+    "checked_against": "ETHPoolLPFactory.sol:83 (24 ether cap on rotation); SyndicateRewardsProcessor.sol:79",
+    "holds": false,
+    "note": "Breaks: A-06 (LP supply can exceed 4 ETH) and A-03b (the withdrawal underflows the reward accounting)."
+  },
+  {
+    "dependency": "In-scope: SavETHVault -> GiantSavETHVaultPool ETH refund (burnLPToken sends ETH to msg.sender)",
+    "where": "SavETHVault.sol:189; GiantSavETHVaultPool (no receive)",
+    "assumes": "The caller can receive ETH.",
+    "checked_against": "GiantSavETHVaultPool.sol / GiantPoolBase.sol: no receive or fallback",
+    "holds": false,
+    "note": "Breaks: claim A-05."
+  }
+]

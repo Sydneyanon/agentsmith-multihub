@@ -1,0 +1,1043 @@
+[
+ {
+  "case": "P01-vuln",
+  "arm": "cur",
+  "run": "rc0d97a",
+  "kind": "claims",
+  "id": "A-01",
+  "title": "Epoch 0->1 rollover counts the triggering trade's fee twice: staker fee obligations exceed ETH held, and every later epoch-changing trade with a smaller fee rev",
+  "why": [
+   "field RewardDistributor.startTime @ RewardDistributor.sol:46 (b/low)",
+   "field RewardDistributor.weth @ RewardDistributor.sol:69 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "cur",
+  "run": "rc0d97a",
+  "kind": "claims",
+  "id": "A-06",
+  "title": "After GOL supply passes 1B, addFee returns early: the last epoch never closes and all later ETH fees are stranded in RewardDistributor",
+  "why": [
+   "field RewardDistributor.rewardToken @ RewardDistributor.sol:68 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "cur",
+  "run": "rc0d97a",
+  "kind": "seen-low",
+  "id": "A-S04",
+  "title": "addFee divides by rewardToken.totalSupply(); with zero supply every trade reverts",
+  "why": [
+   "field RewardDistributor.rewardToken @ RewardDistributor.sol:68 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "cur",
+  "run": "r2c9c4d",
+  "kind": "claims",
+  "id": "C-01",
+  "title": "GovernorAlpha.queue is blocked for ~1.6e9 blocks: proposalLatestBlock is seeded with block.timestamp, so no passed proposal can ever reach the Timelock",
+  "why": [
+   "field GovernorAlpha.timelock @ GovernerBravo.sol:39 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "cur",
+  "run": "r2c9c4d",
+  "kind": "claims",
+  "id": "C-04",
+  "title": "RewardDistributor epoch counter lags wall-clock time after any quiet day; one actor can open several catch-up epochs in one block with dust trades and take each",
+  "why": [
+   "field RewardDistributor.startTime @ RewardDistributor.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "cur",
+  "run": "r2c9c4d",
+  "kind": "claims",
+  "id": "C-05",
+  "title": "Fee of the first post-start trade is counted in both epochTotalFee[0] and epochTotalFee[1]; every later epoch roll-over then needs that much extra ETH, so all t",
+  "why": [
+   "field RewardDistributor.startTime @ RewardDistributor.sol:46 (b/low)",
+   "field RewardDistributor.weth @ RewardDistributor.sol:69 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "cur",
+  "run": "r2c9c4d",
+  "kind": "claims",
+  "id": "C-07",
+  "title": "After GOL supply passes 1e9, addFee returns early forever but GolomTrader keeps sending the 0.5% protocol fee: all later protocol fees are permanently locked in",
+  "why": [
+   "field GolomTrader.WETH @ GolomTrader.sol:45 (b/low)",
+   "field RewardDistributor.rewardToken @ RewardDistributor.sol:68 (b/low)",
+   "field RewardDistributor.weth @ RewardDistributor.sol:69 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "cur",
+  "run": "r2c9c4d",
+  "kind": "seen-low",
+  "id": null,
+  "title": "C-S22: RewardDistributor.startTime hard-coded to 1659211200 (30 Jul 2022)",
+  "why": [
+   "field RewardDistributor.startTime @ RewardDistributor.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "rbdab37",
+  "kind": "claims",
+  "id": "A-03",
+  "title": "fillBid / fillCriteriaBid multiply the protocol fee by amount twice: seller is underpaid by fee*amount*(amount-1), the ETH is stranded in GolomTrader, and large",
+  "why": [
+   "field GolomTrader.WETH @ GolomTrader.sol:45 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "rbdab37",
+  "kind": "claims",
+  "id": "A-08",
+  "title": "Approved operators cannot withdraw or merge veNFTs: _burn removes the token from msg.sender instead of the owner",
+  "why": [
+   "field VoteEscrowCore.token @ VoteEscrowCore.sol:300 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "rbdab37",
+  "kind": "claims",
+  "id": "A-09",
+  "title": "After GOL supply passes 1B, addFee returns early: fee ETH already sent by the trader is stranded unrecorded and the last open epoch can never be closed or claim",
+  "why": [
+   "field RewardDistributor.rewardToken @ RewardDistributor.sol:68 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "rbdab37",
+  "kind": "claims",
+  "id": "A-10",
+  "title": "Lagging epochs are opened one per trade, so a wash trader paying 1 wei of fee per epoch takes the whole trader and exchange emission of every lagged epoch in on",
+  "why": [
+   "field RewardDistributor.startTime @ RewardDistributor.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "rbdab37",
+  "kind": "seen-low",
+  "id": null,
+  "title": "A-S01: traderRewards / exchangeRewards views always revert when epoch 0 had no fee",
+  "why": [
+   "field RewardDistributor.startTime @ RewardDistributor.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "rbdab37",
+  "kind": "seen-low",
+  "id": null,
+  "title": "A-S06: validateOrder never returns status 0 (require before the if) and does not reject o.signer == address(0)",
+  "why": [
+   "field GolomTrader.WETH @ GolomTrader.sol:45 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "rbdab37",
+  "kind": "seen-low",
+  "id": null,
+  "title": "A-S11: addFee divides by rewardToken.totalSupply(); if genesis/airdrop were not minted first, every fill reverts",
+  "why": [
+   "field RewardDistributor.rewardToken @ RewardDistributor.sol:68 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "rbdab37",
+  "kind": "dropped",
+  "id": null,
+  "title": "Drain ETH stranded in GolomTrader (A-03/A-04) through a crafted fill",
+  "why": [
+   "field GolomTrader.WETH @ GolomTrader.sol:45 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "r8ad3f3",
+  "kind": "claims",
+  "id": "C-01",
+  "title": "addVoteEscrow assigns pendingVoteEscrow (always 0) instead of _voteEscrow, so ve can never be set and all staker rewards (WETH fees) are locked forever",
+  "why": [
+   "field RewardDistributor.weth @ RewardDistributor.sol:69 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "r8ad3f3",
+  "kind": "claims",
+  "id": "C-05",
+  "title": "Epoch 1 switch wraps the whole ETH balance including the opening trade's epoch-1 fee; afterwards every epoch switch reverts (blocking all fills) unless its open",
+  "why": [
+   "field RewardDistributor.startTime @ RewardDistributor.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "r8ad3f3",
+  "kind": "claims",
+  "id": "C-06",
+  "title": "After totalSupply passes 1e9 GOL, addFee silently returns: trading fees sent in ETH are stranded in RewardDistributor and the final epoch is never closed or cla",
+  "why": [
+   "field RewardDistributor.weth @ RewardDistributor.sol:69 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "r8ad3f3",
+  "kind": "claims",
+  "id": "C-08",
+  "title": "Epoch compression: epochs are anchored to startTime + epoch*1 day, so after a quiet day one actor opens several epochs in one block and alone collects each epoc",
+  "why": [
+   "field RewardDistributor.startTime @ RewardDistributor.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P01-vuln",
+  "arm": "lw1",
+  "run": "r8ad3f3",
+  "kind": "seen-low",
+  "id": "C-S05",
+  "title": "addFee divides by rewardToken.totalSupply(); if the first trade after startTime precedes any GOL mint, every trade reverts",
+  "why": [
+   "field RewardDistributor.rewardToken @ RewardDistributor.sol:68 (b/low)",
+   "field RewardDistributor.startTime @ RewardDistributor.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "claims",
+  "id": "A-01",
+  "title": "withdrawBounty marks the bounty inactive on a memory copy: one bounty id is paid any number of times, draining every bounty held by the Auction",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)",
+   "field Auction.factory @ Auction.sol:24 (b/low)",
+   "field active @ Auction.sol:147 (a/medium)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "claims",
+  "id": "A-02",
+  "title": "Basket mint is permanently bricked once totalSupply reaches zero (handleFees divides by totalSupply())",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "claims",
+  "id": "A-03",
+  "title": "bondBurn burns the bonder's basket tokens without raising ibRatio: the underlying that backed the bond is orphaned (owned by no holder, locked forever)",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)",
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "claims",
+  "id": "A-04",
+  "title": "licenseFee has no upper bound: once timeDiff*licenseFee/ONE_YEAR >= 1e18, handleFees reverts and burn is blocked forever, locking all holders' underlying",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "seen-low",
+  "id": "A-S02",
+  "title": "bondAmount = totalSupply/400 is 0 when supply < 400 wei: free bond, bonder can block the auction for ONE_DAY at no cost",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "seen-low",
+  "id": "A-S03",
+  "title": "Factory owner renouncing ownership bricks every basket: handleFees mints to Ownable(factory).owner() == address(0), which OZ _mint rejects even for 0 amount",
+  "why": [
+   "field Basket.factory @ Basket.sol:22 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "seen-low",
+  "id": "A-S07",
+  "title": "Fee-on-transfer / rebasing underlying or bounty tokens: pullUnderlying and addBounty record the requested amount, not the received amount",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "seen-low",
+  "id": "A-S08",
+  "title": "publishNewIndex after the timelock starts the auction with the earlier pending weights and silently ignores the _tokens/_weights passed in that call",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "seen-low",
+  "id": "A-S10",
+  "title": "While an auction is ongoing and nobody bonds, mint and burn are blocked indefinitely; only the publisher (publishNewIndex kill branch) or a bonder paying 0.25% ",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "seen-low",
+  "id": "A-S12",
+  "title": "Basket approvals to the Auction for removed tokens are never revoked",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "dropped",
+  "id": null,
+  "title": "Basket.initialize has no access control: re-initialize a live clone, become publisher, set auction=attacker, approveUnderlying(attacker) and drain",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r55b5f2",
+  "kind": "dropped",
+  "id": null,
+  "title": "Bonder drains basket via outputTokens that are not in the pending index",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "claims",
+  "id": "C-01",
+  "title": "withdrawBounty clears a memory copy: one bounty can be claimed again and again, so the settler drains every bounty in the Auction",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)",
+   "field active @ Auction.sol:147 (a/medium)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "claims",
+  "id": "C-04",
+  "title": "After 20000 blocks an auction can no longer be settled, yet bondForRebalance still takes a bond; holders stay locked until someone sacrifices a bond",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "claims",
+  "id": "C-05",
+  "title": "bondBurn burns the bond without raising ibRatio: the bond's underlying is owed to nobody and stays stranded after all holders exit",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "claims",
+  "id": "C-06",
+  "title": "Queued publisher / license-fee changes cannot be cancelled or replaced",
+  "why": [
+   "field Basket.factory @ Basket.sol:22 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "seen-low",
+  "id": "C-S01",
+  "title": "Factory owner renouncing ownership bricks every basket",
+  "why": [
+   "field Basket.factory @ Basket.sol:22 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "seen-low",
+  "id": "C-S03",
+  "title": "Raising minLicenseFee strands a queued lower license fee forever",
+  "why": [
+   "field Basket.factory @ Basket.sol:22 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "seen-low",
+  "id": "C-S09",
+  "title": "Fee-on-transfer / no-return / approve-race tokens break accounting or settlement",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "seen-low",
+  "id": "C-S10",
+  "title": "Unchecked return of basket bond transfer and bounty transfer",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)",
+   "field active @ Auction.sol:147 (a/medium)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "seen-low",
+  "id": "C-S11",
+  "title": "publishNewIndex ignores its arguments on the start-auction branch and while bonded",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "seen-low",
+  "id": "C-S12",
+  "title": "Fees accrue for the whole auction and are charged on the first post-auction action",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "cur",
+  "run": "r91bda1",
+  "kind": "dropped",
+  "id": null,
+  "title": "Publisher locks holders by starting an auction right after queueing a fee increase",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "r854eee",
+  "kind": "claims",
+  "id": "A-01",
+  "title": "withdrawBounty marks a memory copy inactive, so a bounty can be claimed again and again: the bonder drains every bounty of the same token",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)",
+   "field active @ Auction.sol:147 (a/medium)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "r854eee",
+  "kind": "claims",
+  "id": "A-02",
+  "title": "bondBurn burns the bond without raising ibRatio: the underlying behind the burned bond is stranded in the basket and nobody can ever redeem it",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "r854eee",
+  "kind": "seen-low",
+  "id": "A-S04",
+  "title": "withdrawBounty uses unchecked IERC20.transfer; settleAuction uses unchecked transfer for the bond return",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "r854eee",
+  "kind": "seen-low",
+  "id": "A-S07",
+  "title": "handleFees mints to Ownable(factory).owner(); if the factory owner renounces ownership, _mint(address(0)) reverts and every mint/burn of every basket reverts",
+  "why": [
+   "field Basket.factory @ Basket.sol:22 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "r854eee",
+  "kind": "seen-low",
+  "id": "A-S10",
+  "title": "While an auction is ongoing all mint/burn are blocked; with nobody bonding, holders stay locked until the publisher kills it or someone bonds and lets the bond ",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "r854eee",
+  "kind": "dropped",
+  "id": null,
+  "title": "Re-entrancy into settleAuction through a malicious inputToken to pay out the bond / bounties twice",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "rffd63c",
+  "kind": "claims",
+  "id": "C-01",
+  "title": "withdrawBounty marks bounty inactive only in memory: one bounty is paid repeatedly, draining all other bounties held by the Auction",
+  "why": [
+   "field Auction.basket @ Auction.sol:23 (b/low)",
+   "field active @ Auction.sol:147 (a/medium)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "rffd63c",
+  "kind": "claims",
+  "id": "C-02",
+  "title": "Rebalance auction ratio decays to near zero with no floor while holders cannot burn: a bonder who waits takes almost all underlying",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "rffd63c",
+  "kind": "seen-low",
+  "id": null,
+  "title": "Second publishNewIndex call (after timelock) ignores its own token/weight arguments and starts the auction with the first queued set",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "rffd63c",
+  "kind": "seen-low",
+  "id": null,
+  "title": "publishNewIndex silently does nothing when an auction is bonded (empty branch)",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "rffd63c",
+  "kind": "dropped",
+  "id": null,
+  "title": "Re-initialize a live Basket clone to steal publisher/auction role",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P02-vuln",
+  "arm": "lw1",
+  "run": "rffd63c",
+  "kind": "dropped",
+  "id": null,
+  "title": "Publisher bypasses the index timelock via the kill branch",
+  "why": [
+   "field Basket.auction @ Basket.sol:23 (b/low)"
+  ]
+ },
+ {
+  "case": "P12-vuln",
+  "arm": "cur",
+  "run": "ra5db3b",
+  "kind": "seen-low",
+  "id": "A-S07",
+  "title": "Mothership MIN/MAX_FEE and MIN/MAX_MARGIN_MAINTENANCE constants never enforced; setMarketInfo unbounded; marginBurnRate has no setter",
+  "why": [
+   "field OverlayV1Mothership.marginBurnRate @ OverlayV1Mothership.sol:26 (b/low)"
+  ]
+ },
+ {
+  "case": "P12-vuln",
+  "arm": "cur",
+  "run": "rf934e7",
+  "kind": "claims",
+  "id": "C-01",
+  "title": "Disabled collateral manager can never be re-enabled: enable/disableCollateral never toggle collateralActive, so positions in it stay frozen",
+  "why": [
+   "field OverlayV1Mothership.collateralActive @ OverlayV1Mothership.sol:41 (b/low)",
+   "field OverlayV1Mothership.collateralExists @ OverlayV1Mothership.sol:40 (b/low)"
+  ]
+ },
+ {
+  "case": "P12-vuln",
+  "arm": "cur",
+  "run": "rf934e7",
+  "kind": "seen-low",
+  "id": "C-S12",
+  "title": "marginBurnRate has no setter; MIN_MARGIN_MAINTENANCE / MAX_MARGIN_MAINTENANCE / MIN_FEE / MAX_FEE are never enforced; `enabled` modifier checks a MARKET role th",
+  "why": [
+   "field OverlayV1Mothership.marginBurnRate @ OverlayV1Mothership.sol:26 (b/low)"
+  ]
+ },
+ {
+  "case": "P12-vuln",
+  "arm": "lw1",
+  "run": "rc3c110",
+  "kind": "claims",
+  "id": "A-06",
+  "title": "adjustGlobalParams takes uint16 for 18-decimal fee and feeBurnRate: after any adjustment trading fees are effectively zero and MIN_FEE/MAX_FEE are never applied",
+  "why": [
+   "field OverlayV1Mothership.marginBurnRate @ OverlayV1Mothership.sol:26 (b/low)"
+  ]
+ },
+ {
+  "case": "P12-vuln",
+  "arm": "lw1",
+  "run": "rc3c110",
+  "kind": "claims",
+  "id": "A-07",
+  "title": "disableCollateral never clears collateralActive, so enableCollateral always reverts and a disabled collateral manager cannot be re-enabled",
+  "why": [
+   "field OverlayV1Mothership.collateralActive @ OverlayV1Mothership.sol:41 (b/low)"
+  ]
+ },
+ {
+  "case": "P12-vuln",
+  "arm": "lw1",
+  "run": "rc3c110",
+  "kind": "seen-low",
+  "id": null,
+  "title": "A-S08: marginBurnRate has no setter",
+  "why": [
+   "field OverlayV1Mothership.marginBurnRate @ OverlayV1Mothership.sol:26 (b/low)"
+  ]
+ },
+ {
+  "case": "P12-vuln",
+  "arm": "lw1",
+  "run": "r735979",
+  "kind": "claims",
+  "id": "C-04",
+  "title": "Disabled collateral can never be re-enabled: disableCollateral never clears collateralActive, and enableCollateral requires it to be false",
+  "why": [
+   "field OverlayV1Mothership.collateralActive @ OverlayV1Mothership.sol:41 (b/low)",
+   "field OverlayV1Mothership.collateralExists @ OverlayV1Mothership.sol:40 (b/low)"
+  ]
+ },
+ {
+  "case": "P12-vuln",
+  "arm": "lw1",
+  "run": "r735979",
+  "kind": "seen-low",
+  "id": "C-S05",
+  "title": "marginBurnRate has no setter",
+  "why": [
+   "field OverlayV1Mothership.marginBurnRate @ OverlayV1Mothership.sol:26 (b/low)"
+  ]
+ },
+ {
+  "case": "P06-vuln",
+  "arm": "lw1",
+  "run": "rf6f01f",
+  "kind": "claims",
+  "id": "A-06",
+  "title": "rotateLPTokens caps the destination at 24 ether even in StakingFundsVault (4 ether per validator): anyone can push a fully funded knot over 4 ETH and block its ",
+  "why": [
+   "field ETHPoolLPFactory.maxStakingAmountPerValidator @ ETHPoolLPFactory.sol:35 (b/low)"
+  ]
+ },
+ {
+  "case": "P06-vuln",
+  "arm": "lw1",
+  "run": "rbe5b44",
+  "kind": "claims",
+  "id": "C-01",
+  "title": "GiantMevAndFeesPool giant LP can never be burnt: withdrawETH and withdrawLPTokens always revert, depositors' ETH and vault LP are locked",
+  "why": [
+   "field GiantPoolBase.lpTokenETH @ GiantPoolBase.sol:28 (b/low)"
+  ]
+ },
+ {
+  "case": "P06-vuln",
+  "arm": "lw1",
+  "run": "rbe5b44",
+  "kind": "claims",
+  "id": "C-08",
+  "title": "rotateLPTokens caps the destination at 24 ether even in StakingFundsVault (max 4): any LP can overfill another knot's staking-funds LP so stake() can never succ",
+  "why": [
+   "field ETHPoolLPFactory.maxStakingAmountPerValidator @ ETHPoolLPFactory.sol:35 (b/low)"
+  ]
+ },
+ {
+  "case": "P04-vuln",
+  "arm": "cur",
+  "run": "rcc1ef3",
+  "kind": "seen-low",
+  "id": "A-S06",
+  "title": "Bribe.recoverERC20AndUpdateData reduces tokenRewardsPerEpoch at active_period()+WEEK while rewards are stored at epochStart(block.timestamp)",
+  "why": [
+   "field Bribe.WEEK @ Bribes.sol:19 (b/low)"
+  ]
+ },
+ {
+  "case": "P04-vuln",
+  "arm": "cur",
+  "run": "rdb89bd",
+  "kind": "seen-low",
+  "id": null,
+  "title": "C-S04: Bribe.recoverERC20AndUpdateData subtracts from tokenRewardsPerEpoch[active_period + WEEK] while notifyRewardAmount credits epochStart(block.timestamp)",
+  "why": [
+   "field Bribe.WEEK @ Bribes.sol:19 (b/low)"
+  ]
+ },
+ {
+  "case": "P04-vuln",
+  "arm": "lw1",
+  "run": "r4cb6ce",
+  "kind": "claims",
+  "id": "A-01",
+  "title": "calculate_rebase subtracts smNFT balances that VotingEscrow already burned: rebase understated, and update_period (hence every GaugeManager.distribute*) reverts",
+  "why": [
+   "field MinterUpgradeable._black @ MinterUpgradeable.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P04-vuln",
+  "arm": "lw1",
+  "run": "r4cb6ce",
+  "kind": "claims",
+  "id": "A-05",
+  "title": "GenesisPoolManager.depositToken trusts a caller-supplied genesisPool: anyone can whitelist an arbitrary token in TokenHandler and trigger gauge creation for an ",
+  "why": [
+   "field GenesisPoolManager.gaugeManager @ GenesisPoolManager.sol:40 (b/low)",
+   "field GenesisPoolManager.genesisFactory @ GenesisPoolManager.sol:43 (b/low)",
+   "field GenesisPoolManager.tokenHandler @ GenesisPoolManager.sol:41 (b/low)"
+  ]
+ },
+ {
+  "case": "P04-vuln",
+  "arm": "lw1",
+  "run": "r4cb6ce",
+  "kind": "seen-low",
+  "id": null,
+  "title": "Bribe.recoverERC20AndUpdateData debits tokenRewardsPerEpoch[active_period + WEEK] while notifyRewardAmount credits epochStart(now): underflow revert, so owner r",
+  "why": [
+   "field Bribe.WEEK @ Bribes.sol:19 (b/low)"
+  ]
+ },
+ {
+  "case": "P04-vuln",
+  "arm": "lw1",
+  "run": "r4cb6ce",
+  "kind": "seen-low",
+  "id": null,
+  "title": "GaugeCL.notifyRewardAmount: the named return 'rewardRate' shadows the storage variable, so leftover = remaining * 0 and state rewardRate is never written; setRa",
+  "why": [
+   "field GaugeCL.rewardRate @ GaugeCL.sol:38 (b/high)"
+  ]
+ },
+ {
+  "case": "P04-vuln",
+  "arm": "lw1",
+  "run": "r4cb6ce",
+  "kind": "seen-low",
+  "id": null,
+  "title": "Dependency lead: GaugeCL.getReward calls farmingCenter.collectRewards (isApprovedOrOwner(msg.sender=gauge)) and then farmingCenter.claimReward, which claims rew",
+  "why": [
+   "field GaugeCL.farmingCenter @ GaugeCL.sol:41 (b/low)"
+  ]
+ },
+ {
+  "case": "P04-vuln",
+  "arm": "lw1",
+  "run": "r49fe42",
+  "kind": "seen-low",
+  "id": "C-S03",
+  "title": "Bribe.recoverERC20AndUpdateData edits tokenRewardsPerEpoch[active_period + WEEK] while notifyRewardAmount books at epochStart(now): owner cannot correct the epo",
+  "why": [
+   "field Bribe.WEEK @ Bribes.sol:19 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "cur",
+  "run": "r1f0127",
+  "kind": "seen-low",
+  "id": null,
+  "title": "A-S05: LP leftover when totalSupply returns to 0: rounding-down dust of collateral and any _rdpxCollateral stays; the next depositor at supply==0 gets shares 1:",
+  "why": [
+   "field PerpetualAtlanticVaultLP.collateral @ PerpetualAtlanticVaultLP.sol:49 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "cur",
+  "run": "r1f0127",
+  "kind": "seen-low",
+  "id": null,
+  "title": "A-S06: Last LP cannot fully exit while options are open (redeem requires assets <= totalAvailableCollateral)",
+  "why": [
+   "field PerpetualAtlanticVaultLP.collateral @ PerpetualAtlanticVaultLP.sol:49 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "cur",
+  "run": "r709d41",
+  "kind": "claims",
+  "id": "C-01",
+  "title": "Delegate withdraw() never lowers totalWethDelegated: anyone can inflate it for free, understating the WETH reserve and making sync() (and every bond while reLP ",
+  "why": [
+   "field RdpxV2Core.weth @ RdpxV2Core.sol:67 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "cur",
+  "run": "r709d41",
+  "kind": "claims",
+  "id": "C-03",
+  "title": "PerpetualAtlanticVaultLP.deposit prices shares before updateFunding(): a depositor entering after a gap buys at the stale price and captures funding earned by e",
+  "why": [
+   "field PerpetualAtlanticVaultLP.collateral @ PerpetualAtlanticVaultLP.sol:49 (b/low)",
+   "field PerpetualAtlanticVaultLP.perpetualAtlanticVault @ PerpetualAtlanticVaultLP.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "cur",
+  "run": "r709d41",
+  "kind": "claims",
+  "id": "C-04",
+  "title": "One wei of WETH sent to PerpetualAtlanticVaultLP permanently bricks settle(): subtractLoss requires balance == _totalCollateral - loss",
+  "why": [
+   "field PerpetualAtlanticVaultLP.collateral @ PerpetualAtlanticVaultLP.sol:49 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "cur",
+  "run": "r709d41",
+  "kind": "seen-low",
+  "id": "C-S04",
+  "title": "updateFundingDuration changes nextFundingPaymentTimestamp retroactively (genesis + pointer * duration)",
+  "why": [
+   "field PerpetualAtlanticVault.genesis @ PerpetualAtlanticVault.sol:95 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r3f8c32",
+  "kind": "claims",
+  "id": "A-01",
+  "title": "1 wei of WETH donated to PerpetualAtlanticVaultLP makes every option settle revert (strict equality in subtractLoss)",
+  "why": [
+   "field PerpetualAtlanticVaultLP.collateral @ PerpetualAtlanticVaultLP.sol:49 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r3f8c32",
+  "kind": "claims",
+  "id": "A-02",
+  "title": "Delegate withdraw() never reduces totalWethDelegated: sync() understates the WETH reserve and can be made to revert permanently",
+  "why": [
+   "field RdpxV2Core.weth @ RdpxV2Core.sol:67 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r3f8c32",
+  "kind": "claims",
+  "id": "A-03",
+  "title": "LP deposit() prices shares before updateFunding() books accrued premium: deposit+redeem in one tx skims LP funding",
+  "why": [
+   "field PerpetualAtlanticVaultLP.perpetualAtlanticVault @ PerpetualAtlanticVaultLP.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r3f8c32",
+  "kind": "seen-low",
+  "id": "A-S13",
+  "title": "Last LP cannot withdraw collateral that is locked as active collateral",
+  "why": [
+   "field PerpetualAtlanticVaultLP.collateral @ PerpetualAtlanticVaultLP.sol:49 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r80f7c8",
+  "kind": "claims",
+  "id": "C-02",
+  "title": "PerpetualAtlanticVaultLP.subtractLoss requires exact balance equality: a 1 wei WETH donation to the LP blocks every option settlement",
+  "why": [
+   "field PerpetualAtlanticVaultLP.collateral @ PerpetualAtlanticVaultLP.sol:49 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r80f7c8",
+  "kind": "claims",
+  "id": "C-04",
+  "title": "PerpetualAtlanticVaultLP.deposit prices shares before calling updateFunding: a deposit and redeem in the same block takes funding that existing LPs had already ",
+  "why": [
+   "field PerpetualAtlanticVaultLP.perpetualAtlanticVault @ PerpetualAtlanticVaultLP.sol:46 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r80f7c8",
+  "kind": "claims",
+  "id": "C-05",
+  "title": "updateFundingDuration rewrites the epoch schedule backwards in time: changed mid-epoch, the current funding rate keeps dripping past the premium it was sized fo",
+  "why": [
+   "field PerpetualAtlanticVault.genesis @ PerpetualAtlanticVault.sol:95 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r80f7c8",
+  "kind": "claims",
+  "id": "C-06",
+  "title": "Price scale mismatch: the vendored RdpxEthOracle returns rDPX/ETH in 1e18, but the vault, LP and core use it as 1e8. Option purchase (and so bonding with putOpt",
+  "why": [
+   "field PerpetualAtlanticVaultLP.collateral @ PerpetualAtlanticVaultLP.sol:49 (b/low)",
+   "field PerpetualAtlanticVaultLP.rdpx @ PerpetualAtlanticVaultLP.sol:67 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r80f7c8",
+  "kind": "seen-low",
+  "id": "C-S02",
+  "title": "updateFunding underflows (so LP deposit reverts) whenever genesis - now > fundingDuration",
+  "why": [
+   "field PerpetualAtlanticVault.genesis @ PerpetualAtlanticVault.sol:95 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r80f7c8",
+  "kind": "seen-low",
+  "id": "C-S07",
+  "title": "UniV2LiquidityAMO._sendTokensToRdpxV2Core does not call rdpxV2Core.sync() (the UniV3 AMO does)",
+  "why": [
+   "field UniV3LiquidityAMO.rdpxV2Core @ UniV3LiquidityAmo.sol:72 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r80f7c8",
+  "kind": "seen-low",
+  "id": "C-S10",
+  "title": "LP collateral locked by perpetual options is released only by settle; LP redeem is capped by totalAvailableCollateral",
+  "why": [
+   "field PerpetualAtlanticVaultLP.collateral @ PerpetualAtlanticVaultLP.sol:49 (b/low)"
+  ]
+ },
+ {
+  "case": "P10-vuln",
+  "arm": "lw1",
+  "run": "r80f7c8",
+  "kind": "seen-low",
+  "id": "C-S11",
+  "title": "calculateFunding at pointer 0 underflows on (latestFundingPaymentPointer - 1)",
+  "why": [
+   "field PerpetualAtlanticVault.genesis @ PerpetualAtlanticVault.sol:95 (b/low)"
+  ]
+ }
+]

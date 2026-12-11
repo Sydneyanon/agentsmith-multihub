@@ -1,0 +1,5 @@
+[
+  {"title": "Build in the market deployment block lands in dummy position 0 (market == address(0)), funds stuck", "where": "contracts/collateral/OverlayV1OVLCollateral.sol:168-203", "reason": "did-not-replay. observed: in the deployment block depth is 0, so intake divides by a 0 cap and build reverts with BAL#004 (test_S_build_in_deploy_block_lands_in_position_zero). No funds can reach position 0. sound."},
+  {"title": "Last unwinder underflows market oi because Position._oi rounds up (divUp)", "where": "contracts/libraries/Position.sol:39-41; OverlayV1Market.sol:126-127", "reason": "Reasoned: each unwind recomputes oi from the remaining market oi/shares, and a single holder's oi = ceil(floor(S*T/1e18)*1e18/S) <= T, so the last exit cannot exceed what is left. The A-02 and A-04 tests exit last holders without an oi underflow. sound."},
+  {"title": "Funding can push oi on one side below what positions are owed", "where": "contracts/market/OverlayV1OI.sol:76-122", "reason": "Funding scales __oi__ while shares stay; positions read oi pro rata from shares, so it is conserved within a side. Not tested further; no wrong behaviour seen."}
+]

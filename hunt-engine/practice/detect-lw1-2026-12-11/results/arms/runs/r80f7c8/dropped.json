@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Late payFunding after an epoch boundary pays into a stale epoch",
+    "where": "contracts/perp-vault/PerpetualAtlanticVault.sol:372-396; RdpxV2Core.sol:790-808",
+    "reason": "Traced by hand: calculateFunding always moves the pointer forward first, and _updateFundingRate plus the next updateFundingPaymentPointer drip the full amount up to the boundary. Total paid stays correct. No wrong behaviour seen; not tested."
+  },
+  {
+    "title": "setBondMaturity changes maturity of bonds already issued",
+    "where": "contracts/core/RdpxV2Core.sol:228-234, 495-505",
+    "reason": "Sound: maturity is stored per bond at issue (block.timestamp + bondMaturity), so later changes do not affect bonds already issued."
+  },
+  {
+    "title": "Double redeem of an RdpxV2Bond",
+    "where": "contracts/core/RdpxV2Core.sol:1016-1042",
+    "reason": "Sound: the bond NFT is burned, so a second ownerOf(id) reverts even though bonds[id] is not deleted."
+  },
+  {
+    "title": "Decaying bond used after expiry, or by a non-owner",
+    "where": "contracts/core/RdpxV2Core.sol:630-650",
+    "reason": "Sound: expiry >= block.timestamp and ownerOf == msg.sender are checked, and the amount is re-read for every loop iteration in bondWithDelegate."
+  },
+  {
+    "title": "First-depositor / donation share inflation on PerpetualAtlanticVaultLP",
+    "where": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol:118-135, 274-284",
+    "reason": "Off lens (value flows). Share price uses _totalCollateral, not balanceOf, so a direct donation does not move it (it only triggers C-02). Not tested further."
+  },
+  {
+    "title": "similar-patterns.json",
+    "where": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-arms/runs/r80f7c8/ai-tasks/review/similar-patterns.json",
+    "reason": "The file is an empty list ([]), so there were no library patterns to check or rule out."
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "C-01",
+    "title": "updateScores never advances its index for a user already updated in the round: any batch with one such user loops until out of gas, and anyone can front-run a keeper batch to cause this",
+    "contract": "Prime",
+    "functions": ["updateScores(address[])"],
+    "severity": "Medium",
+    "condition": "A score round is open (pendingScoreUpdates > 0) and the batch includes a user whose isScoreUpdated[nextScoreUpdateRoundId] is already true. Any account can set that flag first by calling updateScores([user]), with no privilege.",
+    "root_cause": "Prime.sol:208 `if (isScoreUpdated[nextScoreUpdateRoundId][user]) continue;` skips the `unchecked { i++; }` at line 224, so the loop handles the same element forever.",
+    "promise_id": "L09",
+    "test_file": "test/reviewC/ReviewC.t.sol",
+    "test_name": "test_C01_updateScoresInfiniteLoopOnAlreadyUpdatedUser",
+    "property_sketch": "For any users[] containing only token holders, while pendingScoreUpdates > 0, updateScores(users) finishes within gas proportional to users.length * allMarkets.length (no OOG), and every listed user ends with isScoreUpdated[round][u] == true or pendingScoreUpdates == 0.",
+    "eligibility_note": "Run replay with FOUNDRY_TEST=test/reviewC (foundry.toml sets test = 'test-forge-none')."
+  },
+  {
+    "id": "C-02",
+    "title": "stakedAt is not cleared when an irrevocable token is issued, so after that token is burned the user can claim a revocable Prime token with zero XVS staked and no new 90-day stake",
+    "contract": "Prime",
+    "functions": ["issue(bool,address[])", "xvsUpdated(address)", "claim()", "burn(address)"],
+    "severity": "High",
+    "condition": "The user had stakedAt > 0 (staked >= 1000 XVS) when governance issued them an irrevocable token. Later that token is burned through the normal burn(address) path and 90 days have passed since the old stakedAt. After that the user alone acts. They may have withdrawn all XVS while holding the irrevocable token.",
+    "root_cause": "issue(true, ...) (Prime.sol:334-347) does not `delete stakedAt[user]`, unlike the revocable branch (line 352). xvsUpdated only resets stakedAt when no token exists (line 375), and _burn leaves it alone. claim() (line 397) checks only stakedAt and the elapsed time, never the current XVS stake.",
+    "promise_id": "A03",
+    "test_file": "test/reviewC/ReviewC.t.sol",
+    "test_name": "test_C02_staleStakedAtAfterIrrevocableBurnAllowsClaimWithoutStake",
+    "property_sketch": "Invariant: tokens[u].exists implies stakedAt[u] == 0. Plus: claim() by u succeeds only if u has had a continuous stake >= MINIMUM_STAKED_XVS for STAKING_PERIOD up to now (ghost: last time u's stake went from below to at or above the minimum, while u held no token). Equivalently, assert that claim() never mints when _xvsBalanceOfUser(u) < MINIMUM_STAKED_XVS.",
+    "eligibility_note": "Run replay with FOUNDRY_TEST=test/reviewC."
+  },
+  {
+    "id": "C-03",
+    "title": "Tokens minted after a score round starts are not members of the round, yet updating or burning them decrements pendingScoreUpdates; the round closes while original members keep scores from the old alpha or multipliers",
+    "contract": "Prime",
+    "functions": ["updateScores(address[])", "_updateRoundAfterTokenBurned(address)", "claim()", "issue(bool,address[])", "xvsUpdated(address)"],
+    "severity": "Medium",
+    "condition": "A round is open after updateMultipliers, updateAlpha or addMarket. A user mints during the round (claim() or issue), then anyone calls updateScores([newUser]), or the new token is burned (e.g. the holder unstakes, so xvsUpdated burns it). No privileged action is needed beyond the routine one that opened the round.",
+    "root_cause": "_startScoreUpdateRound (Prime.sol:818-822) sets pendingScoreUpdates to the count of tokens at round start but records no membership. updateScores (line 221) and _updateRoundAfterTokenBurned (line 830) decrement it for any holder whose isScoreUpdated flag is false, including holders minted after the round start (their score is already current). pendingScoreUpdates reaches 0 early, and updateScores then reverts NoScoreUpdatesRequired for members not yet updated.",
+    "promise_id": "A03",
+    "test_file": "test/reviewC/ReviewC.t.sol",
+    "test_name": "test_C03_midRoundMintConsumesPendingSlot_staleScoreRemains",
+    "property_sketch": "Ghost set R = token holders at the last _startScoreUpdateRound. Invariant: pendingScoreUpdates == |{u in R : tokens[u].exists && !isScoreUpdated[round][u]}|. Equivalently: if pendingScoreUpdates == 0 after a round started, then every current holder's stored score equals _calculateScore under the current alpha and multipliers (for unchanged balances). Second test: test_C03b_midRoundMintThenBurnConsumesPendingSlot.",
+    "eligibility_note": "Run replay with FOUNDRY_TEST=test/reviewC."
+  }
+]

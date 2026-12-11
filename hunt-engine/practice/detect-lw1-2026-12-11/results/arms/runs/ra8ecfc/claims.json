@@ -1,0 +1,58 @@
+[
+  {
+    "id": "C-01",
+    "title": "liquidatorNFTClaim leaves the CollateralToken and idToUnderlying alive: the defaulted borrower borrows again against an NFT the protocol no longer holds, and the NFT can never be re-deposited",
+    "contract": "CollateralToken",
+    "functions": ["CollateralToken.liquidatorNFTClaim", "ClearingHouse.settleLiquidatorNFTClaim", "LienToken.payDebtViaClearingHouse", "AstariaRouter.commitToLiens", "VaultImplementation.commitToLien", "CollateralToken.onERC721Received"],
+    "severity": "High",
+    "condition": "After any auction that ends with no bid and the liquidator calls liquidatorNFTClaim; the borrower only needs a strategist strategy (unique or collection) that covers the token, signed for any vault.",
+    "root_cause": "liquidatorNFTClaim sends the underlying NFT to the liquidator and payDebtViaClearingHouse deletes collateralStateHash, but nothing burns the CollateralToken or deletes idToUnderlying / collateralIdToAuction (settleAuction does this on the Seaport path only). The CT still belongs to the borrower with an empty lien stack; commitToLiens / commitToLien only check CT.ownerOf, never that the ClearingHouse still holds the NFT. The leftover idToUnderlying also makes onERC721Received revert, so the NFT can never be used as collateral again.",
+    "promise_id": "L01",
+    "test_file": "test/reviewC/ReviewC.t.sol",
+    "test_name": "testC01_staleCollateralTokenBorrowAfterLiquidatorClaim",
+    "property_sketch": "For every collateralId with CT.ownerOf(collateralId) != 0: IERC721(underlying.tokenContract).ownerOf(underlying.tokenId) == clearingHouse[collateralId]. Equivalently, any lien created on collateralId implies the ClearingHouse holds the NFT at creation time.",
+    "eligibility_note": "Run tests with --ffi (merkle proof helper uses node via vm.ffi)."
+  },
+  {
+    "id": "C-02",
+    "title": "Lien bought out by a PublicVault is never booked by that vault: it can then be neither repaid nor liquidated (epoch lien counter underflow), and a partial payment wraps the vault slope",
+    "contract": "VaultImplementation",
+    "functions": ["VaultImplementation.buyoutLien", "LienToken.buyoutLien", "LienToken._payment", "LienToken._stopLiens", "PublicVault.beforePayment", "PublicVault.decreaseEpochLienCount", "PublicVault.updateVaultAfterLiquidation", "PublicVault.afterPayment"],
+    "severity": "High",
+    "condition": "Whenever the buyer in buyoutLien is a PublicVault (normal refinance flow started by the borrower with a strategist-signed commitment). No special role needed.",
+    "root_cause": "VaultImplementation.buyoutLien does not run _beforeCommitToLien/_afterCommitToLien, so the buying PublicVault never adds the new lien's slope or increments epochData[lienEpoch].liensOpenForEpoch (only the seller vault is updated via handleBuyoutLien). Later, a full repayment calls decreaseEpochLienCount (checked uint underflow -> revert), liquidation calls updateVaultAfterLiquidation -> _decreaseEpochLienCount (same revert), and a partial payment does beforePayment slope - lienSlope inside unchecked on uint48, wrapping to ~2.8e14 wei/s of phantom interest. The vault's processEpoch also ignores the lien while it is open. Observed: repay and liquidate both revert with panic 0x11; after a 1 ETH partial payment slope = 281427412022681 and totalAssets rises 50 -> 74.3 ETH in one day.",
+    "promise_id": "A06",
+    "test_file": "test/reviewC/ReviewC.t.sol",
+    "test_name": "testC02_boughtOutLienCannotBeRepaid",
+    "property_sketch": "For every PublicVault V and epoch e: epochData[e].liensOpenForEpoch == number of live liens owned by V whose end falls in epoch e, and V.slope == sum of calculateSlope over live liens owned by V. Liveness: a live lien before its end can always be fully repaid (makePayment does not revert given funds); after its end it can always be liquidated.",
+    "eligibility_note": "Additional tests in the same file: testC02_boughtOutLienCannotBeLiquidated, testC02_partialPaymentWrapsSlope. Run with --ffi."
+  },
+  {
+    "id": "C-03",
+    "title": "WithdrawProxy redemptions open before the withdraw reserve is fully transferred: an LP who redeems early gets a pro-rata slice of a partial balance and the rest goes to later redeemers",
+    "contract": "WithdrawProxy",
+    "functions": ["WithdrawProxy.redeem", "WithdrawProxy.withdraw", "PublicVault.processEpoch", "PublicVault.transferWithdrawReserve"],
+    "severity": "Medium",
+    "condition": "After processEpoch while the PublicVault has part of its assets lent out (withdrawReserve > vault idle balance), so transferWithdrawReserve can only send part of the reserve; no auction pending (finalAuctionEnd == 0).",
+    "root_cause": "WithdrawProxy.redeem/withdraw are ERC4626 on the proxy's current token balance (totalAssets = balanceOf(this)) and are only gated by finalAuctionEnd, not by the PublicVault's outstanding withdrawReserve. Between processEpoch and the last transferWithdrawReserve the proxy is under-funded, so an early redeemer burns shares for shares*balance/supply and forfeits the not-yet-transferred part to the remaining holders. Observed: two LPs with equal 50e18 proxy shares; the one who redeemed right after processEpoch got 25 ETH, the one who redeemed after the loan was repaid got 76.1 ETH.",
+    "promise_id": "A06",
+    "test_file": "test/reviewC/ReviewC.t.sol",
+    "test_name": "testC03_earlyWithdrawProxyRedeemerShortchanged",
+    "property_sketch": "For two holders of the same WithdrawProxy with equal shares, the assets each receives from redeem differ by at most rounding, regardless of redemption order relative to transferWithdrawReserve; equivalently redeem reverts (or is priced on balance + vault.withdrawReserve) while the vault's withdrawReserve for this proxy is non-zero.",
+    "eligibility_note": "Run with --ffi."
+  },
+  {
+    "id": "C-04",
+    "title": "Private Vault.withdraw always reverts for standard ERC20s: it calls transferFrom(address(this), ...) without a self-allowance, so idle funds can never be taken back",
+    "contract": "Vault",
+    "functions": ["Vault.withdraw"],
+    "severity": "Medium",
+    "condition": "Private vault whose asset is a standard ERC20 that enforces allowance when from == msg.sender (solmate, OpenZeppelin; also the solmate WETH used in the repo tests). Canonical mainnet WETH9 skips the allowance when src == msg.sender, so a WETH9 vault is not affected.",
+    "root_cause": "Vault.withdraw uses ERC20(asset()).safeTransferFrom(address(this), msg.sender, amount). The vault never approves itself and has no function to do so, so transferFrom underflows allowance[vault][vault] and reverts. Idle principal (deposited but not lent) is stuck; repayments go to owner() directly so only the idle part is lost.",
+    "promise_id": "X02",
+    "test_file": "test/reviewC/ReviewC.t.sol",
+    "test_name": "testC04_privateVaultWithdrawAlwaysReverts",
+    "property_sketch": "For a private vault, owner calling withdraw(x) with x <= asset.balanceOf(vault) succeeds and increases owner's balance by x.",
+    "eligibility_note": "Possibly in the C4udit automated output or later reports; not checked (no network). Run with --ffi (setup only)."
+  }
+]

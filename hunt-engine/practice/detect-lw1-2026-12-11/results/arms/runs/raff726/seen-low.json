@@ -1,0 +1,62 @@
+[
+  {
+    "id": "C-S01",
+    "title": "After addMarket (and after updateMultipliers/updateAlpha) income is split only among holders whose score was refreshed; the first holder refreshed in a new market takes all its income until others are refreshed",
+    "where": "Prime.sol:288-309 addMarket, Prime.sol:554-589 accrueInterest, Prime.sol:389 accrueInterestAndUpdateScore",
+    "why": "Design of the round mechanism; anyone (keeper or the users themselves) can refresh others with accrueInterestAndUpdateScore or updateScores, so the window is a race, not a lock. Test: ReviewCSeen.t.sol test_seen_newMarketFirstUpdaterTakesAll (alice > 100x bob after 1000 blocks). Worse when combined with C-03 (round closes early)."
+  },
+  {
+    "id": "C-S02",
+    "title": "Income accrued while sumOfMembersScore == 0 is marked released but never distributed (stuck in Prime)",
+    "where": "Prime.sol:576-588",
+    "why": "Known issue: README 'Potential Locked Tokens' describes this same root cause. Recorded only for the chain step (it also applies to every addMarket on a live system, which the README rationale 'tokens issued in the same tx as enable' does not cover)."
+  },
+  {
+    "id": "C-S03",
+    "title": "Owner sweepToken below tokenAmountAccrued makes PLP.accrueTokens and getEffectiveDistributionSpeed underflow, blocking Prime.accrueInterest and every Prime path that touches that market (claimInterest, mint, burn, xvsUpdated, Comptroller hooks via accrueInterestAndUpdateScore)",
+    "where": "PrimeLiquidityProvider.sol:216-225, 237, 261",
+    "why": "Needs an owner (timelock) action; sweepToken does not check against tokenAmountAccrued. Test: ReviewCSeen.t.sol test_seen_sweepBelowAccruedBricksAccrual. Low/admin-config."
+  },
+  {
+    "id": "C-S04",
+    "title": "PLP pauseFundsTransfer makes Prime.claimInterest revert whenever Prime's own balance of the asset is short, even for a user owed a small amount",
+    "where": "PrimeLiquidityProvider.sol:192-196, Prime.sol:682-690",
+    "why": "Documented admin pause; noise per rules. Test: ReviewCSeen.t.sol test_seen_plpPauseBlocksClaim."
+  },
+  {
+    "id": "C-S05",
+    "title": "Prime reads stake as amount - pendingWithdrawals, but XVSVault pre-upgrade withdrawal requests are not counted in pendingWithdrawals and executeWithdrawal of them lowers amount without calling xvsUpdated",
+    "where": "Prime.sol:840-847; XVSVault.sol:419-425 (out of scope)",
+    "why": "Dependency fact that cannot be checked here: whether any user still holds pre-upgrade withdrawal requests on the deployed vault. If so, their Prime stake is overstated and, with C-04, anyone can start their stakedAt clock. Out-of-scope vault; recorded as lead."
+  },
+  {
+    "id": "C-S06",
+    "title": "_calculateScore scales capital by 10**(18 - vToken.decimals()) (vToken has 8 decimals) instead of the underlying's decimals",
+    "where": "Prime.sol:661",
+    "why": "Comment/NatSpec says capital should be 1e18. For an 18-decimal underlying capital is inflated 1e10. The factor is identical for every user of one market so relative scores (and income shares) inside a market are unchanged; I found no cross-market effect in the code. Could matter via FixedMath ln lower clamp (-63.875) for extreme xvs/capital ratios. Not my lens; not proven."
+  },
+  {
+    "id": "C-S07",
+    "title": "Revocable token minted by claim() is counted against revocableLimit; claim reverts InvalidLimit once the limit is reached, so a 90-day staker can be blocked indefinitely",
+    "where": "Prime.sol:704-716",
+    "why": "Documented admin limit; intended."
+  },
+  {
+    "id": "C-S08",
+    "title": "calculateAPR/estimateAPR use the stored (possibly stale, see C-03) score and sumOfMembersScore, so displayed APR lags real distribution during an open round",
+    "where": "Prime.sol:496-548",
+    "why": "View functions; informational only."
+  },
+  {
+    "id": "C-S09",
+    "title": "getPendingInterests shadows its named return variable",
+    "where": "Prime.sol:174-176",
+    "why": "Compiler warning only; returns the right array."
+  },
+  {
+    "id": "C-S10",
+    "title": "Irrevocable holder whose XVS drops below the minimum keeps the token and is only re-scored; nothing restarts or clears stakedAt",
+    "where": "Prime.sol:369-372",
+    "why": "Intended for irrevocable tokens; the stakedAt part is the root of C-01."
+  }
+]

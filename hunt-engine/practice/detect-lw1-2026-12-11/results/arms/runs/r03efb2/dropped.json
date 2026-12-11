@@ -1,0 +1,5 @@
+[
+  {"title": "Node op gets GGP rewards for a minipool that went Staking -> Error (high water not reduced)", "where": "MinipoolManager.recordStakingError; ClaimNodeOp.calculateAndDistributeRewards", "reason": "Not tested in time; high water is raised only at recordStakingStart, so rewards for an errored-after-staking minipool may be partly legitimate. Unproven."},
+  {"title": "Reentrancy leads from static analysis on Storage writes / createMinipool", "where": "stage1/static-leads.json (reentrancy)", "reason": "ETH goes out only via safeTransferETH to the owner at the end of cancel/withdraw after state is set; both are nonReentrant. createMinipool sends value only to Vault. No exploitable reentrancy seen; not tested."},
+  {"title": "Hijack via createMinipool on an Error-state minipool", "where": "MinipoolManager.createMinipool", "reason": "Same root cause as C-01 (Error -> Prelaunch allowed); folded into C-01, not separately tested."}
+]

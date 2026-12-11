@@ -1,0 +1,81 @@
+[
+  {
+    "id": "A-01",
+    "title": "GaugeFactoryCL.createGauge has no access control: anyone drains the factory's BLACK farming seed through a fake eternal-farming address",
+    "contract": "GaugeFactoryCL",
+    "functions": ["createGauge", "createEternalFarming"],
+    "severity": "Medium",
+    "condition": "Always: the factory holds reward tokens (it must hold 1e10 per CL gauge, since createEternalFarming pays the Algebra seed reward from the factory's own balance). No role needed.",
+    "root_cause": "createGauge is external with no onlyAllowed / GaugeManager-only check (its siblings setInternalBribe/setDibs/setReferralFee use onlyAllowed). It trusts caller-supplied _rewardToken, _pool and farmingParam.algebraEternalFarming, approves `reward` of _rewardToken to that farming address and calls it. An attacker passes a contract of his own as the farming address, pulls 1e10 per call and repeats until the factory balance is gone; each call also deploys and registers a junk GaugeCL in __gauges. Once drained, GaugeManager.createGauge for real CL pools reverts (the real farming cannot pull the seed), so CL gauge creation is blocked until refunded.",
+    "promise_id": "G01",
+    "test_file": "ai-tasks/review/A/test/A01_GaugeFactoryCLDrain.t.sol",
+    "test_name": "test_A01_anyoneDrainsFactoryRewardSeed",
+    "property_sketch": "For any caller != GaugeManager (and not owner/GAUGE_ADMIN): GaugeFactoryCL.createGauge reverts; equivalently rewardToken.balanceOf(factory) never decreases except during GaugeManager._createGauge, and factory.length() only grows when GaugeManager.isGauge(last_gauge) becomes true.",
+    "eligibility_note": "Possibly listed by automated tools as a missing access-control item; still tested and claimed."
+  },
+  {
+    "id": "A-02",
+    "title": "Genesis launch can be bricked with 1 wei: donating the funding token to the empty genesis pair and calling sync() makes RouterV2.addLiquidity revert, locking all depositor funds",
+    "contract": "GenesisPool / RouterV2 / Pair",
+    "functions": ["GenesisPool.launch", "GenesisPool._addLiquidityAndDistribute", "RouterV2._addLiquidity", "RouterV2.quoteLiquidity", "Pair.sync", "GenesisPoolManager._launchPool", "GenesisPoolManager.checkAtEpochFlip"],
+    "severity": "High",
+    "condition": "Any genesis pool after approveGenesisPool (pair created empty). Attacker needs 1 wei of the funding token (a public connector token such as WAVAX/USDC). No role.",
+    "root_cause": "The emptiness check on the pair (balanceOf == 0) is done only in depositNativeToken / approveGenesisPool. Pair.sync() is public and not blocked for genesis pairs, so 1 wei of one token gives reserves (x, 0). At launch RouterV2._addLiquidity sees reserves not both zero and calls quoteLiquidity, which requires reserveA > 0 and reserveB > 0 -> revert 'INL'. GenesisPool has no recovery path: claimDeposits only works in NOT_QUALIFIED and checkBeforeEpochFlip only disqualifies PRE_LISTING pools, so a PRE_LAUNCH_DEPOSIT_DISABLED pool can neither launch nor refund. Because GenesisPoolManager.checkAtEpochFlip loops over every live genesis pool in one transaction, one bricked pool also reverts the epoch-flip processing of all other genesis pools (loop effect argued from code, not in the test).",
+    "promise_id": "G11",
+    "test_file": "ai-tasks/review/A/test/A02_GenesisLaunchDust.t.sol",
+    "test_name": "test_A02_oneWeiDonationPlusSyncBricksLaunch",
+    "property_sketch": "After approvePool and with allocations > 0, for any sequence of public Pair calls (transfer+sync, skim, mint) by non-protocol actors, GenesisPool.launch(router, t) called by the manager does not revert at the router step; and in every pool status a depositor has some path to receive either LP/gauge balance or a refund of userDeposits."
+  },
+  {
+    "id": "A-03",
+    "title": "Bribe and fee rewards of auto-voting (AVM) veNFTs are paid to the AutoVotingEscrow holder contract and are lost",
+    "contract": "Bribe",
+    "functions": ["Bribe.getReward", "GaugeManager.claimBribes"],
+    "severity": "High",
+    "condition": "Any veNFT that its owner put into auto voting (AutoVotingEscrowManager.enableAutoVoting), with VotingEscrow.avm set to the manager as deployed. Triggered whenever the original owner (or anyone allowed by claimBribes) claims.",
+    "root_cause": "Bribe.getReward resolves the recipient as ve.ownerOf(tokenId) and only remaps when that owner equals `avm` (the AutoVotingEscrowManager read from VotingEscrow at construction). enableAutoVoting transfers the NFT to an AutoVotingEscrow instance, never to the manager, so the remap never fires and rewards are sent to the AutoVotingEscrow contract. AutoVotingEscrow has no ERC20 transfer or sweep function, so the tokens are stuck forever; lastEarn is advanced, so the claim is consumed. (Even if the branch fired, manager.originalOwner is never written: setOriginalOwner is an empty stub.) Affects both external bribes and internal (LP fee) bribes of every AVM lock.",
+    "promise_id": "S02",
+    "test_file": "ai-tasks/review/A/test/A03_AVMBribeStuck.t.sol",
+    "test_name": "test_A03_avmLockBribesGoToAutoVotingEscrow",
+    "property_sketch": "For every tokenId and reward token, a successful Bribe.getReward transfers earned(tokenId) to the lock's beneficial owner: ve.ownerOf(tokenId) if it is not an AutoVotingEscrow, else AutoVotingEscrowManager.getOriginalOwner(tokenId); token balance of any AutoVotingEscrow contract never increases."
+  },
+  {
+    "id": "A-04",
+    "title": "RewardsDistributor.claim_many sends the rebase of an expired auto-voting lock to the AutoVotingEscrow contract (claim() handles it, claim_many does not)",
+    "contract": "RewardsDistributor",
+    "functions": ["claim_many"],
+    "severity": "Medium",
+    "condition": "A non-permanent lock held in an AutoVotingEscrow has expired with unclaimed rebase (AVM accepts normal locks; resetLocks only resets expired ones, it does not return them). Anyone can call claim_many for that tokenId.",
+    "root_cause": "claim() maps the recipient of an expired lock's rebase to avm.getOriginalOwner(tokenId) when tokenIdToAVMId != 0; claim_many copies the same branch without that mapping and transfers to ve.ownerOf(tokenId), which is the AutoVotingEscrow contract. That contract cannot move ERC20 tokens, and time_cursor_of is advanced, so the owner's rebase is permanently lost. Permissionless griefing.",
+    "promise_id": "S02",
+    "test_file": "ai-tasks/review/A/test/A04_ClaimManyAVMRebaseStuck.t.sol",
+    "test_name": "test_A04_claimManySendsRebaseToAutoVotingEscrow",
+    "property_sketch": "For the same state, claim(id) and claim_many([id]) pay the same amount to the same recipient; in particular no BLACK ever reaches an AutoVotingEscrow address from RewardsDistributor."
+  },
+  {
+    "id": "A-05",
+    "title": "GenesisPoolManager.setRouter check is inverted: only the zero address can be set",
+    "contract": "GenesisPoolManager",
+    "functions": ["setRouter"],
+    "severity": "Low",
+    "condition": "Whenever the owner needs to change the router used by genesis launches.",
+    "root_cause": "require(_router == address(0), \"ZA\") instead of != . A valid new router is refused, and the only accepted value (0) makes every later _launchPool -> GenesisPool.launch(router) call revert. Code contradicts its own error code ('ZA' = zero address not allowed).",
+    "promise_id": "G04",
+    "test_file": "ai-tasks/review/A/test/A05_SetRouterInverted.t.sol",
+    "test_name": "test_A05_ownerCannotSetNonZeroRouter_onlyZero",
+    "property_sketch": "owner.setRouter(r) succeeds iff r != address(0), and afterwards router() == r."
+  },
+  {
+    "id": "A-06",
+    "title": "GaugeCL.notifyRewardAmount: named return `rewardRate` shadows the storage variable, so leftover is ignored and storage rewardRate is never written",
+    "contract": "GaugeCL",
+    "functions": ["notifyRewardAmount", "rewardForDuration"],
+    "severity": "Low",
+    "condition": "Every emission notify; visible when a notify lands before _periodFinish (leftover > 0).",
+    "root_cause": "returns (..., uint256 rewardRate, ...) shadows the state variable. leftover = remaining * rewardRate reads the local (always 0), the rate returned to GaugeManager (and set via AlgebraEternalFarming.setRates) is reward/DURATION instead of (reward+leftover)/DURATION, and storage rewardRate stays 0 so rewardForDuration() returns 0. Tokens are not lost (they stay in the virtual pool reserve and are paid later), so the impact is a distribution-rate/timing error and a wrong public view.",
+    "promise_id": "S02",
+    "test_file": "ai-tasks/review/A/test/A06_GaugeCLRateShadow.t.sol",
+    "test_name": "test_A06_returnedRateIgnoresLeftover_storageRateNeverSet",
+    "property_sketch": "After notifyRewardAmount(r) at time t < periodFinish, returned rate == (r + (periodFinish - t) * prevRate) / DURATION and gauge.rewardRate() equals the returned rate."
+  }
+]

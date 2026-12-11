@@ -1,0 +1,6 @@
+[
+  {"title": "PULL_TOKEN_WITH_PERMIT front-run: permit then pull to router, attacker sweeps", "where": "contracts/core/hooks/UsePermitTransfers.sol:21-35", "reason": "needs the victim's signed permit to be used in a separate tx; same theft is already covered by A-01 once the permit lands (allowance to router). Not separately tested."},
+  {"title": "Flash-loan callback spoofing in StrategyLeverage.onFlashLoan", "where": "contracts/core/strategies/StrategyLeverage.sol:295-330", "reason": "sound: checks msg.sender == lender, initiator == this, and args hash set only inside deploy/undeploy/harvest; not exploitable"},
+  {"title": "Share inflation / first-depositor attack", "where": "contracts/core/VaultBase.sol:241-264", "reason": "sound-ish: totalAssets comes from strategy accounting (aToken/ERC4626/Morpho balances), _MINIMUM_SHARE_BALANCE=1000 on first deposit; donation to the strategy via aToken transfer could move price but needs >1000x donation per share; not proven"},
+  {"title": "Leverage undeploy last withdrawer short / revert from Morpho repay rounding", "where": "contracts/core/strategies/StrategyLeverageMorphoBlue.sol:159-180", "reason": "100% burn repays exactly expectedBorrowAssets == toAssetsUp; could not build a failing case without a Morpho fork"}
+]

@@ -1,0 +1,6 @@
+[
+  {"title": "Reentrancy via owner.safeTransferETH in withdrawMinipoolFunds / _cancelMinipoolAndReturnFunds (static leads)", "where": "MinipoolManager.sol:287-303, 646-665", "reason": "Status is written before the transfer and both entry points are nonReentrant; re-entering createMinipool from the callback only sees Finished/Canceled state. No exploitable state found; no test."},
+  {"title": "Reentrancy in ClaimNodeOp.claimAndRestake (static lead)", "where": "ClaimNodeOp.sol:89-114", "reason": "GGP is plain solmate ERC20 (no hooks) and rewards are zeroed before transfers."},
+  {"title": "Vault per-name accounting could be drained by another registered contract", "where": "Vault.sol:61-189", "reason": "Balances are keyed by the caller's registered name; only registered (guardian-controlled) contracts can call. Sound."},
+  {"title": "First-depositor / share inflation in ggAVAX", "where": "contracts/contract/tokens/TokenggAVAX.sol", "reason": "Out of scope for this run (scope.json lists only TokenGGP under tokens)."}
+]

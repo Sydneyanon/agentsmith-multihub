@@ -1,0 +1,326 @@
+{
+ "case": "P03-vuln",
+ "key_bug": {
+  "id": "P03",
+  "contest": "2023-01-astaria",
+  "finding_id": "M-17",
+  "title": "Position not deleted after debt paid",
+  "severity": "Medium",
+  "files": [
+   "src/LienToken.sol",
+   "src/ClearingHouse.sol"
+  ],
+  "contract": "LienToken (state lives in ClearingHouse)",
+  "functions": [
+   "LienToken._paymentAH",
+   "LienToken._payDebt",
+   "LienToken.payDebtViaClearingHouse",
+   "ClearingHouse._execute (caller)"
+  ],
+  "field": "ClearingHouse storage s.auctionStack.stack[position]",
+  "lost_write_kind": "deletion applied to a memory copy, never stored",
+  "root_cause": "ClearingHouse keeps the auction stack in its own storage and passes it to LienToken.payDebtViaClearingHouse, where it arrives as a memory array. After a lien is paid, _paymentAH runs delete stack[position] on that memory array, which has no effect on ClearingHouse storage. The paid position therefore stays in the stored auction stack, and anything that later reads the stored stack still sees the settled lien."
+ },
+ "claims": [
+  {
+   "run": "ra28053",
+   "claim_id": "A-06",
+   "title": "WithdrawProxy.claim scales withdrawRatio by the asset's decimals instead of 1e18: for non-18-decimal assets claim always reverts, blocking processEpoch and LP redemptions",
+   "contract": "src/WithdrawProxy.sol",
+   "functions": [
+    "WithdrawProxy.claim",
+    "PublicVault.processEpoch",
+    "WithdrawProxy.redeem",
+    "WithdrawProxy.withdraw"
+   ],
+   "severity": "Medium",
+   "condition": "PublicVault with an asset of fewer than 18 decimals (e.g. USDC; the code supports this, see minDepositAmount), an LP withdrawing in an epoch where a liquidation lands near the boundary and the auction pays the WithdrawProxy (any positive balance, even a 1-unit donation, is enough). Control test with 18 decimals succeeds.",
+   "root_cause": "transferAmount = withdrawRatio.mulDivDown(balance, 10**decimals) while withdrawRatio is 1e18-scaled; with 6 decimals transferAmount is 1e12x balance, `balance -= transferAmount` underflows inside unchecked and the transfer to the vault reverts. finalAuctionEnd never resets, so redeem/withdraw (onlyWhenNoActiveAuction) and the next processEpoch (which calls claim) revert forever.",
+   "test_name": "testA06_withdrawProxyClaimRevertsForSixDecimalAsset"
+  },
+  {
+   "run": "ra8ecfc",
+   "claim_id": "C-02",
+   "title": "Lien bought out by a PublicVault is never booked by that vault: it can then be neither repaid nor liquidated (epoch lien counter underflow), and a partial payment wraps the vault slope",
+   "contract": "VaultImplementation",
+   "functions": [
+    "VaultImplementation.buyoutLien",
+    "LienToken.buyoutLien",
+    "LienToken._payment",
+    "LienToken._stopLiens",
+    "PublicVault.beforePayment",
+    "PublicVault.decreaseEpochLienCount",
+    "PublicVault.updateVaultAfterLiquidation",
+    "PublicVault.afterPayment"
+   ],
+   "severity": "High",
+   "condition": "Whenever the buyer in buyoutLien is a PublicVault (normal refinance flow started by the borrower with a strategist-signed commitment). No special role needed.",
+   "root_cause": "VaultImplementation.buyoutLien does not run _beforeCommitToLien/_afterCommitToLien, so the buying PublicVault never adds the new lien's slope or increments epochData[lienEpoch].liensOpenForEpoch (only the seller vault is updated via handleBuyoutLien). Later, a full repayment calls decreaseEpochLienCount (checked uint underflow -> revert), liquidation calls updateVaultAfterLiquidation -> _decreaseEpochLienCount (same revert), and a partial payment does beforePayment slope - lienSlope inside unchecked on uint48, wrapping to ~2.8e14 wei/s of phantom interest. The vault's processEpoch also ignores the lien while it is open. Observed: repay and liquidate both revert with panic 0x11; after a 1 ETH partial payment slope = 281427412022681 and totalAssets rises 50 -> 74.3 ETH in one day.",
+   "test_name": "testC02_boughtOutLienCannotBeRepaid"
+  },
+  {
+   "run": "ra8ecfc",
+   "claim_id": "C-03",
+   "title": "WithdrawProxy redemptions open before the withdraw reserve is fully transferred: an LP who redeems early gets a pro-rata slice of a partial balance and the rest goes to later redeemers",
+   "contract": "WithdrawProxy",
+   "functions": [
+    "WithdrawProxy.redeem",
+    "WithdrawProxy.withdraw",
+    "PublicVault.processEpoch",
+    "PublicVault.transferWithdrawReserve"
+   ],
+   "severity": "Medium",
+   "condition": "After processEpoch while the PublicVault has part of its assets lent out (withdrawReserve > vault idle balance), so transferWithdrawReserve can only send part of the reserve; no auction pending (finalAuctionEnd == 0).",
+   "root_cause": "WithdrawProxy.redeem/withdraw are ERC4626 on the proxy's current token balance (totalAssets = balanceOf(this)) and are only gated by finalAuctionEnd, not by the PublicVault's outstanding withdrawReserve. Between processEpoch and the last transferWithdrawReserve the proxy is under-funded, so an early redeemer burns shares for shares*balance/supply and forfeits the not-yet-transferred part to the remaining holders. Observed: two LPs with equal 50e18 proxy shares; the one who redeemed right after processEpoch got 25 ETH, the one who redeemed after the loan was repaid got 76.1 ETH.",
+   "test_name": "testC03_earlyWithdrawProxyRedeemerShortchanged"
+  },
+  {
+   "run": "r585f70",
+   "claim_id": "A-07",
+   "title": "First PublicVault.mint costs a flat 10e18 assets for any share amount (previewMint), letting anyone mint 1 wei of shares for 10 WETH and make every later deposit revert (VALUE_TOO_SMALL)",
+   "contract": "ERC4626Cloned (gpl) / PublicVault",
+   "functions": [
+    "ERC4626Cloned.previewMint",
+    "PublicVault.mint",
+    "PublicVault.deposit"
+   ],
+   "severity": "Medium",
+   "condition": "Newly created PublicVault with totalSupply == 0 and allow list disabled (or attacker allow-listed). Attacker cost: 10 WETH, recoverable through the normal epoch withdrawal.",
+   "root_cause": "previewMint returns 10e18 when supply == 0 regardless of `shares`; with supply = 1 and totalAssets = 10e18 the next deposit of X mints X/1e19 shares, below minDepositAmount (100 gwei of shares) for any realistic X, so ERC4626Cloned.deposit reverts. The vault cannot take LP capital. A first honest minter also overpays (pays 10e18 for any share amount).",
+   "test_name": "testA07_firstMintDosDeposits"
+  },
+  {
+   "run": "r585f70",
+   "claim_id": "A-03",
+   "title": "PublicVault.handleBuyoutLien moves `last` to now without accruing: the accrued interest of every other lien of the selling vault is erased from totalAssets (LP share price drops on a profitable buyout)",
+   "contract": "PublicVault",
+   "functions": [
+    "PublicVault.handleBuyoutLien",
+    "LienToken._buyoutLien"
+   ],
+   "severity": "High",
+   "condition": "Selling vault is a PublicVault with at least one other open lien and time elapsed since its last accrual; any borrower-initiated buyout (no special role).",
+   "root_cause": "handleBuyoutLien does slope -= lienSlope; yIntercept += buyout - point.amount; last = now, but never calls _accrue first, so slope_other * (now - last) of all remaining liens is discarded. Observed: totalAssets after = before + buyoutFee - interestB (test asserts within 1e6 wei), i.e. LPs lose the accrued interest of lien B; the cash later repaid for it is not reflected in yIntercept either.",
+   "test_name": "testA03_handleBuyoutLienErasesOtherLiensInterest"
+  },
+  {
+   "run": "ra28053",
+   "claim_id": "A-04",
+   "title": "PublicVault slope is uint48 and lien slopes are summed unchecked: the vault slope wraps (totalAssets wrong) and modest 18-decimal stablecoin loans revert",
+   "contract": "src/PublicVault.sol",
+   "functions": [
+    "PublicVault._afterCommitToLien",
+    "PublicVault.beforePayment",
+    "PublicVault.afterPayment",
+    "PublicVault._totalAssets"
+   ],
+   "severity": "Medium",
+   "condition": "A PublicVault whose asset has 18 decimals and low unit value (e.g. DAI) or a large WETH vault. uint48 caps total interest at ~2.81e14 wei/s, about 8,900 tokens per year. Three 2,000-token loans at the router's 200% maximum rate wrap it; a single 5,000-token loan at that rate reverts. Borrowers act as normal; no special role.",
+   "root_cause": "VaultData.slope is uint48; _afterCommitToLien does `s.slope + lienSlope.safeCastTo48()` inside unchecked, so the sum wraps silently, and each lien slope must itself fit uint48. totalAssets = slope*dt + yIntercept is then understated (depositors mint too many shares) and later beforePayment subtractions wrap the other way.",
+   "test_name": "testA04_slopeSumWrapsUint48"
+  },
+  {
+   "run": "ra28053",
+   "claim_id": "A-01",
+   "title": "Anyone can call ClearingHouse.safeTransferFrom: wipes a live loan's lien state and burns the CollateralToken (also settles an auction with a fake payment token)",
+   "contract": "src/ClearingHouse.sol",
+   "functions": [
+    "ClearingHouse.safeTransferFrom",
+    "ClearingHouse._execute",
+    "LienToken.payDebtViaClearingHouse",
+    "CollateralToken.settleAuction"
+   ],
+   "severity": "High",
+   "condition": "Any loan whose collateral is held by its ClearingHouse; no role needed. On a never-liquidated loan the auction data is empty, so the price is 0 and payment 0 passes. During an auction the same entry point also accepts any paymentToken encoded in `identifier` (an attacker-made ERC20 with a fake balance).",
+   "root_cause": "safeTransferFrom/_execute has no caller check (siblings setAuctionData, validateOrder, transferUnderlying, settleLiquidatorNFTClaim all check msg.sender), does not check that an auction exists, and takes the payment token from caller-controlled `identifier`. payDebtViaClearingHouse then deletes collateralStateHash and settleAuction does not revert because the NFT is still owned by the ClearingHouse.",
+   "test_name": "testA01_outsiderWipesLiveLoanViaClearingHouse"
+  },
+  {
+   "run": "ra28053",
+   "claim_id": "A-05",
+   "title": "Permissionless 1-wei makePayment capitalises accrued interest, turning the agreed simple interest into compound interest",
+   "contract": "src/LienToken.sol",
+   "functions": [
+    "LienToken.makePayment",
+    "LienToken._payment"
+   ],
+   "severity": "Low",
+   "condition": "Any live lien; any third party (or the lender) pays 1 wei periodically. Test: 10 ETH at 200% APR, nine daily 1-wei payments add ~0.0137 ETH to what the borrower owes at the lien end (vs simple interest).",
+   "root_cause": "_payment sets stack.point.amount = owed (principal + accrued interest) and point.last = now on every payment, regardless of payment size or payer, so later interest accrues on interest. _getInterest is otherwise simple interest on point.amount.",
+   "test_name": "testA05_dustPaymentsCompoundBorrowerInterest"
+  },
+  {
+   "run": "ra8ecfc",
+   "claim_id": "C-04",
+   "title": "Private Vault.withdraw always reverts for standard ERC20s: it calls transferFrom(address(this), ...) without a self-allowance, so idle funds can never be taken back",
+   "contract": "Vault",
+   "functions": [
+    "Vault.withdraw"
+   ],
+   "severity": "Medium",
+   "condition": "Private vault whose asset is a standard ERC20 that enforces allowance when from == msg.sender (solmate, OpenZeppelin; also the solmate WETH used in the repo tests). Canonical mainnet WETH9 skips the allowance when src == msg.sender, so a WETH9 vault is not affected.",
+   "root_cause": "Vault.withdraw uses ERC20(asset()).safeTransferFrom(address(this), msg.sender, amount). The vault never approves itself and has no function to do so, so transferFrom underflows allowance[vault][vault] and reverts. Idle principal (deposited but not lent) is stuck; repayments go to owner() directly so only the idle part is lost.",
+   "test_name": "testC04_privateVaultWithdrawAlwaysReverts"
+  },
+  {
+   "run": "ra28053",
+   "claim_id": "A-03",
+   "title": "Anyone can open a loan against another user's CollateralToken through VaultImplementation.commitToLien (receiver == holder passes the authority check)",
+   "contract": "src/VaultImplementation.sol",
+   "functions": [
+    "VaultImplementation.commitToLien",
+    "VaultImplementation._validateCommitment"
+   ],
+   "severity": "Medium",
+   "condition": "Victim holds a CollateralToken (NFT deposited, no lien, e.g. after repaying or before borrowing) and a strategist commitment for that NFT exists (strategies are published so borrowers can use them). Attacker has no role.",
+   "root_cause": "commitToLien is external with no caller restriction and _validateCommitment accepts `receiver == holder` as authority, so the caller does not need to be the holder or an approved operator. The victim gets debt on the full amount, receives amount minus the protocol fee, owes interest, and the NFT is locked (releaseToAddress reverts) and liquidatable at expiry.",
+   "test_name": "testA03_outsiderForcesLoanOnCollateralHolder"
+  },
+  {
+   "run": "r585f70",
+   "claim_id": "A-01",
+   "title": "ClearingHouse.safeTransferFrom has no caller check and takes the payment token from the caller: anyone can settle any collateral's debt with a worthless token (or with nothing, on a healthy loan), burning the CollateralToken and stranding the NFT",
+   "contract": "ClearingHouse",
+   "functions": [
+    "ClearingHouse.safeTransferFrom",
+    "ClearingHouse._execute",
+    "LienToken.payDebtViaClearingHouse",
+    "CollateralToken.settleAuction"
+   ],
+   "severity": "High",
+   "condition": "Always. (a) During a liquidation auction: attacker sends >= current price of any self-deployed ERC20 to the ClearingHouse and calls safeTransferFrom(_, _, uint160(fakeToken), _, _). (b) On any collateral with no auction (healthy loan, or deposited NFT without loan): auction data is empty, _locateCurrentAmount returns 0, so a call with zero balance passes. Attacker needs no role, only gas.",
+   "root_cause": "safeTransferFrom (the fake ERC1155 hook meant to be called only by Seaport during the listing fill) is external with no msg.sender check, unlike its siblings setAuctionData / validateOrder / transferUnderlying / settleLiquidatorNFTClaim; the payment token is decoded from the caller-supplied identifier and LienToken.payDebtViaClearingHouse never compares it with lien.token; settleAuction's NO_AUCTION guard is skipped while the NFT is still in the ClearingHouse.",
+   "test_name": "testA01_settleAuctionWithFakeToken; testA01b_wipeHealthyLoanNoPayment"
+  },
+  {
+   "run": "r585f70",
+   "claim_id": "A-04",
+   "title": "Anyone can open a loan against another user's CollateralToken by calling VaultImplementation.commitToLien directly with receiver = holder, choose a 1-minute strategy and liquidate the NFT",
+   "contract": "VaultImplementation",
+   "functions": [
+    "VaultImplementation.commitToLien",
+    "VaultImplementation._validateCommitment",
+    "AstariaRouter.requestLienPosition",
+    "AstariaRouter.liquidate"
+   ],
+   "severity": "High",
+   "condition": "Victim holds a CollateralToken (NFT deposited) and some vault has a valid strategy leaf for that NFT with borrower = address(0) (collection / unique terms published by strategists). Attacker: any EOA.",
+   "root_cause": "_validateCommitment accepts the call when receiver == holder (or receiver == approved operator) even if msg.sender is an unrelated third party; the router path checks the caller is the CT owner but the vault entry point is public. The victim gets a debt they never asked for (payout minus protocol fee, plus interest) on terms the attacker picks, including very short durations after which the attacker liquidates and collects the 13% liquidator fee while the NFT goes to auction.",
+   "test_name": "testA04_forcedLoanOnHolderThenLiquidate"
+  },
+  {
+   "run": "r585f70",
+   "claim_id": "A-06",
+   "title": "WithdrawProxy.claim scales the 1e18 withdrawRatio by 10**asset.decimals: for non-18-decimal assets the split underflows (unchecked) and claim reverts, which also blocks PublicVault.processEpoch and LP redemptions",
+   "contract": "WithdrawProxy",
+   "functions": [
+    "WithdrawProxy.claim",
+    "PublicVault.processEpoch"
+   ],
+   "severity": "Medium",
+   "condition": "PublicVault asset with decimals != 18 (explicitly supported: PublicVault.minDepositAmount has a non-18 branch), a liquidation near the epoch boundary routed to the WithdrawProxy (finalAuctionEnd != 0), withdrawRatio > 0 and a non-zero auction balance.",
+   "root_cause": "transferAmount = withdrawRatio.mulDivDown(balance, 10**decimals) while withdrawRatio is set as proxySupply.mulDivDown(1e18, totalSupply) in processEpoch. For 6 decimals transferAmount is 1e12x too large, `balance -= transferAmount` wraps in unchecked and safeTransfer(VAULT, huge) reverts. claim never succeeds, so finalAuctionEnd stays non-zero (redeem/withdraw blocked by onlyWhenNoActiveAuction) and processEpoch (which calls previousWithdrawProxy.claim()) reverts forever. Test is a unit proof: a stub vault makes exactly PublicVault's calls (setWithdrawRatio, handleNewLiquidation); same state with an 18-decimal token succeeds.",
+   "test_name": "testA06_withdrawProxyClaimNon18Decimals"
+  },
+  {
+   "run": "r585f70",
+   "claim_id": "A-05",
+   "title": "Private Vault.withdraw always reverts: it calls safeTransferFrom(address(this), owner) without any self-allowance, so the strategist's idle deposit cannot be withdrawn",
+   "contract": "Vault",
+   "functions": [
+    "Vault.withdraw"
+   ],
+   "severity": "Medium",
+   "condition": "Vault asset charges allowance for transferFrom even when from == msg.sender (solmate / OpenZeppelin ERC20s, e.g. USDC; the WETH used in the repo tests). Canonical mainnet WETH9 and DAI exempt src == msg.sender, so they are not affected.",
+   "root_cause": "Vault.sol withdraw uses ERC20(asset()).safeTransferFrom(address(this), msg.sender, amount) instead of safeTransfer; the vault never approves itself. Funds deposited into a private vault can only leave as loans (repayments go to the owner directly), so unlent capital is locked.",
+   "test_name": "testA05_privateVaultWithdrawReverts"
+  },
+  {
+   "run": "r585f70",
+   "claim_id": "A-02",
+   "title": "Buying out a lien into a PublicVault never books it (no slope, no liensOpenForEpoch): the borrower can no longer repay in full and the lien cannot be liquidated; slope wraps in an unchecked block",
+   "contract": "VaultImplementation / PublicVault",
+   "functions": [
+    "VaultImplementation.buyoutLien",
+    "LienToken._buyoutLien",
+    "LienToken._payment",
+    "PublicVault.beforePayment",
+    "PublicVault.decreaseEpochLienCount",
+    "PublicVault.updateVaultAfterLiquidation"
+   ],
+   "severity": "High",
+   "condition": "Any buyout whose buying vault (msg.sender of LienToken.buyoutLien, receiver = recipient() = the vault) is a PublicVault. Triggered by the ordinary borrower refinancing into a public vault with a valid strategist signature; no admin step.",
+   "root_cause": "VaultImplementation.buyoutLien skips _beforeCommitToLien/_afterCommitToLien, so the buying PublicVault never adds the lien slope nor increments liensOpenForEpoch. Later LienToken._payment calls beforePayment (unchecked uint48 slope - lienSlope wraps) and on full repayment decreaseEpochLienCount (checked) underflows; stopLiens -> updateVaultAfterLiquidation underflows the same counter. The lien is unrepayable and unliquidatable; the buyer vault's buyout funds and the borrower's NFT are locked.",
+   "test_name": "testA02_buyoutIntoPublicVaultBricksLien"
+  },
+  {
+   "run": "rdcd490",
+   "claim_id": "C-02",
+   "title": "WithdrawProxy.claim scales the 1e18 withdrawRatio by the asset's decimals: for non-18-decimal assets any proceeds in the proxy make claim revert, so processEpoch is blocked forever and that epoch's withdrawers are locked",
+   "contract": "WithdrawProxy / PublicVault",
+   "functions": [
+    "WithdrawProxy.claim",
+    "PublicVault.processEpoch",
+    "WithdrawProxy.redeem",
+    "WithdrawProxy.withdraw"
+   ],
+   "severity": "High",
+   "condition": "PublicVault whose asset has fewer than 18 decimals (any vault can be created with any underlying via newPublicVault, e.g. USDC), with at least one withdrawer in epoch n (withdrawRatio > 0) and a liquidation near the end of epoch n (finalAuctionEnd != 0), and any asset in the proxy beyond withdrawReserveReceived: auction proceeds, or 1 token unit sent by anyone.",
+   "root_cause": "src/WithdrawProxy.sol:271-278: transferAmount = withdrawRatio.mulDivDown(balance, 10**decimals) while withdrawRatio is WAD-scaled (set from mulDivDown(1e18, totalSupply) in PublicVault.processEpoch:314). With 6 decimals transferAmount is 1e12 times too large; `balance -= transferAmount` is unchecked, so it wraps, and safeTransfer(VAULT, balance) reverts. processEpoch (src/PublicVault.sol:295-300) must call previousWithdrawProxy.claim() when finalAuctionEnd != 0, so the vault can never leave the epoch; commitToLien (which processes the epoch in _beforeCommitToLien) stops too; WithdrawProxy redeem/withdraw stay blocked by onlyWhenNoActiveAuction (NOT_CLAIMED).",
+   "test_name": "testC02_claimDecimals_blocksEpochForever"
+  },
+  {
+   "run": "ra28053",
+   "claim_id": "A-02",
+   "title": "PublicVault buying out a lien never updates its slope or liensOpenForEpoch: a later payment wraps the slope (totalAssets explodes) and full repayment reverts",
+   "contract": "src/VaultImplementation.sol",
+   "functions": [
+    "VaultImplementation.buyoutLien",
+    "LienToken._buyoutLien",
+    "LienToken._payment",
+    "PublicVault.beforePayment",
+    "PublicVault.decreaseEpochLienCount"
+   ],
+   "severity": "High",
+   "condition": "A PublicVault buys out a lien with terms its own strategist signed (normal refinance). Anyone can then trigger the effect with a small makePayment.",
+   "root_cause": "VaultImplementation.buyoutLien does not call _beforeCommitToLien/_afterCommitToLien, so the buyer PublicVault's slope stays 0 and liensOpenForEpoch is not incremented. On payment, beforePayment subtracts the lien slope in an unchecked block (uint48 wraps to ~2^48) and afterPayment adds the new slope; on full payoff decreaseEpochLienCount underflows (checked) and reverts.",
+   "test_name": "testA02_buyoutByPublicVault_partialPaymentWrapsSlope"
+  },
+  {
+   "run": "ra8ecfc",
+   "claim_id": "C-01",
+   "title": "liquidatorNFTClaim leaves the CollateralToken and idToUnderlying alive: the defaulted borrower borrows again against an NFT the protocol no longer holds, and the NFT can never be re-deposited",
+   "contract": "CollateralToken",
+   "functions": [
+    "CollateralToken.liquidatorNFTClaim",
+    "ClearingHouse.settleLiquidatorNFTClaim",
+    "LienToken.payDebtViaClearingHouse",
+    "AstariaRouter.commitToLiens",
+    "VaultImplementation.commitToLien",
+    "CollateralToken.onERC721Received"
+   ],
+   "severity": "High",
+   "condition": "After any auction that ends with no bid and the liquidator calls liquidatorNFTClaim; the borrower only needs a strategist strategy (unique or collection) that covers the token, signed for any vault.",
+   "root_cause": "liquidatorNFTClaim sends the underlying NFT to the liquidator and payDebtViaClearingHouse deletes collateralStateHash, but nothing burns the CollateralToken or deletes idToUnderlying / collateralIdToAuction (settleAuction does this on the Seaport path only). The CT still belongs to the borrower with an empty lien stack; commitToLiens / commitToLien only check CT.ownerOf, never that the ClearingHouse still holds the NFT. The leftover idToUnderlying also makes onERC721Received revert, so the NFT can never be used as collateral again.",
+   "test_name": "testC01_staleCollateralTokenBorrowAfterLiquidatorClaim"
+  },
+  {
+   "run": "rdcd490",
+   "claim_id": "C-01",
+   "title": "Lien refinanced into a PublicVault is never registered with the buying vault: the borrower can never repay it in full, it can never be liquidated, and the vault moves through the lien's epoch as if no loan were open",
+   "contract": "VaultImplementation / LienToken / PublicVault",
+   "functions": [
+    "VaultImplementation.buyoutLien",
+    "LienToken._buyoutLien",
+    "LienToken._payment",
+    "PublicVault.updateVaultAfterLiquidation",
+    "PublicVault._decreaseEpochLienCount",
+    "PublicVault.processEpoch"
+   ],
+   "severity": "High",
+   "condition": "Any time a collateral holder refinances an open lien into a PublicVault through buyoutLien (a normal borrower action, needing only a strategist-signed commitment from the buying vault). No admin action needed.",
+   "root_cause": "VaultImplementation.buyoutLien (src/VaultImplementation.sol:313-351) creates the new lien with receiver = the buying vault but, unlike commitToLien, never calls _beforeCommitToLien/_afterCommitToLien, so the buying PublicVault's slope and epochData[lienEpoch].liensOpenForEpoch are not incremented. Later, LienToken._payment (full payoff, src/LienToken.sol:840) and PublicVault.updateVaultAfterLiquidation (src/PublicVault.sol:655) call _decreaseEpochLienCount, whose checked `liensOpenForEpoch--` (src/PublicVault.sol:539) underflows and reverts. beforePayment's unchecked `s.slope - lienSlope` (src/PublicVault.sol:523) also wraps the uint48 slope. processEpoch does not wait for the lien because liensOpenForEpoch is 0.",
+   "test_name": "testC01_buyoutIntoPublicVault_lienUnregistered_repayAndLiquidateRevert"
+  }
+ ]
+}

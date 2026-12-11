@@ -1,0 +1,659 @@
+{
+ "case": "P09-vuln",
+ "key_bug": {
+  "id": "P09",
+  "contest": "2024-12-bakerfi-invitational",
+  "finding_id": "H-03",
+  "title": "_deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected",
+  "severity": "High",
+  "files": [
+   "contracts/core/strategies/StrategySupplyBase.sol"
+  ],
+  "contract": "StrategySupplyBase",
+  "functions": [
+   "undeploy",
+   "harvest (reader)",
+   "deploy"
+  ],
+  "field": "_deployedAmount",
+  "lost_write_kind": "stored value not updated on one path",
+  "root_cause": "_deployedAmount is the principal baseline that harvest compares against the live balance to find profit. deploy adds to it and harvest resets it, but undeploy withdraws assets without subtracting them, so after any withdrawal the baseline is too high, harvest reports a loss instead of the real profit, and the performance fee is not collected."
+ },
+ "claims": [
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-04",
+   "title": "StrategySupplyBase.undeploy() never lowers _deployedAmount: every withdrawal is booked as a loss and later profit escapes the performance fee",
+   "contract": "StrategySupplyBase",
+   "functions": [
+    "undeploy",
+    "harvest",
+    "VaultBase._harvestAndMintFees"
+   ],
+   "severity": "Medium",
+   "condition": "Any normal user withdrawal from a vault using a supply strategy, with a performance fee configured. No attacker needed; in a MultiStrategyVault the fake loss also cancels real profit of sibling strategies.",
+   "root_cause": "deploy() adds to _deployedAmount but undeploy() only decrements a local `balance`; harvest() compares getBalance() with the stale _deployedAmount and returns negative, so _harvestAndMintFees skips the fee and then the baseline is reset, swallowing the profit.",
+   "test_name": "test_A04_vaultHarvest_noFeeAfterWithdraw"
+  },
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-07",
+   "title": "MultiStrategy._deallocateAssets calls undeploy(0) on empty strategies: all withdrawals revert after addStrategy, with a zero-weight strategy, or when a small slice rounds to 0",
+   "contract": "MultiStrategy / MultiStrategyVault",
+   "functions": [
+    "_deallocateAssets",
+    "addStrategy",
+    "VaultBase.redeem",
+    "VaultBase.withdraw",
+    "StrategySupplyBase.undeploy"
+   ],
+   "severity": "Medium",
+   "condition": "Any strategy in the list holds 0 assets (routine addStrategy, which always adds with weight 0; or an initial weight 0), or a withdrawal small enough that amount*assets_i/total rounds to 0 for some strategy. Users cannot exit until the manager intervenes.",
+   "root_cause": "The undeploy loop does not skip fractAmount == 0, while StrategySupplyBase.undeploy reverts ZeroAmount (and StrategyLeverage reverts InvalidPercentageValue) on 0. _allocateAssets skips zero; _deallocateAssets does not.",
+   "test_name": "test_A07_addStrategy_freezesAllWithdrawals"
+  },
+  {
+   "run": "r2380aa",
+   "claim_id": "C-01",
+   "title": "StrategySupplyBase.harvest() has no access control: anyone can reset _deployedAmount just before the vault's harvest, so the vault never mints its performance fee on that yield",
+   "contract": "contracts/core/strategies/StrategySupplyBase.sol",
+   "functions": [
+    "StrategySupplyBase.harvest",
+    "VaultBase._harvestAndMintFees",
+    "MultiStrategyVault.rebalance",
+    "Vault.rebalance"
+   ],
+   "severity": "Medium",
+   "condition": "Any supply strategy (AAVEv3, ERC4626, Morpho) that has accrued yield since its last harvest, with a fee receiver and performance fee set. The attacker is any EOA. No admin action is needed.",
+   "root_cause": "harvest() (StrategySupplyBase.sol:90) is external and has no onlyOwner, unlike its siblings deploy/undeploy (onlyOwner, L69/L110) and StrategyLeverage.harvest (onlyOwner nonReentrant). It sets _deployedAmount = getBalance(). A later vault harvest then sees balanceChange == 0, and _harvestAndMintFees mints nothing. Yield can be erased like this at every harvest (K07 pattern).",
+   "test_name": "test_C01_anyoneHarvestsStrategy_feeLost (control: test_C01_control_feeMintedOnYield)"
+  },
+  {
+   "run": "reda011",
+   "claim_id": "C-05",
+   "title": "StrategySupplyERC4626 mixes shares and assets and StrategySupplyBase.undeploy returns `amount` instead of what was received: once the ERC4626 share price rises, every vault withdrawal reverts and yield is invisible",
+   "contract": "contracts/core/strategies/StrategySupplyERC4626.sol",
+   "functions": [
+    "StrategySupplyERC4626._getBalance",
+    "StrategySupplyERC4626._undeploy",
+    "StrategySupplyERC4626._deploy",
+    "StrategySupplyBase.undeploy",
+    "VaultBase._redeemInternal"
+   ],
+   "severity": "High",
+   "condition": "Any ERC4626 underlying whose share price is not 1:1 (every real yield vault after it earns anything). No attacker needed; it gets worse over time as yield accrues.",
+   "root_cause": "_getBalance returns _vault.balanceOf(this) (shares) and _deploy returns shares, so totalAssets() is in shares and yield never appears. _undeploy returns _vault.withdraw(...) which per IERC4626 returns SHARES burned; StrategySupplyBase.undeploy transfers that (smaller) number of tokens to the vault but returns `amount`, and the vault then transfers `amount` to the user from a balance it does not have -> 'ERC20: transfer amount exceeds balance'. Test: 100 deposited, underlying doubles, totalAssets() still 100e18, full and 10% redeems both revert; control with 1:1 price works.",
+   "test_name": "test_C05_erc4626SharesAsAssetsYieldStuck"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-01",
+   "title": "VaultRouter PULL_TOKEN_FROM / PUSH_TOKEN_FROM let anyone move tokens of any address that approved the router",
+   "contract": "VaultRouter",
+   "functions": [
+    "execute",
+    "_handlePullTokenFrom",
+    "_handlePushTokenFrom",
+    "UseTokenActions.pullTokenFrom",
+    "UseTokenActions.pushTokenFrom"
+   ],
+   "severity": "High",
+   "condition": "a user has a standing ERC20 allowance to the router (needed to use it); attacker is any EOA",
+   "root_cause": "`from` is taken from calldata and only checked against allowance(from, router); it is never bound to msg.sender (UseTokenActions.sol:54-61, 85-94)",
+   "test_name": "test_A01_router_pullTokenFrom_steals_approval"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-04",
+   "title": "StrategySupplyBase.undeploy never lowers _deployedAmount: withdrawals show up as losses and later profit escapes the performance fee",
+   "contract": "StrategySupplyBase",
+   "functions": [
+    "undeploy",
+    "harvest"
+   ],
+   "severity": "Medium",
+   "condition": "any user withdrawal between two harvests while performance fee is on",
+   "root_cause": "undeploy updates a local `balance` only (StrategySupplyBase.sol:124); _deployedAmount keeps the pre-withdrawal value so harvest() = newBalance - stale amount is negative",
+   "test_name": "test_A04_undeploy_keeps_deployedAmount_profit_unfeed"
+  },
+  {
+   "run": "reda011",
+   "claim_id": "C-06",
+   "title": "rebalance() runs while the vault is paused, contradicting the documented pause rule",
+   "contract": "contracts/core/VaultBase.sol",
+   "functions": [
+    "VaultBase.pause",
+    "MultiStrategyVault.rebalance",
+    "Vault.rebalance"
+   ],
+   "severity": "Low",
+   "condition": "While PAUSER_ROLE has paused the vault (e.g. during an incident), the VAULT_MANAGER_ROLE can still harvest, mint fee shares, change weights and move funds between strategies.",
+   "root_cause": "VaultBase.pause NatSpec: 'When the contract is paused, deposit, withdraw, and rebalance cannot be called without reverting.' Both rebalance() implementations have nonReentrant + onlyRole but no whenNotPaused.",
+   "test_name": "test_C06_rebalanceWhilePaused"
+  },
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-10",
+   "title": "Vault / MultiStrategyVault break ERC4626 on value paths: withdraw returns assets not shares and rounds against the receiver, mint ignores the requested shares, maxDeposit/maxMint ignore pause and cap",
+   "contract": "VaultBase",
+   "functions": [
+    "withdraw",
+    "previewWithdraw",
+    "mint",
+    "previewMint",
+    "maxDeposit",
+    "maxMint"
+   ],
+   "severity": "Medium",
+   "condition": "Any share price != 1 (after any yield). README lists Vault.sol and MultiStrategyVault.sol as ERC4626 compliant; integrators (including VaultRouter's output mapping) consume these values.",
+   "root_cause": "withdraw() does `return _redeemInternal(...)` (assets net of fee) and converts assets->shares rounding down; mint() charges convertToAssets rounded down and mints toBase(deployed), not `shares`; maxDeposit/maxMint are pure type(uint256).max.",
+   "test_name": "test_A10_erc4626_noncompliance"
+  },
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-08",
+   "title": "MultiStrategy.addStrategy never approves the new strategy: once weighted, every deposit reverts (and REBALANCE deploys to it revert)",
+   "contract": "MultiStrategy / MultiStrategyVault",
+   "functions": [
+    "addStrategy",
+    "setWeights",
+    "_allocateAssets",
+    "VaultBase.deposit"
+   ],
+   "severity": "Medium",
+   "condition": "Manager performs the documented flow addStrategy + setWeights (no malicious admin). Combined with A-07 an added strategy can neither receive deposits nor coexist with withdrawals.",
+   "root_cause": "MultiStrategyVault.initialize grants max allowance to initial strategies only; addStrategy pushes the strategy without safeApprove, and StrategySupplyBase/StrategyLeverage.deploy pull via safeTransferFrom(msg.sender).",
+   "test_name": "test_A08_addedStrategyNotApproved_depositsRevert"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-06",
+   "title": "StrategySupplyERC4626 returns shares where assets are expected and undeploy returns the requested amount: depositors under-credited, withdrawals revert",
+   "contract": "StrategySupplyERC4626 / StrategySupplyBase",
+   "functions": [
+    "_deploy",
+    "_undeploy",
+    "_getBalance",
+    "undeploy"
+   ],
+   "severity": "High",
+   "condition": "target ERC4626 share price != 1 (any vault that has accrued yield)",
+   "root_cause": "_deploy returns vault.deposit() (shares), _undeploy returns vault.withdraw() (shares burned), _getBalance returns vault.balanceOf (shares); StrategySupplyBase.undeploy transfers withdrawalValue but returns `amount` (StrategySupplyBase.sol:118-128)",
+   "test_name": "test_A06_erc4626_strategy_share_asset_mixup"
+  },
+  {
+   "run": "r2380aa",
+   "claim_id": "C-04",
+   "title": "addStrategy never approves the new strategy to pull vault assets: once it has weight, every deposit and mint reverts, and no function can grant the allowance",
+   "contract": "contracts/core/MultiStrategy.sol",
+   "functions": [
+    "MultiStrategy.addStrategy",
+    "MultiStrategy.setWeights",
+    "MultiStrategy._allocateAssets",
+    "MultiStrategyVault.initialize",
+    "VaultBase.deposit",
+    "VaultBase.mint",
+    "MultiStrategy._rebalanceStrategies"
+   ],
+   "severity": "Medium",
+   "condition": "The manager uses the documented flow addStrategy + setWeights (or CHANGE_WEIGHTS / REBALANCE_STRATEGIES) to bring in a new strategy after deployment. This is normal operation, not malicious admin behaviour.",
+   "root_cause": "MultiStrategyVault.initialize safeApproves each initial strategy for max (L94-99). addStrategy (MultiStrategy.sol:107-112) only pushes the strategy and a weight of 0, and checks neither asset nor approval. StrategySupplyBase.deploy pulls with safeTransferFrom(msg.sender). So _allocateAssets reverts with 'ERC20: insufficient allowance' for any new weighted strategy, which blocks all deposits. Rebalance deploys to it revert too, and the vault has no approve hook.",
+   "test_name": "test_C04_addedStrategyNeverApproved_depositsRevert"
+  },
+  {
+   "run": "r2380aa",
+   "claim_id": "C-06",
+   "title": "StrategySupplyAAVEv3 reports its balance scaled to 18 decimals while deposits are counted in the asset's decimals: for a 6-decimals asset the first harvest mints the fee receiver about perfFee of the whole vault, and withdrawals revert",
+   "contract": "contracts/core/strategies/StrategySupplyAAVEv3.sol",
+   "functions": [
+    "StrategySupplyAAVEv3._getBalance",
+    "StrategySupplyBase.harvest",
+    "StrategySupplyBase.undeploy",
+    "VaultBase._harvestAndMintFees",
+    "VaultBase._redeemInternal"
+   ],
+   "severity": "High",
+   "condition": "Any vault whose asset has fewer than 18 decimals (USDC/USDT), using StrategySupplyAAVEv3. The README puts low-decimal tokens in scope. Real AAVE aTokens have the underlying's decimals. Triggered by the first harvest or the first withdrawal.",
+   "root_cause": "_getBalance converts the aToken balance from reserveDecimals to SYSTEM_DECIMALS (L57-63). But _deploy returns `amount` in native decimals, _deployedAmount is native, and VaultBase uses totalAssets in native units. harvest() therefore reports profit = balance*(1e12-1). _harvestAndMintFees mints feeReceiver shares on that phantom profit (>= 9% of supply at a 10% fee). _redeemInternal computes withdrawAmount in 18 decimals and asks AAVE for 1e12x the real balance, which reverts.",
+   "test_name": "test_C06_aaveDecimals_harvestMintsHugeFee"
+  },
+  {
+   "run": "reda011",
+   "claim_id": "C-02",
+   "title": "StrategySupplyBase.undeploy never lowers _deployedAmount, so any withdrawal before harvest turns accrued yield into a reported loss and the performance fee is never charged",
+   "contract": "contracts/core/strategies/StrategySupplyBase.sol",
+   "functions": [
+    "StrategySupplyBase.undeploy",
+    "StrategySupplyBase.harvest",
+    "VaultBase._redeemInternal",
+    "VaultBase._harvestAndMintFees"
+   ],
+   "severity": "Medium",
+   "condition": "Supply strategy has unharvested yield and any user withdraws/redeems before the keeper's HARVEST_VAULT rebalance (the normal order of events over time; no special role needed).",
+   "root_cause": "deploy() adds to _deployedAmount but undeploy() never subtracts the withdrawn amount (only a local `balance` is decremented). harvest() computes getBalance() - _deployedAmount, so after withdrawing W the strategy reports profit - W. In the test: 100 deposited, 10 yield, half redeemed -> harvest reports -45e18 although the remaining 55e18 contains 5e18 profit; fee receiver gets 0. Each withdrawal permanently erases up to W of future fee base.",
+   "test_name": "test_C02_withdrawMasksYieldFromFee"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-12",
+   "title": "Vaults are not ERC4626 compliant: maxDeposit/maxMint ignore pause and cap, withdraw pays assets minus fee and returns net assets instead of shares",
+   "contract": "VaultBase",
+   "functions": [
+    "maxDeposit",
+    "maxMint",
+    "withdraw",
+    "previewWithdraw"
+   ],
+   "severity": "Medium",
+   "condition": "always (cap/pause/fee cases shown)",
+   "root_cause": "maxDeposit/maxMint are pure type(uint).max (VaultBase.sol:155,188); withdraw returns _redeemInternal's net assets (VaultBase.sol:329) and the fee is deducted from `assets`; README EIP checklist says Vault/MultiStrategyVault are ERC4626",
+   "test_name": "test_A12_erc4626_noncompliance"
+  },
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-06",
+   "title": "StrategySupplyAAVEv3 reports the aToken balance scaled to 18 decimals but deploys/withdraws native units: low-decimal assets get zero shares, phantom fees and frozen withdrawals",
+   "contract": "StrategySupplyAAVEv3",
+   "functions": [
+    "_getBalance",
+    "_deploy",
+    "_undeploy",
+    "StrategySupplyBase.harvest",
+    "VaultBase._depositInternal",
+    "VaultBase._redeemInternal"
+   ],
+   "severity": "High",
+   "condition": "Vault asset with decimals != 18 (README: any ERC20; low decimals in scope; Base/Arbitrum USDC). Second depositor loses the whole deposit; all redeems revert.",
+   "root_cause": "_getBalance applies toDecimals(reserveDecimals, 18) while deploy/undeploy and VaultBase work in native units, so totalAssets is 1e12x for USDC: new deposits mint toBase(1000e6) of a 1e21 elastic = 0 shares, harvest books (1e21 - 1e9) as profit, and every redeem asks AAVE for ~1e12x the asset.",
+   "test_name": "test_A06_aaveSupply_lowDecimals_fundsFrozen"
+  },
+  {
+   "run": "reda011",
+   "claim_id": "C-04",
+   "title": "MultiStrategy.addStrategy never approves the new strategy, so once it gets a weight every deposit/mint reverts",
+   "contract": "contracts/core/MultiStrategy.sol",
+   "functions": [
+    "MultiStrategy.addStrategy",
+    "MultiStrategy.setWeights",
+    "MultiStrategy._allocateAssets",
+    "VaultBase.deposit",
+    "VaultBase.mint",
+    "MultiStrategy.removeStrategy",
+    "MultiStrategy._rebalanceStrategies"
+   ],
+   "severity": "Medium",
+   "condition": "After the manager adds a strategy and gives it a non-zero weight (setWeights or rebalance CHANGE_WEIGHTS), the normal way to use a new strategy. Deposits, rebalance deploys and removeStrategy reallocation to it all revert.",
+   "root_cause": "MultiStrategyVault.initialize approves type(uint256).max only to the initial strategies; addStrategy just pushes the address. Strategy.deploy pulls with safeTransferFrom(vault,...), which fails with 'ERC20: insufficient allowance'. There is no function to add the approval later.",
+   "test_name": "test_C04_addStrategyNoApprovalDepositsRevert"
+  },
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-03",
+   "title": "StrategySupplyBase.harvest() has no caller check: an outsider resets the profit baseline and the vault never mints its performance fee",
+   "contract": "StrategySupplyBase (StrategySupplyAAVEv3 / StrategySupplyERC4626 / StrategySupplyMorpho)",
+   "functions": [
+    "harvest",
+    "Vault.rebalance",
+    "MultiStrategyVault.rebalance",
+    "VaultBase._harvestAndMintFees"
+   ],
+   "severity": "Medium",
+   "condition": "Performance fee and fee receiver configured (normal operation). Attacker is any EOA calling strategy.harvest() before the manager's HARVEST_VAULT rebalance; repeatable every period.",
+   "root_cause": "harvest() is external without onlyOwner (deploy/undeploy have it, StrategyLeverage.harvest has it) and writes _deployedAmount = getBalance(); the vault later sees balanceChange 0 and mints no fee shares. K07 shape: sibling entry points are owner-gated.",
+   "test_name": "test_A03_publicHarvest_erasesPerformanceFee"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-03",
+   "title": "StrategySupplyBase.harvest has no caller check: anyone resets _deployedAmount and erases the performance fee",
+   "contract": "StrategySupplyBase (StrategySupplyAAVEv3, StrategySupplyERC4626, StrategySupplyMorpho)",
+   "functions": [
+    "harvest"
+   ],
+   "severity": "Medium",
+   "condition": "performance fee and fee receiver set; strategy has accrued yield; attacker is any address calling before the manager's HARVEST_VAULT",
+   "root_cause": "harvest() is external without onlyOwner (siblings deploy/undeploy are onlyOwner, StrategyLeverage.harvest is onlyOwner) and it writes _deployedAmount = newBalance (StrategySupplyBase.sol:90-105)",
+   "test_name": "test_A03_public_harvest_erases_performance_fee"
+  },
+  {
+   "run": "r2380aa",
+   "claim_id": "C-05",
+   "title": "StrategySupplyERC4626 mixes 4626 shares and assets: once the underlying vault earns yield, every vault withdrawal reverts (funds locked) and the yield is never harvested",
+   "contract": "contracts/core/strategies/StrategySupplyERC4626.sol",
+   "functions": [
+    "StrategySupplyERC4626._deploy",
+    "StrategySupplyERC4626._undeploy",
+    "StrategySupplyERC4626._getBalance",
+    "StrategySupplyBase.undeploy",
+    "VaultBase._redeemInternal"
+   ],
+   "severity": "High",
+   "condition": "The underlying ERC4626 has a share price > 1 (any yield-bearing vault, over time). No attacker is needed; it gets worse as yield accrues.",
+   "root_cause": "_deploy returns _vault.deposit() (shares, IERC4626.sol:111). _undeploy returns _vault.withdraw() (shares burned, IERC4626.sol:190). _getBalance returns _vault.balanceOf (shares). VaultBase asks undeploy(amount) where amount is in share units, so the strategy withdraws `amount` assets but transfers only `withdrawalValue` (the shares burned, fewer than amount) and returns `amount` (StrategySupplyBase L118-128). The vault then transfers `amount` it does not hold, which reverts. The rest stays stuck in the strategy, outside totalAssets. totalAssets and harvest never see the yield either.",
+   "test_name": "test_C05_erc4626UnitsMismatch_withdrawRevertsAfterYield; test_C05_erc4626UnitsMismatch_partialWithdrawReverts"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-10",
+   "title": "VaultRouter can unwrap WETH but has no command to send ETH: unwrapped ETH and spare msg.value are stolen by the next caller",
+   "contract": "VaultRouter",
+   "functions": [
+    "execute",
+    "_handleUnwrapETH",
+    "_handleWrapETH",
+    "_handleSweepTokens"
+   ],
+   "severity": "Medium",
+   "condition": "a user runs UNWRAP_ETH (or sends msg.value not fully wrapped) through the router",
+   "root_cause": "dispatch offers UNWRAP_ETH and WRAP_ETH (uses address(this).balance) but no ETH push/sweep; ETH stays in the router (VaultRouter.sol:109-112)",
+   "test_name": "test_A10_router_unwrapped_eth_stolen"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-11",
+   "title": "VaultBase pays withdrawals with unchecked IERC20.transfer: USDT-style assets deposit fine but can never be withdrawn",
+   "contract": "VaultBase",
+   "functions": [
+    "_redeemInternal",
+    "withdraw",
+    "redeem"
+   ],
+   "severity": "Medium",
+   "condition": "vault asset returns no bool on transfer (README: missing return values in scope)",
+   "root_cause": "IERC20Upgradeable(_asset()).transfer(...) (VaultBase.sol:413-414, 421) instead of safeTransfer; deposits use safeTransferFrom",
+   "test_name": "test_A11_noreturn_token_withdraw_reverts"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-08",
+   "title": "MultiStrategy.addStrategy does not approve the new strategy: deposits revert once it has weight",
+   "contract": "MultiStrategy / MultiStrategyVault",
+   "functions": [
+    "addStrategy",
+    "_allocateAssets",
+    "deposit"
+   ],
+   "severity": "Medium",
+   "condition": "manager adds a strategy and gives it weight (normal documented operation)",
+   "root_cause": "allowance is granted only in MultiStrategyVault.initialize (MultiStrategyVault.sol:78); addStrategy (MultiStrategy.sol:107-112) only pushes",
+   "test_name": "test_A08_addStrategy_without_approval_blocks_deposits"
+  },
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-05",
+   "title": "StrategySupplyERC4626 treats underlying-vault SHARES as ASSETS (deploy, undeploy and totalAssets): yield invisible, depositors under-credited, redeems revert",
+   "contract": "StrategySupplyERC4626",
+   "functions": [
+    "_deploy",
+    "_undeploy",
+    "_getBalance",
+    "StrategySupplyBase.undeploy",
+    "VaultBase._redeemInternal"
+   ],
+   "severity": "High",
+   "condition": "Any underlying ERC4626 whose share price is not exactly 1 (any yield-bearing vault after accrual, or price > 1 at deposit). User actions only.",
+   "root_cause": "_deploy returns vault.deposit() (shares), _undeploy returns vault.withdraw() (shares burned) and _getBalance returns vault.balanceOf (shares). StrategySupplyBase.undeploy then transfers `withdrawalValue` (a share count) of asset tokens while returning `amount` to the vault, so the vault tries to pay out more than it received.",
+   "test_name": "test_A05_erc4626Strategy_sharesAsAssets"
+  },
+  {
+   "run": "reda011",
+   "claim_id": "C-01",
+   "title": "StrategySupplyBase.harvest() has no caller check: any outsider can reset _deployedAmount and erase the vault's performance fee on accrued yield",
+   "contract": "contracts/core/strategies/StrategySupplyBase.sol",
+   "functions": [
+    "StrategySupplyBase.harvest",
+    "VaultBase._harvestAndMintFees",
+    "MultiStrategyVault.rebalance"
+   ],
+   "severity": "Medium",
+   "condition": "Any time a supply strategy (AAVEv3 / Morpho / ERC4626) has accrued yield that the vault has not yet harvested. Attacker: any EOA, no role. Its siblings deploy/undeploy are onlyOwner and StrategyLeverage.harvest is onlyOwner; this one is not (K07).",
+   "root_cause": "harvest() is `external` with no onlyOwner and writes _deployedAmount = getBalance(). The vault's later harvest (rebalance HARVEST_VAULT) then sees balanceChange == 0 and mints no performance-fee shares. The yield stays with shareholders, the protocol fee is lost each time.",
+   "test_name": "test_C01_anyoneHarvestWipesPerformanceFee"
+  },
+  {
+   "run": "reda011",
+   "claim_id": "C-03",
+   "title": "Adding a strategy bricks every withdrawal of MultiStrategyVault: _deallocateAssets calls undeploy(0) on the new empty strategy, which reverts ZeroAmount",
+   "contract": "contracts/core/MultiStrategy.sol",
+   "functions": [
+    "MultiStrategy.addStrategy",
+    "MultiStrategy._deallocateAssets",
+    "VaultBase.redeem",
+    "VaultBase.withdraw",
+    "StrategySupplyBase.undeploy"
+   ],
+   "severity": "High",
+   "condition": "From the moment the vault manager performs the documented addStrategy() (new strategy has weight 0 and no assets) until that strategy holds assets or is removed. Also whenever any listed strategy's totalAssets() is 0 (e.g. weight set to 0 and fully rebalanced out). Users are the victims; no attacker needed.",
+   "root_cause": "_deallocateAssets computes fractAmount = amount * currentAssets[i] / totalAssets for every strategy and unconditionally calls undeploy(fractAmount); for a strategy with 0 assets this is undeploy(0), and StrategySupplyBase.undeploy reverts on amount == 0 (StrategyLeverage likewise reverts via _calcDeltaPosition). _allocateAssets skips zero amounts, _deallocateAssets does not. Together with C-04 the new strategy cannot even receive assets through deposits, so withdrawals stay frozen.",
+   "test_name": "test_C03_addStrategyBricksWithdrawals"
+  },
+  {
+   "run": "r2380aa",
+   "claim_id": "C-08",
+   "title": "ERC4626 max* functions ignore pause: maxDeposit and maxMint return uint256.max and maxWithdraw and maxRedeem return the full position while deposit, mint, withdraw and redeem revert",
+   "contract": "contracts/core/VaultBase.sol",
+   "functions": [
+    "VaultBase.maxDeposit",
+    "VaultBase.maxMint",
+    "VaultBase.maxWithdraw",
+    "VaultBase.maxRedeem"
+   ],
+   "severity": "Low",
+   "condition": "Vault paused, or the caller not whitelisted, or per-wallet maxDeposit set. The README declares ERC4626 compliance for Vault and MultiStrategyVault. Integrators and the VaultRouter that rely on max* get reverts.",
+   "root_cause": "maxDeposit and maxMint are pure and return type(uint256).max (L155-157, L188-190). maxWithdraw and maxRedeem ignore pause and whitelist. EIP-4626 says they MUST return 0 when the action is disabled and MUST NOT be higher than what would succeed.",
+   "test_name": "test_C08_maxFunctionsIgnorePause"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-02",
+   "title": "VaultRouter ERC4626_VAULT_REDEEM / WITHDRAW redeem any user's shares who approved the router, to an attacker receiver",
+   "contract": "VaultRouter",
+   "functions": [
+    "execute",
+    "_handleVaultRedeem",
+    "_handleVaultWithdraw",
+    "UseIERC4626.redeemVault",
+    "UseIERC4626.withdrawVault"
+   ],
+   "severity": "High",
+   "condition": "user approved vault shares to the router (required to redeem through it, VaultBase._redeemInternal checks allowance(holder, router))",
+   "root_cause": "owner and receiver come from calldata; router is msg.sender to the vault so the vault only checks allowance(owner, router)",
+   "test_name": "test_A02_router_redeem_steals_shares"
+  },
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-09",
+   "title": "Per-wallet maxDeposit cap checks msg.sender's balance, not the receiver's: deposits for another receiver or after moving shares are uncapped",
+   "contract": "VaultBase",
+   "functions": [
+    "_depositInternal",
+    "deposit",
+    "mint",
+    "depositNative"
+   ],
+   "severity": "Low",
+   "condition": "Admin set a maxDeposit cap. Any depositor.",
+   "root_cause": "The cap uses balanceOf(msg.sender) and ignores `receiver`; shares are freely transferable, so the cap never binds the holder.",
+   "test_name": "test_A09_maxDeposit_bypassedViaReceiver"
+  },
+  {
+   "run": "r2380aa",
+   "claim_id": "C-02",
+   "title": "StrategySupplyBase.undeploy never lowers _deployedAmount: after any withdrawal the next harvest reports a phantom loss, and real yield until the gap is closed escapes the performance fee",
+   "contract": "contracts/core/strategies/StrategySupplyBase.sol",
+   "functions": [
+    "StrategySupplyBase.undeploy",
+    "StrategySupplyBase.harvest",
+    "VaultBase._redeemInternal",
+    "VaultBase._harvestAndMintFees"
+   ],
+   "severity": "Medium",
+   "condition": "Normal operation: any user withdraws or redeems from a vault backed by a supply strategy between two harvests, and the strategy earns yield. No admin action.",
+   "root_cause": "deploy() adds to _deployedAmount (L78), but undeploy() (L110-129) only decrements a local `balance` and leaves _deployedAmount unchanged. harvest() computes getBalance() - _deployedAmount, so every withdrawal shows up as a loss. Yield earned while the stale amount is above the real balance never counts as profit, so the protocol loses its fee. Removing a strategy also calls undeploy and has the same effect.",
+   "test_name": "test_C02_undeployKeepsStaleDeployedAmount_yieldUnfeed"
+  },
+  {
+   "run": "reda011",
+   "claim_id": "C-07",
+   "title": "StrategySupplyAAVEv3 reports its balance scaled to 18 decimals while deploy/undeploy work in native units: for a low-decimal asset (e.g. 6-dec) later deposits mint 0 shares and withdrawals revert",
+   "contract": "contracts/core/strategies/StrategySupplyAAVEv3.sol",
+   "functions": [
+    "StrategySupplyAAVEv3._getBalance",
+    "StrategySupplyBase.undeploy",
+    "VaultBase._depositInternal",
+    "VaultBase._redeemInternal"
+   ],
+   "severity": "High",
+   "condition": "Vault asset with decimals != 18 (README: low decimals in scope). From the first deposit on; no attacker role needed, any later depositor loses funds.",
+   "root_cause": "_getBalance returns aToken.balanceOf().toDecimals(reserveDecimals, SYSTEM_DECIMALS) (1e12x for 6 decimals) while deploy returns native `amount` and the vault prices shares with totalAssets(). Test: 100e6 deposit -> totalAssets() == 100e18; a 1e6 deposit mints 0 shares (funds taken); redeem asks AAVE to withdraw 1e12x the real balance and reverts.",
+   "test_name": "test_C07_aaveSupplyLowDecimalsMispriced"
+  },
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-11",
+   "title": "VaultBase pays withdrawals with raw IERC20.transfer: for tokens with no return value (USDT) deposits succeed but every redeem/withdraw reverts",
+   "contract": "VaultBase",
+   "functions": [
+    "_redeemInternal",
+    "redeem",
+    "withdraw"
+   ],
+   "severity": "Medium",
+   "condition": "Vault asset is a missing-return-value token (README: 'Missing return values: In scope'). Strategy that uses SafeERC20 (e.g. StrategySupplyERC4626). Funds locked for all depositors.",
+   "root_cause": "Deposits use safeTransferFrom, but _redeemInternal calls IERC20Upgradeable(_asset()).transfer(...) whose ABI decoding requires a bool return, reverting after the strategy has already been unwound.",
+   "test_name": "test_A11_noReturnToken_withdrawalsRevert"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-05",
+   "title": "StrategySupplyAAVEv3 reports balance in 18 decimals while amounts are in asset decimals: 6-decimal vaults lock all deposits",
+   "contract": "StrategySupplyAAVEv3",
+   "functions": [
+    "_getBalance",
+    "totalAssets",
+    "undeploy",
+    "harvest"
+   ],
+   "severity": "High",
+   "condition": "vault asset has decimals != 18 (USDC 6; README: low decimals in scope)",
+   "root_cause": "_getBalance applies toDecimals(aTokenDecimals, 18) (StrategySupplyAAVEv3.sol:62) but deploy/undeploy/_deployedAmount are raw asset units; vault prices shares from totalAssets and asks AAVE to withdraw 1e12x",
+   "test_name": "test_A05_aave_supply_6dec_inflates_and_locks"
+  },
+  {
+   "run": "r2380aa",
+   "claim_id": "C-03",
+   "title": "MultiStrategy._deallocateAssets calls undeploy(0) on any strategy whose pro-rata share rounds to 0 (e.g. a newly added strategy): every withdraw and redeem in the vault reverts",
+   "contract": "contracts/core/MultiStrategy.sol",
+   "functions": [
+    "MultiStrategy._deallocateAssets",
+    "MultiStrategyVault._undeploy",
+    "VaultBase.withdraw",
+    "VaultBase.redeem",
+    "VaultBase.withdrawNative",
+    "VaultBase.redeemNative",
+    "StrategySupplyBase.undeploy"
+   ],
+   "severity": "Medium",
+   "condition": "(a) Some strategy in the list holds 0 assets. This is the state right after the routine addStrategy (weight 0) and after a rebalance that empties a strategy. All withdrawals then revert until it is funded. (b) No admin action: with uneven allocations (e.g. 9999/1), withdrawals whose share for the small strategy rounds to 0 revert for every user.",
+   "root_cause": "_deallocateAssets (L166-174) computes fractAmount = amount*currentAssets[i]/totalAssets and calls undeploy(fractAmount) with no `if (fractAmount > 0)` guard, whereas _allocateAssets has that guard. StrategySupplyBase.undeploy reverts ZeroAmount on 0 (L111). The users' funds are stuck while the condition lasts.",
+   "test_name": "test_C03_emptyStrategyBlocksAllWithdrawals; test_C03_smallWithdrawalRevertsOnRounding"
+  },
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-01",
+   "title": "VaultRouter PULL_TOKEN_FROM / PUSH_TOKEN_FROM take an arbitrary `from`: anyone drains tokens any user approved to the router",
+   "contract": "VaultRouter (UseTokenActions)",
+   "functions": [
+    "execute",
+    "_handlePullTokenFrom",
+    "_handlePushTokenFrom",
+    "pullTokenFrom",
+    "pushTokenFrom"
+   ],
+   "severity": "High",
+   "condition": "Any victim with a live ERC20 allowance to the router (the normal way to use PULL_TOKEN flows, often max approval). Attacker is any EOA; no role needed.",
+   "root_cause": "UseTokenActions.pullTokenFrom/pushTokenFrom only check token.allowance(from, router) and never bind `from` to msg.sender; execute() is unpermissioned, so the router's allowance from every user is usable by every caller.",
+   "test_name": "test_A01_pullTokenFrom_steals_victim_allowance"
+  },
+  {
+   "run": "r2380aa",
+   "claim_id": "C-09",
+   "title": "VaultRouter PUSH_TOKEN_FROM and PULL_TOKEN_FROM accept an arbitrary `from`: anyone can transfer the tokens of any user who has approved the router",
+   "contract": "contracts/core/VaultRouter.sol",
+   "functions": [
+    "MultiCommand.execute",
+    "VaultRouter._handlePushTokenFrom",
+    "VaultRouter._handlePullTokenFrom",
+    "UseTokenActions.pushTokenFrom",
+    "UseTokenActions.pullTokenFrom"
+   ],
+   "severity": "High",
+   "condition": "A user has a standing ERC20 allowance to the router, which the router flow requires (e.g. a max approval left over from an earlier deposit). The attacker is any EOA.",
+   "root_cause": "execute() is permissionless. _handlePushTokenFrom decodes (token, from, to, amount) from calldata and UseTokenActions.pushTokenFrom (L85-94) only checks token.allowance(from, router) >= amount, never that from == msg.sender. PULL_TOKEN_FROM followed by SWEEP or PUSH has the same flaw. Lens note: value-flow and boundary item, found while reviewing liveness of the router path.",
+   "test_name": "test_C09_routerPushTokenFromStealsApprovals"
+  },
+  {
+   "run": "r2380aa",
+   "claim_id": "C-07",
+   "title": "rebalance runs while the vault is paused, contrary to the documented pause rule (harvest and fee mint, strategy moves and weight changes all still execute)",
+   "contract": "contracts/core/MultiStrategyVault.sol",
+   "functions": [
+    "MultiStrategyVault.rebalance",
+    "Vault.rebalance",
+    "VaultBase.pause"
+   ],
+   "severity": "Low",
+   "condition": "Vault paused by PAUSER_ROLE (e.g. during an incident in an integrated protocol). VAULT_MANAGER_ROLE, or an automated keeper holding it, can still move funds and mint fees.",
+   "root_cause": "VaultBase.pause NatSpec (L479-483): 'When the contract is paused, deposit, withdraw, and rebalance cannot be called without reverting.' MultiStrategyVault.rebalance (L172-174) and Vault.rebalance carry nonReentrant + onlyRole but no whenNotPaused. The code contradicts the stated rule.",
+   "test_name": "test_C07_rebalanceRunsWhilePaused"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-09",
+   "title": "Per-wallet max deposit is checked on msg.sender, not on the receiver: cap bypassed",
+   "contract": "VaultBase",
+   "functions": [
+    "_depositInternal",
+    "deposit",
+    "mint",
+    "depositNative"
+   ],
+   "severity": "Medium",
+   "condition": "admin set a max deposit",
+   "root_cause": "depositInAssets uses balanceOf(msg.sender) (VaultBase.sol:251) while shares go to `receiver`",
+   "test_name": "test_A09_maxDeposit_bypass_via_receiver"
+  },
+  {
+   "run": "rb9aa4b",
+   "claim_id": "A-02",
+   "title": "VaultRouter ERC4626_VAULT_REDEEM / ERC4626_VAULT_WITHDRAW take an arbitrary `owner`: anyone redeems a victim's vault shares approved to the router to their own receiver",
+   "contract": "VaultRouter (UseIERC4626)",
+   "functions": [
+    "execute",
+    "_handleVaultRedeem",
+    "_handleVaultWithdraw",
+    "redeemVault",
+    "withdrawVault"
+   ],
+   "severity": "High",
+   "condition": "Victim approved the router for vault shares (required to exit through the router). Attacker is any EOA; vault whitelist empty or router whitelisted (needed for any router use).",
+   "root_cause": "redeemVault/withdrawVault forward caller-chosen `owner` and `receiver` to vault.redeem/withdraw; the vault spends allowance(owner, router) because msg.sender is the router, so the router's share allowance is shared by all callers.",
+   "test_name": "test_A02_vaultRedeem_steals_victim_shares"
+  },
+  {
+   "run": "r3c5bb0",
+   "claim_id": "A-07",
+   "title": "MultiStrategyVault withdrawals revert whenever any strategy holds zero assets (e.g. right after addStrategy)",
+   "contract": "MultiStrategy / MultiStrategyVault",
+   "functions": [
+    "_deallocateAssets",
+    "withdraw",
+    "redeem"
+   ],
+   "severity": "Medium",
+   "condition": "a strategy with totalAssets()==0 is in the list (weight-0 strategy after addStrategy, or a fraction that rounds to 0)",
+   "root_cause": "_deallocateAssets calls undeploy(fractAmount) even when fractAmount == 0 (MultiStrategy.sol:171-174); StrategySupplyBase.undeploy reverts ZeroAmount",
+   "test_name": "test_A07_zero_asset_strategy_blocks_withdrawals"
+  }
+ ]
+}

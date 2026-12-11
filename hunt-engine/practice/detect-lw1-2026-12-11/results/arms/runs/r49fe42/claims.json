@@ -1,0 +1,68 @@
+[
+  {
+    "id": "C-01",
+    "title": "Governor proposal threshold reads votes at block.number-1 as a timestamp: no proposal can ever be created, so BlackGovernor can never nudge tail emissions",
+    "contract": "L2Governor (contracts/governance/Governor.sol) via BlackGovernor",
+    "functions": ["L2Governor._proposal", "BlackGovernor.propose", "L2GovernorVotes._getVotes", "VotingEscrow.getsmNFTPastVotes"],
+    "severity": "Medium",
+    "condition": "Always on a real chain (block.number - 1 is far smaller than any lock creation timestamp, e.g. Avalanche ~4e7 vs ~1.7e9) and whenever the ve total supply is non-zero (threshold > 0). No privileged action needed.",
+    "root_cause": "Governor.sol:269 `getVotes(_msgSender(), block.number - 1) >= proposalThreshold()`; getVotes/_getVotes are timestamp-keyed (getsmNFTPastVotes(account, timestamp)), so the lookup lands in ~1971 and returns 0 while proposalThreshold() = getPastTotalSupply(block.timestamp)*2/1000 > 0. README invariant: 'The BlackGovernor can update the emission rate after it crosses the TAIL_START' cannot hold.",
+    "promise_id": "V03",
+    "test_file": "ai-tasks/review/C/test/C01_GovernorProposeBlockNumber.t.sol",
+    "test_name": "test_C01_proposeAlwaysRevertsForMajorityHolder",
+    "property_sketch": "/// claim C-01: for any account whose getVotes(account, block.timestamp-1) >= proposalThreshold(), propose([minter],[0],[nudge],d) does not revert with 'proposer votes below proposal threshold' (with block.number << block.timestamp, as on mainnet).",
+    "eligibility_note": "Not in the 4naly3er bot list as this root cause (GAS-1 only mentions _msgSender in Governor)."
+  },
+  {
+    "id": "C-02",
+    "title": "Governor `status` is never written: Minter.nudge always sees Pending and sets tailEmissionRate to 10000, ignoring Succeeded/Defeated votes",
+    "contract": "L2Governor (contracts/governance/Governor.sol) / MinterUpgradeable",
+    "functions": ["L2Governor.execute", "MinterUpgradeable.nudge", "MinterUpgradeable.update_period"],
+    "severity": "Medium",
+    "condition": "Whenever a nudge proposal is executed in the tail phase (weekly < TAIL_START). Independent of C-01 (the test only rolls block.number to get past C-01).",
+    "root_cause": "Governor.sol:53 declares `ProposalState public status` but no code assigns it; execute() (line 316) declares a local `ProposalState status = state(proposalId)` that shadows it. IBlackGovernor documents status() as 'Stores most recent voting result. Will be either Defeated, Succeeded or Expired'. MinterUpgradeable.nudge (line 141) branches on it, so it always falls to `tailEmissionRate = 10000` and marks the period as nudged.",
+    "promise_id": "V03",
+    "test_file": "ai-tasks/review/C/test/C02_GovernorStatusNeverSet.t.sol",
+    "test_name": "test_C02_succeededProposalDoesNotRaiseTailRate",
+    "property_sketch": "/// claim C-02: after execute() of a nudge proposal whose state() was Succeeded (resp. Defeated), minter.tailEmissionRate() == PROPOSAL_INCREASE (resp. PROPOSAL_DECREASE) and governor.status() equals that state."
+  },
+  {
+    "id": "C-03",
+    "title": "calculate_rebase subtracts burned smNFT balance a second time: ve rebase understated, and update_period (hence every GaugeManager.distribute*) reverts once smNFTBalance exceeds BLACK held outside the VotingEscrow",
+    "contract": "MinterUpgradeable",
+    "functions": ["MinterUpgradeable.calculate_rebase", "MinterUpgradeable.update_period", "GaugeManager.distribute", "GaugeManager.distributeAll"],
+    "severity": "Medium",
+    "condition": "(a) understatement: any time smNFTBalance > 0. (b) revert: once smNFTBalance > totalSupply - balanceOf(ve) (cumulative supermassive burns exceed circulating BLACK). Any holder can move the system toward (b) by converting own BLACK to a supermassive lock (each token lowers S-V-B by 2); no privileged action.",
+    "root_cause": "MinterUpgradeable.sol:124-135: smNFT tokens are burned in VotingEscrow (burn/burnFrom), so totalSupply already excludes them, yet circulating = (S + bonus) - (V + smNFTBalance + bonus) = S - V - B. blackSupply should include B. Underflow at line 132 when B > S - V; update_period is the first call of distribute/distributeAll/EpochController.performUpkeep, so emissions, rebases and gauge distribution all stop and nothing can lower smNFTBalance.",
+    "promise_id": "S02",
+    "test_file": "ai-tasks/review/C/test/C03_RebaseSmNFTDoubleCount.t.sol",
+    "test_name": "test_C03b_updatePeriodBricked",
+    "property_sketch": "/// claim C-03: for any state with minter.check()==true, minter.update_period() does not revert; and calculate_rebase(w) == w*(S-V)/(S+B+bonus)*(S-V)/(2*(S+B+bonus)) with S=totalSupply, V=balanceOf(ve), B=smNFTBalance (i.e. burned smNFT counted once). Second test: test_C03a_rebaseUnderstated."
+  },
+  {
+    "id": "C-04",
+    "title": "Anyone calling the public distribute at the epoch flip makes EpochController.performUpkeep revert, so GenesisPoolManager.checkAtEpochFlip (genesis launches) is skipped for that epoch, indefinitely if repeated",
+    "contract": "EpochController / GaugeManager / GenesisPoolManager",
+    "functions": ["EpochController.performUpkeep", "GaugeManager.distribute(address[])", "GaugeManager.distributeAll", "GenesisPoolManager.checkAtEpochFlip"],
+    "severity": "Medium",
+    "condition": "Any unprivileged account calls GaugeManager.distribute/distributeAll (all permissionless) after an epoch flip before the keeper. Holds while epochController is the EpochController (deployed design); recovery needs Governance to repoint epochController.",
+    "root_cause": "performUpkeep requires IMinter.check() (EpochController.sol:47-48), which turns false once minter.update_period ran; every public GaugeManager.distribute* calls update_period first (GaugeManager.sol:343/353/362). checkAtEpochFlip is restricted to msg.sender == epochController (GenesisPoolManager.sol:170), so the PRE_LISTING->PRE_LAUNCH and PRE_LAUNCH_DEPOSIT_DISABLED->launch transitions never run; pools in PRE_LAUNCH_DEPOSIT_DISABLED have no claim path (claimDeposits needs NOT_QUALIFIED), so depositor funds stay frozen while the griefer repeats it each epoch. README: 'If checkUpkeep returns true ... performUpkeep must be executed'.",
+    "promise_id": "G11",
+    "test_file": "ai-tasks/review/C/test/C04_EpochFlipGrief.t.sol",
+    "test_name": "test_C04_anyoneFrontRunsKeeper_genesisFlipSkipped",
+    "property_sketch": "/// claim C-04: in every epoch, after any sequence of public calls (gm.distribute*, gm.distributeAll), the genesis epoch-flip step (genesisManager.checkAtEpochFlip) can still be executed once by the keeper; ghost counter atFlipCalls increases by 1 per epoch."
+  },
+  {
+    "id": "C-05",
+    "title": "Bribe and fee rewards of AVM (auto-voting) locks are paid to the AutoVotingEscrow child contract and lost; claim_many does the same with expired AVM rebases",
+    "contract": "Bribe / RewardsDistributor",
+    "functions": ["Bribe.getReward", "GaugeManager.claimBribes", "RewardsDistributor.claim_many"],
+    "severity": "High",
+    "condition": "Lock enrolled in auto-voting (AutoVotingEscrowManager.enableAutoVoting). Bribe path: the original owner claims through GaugeManager.claimBribes (the path GaugeManager explicitly allows for AVM owners). claim_many path: any outsider, once the AVM lock has expired.",
+    "root_cause": "Bribes.sol:273-276 swaps the recipient only if ownerOf(tokenId) == avm, where avm = VotingEscrow.avm() = AutoVotingEscrowManager; AVM locks are owned by the per-batch AutoVotingEscrow children (AutoVotingEscrowManager.sol:84), so the reward goes to the child, which has no ERC20 withdrawal function. (The fallback call also targets originalOwner(), which the manager never sets.) RewardsDistributor.claim_many (line 237) pays ownerOf for expired locks without the avm.getOriginalOwner lookup that claim() has.",
+    "promise_id": "G08",
+    "test_file": "ai-tasks/review/C/test/C05_AVMBribeRecipient.t.sol",
+    "test_name": "test_C05_avmLockBribesSentToAutoVotingEscrow",
+    "property_sketch": "/// claim C-05: for any tokenId held by an AutoVotingEscrow, a successful bribe claim (gm.claimBribes) or rd.claim/claim_many increases the token balance of avmManager.getOriginalOwner(tokenId) by the claimed amount and never the balance of the AutoVotingEscrow child. Second test: test_C05b_claimManySendsExpiredAvmRebaseToChild."
+  }
+]

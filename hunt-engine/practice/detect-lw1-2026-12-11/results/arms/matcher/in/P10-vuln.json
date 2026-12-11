@@ -1,0 +1,391 @@
+{
+ "case": "P10-vuln",
+ "key_bug": {
+  "id": "P10",
+  "contest": "2023-08-dopex",
+  "finding_id": "M-07",
+  "title": "The owner of RPDX Decaying Bonds is not updated on token transfers",
+  "severity": "Medium",
+  "files": [
+   "contracts/decaying-bonds/RdpxDecayingBonds.sol"
+  ],
+  "contract": "RdpxDecayingBonds",
+  "functions": [
+   "mint",
+   "_beforeTokenTransfer (missing update)",
+   "bonds (public getter)"
+  ],
+  "field": "bonds[bondId].owner",
+  "lost_write_kind": "struct field written once, never kept in sync",
+  "root_cause": "Each bond NFT stores its owner in the bonds mapping at mint time, but the transfer hook never updates that field, and no other function writes it. After any transfer bonds[id].owner names the previous holder while ownerOf names the new one, so anything that trusts the stored owner acts on a stale value."
+ },
+ "claims": [
+  {
+   "run": "r80f7c8",
+   "claim_id": "C-06",
+   "title": "Price scale mismatch: the vendored RdpxEthOracle returns rDPX/ETH in 1e18, but the vault, LP and core use it as 1e8. Option purchase (and so bonding with putOptionsRequired) reverts, and every rDPX-priced amount is off by 1e10",
+   "contract": "contracts/perp-vault/PerpetualAtlanticVault.sol",
+   "functions": [
+    "getUnderlyingPrice()",
+    "purchase(uint256,address)",
+    "settle(uint256[])",
+    "RdpxV2Core.getRdpxPrice()",
+    "RdpxV2Core.calculateBondCost(uint256,uint256)",
+    "PerpetualAtlanticVaultLP.convertToShares(uint256)"
+   ],
+   "severity": "Medium",
+   "condition": "When the system is wired to the rDPX/ETH oracle shipped with the repo (lib/rdpx-eth-oracle/src/RdpxEthOracle.sol). The README lists only the dpxETH/ETH oracle as out of scope, not this one.",
+   "root_cause": "RdpxEthOracle.getRdpxPriceInEth (lib/rdpx-eth-oracle/src/RdpxEthOracle.sol:242-253) is documented as '@return price price of rDPX in ETH in 1e18 decimals' and returns consult(token0, 1e18). IPerpetualAtlanticVault.sol:21 and RdpxV2Core.sol:1234-1236 state 1e8, and the math divides by 1e8: requiredCollateral = amount*strike/1e8 (PerpetualAtlanticVault.sol:276), ethAmount in settle (335), LP rdpx valuation (PerpetualAtlanticVaultLP.sol:281), and rdpxRequired / extra rDPX in core (RdpxV2Core.sol:669-674, 1169-1173). With the real scale, one option needs 1.5e27 wei of collateral, so purchase reverts E3. That makes bond/bondWithDelegate revert while putOptionsRequired is true. If puts are switched off, rdpxRequired comes out 1e10 times too small.",
+   "test_name": "ReviewC_Oracle.test_C06_rdpxOracle1e18ScaleBreaksPurchase (control: test_C06_control_1e8PriceWorks)"
+  },
+  {
+   "run": "r80f7c8",
+   "claim_id": "C-05",
+   "title": "updateFundingDuration rewrites the epoch schedule backwards in time: changed mid-epoch, the current funding rate keeps dripping past the premium it was sized for, and updateFunding reverts, stopping LP deposit/redeem, purchase and settle",
+   "contract": "contracts/perp-vault/PerpetualAtlanticVault.sol",
+   "functions": [
+    "updateFundingDuration(uint256)",
+    "nextFundingPaymentTimestamp()",
+    "updateFunding()",
+    "updateFundingPaymentPointer()"
+   ],
+   "severity": "Medium",
+   "condition": "The admin calls the only setter, updateFundingDuration, while an epoch with fundingRates[ptr] > 0 is running (any time after the first purchase). This is a legitimate parameter change, not misuse; the contract has no epoch-boundary guard or migration path.",
+   "root_cause": "nextFundingPaymentTimestamp() = genesis + latestFundingPaymentPointer * fundingDuration (line 568), so a new duration also moves every past boundary and the current epoch's end. fundingRates[ptr] was set as premium / (oldEnd - start) (lines 594-614). If the duration goes up, the epoch end moves forward, the rate keeps paying for longer than the premium funds, and updateFunding's safeTransfer runs past the vault's WETH balance and reverts (test: 'ERC20: transfer amount exceeds balance'). LP deposit and redeem, purchase and settle all call updateFunding first, so they all revert. If the duration goes down, the unpaid rest of the epoch premium stays in the vault for good (seen item C-S01).",
+   "test_name": "ReviewC_Perp.test_C05_fundingDurationChangeMidEpochBricksVault (control: test_C05_control_noDurationChange)"
+  },
+  {
+   "run": "r3f8c32",
+   "claim_id": "A-07",
+   "title": "UniV2LiquidityAMO moves the core's tokens without calling core.sync(): the core's reserve book stays stale",
+   "contract": "UniV2LiquidityAMO",
+   "functions": [
+    "_sendTokensToRdpxV2Core",
+    "addLiquidity",
+    "removeLiquidity",
+    "swap"
+   ],
+   "severity": "Medium",
+   "condition": "Every UniV2 AMO operation (admin-run normal AMO management) until someone calls core.sync().",
+   "root_cause": "UniV2LiquidityAmo.sol:160-177 transfers tokens back to the core but, unlike UniV3LiquidityAMO._sendTokensToRdpxV2Core (UniV3LiquidityAmo.sol:361), never calls IRdpxV2Core.sync(). After addLiquidity the core reports 100 WETH in reserve while holding 82; later reserve debits (provideFunding, lowerDepeg, bond _stake) run against the wrong figure.",
+   "test_name": "test_A07_univ2AmoLeavesCoreReserveStale"
+  },
+  {
+   "run": "r1f0127",
+   "claim_id": "A-04",
+   "title": "Settling an option after calculateFunding for the epoch leaves fundingPaymentsAccountedFor > totalActiveOptions, so payFunding/provideFunding reverts (E6) for the rest of the epoch and LPs are not paid",
+   "contract": "PerpetualAtlanticVault",
+   "functions": [
+    "PerpetualAtlanticVault.settle",
+    "PerpetualAtlanticVault.payFunding",
+    "PerpetualAtlanticVault.calculateFunding",
+    "RdpxV2Core.provideFunding"
+   ],
+   "severity": "Medium",
+   "condition": "Normal operation, no malicious admin: in an epoch after the purchase epoch, calculateFunding (permissionless) has been run for a strike, and then the core settles any ITM option of that strike before provideFunding is called. calculateFunding cannot be rerun for that strike (E5), so the epoch's funding can never be paid; the LP loses that epoch's funding stream.",
+   "root_cause": "settle decrements optionsPerStrike and totalActiveOptions but not fundingPaymentsAccountedFor[latestFundingPaymentPointer] / fundingPaymentsAccountedForPerStrike, while payFunding requires totalActiveOptions == fundingPaymentsAccountedFor[pointer] exactly.",
+   "test_name": "test_A04_settleAfterCalculateFundingBlocksPayFunding"
+  },
+  {
+   "run": "r709d41",
+   "claim_id": "C-01",
+   "title": "Delegate withdraw() never lowers totalWethDelegated: anyone can inflate it for free, understating the WETH reserve and making sync() (and every bond while reLP is active) revert",
+   "contract": "RdpxV2Core",
+   "functions": [
+    "addToDelegate",
+    "withdraw",
+    "sync",
+    "bond",
+    "bondWithDelegate"
+   ],
+   "severity": "High",
+   "condition": "Always for the reserve understatement; DoS of sync() once the phantom total exceeds core's WETH balance, and of bond/bondWithDelegate while isReLPActive (ReLPContract.reLP ends with core.sync()). Attacker: any EOA with some WETH, capital fully returned.",
+   "root_cause": "RdpxV2Core.sol:975-990 withdraw() sets delegate.amount = activeCollateral and transfers the free WETH out but leaves totalWethDelegated (raised at :964) unchanged; sync() at :1002 computes balance - totalWethDelegated.",
+   "test_name": "test_C01_withdrawLeavesTotalWethDelegated_bricksSyncAndBond"
+  },
+  {
+   "run": "r80f7c8",
+   "claim_id": "C-04",
+   "title": "PerpetualAtlanticVaultLP.deposit prices shares before calling updateFunding: a deposit and redeem in the same block takes funding that existing LPs had already earned",
+   "contract": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol",
+   "functions": [
+    "deposit(uint256,address)",
+    "redeem(uint256,address,address)",
+    "PerpetualAtlanticVault.updateFunding()"
+   ],
+   "severity": "Medium",
+   "condition": "Any time some funding has accrued since the last updateFunding (i.e. fundingRates[epoch] > 0 and block.timestamp > lastUpdateTime). Attacker is any LP depositor with free WETH below totalAvailableCollateral.",
+   "root_cause": "deposit computes shares = previewDeposit(assets) at line 123 from the stale _totalCollateral, and only after that calls perpetualAtlanticVault.updateFunding() (line 125). That call pushes the accrued drip into _totalCollateral through addProceeds. The new shares are minted at the old, lower share price, so the depositor owns a pro-rata part of funding earned before they joined. redeem calls updateFunding first, so the attacker can leave in the same block. The test shows a 1.25 WETH profit on a 100 WETH round trip, taken from the existing LP. The control test, with updateFunding run first, shows no profit.",
+   "test_name": "ReviewC_Perp.test_C04_depositBeforeUpdateFundingStealsAccruedFunding (control: test_C04_control_noProfitWhenFundingUpdatedFirst)"
+  },
+  {
+   "run": "r3f8c32",
+   "claim_id": "A-01",
+   "title": "1 wei of WETH donated to PerpetualAtlanticVaultLP makes every option settle revert (strict equality in subtractLoss)",
+   "contract": "PerpetualAtlanticVaultLP",
+   "functions": [
+    "subtractLoss",
+    "PerpetualAtlanticVault.settle",
+    "RdpxV2Core.settle"
+   ],
+   "severity": "High",
+   "condition": "Always, while any option is open. Attacker role: anyone with 1 wei WETH. Re-donation after any admin workaround keeps it bricked.",
+   "root_cause": "subtractLoss requires collateral.balanceOf(LP) == _totalCollateral - loss (PerpetualAtlanticVaultLP.sol:200-203). Any unsolicited transfer makes the balance exceed the tracked total, so the equality never holds and settle() reverts; ITM puts cannot be exercised, the peg defence and LP loss accounting stop.",
+   "test_name": "test_A01_oneWeiDonationBricksSettle (control: test_A01_control_settleWorks)"
+  },
+  {
+   "run": "r3f8c32",
+   "claim_id": "A-04",
+   "title": "settle() after calculateFunding() in the same epoch makes payFunding/provideFunding revert for the rest of the epoch; live options go unpaid",
+   "contract": "PerpetualAtlanticVault",
+   "functions": [
+    "settle",
+    "calculateFunding",
+    "payFunding",
+    "RdpxV2Core.provideFunding"
+   ],
+   "severity": "Medium",
+   "condition": "Any epoch in which calculateFunding() has run before an option is settled. calculateFunding is permissionless, so anyone can call it at the start of the epoch; the admin's normal settle of ITM options then blocks that epoch's funding.",
+   "root_cause": "settle() (PerpetualAtlanticVault.sol:315-369) decrements totalActiveOptions and optionsPerStrike but not fundingPaymentsAccountedFor[latestFundingPaymentPointer] (or the per-strike figure). payFunding() requires totalActiveOptions == fundingPaymentsAccountedFor[pointer] (376-380), so it reverts with E6 until the epoch ends; the premium for still-open options in that epoch is never paid to LPs.",
+   "test_name": "test_A04_settleAfterCalculateFundingBlocksFunding (control: test_A04_control_provideFundingWorks)"
+  },
+  {
+   "run": "r1f0127",
+   "claim_id": "A-02",
+   "title": "RdpxV2Core.withdraw does not reduce totalWethDelegated: sync() then understates the WETH reserve and, once the stale total exceeds the balance, reverts",
+   "contract": "RdpxV2Core",
+   "functions": [
+    "RdpxV2Core.withdraw",
+    "RdpxV2Core.addToDelegate",
+    "RdpxV2Core.sync"
+   ],
+   "severity": "High",
+   "condition": "Always while not paused. Happens on every honest delegate withdrawal (no attacker needed: test_A02b); an unprivileged attacker can deliberately loop addToDelegate+withdraw with the same capital (gets 100% back each time, fee param only needs >=1%) to push totalWethDelegated above the core's WETH balance, after which sync() underflows. sync() is called by ReLPContract.reLP (inside bond/bondWithDelegate when isReLPActive) and by the AMOs after liquidity moves, so those paths revert too.",
+   "root_cause": "withdraw sets delegate.amount = activeCollateral and transfers amount-activeCollateral out, but never does totalWethDelegated -= amountWithdrawn. sync() computes WETH reserve = balanceOf(core) - totalWethDelegated, so withdrawn delegate WETH is subtracted a second time.",
+   "test_name": "test_A02_withdrawLeavesTotalWethDelegated"
+  },
+  {
+   "run": "r709d41",
+   "claim_id": "C-02",
+   "title": "Settling an option already counted for the current epoch (bought this epoch, or after calculateFunding) leaves fundingPaymentsAccountedFor > totalActiveOptions: payFunding for that epoch reverts forever and LPs lose the epoch's funding",
+   "contract": "PerpetualAtlanticVault",
+   "functions": [
+    "settle",
+    "payFunding",
+    "calculateFunding",
+    "purchase"
+   ],
+   "severity": "Medium",
+   "condition": "Admin settle() (normal operation when rDPX < strike) happens in an epoch before provideFunding() for that epoch. Either an option bought in the same epoch is settled (no third party needed), or anyone front-runs the settle with the permissionless calculateFunding(strike). Holds until the epoch ends; the epoch's funding is never paid.",
+   "root_cause": "settle() (PerpetualAtlanticVault.sol:337-338) lowers optionsPerStrike and totalActiveOptions but never fundingPaymentsAccountedFor[pointer] / fundingPaymentsAccountedForPerStrike[pointer][strike] that purchase (:303) and calculateFunding (:440) raised; payFunding (:376-379) requires strict equality, and calculateFunding can neither be redone (error 5) nor run (underflow at optionsPerStrike - accountedPerStrike) for that strike.",
+   "test_name": "test_C02_calculateThenSettle_blocksPayFundingForEpoch"
+  },
+  {
+   "run": "r3f8c32",
+   "claim_id": "A-06",
+   "title": "reLP swap floor multiplies WETH by the rDPX price instead of dividing: the WETH->rDPX swap inside every bond is unprotected",
+   "contract": "ReLPContract",
+   "functions": [
+    "reLP"
+   ],
+   "severity": "Medium",
+   "condition": "isReLPActive == true (reLP runs inside every public bond()/bondWithDelegate()); rDPX price below 1 ETH (0.2 WETH in the repo's own tests). Attacker role: any MEV searcher sandwiching a bond.",
+   "root_cause": "ReLPContract.sol:272-274 sets mintokenAAmount = (amountB/2) * tokenAPrice / 1e8 * (1 - slippage), i.e. WETH * (ETH per rDPX), but the swap outputs rDPX so the bound should be WETH * 1e8 / tokenAPrice. At 0.2 WETH/rDPX the floor is 25x too low; the addLiquidity that follows uses 0/0 minimums. Test: the swap returned 5% of fair value (0.028 vs 0.569 rDPX) and reLP completed.",
+   "test_name": "test_A06_reLPSwapFloorWrongDirection"
+  },
+  {
+   "run": "r709d41",
+   "claim_id": "C-04",
+   "title": "One wei of WETH sent to PerpetualAtlanticVaultLP permanently bricks settle(): subtractLoss requires balance == _totalCollateral - loss",
+   "contract": "PerpetualAtlanticVaultLP",
+   "functions": [
+    "subtractLoss",
+    "settle"
+   ],
+   "severity": "High",
+   "condition": "Always, after any direct transfer of collateral to the LP contract by anyone; no later deposit/redeem/funding call heals it (they move balance and books equally). Put options can never be exercised, so the peg backstop is gone.",
+   "root_cause": "PerpetualAtlanticVaultLP.sol:199-203 strict equality on collateral.balanceOf(this) against tracked _totalCollateral - loss.",
+   "test_name": "test_C04_oneWeiDonation_bricksSettleForever"
+  },
+  {
+   "run": "r3f8c32",
+   "claim_id": "A-05",
+   "title": "_curveSwap fallback minOut uses the inverse price: lowerDepeg/upperDepeg accept swaps ~17-18% below fair value",
+   "contract": "RdpxV2Core",
+   "functions": [
+    "_curveSwap",
+    "lowerDepeg",
+    "upperDepeg"
+   ],
+   "severity": "Medium",
+   "condition": "Admin calls lowerDepeg/upperDepeg with minOut = 0, the code's own fallback path that computes the slippage bound; an MEV searcher sandwiches the Curve swap.",
+   "root_cause": "RdpxV2Core.sol:545-549: for WETH->dpxETH the bound is amount * getDpxEthPrice() (dpxETH priced in ETH, <1 below peg) instead of amount * getEthPrice(); for dpxETH->WETH it uses getEthPrice() (<1 above peg) instead of getDpxEthPrice(). At dpxETH = 0.9 ETH the floor is 8.955 dpxETH for 10 WETH while fair value is ~11.1; the test swap returning 9.1 passes.",
+   "test_name": "test_A05_lowerDepegMinOutInverted; test_A05_upperDepegMinOutInverted"
+  },
+  {
+   "run": "r80f7c8",
+   "claim_id": "C-03",
+   "title": "settle() lowers totalActiveOptions but not fundingPaymentsAccountedFor[epoch]: payFunding / provideFunding then reverts E6 for the rest of the epoch, and the LPs lose that epoch's funding",
+   "contract": "contracts/perp-vault/PerpetualAtlanticVault.sol",
+   "functions": [
+    "settle(uint256[])",
+    "payFunding()",
+    "calculateFunding(uint256[])",
+    "RdpxV2Core.provideFunding()"
+   ],
+   "severity": "Medium",
+   "condition": "Normal operation, no misbehaviour: the core settles any option (ITM) after calculateFunding has accounted it for the current epoch (or after a purchase in the same epoch) and before provideFunding has been called for that epoch.",
+   "root_cause": "payFunding requires totalActiveOptions == fundingPaymentsAccountedFor[latestFundingPaymentPointer] (PerpetualAtlanticVault.sol:376-380). settle (337-338) lowers optionsPerStrike and totalActiveOptions but leaves fundingPaymentsAccountedFor and fundingPaymentsAccountedForPerStrike for the epoch as they were. calculateFunding cannot be run again for the strike (E5, line 415-418), and purchase raises both sides equally. So the equality cannot hold again until the epoch ends: provideFunding reverts, fundingRates[epoch] stays 0, and the remaining live options run the whole epoch without any premium reaching the LPs.",
+   "test_name": "ReviewC_Perp.test_C03_settleBetweenCalculateAndPayBricksFunding (control: test_C03_control_payFundingWorks)"
+  },
+  {
+   "run": "r80f7c8",
+   "claim_id": "C-01",
+   "title": "RdpxV2Core.withdraw never lowers totalWethDelegated: anyone can inflate it for free, sync() under-reports the WETH reserve and then reverts for good",
+   "contract": "contracts/core/RdpxV2Core.sol",
+   "functions": [
+    "withdraw(uint256)",
+    "addToDelegate(uint256,uint256)",
+    "sync()"
+   ],
+   "severity": "High",
+   "condition": "Always while RdpxV2Core is unpaused. Attacker is any address holding just over 0.01 WETH; the same WETH is reused every loop, so the attack costs only gas.",
+   "root_cause": "addToDelegate adds _amount to totalWethDelegated (RdpxV2Core.sol:964), but withdraw (975-990) only sets delegate.amount = activeCollateral and sends the unused WETH back, without subtracting it from totalWethDelegated. sync() (995-1008) computes the WETH reserve as balanceOf(core) - totalWethDelegated. Looping addToDelegate+withdraw makes totalWethDelegated grow without bound. First the WETH reserve is under-reported, then once the total is above the core's WETH balance, sync() underflows on every call. sync() is also called at the end of ReLPContract.reLP (ReLPContract.sol:306) and of UniV3LiquidityAMO._sendTokensToRdpxV2Core (UniV3LiquidityAmo.sol:361), so bond/bondWithDelegate while reLP is active and every UniV3 AMO liquidity, swap and fee path revert as well.",
+   "test_name": "ReviewC_Core.test_C01_recycledDelegationBricksSync (also test_C01_withdrawLeavesTotalWethDelegated)"
+  },
+  {
+   "run": "r3f8c32",
+   "claim_id": "A-08",
+   "title": "UniV2LiquidityAMO.addLiquidity bricks after the first call that does not use the full desired amounts (safeApprove non-zero to non-zero)",
+   "contract": "UniV2LiquidityAMO",
+   "functions": [
+    "addLiquidity"
+   ],
+   "severity": "Medium",
+   "condition": "Any addLiquidity where the router uses less than amountADesired or amountBDesired (the normal Uniswap V2 case unless amounts match the pool ratio exactly). No function resets the allowance.",
+   "root_cause": "UniV2LiquidityAmo.sol:198-205 calls OZ safeApprove(router, desired) before each add; the router consumes only the optimal amounts, leaving a residual allowance, and safeApprove reverts on non-zero to non-zero (SafeERC20.sol:49-52). All later addLiquidity calls revert.",
+   "test_name": "test_A08_univ2AmoAddLiquidityBricksAfterPartialUse"
+  },
+  {
+   "run": "r1f0127",
+   "claim_id": "A-01",
+   "title": "A 1-wei collateral donation to PerpetualAtlanticVaultLP makes every option settlement revert (strict equality in subtractLoss)",
+   "contract": "PerpetualAtlanticVaultLP",
+   "functions": [
+    "PerpetualAtlanticVaultLP.subtractLoss",
+    "PerpetualAtlanticVault.settle",
+    "RdpxV2Core.settle"
+   ],
+   "severity": "High",
+   "condition": "Always, while any put option is ITM. Attacker is any account holding 1 wei of the collateral token (WETH); no role needed. The donation is permanent (no skim), so settle stays blocked until an admin redeploys or changes the LP.",
+   "root_cause": "subtractLoss requires collateral.balanceOf(LP) == _totalCollateral - loss. Any unsolicited transfer makes balanceOf exceed internal _totalCollateral, so the equality can never hold again; settle (the only way the core exercises its puts and gets WETH back for rDPX) always reverts with 'Not enough collateral was sent out'. The sibling addProceeds/addRdpx correctly use >=.",
+   "test_name": "test_A01_donationBlocksSettle"
+  },
+  {
+   "run": "r1f0127",
+   "claim_id": "A-03",
+   "title": "PerpetualAtlanticVaultLP.deposit prices shares before updateFunding, so a depositor captures funding accrued before he joined",
+   "contract": "PerpetualAtlanticVaultLP",
+   "functions": [
+    "PerpetualAtlanticVaultLP.deposit",
+    "PerpetualAtlanticVaultLP.redeem",
+    "PerpetualAtlanticVault.updateFunding"
+   ],
+   "severity": "Medium",
+   "condition": "Whenever funding has accrued since the last updateFunding (any time options are open and nobody has poked the vault). Attacker is any account; deposit and redeem in one transaction (redeem needs only enough available, unlocked collateral). In the test 100 WETH deposited, 100.13125 WETH redeemed in the same block: the attacker took half of the 3-day accrued drip from existing LPs.",
+   "root_cause": "deposit computes shares = previewDeposit(assets) using the stale _totalCollateral, then calls perpetualAtlanticVault.updateFunding(), which raises _totalCollateral via addProceeds. Shares are minted at the pre-accrual price; redeem calls updateFunding first, so the exit is at the post-accrual price.",
+   "test_name": "test_A03_depositBeforeUpdateFundingStealsAccrued"
+  },
+  {
+   "run": "r3f8c32",
+   "claim_id": "A-09",
+   "title": "rDPX price scale mismatch: the repo's RdpxEthOracle returns 1e18 decimals, every consumer divides by 1e8, so the rDPX leg of a bond costs ~1e-10 of its value",
+   "contract": "RdpxV2Core",
+   "functions": [
+    "getRdpxPrice",
+    "calculateBondCost",
+    "_transfer",
+    "PerpetualAtlanticVault.getUnderlyingPrice",
+    "ReLPContract.reLP"
+   ],
+   "severity": "Medium",
+   "condition": "When rdpxPriceOracle / assetPriceOracle point at the oracle shipped in lib/rdpx-eth-oracle (getRdpxPriceInEth: 'price of rDPX in ETH in 1e18 decimals', consult(token0, 1e18)). Only the mock used in tests returns 1e8. Which oracle is deployed is not stated in the repo.",
+   "root_cause": "RdpxV2Core.getRdpxPrice (1238-1242) is documented and used as 1e8 precision (calculateBondCost 1169-1182 divides by rdpxPrice * 1e2 with DEFAULT_PRECISION 1e8; _transfer 669, 673; strike/premium in the vault). Fed the lib oracle's 1e18 value for the same 0.2 WETH price, calculateBondCost asks 117094305 wei rDPX instead of 1.17e18, and bond() succeeds with the user paying < 1e-9 rDPX.",
+   "test_name": "test_A09_oracleScaleMismatchMakesRdpxLegFree"
+  },
+  {
+   "run": "r3f8c32",
+   "claim_id": "A-02",
+   "title": "Delegate withdraw() never reduces totalWethDelegated: sync() understates the WETH reserve and can be made to revert permanently",
+   "contract": "RdpxV2Core",
+   "functions": [
+    "withdraw",
+    "addToDelegate",
+    "sync"
+   ],
+   "severity": "High",
+   "condition": "Always (not paused). Attacker role: any EOA with > 0.01 WETH; the same WETH can be recycled through addToDelegate/withdraw any number of times at gas cost only.",
+   "root_cause": "withdraw() (RdpxV2Core.sol:975-990) returns amount - activeCollateral to the delegate but leaves totalWethDelegated unchanged; sync() (995-1008) sets the WETH reserve to balance - totalWethDelegated. A phantom delegation understates the reserve and, once larger than the core's WETH balance, makes sync() underflow. sync() is called by ReLPContract.reLP (so bond/bondWithDelegate revert when reLP is active) and by every UniV3LiquidityAMO operation.",
+   "test_name": "test_A02_phantomDelegationUnderstatesReserve; test_A02_phantomDelegationBricksSync"
+  },
+  {
+   "run": "r709d41",
+   "claim_id": "C-05",
+   "title": "Unrealised put losses are not in the LP share price until settle(): an LP can redeem when rDPX drops below the strike and leave the whole settlement loss to remaining LPs",
+   "contract": "PerpetualAtlanticVaultLP",
+   "functions": [
+    "redeem",
+    "settle"
+   ],
+   "severity": "Medium",
+   "condition": "While options are in the money (rDPX price < strike, public oracle) and before the admin settles them; the leaver is limited to totalAvailableCollateral. Attacker: any LP.",
+   "root_cause": "PerpetualAtlanticVaultLP._convertToAssets uses _totalCollateral and _rdpxCollateral only; the option liability (strike - price) * amount is booked only in settle() (subtractLoss/addRdpx), and redeem has no lock or delay.",
+   "test_name": "test_C05_lpRedeemsBeforeSettle_shiftsLossToOthers"
+  },
+  {
+   "run": "r3f8c32",
+   "claim_id": "A-03",
+   "title": "LP deposit() prices shares before updateFunding() books accrued premium: deposit+redeem in one tx skims LP funding",
+   "contract": "PerpetualAtlanticVaultLP",
+   "functions": [
+    "deposit",
+    "redeem",
+    "convertToShares"
+   ],
+   "severity": "Medium",
+   "condition": "Whenever funding has accrued since the last updateFunding() call (any time options are open and no one has poked the vault). Attacker role: anyone with WETH; no lock-up, single transaction.",
+   "root_cause": "deposit() computes shares = previewDeposit(assets) (PerpetualAtlanticVaultLP.sol:123) and only then calls perpetualAtlanticVault.updateFunding() (125), which adds the accrued premium to _totalCollateral via addProceeds. The depositor buys at the stale price; redeem() calls updateFunding first and pays at the updated price. Test: 100 WETH deposit/redeem 3.5 days into the epoch returns 0.73 WETH, half of the accrued funding owed to the existing LP.",
+   "test_name": "test_A03_depositBeforeFundingUpdateSkimsFunding"
+  },
+  {
+   "run": "r709d41",
+   "claim_id": "C-03",
+   "title": "PerpetualAtlanticVaultLP.deposit prices shares before updateFunding(): a depositor entering after a gap buys at the stale price and captures funding earned by existing LPs (same-block deposit+redeem profit)",
+   "contract": "PerpetualAtlanticVaultLP",
+   "functions": [
+    "deposit",
+    "redeem",
+    "convertToShares"
+   ],
+   "severity": "Medium",
+   "condition": "Any time funding has accrued since the last updateFunding() (options live, funding rate > 0) and available collateral covers the redeem. Attacker: any account with WETH; no privilege.",
+   "root_cause": "PerpetualAtlanticVaultLP.sol:123 computes shares = previewDeposit(assets) and only then :125 calls perpetualAtlanticVault.updateFunding(), which raises _totalCollateral via addProceeds; redeem (:150) updates first, so the exit is at the post-funding price.",
+   "test_name": "test_C03_depositPricedBeforeUpdateFunding_stealsAccruedFunding"
+  },
+  {
+   "run": "r80f7c8",
+   "claim_id": "C-02",
+   "title": "PerpetualAtlanticVaultLP.subtractLoss requires exact balance equality: a 1 wei WETH donation to the LP blocks every option settlement",
+   "contract": "contracts/perp-vault/PerpetualAtlanticVaultLP.sol",
+   "functions": [
+    "subtractLoss(uint256)",
+    "PerpetualAtlanticVault.settle(uint256[])",
+    "RdpxV2Core.settle(uint256[])"
+   ],
+   "severity": "High",
+   "condition": "Any time. Attacker is any outsider who can send WETH (1 wei is enough) to the LP contract. The block lasts until LP balance and _totalCollateral match again, and nothing in the code can bring them back in line.",
+   "root_cause": "subtractLoss checks collateral.balanceOf(LP) == _totalCollateral - loss (PerpetualAtlanticVaultLP.sol:200-203). Tokens sent straight to the LP raise its balance without raising _totalCollateral, and no function moves the excess into the accounting (addProceeds only adds the amount passed to it). So every settle() reverts with \"Not enough collateral was sent out\", and in-the-money rDPX puts can never be exercised. This breaks the core's downside protection on the rDPX backing.",
+   "test_name": "ReviewC_Perp.test_C02_donationBricksSettle (control: test_C02_control_settleWorks)"
+  }
+ ]
+}

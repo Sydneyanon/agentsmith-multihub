@@ -1,0 +1,81 @@
+[
+  {
+    "id": "C-01",
+    "title": "withdrawBounty clears a memory copy: one bounty can be claimed again and again, so the settler drains every bounty in the Auction",
+    "contract": "Auction",
+    "functions": ["settleAuction", "withdrawBounty", "addBounty"],
+    "severity": "High",
+    "condition": "Any settling bonder (permissionless role: anyone may bond) while the Auction holds bounties of a token; repeats the id inside one bountyIDs array, or claims the same id again in a later auction.",
+    "root_cause": "Auction.sol:143-148 `Bounty memory bounty = _bounties[id]; ... bounty.active = false;` writes to a memory copy, so _bounties[id].active stays true forever and `require(bounty.active)` never blocks a second claim.",
+    "promise_id": "B01",
+    "test_file": "ai-tasks/review/C/test/ReviewC.t.sol (run copy: workspace/test/reviewC/ReviewC.t.sol)",
+    "test_name": "test_C01_bountyClaimedTwice",
+    "property_sketch": "After any settleAuction that claims bounty id k, _bounties[k].active == false and a later claim of k reverts; sum of tokens paid out for bounty k over all time <= _bounties[k].amount; Auction's balance of token T >= sum of active bounties of T (+ bond if T is the basket token).",
+    "eligibility_note": "Slither flags the unchecked transfer at the same line, not the memory/storage bug."
+  },
+  {
+    "id": "C-02",
+    "title": "Once totalSupply reaches zero, handleFees divides by zero and the basket can never be minted again",
+    "contract": "Basket",
+    "functions": ["handleFees", "mint", "mintTo", "burn", "auctionBurn"],
+    "severity": "Medium",
+    "condition": "All holders (including publisher and owner fee shares) have burned, so totalSupply()==0 while lastFee != 0. Reached by ordinary exits; no admin step needed.",
+    "root_cause": "Basket.sol:124 `ibRatio * startSupply / totalSupply()` runs unconditionally in the lastFee != 0 branch; with startSupply == 0 the fee mints are 0 and totalSupply() == 0 -> Panic(0x12). Nothing resets lastFee or ibRatio, so the state is permanent.",
+    "promise_id": "G11",
+    "test_file": "ai-tasks/review/C/test/ReviewC.t.sol (run copy: workspace/test/reviewC/ReviewC.t.sol)",
+    "test_name": "test_C02_zeroSupplyBricksBasket",
+    "property_sketch": "Liveness: for any reachable state with auctionOngoing == false, mint(x) by a funded, approved user with x > 0 does not revert (in particular when totalSupply() == 0)."
+  },
+  {
+    "id": "C-03",
+    "title": "Linear fee over an idle gap: feePct reaches BASE and every mint/burn reverts forever (funds locked); just before, the fee mint confiscates almost all holder value",
+    "contract": "Basket",
+    "functions": ["handleFees", "burn", "mint", "mintTo", "auctionBurn"],
+    "severity": "Medium",
+    "condition": "No mint/burn/auctionBurn for timeDiff >= ONE_YEAR * 1e18 / licenseFee (10 years at 10%/yr; 3.65 days at a publisher-chosen 100x fee, which has no upper bound). Time passing alone triggers it; no admin step.",
+    "root_cause": "Basket.sol:116-118 feePct = timeDiff * licenseFee / ONE_YEAR is linear in the gap and uncapped; fee = startSupply * feePct / (BASE - feePct) diverges as feePct -> BASE and underflows (Panic 0x11) at feePct >= BASE. lastFee only advances inside handleFees, which itself reverts, so the lock is permanent and underlying cannot be redeemed.",
+    "promise_id": "P01",
+    "test_file": "ai-tasks/review/C/test/ReviewC.t.sol (run copy: workspace/test/reviewC/ReviewC.t.sol)",
+    "test_name": "test_C03_idleGapLocksFundsForever",
+    "property_sketch": "For any warp dt and auctionOngoing == false, burn(x) by a holder with balance >= x does not revert; and the share of supply minted as fee in one handleFees call is <= licenseFee * dt / ONE_YEAR compounded (holder value after fees >= (1 - licenseFee/BASE)^(dt/ONE_YEAR) of before). Companion test test_C03b_idleGapNearCliffConfiscates shows a 10%/yr basket idle 3652 days leaving the holder < 0.1% of backing."
+  },
+  {
+    "id": "C-04",
+    "title": "After 20000 blocks an auction can no longer be settled, yet bondForRebalance still takes a bond; holders stay locked until someone sacrifices a bond",
+    "contract": "Auction",
+    "functions": ["bondForRebalance", "settleAuction", "bondBurn"],
+    "severity": "Medium",
+    "condition": "An auction has been open (unbonded) for more than auctionMultiplier * ibRatio * auctionDecrement / BASE blocks (20000 with defaults and ibRatio = 1e18). Factory parameters at their defaults; no admin change.",
+    "root_cause": "Auction.sol:89-91 newRatio = auctionMultiplier * ibRatio - (bondTimestamp - auctionStart) * BASE / auctionDecrement underflows (Panic 0x11) once the elapsed blocks exceed the bound. bondForRebalance (line 54) has no matching check, so a bond is accepted on an auction that cannot finish; the only exit is bondBurn, which burns the bond. Meanwhile mint/burn require auctionOngoing == false (Basket.sol:77,90), so every holder is locked until a bond is burned or the publisher kills the auction.",
+    "promise_id": "G11",
+    "test_file": "ai-tasks/review/C/test/ReviewC.t.sol (run copy: workspace/test/reviewC/ReviewC.t.sol)",
+    "test_name": "test_C04_lateBondCannotSettle",
+    "property_sketch": "If bondForRebalance succeeds, then there exist inputs (bonder supplies the tokens needed) for which settleAuction by the bonder before bondTimestamp + ONE_DAY does not revert with an arithmetic panic; equivalently bondForRebalance must revert when (block.number - auctionStart) * BASE / auctionDecrement > auctionMultiplier * ibRatio."
+  },
+  {
+    "id": "C-05",
+    "title": "bondBurn burns the bond without raising ibRatio: the bond's underlying is owed to nobody and stays stranded after all holders exit",
+    "contract": "Basket",
+    "functions": ["auctionBurn", "bondBurn", "burn"],
+    "severity": "Medium",
+    "condition": "Any auction whose bond is burned (bonder fails to settle within ONE_DAY; bondBurn is permissionless).",
+    "root_cause": "Basket.sol:102-108 auctionBurn calls handleFees then _burn(auction, amount) but never recomputes ibRatio = ibRatio * supplyBefore / supplyAfter. Redemption per token stays weights * ibRatio, so the burned bond's backing (bondAmount * weights * ibRatio / 1e36 of each token) cannot be redeemed by any holder; after everyone exits totalSupply == 0 with tokens left (and C-02 then bricks the basket). The only party that can take it is a future auction settler, whose tokensNeeded check uses the reduced supply.",
+    "promise_id": "L09",
+    "test_file": "ai-tasks/review/C/test/ReviewC.t.sol (run copy: workspace/test/reviewC/ReviewC.t.sol)",
+    "test_name": "test_C05_bondBurnBackingStranded",
+    "property_sketch": "Solvency without surplus: outside an auction, for each token i, balanceOf(basket) - totalSupply * weights[i] * ibRatio / 1e36 <= number_of_burn_calls (rounding dust only); in particular when totalSupply == 0 the basket holds at most dust of each token."
+  },
+  {
+    "id": "C-06",
+    "title": "Queued publisher / license-fee changes cannot be cancelled or replaced",
+    "contract": "Basket",
+    "functions": ["changePublisher", "changeLicenseFee"],
+    "severity": "Low",
+    "condition": "Publisher has queued a change (e.g. a mistyped or later-compromised new publisher address).",
+    "root_cause": "Basket.sol:136-137 and 154-155: once pending is non-zero, any call requires the argument to equal the pending value; there is no cancel path and pending never expires. To appoint anyone else the publisher must first hand the role to the queued address. For the fee, if the factory later raises minLicenseFee above the queued value (line 153) the fee can never change again.",
+    "promise_id": "G01",
+    "test_file": "ai-tasks/review/C/test/ReviewC.t.sol (run copy: workspace/test/reviewC/ReviewC.t.sol)",
+    "test_name": "test_C06_pendingPublisherNotReplaceable",
+    "property_sketch": "After the publisher queues X, the publisher can (with a new timelock) end up with publisher == Y for any Y != X without ever setting publisher = X."
+  }
+]

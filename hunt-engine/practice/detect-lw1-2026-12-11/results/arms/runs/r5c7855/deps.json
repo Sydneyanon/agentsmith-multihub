@@ -1,0 +1,86 @@
+[
+  {
+    "dependency": "EigenLayer EigenPod / EigenPodManager / DelegationManager (M2)",
+    "where": "contracts/Delegation/OperatorDelegator.sol:239,274,340,355,372,414; receive at 501",
+    "assumes": "completeQueuedWithdrawal(receiveAsTokens=true) for beaconChainETHStrategy sends ETH to the withdrawer later or via a path that does not re-enter the OD while its lock is held",
+    "checked_against": "contracts/EigenLayer/interfaces/IEigenPod.sol:124-130 'Transfers `amountWei` in ether from this contract to the specified `recipient` address. Called by EigenPodManager to withdrawBeaconChainETH'; IEigenPodManager.sol:144 'Used by the DelegationManager to complete a withdrawal, sending tokens to some destination address'",
+    "holds": false
+  },
+  {
+    "dependency": "EigenLayer IStrategy views",
+    "where": "contracts/Delegation/OperatorDelegator.sol:224-225,330-333",
+    "assumes": "userUnderlyingView(OD) excludes queued-withdrawal shares (shares are removed on queue), so queued shares must be added separately",
+    "checked_against": "IStrategyManager.sol:89 'removeShares(address staker, IStrategy strategy, uint256 shares)' used by DelegationManager on queue; IStrategy.sol:82-85 userUnderlyingView = value of user's shares",
+    "holds": true
+  },
+  {
+    "dependency": "Chainlink AggregatorV3 feeds and WBETH/METH shims",
+    "where": "contracts/Oracle/RenzoOracle.sol:75,92; contracts/Oracle/Binance/WBETHShim.sol:80; contracts/Oracle/Mantle/METHShim.sol:80",
+    "assumes": "18-decimal token/ETH price, updatedAt within 24h+60s, price > 0",
+    "checked_against": "decimals enforced at RenzoOracle.sol:61; per-feed heartbeat not available offline",
+    "holds": "cannot check"
+  },
+  {
+    "dependency": "Lido stETH transfer rounding",
+    "where": "contracts/RestakeManager.sol:540,559; contracts/Delegation/OperatorDelegator.sol:151",
+    "assumes": "transferFrom(amount) followed by transfer(amount) of the same amount succeeds",
+    "checked_against": "no Lido source in repo; modelled share-rounding mock (ReviewABase.sol MockStETH) shows it holds",
+    "holds": "cannot check"
+  },
+  {
+    "dependency": "WETH (L1 xRenzoBridge, L2 depositToken)",
+    "where": "contracts/Bridge/L1/xRenzoBridge.sol:166; contracts/Bridge/L2/xRenzoDeposit.sol:180,401",
+    "assumes": "withdraw(x) sends exactly x ETH; deposit wraps 1:1; L2 depositToken is WETH-like",
+    "checked_against": "code measures balance deltas; WETH on each L2 not checkable offline",
+    "holds": "cannot check"
+  },
+  {
+    "dependency": "Connext (swapExact, xcall, xReceive caller)",
+    "where": "contracts/Bridge/L2/xRenzoDeposit.sol:375,434; contracts/Bridge/L1/xRenzoBridge.sol:148",
+    "assumes": "swapExact returns nextWETH out; xcall delivers amount to xRenzoBridge and calls xReceive from the connext address",
+    "checked_against": "contracts/Bridge/Connext/core interfaces only",
+    "holds": "cannot check"
+  },
+  {
+    "dependency": "In-scope: RestakeManager -> DepositQueue.withdrawQueue().getBufferDeficit / DepositQueue.fillERC20withdrawBuffer -> WithdrawQueue.fillERC20WithdrawBuffer",
+    "where": "contracts/RestakeManager.sol:543-555; contracts/Deposits/DepositQueue.sol:134-145; contracts/Withdraw/WithdrawQueue.sol:192-199",
+    "assumes": "uint256 token amounts in token units; approvals consumed exactly (safeApprove from 0); _amount > 0",
+    "checked_against": "code; approvals are fully consumed so safeApprove never sees non-zero allowance",
+    "holds": true
+  },
+  {
+    "dependency": "In-scope: RestakeManager -> OperatorDelegator.deposit",
+    "where": "contracts/RestakeManager.sol:559-562; contracts/Delegation/OperatorDelegator.sol:143-154",
+    "assumes": "OD accepts any amount left after buffer fill",
+    "checked_against": "OperatorDelegator.sol:147 `tokenAmount == 0` reverts InvalidZeroInput",
+    "holds": false
+  },
+  {
+    "dependency": "In-scope: RestakeManager.calculateTVLs -> OperatorDelegator.getTokenBalanceFromStrategy / getStakedETHBalance, RenzoOracle.lookupTokenValue",
+    "where": "contracts/RestakeManager.sol:302-320,329",
+    "assumes": "OD returns underlying incl. queued withdrawals; WQ balances priced by their own token",
+    "checked_against": "OperatorDelegator.sol:329 keys queuedShares[address(this)]; RestakeManager.sol:318 uses collateralTokens[i]",
+    "holds": false
+  },
+  {
+    "dependency": "In-scope: WithdrawQueue -> RestakeManager.calculateTVLs, RenzoOracle.calculateRedeemAmount/lookupTokenAmountFromValue, EzEthToken.burn",
+    "where": "contracts/Withdraw/WithdrawQueue.sol:217-233,299",
+    "assumes": "TVL in ETH 18 dec; WQ is ezETH minter/burner role",
+    "checked_against": "RenzoOracle.sol:85-98,152-164; EzEthToken.sol:46 onlyMinterBurner",
+    "holds": true
+  },
+  {
+    "dependency": "In-scope: OperatorDelegator.receive -> DepositQueue.forwardFullWithdrawalETH / DepositQueue.receive -> WithdrawQueue.fillEthWithdrawBuffer",
+    "where": "contracts/Delegation/OperatorDelegator.sol:504,520; contracts/Deposits/DepositQueue.sol:152-183,294-306",
+    "assumes": "ETH forwarded with no fee for full withdrawals, fee for rewards; WQ onlyDepositQueue reads restakeManager.depositQueue()",
+    "checked_against": "code",
+    "holds": true
+  },
+  {
+    "dependency": "In-scope: xRenzoBridge.xReceive -> RestakeManager.depositETH -> XERC20Lockbox.deposit -> XERC20.burn",
+    "where": "contracts/Bridge/L1/xRenzoBridge.sol:175-193",
+    "assumes": "ezETH minted measured by balance delta; bridge holds burn limits on xezETH",
+    "checked_against": "code; burn limits are deployment config",
+    "holds": "cannot check"
+  }
+]

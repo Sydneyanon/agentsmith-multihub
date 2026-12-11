@@ -1,0 +1,66 @@
+[
+  {
+    "dependency": "Uniswap V3 pool (marketFeed and ovlFeed): observe, token0, token1",
+    "where": ["contracts/OverlayV1UniswapV3Market.sol:50", "contracts/OverlayV1UniswapV3Market.sol:57-58", "contracts/OverlayV1UniswapV3Market.sol:63 (OracleLibraryV2.consult -> observe)", "contracts/OverlayV1UniswapV3Market.sol:109", "contracts/OverlayV1UniswapV3Market.sol:132"],
+    "assumes": "observe returns arrays in the order of secondsAgos; tickCumulatives int56, delta / window = mean tick; secondsPerLiquidityCumulativeX128 delta over microWindow is non-zero and (window<<128)/delta = mean in-range liquidity; the ETH slot of marketFeed equals the ETH slot of ovlFeed (ethIs0 is read from ovlFeed only and reused for marketFeed liquidity).",
+    "checked_against": "contracts/interfaces/uniV3Pool/IUniswapV3PoolDerivedState.sol:15-16 '@return tickCumulatives Cumulative tick values as of each `secondsAgos` ... @return secondsPerLiquidityCumulativeX128s Cumulative seconds per liquidity-in-range value as of each `secondsAgos`'. Order and units hold. The ETH-slot assumption does not hold: token order is per pool (IUniswapV3PoolImmutables.sol:13,17), nothing ties marketFeed's order to ovlFeed's.",
+    "holds": false,
+    "note": "A-05. Also: fetchPricePoint does not round the mean tick toward negative infinity (consult at UniswapV3OracleLibraryV2.sol does) - seen-low."
+  },
+  {
+    "dependency": "OverlayTokenNew (in scope) called by OverlayV1OVLCollateral: transferFromBurn, transferMint, transferBurn, burn, transfer",
+    "where": ["contracts/collateral/OverlayV1OVLCollateral.sol:163-164", "contracts/collateral/OverlayV1OVLCollateral.sol:259", "contracts/collateral/OverlayV1OVLCollateral.sol:322-334", "contracts/collateral/OverlayV1OVLCollateral.sol:413"],
+    "assumes": "Collateral holds MINTER and BURNER roles (granted by Mothership.initializeCollateral). transferBurn/transferMint burn/mint, i.e. change totalSupply. transferFromBurn pulls amount+burnt against allowance. Return values ignored (functions revert on failure).",
+    "checked_against": "contracts/ovl/OverlayToken.sol:194-212 and 268-286: _transferBurn/_transferMint change _balances only; '_totalSupply' is never touched.",
+    "holds": false,
+    "note": "A-01. Roles and revert-on-failure hold."
+  },
+  {
+    "dependency": "OverlayV1Mothership (in scope) read by collateral and market: fee(), getUpdateParams(), marketActive(), hasRole(), ovl()",
+    "where": ["contracts/collateral/OverlayV1OVLCollateral.sol:69,80,143,225,305", "contracts/market/OverlayV1Market.sol:60", "contracts/market/OverlayV1Governance.sol:36,41,50"],
+    "assumes": "fee, feeBurnRate, marginBurnRate are 1e18 fixed point (used with mulDown/mulUp); ovl never changes after the collateral/market is deployed (cached as immutable).",
+    "checked_against": "contracts/mothership/OverlayV1Mothership.sol:158-166 adjustGlobalParams(uint16 _fee, uint16 _feeBurnRate, address) - after any adjustment fee <= 65535 wei-scale (6.5e-14); MIN_FEE/MAX_FEE (lines 10-11) are basis-point constants never applied. setOVL (line 75) can change ovl while collateral/market keep the old immutable.",
+    "holds": false,
+    "note": "A-06 for fee scale; setOVL drift is seen-low (admin)."
+  },
+  {
+    "dependency": "OverlayV1Market (in scope) called by collateral: enterOI, exitData, exitOI, positionInfo (onlyCollateral)",
+    "where": ["contracts/collateral/OverlayV1OVLCollateral.sol:233", "contracts/collateral/OverlayV1OVLCollateral.sol:288,371", "contracts/collateral/OverlayV1OVLCollateral.sol:339,388", "contracts/collateral/OverlayV1OVLCollateral.sol:437"],
+    "assumes": "enterOI returns oiAdjusted (1e18) = shares minted 1:1 into market oi shares; leverage is a plain integer; pricePointNext is the entry index; exitOI subtracts exactly the oi and shares passed; the collateral's position oiShares equals the ERC1155 supply of that id.",
+    "checked_against": "contracts/market/OverlayV1Market.sol:39-74 and 116-129; OverlayV1OI.sol:159-187 addOi adds _openInterest to both oi and shares. Holds for the market side. The collateral side breaks 'oiShares == ERC1155 supply' after liquidate (oiShares zeroed, ERC1155 supply kept, position id reused in the same block) and during the ERC1155 mint callback.",
+    "holds": false,
+    "note": "A-03, A-04."
+  },
+  {
+    "dependency": "OpenZeppelin ERC1155Supply v4.3.2 (lib/openzeppelin-contracts)",
+    "where": ["contracts/collateral/OverlayV1OVLCollateral.sol:263 (_mint)", "contracts/collateral/OverlayV1OVLCollateral.sol:294 (totalSupply)", "contracts/collateral/OverlayV1OVLCollateral.sol:349 (_burn)"],
+    "assumes": "totalSupply(id) is up to date whenever the collateral contract can be re-entered; the receiver callback is the last step (comment 'WARNING: last b/c erc1155 callback').",
+    "checked_against": "lib/openzeppelin-contracts/contracts/token/ERC1155/extensions/ERC1155Supply.sol:35-43 'super._mint(account, id, amount, data); _totalSupply[id] += amount;' and ERC1155.sol:274-277 balance is credited, then _doSafeTransferAcceptanceCheck calls the receiver, before totalSupply is increased.",
+    "holds": false,
+    "note": "A-03."
+  },
+  {
+    "dependency": "OverlayV1Mothership -> OverlayToken/OverlayTokenNew grantRole/revokeRole",
+    "where": ["contracts/mothership/OverlayV1Mothership.sol:127-151"],
+    "assumes": "Mothership holds the token admin role; disable/enable flip collateralActive.",
+    "checked_against": "contracts/mothership/OverlayV1Mothership.sol:133-153: neither enableCollateral nor disableCollateral writes collateralActive.",
+    "holds": false,
+    "note": "A-07. Admin role is a deployment step (tests/markets/conftest.py:232 grants ADMIN_ROLE to mothership)."
+  },
+  {
+    "dependency": "Vendored Uniswap math: TickMath, FullMath, OracleLibraryV2.getQuoteAtTick",
+    "where": ["contracts/OverlayV1UniswapV3Market.sol:75,115,121,134,177-195"],
+    "assumes": "Standard Uniswap v3 periphery behaviour (0.8 port).",
+    "checked_against": "contracts/libraries/UniswapV3OracleLibrary/UniswapV3OracleLibraryV2.sol:50-70 matches periphery OracleLibrary.getQuoteAtTick; FullMath/TickMath vendored copies not diffed against upstream (no upstream copy in repo, no deps-docs folder).",
+    "holds": "cannot check",
+    "note": "Missing fact: upstream source for FullMath/TickMath under solc 0.8 (unchecked blocks). Lead ranked low: TickMath is only fed TWAP ticks."
+  },
+  {
+    "dependency": "Balancer FixedPoint / LogExpMath (vendored) for powUp in funding, impact and spread",
+    "where": ["contracts/market/OverlayV1OI.sol:91-93", "contracts/market/OverlayV1Comptroller.sol:216", "contracts/market/OverlayV1PricePoint.sol:165-167"],
+    "assumes": "powUp(x, y) ~ x^y rounded up, valid for x<1 bases (INVERSE_E, 1-2k).",
+    "checked_against": "contracts/libraries/FixedPoint.sol:123-138 (Balancer v2 copy), LogExpMath.sol in repo; upstream not available for diff.",
+    "holds": "cannot check",
+    "note": "Missing fact: upstream Balancer v2 FixedPoint/LogExpMath to diff. Lead ranked low."
+  }
+]

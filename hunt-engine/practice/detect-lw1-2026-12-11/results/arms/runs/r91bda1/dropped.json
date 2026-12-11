@@ -1,0 +1,6 @@
+[
+  {"title": "Publisher locks holders by starting an auction right after queueing a fee increase", "where": "Basket.sol:152-194", "reason": "Not proven: anyone can bond-and-burn or settle to end the auction within the fee timelock; locking needs nobody to act. Not tested."},
+  {"title": "Timelock bypass in publishNewIndex kill branch", "where": "Basket.sol:179-187", "reason": "Checked by reading: the kill branch resets pendingWeights.block, so the replacement index waits a full timelock; settle and bondBurn clear pending. Found sound, no test written."},
+  {"title": "Reentrancy through callback tokens in settleAuction / withdrawBounty", "where": "Auction.sol:69-109", "reason": "Value-flow lens (A); state is set after external calls, but no ERC777 test written. Left to reviewer A."},
+  {"title": "settleAuction lets the bonder take any token not in the new index", "where": "Auction.sol:85-99", "reason": "Only pending tokens are checked; tokens leaving the index go to the bonder. This is the rebalance design (Dutch auction), not a time/state bug; not claimed."}
+]

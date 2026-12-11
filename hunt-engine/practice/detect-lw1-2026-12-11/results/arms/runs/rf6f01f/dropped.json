@@ -1,0 +1,12 @@
+[
+  {
+    "title": "Late giant MEV depositor captures part of principal returned by bringUnusedETHBackIntoGiantPool",
+    "where": "contracts/liquid-staking/GiantMevAndFeesPool.sol depositETH / beforeTokenTransfer",
+    "reason": "Disproved. The deposit's mint hook runs updateAccumulatedETHPerLP over the pre-mint supply, so the returned ETH goes only to the existing holders. observed: the late depositor received 0 (first version of testA05b). The remaining wrong behaviour (principal paid as a reward, unbacked LP left outstanding, idleETH not restored) is claimed as A-05."
+  },
+  {
+    "title": "Collateralized SLOT accounting in Syndicate when knots deregister (per-knot division by numberOfRegisteredKnots)",
+    "where": "contracts/syndicate/Syndicate.sol updateAccruedETHPerShares / _updateCollateralizedSlotOwnersLiabilitySnapshot",
+    "reason": "Suspected that ETH accrued between a deregistration and the next update gets split wrongly between collateralized owners. Not tested within this review's budget. Deregistration is DAO-driven or comes from the Stakehouse universe. Left for lens C (state over time)."
+  }
+]

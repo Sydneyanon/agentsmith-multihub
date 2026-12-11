@@ -1,0 +1,5 @@
+[
+  {"id": "A-D01", "title": "stETH 1-2 wei transfer rounding makes WithdrawQueue balance < claimReserve, underflowing getAvailableToWithdraw (DoS of deposits) or making the last claimer revert", "where": "contracts/Withdraw/WithdrawQueue.sol:164, 305", "reason": "Needs a faithful stETH share-rounding mock; not built in time. Lead: test with a token that delivers amount-1 on transferFrom into the WQ and a last-in-line claim.", "observed": "not run"},
+  {"id": "A-D02", "title": "Full validator withdrawals routed via DelayedWithdrawalRouter would reach OD.receive from a non-EigenPod sender and be charged protocol fee as rewards", "where": "contracts/Delegation/OperatorDelegator.sol:501-523", "reason": "Depends on EigenLayer M2 routing of full vs partial withdrawals; implementation not vendored.", "observed": "not run"},
+  {"id": "A-D03", "title": "xReceive failing on L1 (paused / TVL cap) leaves L2 xezETH unbacked", "where": "contracts/Bridge/L1/xRenzoBridge.sol:139-198", "reason": "Outcome depends on Connext's behaviour for reverting xReceive on fast-path transfers; no Connext core source available.", "observed": "not run"}
+]

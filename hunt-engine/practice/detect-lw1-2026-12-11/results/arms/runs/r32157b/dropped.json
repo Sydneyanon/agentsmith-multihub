@@ -1,0 +1,17 @@
+[
+  {
+    "title": "XERC20 rate-limit state corruption when limits are changed mid-window",
+    "where": "contracts/Bridge/xERC20/contracts/XERC20.sol:230-318",
+    "reason": "Read _changeMinterLimit/_calculateNewCurrentLimit/_getCurrentLimit: standard xERC20 logic, current limit is refreshed before the max changes and capped at max; no wrong state found. Not tested."
+  },
+  {
+    "title": "Withdraw-queue ezETH double counting (locked ezETH in totalSupply while reserved assets in TVL)",
+    "where": "contracts/Withdraw/WithdrawQueue.sol:214-253; RestakeManager.sol:355",
+    "reason": "Both stay counted until claim, which keeps the price consistent at request time; the real issue is the fixed payout (C-02). No separate bug."
+  },
+  {
+    "title": "similar-patterns.json",
+    "where": "ai-tasks/review/similar-patterns.json",
+    "reason": "File is an empty list: no library patterns to check against this code."
+  }
+]

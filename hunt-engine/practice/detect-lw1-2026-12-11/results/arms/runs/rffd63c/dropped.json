@@ -1,0 +1,6 @@
+[
+ {"title":"Re-initialize a live Basket clone to steal publisher/auction role","where":"contracts/Basket.sol:36-47","reason":"Basket.initialize calls __ERC20_init, which carries the OZ 4.3.2 initializer modifier; a second call reverts. Sound."},
+ {"title":"Publisher bypasses the index timelock via the kill branch","where":"contracts/Basket.sol:173-193","reason":"The kill branch resets pendingWeights.block, so a new auction needs another full TIMELOCK_DURATION. Sound."},
+ {"title":"Publisher changes pending weights after a bond","where":"contracts/Basket.sol:179","reason":"The hasBonded branch is a no-op; pending weights cannot change once bonded. Sound."},
+ {"title":"Reentrancy through settleAuction token transfers","where":"contracts/Auction.sol:81-108","reason":"Only callable by the bonder, who already controls the outcome; a callback token would need to be in the publisher-chosen set. Not proven, no test."}
+]

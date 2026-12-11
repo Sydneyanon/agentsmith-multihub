@@ -1,0 +1,551 @@
+{
+ "case": "P01-vuln",
+ "key_bug": {
+  "id": "P01",
+  "contest": "2022-07-golom",
+  "finding_id": "H-07",
+  "title": "_writeCheckpoint does not write to storage on same block",
+  "severity": "High",
+  "files": [
+   "contracts/vote-escrow/VoteEscrowDelegation.sol"
+  ],
+  "contract": "VoteEscrowDelegation",
+  "functions": [
+   "_writeCheckpoint (reached from delegate, removeDelegation, _transferFrom)"
+  ],
+  "field": "checkpoints[toTokenId][nCheckpoints - 1].delegatedTokenIds",
+  "lost_write_kind": "update to a memory copy of a storage struct, never stored",
+  "root_cause": "When a second checkpoint write for the same token happens in the same block, _writeCheckpoint loads the latest checkpoint into a memory variable and assigns the new delegated-token array to that copy. The copy is discarded at function end, so storage keeps the array from the first write of that block. Any later read of the checkpoint (vote counting, further delegate/remove calls) sees the stale array, which lets delegation and removal in one block diverge (a removal can be lost and voting power multiplied)."
+ },
+ "claims": [
+  {
+   "run": "rc0d97a",
+   "claim_id": "A-09",
+   "title": "fillAsk keeps excess msg.value: no refund and no way to recover it",
+   "contract": "GolomTrader",
+   "functions": [
+    "fillAsk"
+   ],
+   "severity": "Low",
+   "condition": "A buyer sends msg.value above o.totalAmt * amount + p.paymentAmt (front-ends often add a buffer).",
+   "root_cause": "GolomTrader.sol:217 requires msg.value >= price but pays out exactly the price; the rest stays in GolomTrader, which has no withdraw function.",
+   "test_name": "test_A09_fillAsk_excess_not_refunded"
+  },
+  {
+   "run": "rc0d97a",
+   "claim_id": "A-04",
+   "title": "veNFT transfers always revert: _transferFrom calls this.removeDelegation, whose owner check sees the contract itself",
+   "contract": "VoteEscrow (VoteEscrowDelegation.sol)",
+   "functions": [
+    "transferFrom",
+    "safeTransferFrom",
+    "_transferFrom",
+    "removeDelegation"
+   ],
+   "severity": "High",
+   "condition": "Always, for every token, including transfers by the owner or an approved operator.",
+   "root_cause": "VoteEscrowDelegation.sol:242 makes an external self-call this.removeDelegation(_tokenId); inside it msg.sender is the VoteEscrow contract, so require(ownerOf(tokenId) == msg.sender) at line 211 fails. (Even with the check passing, line 213 underflows on numCheckpoints == 0.) Locked positions can never be sold, moved or traded on GolomTrader.",
+   "test_name": "test_A04_veNFT_transfer_always_reverts"
+  },
+  {
+   "run": "r2c9c4d",
+   "claim_id": "C-03",
+   "title": "Every veNFT transfer reverts: VoteEscrow._transferFrom calls this.removeDelegation(), whose owner check sees the VoteEscrow contract as msg.sender",
+   "contract": "contracts/vote-escrow/VoteEscrowDelegation.sol:VoteEscrow",
+   "functions": [
+    "_transferFrom",
+    "transferFrom",
+    "safeTransferFrom",
+    "removeDelegation"
+   ],
+   "severity": "High",
+   "condition": "Always. Owner or approved operator, any token.",
+   "root_cause": "_transferFrom (VoteEscrowDelegation.sol:242) does an external self-call `this.removeDelegation(_tokenId)`; removeDelegation requires `ownerOf(tokenId) == msg.sender` (line 211) and msg.sender is address(VoteEscrow), never the owner. (Even if it passed, line 213 underflows for tokens with no checkpoints.) veNFTs are therefore non-transferable: no sale on GolomTrader, no gifting, no ERC721 integrations.",
+   "test_name": "ReviewC_VoteEscrow.test_C03_veNFTTransfersAlwaysRevert"
+  },
+  {
+   "run": "rc0d97a",
+   "claim_id": "A-08",
+   "title": "GolomAidrop.claim has no whenNotPaused: pauseAirdrop does not stop claims",
+   "contract": "GolomAidrop",
+   "functions": [
+    "claim",
+    "pauseAirdrop"
+   ],
+   "severity": "Low",
+   "condition": "Owner has paused the airdrop (e.g. after a bad merkle root); any eligible user can still claim.",
+   "root_cause": "GolomAirdrop.sol:185-189: claim lacks the whenNotPaused modifier although the contract is Pausable and exposes pauseAirdrop/unpauseAirdrop (lines 151-157). Code contradicts the pause control it provides.",
+   "test_name": "test_A08_airdrop_claim_while_paused"
+  },
+  {
+   "run": "rc0d97a",
+   "claim_id": "A-01",
+   "title": "Epoch 0->1 rollover counts the triggering trade's fee twice: staker fee obligations exceed ETH held, and every later epoch-changing trade with a smaller fee reverts (trading halts)",
+   "contract": "RewardDistributor",
+   "functions": [
+    "addFee",
+    "GolomTrader.fillAsk",
+    "GolomTrader.fillBid",
+    "GolomTrader.fillCriteriaBid",
+    "multiStakerClaim"
+   ],
+   "severity": "High",
+   "condition": "Some fee was recorded in epoch 0 (any trade before startTime 1659211200). GolomTrader pays the fee ETH to the distributor before calling addFee, so the first post-start trade (fee X) is already inside address(this).balance when epochTotalFee[0] = address(this).balance runs; X is then also added to epochTotalFee[1]. Anyone who makes that first post-start trade chooses X (e.g. a self-trade at a high price).",
+   "root_cause": "RewardDistributor.sol:125-127 sets epochTotalFee[0] to the whole ETH balance, which includes the fee of the current trade (paid in GolomTrader.sol:242 / :384 before addFee at :269 / :402), and line 134-136 adds the same fee to epochTotalFee[1]. At the 1->2 rollover line 129 wraps epochTotalFee[1] (needs X more ETH than is left), so weth.deposit reverts unless the new trade's own fee is >= X. Every later rollover carries the same X deficit. The sum of epochTotalFee over epochs is X larger than all ETH ever received, so the last staker ETH claims cannot be paid.",
+   "test_name": "test_A01_epoch1_doubleCount_dosAndInsolvency"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-07",
+   "title": "GolomAidrop cannot be deployed with GolomTrader: constructor calls eip712DomainHash(), which GolomTrader does not implement",
+   "contract": "contracts/rewards/GolomAirdrop.sol:GolomAidrop",
+   "functions": [
+    "constructor"
+   ],
+   "severity": "Low",
+   "condition": "Deploying the airdrop with the in-scope GolomTrader as _trader",
+   "root_cause": "GolomAirdrop.sol constructor: DOMAIN_SEPARATOR_EXCHANGE = trader.eip712DomainHash(); GolomTrader exposes EIP712_DOMAIN_TYPEHASH() only; the call lands in GolomTrader's empty fallback, returns no data, and the bytes32 decode reverts. The airdrop (150M GOL) cannot be deployed against the real trader without a code change.",
+   "test_name": "ReviewAAirdrop.test_A07_airdrop_constructor_reverts_with_real_trader"
+  },
+  {
+   "run": "r8ad3f3",
+   "claim_id": "C-05",
+   "title": "Epoch 1 switch wraps the whole ETH balance including the opening trade's epoch-1 fee; afterwards every epoch switch reverts (blocking all fills) unless its opening fee >= the epoch-1 opening fee",
+   "contract": "RewardDistributor",
+   "functions": [
+    "addFee"
+   ],
+   "severity": "Medium",
+   "condition": "Whenever any trade happened before startTime (epochTotalFee[0] > 0). The size of the trade that opens epoch 1 sets a permanent minimum fee for every later epoch-opening trade; anyone can set it high by self-trading one expensive NFT at the epoch-1 switch",
+   "root_cause": "RewardDistributor.sol:125-127 deposits `address(this).balance` at the epoch-1 switch; GolomTrader pays the current (epoch-1) fee before addFee, so that fee is wrapped early. At each later switch :129 deposits epochTotalFee[epoch-1] from a balance that is short by exactly that first fee; WETH.deposit reverts, addFee reverts, and fillAsk/fillBid/fillCriteriaBid revert with it. The deficit is never repaid, so it recurs at every epoch switch.",
+   "test_name": "test_C05_epochSwitchRevertsAfterEpoch1WrapsCurrentFee"
+  },
+  {
+   "run": "r2c9c4d",
+   "claim_id": "C-06",
+   "title": "RewardDistributor.ve can never be set: addVoteEscrow's first-set branch assigns pendingVoteEscrow (always 0), so multiStakerClaim reverts forever and all staker rewards (wrapped ETH fees) are locked",
+   "contract": "contracts/rewards/RewardDistributor.sol:RewardDistributor",
+   "functions": [
+    "addVoteEscrow",
+    "executeAddVoteEscrow",
+    "multiStakerClaim"
+   ],
+   "severity": "High",
+   "condition": "Always. Governance doing exactly the documented action (addVoteEscrow(ve)) cannot set it; not a trusted-admin misuse.",
+   "root_cause": "addVoteEscrow: `if (address(ve) == address(0)) { ve = VE(pendingVoteEscrow); }` (RewardDistributor.sol:299-300) uses pendingVoteEscrow instead of _voteEscrow. pendingVoteEscrow is only written in the else branch, which needs ve != 0, and executeAddVoteEscrow also copies pendingVoteEscrow. Deadlock: ve stays 0 forever. multiStakerClaim requires ve != 0, so all ETH fees wrapped for stakers (and stakerReward, which is 0 while ve is 0) are unclaimable; the contract has no recovery function. Documentation (NatSpec 'Adds vote escrow contract for multi staker claim') is contradicted.",
+   "test_name": "ReviewC_RewardDistributor.test_C06_veCanNeverBeSetStakerRewardsLocked"
+  },
+  {
+   "run": "r8ad3f3",
+   "claim_id": "C-08",
+   "title": "Epoch compression: epochs are anchored to startTime + epoch*1 day, so after a quiet day one actor opens several epochs in one block and alone collects each epoch's full trader and exchange emission",
+   "contract": "RewardDistributor",
+   "functions": [
+    "addFee",
+    "traderClaim",
+    "exchangeClaim"
+   ],
+   "severity": "Medium",
+   "condition": "After any period of >= 1 full day without trades (or behind schedule for any reason); attacker is any user able to sign an ask and fill it from a second address (self-trade); cost is 0.5% of a dust price per trade plus gas",
+   "root_cause": "RewardDistributor.sol:106 compares with startTime + epoch * secsInDay and increments epoch by one per call (:118), so k missed days let the next k addFee calls (same block allowed) each open a new epoch and mint a fresh dailyEmission (:112, :122). With one wash trade per epoch the attacker owns 100% of epochTotalFee and claims the whole rewardTrader and rewardExchange (setting the exchange payment address to himself). In the test 4 dust trades in one block give ~1.8M GOL (three closed epochs).",
+   "test_name": "test_C08_epochCompressionOneBlockManyEmissions"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-01",
+   "title": "Every veNFT transfer reverts: _transferFrom calls this.removeDelegation, whose owner check sees the VoteEscrow contract as msg.sender",
+   "contract": "contracts/vote-escrow/VoteEscrowDelegation.sol:VoteEscrow",
+   "functions": [
+    "_transferFrom",
+    "transferFrom",
+    "safeTransferFrom",
+    "removeDelegation"
+   ],
+   "severity": "High",
+   "condition": "Always (any veNFT, any caller: owner, approved, operator, GolomTrader filling an ask)",
+   "root_cause": "VoteEscrow._transferFrom (VoteEscrowDelegation.sol:242) does an external self-call this.removeDelegation(_tokenId); removeDelegation requires ownerOf(tokenId) == msg.sender (line 211), and msg.sender is the VoteEscrow contract, so it reverts 'VEDelegation: Not allowed'. (It would also underflow at numCheckpoints - 1 when the token has no checkpoint.) Locked positions can never be transferred or sold.",
+   "test_name": "ReviewAVe.test_A01_veNFT_transfer_always_reverts"
+  },
+  {
+   "run": "rc0d97a",
+   "claim_id": "A-02",
+   "title": "_settleBalances multiplies the protocol fee by amount twice: ERC1155 sellers filling a bid with amount > 1 are underpaid by fee*amount*(amount-1), the ETH is stuck in GolomTrader, and amount > 200 always reverts",
+   "contract": "GolomTrader",
+   "functions": [
+    "fillBid",
+    "fillCriteriaBid",
+    "_settleBalances"
+   ],
+   "severity": "High",
+   "condition": "Any ERC1155 bid (orderType 1 or 2) filled with amount > 1. No attacker needed; every such seller loses funds.",
+   "root_cause": "GolomTrader.sol:381 sets protocolfee = ((o.totalAmt * 50) / 10000) * amount, then lines 390 and 397 compute the seller payout as (o.totalAmt - protocolfee - ...) * amount, subtracting the already-scaled fee once per unit. The difference stays in GolomTrader, which has no withdraw function. When protocolfee > o.totalAmt (amount > 200) the subtraction underflows and the order can never be filled.",
+   "test_name": "test_A02_settleBalances_sellerUnderpaid_ethStuck"
+  },
+  {
+   "run": "r8ad3f3",
+   "claim_id": "C-02",
+   "title": "VoteEscrow.delegate always reverts on the first delegation to a token (underflow in _writeCheckpoint), so getPriorVotes is always 0 and governance cannot propose or reach quorum",
+   "contract": "VoteEscrow (VoteEscrowDelegation.sol)",
+   "functions": [
+    "delegate",
+    "_writeCheckpoint",
+    "getPriorVotes"
+   ],
+   "severity": "High",
+   "condition": "Always; any veNFT holder calling delegate(tokenId, toTokenId) for a toTokenId with numCheckpoints == 0 (every token, since none can ever get one)",
+   "root_cause": "VoteEscrowDelegation.sol:101 reads `checkpoints[toTokenId][nCheckpoints - 1]` before the `nCheckpoints > 0` test on :103; with nCheckpoints == 0 this underflows (Panic 0x11). No checkpoint can ever be written, getPriorVotes (the only vote source for GovernorAlpha.propose/_castVote) returns 0 for every token.",
+   "test_name": "test_C02_delegateAlwaysReverts"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-02",
+   "title": "First delegation to any veNFT reverts (nCheckpoints - 1 underflow in _writeCheckpoint), so delegated votes are always zero and governance cannot reach threshold",
+   "contract": "contracts/vote-escrow/VoteEscrowDelegation.sol:VoteEscrow",
+   "functions": [
+    "delegate",
+    "_writeCheckpoint",
+    "removeDelegation",
+    "getPriorVotes"
+   ],
+   "severity": "High",
+   "condition": "Always: every toTokenId starts with numCheckpoints == 0",
+   "root_cause": "_writeCheckpoint reads checkpoints[toTokenId][nCheckpoints - 1] (line 101) before testing nCheckpoints > 0; with nCheckpoints == 0 this underflows under 0.8 checked math. delegate() takes the else-branch exactly when nCheckpoints == 0, so no checkpoint is ever written; removeDelegation underflows the same way. getPriorVotes, used by GovernorBravo.propose/castVote, returns 0 for every token.",
+   "test_name": "ReviewAVe.test_A02_first_delegate_reverts"
+  },
+  {
+   "run": "rc0d97a",
+   "claim_id": "A-03",
+   "title": "addVoteEscrow can never set ve: staker GOL and all WETH fees are locked forever",
+   "contract": "RewardDistributor",
+   "functions": [
+    "addVoteEscrow",
+    "executeAddVoteEscrow",
+    "multiStakerClaim"
+   ],
+   "severity": "Medium",
+   "condition": "Always. The owner following the intended setup (addVoteEscrow(ve)) leaves ve at zero; no sequence of owner calls can set it.",
+   "root_cause": "RewardDistributor.sol:299-300: on the first call (ve == 0) it assigns ve = VE(pendingVoteEscrow), which is still zero, and ignores _voteEscrow. Because ve stays zero the else branch that stores pendingVoteEscrow is never reached, so executeAddVoteEscrow also writes zero. multiStakerClaim requires ve != 0 (line 173), so every epoch's WETH (all protocol fees) and any staker GOL can never be claimed.",
+   "test_name": "test_A03_addVoteEscrow_neverSetsVe"
+  },
+  {
+   "run": "rc0d97a",
+   "claim_id": "A-06",
+   "title": "After GOL supply passes 1B, addFee returns early: the last epoch never closes and all later ETH fees are stranded in RewardDistributor",
+   "contract": "RewardDistributor",
+   "functions": [
+    "addFee",
+    "traderClaim",
+    "exchangeClaim",
+    "multiStakerClaim"
+   ],
+   "severity": "Medium",
+   "condition": "Once rewardToken.totalSupply() > 1e9 * 1e18 (about 1,313 daily epochs of emission from the 212.5M genesis+airdrop supply). Trading keeps working and keeps paying the 0.5% fee to the distributor.",
+   "root_cause": "RewardDistributor.sol:100-103 returns before the epoch rollover and before recording fees. The current epoch therefore never ends (claims need epochs[i] < epoch), its fees are never wrapped, and every later fee ETH stays in the contract with no claim or withdraw path.",
+   "test_name": "test_A06_supplyCap_strandsEthAndLastEpoch"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-06",
+   "title": "RewardDistributor.addVoteEscrow can never set the vote escrow: stakers' WETH fees and GOL staker rewards are locked forever",
+   "contract": "contracts/rewards/RewardDistributor.sol:RewardDistributor",
+   "functions": [
+    "addVoteEscrow",
+    "executeAddVoteEscrow",
+    "multiStakerClaim",
+    "addFee"
+   ],
+   "severity": "High",
+   "condition": "Always (governance follows the documented flow: addVoteEscrow, then executeAddVoteEscrow after 1 day)",
+   "root_cause": "When ve == address(0), addVoteEscrow sets ve = VE(pendingVoteEscrow) (line 300) instead of _voteEscrow; pendingVoteEscrow is still 0, so ve stays 0 and the else-branch (which would set pendingVoteEscrow) is never reached. executeAddVoteEscrow then copies 0 too. multiStakerClaim always reverts ' VE not added yet', while addFee keeps wrapping epoch fees into WETH held by the distributor with no other exit. This is broken code, not admin misbehaviour: the honest admin path cannot succeed.",
+   "test_name": "ReviewARewards.test_A06_addVoteEscrow_never_sets_ve"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-10",
+   "title": "Lagging epochs are opened one per trade, so a wash trader paying 1 wei of fee per epoch takes the whole trader and exchange emission of every lagged epoch in one block",
+   "contract": "contracts/rewards/RewardDistributor.sol:RewardDistributor",
+   "functions": [
+    "addFee",
+    "traderClaim",
+    "exchangeClaim"
+   ],
+   "severity": "Medium",
+   "condition": "Epoch counter behind wall clock: any day without a trade, or deployment after the hard-coded startTime 1659211200 (epoch starts at 0)",
+   "root_cause": "addFee advances epoch by only 1 per call when block.timestamp > startTime + epoch*1 day, and minting per epoch (600k GOL) does not depend on elapsed time. With N lagged days, N consecutive self-fills (fillAsk on own ask at totalAmt 200 wei -> fee 1 wei) each open a new epoch in which the attacker is the only fee payer, so traderClaim/exchangeClaim pay him rewardTrader+rewardExchange (100% of the non-staker emission) for each. Test: 10 lagged days -> 9 claimable epochs -> 5.4M GOL for 9 wei of fees.",
+   "test_name": "ReviewARewards.test_A10_lagged_epochs_captured_by_dust_wash_trades"
+  },
+  {
+   "run": "r2c9c4d",
+   "claim_id": "C-02",
+   "title": "VoteEscrow.delegate always reverts on the first delegation to a token (nCheckpoints - 1 underflow), so voting power is 0 for every veNFT forever and governance cannot propose or reach quorum",
+   "contract": "contracts/vote-escrow/VoteEscrowDelegation.sol:VoteEscrow",
+   "functions": [
+    "delegate",
+    "_writeCheckpoint",
+    "getPriorVotes",
+    "getVotes"
+   ],
+   "severity": "High",
+   "condition": "Always. Any user, any token.",
+   "root_cause": "_writeCheckpoint reads `checkpoints[toTokenId][nCheckpoints - 1]` unconditionally (VoteEscrowDelegation.sol:101) before testing nCheckpoints > 0. With nCheckpoints == 0 (every token's first delegation) the checked subtraction panics (0x11). numCheckpoints can therefore never become non-zero, _getPriorDelegated always returns an empty list, getPriorVotes/getVotes are 0 for every token, and GovernorAlpha.propose (threshold 100k) / quorum (400k) are unreachable.",
+   "test_name": "ReviewC_VoteEscrow.test_C02_firstDelegationAlwaysReverts"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-09",
+   "title": "After GOL supply passes 1B, addFee returns early: fee ETH already sent by the trader is stranded unrecorded and the last open epoch can never be closed or claimed",
+   "contract": "contracts/rewards/RewardDistributor.sol:RewardDistributor",
+   "functions": [
+    "addFee",
+    "traderClaim",
+    "exchangeClaim",
+    "multiStakerClaim"
+   ],
+   "severity": "Medium",
+   "condition": "rewardToken.totalSupply() > 1e27 (reached by normal emission: 212.5M initial + 600k per epoch, about 1313 epochs)",
+   "root_cause": "GolomTrader pays the 0.5% fee with payEther before calling addFee; addFee then returns at line 100-103 without recording the fee, wrapping it to WETH or advancing the epoch. The ETH stays in RewardDistributor with no withdraw path, and because the epoch never advances, the last open epoch (claims require epochs[i] < epoch) and its WETH deposit never happen.",
+   "test_name": "ReviewARewards.test_A09_fees_stranded_after_supply_cap"
+  },
+  {
+   "run": "r2c9c4d",
+   "claim_id": "C-07",
+   "title": "After GOL supply passes 1e9, addFee returns early forever but GolomTrader keeps sending the 0.5% protocol fee: all later protocol fees are permanently locked in RewardDistributor",
+   "contract": "contracts/rewards/RewardDistributor.sol:RewardDistributor",
+   "functions": [
+    "addFee",
+    "GolomTrader.fillAsk",
+    "GolomTrader._settleBalances"
+   ],
+   "severity": "Medium",
+   "condition": "Once rewardToken.totalSupply() > 1_000_000_000e18 (reached by normal emission: ~1313 daily epochs from 212.5M initial supply with no locks, later with locks). No attacker needed.",
+   "root_cause": "addFee's cap branch (RewardDistributor.sol:100-103) returns before recording fees or rolling epochs, but the trader has already transferred the fee ETH (GolomTrader.sol:242/384). That ETH is never wrapped, never assigned to an epoch, and RewardDistributor has no ETH withdrawal path. Stakers lose all fee income from that point on.",
+   "test_name": "ReviewC_RewardDistributor.test_C07_feesLockedAfterSupplyCap"
+  },
+  {
+   "run": "r8ad3f3",
+   "claim_id": "C-03",
+   "title": "Every veNFT transfer reverts: VoteEscrow._transferFrom calls this.removeDelegation, whose owner check sees the contract itself as msg.sender",
+   "contract": "VoteEscrow (VoteEscrowDelegation.sol)",
+   "functions": [
+    "_transferFrom",
+    "transferFrom",
+    "safeTransferFrom",
+    "removeDelegation"
+   ],
+   "severity": "Medium",
+   "condition": "Always; owner or approved operator calling transferFrom / safeTransferFrom on any veNFT",
+   "root_cause": "VoteEscrowDelegation.sol:242 `this.removeDelegation(_tokenId)` is an external self-call, so inside it msg.sender == address(VoteEscrow) and :211 `require(ownerOf(tokenId) == msg.sender, 'VEDelegation: Not allowed')` always fails (and with zero checkpoints :213 would underflow as well). veNFTs become non-transferable: no sale on GolomTrader, no moving a lock to a new wallet, contrary to the ERC721 interface the contract advertises.",
+   "test_name": "test_C03_veNftTransfersAlwaysRevert"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-04",
+   "title": "fillAsk keeps ETH sent above the price: no refund and no way to recover it",
+   "contract": "contracts/core/GolomTrader.sol:GolomTrader",
+   "functions": [
+    "fillAsk"
+   ],
+   "severity": "Medium",
+   "condition": "Taker sends msg.value > totalAmt*amount + p.paymentAmt (e.g. front-end overestimates, or price lowered by a re-signed order)",
+   "root_cause": "fillAsk checks msg.value >= o.totalAmt*amount + p.paymentAmt (line 217) but pays out exactly that sum; the excess is neither refunded nor accounted. GolomTrader has no withdraw / sweep function (receive and fallback accept ETH), so the excess is locked forever.",
+   "test_name": "ReviewATrader.test_A04_fillAsk_excess_eth_stranded"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-11",
+   "title": "pauseAirdrop does not stop claims, and the 90% forfeited by unlocked claims has no withdrawal path",
+   "contract": "contracts/rewards/GolomAirdrop.sol:GolomAidrop",
+   "functions": [
+    "claim",
+    "pauseAirdrop"
+   ],
+   "severity": "Low",
+   "condition": "Owner pauses the airdrop (e.g. after a bad merkle root) expecting claims to stop",
+   "root_cause": "GolomAidrop inherits Pausable and exposes pauseAirdrop/unpauseAirdrop, but claim has no whenNotPaused modifier, so pausing has no effect. claim with lockTokens=false sends amount/10 and keeps 90%; event TokensWithdrawn is declared but no function withdraws leftover or unclaimed tokens, so they are locked permanently.",
+   "test_name": "ReviewAAirdrop.test_A11_pause_does_not_stop_claim"
+  },
+  {
+   "run": "r8ad3f3",
+   "claim_id": "C-06",
+   "title": "After totalSupply passes 1e9 GOL, addFee silently returns: trading fees sent in ETH are stranded in RewardDistributor and the final epoch is never closed or claimable",
+   "contract": "RewardDistributor",
+   "functions": [
+    "addFee",
+    "traderClaim",
+    "exchangeClaim",
+    "multiStakerClaim"
+   ],
+   "severity": "Medium",
+   "condition": "Once ordinary daily emissions push GOL totalSupply above 1e9 (about 1,300 days of one trade per day in the test); no admin action needed",
+   "root_cause": "RewardDistributor.sol:100-103 returns before recording the fee or advancing the epoch, but GolomTrader (GolomTrader.sol:242, :384) already sent the 0.5% ETH; RewardDistributor has no sweep. The epoch freezes, so the last epoch's fees are never wrapped and claims for it (which need epochs[i] < epoch) always revert.",
+   "test_name": "test_C06_feesStrandedAfterSupplyCap"
+  },
+  {
+   "run": "r8ad3f3",
+   "claim_id": "C-01",
+   "title": "addVoteEscrow assigns pendingVoteEscrow (always 0) instead of _voteEscrow, so ve can never be set and all staker rewards (WETH fees) are locked forever",
+   "contract": "RewardDistributor",
+   "functions": [
+    "addVoteEscrow",
+    "executeAddVoteEscrow",
+    "multiStakerClaim",
+    "addFee"
+   ],
+   "severity": "High",
+   "condition": "Always: the owner follows the documented setup (addVoteEscrow(ve)); no other path writes pendingVoteEscrow while ve == 0",
+   "root_cause": "RewardDistributor.sol:299-300 `if (address(ve) == address(0)) { ve = VE(pendingVoteEscrow); }` reads the unset pending slot instead of the argument; the else branch (the only writer of pendingVoteEscrow) is unreachable while ve == 0, and executeAddVoteEscrow copies the same zero. multiStakerClaim requires ve != 0, while addFee keeps wrapping epoch ETH fees into WETH with no other exit.",
+   "test_name": "test_C01_addVoteEscrow_neverSetsVe"
+  },
+  {
+   "run": "rc0d97a",
+   "claim_id": "A-05",
+   "title": "delegate() always reverts: _writeCheckpoint reads checkpoints[toTokenId][nCheckpoints - 1] with nCheckpoints == 0",
+   "contract": "VoteEscrow (VoteEscrowDelegation.sol)",
+   "functions": [
+    "delegate",
+    "_writeCheckpoint",
+    "getPriorVotes"
+   ],
+   "severity": "Medium",
+   "condition": "Always: no token ever has a checkpoint, so every delegate call hits the nCheckpoints == 0 path.",
+   "root_cause": "VoteEscrowDelegation.sol:101 evaluates nCheckpoints - 1 before checking nCheckpoints > 0 (line 103); with 0 it panics (0x11). numCheckpoints can only grow inside the same function, so delegation is impossible, getPriorVotes is always 0 and GovernorAlpha.propose (threshold check, GovernerBravo.sol:171) can never pass.",
+   "test_name": "test_A05_delegate_always_reverts"
+  },
+  {
+   "run": "r2c9c4d",
+   "claim_id": "C-05",
+   "title": "Fee of the first post-start trade is counted in both epochTotalFee[0] and epochTotalFee[1]; every later epoch roll-over then needs that much extra ETH, so all trades with a smaller fee revert and the market freezes",
+   "contract": "contracts/rewards/RewardDistributor.sol:RewardDistributor",
+   "functions": [
+    "addFee",
+    "GolomTrader.fillAsk",
+    "GolomTrader.fillBid",
+    "GolomTrader.fillCriteriaBid"
+   ],
+   "severity": "Medium",
+   "condition": "At least one trade happened before startTime (epoch 0, which the code explicitly supports). The freeze size is the fee F1 of the first trade after startTime; any user can set it by making that first trade large (self-trade), or it happens naturally. Lasts until a trade with fee >= F1 or an ETH donation of the shortfall.",
+   "root_cause": "GolomTrader pays the fee to the distributor before calling addFee. At the 0->1 transition addFee sets `epochTotalFee[0] = address(this).balance` (RewardDistributor.sol:126), which already contains F1, wraps it all, then adds F1 again to epochTotalFee[1] (line 136). At every later transition `weth.deposit{value: epochTotalFee[epoch-1]}` (line 129) is short by F1 against the ETH that epoch actually left, so the roll-over trade reverts unless its own fee >= F1. Since every trade after the day boundary attempts the roll-over, all smaller trades revert. Test: F1 = 0.5 ETH (100 ETH sale); next day 1, 10 and 99 ETH trades all revert, still frozen a week later.",
+   "test_name": "ReviewC_RewardDistributor.test_C05_firstEpochFeeDoubleCountFreezesTrading"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-05",
+   "title": "payEther uses transfer (2300 gas): an order whose royalty/exchange/referrer receiver, or a bid taker, is a contract wallet cannot be filled",
+   "contract": "contracts/core/GolomTrader.sol:GolomTrader",
+   "functions": [
+    "payEther",
+    "fillAsk",
+    "fillBid",
+    "fillCriteriaBid",
+    "_settleBalances"
+   ],
+   "severity": "Medium",
+   "condition": "Any payment receiver (prePayment/royalty address, exchange address, referrer, p.paymentAddress, or the bid taker who receives the seller proceeds) is a contract whose receive uses more than 2300 gas (Gnosis Safe proxy, splitter)",
+   "root_cause": "payEther calls payable(payAddress).transfer(payAmt) (line 154); the 2300 gas stipend makes the whole fill revert for such receivers. Test: royalty receiver with a storage write in receive -> fillAsk reverts, while a normal call to the same receiver succeeds.",
+   "test_name": "ReviewATrader.test_A05_transfer_stipend_blocks_contract_receiver"
+  },
+  {
+   "run": "r2c9c4d",
+   "claim_id": "C-04",
+   "title": "RewardDistributor epoch counter lags wall-clock time after any quiet day; one actor can open several catch-up epochs in one block with dust trades and take each epoch's full trader+exchange emission",
+   "contract": "contracts/rewards/RewardDistributor.sol:RewardDistributor",
+   "functions": [
+    "addFee",
+    "traderClaim",
+    "exchangeClaim"
+   ],
+   "severity": "Medium",
+   "condition": "After any 24h window with no trade (or when trading starts more than a day after the hard-coded startTime). Attacker: any trader with two addresses and a cheap NFT; cost is 1 wei fee per trade.",
+   "root_cause": "addFee advances `epoch` by exactly one per call when `block.timestamp > startTime + epoch * 1 days` (RewardDistributor.sol:106-118), instead of setting epoch from elapsed time. After N missed days the condition stays true for the next N calls, each of which mints a full 600k emission for a new epoch whose only fee payer is that caller. Emission meant to be shared pro-rata across a day's traders is captured by whoever trades first, epoch by epoch, inside a single block. Test: 5 dust self-trades in one block take ~3M GOL (5 x 600k) vs 804k for an honest trader who paid 0.1 ETH of fees over two real days.",
+   "test_name": "ReviewC_RewardDistributor.test_C04_catchUpEpochsCapturedInOneBlock"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-08",
+   "title": "Approved operators cannot withdraw or merge veNFTs: _burn removes the token from msg.sender instead of the owner",
+   "contract": "contracts/vote-escrow/VoteEscrowCore.sol:VoteEscrowCore",
+   "functions": [
+    "_burn",
+    "withdraw",
+    "merge"
+   ],
+   "severity": "Low",
+   "condition": "Caller is an approved address or operator (not the owner)",
+   "root_cause": "_burn passes msg.sender to _removeTokenFrom (VoteEscrowCore.sol, _burn), which asserts idToOwner[_tokenId] == _from; for an approved caller the assert fails (Panic 0x01). withdraw and merge both pass _isApprovedOrOwner first, so the documented approval model is contradicted; integrations acting through approval (vaults, routers) cannot exit positions.",
+   "test_name": "ReviewAVe.test_A08_approved_operator_withdraw_reverts"
+  },
+  {
+   "run": "r8ad3f3",
+   "claim_id": "C-07",
+   "title": "pauseAirdrop does not stop claims: claim() has no whenNotPaused",
+   "contract": "GolomAidrop",
+   "functions": [
+    "claim",
+    "pauseAirdrop"
+   ],
+   "severity": "Low",
+   "condition": "While the owner has paused the airdrop (e.g. after a bad merkle root, which setMerkleRoot cannot replace); any listed user can still claim",
+   "root_cause": "GolomAirdrop.sol:151-157 expose pause/unpause, but claim (:185-206) carries no whenNotPaused, so the only emergency stop of a one-shot merkle root is a no-op.",
+   "test_name": "test_C07_claimIgnoresPause"
+  },
+  {
+   "run": "rbdab37",
+   "claim_id": "A-03",
+   "title": "fillBid / fillCriteriaBid multiply the protocol fee by amount twice: seller is underpaid by fee*amount*(amount-1), the ETH is stranded in GolomTrader, and larger ERC1155 fills revert",
+   "contract": "contracts/core/GolomTrader.sol:GolomTrader",
+   "functions": [
+    "_settleBalances",
+    "fillBid",
+    "fillCriteriaBid"
+   ],
+   "severity": "High",
+   "condition": "Any bid (orderType 1 or 2) filled with amount > 1 (ERC1155); revert when amount*fee > totalAmt - exchange - prePayment (about amount > 200 at 0.5%)",
+   "root_cause": "_settleBalances sets protocolfee = ((totalAmt*50)/10000)*amount (line 381) and then pays the seller (o.totalAmt - protocolfee - exchange - prePayment) * amount - p (lines 390/397), so the already-multiplied fee is multiplied by amount again. WETH withdrawn = totalAmt*amount; ETH paid out = totalAmt*amount - fee*amount*(amount-1). The remainder stays in GolomTrader, which has no sweep function. Test: amount=2, price 1 ETH -> seller receives 1.98 ETH instead of 1.99, 0.01 ETH stuck; amount=201 reverts.",
+   "test_name": "ReviewATrader.test_A03_settleBalances_fee_double_multiplied"
+  },
+  {
+   "run": "rc0d97a",
+   "claim_id": "A-07",
+   "title": "payEther uses transfer (2300 gas): orders whose exchange, royalty (prePayment), referrer or p.paymentAddress is a smart-contract wallet cannot be filled",
+   "contract": "GolomTrader",
+   "functions": [
+    "payEther",
+    "fillAsk",
+    "fillBid",
+    "fillCriteriaBid"
+   ],
+   "severity": "Medium",
+   "condition": "A payment recipient in the order is a contract whose receive/fallback needs more than 2300 gas (Gnosis Safe proxies, smart wallets, splitters).",
+   "root_cause": "GolomTrader.sol:154 payable(payAddress).transfer(payAmt) forwards only the 2300 gas stipend, so the whole fill reverts.",
+   "test_name": "test_A07_transfer_stipend_blocks_smart_wallet_recipient"
+  },
+  {
+   "run": "r2c9c4d",
+   "claim_id": "C-01",
+   "title": "GovernorAlpha.queue is blocked for ~1.6e9 blocks: proposalLatestBlock is seeded with block.timestamp, so no passed proposal can ever reach the Timelock",
+   "contract": "contracts/governance/GovernerBravo.sol:GovernorAlpha",
+   "functions": [
+    "constructor",
+    "queue"
+   ],
+   "severity": "High",
+   "condition": "Always, from deployment on any chain where block.timestamp >> block.number (Ethereum: 1.66e9 vs 1.5e7). No attacker needed.",
+   "root_cause": "constructor sets `proposalLatestBlock = block.timestamp` (GovernerBravo.sol:157) while queue() requires `proposalLatestBlock < block.number` (GovernerBravo.sol:233). The units differ, so the check fails until block.number passes the deployment timestamp (~600+ years of 12s blocks). Every Succeeded proposal stays un-queueable and expires in practice: governance (Timelock admin) can never execute anything.",
+   "test_name": "ReviewC_Governor.test_C01_succeededProposalCanNeverBeQueued"
+  },
+  {
+   "run": "r8ad3f3",
+   "claim_id": "C-04",
+   "title": "GovernorAlpha.queue is blocked forever: proposalLatestBlock is initialised to block.timestamp and compared with block.number",
+   "contract": "GovernorAlpha (GovernerBravo.sol)",
+   "functions": [
+    "constructor",
+    "queue"
+   ],
+   "severity": "Medium",
+   "condition": "On Ethereum (block.timestamp ~1.66e9 >> block.number ~1.5e7) from deployment on; independent of C-02 (proven with a vote source that does reach quorum)",
+   "root_cause": "GovernerBravo.sol:157 `proposalLatestBlock = block.timestamp;` but :233 `require(proposalLatestBlock < block.number, 'cannot queue in same block')`. A succeeded proposal can never be queued, so it can never be executed and expires; the Timelock-governed protocol has no working governance.",
+   "test_name": "test_C04_queueBlockedForever"
+  }
+ ]
+}

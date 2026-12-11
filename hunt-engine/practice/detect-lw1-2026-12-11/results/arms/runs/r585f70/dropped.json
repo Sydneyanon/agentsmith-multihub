@@ -1,0 +1,22 @@
+[
+  {
+    "title": "D-01: transferWithdrawReserve drains the current-epoch WithdrawProxy's auction proceeds into the previous WithdrawProxy, and the current proxy's later claim books them as a loss (decreaseYIntercept)",
+    "where": "src/PublicVault.sol transferWithdrawReserve (drain branch), src/WithdrawProxy.sol drain / claim",
+    "reason": "Needs a liquidation near the boundary plus a non-zero withdrawReserve after epoch end; I did not build the multi-epoch scenario in time, so it is not proven and no test was run (observed: nothing). Lead for the harness: property 'sum of WithdrawProxy entitlements + vault yIntercept is conserved across transferWithdrawReserve'."
+  },
+  {
+    "title": "D-02: WithdrawProxy.redeem/withdraw do not check CLAIMABLE_EPOCH, so LPs can redeem against a partial balance before the full withdrawReserve arrives",
+    "where": "src/WithdrawProxy.sol redeem/withdraw (onlyWhenNoActiveAuction only)",
+    "reason": "Early redeemers receive a pro-rata share of a partial balance and later redeemers get more; the loss falls on the early redeemer who chose to redeem, so no third-party theft shown. No test run (observed: nothing)."
+  },
+  {
+    "title": "D-03: WithdrawProxy.claim underflows if withdrawReserveReceived > balance (LPs redeemed before a liquidation was routed to the proxy)",
+    "where": "src/WithdrawProxy.sol claim: balanceOf(this) - s.withdrawReserveReceived",
+    "reason": "Requires redemptions from the proxy before handleNewLiquidation sets finalAuctionEnd for the same proxy; liens of that epoch must be closed before processEpoch, so I could not find an ordering that reaches it. No test run (observed: nothing)."
+  },
+  {
+    "title": "D-04: similar-patterns.json is empty",
+    "where": "ai-tasks/review/similar-patterns.json",
+    "reason": "The findings-library pattern file contains [] for this run, so no past pattern could be checked against this code."
+  }
+]
