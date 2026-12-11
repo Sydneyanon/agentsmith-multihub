@@ -46,6 +46,8 @@ def rows(records=None, extra=None):
             for k in ("decision", "decision_kind", "decided_by", "reasoning", "would_have_kept"):
                 row[k] = r.get(k) or b.get(k) or (default_kind(r) if k == "decision_kind" else None)
             row["note"] = r.get("note") or b.get("note")
+            for k in ("status", "note_history"):   # note_history keeps withdrawn notes and why (12 Dec 2026)
+                if r.get(k) or b.get(k): row[k] = r.get(k) or b.get(k)
             row["recorded"] = "with the grade" if r.get("decision") else ("backfill" if b else ("not needed" if r["lost_at"] in ("caught", "stone_unturned", "examined_not_suspected") and not b else "missing"))
             out.append(row)
     return out

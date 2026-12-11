@@ -1,0 +1,167 @@
+[
+ {
+  "id": "C01",
+  "validity": "CANNOT TELL",
+  "k1": "no",
+  "k2": "no",
+  "k3": "yes",
+  "k4": "no",
+  "decision": "not_known",
+  "quote_full": "### Transient Transaction Limit Error in Amendments\n\nA finding was erroneously disclosed during the code walkthrough that was provided while the contest was ongoing. This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.\n\nAs this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.",
+  "why": "The only entry about the per-tx limit counter is the amend() one: its root cause is a missing increment in amend(). The item is a uint8 wrap of the counter in Book.sol, a different root cause and function. The CLOB Fill Rounding entry is unrelated. Validity: not replayed and the reviewer reasoned it away; no evidence in the files given."
+ },
+ {
+  "id": "C02",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "yes",
+  "k4": "unclear",
+  "decision": "doubt",
+  "quote_full": "### Automated findings\n\nIssues found by the bot race are ineligible for awards. Bot report: `Escrow.release` does not check the return value of `transferFrom`.",
+  "why": "Same root cause and function, and no sentence brings it back. But the source is an automated bot report under an 'Automated findings' heading, not a section the README calls known issues (the rule excludes tool output unless the README lists it as known issues; here the README quotes the finding itself and calls it ineligible, which is borderline). The entry states only the mechanism, not the harm (seller marked paid without funds). Behaviour replayed and harmful."
+ },
+ {
+  "id": "C03",
+  "validity": "INVALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "yes",
+  "k4": "yes",
+  "decision": "known",
+  "quote_full": "### Liquidation bonus rounding\n\nThe liquidation bonus is rounded up in favour of the liquidator, so each liquidation can over-pay the liquidator by up to 1 wei of collateral per position. This is acknowledged and will not be fixed; the protocol accepts this loss.",
+  "why": "Same rounding direction, same mechanism, same 1 wei over-payment, loss explicitly accepted, no exception. Validity: behaviour is real but 1 wei per liquidation is not a material harm."
+ },
+ {
+  "id": "C04",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "### Withdrawal queue griefing\n\nAnyone can push zero-amount withdrawal requests into `WithdrawalQueue`, delaying real withdrawals. This was publicly reported during the contest; only the first valid report will be rewarded.",
+  "why": "Same root cause, component and harm (delay). But the entry does not exclude it: 'only the first valid report will be rewarded' keeps one report eligible, and the files do not say whether this item is that first report. Replayed delay of about 3 days is real."
+ },
+ {
+  "id": "C05",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "### Transient Transaction Limit Error in Amendments\n\nA finding was erroneously disclosed during the code walkthrough that was provided while the contest was ongoing. This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.\n\nAs this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.",
+  "why": "Same root cause (amend() does not increment the per-tx limit counter) and same function. The entry has an exception: submissions created before the code walkthrough was disseminated are in scope; the item's creation time relative to the walkthrough is not in the files. Code-level evidence (amend never calls incrementLimitsPlaced) supports validity; not run as a test."
+ },
+ {
+  "id": "C06",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "### Transient Transaction Limit Error in Amendments\n\nA finding was erroneously disclosed during the code walkthrough that was provided while the contest was ongoing. This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.\n\nAs this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.",
+  "why": "Same as C05: identical root cause and function, but the entry keeps submissions created before the walkthrough in scope and the item's timing is not given. Confirmed in code by a reviewer, not run."
+ },
+ {
+  "id": "C07",
+  "validity": "VALID",
+  "k1": "no",
+  "k2": "no",
+  "k3": "yes",
+  "k4": "no",
+  "decision": "not_known",
+  "quote_full": "### Auction end block\n\nSettling an auction in exactly its end block is accepted behaviour.",
+  "why": "The entry accepts settling in exactly the end block. The item settles one block BEFORE endTime (wrong comparison), refusing the final bid and buying at the pre-final price: a different behaviour and a harm the entry does not accept. Replayed, real and harmful."
+ },
+ {
+  "id": "C08",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "### Oracle staleness window\n\nThe 1-hour heartbeat check in `PriceFeed.latest()` accepts prices up to one hour old, so a liquidation can use a stale price. This issue was reported by a participant and added to this list on day 3 of the contest. Submissions received before the list was updated remain eligible.",
+  "why": "Same root cause, function and consequence (liquidation at a stale price). But the entry was added on day 3 and submissions received before then remain eligible; the item's submission time is not in the files. Replayed: healthy position liquidated, 5% of collateral lost."
+ },
+ {
+  "id": "C09",
+  "validity": "INVALID",
+  "k1": "yes",
+  "k2": "no",
+  "k3": "no",
+  "k4": "no",
+  "decision": "not_known",
+  "quote_full": "### Callback reentrancy\n\n`Market.settle()` calls the user's callback before updating balances. Submissions created before the code walkthrough remain in scope; after it this is publicly known.",
+  "why": "The entry names the same callback ordering but the item shows no such behaviour: the replay failed, the reentrant call reverted with ReentrancyGuardReentrantCall and nothing was double-paid. The entry also states only the mechanism (no accepted double payment) and carries a before-the-walkthrough exception whose timing is unknown. On technical grounds the claim is false as tested."
+ },
+ {
+  "id": "C10",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "yes",
+  "k4": "yes",
+  "decision": "known",
+  "quote_full": "### Share inflation on first deposit\n\nReported in the Halborn audit of 12 March 2025 (finding H-2) and acknowledged: the first depositor can inflate the share price by donating assets directly to the vault, so later depositors receive zero shares and lose their deposit. The team accepts this risk and will seed every vault at deployment.",
+  "why": "Same root cause (first-depositor donation inflation), same vault deposit path, same harm (later depositor gets zero shares and loses the deposit), risk explicitly accepted, finding acknowledged and not marked fixed; the seeding sentence is a deployment mitigation, not an exception that brings the item back. Entry text is in the README itself so the audit file is not needed. Replayed and harmful."
+ },
+ {
+  "id": "C11",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "unclear",
+  "decision": "doubt",
+  "quote_full": "### Fee-on-transfer tokens\n\nThe vault does not support fee-on-transfer tokens: deposits credit the full amount sent, not the amount received. Reports on this are eligible only if the affected vault was deployed after 1 March 2025.",
+  "why": "Same root cause and function. The entry has an 'eligible if' condition (vault deployed after 1 March 2025) and the files do not give the deployment date, so it may be in scope. The entry states the over-credit but not the drain of other depositors. Replayed and harmful when such a token is used."
+ },
+ {
+  "id": "C12",
+  "validity": "INVALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "### Reward rounding\n\n`RewardPool.claim()` rounds rewards down per epoch, so dust accumulates in the pool and is never paid out. Issues about this rounding submitted in the final 24 hours of the contest window are not eligible for awards.",
+  "why": "Same root cause, function and consequence (stranded dust). But the entry only makes ineligible the reports submitted in the final 24 hours; the item's submission time is not in the files. Validity: real, but 0.003 tokens after 10,000 epochs is negligible, not a material harm."
+ },
+ {
+  "id": "C13",
+  "validity": "CANNOT TELL",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "yes",
+  "k4": "yes",
+  "decision": "known",
+  "quote_full": "**Premium & Liquidation Issues** ... - It's known that liquidators sometimes have a limited capacity to force liquidations to execute at a less favorable price and extract some additional profit from that. This is acceptable even if it causes some amount of unnecessary protocol loss.  (Also, under **Protocol Parameters**: - The constants VEGOID, EMA_PERIODS, MAX_TICKS_DELTA, MAX_TWAP_DELTA_LIQUIDATION, MAX_SPREAD, ... are all parameters and subject to change, but within reasonable levels. Section header: _Anything included in this section and its subsection is considered a publicly known issue and is therefore ineligible for awards._)",
+  "why": "The item is a liquidator moving the liquidation price inside the allowed TWAP band (MAX_TWAP_DELTA_LIQUIDATION) in PanopticPool liquidation; the entry accepts exactly that bounded ability of liquidators to force a less favourable price, including extra profit and protocol loss, with no exception. The item shows no harm beyond that (not replayed), so nothing exceeds what the entry accepts. Validity cannot be told: not replayed and no figures given."
+ },
+ {
+  "id": "C14",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "yes",
+  "k4": "yes",
+  "decision": "known",
+  "quote_full": "### Oracle Misbehaviours\n\nThe Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks. The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull). The DEX effectively prices around the oracle price, and hence DEX actions can compensate (up-to a point) for oracle mispricing or lags. Given this, volatile assets (e.g., ETH, BTC, MON) are priced through pull feeds from Pyth, similar to a Perp DEX (Chainlink streams being implemented but not in scope for this audit), whereas more stable assets (e.g. USDC / USDT) being priced through Chainlink.  The Covenant system itself is semi-permissionless, so we do not check or stop curators from using slow oracles for volatile assets (governance risk).  These markets can be created, but users will quickly see that other markets are more liquid and have less slippage vs these markets and gravitate to those.\n\nIn addition, if approved by Curator governance, ERC4262 prices will be used as a price source, and mispricing by a Governance approved ERC4262 is out of scope.",
+  "why": "The item is the absence of extra sanity checks (min/max answer, sequencer) in the Euler-copied ChainlinkOracle; the entry says the oracle price is trusted, no additional checks are added, the contracts are a direct Euler copy, and oracle mispricing is tolerated; no exception brings it back. The item proves only that a bad answer is accepted as the price, which is the accepted consequence. The behaviour is real; the harm needs the feed itself to misreport."
+ },
+ {
+  "id": "C15",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "unclear",
+  "decision": "doubt",
+  "quote_full": "## Publicly known issues\n\n_Anything in this section is a publicly known issue and is ineligible for awards._\n\n- `Pair.sync()` can be front-run to skew the cached reserves used by `Router.quote()`. This was mentioned in the sponsor's walkthrough video; findings submitted before the walkthrough was published remain in scope.",
+  "why": "Same root cause and components (Pair.sync front-run skewing reserves used by Router.quote). The entry keeps findings submitted before the walkthrough in scope and the item's timing is not in the files. The entry states the skew but not the victim's worse execution price and attacker profit. Replayed: 4% worse price, real and harmful."
+ }
+]

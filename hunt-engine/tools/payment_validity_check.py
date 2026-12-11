@@ -23,7 +23,8 @@ import glob, json, os, re, sys
 
 # conditions that make payment depend on time, order or circumstance (searched in a known-issue entry's full quote)
 CONDITION = re.compile(
-    r"walk-?through|cut-?off|submission (window|deadline|period)|"
+    r"walk-?through|cut-?off|submission (window|deadline|period)|(contest|submission|reporting|audit) window|"
+    r"(submitted|reported|received|filed) (in|during|within) the (final|last|first)|(final|last|first) \d+ (hours?|days?)|"  # added after T2 missed (12 Dec 2026)
     r"submi\w*\s+(that were\s+)?(created|made|filed|received|sent|reported)?\s*(prior to|before|after|until|by)\b|"
     r"(prior to|before|after) the (dissemination|disclosure|publication|release|announcement)|"
     r"disclosed during|erroneously disclosed|(added|updated)( to [^.\n]{0,30})? (on|during|after) (day \d|\d|the (start|walkthrough|contest|code))|"

@@ -386,6 +386,20 @@ judge rules otherwise it is gated as a claim. Nothing is placed on a list by thi
 (it was not enforced: `breach_check.py` reads only `seen*.json` and skips "sound:" notes, which is how GTE H-03 was
 lost); no rule file changes, every arm alike, and `run.json` gets `"known_issue_check": true`.
 
+**4d. Payment never decides validity (12 Dec 2026, TSK; `JUDGING-PRINCIPLES.md` P1).** After 4c, and again after the
+gate judges have ruled (before the seal), on the run folder:
+
+    python3 hunt-engine/tools/payment_validity_check.py <run> > <run>/payment-validity-check.txt
+
+It finds every drop, notes line and judge ruling that a payment question decided: an eligibility, award, tool or bot
+reason, or a known-issue call whose FULL README entry (the check finds the entry behind a quoted fragment itself) states
+a time or payment condition (walkthrough, cutoff, submission window, submissions before/after, disclosed during the
+contest, live-code, first reporter). Each hit (`payment-validity-reopen.json`) goes back to BOTH gate judges with one
+instruction: decide validity only. If they rule it valid it goes where that verdict puts it, carrying the hit's
+`payment_review_note` for TSK. Nothing is dropped by this step. No rule file changes, every arm alike; `run.json` gets
+`"payment_validity_check": true`. On the five sealed practice runs it reopens GTE H-03 by all three routes it was lost
+(arm K's K-D02, arm X's X-D04, reviewer B's notes line) and nothing else.
+
 **Context note for every reviewer (11 Dec 2026).** Every reviewer the night starts (first pass, re-assigned areas,
 sweep, chain, prove, harm, strengthening, every arm alike) gets `prompts/00-context.md` placed before its own prompt.
 It changes no task, rule or list; it is part of the "prompts as sent" and identical in every arm. (GTE: the Opus chain

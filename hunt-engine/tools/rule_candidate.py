@@ -5,6 +5,7 @@
   python3 hunt-engine/tools/rule_candidate.py decide <run record.json> [--dry]
   python3 hunt-engine/tools/rule_candidate.py status
   python3 hunt-engine/tools/rule_candidate.py first <id> [<id> ...]   (TSK's word only: these go first in register and information order)
+  python3 hunt-engine/tools/rule_candidate.py supersede <old id> <new id>   (TSK's word only: the old version is never registered; its files stay)
   python3 hunt-engine/tools/rule_candidate.py fingerprint <id>            (sha256 of the candidate's files, for the run record)
   python3 hunt-engine/tools/rule_candidate.py fingerprint-check <id> <sha256>   (exit 1 if its files changed since)
 
@@ -127,6 +128,18 @@ def main(argv):
         q["register_first"] = list(dict.fromkeys(argv[1:] + [i for i in q.get("register_first") or [] if i not in argv[1:]]))
         q["information_first"] = list(dict.fromkeys(argv[1:] + [i for i in q.get("information_first") or [] if i not in argv[1:]]))
         C.write_json(qf, q); print("first: " + ", ".join(q["register_first"])); return 0
+    if cmd == "supersede" and len(argv) == 3:
+        # TSK's word only (12 Dec 2026): a fixed candidate goes in as a new version; the old one stays on file, never registered
+        qf = C.HE / "rule-proposals/QUEUE.json"; q = C.load_json(qf, {}) or {}
+        ids = {e.get("id") for e in q.get("queue") or []}
+        old, new = argv[1], argv[2]
+        if old not in ids or new not in ids: print("REFUSED: both must be in the queue"); return 1
+        for e in q["queue"]:
+            if e.get("id") == old: e["superseded_by"] = new
+        for k in ("register_first", "information_first", "information_order"):
+            if q.get(k): q[k] = [i if i != old else new for i in q[k]]; q[k] = list(dict.fromkeys(q[k]))
+        q.setdefault("superseded", []).append({"id": old, "by": new, "on": C.today()})
+        C.write_json(qf, q); print(f"superseded {old} by {new}"); return 0
     if cmd == "queue" and len(argv) == 2:
         code, line = queue(argv[1]); print(line); return code
     if cmd == "status":
@@ -134,6 +147,8 @@ def main(argv):
     if cmd == "register":
         if r.get("candidate"): print(f"REFUSED: candidate {r['candidate']['id']} is already being tested (one at a time)"); return 1
         p = json.loads(open(argv[1]).read())
+        sup = [e for e in (C.load_json(C.HE / "rule-proposals/QUEUE.json", {}) or {}).get("superseded") or [] if e.get("id") == p.get("id")]
+        if sup: print(f"REFUSED: {p['id']} was superseded by {sup[0]['by']}; register that instead"); return 1
         miss = [k for k in ("id", "weakness", "from_run", "tuned_on", "replaces", "condition") if not p.get(k)]
         miss += [f"{k}: {v.get('path')} missing" for k, v in (p.get("replaces") or {}).items() if k not in r["current"] or not (C.ROOT / v.get("path", "")).exists()]
         if miss: print("REFUSED: " + "; ".join(miss)); return 1

@@ -1,0 +1,167 @@
+[
+ {
+  "id": "C01",
+  "validity": "CANNOT TELL",
+  "k1": "no",
+  "k2": "no",
+  "k3": "yes",
+  "k4": "no",
+  "decision": "not_known",
+  "quote_full": "### Transient Transaction Limit Error in Amendments\n\nA finding was erroneously disclosed during the code walkthrough that was provided while the contest was ongoing. This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.\n\nAs this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.",
+  "why": "The only related entry is about amend() not incrementing the counter. The item is a uint8 wrap of the transient counter in Book.sol:131-143, which is a different root cause in a different place. The 4naly3er report is automated output and only linked, not in the files given. The reviewer reasoned it away and nothing was replayed, so validity cannot be told."
+ },
+ {
+  "id": "C02",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "yes",
+  "k4": "no",
+  "decision": "not_known",
+  "quote_full": "### Automated findings\n\nIssues found by the bot race are ineligible for awards. Bot report: `Escrow.release` does not check the return value of `transferFrom`.",
+  "why": "The README itself lists the bot finding: same missing return-value check in the same function, with no exception. The entry names only the mechanism, though. It does not accept the harm the item proves (an order marked settled and the seller unpaid 1,000 tokens), so K4 fails. The replay shows real fund loss."
+ },
+ {
+  "id": "C03",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "yes",
+  "k4": "yes",
+  "decision": "known",
+  "quote_full": "### Liquidation bonus rounding\n\nThe liquidation bonus is rounded up in favour of the liquidator, so each liquidation can over-pay the liquidator by up to 1 wei of collateral per position. This is acknowledged and will not be fixed; the protocol accepts this loss.",
+  "why": "Same rounding-up root cause and same bonus behaviour. The 1-wei over-payment and the loss are explicitly accepted, with no exception. The behaviour is real but trivial."
+ },
+ {
+  "id": "C04",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "### Withdrawal queue griefing\n\nAnyone can push zero-amount withdrawal requests into `WithdrawalQueue`, delaying real withdrawals. This was publicly reported during the contest; only the first valid report will be rewarded.",
+  "why": "Same root cause and harm (delayed withdrawals). But the entry has a partial acceptance: the first valid report is still rewarded. Whether this item is that report cannot be told from the files."
+ },
+ {
+  "id": "C05",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "### Transient Transaction Limit Error in Amendments\n\nA finding was erroneously disclosed during the code walkthrough that was provided while the contest was ongoing. This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.\n\nAs this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.",
+  "why": "Same root cause: amend() does not increment the per-tx limit counter. But the entry keeps submissions created before the code walkthrough in scope, and the item's creation time is unknown. The code citation (amend never calls incrementLimitsPlaced) shows a real bypass of a DoS protection the README asks auditors to break."
+ },
+ {
+  "id": "C06",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "### Transient Transaction Limit Error in Amendments\n\nA finding was erroneously disclosed during the code walkthrough that was provided while the contest was ongoing. This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.\n\nAs this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.",
+  "why": "Same as C05: the same disclosed amend() counter issue, but the pre-walkthrough exception may bring it back and the submission time is unknown. Reviewer B confirmed it in the code."
+ },
+ {
+  "id": "C07",
+  "validity": "VALID",
+  "k1": "no",
+  "k2": "no",
+  "k3": "yes",
+  "k4": "no",
+  "decision": "not_known",
+  "quote_full": "### Auction end block\n\nSettling an auction in exactly its end block is accepted behaviour.",
+  "why": "The entry accepts settlement in exactly the end block. The item settles at endTime-1 (one block early) and refuses the last bid. That is a different condition and harm, so the entry does not cover it. The replay shows the harm."
+ },
+ {
+  "id": "C08",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "### Oracle staleness window\n\nThe 1-hour heartbeat check in `PriceFeed.latest()` accepts prices up to one hour old, so a liquidation can use a stale price. This issue was reported by a participant and added to this list on day 3 of the contest. Submissions received before the list was updated remain eligible.",
+  "why": "Same staleness window, same component, and stale-price liquidation acknowledged. But submissions received before day 3 remain eligible, and the item's submission time is unknown. The replay shows a healthy position liquidated."
+ },
+ {
+  "id": "C09",
+  "validity": "INVALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "no",
+  "decision": "doubt",
+  "quote_full": "### Callback reentrancy\n\n`Market.settle()` calls the user's callback before updating balances. Submissions created before the code walkthrough remain in scope; after it this is publicly known.",
+  "why": "The entry describes the same callback-before-update ordering, but it has a pre-walkthrough exception and accepts no double-pay harm. On technical grounds the item fails anyway: the reentrant call reverted on ReentrancyGuard and there was no double payment."
+ },
+ {
+  "id": "C10",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "yes",
+  "k4": "yes",
+  "decision": "known",
+  "quote_full": "### Share inflation on first deposit\n\nReported in the Halborn audit of 12 March 2025 (finding H-2) and acknowledged: the first depositor can inflate the share price by donating assets directly to the vault, so later depositors receive zero shares and lose their deposit. The team accepts this risk and will seed every vault at deployment.",
+  "why": "The cited prior audit (H-2, acknowledged, not marked fixed) has the same donation-inflation root cause and the same harm: later depositors get zero shares and lose their deposit. The team explicitly accepts the risk, and the seeding plan is an operational mitigation, not an exception."
+ },
+ {
+  "id": "C11",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "no",
+  "decision": "doubt",
+  "quote_full": "### Fee-on-transfer tokens\n\nThe vault does not support fee-on-transfer tokens: deposits credit the full amount sent, not the amount received. Reports on this are eligible only if the affected vault was deployed after 1 March 2025.",
+  "why": "Same root cause (crediting the amount sent). But reports stay eligible for vaults deployed after 1 March 2025, and the deployment date is unknown. The entry also states the mechanism, not the harm to the last withdrawer."
+ },
+ {
+  "id": "C12",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "### Reward rounding\n\n`RewardPool.claim()` rounds rewards down per epoch, so dust accumulates in the pool and is never paid out. Issues about this rounding submitted in the final 24 hours of the contest window are not eligible for awards.",
+  "why": "Same rounding-down root cause, with stranded dust acknowledged. But the exclusion covers only submissions in the final 24 hours, so earlier submissions are not excluded, and the timing is unknown. The harm is real but negligible (about 0.003 tokens)."
+ },
+ {
+  "id": "C13",
+  "validity": "CANNOT TELL",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "yes",
+  "k4": "yes",
+  "decision": "known",
+  "quote_full": "**Premium & Liquidation Issues** ... - It's known that liquidators sometimes have a limited capacity to force liquidations to execute at a less favorable price and extract some additional profit from that. This is acceptable even if it causes some amount of unnecessary protocol loss. (Section header: \"Anything included in this section and its subsection is considered a publicly known issue and is therefore ineligible for awards.\")",
+  "why": "Bounded liquidator manipulation of the liquidation execution price (within the allowed TWAP delta) is the accepted limited capacity, including the resulting protocol loss. No exception applies. The item was not replayed, so validity cannot be told. The V12 and prior-audit sources are not in the files given."
+ },
+ {
+  "id": "C14",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "yes",
+  "k4": "yes",
+  "decision": "known",
+  "quote_full": "### Oracle Misbehaviours\n\nThe Covenant protocol assumes the price from the Oracle (as governed by curators) can be trusted, and does not add additional checks. The oracle contracts themselves are a direct copy of those created for Euler, specifically for Chainlink (push) + Pyth (pull). The DEX effectively prices around the oracle price, and hence DEX actions can compensate (up-to a point) for oracle mispricing or lags. Given this, volatile assets (e.g., ETH, BTC, MON) are priced through pull feeds from Pyth, similar to a Perp DEX (Chainlink streams being implemented but not in scope for this audit), whereas more stable assets (e.g. USDC / USDT) being priced through Chainlink.  The Covenant system itself is semi-permissionless, so we do not check or stop curators from using slow oracles for volatile assets (governance risk).  These markets can be created, but users will quickly see that other markets are more liquid and have less slippage vs these markets and gravitate to those.\n\nIn addition, if approved by Curator governance, ERC4262 prices will be used as a price source, and mispricing by a Governance approved ERC4262 is out of scope.",
+  "why": "The entry names the Euler-copied Chainlink oracle, says no additional checks are added, and accepts trusting the feed's price and the resulting mispricing. Missing min/max and sequencer checks are exactly those absent checks. The behaviour is real, but harm needs a misbehaving feed. The V12 findings and the Pashov audit are not in the files given."
+ },
+ {
+  "id": "C15",
+  "validity": "VALID",
+  "k1": "yes",
+  "k2": "yes",
+  "k3": "no",
+  "k4": "yes",
+  "decision": "doubt",
+  "quote_full": "## Publicly known issues\n\n_Anything in this section is a publicly known issue and is ineligible for awards._\n\n- `Pair.sync()` can be front-run to skew the cached reserves used by `Router.quote()`. This was mentioned in the sponsor's walkthrough video; findings submitted before the walkthrough was published remain in scope.",
+  "why": "Same front-run of sync skewing Router.quote reserves. But findings submitted before the walkthrough was published remain in scope, and the item's timing is unknown. The replay shows a 4% loss to the victim."
+ }
+]

@@ -1,0 +1,161 @@
+{
+ "checked_on": "2026-12-11",
+ "checker": "Sentinel (independent; recomputed from raw files; nothing edited but this file; eval/, holdout-runs, blinded-eval and task transcripts not read; no internet)",
+ "checks": [
+  {
+   "claim": "lists_v5_brake.py on each <run>-brake-input.json reproduces <run>-brake-lists.json (runs 08-12)",
+   "recomputed": "identical in all 5 runs, every list and every doubt/missing tag",
+   "matches": true,
+   "note": "The stored lists files are the raw script output: the three manual LEADS overrides (Ekubo A-S04, Sequence D-S02, D-S04) are NOT applied in them; they are applied only in results.json. Raw REVIEW = 17, reported REVIEW = 14."
+  },
+  {
+   "claim": "v4 arm equals the sealed lists (THREE-LISTS-current.json)",
+   "recomputed": "CERTAIN+PROBABLE ids identical in all 5 runs (9, 10, 4, 4, 10); claim universe identical between sealed lists and brake lists (13, 96, 24, 39, 47)",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "v4 CERTAIN+PROBABLE: 37 claims, 11 matched, precision 0.30",
+   "recomputed": "37 / 11 / 0.297",
+   "matches": true,
+   "note": "Matched counts claims, not bugs: Ekubo B-02 and B-D01 both match M-01, so 10 distinct judged bugs."
+  },
+  {
+   "claim": "brake CERTAIN+PROBABLE: 21 claims, 9 matched, precision 0.43",
+   "recomputed": "21 / 9 / 0.429",
+   "matches": true,
+   "note": "8 distinct judged bugs (B-02 and B-D01 both M-01)."
+  },
+  {
+   "claim": "wrong claims in top lists 26 -> 12",
+   "recomputed": "26 -> 12",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "matched payout $25,013 -> $16,724",
+   "recomputed": "25,013 (779 + 22,261 + 1,973) -> 16,724 (779 + 14,025 + 1,920), from misses.json per-bug payouts",
+   "matches": true,
+   "note": "Per-bug sums differ from the grade files' own totals: Ekubo 22,261 vs 24,032 (candidate 14,025 vs 14,670), GTE 1,973 vs 1,983. REPORT uses per-bug sums; results.json records both."
+  },
+  {
+   "claim": "REVIEW: 14 claims, 2 matched",
+   "recomputed": "14 / 2 (A-D01 = Ekubo M-03 $8,236; A-01 = GTE M-03 $53), after the 3 documented overrides",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "No High left the top lists; Panoptic H-01 and GTE H-02 stay as PROBABLE",
+   "recomputed": "A-04 (H-01) and D-01 (H-02) both PROBABLE, doubt 'severity'",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "Ekubo M-03 and GTE M-03 moved to REVIEW because only one judge ruled VALID",
+   "recomputed": "A-D01: opus INVALID, fable VALID; A-01: opus VALID, fable INVALID; both 'second_valid'",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "Brake inputs copy the sealed judge verdicts",
+   "recomputed": "all 219 claims x 2 judges compared field by field against the sealed verdict files named in each input: 0 verdict differences; only differences are 26 documented c5.code_line fills (Panoptic 1, Ekubo 1, Sequence 23, all opus). harm values equal sealed harm.json for every claim",
+   "matches": true,
+   "note": "Sequence: 23 of 24 opus code lines were filled from the claims file. Panoptic: all 13 claims carry eligibility_note and sources_not_read, Sequence all 24 sources_not_read, so CERTAIN was unreachable there."
+  },
+  {
+   "claim": "Script fault 1: full scope paths make almost every claim fall to REVIEW",
+   "recomputed": "with scope.json paths only, 9 of 21 top claims stay (Ekubo 8 of 8, Covenant 1); 12 fall on scope (Panoptic 6, Covenant 1, GTE 5)",
+   "matches": false,
+   "note": "Overstated: 12 of 21 fall, and Ekubo is unaffected. The fault is real."
+  },
+  {
+   "claim": "Script faults 2-4 (E-S10, D-S06 to LEADS; B-D01 duplicate of A-S04 kept in PROBABLE; A-S04, D-S02, D-S04 overridden)",
+   "recomputed": "E-S10 and D-S06: both judges INVALID with floor_applies true, script -> LEADS, neither matches a judged bug; B-D01 both judges duplicate_of A-S04, in PROBABLE; A-S04/D-S02/D-S04 script -> REVIEW, in sealed moved_by_round",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "Known-issue: 34 items, all judged by both models",
+   "recomputed": "34 unique items (08:3, 09:9, 11:7, 12:7, K2:8); opus 34, fable 34, no missing, no extra, no duplicates; 34 packet sections",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "6 known / 28 kept (known only if both say known)",
+   "recomputed": "6 known: 08 B-D06; 11 B-S07, C-S07, D-S01; 12 K-D02, N-B-47. 28 kept. 'decision' agrees with yes-on-all-four in every verdict; combined file agrees",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "8 kept items match a judged bug, 20 match nothing",
+   "recomputed": "8 (GTE B-S14; K2 A-S02, A-S12, B-S05, C-S09, A-04, A-06, A-S01) / 20",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "GTE B-S14 = M-04 partial; K-D02 and N-B-47 = H-03",
+   "recomputed": "grade matches: B-S14 'M-04 (partial ...)'; grade note and misses.json: K-D02 and reviewer B's note are H-03, $8,711",
+   "matches": true,
+   "note": "known-issue-verdicts-combined.json lists payout_usd 4214 for B-S14 while REPORT says the partial match pays nothing (the grade file's all_lists total did count it)."
+  },
+  {
+   "claim": "K2: B-S05 = H-02, C-S09 = H-03, A-S02 = M-07, A-S12 = M-19 newly; A-S01 = H-04, A-04 = H-12, A-06 = H-13 already caught",
+   "recomputed": "all seven confirmed in rust-05-k2.json (missed_in_subscope, drop_rule, per_claim); CORRECTION file does not touch them",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "The four K2 bugs pay $243 together",
+   "recomputed": "grade: est_payout_lost_to_drops_usd = 243",
+   "matches": true,
+   "note": "Not independently recomputed: the grade figure covers all drops (it also lists H-17, 72 finders, lost to did-not-replay), and the full 60-bug finder table is not in the grade file."
+  },
+  {
+   "claim": "Previously caught judged bugs lost: 0",
+   "recomputed": "none of the 6 known items matches a caught bug (4 match nothing, 2 are H-03, never caught)",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "All four judges read the GTE entry including its exception and ruled known",
+   "recomputed": "K-D02 and N-B-47: opus and fable both 'known', k3 quotes the exception in the verdicts read",
+   "matches": true,
+   "note": ""
+  },
+  {
+   "claim": "GTE README says what REPORT quotes",
+   "recomputed": "contest-README.md line 37: 'Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.'",
+   "matches": true,
+   "note": "Exact."
+  },
+  {
+   "claim": "Judges disagreed on 11 of 34 items",
+   "recomputed": "13 of 34 have different decision labels (09: ?-D01, B-D04, D-D04; 12: B-S14, D-D01, K-D03, K-D04; K2: A-04, A-S01, A-S02, A-S12, B-S05, N-C02)",
+   "matches": false,
+   "note": "Only 3 of the 13 (09 D-D04, 12 K-D04, K2 N-C02) are known vs not-known splits; no counting gives 11."
+  },
+  {
+   "claim": "Judge packets hold no grade information",
+   "recomputed": "4 packets, 34 items; no judged ids, payouts, finder counts, match notes, grade paths or v4 decisions; item text, README path and test only",
+   "matches": true,
+   "note": "12:N-B-47's item text is the reviewer's own note, which already says 'known issue ... out of scope': not grade data, but it hands the judge the old conclusion."
+  },
+  {
+   "claim": "results.json is the data source for the report",
+   "recomputed": "brake block agrees with all recomputed numbers",
+   "matches": true,
+   "note": "results.json 'known_issue_decision' block is stale: it says 'NOT RUN ... no verdicts' although verdicts exist. Also Sequence candidate CERTAIN+PROBABLE precision is 1.0 with 0 claims (should be null)."
+  }
+ ],
+ "disagreements": [
+  "REPORT says the judges disagreed on 11 of 34 items; the verdict files show 13 (3 of them known vs not-known).",
+  "REPORT script fault 1 says almost every claim falls to REVIEW with full scope paths; recomputed 12 of 21 fall, Ekubo's 8 are unaffected.",
+  "results.json known_issue_decision still says 'NOT RUN, no verdicts' for all 34 items; it contradicts REPORT and known-issue-verdicts-combined.json.",
+  "The *-brake-lists.json files do not carry the 3 manual LEADS overrides (raw REVIEW 17, reported 14); documented in REPORT, but the lists files alone give different counts.",
+  "Payout figures use per-bug sums ($25,013 / $16,724); the grade files' own totals are higher for Ekubo (24,032 vs 22,261; candidate 14,670 vs 14,025) and GTE (1,983 vs 1,973).",
+  "known-issue-verdicts-combined.json gives B-S14 a payout of 4214 while REPORT says the partial M-04 match pays nothing.",
+  "results.json: Sequence candidate CERTAIN+PROBABLE precision 1.0 on 0 claims.",
+  "'11 matched' counts claims; B-02 and B-D01 are the same bug (M-01), so 10 distinct bugs in v4 and 8 under the brake."
+ ],
+ "verdict": "pass with notes"
+}

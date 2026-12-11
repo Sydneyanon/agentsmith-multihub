@@ -24,7 +24,8 @@ with the decision, the quoted reasoning and what would have kept it. A candidate
 
 ## What the first ledger shows (practice runs only; information, not evidence)
 Of the judged payout lost in the five runs with a breakdown, the decided losses were: known-issue calls 2 bugs ($12,925),
-reviewers or judges calling it low severity 3 bugs ($1,453). Correction (same day, replay in
-`practice/decision-replay-2026-12-12`): GTE H-03 ($8,711 of the known-issue figure) was probably a correct drop, since the
-README's exception pays only findings made before the code walkthrough; it is marked disputed in the ledger. Two of the severity losses were reviewers dropping an item
+reviewers or judges calling it low severity 3 bugs ($1,453). Correction withdrawn (12 Dec 2026): a same-day note said GTE H-03 ($8,711) "was probably a correct drop" because the
+README's exception pays only findings made before the code walkthrough. That let a timing exception decide validity. H-03
+stays a decided loss; the payment question is separate (JUDGING-PRINCIPLES.md P1; the ledger row keeps the withdrawn
+note in `note_history`). Two of the severity losses were reviewers dropping an item
 as "low" themselves, which DROP-RULE v4 does not allow as a drop reason (it should have gone to the judges).
