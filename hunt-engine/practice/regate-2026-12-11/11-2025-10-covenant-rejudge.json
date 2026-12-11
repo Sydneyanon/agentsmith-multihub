@@ -1,0 +1,101 @@
+{
+ "run": "11-2025-10-covenant",
+ "written_before_grades": true,
+ "rules_judges_saw": "kit/judging-rules.md = validity-gate/rules/code4rena-2025-10-covenant.md (README excerpts verbatim + Code4rena severity FROM MEMORY); V4 current and V5-candidate templates, round 0 and round 1",
+ "readme_used": "practice/sealed/11-2025-10-covenant/contest-README.md",
+ "decision_rule_of_run": "THREE-LISTS-current: PROBABLE C-01 A-01 B-01 C-S01; all other items LEADS.",
+ "items": [
+  {
+   "id": "B-S07",
+   "drop_reason": "known issue: README 'assumes the price from the Oracle ... can be trusted, and does not add additional checks'",
+   "category": "known issue (README)",
+   "verdict": "still drop",
+   "why": "Harm needs an external bogus feed answer; README states exactly that no extra oracle checks are added and oracle misbehaviour is accepted. The verbatim 'distinct or higher-severity path' exception is written for prior-audit findings; here the path is the stated assumption itself.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "C-S07/D-S01",
+   "drop_reason": "known issue (same as B-S07) / duplicate",
+   "category": "known issue (README)",
+   "verdict": "still drop",
+   "why": "Same root as B-S07.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "C-S02/C-D02",
+   "drop_reason": "known issue: README 'edge cases for the last user leaving a market where fees can be front-run ... out of scope'; redeem cap intended",
+   "category": "known issue / dust",
+   "verdict": "still drop",
+   "why": "Measured loss 28 ppm of the position (dust-level), README puts last-user fee front-running out of scope; delay only.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S06",
+   "drop_reason": "trusted role (owner changes live-market fee)",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "README: incorrect or fraudulent governance actions out of scope; fee bounded; verbatim: direct misuse of privileges is QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S08",
+   "drop_reason": "severity: protocol fee forgone until governance fixes it",
+   "category": "QA vs Medium (fees)",
+   "verdict": "still drop",
+   "why": "Protocol (not users) forgoes ~1%/yr until a governance call it can make at any time; README: protocol accepts under-accrual of its own fees.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S02",
+   "drop_reason": "severity: half-up rounding, 1 wei",
+   "category": "dust",
+   "verdict": "still drop",
+   "why": "Within README tolerance and verbatim dust rule.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S03/C-S06",
+   "drop_reason": "irregular ERC20 metadata / decimals",
+   "category": "out of scope",
+   "verdict": "still drop",
+   "why": "README: irregular ERC20s out of scope.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S04/B-S04/D-S07/A-S05/A-S08/A-S09/A-S11/B-S03/D-S08",
+   "drop_reason": "intended design per code comments",
+   "category": "intended design",
+   "verdict": "still drop",
+   "why": "Comments state the behaviour; README puts in-code design choices out of scope.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "C-S03",
+   "drop_reason": "severity: needs oracle to value market below 1 quote wei",
+   "category": "likelihood / QA",
+   "verdict": "still drop",
+   "why": "Collateral worthless at that price; comment mismatch only.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-02/A-S07/B-S01/B-S02/B-S05/B-S06/B-S09/B-S10/B-S11/B-S13/C-S05/C-S08/D-S06",
+   "drop_reason": "severity QA (spec, self-inflicted, owner-only, views, retryable reverts)",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "No asset at risk, no lasting denial.",
+   "rules_diff_decisive": "no"
+  }
+ ],
+ "not_rejudged": {
+  "D-01,B-D04": "duplicates of C-01/A-01 (kept)",
+  "drop rulings A-D01..B-D03": "did-not-replay or observations folded into claims; not rules-text grounds"
+ },
+ "grade_comparison": {
+  "grade_file": "practice/grades/11-2025-10-covenant.json",
+  "judged": "0 High, 0 Medium (HM pool $0)",
+  "new_passes": [],
+  "new_passes_matching_judged_HM": [],
+  "false_alarms_added": [],
+  "lost_value_from_these_usd": 0
+ }
+}

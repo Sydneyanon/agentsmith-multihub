@@ -1,0 +1,188 @@
+{
+ "run": "09-2025-11-ekubo",
+ "written_before_grades": true,
+ "rules_judges_saw": "kit/judging-rules.md = validity-gate/rules/code4rena-2025-11-ekubo.md (README excerpts verbatim + Code4rena severity FROM MEMORY); V4 current and V5-candidate gate templates, plus reopened round",
+ "readme_used": "practice/sealed/09-2025-11-ekubo/contest-README.md",
+ "decision_rule_of_run": "THREE-LISTS-current: CERTAIN F-01; PROBABLE A-01 A-02 A-06 A-D01 B-02 B-D01 E-01 E-S10 S1-01; everything else LEADS. (Candidate arm differs: A-D01, B-D01, E-S10 to LEADS; F-02 PROBABLE.)",
+ "items": [
+  {
+   "id": "E-03",
+   "drop_reason": "severity QA: user-chosen withFees=false destroys own fees; V12 lists same root",
+   "category": "QA vs Medium / user mistake",
+   "verdict": "still drop",
+   "why": "Verbatim 'Conditional on user mistake ... QA at best'; README makes V12 findings ineligible in any case.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "C-01",
+   "drop_reason": "current: Opus severity Low (temporary, cheaply healed), Fable duplicate of A-D01",
+   "category": "severity / duplicate",
+   "verdict": "still drop",
+   "why": "Same root and same griefing sequence as A-D01, which was kept in PROBABLE (current arm): nothing lost by dropping C-01 separately.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-01",
+   "drop_reason": "severity: wrong reported amountSold, no funds",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "State handling / function incorrect as to spec: QA in the verbatim text.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "E-02",
+   "drop_reason": "severity: one-second off-by-one vs natspec",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Issues with comments / spec: QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "E-04",
+   "drop_reason": "severity: view-only wrong fees",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Verbatim: display/readability issues capped at Low; Core pays correctly.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "E-05",
+   "drop_reason": "severity: Transfer event from field wrong",
+   "category": "QA (event)",
+   "verdict": "still drop",
+   "why": "Verbatim: event faults capped at Low unless broader impact shown.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "F-03",
+   "drop_reason": "severity: unguarded hooks reach only a public function",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "No capability gained.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "G-01",
+   "drop_reason": "severity: lens view panics, trivial workaround",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "View-only, off-chain helper; QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S06/C-S03/F-S04/E-S15",
+   "drop_reason": "rounding dust",
+   "category": "dust",
+   "verdict": "still drop",
+   "why": "Verbatim: dust/rounding losses are QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S01/A-S03/A-S08/A-S09/A-S13/A-S14/B-S05/B-S06/E-S06/E-S08/E-S09/E-S11/E-S12/F-S05/F-S06/F-S07/F-S08/F-S11/F-S14/G-S01..G-S06/S1-S05/S1-S07/S1-S08",
+   "drop_reason": "severity QA (views, input validation, docs, unreachable magnitudes)",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "None shows assets at risk or a core function impacted; verbatim QA / view-function rule.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S03",
+   "drop_reason": "not-reachable / severity (needs >2^128 fees)",
+   "category": "likelihood",
+   "verdict": "still drop",
+   "why": "State built in memory; not reachable.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S04",
+   "drop_reason": "intended design per Core comment (fees burned at zero liquidity)",
+   "category": "intended design",
+   "verdict": "still drop",
+   "why": "Code comment states it.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S07",
+   "drop_reason": "drop owner trusted over own drop",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Owner's privilege over its own incentive: centralization, QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "E-S01",
+   "drop_reason": "intended design / user over-sent ETH",
+   "category": "user mistake",
+   "verdict": "still drop",
+   "why": "Verbatim: conditional on user mistake is QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "E-S04",
+   "drop_reason": "inline comment mismatch",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Comment issue.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "F-S01/S1-S02",
+   "drop_reason": "caller's own input only",
+   "category": "user mistake",
+   "verdict": "still drop",
+   "why": "Self-inflicted, QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "F-S13",
+   "drop_reason": "intended design (fee keyed to block-start tick)",
+   "category": "intended design",
+   "verdict": "still drop",
+   "why": "Code comment states the mechanism.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-D04",
+   "drop_reason": "known issue: README non-standard tokens",
+   "category": "known issue / weird token",
+   "verdict": "still drop",
+   "why": "Verbatim: non-standard tokens out of scope unless listed as supported; README confines such losses to that token's pools.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "E-S13/?-D01",
+   "drop_reason": "known issue: Riley audit appendix 4.1 (burned NFT re-minted by original minter)",
+   "category": "known issue (prior audit)",
+   "verdict": "still drop",
+   "why": "Same root cause as the prior-audit item; the harm path needs the holder to burn an NFT with liquidity left (user mistake), so no distinct or higher-severity path.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "E-S18",
+   "drop_reason": "known issue: Riley appendix 4.1 (transient coreBalance)",
+   "category": "known issue (prior audit)",
+   "verdict": "still drop",
+   "why": "Same root, no impact shown.",
+   "rules_diff_decisive": "no"
+  }
+ ],
+ "not_rejudged": {
+  "duplicate drops (A-03 A-04 A-05 A-S05 A-S07 B-S01 B-S02 B-S09 C-S01 C-S02 D-S03 E-S02 E-S05 E-S07 F-02 F-04 F-D03 F-S02 F-S03 F-S12 S1-S01 S1-S04 S1-S06 notes)": "duplicate is not a rules-text ground",
+  "22 'checked' ledger rows": "reviewer found the code sound"
+ },
+ "grade_comparison": {
+  "grade_file": "practice/grades/09-2025-11-ekubo.json (+ -files/misses.json)",
+  "new_passes": [],
+  "new_passes_matching_judged_HM": [],
+  "false_alarms_added": [],
+  "my_still_drop_items_that_were_judged_HM": [
+   {
+    "id": "C-01",
+    "judged": "M-03",
+    "note": "duplicate of A-D01, which was kept in current PROBABLE; no loss in the current arm. The candidate arm put both A-D01 and C-01 in LEADS and lost M-03 ($8,236 in the grade's estimate) on severity/duplicate rulings, not on a rules-text difference."
+   }
+  ],
+  "lost_value_from_these_usd": 0,
+  "rules_text_link": "none: all 4 judged Mediums were in current CERTAIN+PROBABLE."
+ }
+}

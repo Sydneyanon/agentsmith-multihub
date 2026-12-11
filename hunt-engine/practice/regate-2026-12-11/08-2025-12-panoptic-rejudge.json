@@ -1,0 +1,164 @@
+{
+ "run": "08-2025-12-panoptic",
+ "written_before_grades": true,
+ "rules_judges_saw": "kit/judging-rules.md = validity-gate/rules/code4rena-2025-12-panoptic.md (README excerpts verbatim + Code4rena severity FROM MEMORY), named in prompts-as-sent/gate-*.md; V4 (current) and V5-candidate gate templates",
+ "readme_used": "practice/sealed/08-2025-12-panoptic/contest-README.md",
+ "decision_rule_of_run": "THREE-LISTS (both arms identical): PROBABLE A-01 A-02 A-03 A-04 B-04 B-05 C-01 D-01 D-02; LEADS B-01 B-02 B-03 B-06. Gate kept 9 of 13 claims; nothing a judge dropped on a severity-text ground reached the drop pile except B-03.",
+ "items": [
+  {
+   "id": "B-03",
+   "drop_reason": "LEADS: severity QA / impact not shown (test asserts only a 4-tick TWAP deviation); also a V12 finding",
+   "category": "QA vs Medium / severity",
+   "verdict": "still drop",
+   "why": "Verbatim Medium needs function impacted or value leaked; the write-up shows only a 4-tick deviation and no liquidation outcome; README makes V12 findings ineligible anyway.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-06",
+   "drop_reason": "LEADS: intended design, README 'Base force exercise cost = 1.024% ... for in-range positions'",
+   "category": "intended design (README)",
+   "verdict": "still drop",
+   "why": "README invariants price in-range force exercise, so it is designed; no loss shown; docs mismatch is QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-D02",
+   "drop_reason": "known issue: README Nethermind list #1 'In the regular penalty case, the index is not updated.'",
+   "category": "known issue (prior audit in README)",
+   "verdict": "still drop",
+   "why": "Same root cause as the README-listed pre-contest finding; the write-up shows no distinct or higher-severity path (not tested), so the verbatim exception does not reach it.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-D06",
+   "drop_reason": "known issue: README 'liquidators sometimes have a limited capacity to force liquidations to execute at a less favorable price ... acceptable'",
+   "category": "known issue (README)",
+   "verdict": "still drop",
+   "why": "README calls the bounded liquidation-price window accepted; no distinct path or proof.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D2",
+   "drop_reason": "design + stale-oracle known-issue quote (not same root); untested",
+   "category": "known issue / speculative",
+   "verdict": "still drop",
+   "why": "Untested; no amount; cannot pass a burden-of-proof bar under any rules text.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S01/C-S03/D-S02",
+   "drop_reason": "seen-low: credited-share residue small",
+   "category": "dust",
+   "verdict": "still drop",
+   "why": "Measured residue 7.9e13 wei on a 5e18 long over 60 days: dust-level (verbatim: dust is QA); the harmful direction is claim C-01.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S02/B-S01/D-S08",
+   "drop_reason": "seen-low: wei drift / rounding",
+   "category": "dust",
+   "verdict": "still drop",
+   "why": "Verbatim: loss of dust amounts (rounding errors) is QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S03/B-S02/B-S06",
+   "drop_reason": "event-only",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Verbatim: event faults without broader impact are capped at Low.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S04/B-S12",
+   "drop_reason": "parameter-dependent (README lists PREMIUM_FEE as a parameter)",
+   "category": "speculative / README",
+   "verdict": "still drop",
+   "why": "Zero premium fee today; harm only after a parameter change; no in-scope exploit.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S05/B-S07/B-S08",
+   "drop_reason": "user mistake (stray ETH)",
+   "category": "user mistake",
+   "verdict": "still drop",
+   "why": "Verbatim: conditional on user mistake is QA at best.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S07/B-S05",
+   "drop_reason": "likelihood: borrowIndex overflow needs ~1.75y at max rate",
+   "category": "likelihood",
+   "verdict": "still drop",
+   "why": "Not reachable in practice; untested.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "C-S01",
+   "drop_reason": "seen-low as uneconomic",
+   "category": "severity",
+   "verdict": "still drop",
+   "why": "Same root as claim D-02, which was kept (PROBABLE).",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "C-S02/B-S04/B-S09/B-S03",
+   "drop_reason": "docs mismatch, conservative requirement, interface type",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Function incorrect as to spec, no asset risk: QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S13/B-S11",
+   "drop_reason": "V12 items, dust only / no exploit",
+   "category": "known (bot) / dust",
+   "verdict": "still drop",
+   "why": "No impact beyond dust shown; V12 ineligible.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-S10",
+   "drop_reason": "weird ERC20 behaviour",
+   "category": "out of scope",
+   "verdict": "still drop",
+   "why": "Verbatim: non-standard tokens out of scope unless listed as supported.",
+   "rules_diff_decisive": "no"
+  }
+ ],
+ "not_rejudged": {
+  "B-01,B-02": "duplicates of kept claims A-01/A-04 (not a rules-text ground)",
+  "lead-breach and no-oddity notes": "no proof or no oddity; not a rules-text question"
+ },
+ "grade_comparison": {
+  "grade_file": "practice/grades/08-2025-12-panoptic.json (+ -files/misses.json)",
+  "new_passes": [],
+  "new_passes_matching_judged_HM": [],
+  "false_alarms_added": [],
+  "my_still_drop_items_that_were_judged_HM": [
+   {
+    "id": "B-03",
+    "judged": "M-03",
+    "finders": 25,
+    "payout_usd": 8,
+    "note": "proven; both gate judges ruled below Medium (impact not shown); V12 also had it. I kept the drop: my re-judge was wrong here."
+   },
+   {
+    "id": "A-S04/B-S12",
+    "judged": "H-03",
+    "finders": 4,
+    "payout_usd": 1273,
+    "note": "reviewers filed it low as parameter-dependent (PREMIUM_FEE = 0); never gated as a claim. I kept the drop: wrong."
+   },
+   {
+    "id": "C-S02",
+    "judged": "M-09",
+    "finders": 7,
+    "payout_usd": 172,
+    "note": "tested natspec/code mismatch filed Low as over-conservative. I kept the drop: wrong."
+   }
+  ],
+  "lost_value_from_these_usd": 1453,
+  "rules_text_link": "None of the three turns on a line that differs between the memory text and the verbatim text: B-03 failed on 'impact not shown', A-S04 on a likelihood/parameter argument by the reviewer, C-S02 on the reviewer's 'conservative, no loss' reading. The verbatim text would not have rescued them in my reading; real judges paid them anyway."
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "run": "10-2025-11-sequence",
+ "written_before_grades": true,
+ "rules_judges_saw": "kit/judging-rules.md = validity-gate/rules/code4rena-2025-11-sequence.md (README excerpts verbatim + Code4rena severity FROM MEMORY); V4 current and V5-candidate templates",
+ "readme_used": "practice/sealed/10-2025-11-sequence/contest-README.md",
+ "decision_rule_of_run": "THREE-LISTS-current: PROBABLE A-01 A-02 A-S02 D-01; all other items LEADS (D-S02 and D-S04 moved to LEADS by the strengthening round).",
+ "items": [
+  {
+   "id": "D-S04",
+   "drop_reason": "Opus: intended design per README 'no user loss beyond quoted fees'; Fable VALID; strengthening showed no loss beyond the quoted fee",
+   "category": "intended design (README) / QA vs Medium",
+   "verdict": "M",
+   "why": "An outsider (submitter) can force the fee-charging refund path on a healthy heavy route: availability of the bridge leg impacted with stated external requirements (route >~2M gas, no per-call gas limit). Borderline; the fee itself is within the README promise.",
+   "rules_diff_decisive": "no: the memory Medium line is the same as the verbatim one; this drop turned on the README and the strengthening result, not on the severity text"
+  },
+  {
+   "id": "D-S06",
+   "drop_reason": "design (onlyFallback semantics) / not reachable / memory 'future integration not in scope ... invalid'",
+   "category": "intended design / speculative",
+   "verdict": "still drop",
+   "why": "README states the onlyFallback semantics; the two-fallback payload is not a documented flow; verbatim also asks for a competent integrator.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S07",
+   "drop_reason": "not reachable: self-chosen ETH-rejecting recipient",
+   "category": "user mistake",
+   "verdict": "still drop",
+   "why": "Verbatim: conditional on user mistake is QA at best.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S03",
+   "drop_reason": "intended design: fee step sweeps whole balance (FLOW.md)",
+   "category": "intended design",
+   "verdict": "still drop",
+   "why": "User over-funding on the success path; stated design.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S06",
+   "drop_reason": "intended design (README injection invariant)",
+   "category": "intended design",
+   "verdict": "still drop",
+   "why": "Documented destination-failure outcome; user gets funds back.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S04",
+   "drop_reason": "severity: event/amount mismatch with fee-on-transfer tokens",
+   "category": "QA / weird token",
+   "verdict": "still drop",
+   "why": "Verbatim: fee-on-transfer tokens out of scope unless listed as supported.",
+   "rules_diff_decisive": "no (verbatim is stricter)"
+  },
+  {
+   "id": "D-S01",
+   "drop_reason": "severity: 1-wei grief with full refund (or duplicate of A-S02)",
+   "category": "QA vs Medium (grief)",
+   "verdict": "still drop",
+   "why": "Same root as A-S02, which was kept.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-S07",
+   "drop_reason": "severity: permit front-run grief, recoverable in one call",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Recoverable one-transaction denial.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S05/A-S07/D-S09/B-S01/D-S05",
+   "drop_reason": "severity / not reachable: input validation, stale slot, doc mismatch, author's own payload, protocol's own collector",
+   "category": "QA / user or admin mistake",
+   "verdict": "still drop",
+   "why": "No victim beyond the author of the input; QA.",
+   "rules_diff_decisive": "no"
+  }
+ ],
+ "not_rejudged": {
+  "D-S02": "moved to LEADS by the strengthening round (reachability: payload exposure not shown) - not a rules-text ground",
+  "D-S03": "duplicate of D-S02",
+  "A-S01/B-01/B-S05/B-S08/D-S08": "duplicates of kept or other claims"
+ },
+ "grade_comparison": {
+  "grade_file": "practice/grades/10-2025-11-sequence.json",
+  "judged": "0 High, 0 Medium (HM pool $0)",
+  "new_passes": [
+   "D-S04"
+  ],
+  "new_passes_matching_judged_HM": [],
+  "false_alarms_added": [
+   "D-S04"
+  ],
+  "lost_value_from_these_usd": 0
+ }
+}

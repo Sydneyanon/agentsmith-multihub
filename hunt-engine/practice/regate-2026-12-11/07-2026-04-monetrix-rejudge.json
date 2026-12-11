@@ -1,0 +1,339 @@
+{
+ "run": "07-2026-04-monetrix",
+ "written_before_grades": true,
+ "rules_judges_saw": "validity-gate/rules/code4rena-2026-04-monetrix.md section 2 (Code4rena severity FROM MEMORY), pasted into the practice-7 gate prompts",
+ "readme_used": "README excerpt copied verbatim in validity-gate/rules/code4rena-2026-04-monetrix.md section 1 (no contest-README.md in the sealed folder)",
+ "decision_rule_of_run": "Gate v1 (PREREG): a claim survives only if BOTH judges say VALID. Only A-C02 survived; every other claim was dropped.",
+ "items": [
+  {
+   "id": "A-C01",
+   "drop_reason": "both INVALID: memory rule 'temporary DoS ... Medium if material and not trivially recoverable; otherwise QA'",
+   "category": "QA vs Medium (temporary DoS)",
+   "verdict": "M",
+   "why": "Any USDM holder's unfunded redeem request makes settle revert (yield declaration blocked for as long as the request is unfunded, i.e. a whole bank run); verbatim Medium covers 'the function of the protocol or its availability could be impacted'. Borderline: Operator can unblock when EVM USDC exists.",
+   "rules_diff_decisive": "yes: the memory text added 'temporary DoS ... otherwise QA'; the verbatim Medium has no such carve-out"
+  },
+  {
+   "id": "A-C03",
+   "drop_reason": "trusted Operator + README known issue on Operator compromise",
+   "category": "trusted role / known issue",
+   "verdict": "still drop",
+   "why": "Needs the Operator to misbehave while paused; README known issue 'Risks arising purely from Operator compromise' is the same root; verbatim: direct misuse of privileges is QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C04",
+   "drop_reason": "documented design / spec mismatch",
+   "category": "QA (spec)",
+   "verdict": "still drop",
+   "why": "Role-table mismatch with no impact: verbatim QA 'function incorrect as to spec'.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C05",
+   "drop_reason": "no funds at risk; integration speculation",
+   "category": "speculative / QA",
+   "verdict": "still drop",
+   "why": "Display/decimals only; verbatim: third-party integration likelihood assumes a competent integrator; no asset at risk.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C06",
+   "drop_reason": "stated design; trusted Operator",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Gate 3 still binds to real surplus; only a trusted Operator can declare; no loss shown.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C07",
+   "drop_reason": "self-harm donation",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Only the donor loses.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C08",
+   "drop_reason": "memory temporary-DoS rule; economically irrational grief",
+   "category": "QA vs Medium (DoS)",
+   "verdict": "still drop",
+   "why": "Attacker must gift ~1.43M USDC that is paid out to the protocol; Governor can raise the cap; unlikely and not a loss.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C09",
+   "drop_reason": "accounting drift, no asset risk",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Cap only becomes looser; state handling = QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C10",
+   "drop_reason": "README known issue (Operator compromise)",
+   "category": "known issue",
+   "verdict": "still drop",
+   "why": "Same root as the README known issue (Operator compromise); not a distinct or higher-severity path.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C11",
+   "drop_reason": "temporary, pooled design, Operator under-funding",
+   "category": "QA vs Medium",
+   "verdict": "still drop",
+   "why": "Ordering among redeemers under partial funding; no loss, user paid at next funding: QA state handling.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C12",
+   "drop_reason": "Operator path, no loss",
+   "category": "trusted role / QA",
+   "verdict": "still drop",
+   "why": "No asset at risk.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C13",
+   "drop_reason": "EIP-4626 view non-compliance",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Verbatim: EIP non-compliance assessed on impact; none shown.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C14",
+   "drop_reason": "memory rule 'speculation on future code ... invalid'",
+   "category": "speculative",
+   "verdict": "still drop",
+   "why": "Verbatim lets speculation be valid if the root cause is in scope and a future change is reasonably likely, but the function has no in-scope caller and no argument for likelihood is made.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C15",
+   "drop_reason": "comment/naming",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Issues with comments are QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C17",
+   "drop_reason": "donation breaks equality",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "No consumer of the equality; QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C18",
+   "drop_reason": "duplicate of A-C02",
+   "category": "duplicate",
+   "verdict": "still drop",
+   "why": "Same root as A-C02 (which survived).",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C19",
+   "drop_reason": "trusted Operator path; dup of C-01",
+   "category": "trusted role / duplicate",
+   "verdict": "still drop",
+   "why": "Same root as C-01/D-02, counted there.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C20",
+   "drop_reason": "README INV-1 states deposit does not gate on backing",
+   "category": "intended design (README)",
+   "verdict": "still drop",
+   "why": "README states the behaviour; not overturned by the verbatim text.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-C21",
+   "drop_reason": "Governor mis-listing (trusted)",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Verbatim: mistakes in code only unblocked through admin mistakes are QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "C-01",
+   "drop_reason": "Operator-triggered, Governor recovery exists (memory trusted-role rule); Fable INVALID, Opus CANNOT TELL",
+   "category": "trusted role",
+   "verdict": "M",
+   "why": "A routine honest Operator bridge call (not compromise) strands matured redemptions until a 24h Governor raw action; verbatim: privileged-function scenarios 'used with reasonable assumptions' may be up to Medium; availability impacted. Mock-only L1 drop is a weakness. Same root as D-02: count once.",
+   "rules_diff_decisive": "yes: memory said a trusted-role trigger is 'generally invalid or QA'; verbatim allows up to Medium for privileged functions used with reasonable assumptions"
+  },
+  {
+   "id": "C-02",
+   "drop_reason": "self-rated Low, mock-only, feeds C-01",
+   "category": "QA / duplicate",
+   "verdict": "still drop",
+   "why": "Precondition of C-01, no own impact.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "C-03",
+   "drop_reason": "memory materiality rule on yield; Operator inaction known issue",
+   "category": "QA vs Medium (yield)",
+   "verdict": "still drop",
+   "why": "Same root as D-01; counted there.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "C-04",
+   "drop_reason": "needs Governor action / CANNOT TELL account mode",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Same root as D-04 with weaker proof; counted there.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-01",
+   "drop_reason": "Fable INVALID on memory materiality rule; Opus CANNOT TELL",
+   "category": "QA vs Medium (yield)",
+   "verdict": "M",
+   "why": "Test shows honest stakers lose 90% of a period's yield to a one-block stake on a catch-up settle; verbatim: loss of unmatured yield is capped at Medium, not removed. Borderline: with daily settles the attacker earns no excess.",
+   "rules_diff_decisive": "partly: Fable used the memory 'material' qualifier on yield loss; verbatim caps unmatured yield at Medium but does not remove it; Opus's CANNOT TELL is about likelihood"
+  },
+  {
+   "id": "D-02",
+   "drop_reason": "Operator-error precondition, Governor recovery (memory trusted-role rule)",
+   "category": "trusted role",
+   "verdict": "M",
+   "why": "Counter decremented at request; a dropped send (retry or hold) freezes redemptions with honest Operator use; verbatim 'reasonable assumptions ... up to Medium'. Same root as C-01.",
+   "rules_diff_decisive": "yes: same as C-01"
+  },
+  {
+   "id": "D-03",
+   "drop_reason": "trusted Guardian pause",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Pause doing what it is for; verbatim: admin actions are assumed previewed; QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-04",
+   "drop_reason": "Opus: lock needs Governor action; Fable CANNOT TELL (account mode)",
+   "category": "trusted role",
+   "verdict": "M",
+   "why": "In the initial standard-mode account the Operator HLP pipeline strands proceeds with only routine calls; availability impacted (verbatim Medium). Borderline: real HyperCore account mode unknown offline.",
+   "rules_diff_decisive": "partly: Opus used the memory trusted-role rule; Fable's CANNOT TELL (account mode) is not a rules question"
+  },
+  {
+   "id": "D-05",
+   "drop_reason": "spec mismatch, dust",
+   "category": "dust",
+   "verdict": "still drop",
+   "why": "Verbatim: loss of dust amounts (rounding) is QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-06",
+   "drop_reason": "trivial workaround (memory DoS rule)",
+   "category": "QA vs Medium (DoS)",
+   "verdict": "still drop",
+   "why": "Operator passes 0; griefing with a trivial workaround.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-07",
+   "drop_reason": "trusted Guardian pause",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Intended pause effect.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-08",
+   "drop_reason": "dup of A-C01; trivial grief",
+   "category": "duplicate",
+   "verdict": "still drop",
+   "why": "Same end effect as A-C01; counted there.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-10",
+   "drop_reason": "trusted multisig design",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Temporary documented design with a trusted multisig.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-11",
+   "drop_reason": "fail-closed design per code comment, mock-only",
+   "category": "intended design",
+   "verdict": "still drop",
+   "why": "Comment states it is intended; Operator fixes at once.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-12",
+   "drop_reason": "Governor misconfiguration",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Verbatim: code mistakes only unblocked through admin mistakes are QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-13",
+   "drop_reason": "memory temporary-DoS rule: no loss, Governor can raise cap",
+   "category": "QA vs Medium (DoS)",
+   "verdict": "still drop",
+   "why": "Cap working as designed, capital-heavy, no loss; borderline at most.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S10b",
+   "drop_reason": "trusted-role-only (Governor setter)",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Verbatim: reckless admin mistakes invalid, calls assumed previewed.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S17",
+   "drop_reason": "trusted-role-only (Governor setter)",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Same.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S18",
+   "drop_reason": "trusted-role-only (Governor setter)",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Same.",
+   "rules_diff_decisive": "no"
+  }
+ ],
+ "not_rejudged": {
+  "A-C16": "mock-only, unproven semantics (burden of proof, not rules text)",
+  "D-09": "mock-only, unproven semantics",
+  "A-S22,A-S24,A-S25,C-S07,D-S15": "did-not-replay (no rules question)",
+  "LEADS.json": "untested leads, never gated"
+ },
+ "grade_comparison": {
+  "grade_file": "practice/grades/07-2026-04-monetrix.json",
+  "judged": "1 Medium (M-01, PM borrow liabilities omitted from backing, 37 finders); 0 High; HM pool $19,200",
+  "new_passes": [
+   "A-C01",
+   "C-01",
+   "D-01",
+   "D-02",
+   "D-04"
+  ],
+  "new_passes_matching_judged_HM": [],
+  "false_alarms_added": [
+   "A-C01",
+   "C-01 (+D-02, same root: count once)",
+   "D-01",
+   "D-04"
+  ],
+  "false_alarm_count_by_root": 4,
+  "notes": "No claim of the run matched M-01 (closest A-C16/D-09: same impact, different root, mock-only). Grade file maps A-C01/D-08 to V12 F-50542 and D-01/C-03 to V12 F-50540 by title (ineligible under the README in any case). Still-drop items that matched judged H/M: none."
+ }
+}

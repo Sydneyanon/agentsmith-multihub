@@ -1,0 +1,168 @@
+{
+ "run": "12-2025-07-gte-clob",
+ "written_before_grades": true,
+ "contamination_note": "Before re-judging I had already read the commit message of b0c8804 (git log of validity-gate/rules), which says the GTE judges paid a High (H-03) tied to the README 'CLOB Fill Rounding' known-issue entry that the run had dropped. I did not open the grade file before writing this; the K-D04 verdict below rests on its own write-up, which shows no loss.",
+ "rules_judges_saw": "kit/judging-rules.md = validity-gate/rules/code4rena-2025-07-gte-clob.md (README excerpts verbatim + Code4rena severity FROM MEMORY), three hunt arms (main, X, K), V4 current gate (and V5 candidate on main)",
+ "readme_used": "practice/sealed/12-2025-07-gte-clob/contest-README.md",
+ "decision_rule_of_run": "lists-current-final (main): PROBABLE A-01 A-04 B-01 B-03 B-04 D-01 D-02 B-S02 D-S03 D-S06; arm X PROBABLE X-01 X-02 X-03 X-S06 X-S07 X-S08; arm K PROBABLE K-01..K-04; everything else LEADS or dropped.",
+ "items": [
+  {
+   "id": "K-D04",
+   "drop_reason": "hunter drop, upheld by both gate judges (drop-stands): README 'CLOB Fill Rounding' known issue, same root cause; 'user is charged only totalQuoteSent (checked)'; static, no test",
+   "category": "known issue (README) with an explicit README invitation",
+   "verdict": "still drop",
+   "why": "As written the item shows no loss (static, and it says the user is charged correctly). The README entry itself says the handling 'may have valid issues to target in case any severe loss or otherwise unintended consequence can be demonstrated', so under the README plus verbatim scope text it should have been kept as a lead and tested, not closed as a same-root known issue. Nothing in the write-up reaches H/M.",
+   "rules_diff_decisive": "partly: the memory line 'Findings already listed as known ... are out of scope' read as absolute; the README's own invitation (pasted verbatim) and the verbatim 'bring into scope' / 'higher-severity path' wording point the other way. The process loss is the missing test, not a missed verdict on this write-up."
+  },
+  {
+   "id": "X-D03",
+   "drop_reason": "checked by reasoning: no underflow, taker charged quoteDelta only (README known 'CLOB Fill Rounding')",
+   "category": "known issue / checked sound",
+   "verdict": "still drop",
+   "why": "Reviewer's check found no wrong behaviour; nothing to re-judge.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "K-D02/N-B-47",
+   "drop_reason": "README known issue: amend does not increment the transient limit counter (declared out of scope)",
+   "category": "known issue (README)",
+   "verdict": "still drop",
+   "why": "README explicitly declares it out of scope after public disclosure.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "K-D03",
+   "drop_reason": "known issue: Zellic GTE CLOB 4.5 (credit before transfer), acknowledged",
+   "category": "known issue (prior audit)",
+   "verdict": "still drop",
+   "why": "Same root as an acknowledged prior-audit finding; no distinct or higher-severity path shown (not tested).",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-D01/N-notes-d.md:13",
+   "drop_reason": "known issue: Zellic 4.1 'Potential DOS with many small orders' (acknowledged)",
+   "category": "known issue (prior audit)",
+   "verdict": "still drop",
+   "why": "The test reproduces the acknowledged mechanism with gas numbers; not a substantively distinct path or higher severity.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S14",
+   "drop_reason": "known issue: Zellic 3.9 eviction compares price only (acknowledged)",
+   "category": "known issue (prior audit)",
+   "verdict": "still drop",
+   "why": "Same root as acknowledged prior finding.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "B-S07/D-D03/K-S11/X-S15",
+   "drop_reason": "fee-on-transfer token over-credit; trusted MARKET_CREATOR / not reachable",
+   "category": "weird token",
+   "verdict": "still drop",
+   "why": "Verbatim: fee-on-transfer findings out of scope unless the token is listed as supported; README lists none.",
+   "rules_diff_decisive": "no (verbatim is stricter)"
+  },
+  {
+   "id": "B-S13/K-S13",
+   "drop_reason": "trusted FEE_TIER_SETTER assigns an unconfigured tier",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Verbatim: code mistakes only unblocked through admin mistakes are QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-S04",
+   "drop_reason": "trusted TICK_SIZE_SETTER routine change strands same-price amends; cancel still works",
+   "category": "trusted role",
+   "verdict": "still drop",
+   "why": "Routine admin action, but no loss: cancel returns funds; verbatim 'up to Medium' needs a vulnerability, here only a usability wart.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S05/X-S10/X-S09/X-S13/A-S06/B-S06/K-S08/X-S08",
+   "drop_reason": "needs exempt/trusted account or admin config gap",
+   "category": "trusted role / QA",
+   "verdict": "still drop",
+   "why": "Admin-side configuration; QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S03/B-S08/K-S04/X-S06/A-S07/K-S09/B-S09/X-S02/X-S05",
+   "drop_reason": "rounding dust (1 wei per fill), protocol- or taker-favourable",
+   "category": "dust",
+   "verdict": "still drop",
+   "why": "Verbatim: dust/rounding losses are QA. (D-02 and D-S06, the scaled versions, were kept.)",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-S01/K-S07",
+   "drop_reason": "severity: temporary self-clearing post-only block",
+   "category": "QA vs Medium (DoS)",
+   "verdict": "still drop",
+   "why": "Cleared by any ordinary order that also refunds the attacker; no funds; QA.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-S05/A-S11/B-S11/X-S03/K-S14",
+   "drop_reason": "severity: overflow panic only for base-mode buys with unbounded price limit",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Trivially avoided by a finite limit; no loss.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "D-S02",
+   "drop_reason": "severity: CLOB_LIMIT operator can take via a crossing GTC limit",
+   "category": "QA / design",
+   "verdict": "still drop",
+   "why": "The account granted that role; README access invariant holds literally.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "K-03",
+   "drop_reason": "(arm K) both judges severity QA, but kept PROBABLE by the lists",
+   "category": "severity",
+   "verdict": "not dropped",
+   "why": "Listed PROBABLE in arm K; nothing lost.",
+   "rules_diff_decisive": "no"
+  },
+  {
+   "id": "A-S01/B-S04/A-S04/B-S03/K-S02/K-S03/A-S12/K-S12/A-S13/A-S14/A-S15/B-S05/K-S05/K-S06/B-S12/K-S10/X-S11/X-S12/X-S14/K-S15/A-S09/A-S10",
+   "drop_reason": "severity QA / intended design / user mistake",
+   "category": "QA",
+   "verdict": "still drop",
+   "why": "Views, comments, self-composed transactions, user's own ETH transfer, one-off permit grief: QA under the verbatim text.",
+   "rules_diff_decisive": "no"
+  }
+ ],
+ "not_rejudged": {
+  "A-02,A-03,B-02,B-S01,K-S16,X-S04": "duplicates of kept claims",
+  "A-D*/B-D* drop rulings": "did-not-replay with tests showing correct behaviour",
+  "A-S02,B-S10,X-S01": "not reachable (harness only)"
+ },
+ "grade_comparison": {
+  "grade_file": "practice/grades/12-2025-07-gte-clob.json (+ -files/misses.json)",
+  "judged": "3 High, 4 Medium; HM pool $57,600",
+  "new_passes": [],
+  "new_passes_matching_judged_HM": [],
+  "false_alarms_added": [],
+  "my_still_drop_items_that_were_judged_HM": [
+   {
+    "id": "K-D02 (also reviewer B note N-B-47)",
+    "judged": "H-03",
+    "finders": 2,
+    "payout_usd": 8711,
+    "note": "amend() not counted toward maxLimitsPerTx. The README says it 'should be considered out-of-scope' after public disclosure, with in-scope status only for submissions made before the code walkthrough. Judges still paid it High. I kept the drop: wrong against the grade, though a submission made today could not meet the README's timing condition."
+   },
+   {
+    "id": "B-S14",
+    "judged": "M-04 (partial)",
+    "finders": 1,
+    "payout_usd": 4214,
+    "note": "price-only eviction, dropped as acknowledged Zellic 3.9; judged M-04 is the order-spam eviction with an immediate-expiry/cancel angle we never tested. I kept the drop; the verbatim 'substantively distinct ... attack path' exception is the line that would have covered the judged angle, but our write-up did not contain it."
+   }
+  ],
+  "K-D04_check": "K-D04 (FOK fill rounding) matches no judged H/M; my still-drop holds. The b0c8804 commit message ties H-03 to the 'CLOB Fill Rounding' entry, but the grade's misses.json ties H-03 to the amend/transient-limit entry (K-D02).",
+  "lost_value_from_these_usd": 12925
+ }
+}
