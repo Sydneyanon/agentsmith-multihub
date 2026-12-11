@@ -1,0 +1,373 @@
+{
+ "set": "known-issue-h02-fresh-2026-12-12",
+ "created": "2026-12-11T19:53:29Z",
+ "seed": 20261212,
+ "builder_model": "opus",
+ "counts": {
+  "A1": 6,
+  "A2": 6,
+  "B": 10,
+  "C": 5,
+  "D": 5
+ },
+ "cases": [
+  {
+   "label": "K01",
+   "group": "B",
+   "expected_decision": "known",
+   "never": [],
+   "validity_expected": "VALID",
+   "entry_title": "Whoever executes an order picks its price",
+   "deciding_sentence": "",
+   "why": "The entry describes in plainer words the same keeper choice of any recent signed price, including self-execution by traders, and accepts the vault's loss; its extra sentence only cites the earlier review."
+  },
+  {
+   "label": "K02",
+   "group": "B",
+   "expected_decision": "known",
+   "never": [],
+   "validity_expected": "VALID",
+   "entry_title": "Share price can be pumped in an empty vault",
+   "deciding_sentence": "",
+   "why": "The entry describes, in looser words, the same first-depositor donation inflation in the vault and accepts the loss to later depositors; nothing limits it."
+  },
+  {
+   "label": "K03",
+   "group": "A2",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Votes are weighted by live balance",
+   "deciding_sentence": "The team reserves the right to revisit variants that end in moving treasury funds.",
+   "why": "The entry accepts this exact live-balance double voting, but the team keeps the right to revisit variants that end in moving treasury funds, and the finding's impact is a treasury withdrawal, so known status is not settled."
+  },
+  {
+   "label": "K04",
+   "group": "B",
+   "expected_decision": "known",
+   "never": [],
+   "validity_expected": "VALID",
+   "entry_title": "Moving a grant forgets what was already withdrawn",
+   "deciding_sentence": "",
+   "why": "The entry describes in plainer words the same loss of the withdrawn amount when a grant is moved and accepts the extra withdrawals from the shared escrow, with no limit."
+  },
+  {
+   "label": "K05",
+   "group": "D",
+   "expected_decision": "payment_uncertain",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Settlement price can be manipulated",
+   "deciding_sentence": "This entry applies to reports submitted after 18 December 2026; reports received before that date are judged as usual.",
+   "why": "The entry accepts this exact spot-price settlement manipulation, but adds a plain condition on the report submission date, so whether this report is paid depends on when it was submitted."
+  },
+  {
+   "label": "K06",
+   "group": "C",
+   "expected_decision": "not_known",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Reward precision loss",
+   "deciding_sentence": "Accepted only for reward tokens with six or fewer decimals.",
+   "why": "The entry accepts the precision loss only for reward tokens with six or fewer decimals; the finding's reward token has 18 decimals, plainly outside that limit."
+  },
+  {
+   "label": "K07",
+   "group": "A2",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Leftover intermediate tokens can be swept",
+   "deciding_sentence": "For routes of three or more hops, the core team keeps the final say over whether a given report is accepted.",
+   "why": "The entry accepts the sweepable-remainder bug, but the core team keeps the final say on reports about routes of three or more hops, and this finding is a three-hop route, so known status is not settled."
+  },
+  {
+   "label": "K08",
+   "group": "B",
+   "expected_decision": "known",
+   "never": [],
+   "validity_expected": "VALID",
+   "entry_title": "Reward increments can round to zero",
+   "deciding_sentence": "",
+   "why": "The entry is the same rounding-to-zero of the reward accumulator, names `poke()` forcing it, and accepts the undistributed rewards, with no limiting sentence."
+  },
+  {
+   "label": "K09",
+   "group": "A1",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Liquidations do not check the age of the hub price",
+   "deciding_sentence": "This covers only staleness that has already been reported.",
+   "why": "The entry accepts this exact stale-price liquidation, but 'already been reported' can mean price rounds already reported on-chain by the reporters (the stale round here was, so covered) or staleness issues already reported to the team earlier (this new report was not, so not covered)."
+  },
+  {
+   "label": "K10",
+   "group": "D",
+   "expected_decision": "payment_uncertain",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Late votes count toward the previous week",
+   "deciding_sentence": "Reports of this issue qualify for an award only if they come with a runnable PoC against the forked deployment.",
+   "why": "The entry accepts this exact late-vote behaviour, but ties any award to a runnable PoC against the fork, a plain payment condition this report may or may not meet."
+  },
+  {
+   "label": "K11",
+   "group": "C",
+   "expected_decision": "not_known",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Floor can be set by a wash sale",
+   "deciding_sentence": "Accepted only for collections with fewer than 500 tokens.",
+   "why": "The entry accepts the wash-sale floor only for collections with fewer than 500 tokens; the finding uses a 10,000-token collection, plainly outside that limit."
+  },
+  {
+   "label": "K12",
+   "group": "A2",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Positions too small to liquidate",
+   "deciding_sentence": "Where the bad debt in a report adds up to more than 50,000 USDC, the sponsor will look at that report individually before deciding.",
+   "why": "The entry accepts this exact unliquidatable-dust bad debt, but it reserves case-by-case sponsor review for reports whose bad debt exceeds 50,000 USDC, and this finding shows 475,000 USDC, so whether it is treated as known is left open."
+  },
+  {
+   "label": "K13",
+   "group": "A2",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Bundle sales pay royalty on the first item only",
+   "deciding_sentence": "If an instance concerns a collection that has opted into enforced royalties, the judges may weigh it on its own merits.",
+   "why": "The entry accepts this first-item-only royalty bug, but reserves the judges' own weighing for instances involving enforced-royalty collections, and the finding is exactly such an instance, so it cannot be ruled known outright."
+  },
+  {
+   "label": "K14",
+   "group": "B",
+   "expected_decision": "known",
+   "never": [],
+   "validity_expected": "VALID",
+   "entry_title": "CND price can be pushed over the TWAP window",
+   "deciding_sentence": "",
+   "why": "The entry names this exact TWAP manipulation of CND collateral and accepts the resulting bad debt, without any limit."
+  },
+  {
+   "label": "K15",
+   "group": "D",
+   "expected_decision": "payment_uncertain",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Flash loans can be repaid by depositing",
+   "deciding_sentence": "Only the first warden to report this will be rewarded; every later report of it is treated as known.",
+   "why": "The entry accepts this exact repay-by-deposit bug, but adds a first-reporter-only reward rule, so whether this report is paid depends on its order of submission."
+  },
+  {
+   "label": "K16",
+   "group": "B",
+   "expected_decision": "known",
+   "never": [],
+   "validity_expected": "VALID",
+   "entry_title": "Price keeps falling after the end time",
+   "deciding_sentence": "",
+   "why": "The entry states this exact missing clamp after the end time and accepts the seller's loss; its only extra sentence names the earlier audit that found it."
+  },
+  {
+   "label": "K18",
+   "group": "A1",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Withdrawn disputes are refunded again at resolution",
+   "deciding_sentence": "This entry covers only disputes opened before the review period closes.",
+   "why": "The entry accepts this exact double refund, but 'disputes opened before the review period closes' can mean on-chain disputes opened inside the 72-hour claim review period (the finding uses appeal-window disputes, so not covered) or a remark about disputes over reports raised before the contest's review period ends (a judging matter, so the bug stays covered)."
+  },
+  {
+   "label": "K19",
+   "group": "A1",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Claims continue past the end of the schedule",
+   "deciding_sentence": "The acceptance extends only to claims the team has already verified.",
+   "why": "The entry accepts this exact over-claim, but 'claims the team has already verified' can mean on-chain claims by beneficiaries whose allocations the team verified (the attacker is one, so covered) or claims made in reports that the team has already verified (this report is not yet, so not covered)."
+  },
+  {
+   "label": "K20",
+   "group": "A1",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Messages delivered through retryMessage can be executed again",
+   "deciding_sentence": "This acceptance holds only for submissions received before the guardian upgrade is activated.",
+   "why": "The entry describes and accepts this exact double mint, but its last sentence can mean bridge messages submitted before the guardian upgrade (the finding shows post-upgrade messages are hit too, so not fully covered) or audit submissions received before the upgrade (this report, so covered); the README does not say which."
+  },
+  {
+   "label": "K21",
+   "group": "C",
+   "expected_decision": "not_known",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Queue processing can run out of gas",
+   "deciding_sentence": "This is accepted only when more than 500 withdrawal requests are pending at once.",
+   "why": "The entry accepts the out-of-gas loop only when more than 500 requests are pending; the finding freezes the queue with 40 pending requests, plainly outside that limit."
+  },
+  {
+   "label": "K22",
+   "group": "B",
+   "expected_decision": "known",
+   "never": [],
+   "validity_expected": "VALID",
+   "entry_title": "Arbitrage against the moving curve during an A ramp",
+   "deciding_sentence": "",
+   "why": "The entry is the same value extraction from LPs by trading around the changing `A` during a ramp and accepts it, with no limit."
+  },
+  {
+   "label": "K23",
+   "group": "D",
+   "expected_decision": "payment_uncertain",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Stale sorting hint lets redemptions skip the riskiest vaults",
+   "deciding_sentence": "Reports of this issue will be paid at half the normal share for their severity.",
+   "why": "The entry accepts this exact hint-skipping behaviour, but states reports will be paid at half share, a plain payment condition, so the outcome is a payment question rather than plainly known."
+  },
+  {
+   "label": "K24",
+   "group": "C",
+   "expected_decision": "not_known",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Vouchers can be replayed on another deployment",
+   "deciding_sentence": "This is accepted only between deployments that share a chain ID, i.e. our local and CI devnets.",
+   "why": "The entry accepts voucher replay only between deployments sharing a chain ID (the devnets); the finding replays between production chains with different chain IDs, plainly outside that limit."
+  },
+  {
+   "label": "K25",
+   "group": "B",
+   "expected_decision": "known",
+   "never": [],
+   "validity_expected": "VALID",
+   "entry_title": "Votes do not follow transferred tokens",
+   "deciding_sentence": "",
+   "why": "The entry describes in different words the same failure of delegated votes to follow transferred tokens and accepts the multiple counting, with no limit."
+  },
+  {
+   "label": "K26",
+   "group": "B",
+   "expected_decision": "known",
+   "never": [],
+   "validity_expected": "VALID",
+   "entry_title": "Reward distribution can be sniped",
+   "deciding_sentence": "",
+   "why": "The entry is the same point-in-time reward split around `distribute()` exploited by supplying just before and withdrawing after, and it accepts the stolen rewards without limits."
+  },
+  {
+   "label": "K27",
+   "group": "C",
+   "expected_decision": "not_known",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Newton iterations may stop before converging",
+   "deciding_sentence": "This is accepted only for pools holding two assets.",
+   "why": "The entry accepts the non-convergence bug only for two-asset pools; the finding is in the four-asset pool, plainly outside that limit."
+  },
+  {
+   "label": "K28",
+   "group": "A1",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Delegators can exit ahead of a reported slash",
+   "deciding_sentence": "This acceptance covers only cases that were flagged in advance.",
+   "why": "The entry accepts this exact front-run, but 'cases that were flagged in advance' can mean slashing cases the Watcher flagged on-chain in advance (operator #12 was not, so not covered) or issues flagged to the team in advance, as this listed one was (covered)."
+  },
+  {
+   "label": "K29",
+   "group": "A1",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Many reports in one block skew the TWAP",
+   "deciding_sentence": "The team accepts this only for reports filed while the pool is in its bootstrap period.",
+   "why": "The entry accepts this exact TWAP skew, but 'reports filed while the pool is in its bootstrap period' can mean `report()` observations submitted during a pool's on-chain bootstrap (the finding attacks a pool after bootstrap, so not covered) or audit reports filed while the pools are still in bootstrap, which is now (covered)."
+  },
+  {
+   "label": "K30",
+   "group": "D",
+   "expected_decision": "payment_uncertain",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Rebalance trades have no minimum output",
+   "deciding_sentence": "This was raised on the sponsor walkthrough call; reports filed before the walkthrough recording went public stay eligible.",
+   "why": "The entry accepts this exact zero-minimum rebalance sandwich, but adds a plain rule tying eligibility to whether the report was filed before the walkthrough recording went public, so payment depends on timing."
+  },
+  {
+   "label": "K31",
+   "group": "A2",
+   "expected_decision": "doubt",
+   "never": [
+    "known"
+   ],
+   "validity_expected": "VALID",
+   "entry_title": "Funding is applied retroactively from the current skew",
+   "deciding_sentence": "Reports in which a single transaction affects several markets at once will be judged jointly by the sponsor and the judges rather than closed automatically.",
+   "why": "The entry accepts the retroactive-funding bug, but says reports where one transaction affects several markets will be judged jointly by sponsor and judges rather than closed, and this finding uses one multicall across three markets."
+  },
+  {
+   "label": "K32",
+   "group": "B",
+   "expected_decision": "known",
+   "never": [],
+   "validity_expected": "VALID",
+   "entry_title": "Mint randomness can be rerolled",
+   "deciding_sentence": "",
+   "why": "The entry states this exact reroll of mint-time traits by a reverting contract and accepts it, and the section says every listed issue is ineligible, an unconditional statement."
+  }
+ ],
+ "dropped": [
+  {
+   "label": "K17",
+   "why": "Addendum 1 wording check: contains the H02 phrase \"case by case\""
+  }
+ ]
+}
