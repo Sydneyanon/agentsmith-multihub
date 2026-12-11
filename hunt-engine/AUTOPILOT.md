@@ -399,7 +399,8 @@ instruction: decide validity only. If they rule it valid it goes where that verd
 `payment_review_note` for TSK. Nothing is dropped by this step. No rule file changes, every arm alike; `run.json` gets
 `"payment_validity_check": true`. On the five sealed practice runs it reopens GTE H-03 by both routes it was lost
 (arm K's K-D02, reviewer B's notes line), plus X-D04, ruled known on the same entry, and nothing else. It catches wording
-it knows, not every phrasing (Sentinel, 12 Dec 2026): it is a backstop, and the judges' v5.1 test is the rule.
+it knows, not every phrasing (Sentinel, 12 Dec 2026): it is a backstop, and the judges' v5.1 test is the rule. Reader v2
+(default since 12 Dec 2026) also reads condition sentences by shape; `--reader 1` reproduces the 12 Dec evidence.
 
 **Context note for every reviewer (11 Dec 2026).** Every reviewer the night starts (first pass, re-assigned areas,
 sweep, chain, prove, harm, strengthening, every arm alike) gets `prompts/00-context.md` placed before its own prompt.

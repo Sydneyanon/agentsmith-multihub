@@ -1,6 +1,6 @@
 """Payment never decides validity (JUDGING-PRINCIPLES.md P1; TSK, 12 Dec 2026). Read-only except its own output.
 
-  python3 hunt-engine/tools/payment_validity_check.py <run> [<run> ...] [--no-write]
+  python3 hunt-engine/tools/payment_validity_check.py <run> [<run> ...] [--no-write] [--reader 1|2]
 
 P1: "Payment eligibility must never determine vulnerability validity. When payment is uncertain, retain the finding and
 flag the payment question for human review."
@@ -11,7 +11,9 @@ This check finds every place in a run where a payment question took a finding ou
   PV-RULING   a gate judge's not-VALID verdict, or a `drop-stands`, under <run>/verdicts whose ground or reason is payment
   PV-KNOWN    a `known` decision (known-issue-decisions.json, or a judge's c3) whose quoted entry states a time or payment
               CONDITION: walkthrough, cutoff, submissions before/after, disclosed during the contest, live-code rule,
-              first-reporter rule. Such an item is payment_uncertain, never known (RC-20261212-known-issue-decision-v2)
+              first-reporter rule. Such an item is payment_uncertain, never known (RC-20261212-known-issue-decision-v2/v3).
+              Reader v2 (default) also reopens any CONDITION SENTENCE: scope or payment words with a time, order or
+              condition word. A backstop for wording of those shapes, not a guarantee: the judges' K3 is the rule
 Every hit is written to <run>/payment-validity-reopen.json with a payment_review_note for TSK. The orchestrator sends
 each back to both gate judges with one instruction: decide validity only. Exit 1 on any hit.
 
@@ -123,9 +125,36 @@ def _items(d):
     return []
 
 
-def conditions(text):
+# Condition reader v2 (12 Dec 2026, candidate v5.2): a CONDITION SENTENCE names scope or payment together with a time,
+# order or condition word. Written before the Sentinel's held-apart phrasings were opened; never tuned on them.
+# Reader v1 (the phrase list above) is kept for the frozen evidence of 12 Dec (`--reader 1`); v2 = v1 OR the structure.
+# payment-to-finder words pair with any condition word; scope words pair only with time words (an "if" or a "from" next
+# to "in scope" is usually a technical condition, judged as K3 `no`, not a payment question). "pay", "payment" and
+# "rewards" are left out: in DeFi text they are usually the protocol's own money flows.
+PAY = re.compile(r"\bsubmi\w*|\b(in)?eligib\w*|\bawards?\b|\brewarded\b|\bbount(y|ies)\b|"
+                 r"\b(valid|invalid) (finding|submission|report|issue)s?\b", re.I)
+SCOPE = re.compile(r"\bin[- ]scope\b|\bout[- ]of[- ]scope\b", re.I)
+DATEISH = (r"\b(19|20)\d{2}\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d|\b\d{1,2}(st|nd|rd|th)? "
+           r"(of )?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)|\bday \d|\b\d+ (hours?|days?|weeks?|months?)\b")
+WHEN = re.compile(r"\b(before|after|until|since|prior|following|during|within)\b|\bfrom (day|the (start|end|date))\b|" + DATEISH, re.I)
+WHEN_IF = re.compile(r"\b(only|if|unless|provided|first|last|final)\b|" + WHEN.pattern, re.I)
+SENT = re.compile(r"(?<=[.!?])\s+|\n\s*\n|\n(?=\s*[-*] )")
+READER = 2
+
+
+def condition_sentences(text):
+    out = []
+    for sent in SENT.split(text or ""):
+        t = " ".join(sent.split())
+        if t and ((PAY.search(t) and WHEN_IF.search(t)) or (SCOPE.search(t) and WHEN.search(t))): out.append(t[:240])
+    return out
+
+
+def conditions(text, reader=None):
     """the time or payment conditions stated in a known-issue entry (empty: none)"""
-    return sorted({m.group(0).strip() for m in CONDITION.finditer(text or "")})
+    hits = {m.group(0).strip() for m in CONDITION.finditer(text or "")}
+    if (reader or READER) >= 2: hits |= set(condition_sentences(text))
+    return sorted(hits)
 
 
 def payment_only(reason):
@@ -212,7 +241,10 @@ def scan(run):
 
 
 def main(argv):
+    global READER
     write = "--no-write" not in argv
+    if "--reader" in argv:
+        i = argv.index("--reader"); READER = int(argv[i + 1]); argv = argv[:i] + argv[i + 2:]
     runs = [a for a in argv if not a.startswith("--")]
     total = 0
     for run in runs:

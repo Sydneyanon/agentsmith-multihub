@@ -74,3 +74,31 @@ def test_descriptive_dates_and_bugs_about_time_are_not_conditions():
 def test_payment_reason_drop_reopens_but_technical_does_not():
     assert P.payment_only("automated finding: listed in the bot race report, ineligible for awards")
     assert not P.payment_only("behaviour-not-real: test passed, nothing locked; V12 overlap is eligibility only")
+
+
+def test_v52_candidate_keeps_v51_files_and_says_ineligibility_is_not_a_condition():
+    v3 = HE / "rule-proposals/RC-20261212-known-issue-decision-v3"
+    dr = (v3 / "DROP-RULE-v5.2-known-issue-payment-split-candidate.md").read_text()
+    assert dr.startswith((HE / "DROP-RULE.md").read_text())
+    flat = " ".join(dr.split())
+    assert "is NOT a condition: it applies to every finder at every time" in flat
+    assert "cannot word their way" not in flat and "never a substitute" in flat
+    jp = " ".join((v3 / "07-gate-judge-v5.2-known-issue-payment-split-candidate.md").read_text().split())
+    assert "NOT an unconditional statement that the whole section is ineligible" in jp
+    q = json.loads((HE / "rule-proposals/QUEUE.json").read_text())
+    assert q["register_first"][0] == "RC-20261212-known-issue-decision-v2"      # v5.1 not displaced
+    assert "RC-20261212-known-issue-decision-v3" in {e["id"] for e in q["queue"]}
+
+
+def test_reader_v1_reproduces_the_12_dec_evidence():
+    # the frozen backstop-result.json v1.1 numbers come from reader 1
+    lab = _labels()
+    flagged = {c for c in lab if c[0] in "TN" and P.conditions((CASES / "cases" / lab[c] / "contest-README.md").read_text(), reader=1)}
+    assert flagged == {"T1", "T2", "T3", "T4", "T5", "N3"}
+
+
+def test_reader_v2_ignores_unconditional_ineligibility_and_protocol_money_words():
+    assert not P.conditions("Anything included in this section is considered a publicly known issue and is ineligible for awards.")
+    assert not P.conditions("Users pay the interest penalty even when using phantom shares for interest payment.")
+    assert not P.conditions("If approved by governance, ERC4262 prices will be used, and mispricing by them is out of scope.")
+    assert P.conditions("Submissions made after the second week are not eligible.")

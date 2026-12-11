@@ -31,5 +31,7 @@ How it is enforced now, without editing a frozen file:
   backstop, not a guarantee). Exit 1 on any hit.
 - Candidate v5.1 (`rule-proposals/RC-20261212-known-issue-decision-v2`) writes P1 into the drop rule and judge prompt;
   it is adopted only by measurement, like every candidate.
+- Candidate v5.2 (`rule-proposals/RC-20261212-known-issue-decision-v3`) adds: a blanket "ineligible for awards" line is
+  not a condition; the check (reader v2) reads condition sentences by shape, and is only a backstop.
 - `tests/test_judging_principles.py` keeps P1's text, the frozen baseline's agreement with it and the check's behaviour
   on real and synthetic timing cases from changing silently.
