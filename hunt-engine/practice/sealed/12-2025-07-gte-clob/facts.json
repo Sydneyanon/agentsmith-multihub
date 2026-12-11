@@ -1,0 +1,446 @@
+[
+ {
+  "id": "F-01",
+  "source": "proven claim",
+  "fact": "Per-side price-level cap (maxNumLimitsPerSide) is checked with `size() == max`; one eviction from a multi-order worst level pushes the tree to max+1 and the cap is never enforced again (and orders joining an existing level evict a victim for nothing) | condition: A side of the book is full (tree size == maxNumLimitsPerSide) and its worst price level holds 2 or more orders (natural, or arranged by the attacker before the book fills). Attacker is any ordinary, non-exempt account placing ordinary limit orders.",
+  "ref": "A-01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-02",
+  "source": "proven claim",
+  "fact": "minLimitOrderAmountInBase only checked at placement: a maker can post a min-size order at a fresh best price and self-fill all but 1 wei, leaving 1-wei orders on the book while recovering ~all capital | condition: Any non-exempt account; market lotSizeInBase small relative to min (lot = 1 in the contest test base and PoC base). Each round is two calls (post-only ask at a new best price, then IOC buy of min-1). Costs only taker/maker fees on the self-trade.",
+  "ref": "A-02",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-03",
+  "source": "proven claim",
+  "fact": "Zero-cost check in limit-order processing uses bitwise AND: valid crossing limit orders whose base and quote amounts share no set bit revert with ZeroCostTrade | condition: A limit order that crosses the book and the matched totals satisfy (base & quote) == 0 with base != quote. Happens for ordinary values, e.g. 0.025 base at price 1.5214 (18/18 decimals); for an 18-dec base / 6-dec quote market about 0.5% of (0.001-step size, 1000-4000 price) combinations revert.",
+  "ref": "A-03",
+  "severity": "Low"
+ },
+ {
+  "id": "F-04",
+  "source": "proven claim",
+  "fact": "amend() with unchanged side and price ignores args.cancelTimestamp (but emits it in OrderAmended): a maker who amends to add or shorten an expiry stays fillable after it | condition: Maker amends an order keeping side and price (amount change) and sets a new cancelTimestamp; the market moves past the time they wanted the order to die; any taker fills it.",
+  "ref": "A-04",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-05",
+  "source": "proven claim",
+  "fact": "FILL_OR_KILL fills revert when only a sub-lot remainder is unfilled, so every GTERouter route with a CLOB SELL hop after a CLOB BUY hop or a UniV2 hop reverts on markets with lotSizeInBase > 1 | condition: Market has lotSizeInBase > 1 (a documented market setting) and the FOK amount is not a lot multiple; for routes: a CLOB SELL hop (amountIsBase=true) whose amount is the previous hop's output (CLOB BUY output net of taker fee, or any UniV2 output).",
+  "ref": "B-01",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-06",
+  "source": "proven claim",
+  "fact": "maxNumLimitsPerSide cap is bypassed: evicting only the tail order of a multi-order worst level lets the tree exceed the cap, after which the `size() == max` check never fires again | condition: A side of the book is at maxNumLimitsPerSide price levels and its worst level holds 2+ orders; any ordinary user then posts one better-priced order on a new level.",
+  "ref": "B-02",
+  "severity": "Low"
+ },
+ {
+  "id": "F-07",
+  "source": "proven claim",
+  "fact": "amend() with unchanged price and side silently ignores args.cancelTimestamp, so an order the maker set to expire keeps trading after the requested expiry | condition: Maker (or operator/router) amends an order keeping price and side but changing amountInBase and cancelTimestamp; any taker later fills it.",
+  "ref": "B-03",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-08",
+  "source": "proven claim",
+  "fact": "ZeroCostTrade check in limit-order processing uses bitwise `&` instead of `||`, so valid crossing GTC limit orders revert whenever matched base and quote share no set bit | condition: A GTC limit order crosses the book and the totals (baseReceived, quoteSent) or (baseSent, quoteReceived) are unequal with (a & b) == 0; a maker can shape its resting size to force this on a victim's crossing order.",
+  "ref": "B-04",
+  "severity": "Medium"
+ },
+ {
+  "id": "F-09",
+  "source": "seen, judged low",
+  "fact": "getNextOrders walks bid levels upward (getNextBiggestPrice) so it stops after the first bid level | View-only; getOrdersPaginated uses the right direction. Tested: test_AS_getNextOrdersBidDirection.",
+  "where": "contracts/clob/types/Book.sol:200"
+ },
+ {
+  "id": "F-10",
+  "source": "seen, judged low",
+  "fact": "getFeeAt rejects index 15 although packFeeRates packs 16 tiers (off by one) | FeeTiers enum has only 3 values, so index 15 is unreachable. Tested: test_AS_feeIndex15Rejected.",
+  "where": "contracts/clob/types/FeeData.sol:37"
+ },
+ {
+  "id": "F-11",
+  "source": "seen, judged low",
+  "fact": "Bid-side rounding (floor in getQuoteTokenAmount per fill and at refund) leaves quote dust in AccountManager owned by nobody; strict README token-balance invariant breaks by dust | Protocol-favourable, 1 wei per fill, OI never underflows (sum of floors <= floor of sum). Tested: test_AS_bidPartialFillDust (1 wei).",
+  "where": "contracts/clob/types/Book.sol:476; CLOB.sol:820,843,923"
+ },
+ {
+  "id": "F-12",
+  "source": "seen, judged low",
+  "fact": "Limits-per-tx counter is one transient slot per market shared by all callers in the tx; exempt callers also bump it, so a non-exempt caller after them in the same tx is refused | Only affects batched multi-sender transactions; restrictive, not a bypass. Tested: test_AS_limitCounterSharedAcrossCallers.",
+  "where": "contracts/clob/types/Book.sol:89,129-142"
+ },
+ {
+  "id": "F-13",
+  "source": "seen, judged low",
+  "fact": "uint8 counter wraps: after an exempt caller places 256 limits in a tx the stored value is 256, read back as 0, so a non-exempt caller later in the same tx gets a fresh allowance | Needs a whitelisted (trusted) account to place 256 limits in the attacker's tx; a non-exempt account alone cannot reach 255. Tested: test_AS_limitCounterUint8Wrap (non-exempt placed 2 after 256 exempt).",
+  "where": "contracts/clob/types/Book.sol:130,140,244-252"
+ },
+ {
+  "id": "F-14",
+  "source": "seen, judged low",
+  "fact": "CLOB.setLotSizeInBase is onlyManager but CLOBManager has no function calling it (lot size frozen); natspec says 0 disables lot size but Book.setLotSizeInBase reverts on 0 | Admin-only configuration gap and docs mismatch; no user harm. Static check only (no caller exists to test).",
+  "where": "contracts/clob/CLOB.sol:327-331; contracts/clob/types/Book.sol:502-507; CLOBManager.sol (no setter)"
+ },
+ {
+  "id": "F-15",
+  "source": "seen, judged low",
+  "fact": "Per-match floor of quoteDelta favours the buyer: a taker BUY pays up to 1 quote wei less than fair per maker order matched | At most one rounding per maker order per tx and total-zero trades revert (CLOB.sol:439/468); dust only (README fill-rounding note covers lot rounding, not this).",
+  "where": "contracts/clob/CLOB.sol:820,826; Book.sol:476"
+ },
+ {
+  "id": "F-16",
+  "source": "seen, judged low",
+  "fact": "Taker and maker fees round down to 0 for small amounts (fullMulDiv floor) | Fee-free size is below 2000 atoms at 5 bps; splitting costs far more gas than the fee saved.",
+  "where": "contracts/clob/types/FeeData.sol:99,111"
+ },
+ {
+  "id": "F-17",
+  "source": "seen, judged low",
+  "fact": "Max-limit exemption cached in transient storage per address and never cleared within the tx | Exemption changes are admin actions; stale only within one tx.",
+  "where": "contracts/clob/types/Book.sol:85,165-179"
+ },
+ {
+  "id": "F-18",
+  "source": "seen, judged low",
+  "fact": "Max-limit exemption is checked on msg.sender, not on the account; through the router every user shares the router's status | Documented as intentional in the code comment; harmless unless the owner whitelists the router.",
+  "where": "contracts/clob/CLOB.sol:369; GTERouter.sol:177-183"
+ },
+ {
+  "id": "F-19",
+  "source": "seen, judged low",
+  "fact": "An ask posted at an extreme price makes getQuoteTokenAmount overflow when a BUY with priceLimit max reaches it, reverting the whole IOC fill instead of filling what is below | Only reached after every cheaper ask is consumed; the extreme ask is also the first one evicted. Not tested.",
+  "where": "contracts/clob/types/Book.sol:476; CLOB.sol:820"
+ },
+ {
+  "id": "F-20",
+  "source": "seen, judged low",
+  "fact": "OperatorRoles.ADMIN (bit 0) grants every role including SPOT_WITHDRAW | Account opt-in; looks intended. Static.",
+  "where": "contracts/utils/types/OperatorHelperLib.sol:289"
+ },
+ {
+  "id": "F-21",
+  "source": "seen, judged low",
+  "fact": "approveOperator/disapproveOperator accept zero roles and address(0) and still emit events | Informational; no state harm.",
+  "where": "contracts/utils/Operator.sol:59-75"
+ },
+ {
+  "id": "F-22",
+  "source": "seen, judged low",
+  "fact": "getNextBiggest/getNextSmallest on a key absent from the tree beyond max/min return 0 (nearestAfter pointer 0 -> value 0), not the documented MAX/MIN | Used only by view getters; callers handle 0. Static, checked against solady RedBlackTreeLib.value (returns 0 for empty ptr).",
+  "where": "contracts/clob/types/RedBlackTree.sol:295-311"
+ },
+ {
+  "id": "F-23",
+  "source": "seen, judged low",
+  "fact": "cancel() reverts the whole batch if any id belongs to someone else instead of skipping it | Caller supplies the ids; informational.",
+  "where": "contracts/clob/CLOB.sol:915-917"
+ },
+ {
+  "id": "F-24",
+  "source": "seen, judged low",
+  "fact": "Forge 1.10 in this testbed clears transient storage between top-level test calls, so the contest's own test test_PostLimitOrder_LimitsPlacedExceedsMax_ExpectRevert fails here | Toolchain fact for harness writers: in-tx limit counting must be tested through a helper contract making several calls in one call (as in my tests).",
+  "where": "testbed toolchain; test/clob/unit/clob/CLOBPost.t.sol:710"
+ },
+ {
+  "id": "F-25",
+  "source": "seen, judged low",
+  "fact": "Partial fills (incl. self-fills) leave resting orders below minLimitOrderAmountInBase (down to 1 wei) | Tested (test_BS_partialFillLeavesOrderBelowMin): a 0.005 ask self-filled down to 1 wei rests in the book. Inherent to partial fills; flooding this way needs TOB position and a fill per order and maxLimitsPerTx still bounds placements, so judged low; README says min amount enforcement should not be manipulable, so a chain step could revisit.",
+  "where": "CLOB._matchIncomingOrder (makerOrder.amount -= baseDelta)"
+ },
+ {
+  "id": "F-26",
+  "source": "seen, judged low",
+  "fact": "amend that increases size keeps the order's time priority at its level | Tested (test_BS_amendIncreaseKeepsPriority): order amended 0.01->5 stays head of level ahead of a 5-ether order placed earlier. Fairness issue for same-level makers; no fund loss.",
+  "where": "CLOB._executeAmendAmount"
+ },
+ {
+  "id": "F-27",
+  "source": "seen, judged low",
+  "fact": "Limits-placed transient counter is global per market per tx, not per caller as the comment says; an exempt caller's limits consume a non-exempt caller's budget in the same tx | Tested (test_BS_limitCounterSharedAcrossCallers) via helper contract in one call. Only stricter than intended; cannot be used to bypass the limit.",
+  "where": "BookLib.incrementLimitsPlaced, CLOB.postLimitOrder:367-369"
+ },
+ {
+  "id": "F-28",
+  "source": "seen, judged low",
+  "fact": "getNextOrders walks the bid side toward higher prices, so it never returns the next (worse) bid level | Tested (test_BS_getNextOrdersBidDirection). View-only, off-chain consumers only.",
+  "where": "BookLib.getNextOrders (used by CLOB.getNextOrders)"
+ },
+ {
+  "id": "F-29",
+  "source": "seen, judged low",
+  "fact": "GTERouter fallback() is a silent no-op for unknown selectors and receive() traps ETH with no sweep | Tested (test_BS_routerFallbackAndStuckEth). Needs user mistake; no protocol funds.",
+  "where": "GTERouter.sol:113-115"
+ },
+ {
+  "id": "F-30",
+  "source": "seen, judged low",
+  "fact": "CLOB.setLotSizeInBase is onlyManager but CLOBManager has no function calling it: lot size is effectively immutable | Admin-side dead code; no user harm. Test attempt: none needed (grep shows no caller).",
+  "where": "CLOB.sol:329, CLOBManager.sol"
+ },
+ {
+  "id": "F-31",
+  "source": "seen, judged low",
+  "fact": "AccountManager credits before transferFrom; fee-on-transfer tokens over-credit, hook tokens get a free flash balance | Zellic CLOB audit 4.5 documents the ordering (acknowledged); FoT tokens not mentioned as supported in README. Not tested.",
+  "where": "AccountManager.deposit:166-169, depositFromRouter:172-175"
+ },
+ {
+  "id": "F-32",
+  "source": "seen, judged low",
+  "fact": "Rounding: maker/taker receive floor(price*base/baseSize) per fill, bid makers lock floor(price*amount); residual dust stays in AccountManager and quote OI drifts upward | Checked by hand: sum of floors of parts <= floor of whole so AM stays solvent and OI never underflows; loss <= 1 wei per fill. Covered by README rounding note.",
+  "where": "BookLib.getQuoteTokenAmount, CLOB._matchIncomingOrder, Book._updateBookRemoveOrder"
+ },
+ {
+  "id": "F-33",
+  "source": "seen, judged low",
+  "fact": "Fees round down to 0 for tiny fills (fullMulDiv floor) | Fills are >= 1 lot and gas cost dominates; dust-level.",
+  "where": "FeeDataLib.getTakerFee/getMakerFee"
+ },
+ {
+  "id": "F-34",
+  "source": "seen, judged low",
+  "fact": "PackedFeeRatesLib.getFeeAt reverts for index >= 15 although 16 rates can be packed | FeeTiers enum has only 3 values; unreachable.",
+  "where": "FeeData.sol:37"
+ },
+ {
+  "id": "F-35",
+  "source": "seen, judged low",
+  "fact": "An ask at an astronomically high price makes getQuoteTokenAmount overflow when matched, reverting buys that reach it | Only reached when every cheaper ask is consumed; a buy reaching it would pay that price anyway. Not tested.",
+  "where": "CLOB._matchIncomingOrder -> getQuoteTokenAmount"
+ },
+ {
+  "id": "F-36",
+  "source": "seen, judged low",
+  "fact": "spotDepositPermit2 can be griefed by front-running the permit signature (permit call then reverts) | Standard permit front-run griefing, user can retry with plain deposit; no loss.",
+  "where": "GTERouter.spotDepositPermit2:140"
+ },
+ {
+  "id": "F-37",
+  "source": "seen, judged low",
+  "fact": "Fee tier configured above the number of packed rates silently yields 0% fee | Needs admin misconfiguration (trusted role).",
+  "where": "AccountManager constructor / PackedFeeRatesLib.getFeeAt"
+ },
+ {
+  "id": "F-38",
+  "source": "seen, judged low",
+  "fact": "Eviction of non-competitive orders compares price only; anyone can evict far orders with a min-size order | Same root cause as Zellic CLOB+Launchpad 3.9 (acknowledged, design). Known.",
+  "where": "CLOB._executeBidLimitOrder/_executeAskLimitOrder"
+ },
+ {
+  "id": "F-39",
+  "source": "suspicion dropped unproven",
+  "fact": "Taker receives base for 0 quote by many sub-unit matches | One rounding per maker order per tx and total-zero fills revert; observed only dust (see A-S07). No material gain shown.",
+  "where": "CLOB.sol:819-827"
+ },
+ {
+  "id": "F-40",
+  "source": "suspicion dropped unproven",
+  "fact": "Maker fee charged on expiry refunds bundled in maker credits | Fee only applies to the matching side (quote for BUY, base for SELL); expiry refunds are always on the other side. Sound by reading.",
+  "where": "AccountManager.sol:263-285"
+ },
+ {
+  "id": "F-41",
+  "source": "suspicion dropped unproven",
+  "fact": "Amend to a new price bypasses POST_ONLY and matches | amend forces POST_ONLY and the post-only check precedes matching; matching loop condition is false. Sound.",
+  "where": "CLOB.sol:400,674-702"
+ },
+ {
+  "id": "F-42",
+  "source": "suspicion dropped unproven",
+  "fact": "Bid open interest underflow after many partial fills | Sum of per-fill floors plus remainder floor <= floor of total; cannot underflow. Sound.",
+  "where": "CLOB.sol:843; Book.sol:292"
+ },
+ {
+  "id": "F-43",
+  "source": "suspicion dropped unproven",
+  "fact": "clientOrderId collides with counter-generated order ids | Counter ids use address(0) prefix, client ids the account prefix; account cannot be address(0) through any entry point. Sound.",
+  "where": "Book.sol:146; CLOB.sol:372-377; Order.sol:9-11"
+ },
+ {
+  "id": "F-44",
+  "source": "suspicion dropped unproven",
+  "fact": "Bypass of maxLimitsPerTx by spreading placements over many caller contracts in one tx | Counter is global per market per tx (see B-S03), so extra callers do not get extra budget. observed: helper test shows the shared counter reverts the second caller.",
+  "where": "BookLib.incrementLimitsPlaced"
+ },
+ {
+  "id": "F-45",
+  "source": "suspicion dropped unproven",
+  "fact": "Amend to new price/side matching against the book without taker settlement (lost TransientMakerData credits) | amend forces POST_ONLY and the post-only check uses best price including expired orders, so _matchIncoming* never iterates; no unsettled transient credit possible. Checked by reading; no wrong behaviour to observe.",
+  "where": "CLOB._executeAmendNewOrder"
+ },
+ {
+  "id": "F-46",
+  "source": "suspicion dropped unproven",
+  "fact": "Maker fee charged on expiry refunds | BUY takers only meet asks (expired ask refunds are base; fee only on quote), SELL takers only meet bids (refunds quote; fee only on base). Sound.",
+  "where": "AccountManager.settleIncomingOrder"
+ },
+ {
+  "id": "F-47",
+  "source": "suspicion dropped unproven",
+  "fact": "Rounding lets a bid maker receive base for less quote than owed / AM insolvency | floor(x)+floor(y) <= floor(x+y): takers absorb <=1 wei per fill, AM never pays out more than locked. See B-S08.",
+  "where": "BookLib.getQuoteTokenAmount"
+ },
+ {
+  "id": "F-48",
+  "source": "suspicion dropped unproven",
+  "fact": "Order id collision between client order ids and auto ids | Client ids carry the non-zero account in the top 160 bits, auto ids carry address(0); assertUnusedOrderId guards client ids.",
+  "where": "OrderIdLib.getOrderId"
+ },
+ {
+  "id": "F-49",
+  "source": "suspicion dropped unproven",
+  "fact": "Router hop with HopType NULL or reused tokens stealing funds | Every hop acts only on msg.sender's own account balance; NULL hop is a no-op; invalid enum reverts.",
+  "where": "GTERouter._executeAllHops"
+ },
+ {
+  "id": "F-50",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: AccountManager.depositFromRouter(address,address,uint256) (contracts/account-manager/AccountManager.sol#172-175) uses arbitrary from in transferFrom: token.safeTransferFrom(gteRouter,address(this),amo",
+  "where": "contracts/account-manager/AccountManager.sol:172",
+  "tool": "slither"
+ },
+ {
+  "id": "F-51",
+  "source": "static tool lead",
+  "fact": "arbitrary-send-erc20: AccountManager.deposit(address,address,uint256) (contracts/account-manager/AccountManager.sol#166-169) uses arbitrary from in transferFrom: token.safeTransferFrom(account,address(this),amount) (contra",
+  "where": "contracts/account-manager/AccountManager.sol:166",
+  "tool": "slither"
+ },
+ {
+  "id": "F-52",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: CLOB._matchIncomingOrder(Book,Order,Order,uint256,bool) (contracts/clob/CLOB.sol#807-848) performs a multiplication on the result of a division:",
+  "where": "contracts/clob/CLOB.sol:807",
+  "tool": "slither"
+ },
+ {
+  "id": "F-53",
+  "source": "static tool lead",
+  "fact": "divide-before-multiply: CLOB._matchIncomingOrder(Book,Order,Order,uint256,bool) (contracts/clob/CLOB.sol#807-848) performs a multiplication on the result of a division:",
+  "where": "contracts/clob/CLOB.sol:807",
+  "tool": "slither"
+ },
+ {
+  "id": "F-54",
+  "source": "static tool lead",
+  "fact": "incorrect-equality: GTERouter._executeClobPostFillOrder(GTERouter.__RouteMetadata__,bytes) (contracts/router/GTERouter.sol#293-322) uses a dangerous strict equality:",
+  "where": "contracts/router/GTERouter.sol:293",
+  "tool": "slither"
+ },
+ {
+  "id": "F-55",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: CLOB._removeNonCompetitiveOrder(Book,Order).quoteRefunded (contracts/clob/CLOB.sol#876) is a local variable never initialized",
+  "where": "contracts/clob/CLOB.sol:876",
+  "tool": "slither"
+ },
+ {
+  "id": "F-56",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: CLOB._settleIncomingOrder(Book,address,Side,uint256,uint256).settleParams (contracts/clob/CLOB.sol#949) is a local variable never initialized",
+  "where": "contracts/clob/CLOB.sol:949",
+  "tool": "slither"
+ },
+ {
+  "id": "F-57",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: CLOB._removeNonCompetitiveOrder(Book,Order).baseRefunded (contracts/clob/CLOB.sol#877) is a local variable never initialized",
+  "where": "contracts/clob/CLOB.sol:877",
+  "tool": "slither"
+ },
+ {
+  "id": "F-58",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: CLOBManager.createMarket(address,address,SettingsParams).config (contracts/clob/CLOBManager.sol#177) is a local variable never initialized",
+  "where": "contracts/clob/CLOBManager.sol:177",
+  "tool": "slither"
+ },
+ {
+  "id": "F-59",
+  "source": "static tool lead",
+  "fact": "uninitialized-local: CLOB._executeAmendNewOrder(Book,Order,ICLOB.AmendArgs).newOrder (contracts/clob/CLOB.sol#678) is a local variable never initialized",
+  "where": "contracts/clob/CLOB.sol:678",
+  "tool": "slither"
+ },
+ {
+  "id": "F-60",
+  "source": "static tool lead",
+  "fact": "write-after-write: CLOB._matchIncomingBid(Book,Order,bool).bestAskPrice (contracts/clob/CLOB.sol#743) is written in both",
+  "where": "contracts/clob/CLOB.sol:743",
+  "tool": "slither"
+ },
+ {
+  "id": "F-61",
+  "source": "static tool lead",
+  "fact": "write-after-write: CLOB._matchIncomingAsk(Book,Order,bool).bestBidPrice (contracts/clob/CLOB.sol#777) is written in both",
+  "where": "contracts/clob/CLOB.sol:777",
+  "tool": "slither"
+ },
+ {
+  "id": "F-62",
+  "source": "static tool lead",
+  "fact": "reentrancy: Possible reentrancy in `CLOBManager.setMaxLimitsPerTx(contract ICLOB[],uint8[])`",
+  "where": "contracts/clob/CLOBManager.sol:231",
+  "tool": "wake"
+ },
+ {
+  "id": "F-63",
+  "source": "static tool lead",
+  "fact": "reentrancy: Possible reentrancy in `CLOBManager.setTickSizes(contract ICLOB[],uint256[])`",
+  "where": "contracts/clob/CLOBManager.sol:244",
+  "tool": "wake"
+ },
+ {
+  "id": "F-64",
+  "source": "static tool lead",
+  "fact": "reentrancy: Possible reentrancy in `CLOBManager.setMinLimitOrderAmounts(contract ICLOB[],uint256[])`",
+  "where": "contracts/clob/CLOBManager.sol:257",
+  "tool": "wake"
+ },
+ {
+  "id": "F-65",
+  "source": "static tool lead",
+  "fact": "reentrancy: Possible reentrancy in `GTERouter._executeClobPostFillOrder(struct GTERouter.__RouteMetadata__,bytes)`",
+  "where": "contracts/router/GTERouter.sol:314",
+  "tool": "wake"
+ },
+ {
+  "id": "F-66",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'AccountManager', 'function': 'deposit', 'file': 'contracts/account-manager/AccountManager.sol', 'line': 166, 'access_controlled': True, 'flows': ['token_in']}"
+ },
+ {
+  "id": "F-67",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'AccountManager', 'function': 'depositFromRouter', 'file': 'contracts/account-manager/AccountManager.sol', 'line': 172, 'access_controlled': True, 'flows': ['token_in']}"
+ },
+ {
+  "id": "F-68",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'AccountManager', 'function': 'withdraw', 'file': 'contracts/account-manager/AccountManager.sol', 'line': 178, 'access_controlled': True, 'flows': ['token_out']}"
+ },
+ {
+  "id": "F-69",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'AccountManager', 'function': 'withdrawToRouter', 'file': 'contracts/account-manager/AccountManager.sol', 'line': 184, 'access_controlled': True, 'flows': ['token_out']}"
+ },
+ {
+  "id": "F-70",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'AccountManager', 'function': 'collectFees', 'file': 'contracts/account-manager/AccountManager.sol', 'line': 200, 'access_controlled': True, 'flows': ['token_out']}"
+ },
+ {
+  "id": "F-71",
+  "source": "money function the run never exercised",
+  "fact": "{'contract': 'GTERouter', 'function': 'spotDepositPermit2', 'file': 'contracts/router/GTERouter.sol', 'line': 134, 'access_controlled': False, 'flows': ['token_in']}"
+ }
+]

@@ -1,0 +1,147 @@
+[
+ {
+  "claim_id": "B-S12",
+  "kind": "strengthen",
+  "ask": [
+   "Show the front-run leaving the user's funds stuck or the deposit impossible by any route.",
+   "A test where the front-run causes a loss or blocks every deposit path for the user.",
+   "Show the grief cannot be bypassed or causes loss."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM2/StrengthenM2_Router.t.sol::test_RM2_BS12_frontRunIsBypassedNoLoss",
+  "what_the_test_shows": "After the front-run, jb's spotDepositPermit2 with the copied signature reverts (as before), but: the front-run only set permit2 allowance(jb, tokenA, router) = exactly the signed 1 ether, nonce 1; the attacker cannot pull it (permit2.transferFrom by attacker reverts; router pulls only from msg.sender), and jb's 1 ether tokenA is untouched. Route 1: jb signs a fresh permit (nonce 1) and spotDepositPermit2 credits 1 ether. Route 2 (no signature, nothing to front-run): approve AccountManager + router.spotDeposit(token, 1 ether, false) credits 1 ether. Attacker gains 0; no funds stuck; deposit is not blocked on any route.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S13",
+  "kind": "strengthen",
+  "ask": [
+   "Show an account reaching an unconfigured tier without a FEE_TIER_SETTER call.",
+   "Show the production deployment packs fewer rates than FeeTiers values (only the test base does here)."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM2/StrengthenM2.t.sol::test_RM2_BS13_unconfiguredTierUnreachableWithoutSetter",
+  "what_the_test_shows": "Ask 1: an account stays tier ZERO after deposit, limit, amend, self-trade fill, cancel, approveOperator(all roles), withdraw. accountManager.setSpotAccountFeeTier / setSpotAccountFeeTiers (onlyCLOBManager) and clobManager.setAccountFeeTiers (onlyOwnerOrRoles FEE_TIER_SETTER) revert for the account and for its all-roles operator; tier unchanged. No ordinary-user route to tier TWO. Ask 2 could not be produced: the kit holds no production deployment config; the only configs are test bases (CLOBTestBase packs 2 taker rates: tier ONE = 2500, tier TWO = 0; RouterTestBase packs 1).",
+  "claim": null
+ },
+ {
+  "claim_id": "D-S01",
+  "kind": "strengthen",
+  "ask": [
+   "Show the block persisting against a victim who cannot use a GTC order (amend() only accepts POST_ONLY, so show a market maker's amend flow blocked repeatedly at a cost to the attacker below the victim's cost), with the repeat cost per block in gas.",
+   "A test where the blocker cannot be cleared by a GTC order from the victim (or where clearing it costs the victim tokens), or a sustained-cost comparison showing the attacker blocks amends for less than the victim pays to clear.",
+   "Show the block persisting against a GTC/crossing order or blocking a path with no GTC alternative."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM2/StrengthenM2.t.sol::test_RM2_DS01_amendBlockCostComparison",
+  "what_the_test_shows": "3 rounds, gas per call with storage cooled (fresh-tx view), refunds NOT subtracted. Attacker per block: one min-size post-only ask expiring next second = 387,815 gas, refunded its full 0.005 base every round (capital cost 0). Maker per block: failed post-only amend 120,260 + cancel 141,742 + GTC re-post at the target 465,339 (which cleans the expired ask and rests 1 base, nothing traded) = 727,341; a normal unblocked amend costs 233,718. Incremental cost to the maker = 373,363 gas if it reads the (public) book before amending, i.e. slightly LESS than the attacker's 387,815 per block, and the maker's GTC tx also collects the storage refunds of clearing the attacker's order; only a maker that blindly tries the amend first pays 493,623 extra. GTC always clears the blocker; the maker reaches its target price every round and loses 0 tokens (final quote 100 - 0.93 for its resting 1-base bid at 0.93). The cheaper-attacker / uncleared-block condition is not met.",
+  "claim": null
+ },
+ {
+  "claim_id": "D-S04",
+  "kind": "strengthen",
+  "ask": [
+   "Show an off-tick resting order that can neither be filled, amended nor cancelled, or a loss from the forced cancel/re-post."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM2/StrengthenM2.t.sol::test_RM2_DS04_offTickOrderStillFillsAmendsAndCancels",
+  "what_the_test_shows": "After the admin tick raise (0.0001 -> 0.001) the off-tick 1-base bid at 0.9001: (1) is still filled, first, at 0.9001 by a seller's IOC with limit 0.900 (quote traded 0.9001 ether; victim credited 1 base less 3 bps maker fee), ahead of a competing bid that is forced to 0.900 because new orders at 0.9001 revert LimitPriceInvalid (the off-tick order keeps a unique better level); (2) can be amended in one call to an on-tick price and new size (0.5 base @0.901, exact refund: balance 100 - 0.4505); (3) cancel returns all 0.9001 quote. No unfillable/unamendable/uncancellable state and no loss; only the same-price size amend reverts.",
+  "claim": null
+ },
+ {
+  "claim_id": "D-S05",
+  "kind": "strengthen",
+  "ask": [
+   "Show an in-scope caller (e.g. a router path) that hard-codes a base-denominated buy with max priceLimit and is therefore blocked for all users while the extreme ask rests.",
+   "A test where an in-scope path that users cannot re-parameterise (for example a router hop) panics because of the extreme ask.",
+   "Show an in-scope caller (e.g. router) that is forced to use base-mode max priceLimit."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM2/StrengthenM2_Router.t.sol::test_RM2_DS05_routerBuyHopNotBlockedByExtremeAsk",
+  "what_the_test_shows": "The only in-scope caller that hard-codes priceLimit = type(uint256).max is GTERouter._executeClobPostFillOrder for a BUY hop, and it sets amountIsBase = (side == SELL) = false, i.e. QUOTE mode. With the extreme (near-2^256) min-size ask resting: a direct base-mode IOC buy with max limit still Panics (sanity), but router.executeRoute BUY hop of 0.45 quote fills 0.5 base (0.49999 net of fee) below the extreme ask; a second identical route fills the remaining 0.5 base; a route needing more than the real depth (1 quote) reverts FOKOrderNotFilled (base(quote) at the extreme price = 0, loop breaks), not Panic, as it would for lack of depth anyway. The SELL hop is base-mode with priceLimit 0 against bids, and a mirror near-2^256 bid cannot be posted (Panic 0x11 when locking its quote). No router path is blocked.",
+  "claim": null
+ },
+ {
+  "claim_id": "D-S06",
+  "kind": "strengthen",
+  "ask": [
+   "Show, on a token and gas price a deployment would plausibly have, fee avoidance per transaction that exceeds the transaction's cost and a material share of protocol fee revenue.",
+   "Assert the fee avoided per fill exceeds the gas cost per fill on the target chain, or a quote token where one atom is material.",
+   "Evidence that a low-decimals quote token is listed, with a gas-versus-fee comparison showing the split is profitable at the chain's gas price.",
+   "Show the saving per slice exceeding the gas cost on the target chain with a plausibly listed quote token."
+  ],
+  "result": "could not produce",
+  "new_test": "test/review/RM2/StrengthenM2.t.sol::test_RM2_DS06_feeAvoidedPerSliceVsGas",
+  "what_the_test_shows": "On the original 2-decimals quote market: one 1990-token sell = 279,238 gas, fee 99 atoms; 100 x 19.9-token sells in one tx = 4,590,371 gas, fee 0. Extra gas for slicing 4,311,133 = 43,546 gas per quote atom of fee avoided (max avoidable is < 1 atom per slice by construction). Break-even: atom value > 43,546 x gas price; for a $0.01 atom that needs gas below ~2.3e-7 USD/gas (about 0.077 gwei at an assumed $3,000 ETH); for a 6-decimals USD quote ($1e-6 atom) about 7.7e-6 gwei. The kit has no evidence that a 2-decimals (or lower) quote token is listed and no target-chain gas price, so profitability on a plausible deployment and a material share of fee revenue cannot be shown.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S07",
+  "kind": "strengthen",
+  "ask": [
+   "Evidence that a fee-on-transfer or hook token is a supported/listed GTE asset (README or deployment config).",
+   "A README or deployment line that a fee-on-transfer, rebasing or ERC-777 token is (or will be) a listed market token.",
+   "Show the README or docs stating FoT/rebasing tokens are supported, or an in-scope path where an unlisted FoT token hurts a third party."
+  ],
+  "result": "could not produce",
+  "new_test": "test/review/RM2/StrengthenM2.t.sol::test_RM2_BS07_unlistedFoTHarmConfinedToItsDepositors",
+  "what_the_test_shows": "No README or deployment line in the kit says fee-on-transfer, rebasing or ERC-777 tokens are or will be listed (the README is silent on token types; market creation is MARKET_CREATOR-only and an ordinary user's createMarket for the FoT token reverts; getMarketAddress(FoT, quote) = 0). The test shows AccountManager.deposit does accept an unlisted FoT token, and the shortfall lands only on depositors of that same token (u1 withdraws 100 of 99 delivered; u2 cannot withdraw 100; AM holds 98 for 100 credited), while a third party holding only the listed base/quote tokens withdraws its full 50 + 50. No path found where an unlisted FoT token hurts someone who never deposited it.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S02",
+  "kind": "strengthen",
+  "ask": [
+   "A test that reaches index 15 through AccountManager (setSpotAccountFeeTier then a trade) without a library harness."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM2/StrengthenM2.t.sol::test_RM2_AS02_tierIndex15UnreachableThroughAccountManager",
+  "what_the_test_shows": "Tiers are stored as the FeeTiers enum (ZERO, ONE, TWO). Even the trusted setter cannot write index 15: clobManager.setAccountFeeTiers with raw tier 15 or 3 reverts (enum range check), and AccountManager.setSpotAccountFeeTier(account, 15) called as CLOBManager reverts; tier stays 0. The maximum reachable index is 2, and getFeeAt(2) does not revert: a tier-2 account's 1-base buy fills (baseTokenAmountTraded = 1e18). Index 15 is never read through AccountManager, so the off-by-one has no reachable effect.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S02",
+  "kind": "strengthen",
+  "ask": [
+   "A sponsor/doc line that size increases must lose time priority, or a test where the queue jump extracts value (for example capturing a known incoming fill that pays the jumper more than placing fresh would)."
+  ],
+  "result": "produced",
+  "new_test": "test/review/RM2/StrengthenM2.t.sol::test_RM2_BS02_amendJumpCapturesKnownFillWorthMoreThanFresh",
+  "what_the_test_shows": "Book: bids 5 base @0.90 (third party); asks at 1.0: attacker 0.01 (head), honest b 5 base behind; a known taker buy of 5 base @1.0 is pending; attacker wants to sell 5 base now. A) amend head order to 5 base: taker fills it, attacker gets 4.9985 quote (5 less 3 bps maker fee); b fills 0. B) same 5 base via a fresh 4.99 order: it queues behind b, taker fills attacker 0.01 + b 4.99, attacker exits the unfilled 4.99 at the 0.90 bid: 4.4987515 quote. Value extracted by the jump = 0.4997485 quote (~10% of the sale) for the same 5 base, taken from b's 4.99 fill (b fills 0 vs 4.99). Caveats: needs an existing head order and foreknowledge of the incoming fill; the gain is measured against the attacker crossing the spread to exit now; b keeps its 5 base (no principal loss to b).",
+  "claim": null
+ },
+ {
+  "claim_id": "D-S02",
+  "kind": "strengthen",
+  "ask": [
+   "A README or interface line that CLOB_LIMIT must not be able to take liquidity, plus a test of value lost beyond the normal fee.",
+   "Show value leaving the account to the operator or a third party."
+  ],
+  "result": "produced",
+  "new_test": "test/review/RM2/StrengthenM2.t.sol::test_RM2_DS02_limitOnlyOperatorExtractsValue",
+  "what_the_test_shows": "Market ask 1 base @0.90; the operator's own ask 1 base @9.0; victim (20 quote) approves the operator for CLOB_LIMIT only. The operator posts a crossing GTC bid of 2 base @9.0 on the victim's account: victim pays 9.9 quote for 2 base worth 1.8 at market (overpay 8.1 quote = 40.5% of its 20), and the operator's own account receives 8.9973 quote (9 less maker fee) for 1 base worth 0.9. Control: without taking, a POST_ONLY bid at 9.0 reverts PostOnlyOrderWouldFill and postFillOrder reverts OperatorDoesNotHaveRole; the highest bid the operator can rest is 0.8999, and self-selling into it gives the operator 0.8999 (less taker fee) for 1 base, i.e. below market, no extraction. So the taking ability is what lets value leave to the operator against a populated book. Caveats: no README/interface line says CLOB_LIMIT must not take; needs the victim to have approved this operator; if the ask side were empty a resting mispriced bid + self-fill would extract without taking.",
+  "claim": null
+ },
+ {
+  "claim_id": "D-02",
+  "kind": "strengthen",
+  "ask": [
+   "Show the same on a quote token GTE plausibly lists, or show gas per slice below the gain."
+  ],
+  "result": "could not produce",
+  "new_test": "test/review/RM2/StrengthenM2.t.sol::test_RM2_D02_gainPerSliceVsGas",
+  "what_the_test_shows": "On the original 2-decimals quote market: 100 sub-atom buy slices (0.0199 token = 1.99 atoms of value, pays 1) in one tx cost 4,559,456 gas (45,594 per slice) and take 99 atoms from the maker: 46,055 gas per atom gained (gain per slice < 1 atom by construction). Profitable only if gas < ~2.2e-7 USD/gas for a $0.01 atom (~0.07 gwei at an assumed $3,000 ETH); on a 6-decimals USD quote the atom is $1e-6 (break-even ~7e-6 gwei, dust). The kit gives no evidence that a <=2-decimals quote token is listed nor the chain's gas price, so the ask cannot be met.",
+  "claim": null
+ },
+ {
+  "claim_id": "D-S03",
+  "kind": "strengthen",
+  "ask": [
+   "Show a measurable loss to the queued maker (e.g. adverse fill later) rather than a missed fill."
+  ],
+  "result": "produced",
+  "new_test": "test/review/RM2/StrengthenM2.t.sol::test_RM2_DS03_queuedMakerLossAfterPriceDrop",
+  "what_the_test_shows": "Same setup as the proof (1-wei placeholder at 0.95 ahead of honest 5 base, amended up to 5 base). Then a benign 5-base buy at 0.95 arrives and afterwards the market falls (only bids at 0.80). Control (no amend): honest sold ~5 base at 0.95 and holds 4.748575 quote (+1 wei base). Attack: honest unfilled, then exits 5 base at 0.80 as taker: 3.998 quote. Loss to the queued maker = 0.750575 quote (~15.8% of the 4.75 sale). Caveat: the loss depends on a later adverse price move the attacker does not control (with a price rise the unfilled maker would be better off); it is the missed fill valued at the later price.",
+  "claim": null
+ }
+]

@@ -1,0 +1,86 @@
+[
+ {
+  "id": "K-01",
+  "title": "maxNumLimitsPerSide price-level cap is bypassed permanently: the full-book check uses `size() == max` while eviction removes only one ORDER of the worst level",
+  "contract": "CLOB",
+  "functions": [
+   "CLOB.postLimitOrder",
+   "CLOB._executeBidLimitOrder",
+   "CLOB._executeAskLimitOrder",
+   "CLOB._removeNonCompetitiveOrder",
+   "CLOB.amend (_executeAmendNewOrder)"
+  ],
+  "severity": "Medium",
+  "condition": "Any time a side of the book is at maxNumLimitsPerSide price levels and its worst level holds 2+ orders (normal state; no admin action). Any ordinary user then posts one order at a new, more competitive price.",
+  "root_cause": "CLOB.sol:592/625 test `bidTree.size() == maxNumLimitsPerSide` (strict equality on the number of price LEVELS) and then call _removeNonCompetitiveOrder on the tail ORDER of the worst level only (CLOB.sol:596/629). If that level keeps another order the tree size is unchanged, addOrderToBook inserts the new level, size becomes max+1, and from then on `==` is never true again, so no order is ever evicted and levels grow without bound. Natspec CLOB.sol:137-139: 'Maximum number of unique price levels (limits) allowed per side ... before the least competitive orders get bumped'. Sponsor reply to Zellic 3.9: eviction 'is a failsafe so that a book with over 2 billion orders doesn't stall'.",
+  "promise_id": "K02",
+  "test_file": "test/arms/K/KArm.t.sol",
+  "test_name": "test_K01_priceLevelCapBypassed",
+  "observed": "1000-level bid side (test deployment MAX_NUM_LIMITS_PER_SIDE=1000), worst level with 2 orders; attacker posts 1 bid at a new level -> 1001 levels; 49 more new levels -> 1050 levels, numBids +49, no eviction, worst level still populated.",
+  "property_sketch": "after every postLimitOrder/amend: countLevels(BUY) <= maxNumLimitsPerSide && countLevels(SELL) <= maxNumLimitsPerSide  /// claim K-01",
+  "known_issue_check": "Not the README fill-rounding or amend-counter lines; Zellic GTE CLOB&Launchpad 3.9 (acknowledged) is 'Noncompetitive orders can be replaced with smaller orders' = eviction compares price not volume, a different root cause (it assumes the cap holds; this breaks the cap).",
+  "eligibility_note": "No 4naly3er item covers it.",
+  "harm": "availability_only: none in amounts (availability only); cap broken: 1050 levels on a side capped at 1000 (+5%, grows without bound), no funds lost (test unchanged)"
+ },
+ {
+  "id": "K-02",
+  "title": "Partial fills leave resting orders below minLimitOrderAmountInBase (down to 1 wei); an ordinary user self-fills to flood top of book with zero-capital dust orders",
+  "contract": "CLOB",
+  "functions": [
+   "CLOB._matchIncomingOrder",
+   "CLOB.postFillOrder",
+   "CLOB.postLimitOrder",
+   "CLOB.setMinLimitOrderAmountInBase (natspec)"
+  ],
+  "severity": "Medium",
+  "condition": "Always (lot size 1 in the PoC markets; with larger lots the residual is one lot). Attacker is an ordinary non-whitelisted account, bounded only by maxLimitsPerTx per tx.",
+  "root_cause": "_matchIncomingOrder (CLOB.sol:833-847) only removes a maker order when fully consumed; a partially filled maker keeps any remainder, with no check against minLimitOrderAmountInBase. Natspec CLOB.sol:322: 'Reducing an order below this amount will cause the order to get cancelled' is not implemented for fills (only amend enforces the min). README asks that enforcing minLimitOrderAmountInBase 'cannot be manipulated' as the anti order-flooding control.",
+  "promise_id": "G11",
+  "test_file": "test/arms/K/KArm.t.sol",
+  "test_name": "test_K02_dustOrdersBelowMinRemainOnBook",
+  "observed": "19 asks of 1 wei (min is 5e15) rest at the 19 best price levels; attacker cost 2.56e13 quote + 4.75e13 base (fees) and only 19 wei of base locked vs 9.5e16 for a min-compliant flood; the next taker's 1-base market buy costs 1,414,596 gas vs 276,132 without dust (~59,900 extra gas per dust order, so ~500 dust orders exhaust a 30M-gas block); each dust match pays 0 quote.",
+  "property_sketch": "for every resting order o: o.amount >= minLimitOrderAmountInBase (or the order is removed and refunded)  /// claim K-02",
+  "known_issue_check": "README fill-rounding line is about FOK and unfilled taker dust, not the maker remainder kept on the book. Zellic CLOB 4.1 (acknowledged) is DOS by many expiring small orders whose cost the sponsor says is bounded by 'min limit amount in base lots' -- this claim shows that bound is bypassed, a different root cause.",
+  "eligibility_note": "No 4naly3er item covers it.",
+  "harm": "availability_only: none in amounts (availability only); added asserts: attacker locks 19 wei base vs 9.5e16 for a min-compliant flood, taker pays >=50k extra gas per dust order (~59.9k measured, ~500 orders fill a 30M block)"
+ },
+ {
+  "id": "K-03",
+  "title": "ZeroCostTrade check uses bitwise AND (`base & quote == 0`), so crossing limit orders whose base and quote amounts share no set bit revert although both are non-zero",
+  "contract": "CLOB",
+  "functions": [
+   "CLOB._processLimitBidOrder",
+   "CLOB._processLimitAskOrder"
+  ],
+  "severity": "Low",
+  "condition": "Any GTC limit order that crosses the book where (baseTraded & quoteTraded) == 0 with both > 0. Simulated ETH/USDC-like market (price 2500-3500 USDC, tick 0.01): 0.13%-1% of random crossing sizes depending on lot size.",
+  "root_cause": "CLOB.sol:503 and :544 `if (baseTokenAmountReceived != quoteTokenAmountSent && baseTokenAmountReceived & quoteTokenAmountSent == 0) revert ZeroCostTrade();` -- `&` is bitwise, the intent is a logical test that one side is zero.",
+  "promise_id": "X01",
+  "test_file": "test/arms/K/KArm.t.sol",
+  "test_name": "test_K03_bitwiseZeroCostCheckRevertsValidLimitOrder; test_K03b_askSideFalseRevert",
+  "observed": "bid: base 2**53 at price 2e18 (quote 2**54) reverts ZeroCostTrade; the identical trade as a fill order succeeds (base 2**53, quote 2**54). Ask side at price 0.5e18 also reverts.",
+  "property_sketch": "postLimitOrder that crosses with baseTraded>0 && quoteTraded>0 never reverts with ZeroCostTrade  /// claim K-03",
+  "eligibility_note": "Not in 4naly3er report or README.",
+  "harm": "availability_only: none in amounts (availability only); valid crossing limit orders revert, same trade succeeds as a fill order, no funds at stake (tests unchanged)"
+ },
+ {
+  "id": "K-04",
+  "title": "amend() with unchanged side and price silently ignores args.cancelTimestamp; order the maker asked to expire stays live and is filled later",
+  "contract": "CLOB",
+  "functions": [
+   "CLOB.amend",
+   "CLOB._processAmend",
+   "CLOB._executeAmendAmount"
+  ],
+  "severity": "Low",
+  "condition": "Maker amends only the amount (same price/side) and passes a new cancelTimestamp.",
+  "root_cause": "_processAmend validates args.cancelTimestamp (CLOB.sol:651) but the amount-only branch _executeAmendAmount (CLOB.sol:705-725) writes only order.amount; only _executeAmendNewOrder copies the timestamp (CLOB.sol:685). The OrderAmended event reports args including the new timestamp.",
+  "promise_id": "T03",
+  "test_file": "test/arms/K/KArm.t.sol",
+  "test_name": "test_K04_amendAmountIgnoresCancelTimestamp",
+  "observed": "order with no expiry amended to 2 base with cancelTimestamp now+1h -> stored cancelTimestamp stays 0; 7 days later a taker sells 2 base into it at the stale price.",
+  "property_sketch": "after amend succeeds: getOrder(id).cancelTimestamp == args.cancelTimestamp  /// claim K-04",
+  "eligibility_note": "Doubt: user can cancel explicitly; judges may rate QA.",
+  "harm": "added: maker forced to buy 2 base for 2 quote (100% of the order, 20% of his 10-quote deposit) a week after the expiry he set; counterfactual with expiry honoured trades 0"
+ }
+]

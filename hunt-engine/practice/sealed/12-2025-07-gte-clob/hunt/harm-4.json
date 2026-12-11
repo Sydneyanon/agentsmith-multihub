@@ -1,0 +1,121 @@
+{
+ "batches": [
+  {
+   "claims": [
+    "B-S06",
+    "B-S07",
+    "B-S08",
+    "B-S09",
+    "B-S10",
+    "B-S11",
+    "B-S12",
+    "B-S13",
+    "B-S14",
+    "D-S01"
+   ],
+   "outcome": "done"
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "B-S06",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "none in amounts (availability only): lot size cannot be changed by the manager (no CLOBManager path); config frozen, no funds moved"
+  },
+  {
+   "claim_id": "B-S07",
+   "harm": "added",
+   "amount": "2000000000000000000",
+   "unit": "FoT token wei",
+   "share_of": "2% of u2's 100 ether deposit (u1 gains 1 ether over the 99 it backed)",
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "added: with a 1% fee-on-transfer token both depositors are credited 100; u1 withdraws 100 (backed 99, +1 ether), u2 can recover only 98 and keeps 2 ether of unbacked credit that cannot be withdrawn (asserted exact); needs a fee-on-transfer token; hook part shows credit before transfer, no amount"
+  },
+  {
+   "claim_id": "B-S08",
+   "harm": "dust",
+   "amount": "1",
+   "unit": "quote token wei",
+   "share_of": "1 wei of the 1.5e18+4 quote locked by the bid (~7e-19)",
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "dust (already asserted): 1 quote wei stranded in AccountManager and quote OI 1 on an empty book after 3 one-wei fills + cancel; <1 wei per fill, ~1e12 fills to strand 1e-6 token"
+  },
+  {
+   "claim_id": "B-S09",
+   "harm": "dust",
+   "amount": "4",
+   "unit": "base token wei",
+   "share_of": "4 wei owed on a 9995-base buy (100% of that fee; ~4e-4% of the trade)",
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "dust (assertions added): 5 fills of 1999 base pay 0 taker fee vs 4 base wei owed on one 9995-base fill (asserted exact); protocol loses <1 wei per fill, gas per fill far exceeds it"
+  },
+  {
+   "claim_id": "B-S10",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "none in amounts (availability only): getFeeAt reverts for index 15 although 16 rates can be packed; no funds moved"
+  },
+  {
+   "claim_id": "B-S11",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "none in amounts (availability only): a min-size ask at ~uint256 max price makes an IOC BUY with priceLimit=max overflow and revert; buyer keeps all funds and can retry with a finite priceLimit"
+  },
+  {
+   "claim_id": "B-S12",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProverP2_Router.t.sol",
+   "replay_log": "hunt/harm-4-P2.log",
+   "note": "none in amounts (availability only): front-run permit makes spotDepositPermit2 revert; user's tokens untouched (asserted), deposit can be redone"
+  },
+  {
+   "claim_id": "B-S13",
+   "harm": "added",
+   "amount": "500000000000000",
+   "unit": "base token wei",
+   "share_of": "100% of the taker fee owed on a 1 ether buy (5 bps = 0.05% of the trade), per trade",
+   "test_file": "test/review/P3/ProverP3.t.sol",
+   "replay_log": "hunt/harm-4-P3.log",
+   "note": "added: a tier-TWO account pays 0 taker fee vs 5e14 base wei (5 bps) owed at tier ZERO on the same 1 ether buy (asserted exact); protocol fee revenue lost on every trade of that account; needs FEE_TIER_SETTER to assign tier TWO (no ordinary-user path)"
+  },
+  {
+   "claim_id": "B-S14",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P3/ProverP3.t.sol",
+   "replay_log": "hunt/harm-4-P3.log",
+   "note": "none in amounts (availability only): a 0.005 order evicts an honest 10 ether far ask when the side is full; the maker is refunded the full 10 ether (asserted), loses only the resting order; no funds lost"
+  },
+  {
+   "claim_id": "D-S01",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P3/ProverP3.t.sol",
+   "replay_log": "hunt/harm-4-P3.log",
+   "note": "none in amounts (availability only): an expired min-size ask blocks post-only bids/amends at its price until a GTC order cleans it; attacker refunded in full, victim loses no funds"
+  }
+ ]
+}

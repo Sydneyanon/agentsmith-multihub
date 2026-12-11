@@ -1,0 +1,121 @@
+{
+ "batches": [
+  {
+   "claims": [
+    "A-S01",
+    "A-S02",
+    "A-S03",
+    "A-S04",
+    "A-S05",
+    "A-S06",
+    "A-S07",
+    "A-S08",
+    "A-S09",
+    "A-S10"
+   ],
+   "outcome": "done"
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "A-S01",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): view getNextOrders stops after the first bid level; wrong read for off-chain callers, no funds moved"
+  },
+  {
+   "claim_id": "A-S02",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): fee tier index 15 reverts on read; a tier-15 account cannot be charged/trade, no funds moved"
+  },
+  {
+   "claim_id": "A-S03",
+   "harm": "dust",
+   "amount": "1",
+   "unit": "quote token wei",
+   "share_of": "~6.7e-19 of the maker's 1.5e18+4 wei posted quote",
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "dust: 1 quote wei stranded in AccountManager after 3 one-wei partial fills + cancel (asserted); up to ~1 wei per fill, ~1e12 fills to strand 1e-6 token, gas far exceeds it"
+  },
+  {
+   "claim_id": "A-S04",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): non-exempt caller refused in same tx after an exempt caller used the shared limit counter"
+  },
+  {
+   "claim_id": "A-S05",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): after 256 exempt placements the uint8 counter wraps and a non-exempt caller places 2 more limits in the tx; spam limit bypass, no funds moved"
+  },
+  {
+   "claim_id": "A-S06",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): lot size cannot be changed or set to 0 by the manager; config frozen, no funds moved"
+  },
+  {
+   "claim_id": "A-S07",
+   "harm": "dust",
+   "amount": "2.9997",
+   "unit": "quote token wei",
+   "share_of": "0.9999 wei of each maker's 9999500000000001.9999 wei gross (~1e-16); taker gains 2.9997 wei over 3 matches",
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "added: each maker credited floor(amt*price) and loses 0.9999 quote wei per match, taker gains 2.9997 wei over 3 matches (asserted exact); dust, <1 wei per match, ~1e12 matches to reach 1e-6 token"
+  },
+  {
+   "claim_id": "A-S08",
+   "harm": "dust",
+   "amount": "4",
+   "unit": "base token wei",
+   "share_of": "100% of the 4-wei taker fee owed on 9995 base (5 split fills of 1999 vs one fill)",
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "added: 5 fills of 1999 base pay 0 taker fee vs 4 base wei owed on one 9995-base fill; protocol loses <1 wei per fill (dust), gas per fill far exceeds the saving"
+  },
+  {
+   "claim_id": "A-S09",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): revoked exemption still honoured for the rest of the tx (3 extra limits placed); needs an admin revoke mid-tx, no funds moved"
+  },
+  {
+   "claim_id": "A-S10",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProverP1_Router.t.sol",
+   "replay_log": "hunt/harm-2-P1.log",
+   "note": "none in amounts (availability only): exempt account limited to max limits when routed through GTERouter (router's status used); if router is exempt everyone is; no funds moved"
+  }
+ ]
+}

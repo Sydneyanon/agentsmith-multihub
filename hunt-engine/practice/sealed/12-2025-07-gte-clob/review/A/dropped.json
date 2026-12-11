@@ -1,0 +1,32 @@
+[
+ {
+  "id": "A-D01",
+  "title": "Taker receives base for 0 quote by many sub-unit matches",
+  "where": "CLOB.sol:819-827",
+  "reason": "One rounding per maker order per tx and total-zero fills revert; observed only dust (see A-S07). No material gain shown."
+ },
+ {
+  "id": "A-D02",
+  "title": "Maker fee charged on expiry refunds bundled in maker credits",
+  "where": "AccountManager.sol:263-285",
+  "reason": "Fee only applies to the matching side (quote for BUY, base for SELL); expiry refunds are always on the other side. Sound by reading."
+ },
+ {
+  "id": "A-D03",
+  "title": "Amend to a new price bypasses POST_ONLY and matches",
+  "where": "CLOB.sol:400,674-702",
+  "reason": "amend forces POST_ONLY and the post-only check precedes matching; matching loop condition is false. Sound."
+ },
+ {
+  "id": "A-D04",
+  "title": "Bid open interest underflow after many partial fills",
+  "where": "CLOB.sol:843; Book.sol:292",
+  "reason": "Sum of per-fill floors plus remainder floor <= floor of total; cannot underflow. Sound."
+ },
+ {
+  "id": "A-D05",
+  "title": "clientOrderId collides with counter-generated order ids",
+  "where": "Book.sol:146; CLOB.sol:372-377; Order.sol:9-11",
+  "reason": "Counter ids use address(0) prefix, client ids the account prefix; account cannot be address(0) through any entry point. Sound."
+ }
+]

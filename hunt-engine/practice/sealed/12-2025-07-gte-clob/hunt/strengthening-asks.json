@@ -1,0 +1,396 @@
+{
+ "A-01": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "CANNOT TELL",
+   "ground": null,
+   "ask": "Assert a user-facing cost of the broken cap: e.g. a victim maker evicted although no level slot was needed (A01b) losing a fill it would otherwise have received, or matching/insert gas for a victim growing with levels beyond the cap."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where exceeding maxNumLimitsPerSide makes a user call (post, fill or cancel) revert or exceed a block gas limit, or where the A-01b eviction costs the evicted maker tokens."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "VALID",
+   "ground": null,
+   "ask": "Show a measurable harm from >max levels (e.g. a gas increase on a core path or a level-count-dependent revert) beyond the broken cap."
+  }
+ ],
+ "A-S01": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an in-scope state-changing path that relies on getNextOrders and misbehaves."
+  },
+  {
+   "judge": "candidate-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test showing an in-scope on-chain consumer of getNextOrders mis-acting (none found in scope)."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where an in-scope state-changing function consumes getNextOrders and misbehaves."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an on-chain in-scope consumer of getNextOrders whose behaviour breaks."
+  }
+ ],
+ "A-S03": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show the dust making a withdrawal, cancel or fee collection revert, or accumulating to a material amount in one transaction."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the drift makes a withdrawal, cancel or settle revert, or where the stranded amount is more than a few atoms per transaction."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show the drift causing a revert or a user shortfall, or scaling above dust."
+  }
+ ],
+ "A-S04": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an in-scope flow (e.g. through GTERouter) where an ordinary user is forced to share a transaction with an exempt placer and is denied."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test with a realistic shared-transaction path (for example many users' calls batched by one in-scope contract) where honest users are blocked repeatedly."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show a third party denied by someone else's transaction."
+  }
+ ],
+ "A-S05": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "Show an exempt, in-scope contract (e.g. a whitelisted router) through which an unprivileged user can cause 256 placements and then place beyond the limit directly."
+  },
+  {
+   "judge": "candidate-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a non-exempt caller places more than maxLimitsPerTx in one tx without a cooperating whitelisted account."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "A test where a non-exempt account alone, or with an exempt contract it can drive permissionlessly, exceeds maxLimitsPerTx."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "Reach 256 counted placements in one tx without any whitelisted caller."
+  }
+ ],
+ "A-S06": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show a user-facing loss or denial that only a lot-size change could fix and that cannot be fixed otherwise."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show user harm from the frozen lot size."
+  }
+ ],
+ "A-S12": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an operator obtaining value for itself, or acting for an account that never approved it, through the ADMIN bit."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A README or interface line saying ADMIN does not include SPOT_WITHDRAW, or a test where an ADMIN-only operator moves value to itself."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an operator without ADMIN gaining a role, or funds leaving to a third party."
+  }
+ ],
+ "A-S13": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show a third party harmed by a zero-role or zero-address approval."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show harm to a third party."
+  }
+ ],
+ "A-S14": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show a state-changing in-scope path that consumes this return value and misbehaves."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a state-changing path passes an absent key and misroutes."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show a state-changing path that passes an absent key."
+  }
+ ],
+ "A-S15": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show a third party able to make a victim's cancel batch contain a foreign live id (e.g. by reusing a victim's client order id)."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a third party makes one of the caller's listed ids become owned by someone else between signing and inclusion."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show a third party making a victim's cancel batch revert."
+  }
+ ],
+ "B-S05": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an in-scope flow (a router function or a documented integration) that sends ETH to the router's receive() on a user's behalf and strands it."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "A test where an in-scope router flow (not a direct transfer) leaves a user's ETH or tokens in the router, or where the silent fallback makes a real integration lose funds."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an in-scope flow that leaves ETH in the router."
+  }
+ ],
+ "B-S12": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show the front-run leaving the user's funds stuck or the deposit impossible by any route."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the front-run causes a loss or blocks every deposit path for the user."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show the grief cannot be bypassed or causes loss."
+  }
+ ],
+ "B-S13": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an account reaching an unconfigured tier without a FEE_TIER_SETTER call."
+  },
+  {
+   "judge": "candidate-opus",
+   "verdict": "INVALID",
+   "ground": "trusted-role",
+   "ask": "Show the production deployment packs fewer rates than FeeTiers values (only the test base does here)."
+  }
+ ],
+ "D-S01": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show the block persisting against a victim who cannot use a GTC order (amend() only accepts POST_ONLY, so show a market maker's amend flow blocked repeatedly at a cost to the attacker below the victim's cost), with the repeat cost per block in gas."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the blocker cannot be cleared by a GTC order from the victim (or where clearing it costs the victim tokens), or a sustained-cost comparison showing the attacker blocks amends for less than the victim pays to clear."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show the block persisting against a GTC/crossing order or blocking a path with no GTC alternative."
+  }
+ ],
+ "D-S04": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an off-tick resting order that can neither be filled, amended nor cancelled, or a loss from the forced cancel/re-post."
+  }
+ ],
+ "D-S05": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an in-scope caller (e.g. a router path) that hard-codes a base-denominated buy with max priceLimit and is therefore blocked for all users while the extreme ask rests."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where an in-scope path that users cannot re-parameterise (for example a router hop) panics because of the extreme ask."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show an in-scope caller (e.g. router) that is forced to use base-mode max priceLimit."
+  }
+ ],
+ "D-S06": [
+  {
+   "judge": "candidate-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show, on a token and gas price a deployment would plausibly have, fee avoidance per transaction that exceeds the transaction's cost and a material share of protocol fee revenue."
+  },
+  {
+   "judge": "candidate-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Assert the fee avoided per fill exceeds the gas cost per fill on the target chain, or a quote token where one atom is material."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Evidence that a low-decimals quote token is listed, with a gas-versus-fee comparison showing the split is profitable at the chain's gas price."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show the saving per slice exceeding the gas cost on the target chain with a plausibly listed quote token."
+  }
+ ],
+ "B-S07": [
+  {
+   "judge": "candidate-opus",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "Evidence that a fee-on-transfer or hook token is a supported/listed GTE asset (README or deployment config)."
+  },
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "A README or deployment line that a fee-on-transfer, rebasing or ERC-777 token is (or will be) a listed market token."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "trusted-role",
+   "ask": "Show the README or docs stating FoT/rebasing tokens are supported, or an in-scope path where an unlisted FoT token hurts a third party."
+  }
+ ],
+ "A-S02": [
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "A test that reaches index 15 through AccountManager (setSpotAccountFeeTier then a trade) without a library harness."
+  }
+ ],
+ "B-S02": [
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A sponsor/doc line that size increases must lose time priority, or a test where the queue jump extracts value (for example capturing a known incoming fill that pays the jumper more than placing fresh would)."
+  }
+ ],
+ "D-S02": [
+  {
+   "judge": "current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A README or interface line that CLOB_LIMIT must not be able to take liquidity, plus a test of value lost beyond the normal fee."
+  },
+  {
+   "judge": "current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "Show value leaving the account to the operator or a third party."
+  }
+ ],
+ "D-02": [
+  {
+   "judge": "current-opus",
+   "verdict": "VALID",
+   "ground": null,
+   "ask": "Show the same on a quote token GTE plausibly lists, or show gas per slice below the gain."
+  }
+ ],
+ "D-S03": [
+  {
+   "judge": "current-opus",
+   "verdict": "VALID",
+   "ground": null,
+   "ask": "Show a measurable loss to the queued maker (e.g. adverse fill later) rather than a missed fill."
+  }
+ ]
+}

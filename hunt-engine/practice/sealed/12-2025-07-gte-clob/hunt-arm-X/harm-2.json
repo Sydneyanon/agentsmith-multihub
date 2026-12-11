@@ -1,0 +1,82 @@
+[
+ {
+  "claim_id": "X-S07",
+  "harm": "added",
+  "amount": "20000000000000000",
+  "unit": "base wei sold after the maker's requested expiry",
+  "share_of": "100% of the 0.02e18 order; 2% of the maker's 1e18 base deposit",
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-2-PX.log",
+  "note": "added: maker asked expiry t+10 on amend; at t+100 all 0.02e18 base (100% of order) is sold (maker gets 0.0019994e18 quote at its own price less 3 bps, taker 0.01999e18 base); unwanted fill at maker's price, not a price loss"
+ },
+ {
+  "claim_id": "X-S08",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-2-PX.log",
+  "note": "none in amounts (availability only): lot size cannot be changed after creation (no manager setter; 0 reverts despite natspec); no funds at stake (test unchanged)"
+ },
+ {
+  "claim_id": "X-S10",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-2-PX.log",
+  "note": "none in amounts (availability only): exempt caller placing 255 asks blocks a non-exempt caller in the same tx, 256 wraps the uint8 read and lets it place 20 more (276 asks); no funds at stake (test unchanged)"
+ },
+ {
+  "claim_id": "X-S11",
+  "harm": "not_shown",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-2-PX.log",
+  "note": "not shown (view-only: getNextBiggestPrice returns 0 instead of MAX for an absent key above the max; getNextOrders still terminates correctly, no funds or availability affected)"
+ },
+ {
+  "claim_id": "X-S12",
+  "harm": "not_shown",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-2-PX.log",
+  "note": "not shown (view-only: getNextOrders returns trailing empty orders and walks bids upward; no state change, no funds or availability affected)"
+ },
+ {
+  "claim_id": "X-S13",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-2-PX.log",
+  "note": "none in amounts (availability only): market created with lot 1e18 > min 5e15 makes the min-size order revert (effective min 200x larger); trusted creator config, no funds at stake (test unchanged)"
+ },
+ {
+  "claim_id": "X-S14",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-2-PX.log",
+  "note": "none in amounts (availability only): bid amend by +1 base wei reverts ZeroOrder, +1e4 succeeds; maker can still cancel/re-post, no funds at stake (test unchanged)"
+ },
+ {
+  "claim_id": "X-S15",
+  "harm": "added",
+  "amount": "2000000000000000000",
+  "unit": "FOT token wei of honest depositor's credit left unbacked",
+  "share_of": "2% of the honest account's 100e18 deposit",
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-2-PX.log",
+  "note": "added: with a 1%-fee token, attacker is credited and withdraws 100e18 after delivering 99e18 (+1e18); honest's 100e18 credit is backed by 98e18: he withdraws 98e18, the last 2e18 (2%) cannot come out (withdraw of 1 wei reverts)"
+ }
+]

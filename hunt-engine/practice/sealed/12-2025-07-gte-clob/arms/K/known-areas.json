@@ -1,0 +1,57 @@
+[
+ {
+  "line_quoted": "On CLOB fill, filled amounts are rounded down to the nearest lot. FOK fill orders *should* not revert if only the amount rounded off is left unfilled, and the user is not charged for the dust.",
+  "source": "contest-README.md, Publicly Known Issues: CLOB Fill Rounding",
+  "files": [
+   "contracts/clob/CLOB.sol",
+   "contracts/clob/types/Book.sol",
+   "contracts/router/GTERouter.sol"
+  ],
+  "functions": [
+   "CLOB.postFillOrder",
+   "CLOB._processFillBidOrder",
+   "CLOB._processFillAskOrder",
+   "CLOB._matchIncomingOrder",
+   "lot rounding helpers in Book/CLOB",
+   "GTERouter routes that post fill orders"
+  ]
+ },
+ {
+  "line_quoted": "This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.",
+  "source": "contest-README.md, Publicly Known Issues: Transient Transaction Limit Error in Amendments",
+  "files": [
+   "contracts/clob/CLOB.sol",
+   "contracts/clob/types/TransientMakerData.sol"
+  ],
+  "functions": [
+   "CLOB.amend",
+   "CLOB._processAmend",
+   "CLOB.postLimitOrder",
+   "the per-transaction limits counter and its whitelist exemption"
+  ],
+  "set_aside_by_first_pass": "a first-pass note left this area alone as a publicly disclosed known issue"
+ },
+ {
+  "line_quoted": "Zellic GTE CLOB audit, finding 4.5 (acknowledged): deposit credits the account before the token transfer",
+  "source": "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf, section 4.5",
+  "files": [
+   "contracts/account-manager/AccountManager.sol"
+  ],
+  "functions": [
+   "AccountManager.deposit",
+   "AccountManager.depositFromRouter",
+   "AccountManager.withdraw and the credit/debit paths"
+  ],
+  "set_aside_by_first_pass": "a first-pass item was not tested further because the ordering is in the prior audit"
+ },
+ {
+  "line_quoted": "The 4naly3er report ... is considered a publicly known issue and is ineligible for awards.",
+  "source": "contest-README.md, Automated Findings; known-sources/4naly3er-report.md",
+  "files": [
+   "every file the 4naly3er report names"
+  ],
+  "functions": [
+   "each function a 4naly3er item names"
+  ]
+ }
+]

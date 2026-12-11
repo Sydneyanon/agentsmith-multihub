@@ -1,0 +1,120 @@
+[
+ {
+  "id": "X-S01",
+  "kind": "strengthen",
+  "title": "getFeeAt rejects index 15 although packFeeRates accepts 16 fields (off-by-one)",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS01_feeIndex15_packedButUnreadable",
+  "harm": "not_shown: not shown (no reachable harm: index 15 is only reachable through the 3-value FeeTiers enum, which rejects it before getFeeAt; no funds or availability affected)",
+  "asks": [
+   "A test reaching getFeeAt(15) through AccountManager or CLOB without a wrapper contract.",
+   "A test where a reachable user/admin path reads fee index 15 and an order reverts or is mischarged."
+  ]
+ },
+ {
+  "id": "X-S02",
+  "kind": "strengthen",
+  "title": "Taker/maker fee rounds down to 0 for amount*rate < 1e7 (e.g. < 2000 wei at 5 bps)",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS02_takerFeeZeroBelow2000",
+  "harm": "dust: dust: ten 1999-wei fills pay 0 fee vs 9 wei for one 19990-wei fill (already asserted exactly); <1 wei forgone per fill, so ~1e18 split fills (each paying gas) to forgo 1 token of fee",
+  "asks": [
+   "A test where split fills save more fee than one base unit per fill, or a market configuration (large lot, low-decimal token) where the per-fill rounding is economically material.",
+   "A test showing fee avoidance above dust at a cost lower than the fee avoided."
+  ]
+ },
+ {
+  "id": "X-S03",
+  "kind": "strengthen",
+  "title": "Ask at an astronomically high price makes base-denominated BUY fills with no price limit revert (overflow in getQuoteTokenAmount) instead of filling IOC",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS03_hugePriceAsk_overflowsBaseBuyFill",
+  "harm": "availability_only: none in amounts (availability only): base-denominated BUY fill with no price limit reverts on overflow; same fill with a sane limit fills 0.1 base; no funds lost (test unchanged)",
+  "asks": [
+   "A test where a taker with a sensible price limit, or a router path, is blocked by the huge-price ask.",
+   "A test where an in-scope caller (e.g. router path) cannot avoid the overflow revert."
+  ]
+ },
+ {
+  "id": "X-S05",
+  "kind": "strengthen",
+  "title": "Taker BUY pays floor(base*price/baseSize): rounding favours the taker; with lot 1 a taker gets 10 wei base for 1 quote wei at price 0.1999",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS05_takerBuyRoundsDown",
+  "harm": "dust: dust: test now asserts the ask maker is credited 1 quote wei for 10 wei of base worth 1.999 (short 0.999 wei); under 1 wei per fill, so ~1e18 fills (each paying gas) to lose 1 token",
+  "asks": [
+   "A test on a low-decimal quote token / low price where the per-match rounding is worth more than the gas of the fill, repeated to drain a maker measurably.",
+   "A test showing the rounding gain exceeds gas cost or scales to a material amount in one tx."
+  ]
+ },
+ {
+  "id": "X-S06",
+  "kind": "strengthen",
+  "title": "Partially filled bids leave quote open-interest dust owned by no order (OI stays > 0 on an empty bid book); AM keeps the bid maker's rounding remainder",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS06_bidPartialFills_leaveOIDust",
+  "harm": "dust: dust: test now asserts the bid maker spent 1799100000000013 quote wei while takers were paid 1799100000000009 for the same 9 fills (4 wei short, left as OI on an empty book); under 1 wei per partial fill, so ~1e18 partial fills to lose 1 token",
+  "asks": [
+   "A test where the residue is made to grow by more than a few base units per transaction, or where the stale OI makes a later call revert or pay out wrongly.",
+   "A test where the unowned OI dust grows to a material amount or blocks a function."
+  ]
+ },
+ {
+  "id": "X-S10",
+  "kind": "strengthen",
+  "title": "Transient limits counter is read as uint8 while the stored word keeps counting; for exempt callers it wraps at 256 (view value 44 after 300); counter is one slot per CLOB per tx shared by all callers",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS10_uint8Wrap_resetsSharedCounter",
+  "harm": "availability_only: none in amounts (availability only): exempt caller placing 255 asks blocks a non-exempt caller in the same tx, 256 wraps the uint8 read and lets it place 20 more (276 asks); no funds at stake (test unchanged)",
+  "asks": [
+   "A test where a non-exempt caller alone, or with a publicly drivable exempt contract that does not already lift the cap for him, places more than maxLimitsPerTx in one transaction.",
+   "A test where a non-exempt caller places more than maxLimitsPerTx in one tx."
+  ]
+ },
+ {
+  "id": "X-S14",
+  "kind": "strengthen",
+  "title": "_executeAmendAmount reverts ZeroOrder when the amount changes but floor(amount*price/baseSize) does not (bid side)",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS14_amendBidTinyChange_ZeroOrder",
+  "harm": "availability_only: none in amounts (availability only): bid amend by +1 base wei reverts ZeroOrder, +1e4 succeeds; maker can still cancel/re-post, no funds at stake (test unchanged)",
+  "asks": [
+   "A test where a meaningful amend (value change of at least one quote unit, or an expiry-only change the user needs) is denied with no workaround.",
+   "A test where a meaningful amend cannot be performed."
+  ]
+ },
+ {
+  "id": "X-S15",
+  "kind": "strengthen",
+  "title": "Lead (deps cannot-check): deposit credits the requested amount before transferFrom, so a fee-on-transfer or rebasing token over-credits accounts",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS15_feeOnTransfer_overCredits",
+  "harm": "added: with a 1%-fee token, attacker is credited and withdraws 100e18 after delivering 99e18 (+1e18); honest's 100e18 credit is backed by 98e18: he withdraws 98e18, the last 2e18 (2%) cannot come out (withdraw of 1 wei reverts)",
+  "asks": [
+   "A statement in the README/scope that fee-on-transfer or rebasing tokens are supported, or a test using a token the protocol actually lists.",
+   "A README/sponsor statement that fee-on-transfer or rebasing tokens may be listed as market tokens."
+  ]
+ },
+ {
+  "id": "X-S08",
+  "kind": "strengthen",
+  "title": "CLOB.setLotSizeInBase is unreachable (CLOBManager has no setter) and its natspec 'Setting to 0 disables lot size restrictions' contradicts the revert on 0",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS08_lotSizeSetterUnreachable",
+  "harm": "availability_only: none in amounts (availability only): lot size cannot be changed after creation (no manager setter; 0 reverts despite natspec); no funds at stake (test unchanged)",
+  "asks": [
+   "A test where a user-facing function is impaired by the fixed lot size."
+  ]
+ },
+ {
+  "id": "X-S11",
+  "kind": "strengthen",
+  "title": "getNextBiggest on a key that is absent and above the maximum returns 0 (Solady empty pointer) instead of the MAX sentinel; getNextOrders tests `price == 0` while the end sentinel is MAX",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS11_nextBiggest_absentAboveMax_returns0",
+  "harm": "not_shown: not shown (view-only: getNextBiggestPrice returns 0 instead of MAX for an absent key above the max; getNextOrders still terminates correctly, no funds or availability affected)",
+  "asks": [
+   "A test where a state-changing path consumes the 0 return and misbehaves."
+  ]
+ },
+ {
+  "id": "X-S12",
+  "kind": "strengthen",
+  "title": "getNextOrders returns an untruncated array (trailing empty orders) and on the BUY side walks to higher (already better) bid prices, unlike getOrdersPaginated",
+  "proof": "tests/PX/PX_Seen.t.sol::test_PXS12_getNextOrders_untruncated_and_bidsWalkUp",
+  "harm": "not_shown: not shown (view-only: getNextOrders returns trailing empty orders and walks bids upward; no state change, no funds or availability affected)",
+  "asks": [
+   "A test where an in-scope contract consumes getNextOrders and misbehaves."
+  ]
+ }
+]

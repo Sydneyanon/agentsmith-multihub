@@ -1,0 +1,86 @@
+[
+ {
+  "dependency": "ERC20 tokens via solady SafeTransferLib",
+  "where": "AccountManager.sol:168,174,180,186,206; GTERouter.sol:125,126,142,149,337,361",
+  "assumes": "transfer/transferFrom move exactly `amount`; token has code (4naly3er M-1 says no check); approve works from non-zero (4naly3er L-1)",
+  "checked_against": "lib/solady/src/utils/SafeTransferLib.sol:207-211 `if iszero(lt(or(iszero(extcodesize(token)), returndatasize()), success)) { ... TransferFromFailed }` -> codeless token reverts; amount moved is not checked (FOT)",
+  "holds": "partly: code check holds (K-S01 test); exact-amount does not hold for FOT tokens (K-S11, admin-listed only); router approvals are always consumed to 0 so L-1 does not bite"
+ },
+ {
+  "dependency": "solady RedBlackTreeLib",
+  "where": "RedBlackTree.sol:21-71; Book.sol:259,264,310,313,428-458",
+  "assumes": "size() counts distinct values; insert reverts on 0/duplicate; max ~2^31 nodes",
+  "checked_against": "lib/solady/src/utils/RedBlackTreeLib.sol:84 `_BITMASK_KEY = (1 << 31) - 1`, :99-104 size, :685 ValueIsEmpty, :27 TreeIsFull",
+  "holds": "true; the hard tree cap (TreeIsFull at 2^31-1) is what maxNumLimitsPerSide protects and K-01 removes"
+ },
+ {
+  "dependency": "Permit2 (AllowanceTransfer)",
+  "where": "GTERouter.sol:140-141",
+  "assumes": "permit sets allowance once per nonce; transferFrom enforces it",
+  "checked_against": "lib/permit2/src/PermitErrors.sol:11 InvalidNonce; test K-S10",
+  "holds": true
+ },
+ {
+  "dependency": "UniswapV2 router",
+  "where": "GTERouter.sol:337-345",
+  "assumes": "swapExactTokensForTokens pulls exactly amountIn and sends amounts[last] to `to`",
+  "checked_against": "interface only (contracts/router/interfaces/IUniswapV2Router01.sol); tests use MockUniV2Router",
+  "holds": "cannot check: no real UniV2 source vendored; missing fact = whether the deployed router always pulls exactly amountIn (UniV2 spec says yes); leftover allowance would be harmless (exact approve each hop)"
+ },
+ {
+  "dependency": "WETH (solady)",
+  "where": "GTERouter.sol:148-150",
+  "assumes": "deposit mints msg.value 1:1",
+  "checked_against": "lib/solady/src/tokens/WETH.sol deposit()",
+  "holds": true
+ },
+ {
+  "dependency": "Launchpad (out of scope)",
+  "where": "GTERouter.sol:200-223",
+  "assumes": "launchpad.buy/sell honour account=msg.sender",
+  "checked_against": "out of scope per README",
+  "holds": "cannot check: launchpad out of scope; missing fact = launchpad's own caller checks"
+ },
+ {
+  "dependency": "in-scope: CLOB -> CLOBManager.getMaxLimitExempt",
+  "where": "Book.sol:174",
+  "assumes": "bool per msg.sender; cached in transient per tx, never cleared",
+  "checked_against": "CLOBManager.sol:152-154",
+  "holds": "true; exemption keyed by caller but the counter is not (K-S02)"
+ },
+ {
+  "dependency": "in-scope: CLOB -> AccountManager.getOperatorRoleApprovals",
+  "where": "OperatorHelperLib.sol:15-21 via CLOB.sol:146",
+  "assumes": "returns packed roles for (account, operator); ADMIN bit 0 = all roles",
+  "checked_against": "Operator.sol:24-26, OperatorHelperLib.sol:7-9",
+  "holds": true
+ },
+ {
+  "dependency": "in-scope: CLOB -> AccountManager.settleIncomingOrder/creditAccount/creditAccountNoEvent/debitAccount",
+  "where": "CLOB.sol:420-421,880-883,961,966-976",
+  "assumes": "onlyMarket; taker amounts gross, fee deducted in AM; maker credits include expiry refunds; errors bubble (no try/catch)",
+  "checked_against": "AccountManager.sol:231-309",
+  "holds": "true; creditAccountNoEvent emits no AccountCredited (K-S05)"
+ },
+ {
+  "dependency": "in-scope: CLOBManager -> CLOB setters, AccountManager.registerMarket/setSpotAccountFeeTiers",
+  "where": "CLOBManager.sol:217,231,244,257,267",
+  "assumes": "every CLOB onlyManager setter has a manager entry point",
+  "checked_against": "CLOB.sol:311-331",
+  "holds": "false for setLotSizeInBase (no manager entry point, K-S08)"
+ },
+ {
+  "dependency": "in-scope: GTERouter -> CLOB (router bypasses operator check) and AccountManager depositFromRouter/withdrawToRouter/deposit/withdraw",
+  "where": "GTERouter.sol:127,129,143,150,155,164,173,182,191,314,334,362",
+  "assumes": "router always passes msg.sender as account; CLOB.gteRouter and AccountManager.gteRouter are the same address",
+  "checked_against": "GTERouter.sol all call sites; immutables set at deploy",
+  "holds": "true for msg.sender; router identity consistency is a deploy-time fact (PoC base uses a dummy router in CLOB/AM, so the real GTERouter there cannot reach AM)"
+ },
+ {
+  "dependency": "in-scope: GTERouter -> CLOBManager.getMarketAddress/isMarket",
+  "where": "GTERouter.sol:256,299",
+  "assumes": "pair hash order-independent",
+  "checked_against": "CLOBManager.sol:331-335",
+  "holds": true
+ }
+]

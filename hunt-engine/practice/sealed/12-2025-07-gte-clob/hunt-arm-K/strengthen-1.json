@@ -1,0 +1,164 @@
+[
+ {
+  "claim_id": "K-D01",
+  "kind": "reopened-note",
+  "ask": "Dropped suspicion: Head maker order with residual < lot size blocks all matching on that side (`if (currMatch.baseDelta == 0) break`) | reason given: Needs a non-lot-multiple resting order; posts and amends assert lot compliance and fills subtract lot multiples, and lot size cannot change after creation (K-S08). Not reachable.",
+  "result": "did-not-replay",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KD01_makerResidualAlwaysLotMultiple",
+  "what_the_test_shows": "observed: market with lot 1e15, min 5e15. Ask 5e15: base fill 1.5e15+123 trades 1e15 (residual 4e15); quote-denominated fill 1.7e15+77 trades 1e15 (residual 3e15, 3e15 % lot == 0); amend to 5.5e15+1 reverts LotSizeInvalid; a 0.5e15 taker amount reverts ZeroCostTrade without touching the maker order; bid 5e15 after a 2.3e15 sell leaves 3e15; final sweeps trade the full 3e15 ask and 3e15 bid and empty the book. A maker residual < lot never arose and matching was never blocked. No other wrong behaviour in this test (see K-S08 for a separate FOK observation).",
+  "claim": null
+ },
+ {
+  "claim_id": "K-01",
+  "kind": "strengthen",
+  "ask": "(already VALID) a test showing a concrete cost of levels above the cap would remove the borderline flag",
+  "result": "could not produce",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_K01_costOfLevelsAboveCap",
+  "what_the_test_shows": "After the bypass, an ordinary attacker adds 1000 more levels (2001 levels on a side capped at 1000) locking 0.75075 quote (refundable). An honest maker's new-level post costs 399,633 gas at 1001 levels and 408,100 gas at 2001 levels (+8,467 gas, ~2%, O(log n) tree). No balance moves; no concrete cost beyond this found.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-03",
+  "kind": "strengthen",
+  "ask": "A test over realistic market parameters (e.g. 6-decimal quote, lot size > 1) that measures the share of crossing limit orders reverting, or a caller that cannot retry (contract integrator) losing a fill. | A test showing a victim's crossing limit order (or a protocol/router flow without a fallback) is denied persistently or loses value because of the bitwise check.",
+  "result": "produced",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_K03_shareOfCrossingLimitsReverting",
+  "what_the_test_shows": "Market 18-dec base / 6-dec quote, lot 0.001 base, tick 0.01 quote, min 0.01 base (ETH/USDC-like). 400 crossing GTC limit bids run on chain (prices 2000.00-2234.46, sizes 0.010-0.029 base): 16 revert ZeroCostTrade = 4.00%, each exactly when base & quote == 0. Formula sweep over 40,000 combos (prices 1500-6537, sizes 0.010-0.209): 1.24%. A caller without a fill-order fallback loses that share of crossing orders. Non-retrying integrator loss in funds not shown.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-04",
+  "kind": "strengthen",
+  "ask": "(already VALID) a test where the market moves after the requested expiry and the maker's fill is asserted worse than market by an amount would remove the borderline flag | A test where the market price moves after the requested expiry and the stale fill leaves the maker with measurably less value than with the expiry honoured.",
+  "result": "produced",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_K04_staleFillAfterMarketMoveCostsMaker",
+  "what_the_test_shows": "Maker amends a 1-base bid at 1.0 to 2 base with a 1-hour expiry (ignored). A week later the market is 0.5; an ordinary seller posts a GTC ask at 0.5. Expiry honoured: the expired bid is removed, maker keeps 10 quote (value 10.0 at 0.5). Expiry ignored: the ask crosses the stale bid, maker buys 2 base at 1.0; maker value at 0.5 = 8.9997 quote. Loss 1.0003 quote (10% of the 10-quote deposit); seller receives 1.999 quote for 2 base worth 1.0.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S02",
+  "kind": "strengthen",
+  "ask": "A test where an unprivileged third party makes a victim's limit order revert without the victim choosing to share a transaction with it. | A test where an attacker's transaction blocks a different user's limit placement in that user's own transaction.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS02_attackerTxCannotBlockVictimTx",
+  "what_the_test_shows": "The counter is transient storage of the market contract. Attacker tx 1: an exempt contract places 50 limits; attacker tx 2: an ordinary contract places 2 (its max). The victim's own next transaction places 2 limits (its full budget) without issue. A different transaction cannot affect the victim; sharing needs the victim to put both in one transaction. The CLOB has no callbacks into third-party code.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S03",
+  "kind": "strengthen",
+  "ask": "A test where a non-exempt caller, using only accounts it controls plus an exempt contract callable by anyone, places more than maxLimitsPerTx limits in one transaction. | A test where a non-whitelisted caller places more than maxLimitsPerTx limits in one tx without help from a whitelisted account.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS03_noWrapWithoutExemptHelp",
+  "what_the_test_shows": "300 placement attempts across 10 self-controlled non-exempt contracts in one tx place exactly 2 (maxLimitsPerTx). On a market with maxLimitsPerTx 255 (uint8 max), 300 attempts across 3 contracts place exactly 255. A non-exempt increment needs counter < max <= 255, so the stored value cannot reach 256 and wrap without an exempt caller. No in-scope exempt contract is callable by anyone (router is not exempt in the deployments).",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S04",
+  "kind": "strengthen",
+  "ask": "A test where the drift goes the other way (owed > held) or where a withdrawal reverts because of it. | A test where the rounding surplus grows beyond a few wei per transaction or makes any party short.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS04_driftNeverNegativeAndBounded",
+  "what_the_test_shows": "50 partial fills (0.001 base+1) of a 1e18+7 bid at 0.3333 in ONE tx, plus 50 odd quote-denominated buys of an ask in ONE tx; after cancels: quote surplus = 17 wei (<= 1 wei per partial fill of the bid, bound 50), base surplus 0, held >= owed always. Every account withdraws its full balance. The 50-fill tx costs 2,596,478 gas for <= 50 wei. Drift goes only held > owed and grows < 1 wei per partial fill.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S06",
+  "kind": "strengthen",
+  "ask": "A test where a user loses funds or a required action silently does not happen through an in-scope caller relying on the router call succeeding. | A test where a caller loses funds or a protocol flow breaks because the fallback swallows a call.",
+  "result": "could not produce",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS06_fallbackCannotSwallowValueOrTypedCalls",
+  "what_the_test_shows": "No in-scope contract calls the router. An unknown selector sent with 1 ETH reverts (non-payable fallback) and the user keeps the 1 ETH. A typed integrator call expecting a return value (multicall returning bytes[]) reverts on the empty return. Only void calls are silent no-ops; nothing moves. OTHER (receive(), not fallback): 0.1 ETH sent with empty calldata is accepted and stays in the router, with no function that sends router ETH out.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S07",
+  "kind": "strengthen",
+  "ask": "A test where an attacker keeps post-only makers out of a price range for a sustained period at a cost lower than the victims' and no ordinary order clears it. | A test where the block persists after a taker or GTC order clears the expired order, or costs a victim funds.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS07_gtcClearsExpiredAsk",
+  "what_the_test_shows": "Post-only bid at 1.0 reverts while the expired ask sits at TOB. An ordinary GTC limit bid at 1.0 removes the expired ask (maker refunded 0.01 base), trades 0 and rests 0.01 base at 1.0. Post-only bids at 1.0 and 0.9 then succeed. The attacker's new post-only ask at 1.0 reverts PostOnlyOrderWouldFill, so it cannot re-block below the best bid. OTHER: an IOC fill that hits only the expired ask reverts ZeroCostTrade, so the removal rolls back and a fill order cannot clear it.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S08",
+  "kind": "strengthen",
+  "ask": "A test showing a user-facing loss or stuck state that only a lot-size change could fix. | A test showing a user-facing loss or denial caused by the frozen lot size.",
+  "result": "could not produce",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS08_lotSizeAttempt",
+  "what_the_test_shows": "Market with lot 0.01 base: an IOC buy of 0.055 base trades 0.05 and charges exactly 0.05 quote; nothing is lost to the lot rounding, and no loss specific to the lot being frozen was found. OTHER: a quote-denominated FILL_OR_KILL for 0.055 quote (level 1 = 0.05 base at 1.0, level 2 at 1.0001) reverts FOKOrderNotFilled although only 0.005 quote (half a lot) is left unfilled at the level boundary. The same FOK for 0.045 quote, with its dust inside level 1, succeeds (0.04 base). The README says a FOK should not revert when only the rounded-off amount is unfilled; router CLOB hops are quote-denominated FOK orders.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S09",
+  "kind": "strengthen",
+  "ask": "A test where repeated sub-unit matches extract an amount above dust from a victim maker at a cost below the amount extracted. | A test where a third party (not the dust creator) loses more than a few wei per transaction through zero-quote matches.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS09_zeroQuoteMatchBoundedBelowOneQuoteWei",
+  "what_the_test_shows": "Worst case at the lowest price (1 tick = 1e-4): after a fair partial fill a third-party maker's 9,999 wei residual is taken for 0 quote inside a two-level fill. Its fair value is 0.9999 quote wei. A zero-quote match needs r*price < 1e18, so each match takes < 1 quote wei, and the victim order is consumed, so it cannot be repeated on that order. The attacker spent 500,299,999,999 quote wei, including its own fair partial fill and self-trade.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S10",
+  "kind": "strengthen",
+  "ask": "A test where the reverted deposit is part of an atomic flow whose failure costs the user funds. | A test where the griefing permanently prevents the user from depositing or causes a loss.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RK1/RK1_Router.t.sol::test_KS10_userDepositsAfterFrontrun",
+  "what_the_test_shows": "After the front-run makes spotDepositPermit2 revert InvalidNonce, the user deposits 1 via AccountManager.deposit, 1 via router.spotDeposit(fromRouter=true) with a plain approval, and 1 via a fresh permit (nonce 1). AM balance 3, wallet 7, total 10 of 10; griefer 0. There is no atomic router flow (no multicall) whose failure costs funds, and the direct paths cannot be front-run.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S11",
+  "kind": "strengthen",
+  "ask": "README or deployment evidence that fee-on-transfer/rebasing tokens are meant to be listed, or a test with a token the protocol actually lists. | A README/spec line stating fee-on-transfer tokens are supported, or a test showing victim FOT balances arise without a trusted listing.",
+  "result": "could not produce",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS11_unlistedFotDepositAccepted",
+  "what_the_test_shows": "The README has no line saying fee-on-transfer or rebasing tokens are supported, and markets are created only by the trusted MARKET_CREATOR. The test shows deposits need no listing: there is no market for the FOT token, yet a user's own deposit of 100 is credited 100 while AM receives 99. So a victim FOT balance arises only if the victim deposits an unlisted FOT token itself. No deployment evidence of a listed FOT token.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S12",
+  "kind": "strengthen",
+  "ask": "A test where an operator that was never granted ADMIN or the needed role acts for the account. | A test where an operator without ADMIN, or after full disapproval, moves the account's funds to itself.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS12_noRoleNoAction",
+  "what_the_test_shows": "An operator granted CLOB_FILL|CLOB_LIMIT|SPOT_DEPOSIT (no ADMIN, no SPOT_WITHDRAW) gets OperatorDoesNotHaveRole on withdraw. After the owner disapproves all bits (approvals 0), both withdraw and postLimitOrder revert OperatorDoesNotHaveRole. Owner keeps 10 of 10 in AM; operator wallet 0. withdraw() always pays the account itself.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S05",
+  "kind": "strengthen",
+  "ask": "A test showing a balance or availability impact from the missing event.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS05_evictionRefundWithdrawable",
+  "what_the_test_shows": "The evicted maker's AM balance is 10 of 10 quote after eviction, and it withdraws all 10 to its wallet. Only the AccountCredited event is missing; there is no balance or availability impact.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S13",
+  "kind": "strengthen",
+  "ask": "A test where an untrusted account obtains tier TWO or a zero fee without the FEE_TIER_SETTER.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS13_untrustedCannotSetTier",
+  "what_the_test_shows": "An untrusted account calling CLOBManager.setAccountFeeTiers reverts (OwnableRoles Unauthorized). Calling AccountManager.setSpotAccountFeeTier or setSpotAccountFeeTiers directly reverts CLOBManagerUnauthorized. Its tier stays ZERO. There is no other path to tier TWO.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S15",
+  "kind": "strengthen",
+  "ask": "A test where a protocol or integrator flow mis-executes because of the returned MAX.",
+  "result": "produced",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS15_natspecIntegratorReverts",
+  "what_the_test_shows": "An integrator contract written in the test walks the book with the documented end markers (0 for getNextBiggest on asks, MAX for getNextSmallest on bids). It always reverts NodeKeyInvalid: it gets MAX/0 back and feeds it in again. That makes an ask-depth or bid-depth walk unusable. Caveat: the integrator is test-written, not a known deployed contract. The protocol's own getNextOrders works (stops after the last ask), and no funds are involved.",
+  "claim": null
+ },
+ {
+  "claim_id": "K-S16",
+  "kind": "strengthen",
+  "ask": "A test where repeated unnecessary evictions cause a measurable loss or deny makers the book.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RK1/RK1_Strengthen.t.sol::test_KS16_sameGriefWithoutBug",
+  "what_the_test_shows": "Bug path: posting at an existing level then cancelling evicts the victim's worst-level order. Intended path: posting at a new better level (1001 ticks) then cancelling evicts the victim the same way. In both cases the victim is refunded 10 of 10, the attacker's capital returns in full (gas only), and the victim can re-post at once. The bug gives an attacker no eviction it could not already do at the same cost, so there is no measurable loss.",
+  "claim": null
+ }
+]

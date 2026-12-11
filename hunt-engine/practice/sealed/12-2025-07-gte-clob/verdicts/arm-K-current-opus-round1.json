@@ -1,0 +1,178 @@
+{
+  "reviewer": "opus",
+  "round": 1,
+  "claims": [
+    {
+      "id": "K-03",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "KArm.t.sol:257-269 vm.expectRevert(CLOB.ZeroCostTrade.selector) on a GTC limit bid of 2**53 base at price 2e18 (quote 2**54, both non-zero), then the same trade as a fill order succeeds (lines 272-274). K03b does the same on the ask side. RK1_Strengthen.t.sol:352-392 on an 18-dec/6-dec market (lot 1e15, tick 1e4) runs 400 crossing GTC bids: assertEq(rev, predicted, 'revert exactly when base & quote == 0') and assertGt(reverted, 0); replay log: 16/400 = 4.00% revert, formula sweep 1.24% of 40,000.",
+        "victim": "any user posting a crossing (GTC/IOC-limit) limit order whose matched base and quote totals share no set bit",
+        "amount": "no tokens; 4.00% of 400 on-chain crossing bids (1.24% of a 40,000-combo sweep) revert",
+        "test_shows": "core_function_denied",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "none needed: organic for any ordinary user; no privileged role",
+        "mocks_or_cheats": "RK1Dec plain ERC20 with configurable decimals (6-dec quote); market created by the test as CLOBManager owner (MARKET_CREATOR acting as designed); vm.prank for ordinary users; vm.snapshotState/revertToState only to isolate trials",
+        "why": "CLOB.sol:503 and :544 use bitwise `&` on two non-zero uints; the condition is reached by ordinary postLimitOrder calls with valid tick/lot-compliant inputs."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "",
+        "sources_checked": [
+          "contest-README.md Automated Findings / Publicly Known Issues (CLOB Fill Rounding; Transient Transaction Limit Error in Amendments)",
+          "judging-rules.md README excerpts",
+          "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf (findings 3.1-3.3, discussion 4.1-4.5)",
+          "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf (table of contents 3.1-3.9, finding 3.4)",
+          "known-sources/4naly3er-report.md (grep ZeroCostTrade)"
+        ],
+        "sources_not_checked": []
+      },
+      "c4": {
+        "duplicate_of": null,
+        "shared_line": null
+      },
+      "c5": {
+        "verdict": "VALID",
+        "severity": "Medium",
+        "severity_borderline": true,
+        "ground": null,
+        "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted",
+        "condition_unmet": null,
+        "code_line": "CLOB.sol:503 `if (baseTokenAmountReceived != quoteTokenAmountSent && baseTokenAmountReceived & quoteTokenAmountSent == 0) revert ZeroCostTrade();` (and :544 on the ask side)",
+        "why": "A clear coding error (bitwise instead of logical test) makes a core function, crossing limit-order placement, revert for valid non-zero trades at a measured 1.24%-4% rate on a realistic ETH/USDC-like market. No funds are lost and the user can retry with another size or as a fill order, which is why it is borderline: a judge applying 'temporary DoS ... Medium if material and not trivially recoverable' could place it at QA, since the test itself shows the fill-order workaround."
+      },
+      "evidence_ask": null,
+      "no_test_can_change": null,
+      "eligibility_note": "Not in README known issues or 4naly3er (4naly3er lists CLOB.sol:504/545 only inside a generic revert-statement listing, not the bitwise logic). Claim filed at Low; C4 README says downgrades/upgrades from submitted level are not supported for QA->H/M, so payout depends on filing level, not on this verdict.",
+      "notes": "The check still catches the true zero-cost cases (one side 0), so no zero-cost trade slips through; harm is only false reverts. An attacker-shaped book (front-running a victim's limit order with a small resting order so the matched totals become bit-disjoint) is conceivable but not tested."
+    },
+    {
+      "id": "K-04",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "KArm.t.sol:348 assertEq(c.getOrder(id).cancelTimestamp, 0, 'amend left the order with no expiry') after amend with cancelTimestamp now+1h; 7 days later the order fills 2 base (line 355). RK1_Strengthen.t.sol:443 honoured counterfactual trades 0; line 466 stale bid fills 2 base at 1.0; line 474 assertGt(honoured - stale, 0.99 ether). Replay log: honoured 10.0 quote, stale 8.9997 quote, maker loss 1.0003 quote; seller receives 1.999 quote for 2 base worth 1.0.",
+        "victim": "maker who amends only the amount and sets an expiry",
+        "amount": "1.0003 quote (about 10% of a 10-quote deposit) vs the expiry honoured, marked at the 0.5 market",
+        "test_shows": "loss_of_funds",
+        "floor_applies": true
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "none needed; any ordinary seller (or taker) crossing the stale bid after the requested expiry",
+        "mocks_or_cheats": "vm.warp(7 days) to model time passing; vm.prank for ordinary users; no mocks, no privileged roles",
+        "why": "amend() is a normal user function; the same-side/same-price branch (CLOB.sol:658-663) calls _executeAmendAmount, which writes only order.amount (CLOB.sol:724) and never args.cancelTimestamp, although _processAmend validates it (CLOB.sol:651) and OrderAmended emits it (CLOB.sol:668)."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "README: 'This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.' Zellic April 2025 3.4: 'amendments do not validate tick spacing for price amendments.' Both concern amend() but a different root cause (per-tx counter; price tick validation), not the dropped cancelTimestamp.",
+        "sources_checked": [
+          "contest-README.md Automated Findings / Publicly Known Issues",
+          "judging-rules.md README excerpts",
+          "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf (findings 3.1-3.3, discussion 4.1-4.5)",
+          "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf (table of contents, finding 3.4)",
+          "known-sources/4naly3er-report.md (grep cancelTimestamp)"
+        ],
+        "sources_not_checked": []
+      },
+      "c4": {
+        "duplicate_of": null,
+        "shared_line": null
+      },
+      "c5": {
+        "verdict": "VALID",
+        "severity": "Medium",
+        "severity_borderline": true,
+        "ground": null,
+        "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+        "condition_unmet": null,
+        "code_line": "CLOB.sol:705-725 _executeAmendAmount writes only `order.amount = amount;` while CLOB.sol:685 (_executeAmendNewOrder) writes `newOrder.cancelTimestamp = uint32(args.cancelTimestamp);`",
+        "why": "The amend accepts, validates and emits a new cancelTimestamp but silently discards it on the amount-only path; the order the maker asked to expire stays live indefinitely and is filled at a stale price after the market moves, leaking about 10% of the maker's deposit in the test. External requirement: the market must move against the maker after the requested expiry, which is ordinary. Borderline because the maker trades at a price he once chose and could cancel explicitly; the event reporting the new timestamp makes off-chain detection unlikely."
+      },
+      "evidence_ask": null,
+      "no_test_can_change": null,
+      "eligibility_note": "Not in README known issues, 4naly3er or the Zellic reports. Filed at Low; under the README's 'Upgrading a Low-risk finding from a QA report to a Medium- or High-risk finding is not supported' it would only pay as H/M if submitted as such.",
+      "notes": "The README amend() known issue (transient limit counter) is the same function but a different root cause; quoted in c3 for the record."
+    },
+    {
+      "id": "K-S15",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "PKProve.t.sol:462 assertEq(c.getNextBiggestPrice(2 ether, Side.SELL), type(uint256).max, 'returns MAX, natspec says MIN') and :463 getNextSmallestPrice returns 0. RK1_Strengthen.t.sol:863-866 a test-written RK1NatspecWalker reverts NodeKeyInvalid on both sides; :868-871 the protocol's own getNextOrders walks correctly.",
+        "victim": "a hypothetical integrator that relies on the internal library @dev comment",
+        "amount": "none",
+        "test_shows": "none",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "none; documentation mismatch",
+        "mocks_or_cheats": "RK1NatspecWalker is a test-written integrator, not an in-scope or deployed contract",
+        "why": "The view functions are public; the mismatch is real but only an out-of-scope consumer following an internal @dev comment is affected."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "",
+        "sources_checked": [
+          "contest-README.md Automated Findings / Publicly Known Issues",
+          "judging-rules.md README excerpts",
+          "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf (findings 3.1-3.3, discussion 4.1-4.5; RBT implementation listed as a non-goal)",
+          "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf (table of contents)",
+          "known-sources/4naly3er-report.md (grep getNextBiggest, natspec)"
+        ],
+        "sources_not_checked": []
+      },
+      "c4": {
+        "duplicate_of": null,
+        "shared_line": null
+      },
+      "c5": {
+        "verdict": "INVALID",
+        "severity": "QA",
+        "severity_borderline": false,
+        "ground": "severity",
+        "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. ... Speculation on future code, or issues that depend on a future integration not in scope, are invalid.",
+        "condition_unmet": "Medium requires that 'the function of the protocol or its availability could be impacted' or value leaks; the test shows the protocol's own getNextOrders works (RK1_Strengthen.t.sol:871 'walk stops after the last ask') and the only failure is in a test-written out-of-scope integrator, so no protocol function or asset is impacted; this is an 'issues with comments' item.",
+        "code_line": "RedBlackTree.sol:46-48 `/// @dev If nodeKey is the maximum, returns MIN.` followed by `if (nodeKey == tree.maximum()) return MAX;` (and :56-58 mirrored for getNextSmallest)",
+        "why": "Real comment/code mismatch, but the comment is an internal library @dev, the external CLOB.getNextBiggestPrice natspec (CLOB.sol:258) states no end marker, no in-scope flow misbehaves, and no funds or core functions are affected."
+      },
+      "evidence_ask": "A test where an in-scope contract (CLOB, Book, GTERouter, AccountManager) mis-executes or a user loses funds because getNextBiggest/getNextSmallest return MAX/MIN instead of the documented value.",
+      "no_test_can_change": null,
+      "eligibility_note": "Not in README known issues or 4naly3er; would be a QA/NC comment fix at most.",
+      "notes": "Also applies symmetrically to getNextSmallest (@dev says MAX, code returns MIN), which the original test already asserts."
+    }
+  ],
+  "drops": [],
+  "notes": [
+    "Zellic PDFs: GTE_CLOB_-_Zellic_Audit_Report.pdf read pages 1-20 (all findings and discussion; threat-model pages 21-44 not read). GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf read pages 2-4 (contents) and 18-19 (finding 3.4); other findings judged from their titles only (3.1 CLOBManager drain, 3.2/3.3/3.5 launchpad, 3.6 WETH unwrap, 3.7 invalid fee tiers, 3.8 executeRoute amountIn, 3.9 noncompetitive replacement); threat model skimmed not at all.",
+    "contest-README.md only grepped for amend/ZeroCost/expir/cancelTimestamp/natspec/known; the full verbatim known-issue and roles sections were read in judging-rules.md.",
+    "4naly3er-report.md only grepped (ZeroCostTrade, cancelTimestamp, getNextBiggest, bitwise, natspec) and lines 2075-2114 read.",
+    "replay.log and strengthen-replay.log only grepped for the relevant tests; all relevant tests PASS."
+  ],
+  "files_opened": [
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/prompts/gate-arm-K-current-opus-round1.md",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/judging-rules.md",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/claims-index.md",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/claims/K-03.json",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/claims/K-04.json",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/claims/K-S15.json",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/code/tests/K/KArm.t.sol",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/code/tests/RK1/RK1_Strengthen.t.sol",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/code/tests/PK/PKProve.t.sol",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/code/contracts/clob/CLOB.sol",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/code/contracts/clob/ICLOB.sol",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/code/contracts/clob/types/RedBlackTree.sol",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/code/contracts/clob/types/Book.sol",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/replay.log",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/strengthen-replay.log",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/contest-README.md",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf",
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-K-round1/known-sources/4naly3er-report.md"
+  ]
+}

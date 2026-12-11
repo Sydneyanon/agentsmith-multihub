@@ -1,0 +1,130 @@
+[
+ {
+  "id": "K-S01",
+  "title": "4naly3er M-1 (Solady SafeTransferLib has no code-existence check): phantom deposit of a not-yet-deployed token",
+  "where": "AccountManager.deposit:166-169",
+  "why": "Does not hold: the vendored solady safeTransferFrom reverts when extcodesize(token)==0 and returndatasize()==0 (lib/solady/src/utils/SafeTransferLib.sol:208). Test test_KS01 shows deposit of a codeless future address reverts.",
+  "area": "known-area 3/4",
+  "test": "test_KS01_depositOfCodelessTokenReverts (PASS = reverts)"
+ },
+ {
+  "id": "K-S02",
+  "title": "Per-tx limit counter is one transient slot per market shared by all callers; an exempt caller's placements in the same tx exhaust a non-exempt caller's budget",
+  "where": "Book.incrementLimitsPlaced:129-142, CLOB.postLimitOrder:367-369",
+  "why": "Contradicts comment 'Max limits per tx is enforced on the caller', but only bites when two callers share one tx (needs the victim tx to call into third-party code); no fund impact.",
+  "area": "known-area 2",
+  "test": "test_KS02_limitCounterSharedAcrossCallers (PASS; one top-level call via KOrch helper)"
+ },
+ {
+  "id": "K-S03",
+  "title": "uint8 limit counter: tstore(add(limitsPlaced,1)) stores 256 after 255 exempt placements; the uint8 read then yields 0, resetting the count for later non-exempt callers in the same tx",
+  "where": "Book.getTransientLimitsPlaced:244-252, incrementLimitsPlaced:136-141",
+  "why": "Only an exempt caller can push it past 255; the non-exempt caller still cannot exceed maxLimitsPerTx of its own after the reset. Observed: after 256 exempt placements a non-exempt caller placed 2 in the same tx (would be blocked without the wrap).",
+  "area": "known-area 2",
+  "test": "test_KS03_counterWrapForExemptCaller"
+ },
+ {
+  "id": "K-S04",
+  "title": "Bid partial fills round each quote payout down, leaving quote in AccountManager not owed to anyone (token-balance invariant is >=, not ==)",
+  "where": "CLOB._matchIncomingOrder:820, Book.getQuoteTokenAmount:476, _executeCancel:923",
+  "why": "Surplus favours the protocol (1 wei per few fills); no one is short. Breaks the README equality invariant only as dust.",
+  "area": "known-area 1",
+  "test": "test_KS04_bidPartialFillRoundingSurplus (surplus 1 wei)"
+ },
+ {
+  "id": "K-S05",
+  "title": "Eviction refund (_removeNonCompetitiveOrder) uses creditAccountNoEvent: no AccountCredited event for the evicted maker's balance change",
+  "where": "CLOB._removeNonCompetitiveOrder:880-883, AccountManager.creditAccountNoEvent:302",
+  "why": "Indexer/accounting inconsistency only; OrderCanceled(NON_COMPETITIVE) is emitted. Checked inside test_K01 (no AccountCredited log for the evicted maker).",
+  "area": "known-area 3",
+  "test": "test_K01_priceLevelCapBypassed (log check)"
+ },
+ {
+  "id": "K-S06",
+  "title": "GTERouter has an empty non-payable fallback that succeeds for any unknown selector (e.g. a 'multicall' that the natspec mentions but does not exist)",
+  "where": "GTERouter.fallback:113; natspec 'wrapper for multicalls' on spotDeposit etc.",
+  "why": "Integrators get silent success instead of a revert; no funds move. 4naly3er L-7 names the fallback (non-payable), not this effect.",
+  "area": "known-area 4",
+  "test": "test_KS06_routerFallbackSwallowsUnknownCalls"
+ },
+ {
+  "id": "K-S07",
+  "title": "Expired ask (or bid) at the top of book blocks POST_ONLY orders and post-only amends at crossing prices until a taker clears it",
+  "where": "CLOB._executeBidLimitOrder:578, _executeAskLimitOrder:611 (getBestAskPrice includes expired orders)",
+  "why": "Temporary; any GTC/fill order removes expired orders. Attacker must post a real order that was fillable before expiry.",
+  "area": "known-area 1 (matching/expiry)",
+  "test": "test_KS07_expiredAskBlocksPostOnly"
+ },
+ {
+  "id": "K-S08",
+  "title": "CLOB.setLotSizeInBase is onlyManager but CLOBManager exposes no setter: lot size is frozen at market creation",
+  "where": "CLOB.setLotSizeInBase:329, CLOBManager (no caller)",
+  "why": "Dead admin path / docs mismatch ('Setting to 0 disables lot size restrictions' while Book.setLotSizeInBase rejects 0). Side effect: the residual-below-lot head-order DoS that a lot change would enable is unreachable (see K-D01).",
+  "area": "known-area 1",
+  "test": "test_KS08_lotSizeSetterUnreachable"
+ },
+ {
+  "id": "K-S09",
+  "title": "In a multi-level fill a sub-unit match (p*d < baseSize) gives the taker base for 0 quote; ZeroCostTrade only checks totals",
+  "where": "CLOB._matchIncomingOrder:819-820, _processFillBidOrder:439",
+  "why": "Value is below 1 wei of quote per match; needs dust makers (K-02) to exist. Observed: 5e15+1 base for 3e15 quote, 1 wei free.",
+  "area": "known-area 1",
+  "test": "test_KS09_freeBaseOnTinyMatch"
+ },
+ {
+  "id": "K-S10",
+  "title": "spotDepositPermit2 calls permit2.permit unconditionally: a front-runner submitting the user's signature first makes the router call revert",
+  "where": "GTERouter.spotDepositPermit2:134-144",
+  "why": "Griefing only; the allowance is set, user can call spotDeposit(fromRouter) instead.",
+  "area": "known-area 4",
+  "test": "test_KS10_permitFrontrunGriefsDeposit (reverts InvalidNonce)"
+ },
+ {
+  "id": "K-S11",
+  "title": "Fee-on-transfer / rebasing tokens: deposit credits `amount` before and regardless of the amount received",
+  "where": "AccountManager.deposit:167-168, depositFromRouter:173-174",
+  "why": "Needs an admin to list such a token (market creation is MARKET_CREATOR-gated); AM balances are per token so only that token's depositors are exposed. Different root cause from Zellic 4.5 (ordering/ERC777 flash credit). Not tested: no FOT market exists in scope deployment; listing one is an admin decision.",
+  "area": "known-area 3",
+  "test": "not attempted (needs admin listing)"
+ },
+ {
+  "id": "K-S12",
+  "title": "Operator ADMIN bit (role 0) grants every role; disapproving a specific role leaves ADMIN in place",
+  "where": "OperatorHelperLib.assertHasRole:7-9, Operator.disapproveOperator",
+  "why": "Design: README invariant says only the account or an operator approved 'for that operator role'; ADMIN as super-role is user-chosen. No attacker path.",
+  "area": "known-area 3/4",
+  "test": "static only"
+ },
+ {
+  "id": "K-S13",
+  "title": "FeeTiers.TWO exists but the deployment packs only 2 fee rates (tests): accounts set to tier TWO pay 0 maker/taker fee",
+  "where": "FeeData.getFeeAt:36-42, FeeTiers enum",
+  "why": "Requires FEE_TIER_SETTER to assign the tier; trusted role.",
+  "area": "known-area 3",
+  "test": "static only"
+ },
+ {
+  "id": "K-S14",
+  "title": "Ask at an enormous price makes getQuoteTokenAmount overflow when it is best ask, so router BUY hops (priceLimit=max) revert instead of filling",
+  "where": "Book.getQuoteTokenAmount:476, GTERouter._executeClobPostFillOrder:307",
+  "why": "Only when that ask is the best ask (no other liquidity); the alternative would be paying an absurd price, so a revert is protective.",
+  "area": "known-area 1",
+  "test": "static only"
+ },
+ {
+  "id": "K-S15",
+  "title": "getNextBiggest natspec says it returns MIN when nodeKey is the maximum; code returns MAX",
+  "where": "RedBlackTree.getNextBiggest:44-50",
+  "why": "Views only; getOrdersPaginated/getNextOrders terminate on id 0 anyway.",
+  "area": "known-area 4",
+  "test": "static only"
+ },
+ {
+  "id": "K-S16",
+  "title": "Amend with an unchanged price on a full book never evicts, but a NEW post at an EXISTING level on a full book still evicts the worst order although no level is added",
+  "where": "CLOB._executeBidLimitOrder:592-597, _executeAskLimitOrder:625-630",
+  "why": "Unnecessary eviction of the worst maker (refunded). Same check as K-01 but different symptom; no loss.",
+  "area": "known-area 1",
+  "test": "static only (follows directly from K-01 code)"
+ }
+]

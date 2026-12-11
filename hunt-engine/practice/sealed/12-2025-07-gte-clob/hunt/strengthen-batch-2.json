@@ -1,0 +1,135 @@
+[
+ {
+  "id": "B-S12",
+  "kind": "strengthen",
+  "title": "spotDepositPermit2 can be griefed by front-running the permit signature (permit call then reverts)",
+  "proof": "tests/P2/ProverP2_Router.t.sol::test_P2_BS12_permitFrontRunRevertsDeposit",
+  "harm": "none in amounts (availability only): front-run permit makes spotDepositPermit2 revert; user's tokens untouched (asserted), deposit can be redone",
+  "asks": [
+   "Show the front-run leaving the user's funds stuck or the deposit impossible by any route.",
+   "A test where the front-run causes a loss or blocks every deposit path for the user.",
+   "Show the grief cannot be bypassed or causes loss."
+  ]
+ },
+ {
+  "id": "B-S13",
+  "kind": "strengthen",
+  "title": "Fee tier configured above the number of packed rates silently yields 0% fee",
+  "proof": "tests/P3/ProverP3.t.sol::test_P3_BS13_feeTierAbovePackedYieldsZeroFee",
+  "harm": "added: a tier-TWO account pays 0 taker fee vs 5e14 base wei (5 bps) owed at tier ZERO on the same 1 ether buy (asserted exact); protocol fee revenue lost on every trade of that account; needs FEE_TIER_SETTER to assign tier TWO (no ordinary-user path)",
+  "asks": [
+   "Show an account reaching an unconfigured tier without a FEE_TIER_SETTER call.",
+   "Show the production deployment packs fewer rates than FeeTiers values (only the test base does here)."
+  ]
+ },
+ {
+  "id": "D-S01",
+  "kind": "strengthen",
+  "title": "An expired order still counts for the post-only best-price check: one expired min-size ask blocks every post-only bid and every post-only amend at/through its price until a GTC/crossing order cleans it",
+  "proof": "tests/P3/ProverP3.t.sol::test_P3_DS01_expiredOrderBlocksPostOnlyAndAmend",
+  "harm": "none in amounts (availability only): an expired min-size ask blocks post-only bids/amends at its price until a GTC order cleans it; attacker refunded in full, victim loses no funds",
+  "asks": [
+   "Show the block persisting against a victim who cannot use a GTC order (amend() only accepts POST_ONLY, so show a market maker's amend flow blocked repeatedly at a cost to the attacker below the victim's cost), with the repeat cost per block in gas.",
+   "A test where the blocker cannot be cleared by a GTC order from the victim (or where clearing it costs the victim tokens), or a sustained-cost comparison showing the attacker blocks amends for less than the victim pays to clear.",
+   "Show the block persisting against a GTC/crossing order or blocking a path with no GTC alternative."
+  ]
+ },
+ {
+  "id": "D-S04",
+  "kind": "strengthen",
+  "title": "Raising the tick size (routine TICK_SIZE_SETTER admin action) strands resting orders whose price is no longer a tick multiple: same-price amend reverts LimitPriceInvalid; only cancel works",
+  "proof": "tests/P3/ProverP3.t.sol::test_P3_DS04_tickChangeBlocksSamePriceAmend",
+  "harm": "none in amounts (availability only): after an admin tick-size raise a same-price amend reverts LimitPriceInvalid; cancel returns all 100 ether (asserted), no funds lost",
+  "asks": [
+   "Show an off-tick resting order that can neither be filled, amended nor cancelled, or a loss from the forced cancel/re-post."
+  ]
+ },
+ {
+  "id": "D-S05",
+  "kind": "strengthen",
+  "title": "An ask posted at a near-2^256 tick-aligned price makes a base-denominated IOC/market buy with a high priceLimit revert with an arithmetic Panic (getQuoteTokenAmount overflow) instead of filling the depth below it",
+  "proof": "tests/P3/ProverP3.t.sol::test_P3_DS05_extremeAskPanicsMarketBuy",
+  "harm": "none in amounts (availability only): an extreme-price min-size ask makes a base-mode IOC buy with max priceLimit Panic; buyer keeps funds and fills with a finite priceLimit",
+  "asks": [
+   "Show an in-scope caller (e.g. a router path) that hard-codes a base-denominated buy with max priceLimit and is therefore blocked for all users while the extreme ask rests.",
+   "A test where an in-scope path that users cannot re-parameterise (for example a router hop) panics because of the extreme ask.",
+   "Show an in-scope caller (e.g. router) that is forced to use base-mode max priceLimit."
+  ]
+ },
+ {
+  "id": "D-S06",
+  "kind": "strengthen",
+  "title": "Low-decimals quote token: taker SELL fee (floor) is 0 for every slice under ~2000 atoms, so the fee-free splitting of F-16/F-33 becomes material fee avoidance on such a market",
+  "proof": "tests/P3/ProverP3.t.sol::test_P3_DS06_feeFreeSlicesOnLowDecimalQuote",
+  "harm": "added: 100 slices of 19.9 tokens pay 0 taker fee vs 99 atoms on one 1990-token sell; seller nets 199000 vs 198901 (asserted exact); <1 atom per slice but 0.01 token each on a 2-decimals quote, grows linearly with volume",
+  "asks": [
+   "Show, on a token and gas price a deployment would plausibly have, fee avoidance per transaction that exceeds the transaction's cost and a material share of protocol fee revenue.",
+   "Assert the fee avoided per fill exceeds the gas cost per fill on the target chain, or a quote token where one atom is material.",
+   "Evidence that a low-decimals quote token is listed, with a gas-versus-fee comparison showing the split is profitable at the chain's gas price.",
+   "Show the saving per slice exceeding the gas cost on the target chain with a plausibly listed quote token."
+  ]
+ },
+ {
+  "id": "B-S07",
+  "kind": "strengthen",
+  "title": "AccountManager credits before transferFrom; fee-on-transfer tokens over-credit, hook tokens get a free flash balance",
+  "proof": "tests/P2/ProverP2.t.sol::test_P2_BS07_feeOnTransferOverCreditsAndHookSeesCredit",
+  "harm": "added: with a 1% fee-on-transfer token both depositors are credited 100; u1 withdraws 100 (backed 99, +1 ether), u2 can recover only 98 and keeps 2 ether of unbacked credit that cannot be withdrawn (asserted exact); needs a fee-on-transfer token; hook part shows credit before transfer, no amount",
+  "asks": [
+   "Evidence that a fee-on-transfer or hook token is a supported/listed GTE asset (README or deployment config).",
+   "A README or deployment line that a fee-on-transfer, rebasing or ERC-777 token is (or will be) a listed market token.",
+   "Show the README or docs stating FoT/rebasing tokens are supported, or an in-scope path where an unlisted FoT token hurts a third party."
+  ]
+ },
+ {
+  "id": "A-S02",
+  "kind": "strengthen",
+  "title": "getFeeAt rejects index 15 although packFeeRates packs 16 tiers (off by one)",
+  "proof": "tests/P1/ProverP1.t.sol::test_P1_AS02_feeIndex15Rejected",
+  "harm": "none in amounts (availability only): fee tier index 15 reverts on read; a tier-15 account cannot be charged/trade, no funds moved",
+  "asks": [
+   "A test that reaches index 15 through AccountManager (setSpotAccountFeeTier then a trade) without a library harness."
+  ]
+ },
+ {
+  "id": "B-S02",
+  "kind": "strengthen",
+  "title": "amend that increases size keeps the order's time priority at its level",
+  "proof": "tests/P2/ProverP2.t.sol::test_P2_BS02_amendIncreaseKeepsPriority",
+  "harm": "added: size increase by amend keeps head priority; b, queued ahead of the increase, fills 0 instead of 4.99 ether base (99.8% of its order) and a takes the full 5 ether quote net of maker fee (asserted exact); lost fill/queue position, b's funds stay intact",
+  "asks": [
+   "A sponsor/doc line that size increases must lose time priority, or a test where the queue jump extracts value (for example capturing a known incoming fill that pays the jumper more than placing fresh would)."
+  ]
+ },
+ {
+  "id": "D-S02",
+  "kind": "strengthen",
+  "title": "An operator approved only for CLOB_LIMIT can execute a full taker trade for the account via a crossing GTC limit order, without the CLOB_FILL role",
+  "proof": "tests/P3/ProverP3.t.sol::test_P3_DS02_limitRoleOperatorCanTake",
+  "harm": "added: a CLOB_LIMIT-only operator spends 0.9 ether of the victim's quote in an immediate taker buy of 1 base, victim pays 5e14 base taker fee (asserted exact); trade at the maker's price, so loss is the unauthorised fill + fee, not a price loss",
+  "asks": [
+   "A README or interface line that CLOB_LIMIT must not be able to take liquidity, plus a test of value lost beyond the normal fee.",
+   "Show value leaving the account to the operator or a third party."
+  ]
+ },
+ {
+  "id": "D-02",
+  "kind": "strengthen",
+  "title": "No minimum size / per-tx limit on fill orders lets a taker buy at ~half price by slicing each match to just under 2 quote atoms (pays 1): on a low-decimals quote token the maker is short-paid ~50% of the trade",
+  "proof": "tests/D/ReviewD.t.sol::test_D02_subAtomSlicesBuyAtHalfPrice (control/dust variant: test_DS_subAtomSlices_usdcLikeIsDust)",
+  "harm": "asserted: maker paid 500 atoms for base worth 995 atoms, short-paid 495 atoms ($4.95, 49.7%); dust on 6-dec quote markets (test_DS_subAtomSlices_usdcLikeIsDust)",
+  "asks": [
+   "Show the same on a quote token GTE plausibly lists, or show gas per slice below the gain."
+  ]
+ },
+ {
+  "id": "D-S03",
+  "kind": "strengthen",
+  "title": "A 1-wei dust remainder keeps its time priority; the owner amends it back up to full size and is filled ahead of a maker who rested at that price the whole time",
+  "proof": "tests/P3/ProverP3.t.sol::test_P3_DS03_dustPlaceholderAmendedUpKeepsPriority",
+  "harm": "added: attacker's 1-wei placeholder amended to 5 base keeps priority and takes the full 4.75 ether quote fill less maker fee (asserted exact), honest maker gets 0; lost fill/priority, no principal lost",
+  "asks": [
+   "Show a measurable loss to the queued maker (e.g. adverse fill later) rather than a missed fill."
+  ]
+ }
+]

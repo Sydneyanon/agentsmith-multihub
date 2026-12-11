@@ -1,0 +1,52 @@
+[
+ {
+  "area": "S08",
+  "status": "done",
+  "why": "Book.sol read line by line; all BookLib/CLOBStorageLib functions checked incl. boundary ticks, empty trees, rounding; A-01, A-02, A-S01, A-S03-S05, A-S09, A-S11."
+ },
+ {
+  "area": "S09",
+  "status": "done",
+  "why": "FeeData.sol read; pack/getFeeAt bounds, fee rounding, accrue/claim checked; A-S02, A-S08."
+ },
+ {
+  "area": "S10",
+  "status": "done",
+  "why": "Order.sol read; id packing, expiry (strict <, 0 = never), uint32 types checked; A-D05."
+ },
+ {
+  "area": "S11",
+  "status": "done",
+  "why": "RedBlackTree.sol read and checked against solady RedBlackTreeLib (empty, max/min key, absent key); A-S14."
+ },
+ {
+  "area": "S12",
+  "status": "done",
+  "why": "Roles.sol constants checked against CLOBManager/AccountManager usage; distinct bits, sound."
+ },
+ {
+  "area": "S13",
+  "status": "done",
+  "why": "TransientMakerData.sol read; per-maker slots, list append/clear, overflow check, memory pointer; sound (credits always flushed by settle or reverted)."
+ },
+ {
+  "area": "S15",
+  "status": "done",
+  "why": "Operator.sol read; approve/disapprove bit logic, storage slot; A-S13."
+ },
+ {
+  "area": "S16",
+  "status": "done",
+  "why": "IOperator.sol interface matches Operator implementation; sound."
+ },
+ {
+  "area": "S17",
+  "status": "done",
+  "why": "EventNonce.sol read; per-contract storage, inc/get; sound."
+ },
+ {
+  "area": "S18",
+  "status": "done",
+  "why": "OperatorHelperLib.sol read; operator precedence correct, router bypass only safe because router always passes msg.sender (verified); A-S12."
+ }
+]

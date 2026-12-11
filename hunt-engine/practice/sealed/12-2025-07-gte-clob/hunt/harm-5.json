@@ -1,0 +1,88 @@
+{
+ "batches": [
+  {
+   "claims": [
+    "D-S02",
+    "D-S03",
+    "D-S04",
+    "D-S05",
+    "D-S06",
+    "D-D03",
+    "N-notes-d.md:13"
+   ],
+   "outcome": "done"
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "D-S02",
+   "harm": "added",
+   "amount": "900000000000000000",
+   "unit": "quote token wei",
+   "share_of": "9% of victim's 10 ether quote deposit spent in an unauthorised taker trade (plus 5e14 base taker fee, 5 bps)",
+   "test_file": "test/review/P3/ProverP3.t.sol",
+   "replay_log": "hunt/harm-5-P3.log",
+   "note": "added: a CLOB_LIMIT-only operator spends 0.9 ether of the victim's quote in an immediate taker buy of 1 base, victim pays 5e14 base taker fee (asserted exact); trade at the maker's price, so loss is the unauthorised fill + fee, not a price loss"
+  },
+  {
+   "claim_id": "D-S03",
+   "harm": "added",
+   "amount": "4750000000000000000",
+   "unit": "quote token wei (fill volume diverted)",
+   "share_of": "100% of a 5-base (4.75 ether quote) taker fill; honest maker resting a day gets 0",
+   "test_file": "test/review/P3/ProverP3.t.sol",
+   "replay_log": "hunt/harm-5-P3.log",
+   "note": "added: attacker's 1-wei placeholder amended to 5 base keeps priority and takes the full 4.75 ether quote fill less maker fee (asserted exact), honest maker gets 0; lost fill/priority, no principal lost"
+  },
+  {
+   "claim_id": "D-S04",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P3/ProverP3.t.sol",
+   "replay_log": "hunt/harm-5-P3.log",
+   "note": "none in amounts (availability only): after an admin tick-size raise a same-price amend reverts LimitPriceInvalid; cancel returns all 100 ether (asserted), no funds lost"
+  },
+  {
+   "claim_id": "D-S05",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P3/ProverP3.t.sol",
+   "replay_log": "hunt/harm-5-P3.log",
+   "note": "none in amounts (availability only): an extreme-price min-size ask makes a base-mode IOC buy with max priceLimit Panic; buyer keeps funds and fills with a finite priceLimit"
+  },
+  {
+   "claim_id": "D-S06",
+   "harm": "added",
+   "amount": "99",
+   "unit": "quote token atoms (2-decimals token: 0.99 token)",
+   "share_of": "100% of the 5 bps taker fee on a 1990-token (199000-atom) sell",
+   "test_file": "test/review/P3/ProverP3.t.sol",
+   "replay_log": "hunt/harm-5-P3.log",
+   "note": "added: 100 slices of 19.9 tokens pay 0 taker fee vs 99 atoms on one 1990-token sell; seller nets 199000 vs 198901 (asserted exact); <1 atom per slice but 0.01 token each on a 2-decimals quote, grows linearly with volume"
+  },
+  {
+   "claim_id": "D-D03",
+   "harm": "added",
+   "amount": "2000000000000000000",
+   "unit": "FoT token wei",
+   "share_of": "2% of u2's 100 ether deposit (u1 gains 1 ether over the 99 it backed)",
+   "test_file": "test/review/P3/ProverP3.t.sol",
+   "replay_log": "hunt/harm-5-P3.log",
+   "note": "added: with a 1% fee-on-transfer token both depositors are credited 100; u1 withdraws 100 (backed 99), u2 recovers only 98 and 2 ether of credit is unbacked, every further withdraw reverts (asserted exact); needs a fee-on-transfer token"
+  },
+  {
+   "claim_id": "N-notes-d.md:13",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P3/ProverP3.t.sol",
+   "replay_log": "hunt/harm-5-P3.log",
+   "note": "none in amounts (availability only): 300 expired min-size asks on one level make a crossing fill need >2M gas (~40k gas per expired order), no partial progress; no funds moved"
+  }
+ ]
+}

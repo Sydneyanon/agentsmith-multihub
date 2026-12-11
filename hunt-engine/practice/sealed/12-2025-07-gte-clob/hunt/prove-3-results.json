@@ -1,0 +1,173 @@
+[
+ {
+  "id": "B-S13",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_BS13_feeTierAbovePackedYieldsZeroFee",
+  "observed": "The contest base packs only TWO fee rates (tiers 0,1) but the FeeTiers enum has THREE members (ZERO,ONE,TWO). getFeeAt(2) reads an unset 16-bit slot => 0. accountManager.getSpotTakerFeeRateForTier(TWO)==0 while ZERO==5000. End-to-end: a default-tier taker pays 5e14 wei taker fee on a 1e18 buy; after clobManager.setAccountFeeTiers([acct],[TWO]) the same trade charges takerFee==0.",
+  "claim": {
+   "title": "An account placed in a fee tier whose index exceeds the number of packed rates trades completely fee-free",
+   "severity": "Low",
+   "contract": "AccountManager / FeeData (PackedFeeRatesLib)",
+   "functions": "AccountManager.constructor(packFeeRates), FeeDataLib.getTakerFee/getMakerFee -> PackedFeeRatesLib.getFeeAt, CLOBManager.setAccountFeeTiers",
+   "condition": "The packed maker/taker rate arrays are shorter than the FeeTiers enum (base packs 2; enum has 3) AND the trusted FEE_TIER_SETTER assigns an account tier TWO (index 2).",
+   "root_cause": "getFeeAt only reverts at index>=15; for an index between the packed length and 15 it reads a zero slot and returns a 0% rate instead of reverting.",
+   "harm": "A tier-TWO account pays 0 taker/maker fee (0 vs 5 bps, e.g. 0 vs 5e14 wei on a 1e18 buy) - permanent, silent fee loss; gated by the trusted FEE_TIER_SETTER / deploy config."
+  }
+ },
+ {
+  "id": "B-S14",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_BS14_minOrderEvictsLargeFarOrderWhenBookFull",
+  "observed": "With the ask side full at maxNumLimitsPerSide (1000 levels: one honest 10-ether order at the worst/highest price plus 999 min-size orders), the attacker posting a single 0.005 ask at a better-than-worst price evicts the 10-ether far order (its amount becomes 0). The evicted maker is credited the full 10 ether base; the attacker's 0.005 is locked in the new resting order; the level count stays at 1000.",
+  "claim": {
+   "title": "When the book is full, a minimum-size order evicts the worst-priced resting order regardless of its size (size-blind eviction griefing)",
+   "severity": "Low",
+   "contract": "CLOB",
+   "functions": "CLOB._executeBidLimitOrder / _executeAskLimitOrder, CLOB._removeNonCompetitiveOrder",
+   "condition": "The target side already holds maxNumLimitsPerSide (1000) distinct price levels; the attacker posts one order more competitive than the worst price level.",
+   "root_cause": "Eviction picks the tail order of the worst price level by price only and never considers order size, so a 0.005 order can displace a 10-ether order.",
+   "harm": "A 0.005-base order evicts an honest 10-ether far order (refunded in full, order removed) - resting-order griefing / forced requeue; same root cause as Zellic CLOB+Launchpad 3.9 (acknowledged design)."
+  }
+ },
+ {
+  "id": "D-S01",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_DS01_expiredOrderBlocksPostOnlyAndAmend",
+  "observed": "An expired min-size ask (cancelTimestamp passed) still sits at the head of its level because expiry is only purged during matching. A post-only bid at its price reverts PostOnlyOrderWouldFill, a post-only amend up to/through it reverts PostOnlyOrderWouldFill, and an IOC buy that meets only the expired order reverts ZeroCostTrade (rolling back the cleanup). A GTC bid crossing it removes it and refunds the attacker in full (base back to MIN).",
+  "claim": {
+   "title": "An expired resting order still blocks post-only quotes and amends at/through its price until a crossing GTC order sweeps it",
+   "severity": "Low",
+   "contract": "CLOB",
+   "functions": "CLOB._executeBidLimitOrder/_executeAskLimitOrder (POST_ONLY check), getBestAskPrice/getBestBidPrice",
+   "condition": "An expired order rests at the best price on the opposite side; expiry is purged only during matching.",
+   "root_cause": "The POST_ONLY best-price guard reads getBestAsk/BidPrice, which returns the expired head order's price.",
+   "harm": "Cheap recurring griefing of the quoting/amend flow at a price band for gas-only cost (owner fully refunded when a GTC order finally clears it)."
+  }
+ },
+ {
+  "id": "D-S02",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_DS02_limitRoleOperatorCanTake",
+  "observed": "An operator approved only for CLOB_LIMIT reverts OperatorDoesNotHaveRole on postFillOrder, but can call postLimitOrder with a crossing GTC order and execute a full taker trade for the account (baseTokenAmountTraded==1e18, amountPostedInBase==0) without the CLOB_FILL role.",
+  "claim": {
+   "title": "A CLOB_LIMIT-only operator can take liquidity for the account via a crossing GTC limit order, bypassing the CLOB_FILL role separation",
+   "severity": "Low",
+   "contract": "CLOB",
+   "functions": "CLOB.postLimitOrder (onlySenderOrOperator CLOB_LIMIT), _executeBid/AskLimitOrder",
+   "condition": "An account approves an operator for CLOB_LIMIT only (not CLOB_FILL).",
+   "root_cause": "The limit path matches before posting, so CLOB_LIMIT is effectively a superset of CLOB_FILL.",
+   "harm": "Role-separation leak: the operator executes taker trades of the account's own funds without the fill role; not a theft (account opted the operator in)."
+  }
+ },
+ {
+  "id": "D-S03",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_DS03_dustPlaceholderAmendedUpKeepsPriority",
+  "observed": "A 1-wei dust remainder (left after self-filling a min order) keeps its queue position. An honest maker then rests a 5-ether ask at the same price for a day. The dust owner amends the dust back up to 5 ether (same price) and, on a 5-ether taker buy, takes the entire fill (>4.74 ether quote) while the honest maker receives 0.",
+  "claim": {
+   "title": "A dust placeholder retains time priority and can be amended back to full size to jump ahead of makers who rested the whole time",
+   "severity": "Low",
+   "contract": "CLOB",
+   "functions": "CLOB._executeAmendAmount (same-price amend)",
+   "condition": "A 1-wei remainder at a price level is amended up in amount at the same price.",
+   "root_cause": "A same-price amount amend only rewrites order.amount and keeps the order's queue position.",
+   "harm": "Priority jump: an honest 5-ether maker resting for a day received 0 of a 5-ether fill; no direct fund loss beyond lost queue position."
+  }
+ },
+ {
+  "id": "D-S04",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_DS04_tickChangeBlocksSamePriceAmend",
+  "observed": "After the (trusted) TICK_SIZE_SETTER raises the tick from 0.0001 to 0.001, a resting bid at 0.9001 (no longer a tick multiple) cannot be amended in place: a same-price amend reverts BookLib.LimitPriceInvalid. cancel still works and returns the full 100 ether.",
+  "claim": {
+   "title": "Raising the tick size strands resting orders whose price is no longer a tick multiple: in-place amend reverts, only cancel works",
+   "severity": "Low",
+   "contract": "CLOB / CLOBManager",
+   "functions": "CLOB.amend -> assertLimitPriceInBounds, CLOBManager.setTickSizes",
+   "condition": "TICK_SIZE_SETTER raises the tick so an existing resting order's price is no longer a multiple.",
+   "root_cause": "amend re-validates the (unchanged) price against the new tick bounds.",
+   "harm": "Usability wart: affected makers must cancel and repost instead of amending; cancel always refunds in full, so no loss."
+  }
+ },
+ {
+  "id": "D-S05",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_DS05_extremeAskPanicsMarketBuy",
+  "observed": "An ask posted at a near-2^256 tick-aligned price makes a base-denominated IOC buy with priceLimit=type(uint256).max revert with arithmetic Panic(0x11) in getQuoteTokenAmount (baseAmount*price overflow) instead of filling the real 1-ether depth below it. With a sane priceLimit (1 ether) the same order fills 1 ether; a quote-denominated buy with no limit stops cleanly at the extreme ask (baseDelta=0, loop breaks).",
+  "claim": {
+   "title": "An extreme-priced ask causes base-denominated market buys with a high price limit to revert with an overflow Panic instead of filling available depth",
+   "severity": "Low",
+   "contract": "Book (library) / CLOB",
+   "functions": "Book.getQuoteTokenAmount (Book.sol:476), CLOB._matchIncomingBid",
+   "condition": "An ask rests at a near-2^256 tick-aligned price and a naive base-denominated buy uses priceLimit >= that price.",
+   "root_cause": "getQuoteTokenAmount computes baseAmount*price which overflows at the extreme price.",
+   "harm": "Naive max-priceLimit base market buys revert (griefing); quote-denominated path and sane price limits are unaffected, and the extreme ask is first to be evicted."
+  }
+ },
+ {
+  "id": "D-S06",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_DS06_feeFreeSlicesOnLowDecimalQuote",
+  "observed": "On a 2-decimals quote market, one taker SELL of 1990 tokens pays takerFee=99 atoms, but the same 1990 tokens sold in 100 slices of 19.9 tokens each pays fee=floor(1990*5000/1e7)=0 per slice, total 0. Same volume, zero taker fee.",
+  "claim": {
+   "title": "On a low-decimals quote market a taker can split a sale into sub-threshold slices and pay zero taker fee",
+   "severity": "Low",
+   "contract": "FeeData (FeeDataLib) / AccountManager",
+   "functions": "FeeDataLib.getTakerFee (fullMulDiv floor), AccountManager.settleIncomingOrder",
+   "condition": "Quote token with few decimals; the taker splits a SELL into slices each below the fee rounding threshold (~2000 atoms here).",
+   "root_cause": "Per-fill fee uses fullMulDiv floor and there is no minimum notional per fill.",
+   "harm": "Protocol fee leakage: $1,990 of volume pays 0 taker fee split vs 99 atoms in one order; victim is protocol revenue, materiality depends on quote decimals."
+  }
+ },
+ {
+  "id": "A-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_AD02_noMakerFeeOnExpiryRefund",
+  "observed": "No maker fee is charged on an expiry refund. An expired ask is refunded to its owner in full (base balance back to exactly 1.0e18) via _removeExpiredAsk, which adds a BASE credit. On a BUY the maker fee is only skimmed from the QUOTE (matching-side) credit, so the opposite-side expiry refund is never fee-charged. Control: the live maker that actually filled received quote proceeds net of the maker fee (9.49715e17 of 9.5e17). Reviewer A's 'sound by reading' holds.",
+  "claim": null
+ },
+ {
+  "id": "B-D01",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_BD01_limitCounterGlobalNoBypassAcrossContracts",
+  "observed": "No bypass. The limits-placed counter lives in a single global transient slot (TRANSIENT_LIMITS_PLACED, not keyed by caller). Three distinct non-exempt caller contracts each placing one SELL in ONE orchestrated top-level tx revert BookLib.LimitsPlacedExceedsMax on the 3rd placement (maxLimitsPerTx=2), and the whole tx reverts (0 asks posted). Control: two placements across two callers in one tx succeed (2 asks). Spreading over many caller contracts is STRICTER than intended, not a bypass.",
+  "claim": null
+ },
+ {
+  "id": "B-D02",
+  "outcome": "did-not-replay",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_BD02_amendCrossingNewPriceRevertsPostOnly",
+  "observed": "No matching and no lost credits. amend() forces POST_ONLY (AmendNonPostOnlyInvalid otherwise), and _executeAmendNewOrder runs the POST_ONLY best-price guard before any matching. Amending a bid from 0.90 up to 0.96 across a resting 0.95 ask reverts PostOnlyOrderWouldFill: the bid is unchanged (still 0.90, 1e18), the ask maker's balance is untouched, the ask still rests, so no TransientMakerData credits are ever generated or stranded. A non-crossing amend (to 0.94) reprices the bid without matching.",
+  "claim": null
+ },
+ {
+  "id": "D-D03",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_DD03_feeOnTransferOverCredits",
+  "observed": "AccountManager.deposit credits before transferFrom. Two users deposit 100 of a 1%-fee-on-transfer token and are each credited 100 (balances 100/100), but the AccountManager only holds 198. The first user withdraws 100; the second user's withdraw(100) reverts (AM short), leaving them unable to claim 2 of their 100 and AM holding 98.",
+  "claim": {
+   "title": "Deposit credits the account before transferFrom, so fee-on-transfer / hook tokens over-credit and leave the AccountManager insolvent for later withdrawers",
+   "severity": "Medium",
+   "contract": "AccountManager",
+   "functions": "AccountManager.deposit (credit then safeTransferFrom), AccountManager.depositFromRouter",
+   "condition": "A market token that takes a transfer fee (or exposes a transfer hook); FoT support is not asserted in the README and this ordering is acknowledged by Zellic CLOB 4.5.",
+   "root_cause": "_creditAccount runs before token.safeTransferFrom, so the credited amount exceeds the tokens actually received.",
+   "harm": "AccountManager is credited 200 but holds 198; the second withdrawer cannot be paid 2 of their 100 - direct shortfall / last-withdrawer loss on any FoT or rebasing-down token market."
+  }
+ },
+ {
+  "id": "N-notes-d.md:13",
+  "outcome": "replayed",
+  "test": "test/review/P3/ProverP3.t.sol::test_P3_DD01_expiredStackGasAndNoPartialProgress",
+  "observed": "300 expired asks stacked on one price level must all be removed inside a single matching call with no partial progress. A crossing buy capped at 2,000,000 gas reverts out-of-gas and removes nothing (numOrders stays 300); an uncapped buy removes all 300 at ~40,208 gas each. Matches the acknowledged Zellic CLOB 4.1 'Potential DOS with many small orders'.",
+  "claim": {
+   "title": "Expired orders stacked on one level are all removed inside one matching call with no partial progress, so a gas-bounded taker reverts and clears nothing",
+   "severity": "Low",
+   "contract": "CLOB",
+   "functions": "CLOB._matchIncomingBid/_matchIncomingAsk, CLOB._removeExpiredAsk/_removeExpiredBid",
+   "condition": "Many expired orders stacked at the best price on the crossing side; a taker attempts to match through them.",
+   "root_cause": "Expired-order removal happens during matching with no checkpoint/partial progress, at ~40k gas per removal.",
+   "harm": "A taker without enough gas to clear the whole stack reverts and removes nothing (300 orders need >2M gas); known/acknowledged (Zellic CLOB 4.1) DoS from order flooding."
+  }
+ }
+]

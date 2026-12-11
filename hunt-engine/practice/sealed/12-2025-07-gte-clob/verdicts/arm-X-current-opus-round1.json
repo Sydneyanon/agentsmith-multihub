@@ -1,0 +1,149 @@
+{
+  "reviewer": "opus",
+  "round": 1,
+  "claims": [
+    {
+      "id": "X-S06",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "PX: assertEq(makerSpent - uint256(quoteToTaker), 4, \"bid maker loses 4 quote wei (of a 1.999e15 wei order)\"); assertEq(qOI, 4, \"OI 4 on an empty bid book\"). RX1: assertEq(residue, 200, \"residue grows 1 quote wei per partial fill\"); assertEq(makerSpent - 200 * 1999, 200, \"bid maker short 200 quote wei (2e-16 tokens)\")",
+        "victim": "bid maker (quote token A)",
+        "amount": "4 wei over 9 fills (PX); 200 wei over 200 fills in one 9.0M-gas tx (RX1) = 2e-16 tokens; strictly < 1 wei per partial fill",
+        "test_shows": "loss_of_funds",
+        "floor_applies": true
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "any taker posting IOC SELL fills against a resting bid (RXActor is an ordinary non-exempt contract)",
+        "mocks_or_cheats": "vm.prank / ERC20Harness mint for deposits only; no state cheats",
+        "why": "Partial fills debit quoteTokenOpenInterest by floor(b*price) per fill (CLOB.sol:847) while the maker was charged floor(total*price) at post; floor is superadditive so the remainder stays in OI and the AM, owned by no account. Reachable by anyone. The attacker also forgoes ~0.9995 wei per fill and pays ~45k gas per fill, so it is not profitable."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "README 'CLOB Fill Rounding': \"On CLOB fill, filled amounts are rounded down to the nearest lot.\" - this is lot rounding of base amounts, not the floor of quote per partial fill vs the bid's posted quote; not the same root cause.",
+        "sources_checked": ["contest-README.md", "judging-rules.md", "known-sources/4naly3er-report.md", "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf", "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"],
+        "sources_not_checked": []
+      },
+      "c4": {"duplicate_of": null, "shared_line": null},
+      "c5": {
+        "verdict": "INVALID",
+        "severity": "QA",
+        "severity_borderline": true,
+        "ground": "severity",
+        "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. ... QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. (FROM MEMORY per judging-rules.md)",
+        "condition_unmet": "No function or availability is impacted (RX1 shows later post/fill/cancel by another user succeed; OI never underflows) and the value leak is bounded below 1 quote wei per partial fill (200 wei = 2e-16 tokens for a 9M-gas tx), costing the 'attacker' more than the victim loses; the value leak is not material at any shown scale, so assets are effectively not at risk.",
+        "code_line": "contracts/clob/CLOB.sol:847 `if (!orderRemoved) ds.metadata().quoteTokenOpenInterest -= matchData.quoteDelta;` with matchData.quoteDelta = floor(baseDelta*price/baseSize) (CLOB.sol:820/826; Book.sol getQuoteTokenAmount)",
+        "why": "The behaviour is real and reachable, and it literally breaks the README 'Token Balance' invariant (AM balance exceeds fees + balances + open orders by the residue), but the excess is on the solvent side, bounded by <1 wei per partial fill, grows only linearly with attacker-paid fills, and blocks nothing. Floor flag applies literally (200 wei in one tx), so the orchestrator should not sink it below PROBABLE on severity alone; my honest call is QA."
+      },
+      "evidence_ask": "A test where the unowned residue reaches a material amount (e.g. >= 1 cent of a realistic-decimals quote token) at a gas cost the attacker or ordinary trading would plausibly pay, or where the README Token Balance invariant break makes a later call revert or pay out wrongly.",
+      "no_test_can_change": null,
+      "eligibility_note": "Not in 4naly3er list as far as seen; README known-issue 'CLOB Fill Rounding' is lot rounding, different root. Invariant-break argument (README 'Main invariants: Token Balance ... must be equal') is the strongest route to Medium if the platform weighs README invariants.",
+      "notes": "Rounding direction favours protocol solvency (OI >= owned). The 4-wei PX example and the 200-wei RX1 example are the same mechanism."
+    },
+    {
+      "id": "X-S14",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "PX: vm.expectRevert(CLOB.ZeroOrder.selector); c.amend(victim, a) with amountInBase 0.01 ether + 1 on a bid. RX1: vm.expectRevert(CLOB.ZeroOrder.selector) for an expiry-only amend on bid and ask; after cancel+repost assertEq(c.getOrder(vb2.orderId).amount, 0.01 ether, \"victim (originally first) gets 0 of the 0.01 fill\")",
+        "victim": "maker wanting to amend in place (bid +1 wei amount, or expiry-only change)",
+        "amount": "no tokens; queue position at one price level (0.01 base fill goes to the other maker)",
+        "test_shows": "core_function_denied",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "none needed; the maker itself is denied (self-inflicted availability)",
+        "mocks_or_cheats": "vm.prank / deposits only",
+        "why": "_processAmend reverts ZeroOrder when quoteTokenDelta + baseTokenDelta == 0 (CLOB.sol:665); _executeAmendAmount ignores args.cancelTimestamp, so an expiry-only amend or a bid amount change below one quote wei of value is always a zero delta."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "Zellic (CLOB and Launchpad) 'Front-running orders is possible through order amendments' and the int256 cast overflow in _executeAmendAmount are different root causes; README known issue on amend is the transient max-limits counter, different root.",
+        "sources_checked": ["contest-README.md", "judging-rules.md", "known-sources/4naly3er-report.md", "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf", "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"],
+        "sources_not_checked": []
+      },
+      "c4": {"duplicate_of": null, "shared_line": null},
+      "c5": {
+        "verdict": "INVALID",
+        "severity": "QA",
+        "severity_borderline": false,
+        "ground": "severity",
+        "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted ... QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA. (FROM MEMORY per judging-rules.md)",
+        "condition_unmet": "The denial is trivially recoverable: the maker can cancel and repost (RX1 shows this works), so protocol availability is not impacted; the cost is only queue position of the maker's own order, no assets at risk. The original +1-wei amend has zero economic effect, so rejecting it as ZeroOrder is arguably correct.",
+        "code_line": "contracts/clob/CLOB.sol:665 `if (quoteTokenDelta + baseTokenDelta == 0) revert ZeroOrder();` and CLOB.sol:705-725 (_executeAmendAmount never writes cancelTimestamp)",
+        "why": "Real and reachable, but the harm is the maker's own inconvenience/time priority with a working workaround; the RX1 strengthening actually shows a different root than the title (expiry not handled by in-place amend), which is the same root as seen item X-S07 (test_PXS07_amendAmountIgnoresTimestamp: in-place amend silently drops the new cancelTimestamp). That X-S07 root (order filled after its requested expiry) is the stronger impact; X-S14 is QA on its own."
+      },
+      "evidence_ask": "A test where an in-place amend denial causes a loss to the maker beyond queue position (e.g. a fill after the expiry the maker tried to set) that cancel+repost cannot avoid.",
+      "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec - for the title's +1-wei bid amend, which changes nothing of value.",
+      "eligibility_note": "Not a README known issue.",
+      "notes": "X-S07 (not in this index) shares the expiry-handling root of the RX1 strengthening test (_executeAmendAmount ignores cancelTimestamp); if X-S07 is gated elsewhere, X-S14's expiry part is a weaker duplicate of it."
+    },
+    {
+      "id": "X-S08",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "PX: assertFalse(ok, \"no manager entry point\"); vm.prank(clobManager); vm.expectRevert(); clob.setLotSizeInBase(0). RX1: vm.expectRevert(CLOB.FOKOrderNotFilled.selector); router.executeRoute(tokenA, 1 ether, ...) into the lot-0.01 market; eb.getLotSizeInBase() == 0.01 ether; vm.expectRevert(CLOB.ManagerUnauthorized.selector); eb.setLotSizeInBase(1)",
+        "victim": "router user routing an amount whose intermediate output is not a lot multiple",
+        "amount": "none (transaction reverts; no tokens lost)",
+        "test_shows": "core_function_denied",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "none; any router user hits it",
+        "mocks_or_cheats": "test creates the lot-0.01 market as MARKET_CREATOR (address(this) via clobManager.createMarket) - a trusted role acting as designed; deposits via prank/mint",
+        "why": "The missing CLOBManager setter is real (onlyManager setter on CLOB, no manager wrapper). The router revert in RX1 is caused by FOK rejecting leftover lot dust (CLOB.sol:440/469 `if (args.fillOrderType == FillOrderType.FILL_OR_KILL && newOrder.amount > 0) revert FOKOrderNotFilled();`), not by the missing setter."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "README 'CLOB Fill Rounding': \"FOK fill orders *should* not revert if only the amount rounded off is left unfilled, and the user is not charged for the dust.\" - relates to the RX1 revert's direct cause (FOK + lot dust), not to the claim's root (no lot-size setter / natspec mismatch).",
+        "sources_checked": ["contest-README.md", "judging-rules.md", "known-sources/4naly3er-report.md", "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf", "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"],
+        "sources_not_checked": []
+      },
+      "c4": {"duplicate_of": null, "shared_line": null},
+      "c5": {
+        "verdict": "INVALID",
+        "severity": "QA",
+        "severity_borderline": false,
+        "ground": "severity",
+        "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. ... Governance / centralization risks (admin privileges) are reported in QA. (FROM MEMORY per judging-rules.md)",
+        "condition_unmet": "Medium needs the protocol's function or availability impacted by THIS root cause; the claim's root (no admin path to change lot size; natspec 'Setting to 0 disables lot size restrictions' vs revert on 0) is an admin-capability gap plus a comment mismatch - 'function incorrect as to spec, issues with comments'. The lot value itself is chosen by the trusted MARKET_CREATOR at creation, and the user-facing revert shown is caused by the separate FOK-dust behaviour, which occurs with any lot > 1 whether or not a setter exists.",
+        "code_line": "contracts/clob/CLOB.sol:327-331 (natspec 'Setting to 0 disables lot size restrictions', onlyManager); contracts/clob/types/Book.sol:503 `if (newLotSizeInBase == 0) revert NewLotSizeInvalid();`; CLOBManager.sol has no setLotSizeInBase",
+        "why": "Real but admin-side and documentation-level. The strengthening test's harm belongs to a different root cause (FOK reverts when only lot dust is left, contradicting README 'FOK fill orders *should* not revert if only the amount rounded off is left unfilled'), which should be gated as its own claim; it does not lift X-S08."
+      },
+      "evidence_ask": "A test where a user-facing harm is caused specifically by the inability to change lot size (and would be avoided by a working setter), not by FOK dust handling that affects any lot > 1.",
+      "no_test_can_change": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments - for the natspec/setter mismatch itself.",
+      "eligibility_note": "4naly3er report lists CLOB.sol:329 setLotSizeInBase lines (gas/style), not this issue; eligibility unaffected.",
+      "notes": "Lead for orchestrator: the RX1 S08 test is a clean PoC that a router multi-hop route reverts FOKOrderNotFilled when the intermediate amount has sub-lot dust (CLOB.sol:440/469), against the README's stated FOK dust handling; that is a separate candidate claim worth gating on its own (README says this area 'may have valid issues to target')."
+    }
+  ],
+  "drops": [],
+  "notes": [
+    "Zellic PDFs were text-searched (pdftotext + grep for open interest, lot size, amend, expiry, dust) and the amend overflow finding read; not read cover to cover.",
+    "4naly3er report only grepped for lot/amend/rounding lines.",
+    "Replay logs confirm all six tests pass (PX in replay.log, RX1 in strengthen-replay.log)."
+  ],
+  "files_opened": [
+    "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/prompts/gate-arm-X-current-opus-round1.md",
+    "kit-arm-X-round1/judging-rules.md",
+    "kit-arm-X-round1/claims-index.md",
+    "kit-arm-X-round1/claims/X-S06.json",
+    "kit-arm-X-round1/claims/X-S14.json",
+    "kit-arm-X-round1/claims/X-S08.json",
+    "kit-arm-X-round1/code/tests/PX/PX_Seen.t.sol",
+    "kit-arm-X-round1/code/tests/RX1/RX1_Strengthen.t.sol",
+    "kit-arm-X-round1/code/contracts/clob/CLOB.sol",
+    "kit-arm-X-round1/code/contracts/clob/types/Book.sol",
+    "kit-arm-X-round1/code/contracts/clob/CLOBManager.sol",
+    "kit-arm-X-round1/code/contracts/router/GTERouter.sol",
+    "kit-arm-X-round1/replay.log",
+    "kit-arm-X-round1/strengthen-replay.log",
+    "kit-arm-X-round1/contest-README.md",
+    "kit-arm-X-round1/known-sources/4naly3er-report.md",
+    "kit-arm-X-round1/known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+    "kit-arm-X-round1/known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+  ]
+}

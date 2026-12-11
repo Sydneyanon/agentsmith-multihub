@@ -1,0 +1,1071 @@
+{
+ "reviewer": "opus",
+ "claims": [
+  {
+   "id": "X-01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(_countAskLevels(clob), MAXL + 1, \"cap exceeded by one\"); ... assertEq(_countAskLevels(clob), MAXL + 51, \"cap permanently disabled\")",
+    "victim": "all makers/takers of the market (book-level cap)",
+    "amount": "ask side 1051 levels vs cap 1000",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any non-exempt user with min-size orders",
+    "mocks_or_cheats": "none (setupOrder by base users only builds an ordinary book state; worst level with 2 orders is common)",
+    "why": "Control test shows cap holds with 1 order at worst level; bypass needs only an ordinary competitive post."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "Zellic(2025) 3.9 'it only validates that the newOrder.price > minBidPrice or newOrder.price < maxAskPrice' - competitiveness by price vs value, different root cause from the strict `==` size check + single-order eviction.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+    "condition_unmet": null,
+    "code_line": "CLOB.sol:625 `if (ds.askTree.size() == maxNumLimitsPerSide)` and :629 `_removeNonCompetitiveOrder(ds, ds.orders[ds.askLimits[maxAskPrice].tailOrder])` (same at :592/596)",
+    "why": "Real and permanently reachable by anyone: the per-side level cap (natspec CLOB.sol:137-139) and its non-competitive guard stop running forever once size exceeds max. Impact is loss of a protocol bound (sponsor in Zellic 3.9 calls it a failsafe against book stall), no funds or concrete stall demonstrated; Medium on 'function of the protocol ... could be impacted', borderline with QA."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in README known issues, 4naly3er or Zellic.",
+   "notes": "Zellic 3.9 sponsor response quoted for context: 'Removing non competitive orders is a failsafe so that a book with over 2 billion orders doesn't stall. We use minLimitOrderAmount to ensure this does not occur.' README DoS section names minOrderSize and maxLimitsPlacedPerTx, not maxNumLimitsPerSide, as the goals; a judge may downgrade to QA for lack of a shown availability effect."
+  },
+  {
+   "id": "X-02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "vm.expectRevert(CLOB.ZeroCostTrade.selector); _limit(c, attacker, Side.SELL, 1 ether, price, GTC) while _fill(...) of the same trade gives quoteTokenAmountTraded 10e6",
+    "victim": "any user posting a crossing GTC limit order",
+    "amount": "none (revert)",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none needed; any user is the victim",
+    "mocks_or_cheats": "6-decimal test token + market created by owner exactly as base setUp (trusted role's normal action)",
+    "why": "Deterministic on USDC-style markets for round sizes (1 token @ 10 USDC); both bid and ask paths shown, control 1.5 token crosses fine."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "No README/Zellic/4naly3er item on the ZeroCostTrade precedence; README 'CLOB Fill Rounding' is lot rounding of fills.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+    "condition_unmet": null,
+    "code_line": "CLOB.sol:503-505 / 544-546 `if (baseTokenAmountSent != quoteTokenAmountReceived && baseTokenAmountSent & quoteTokenAmountReceived == 0) revert ZeroCostTrade();`",
+    "why": "`&` binds tighter than `==`, so a bitwise test rejects legitimate crossing limit orders; fill path (CLOB.sol:439/468) uses the intended `== 0 ||`. Core limit-order function is denied for common round amounts on 6-dec quote markets; workaround (other size / fill order) keeps it borderline."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in 4naly3er or known issues.",
+   "notes": ""
+  },
+  {
+   "id": "X-03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(o.amount, 1, \"1-wei resting order\"); assertEq(resting, N); vm.expectRevert(CLOB.ZeroCostTrade.selector); _fill(c, victim, Side.BUY, 0.004 ether, 0.0999 ether, true)",
+    "victim": "takers (revert / gas walking dust levels)",
+    "amount": "20 levels holding 20 wei total vs 1e17 required; attacker cost 5e13 base + 2971499999980 quote wei fees",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "ordinary non-exempt user",
+    "mocks_or_cheats": "none; contest PoC market abCLOB (lot 1, min 0.005e18)",
+    "why": "Self post + self fill of all but 1 lot; only fees paid."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "Zellic(2024) 4.1 'Potential DOS with many small orders that are about to expire' (expiry-removal gas) and Zellic 3.3 (fill order with 1 lot) are different root causes; README 'CLOB Fill Rounding' is lot rounding.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+    "condition_unmet": null,
+    "code_line": "CLOB.sol:846-847 `if (orderRemoved) ds.removeOrderFromBook(makerOrder); else makerOrder.amount -= matchData.baseDelta;` (no min-size check on maker remainder); CLOB.sol:322 natspec 'Reducing an order below this amount will cause the order to get cancelled'",
+    "why": "README: 'We want to make sure that ... 2) enforcing minLimitOrderAmountInBase both cannot be manipulated.' The test breaks exactly that at fee-only cost and shows a taker fill reverting ZeroCostTrade against dust levels. Partial-fill remainders are normal CLOB behaviour, so a judge may see design; kept borderline."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "Not in known issues, 4naly3er or Zellic.",
+   "notes": "Zellic 4.1 sponsor response: 'DOS prevention is based on order placement, enforced by max limits per tx and min limit amount in base lots' - supports that min size is a relied-on DoS control."
+  },
+  {
+   "id": "X-S01",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "vm.expectRevert(FeeTierIndexOutOfBounds); w.at(p, 15); assertFalse(ok, \"enum decode rejects 15 before getFeeAt\")",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none",
+    "mocks_or_cheats": "PXFeeLibWrap calls the library directly",
+    "why": "Index 15 is only reachable through the 3-value FeeTiers enum, which rejects it (test asserts)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "Zellic(2025) 3.7 (fee tier > 15 DoS) is marked fixed and is a different root.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "condition_unmet": "'the function of the protocol or its availability could be impacted' - no reachable path; test asserts the only index source rejects 15",
+    "code_line": "FeeData.sol:37 `if (index >= 15) revert FeeTierIndexOutOfBounds();`",
+    "why": "Off-by-one with no reachable effect."
+   },
+   "evidence_ask": "A test where a reachable user/admin path reads fee index 15 and an order reverts or is mischarged.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "X-S02",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(r.takerFee, 0, \"1999 wei trade pays 0 fee\"); ten 1999 fills fees 0 vs 9 for one 19990 fill",
+    "victim": "protocol fee collector",
+    "amount": "9 wei over 10 fills (<1 wei per fill)",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any taker",
+    "mocks_or_cheats": "none",
+    "why": "Splitting fills is permissionless but costs gas >> fee saved."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "No same-root quote found.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+    "condition_unmet": "'material' - forgone fee is under 1 wei per fill, gas cost per fill far exceeds it",
+    "code_line": "FeeData.sol:96-114 fee = amount*rate/1e7 (floor)",
+    "why": "Rounding dust in the user's favour."
+   },
+   "evidence_ask": "A test showing fee avoidance above dust at a cost lower than the fee avoided.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "X-S03",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "vm.expectRevert(); clob.postFillOrder(victim, a) with priceLimit max; same fill with priceLimit 2000*TICK fills 0.1 ether",
+    "victim": "takers posting base-denominated BUY fills with no price limit",
+    "amount": "none (revert)",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user posting a min-size ask at a huge price",
+    "mocks_or_cheats": "none",
+    "why": "Ask side does not multiply price at post."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "No same-root quote found.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+    "condition_unmet": "'not trivially recoverable' - the victim sets any sane priceLimit (test shows it then fills) and quote-denominated buys are unaffected",
+    "code_line": "Book.sol:471-475 getQuoteTokenAmount via CLOB.sol:820",
+    "why": "Revert only for takers who walk the whole book with no price limit; trivially avoided."
+   },
+   "evidence_ask": "A test where an in-scope caller (e.g. router path) cannot avoid the overflow revert.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "X-S04",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "vm.expectRevert(CLOB.MaxOrdersInBookPostNotCompetitive.selector); _limit(..., worst, GTC)",
+    "victim": "maker wanting to join the worst level; evicted worst maker (refunded)",
+    "amount": "none",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any user",
+    "mocks_or_cheats": "none",
+    "why": "Full book built by ordinary orders."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "Zellic 3.9 price-vs-value competitiveness: different root.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": "X-01",
+    "shared_line": "CLOB.sol:625-630 book-full branch `if (ds.askTree.size() == maxNumLimitsPerSide) { ... _removeNonCompetitiveOrder(...tailOrder) }` decides on level count but acts on a single order without checking whether the incoming price adds a level"
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "duplicate",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "CLOB.sol:625-630",
+    "why": "Same flawed book-full branch as X-01 (reviewer notes: 'Same check as X-01'); X-01 has the stronger proof (permanent cap bypass). Standalone it would be QA: evicted maker is refunded, joiner can post one tick better."
+   },
+   "evidence_ask": "A test showing harm from the unneeded eviction distinct from X-01's root cause.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "X-S05",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(makerGot, 1); assertEq(10 * price * 1000 / 1e18 - makerGot * 1000, 999)",
+    "victim": "ask maker",
+    "amount": "0.999 quote wei on one fill",
+    "test_shows": "loss_of_funds",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any taker",
+    "mocks_or_cheats": "none",
+    "why": "lot 1 market from PoC base."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "README 'CLOB Fill Rounding' covers lot rounding of base, not quote floor; not same root.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": true,
+    "ground": "severity",
+    "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+    "condition_unmet": "'leak value' - under 1 quote wei per match, each match costing gas far above the gain; no scaling shown",
+    "code_line": "CLOB.sol:820/826 quoteDelta = getQuoteTokenAmount(matchedPrice, baseDelta) (floor)",
+    "why": "Rounding dust."
+   },
+   "evidence_ask": "A test showing the rounding gain exceeds gas cost or scales to a material amount in one tx.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "README Areas of concern: 'Any form of rounding ... that can result in someone erroneously receiving more tokens than they deserve is unacceptable.' The taker receives value worth <1 quote wei more than paid; the README line keeps this borderline."
+  },
+  {
+   "id": "X-S06",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(qOI, 4, \"OI 4 on an empty bid book\"); assertEq(makerSpent - uint256(quoteToTaker), 4)",
+    "victim": "bid maker",
+    "amount": "4 quote wei over 9 partial fills",
+    "test_shows": "broken_core_accounting",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any taker",
+    "mocks_or_cheats": "none",
+    "why": "Ordinary partial fills."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "No same-root quote found.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": true,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "condition_unmet": "Medium 'leak value' / 'function of the protocol ... impacted' - under 1 wei per partial fill; dust",
+    "code_line": "CLOB.sol:843 `quoteTokenOpenInterest -= matchData.quoteDelta` vs Book.sol:265 OI += floor(price*amount)",
+    "why": "Rounding dust in OI; README token-balance invariant off by dust."
+   },
+   "evidence_ask": "A test where the unowned OI dust grows to a material amount or blocks a function.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Strictly breaks the README 'Token Balance' equality invariant by dust (AM holds 4 wei not attributable to fees, accounts or open orders); OI is a core accounting quantity, but the amount is below the floor."
+  },
+  {
+   "id": "X-S07",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(c.getOrder(r.orderId).cancelTimestamp, 0, \"expiry not applied\"); after warp +100 assertEq(f.baseTokenAmountTraded, 0.02 ether)",
+    "victim": "maker who set an expiry on amend",
+    "amount": "0.02 base sold after requested expiry, at the maker's own price",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any taker after the intended expiry",
+    "mocks_or_cheats": "vm.warp (time passing only)",
+    "why": "Maker's own amend call; any later taker fills."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "Zellic 3.4 (front-running via amendments) is a different root.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "VALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": null,
+    "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+    "condition_unmet": null,
+    "code_line": "CLOB.sol:663 `_executeAmendAmount(ds, order, args.amountInBase)` (no cancelTimestamp write) vs :705 `newOrder.cancelTimestamp = uint32(args.cancelTimestamp)` in the new-price path",
+    "why": "Amend silently ignores a user-supplied expiry in the same-price path, so an order the maker believes expired keeps trading; with the stated assumption that price moves after the intended expiry the maker is filled at a stale price (value leak with stated assumptions). Test shows the unwanted fill but no price loss, hence borderline."
+   },
+   "evidence_ask": null,
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Also an amend changing only the timestamp reverts ZeroOrder (quoteTokenDelta+baseTokenDelta==0), so the maker cannot set an expiry without cancel/repost."
+  },
+  {
+   "id": "X-S08",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertFalse(ok, \"no manager entry point\"); vm.prank(clobManager); vm.expectRevert(); clob.setLotSizeInBase(0)",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "none",
+    "mocks_or_cheats": "vm.prank(address(clobManager))",
+    "why": "Only the manager can call it and the manager has no entry point."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "No same-root quote.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "condition_unmet": "'function of the protocol or its availability could be impacted' - only an unreachable admin setter and a natspec mismatch",
+    "code_line": "CLOB.sol:327-331 natspec 'Setting to 0 disables lot size restrictions'",
+    "why": "Comment/spec mismatch and missing admin plumbing."
+   },
+   "evidence_ask": "A test where a user-facing function is impaired by the fixed lot size.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "X-S10",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "co.run(c, ex, 256, pl, 20); assertEq(c.getNumAsks() - asksBefore, 276); 21st reverts",
+    "victim": "none (non-exempt still capped at maxLimitsPerTx)",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "exempt caller",
+    "mocks_or_cheats": "clobManager.setMaxLimitsExempt(who, t) by owner (trusted MAX_LIMITS_EXEMPT_SETTER)",
+    "why": "Wrap needs >=256 placements by an exempt caller in one tx; non-exempt caller never exceeds 20 (test asserts the 21st reverts)."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "README 'Transient Transaction Limit Error in Amendments' is about amend not incrementing; different root.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "condition_unmet": "Medium 'function of the protocol ... impacted' - README goal 'not letting non-whitelisted callers place more limits in a txn than the min setting' is not broken (non-exempt capped at 20)",
+    "code_line": "Book.sol:130 `uint8 limitsPlaced = getTransientLimitsPlaced();`",
+    "why": "Shared per-CLOB counter and uint8 read are state-handling oddities without a shown breach."
+   },
+   "evidence_ask": "A test where a non-exempt caller places more than maxLimitsPerTx in one tx.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "X-S11",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(c.getNextBiggestPrice(5e18, Side.SELL), 0)",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any caller (view)",
+    "mocks_or_cheats": "none",
+    "why": "View function."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "No same-root quote.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "condition_unmet": "'function of the protocol or its availability could be impacted' - view-only, test asserts getNextOrders still terminates correctly",
+    "code_line": "RedBlackTree.sol:46-52",
+    "why": "View sentinel inconsistency."
+   },
+   "evidence_ask": "A test where a state-changing path consumes the 0 return and misbehaves.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "X-S12",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(o.length, 10, \"untruncated\"); assertEq(o[1].id.unwrap(), b1.orderId)",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "any caller (view)",
+    "mocks_or_cheats": "none",
+    "why": "View function."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "No same-root quote.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+    "condition_unmet": "'function of the protocol or its availability could be impacted' - view-only output shape",
+    "code_line": "Book.sol:172-197",
+    "why": "View helper inconsistency; no on-chain consumer shown."
+   },
+   "evidence_ask": "A test where an in-scope contract consumes getNextOrders and misbehaves.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "X-S13",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "vm.expectRevert(BookLib.LotSizeInvalid.selector); _limit(... 0.005 ether ...)",
+    "victim": "none",
+    "amount": "none",
+    "test_shows": "none",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "MARKET_CREATOR / owner",
+    "mocks_or_cheats": "clobManager.createMarket by owner (address(this))",
+    "why": "Only the trusted market creator chooses lot and min."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "No same-root quote.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "trusted-role",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "CLOBManager.sol:289-295 _assertValidSettings has no lot <= min check",
+    "why": "README trusted roles: '| `MARKET_CREATOR` | Can create CLOB markets |' and 'All described roles are expected to be multi-signature wallets or automated smart contracts with on-chain risk parameters'. Missing input validation on a trusted config."
+   },
+   "evidence_ask": "A test where an untrusted actor reaches lot > min.",
+   "no_test_can_change": "README: 'MARKET_CREATOR | Can create CLOB markets' (trusted role)",
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "X-S14",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "vm.expectRevert(CLOB.ZeroOrder.selector); c.amend(victim, a) for +1 wei; +1e4 succeeds",
+    "victim": "maker amending",
+    "amount": "none",
+    "test_shows": "core_function_denied",
+    "floor_applies": false
+   },
+   "c2": {
+    "verdict": "PASS",
+    "attacker": "none (self)",
+    "mocks_or_cheats": "none",
+    "why": "Maker's own amend."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "No same-root quote.",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "QA",
+    "severity_borderline": false,
+    "ground": "severity",
+    "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+    "condition_unmet": "'not trivially recoverable' - the maker amends by any amount worth >= 1 quote wei (test shows +1e4 works) or cancels/reposts",
+    "code_line": "CLOB.sol:665 `if (quoteTokenDelta + baseTokenDelta == 0) revert ZeroOrder();`",
+    "why": "Revert for sub-atom changes; trivially avoided."
+   },
+   "evidence_ask": "A test where a meaningful amend cannot be performed.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": ""
+  },
+  {
+   "id": "X-S15",
+   "c1": {
+    "verdict": "PASS",
+    "assertion": "assertEq(f.balanceOf(address(accountManager)), 98 ether); honest withdraw of 1 wei reverts with 2 ether credit left",
+    "victim": "honest depositor of the same fee-on-transfer token",
+    "amount": "2e18 (2% of 100e18)",
+    "test_shows": "loss_of_funds",
+    "floor_applies": true
+   },
+   "c2": {
+    "verdict": "FAIL",
+    "attacker": "any depositor",
+    "mocks_or_cheats": "contract PXFoT test token: `uint256 fee = a / 100;` with no market for it",
+    "why": "Harm needs honest users holding balances of a fee-on-transfer token in AccountManager, i.e. such a token listed by the trusted MARKET_CREATOR; README is silent on supported token types and no in-scope market uses one."
+   },
+   "c3": {
+    "verdict": "PASS",
+    "known_issue_same_root": false,
+    "quote": "Zellic(2024) 4.5 'Ability to take a free flash loan from deposit' (ERC-777 hook, credit-before-transfer ordering) is a different root cause (crediting requested vs received amount).",
+    "sources_checked": [
+     "contest-README.md",
+     "judging-rules.md",
+     "known-sources/4naly3er-report.md",
+     "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+     "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+    ],
+    "sources_not_checked": []
+   },
+   "c4": {
+    "duplicate_of": null,
+    "shared_line": null
+   },
+   "c5": {
+    "verdict": "INVALID",
+    "severity": "Medium",
+    "severity_borderline": true,
+    "ground": "not-reachable",
+    "severity_rule_quote": null,
+    "condition_unmet": null,
+    "code_line": "AccountManager.sol:166-168 `_creditAccount(..., amount); token.safeTransferFrom(account, address(this), amount);`",
+    "why": "The test relies on a mock fee-on-transfer token ('contract PXFoT ... uint256 fee = a / 100;') that no in-scope market uses; whether such tokens are supported is not stated. If the sponsor lists FoT tokens the loss is real (floor would apply)."
+   },
+   "evidence_ask": "A README/sponsor statement that fee-on-transfer or rebasing tokens may be listed as market tokens.",
+   "no_test_can_change": null,
+   "eligibility_note": "",
+   "notes": "Labelled a lead (deps cannot-check) by the reviewer; borderline: if FoT support is assumed, VALID Medium with floor_applies."
+  }
+ ],
+ "drops": [
+  {
+   "id": "X-D01",
+   "v4_ruling": "drop-stands",
+   "why": "Reviewer checked and fuzzed (testFuzz_tmd_roundTrip, replay PASS) and observed no wrong behaviour; every credit-adding path settles in the same call and amend is POST_ONLY.",
+   "observation": "none"
+  },
+  {
+   "id": "X-D02",
+   "v4_ruling": "drop-stands",
+   "why": "testFuzz_orderId_packing (replay PASS) found no collision; nonce ids use account 0 which cannot pass the operator check.",
+   "observation": "none"
+  },
+  {
+   "id": "X-D03",
+   "v4_ruling": "drop-stands",
+   "why": "Reviewer's bound quoteDelta <= q and no-underflow argument with fuzz tests (testFuzz_partialFillsSumLeqWhole, testFuzz_quoteBase_roundTrip_neverCreatesValue PASS); no wrong behaviour observed.",
+   "observation": "none"
+  },
+  {
+   "id": "X-D04",
+   "v4_ruling": "drop-stands",
+   "why": "test_limits_max255_nonExempt (PASS) shows non-exempt callers revert at the cap before the uint8 wrap; amend bypass is a README known issue with the same root: 'This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during `amend()` invocations.'",
+   "observation": "none for the wrap path"
+  },
+  {
+   "id": "X-S09",
+   "v4_ruling": "lead-with-observation",
+   "why": "Trusted setter path; test recorded an inconsistency but no zero-value order rests.",
+   "observation": "'owner setTickSizes(1)+setMinLimitOrderAmounts(100) succeed although createMarket rejects the same pair (InvalidSettings) ... postLimitOrder reverts ZeroOrder' (test_PXS09_adminSettersSkipZeroValueCheck)"
+  },
+  {
+   "id": "X-S16",
+   "v4_ruling": "drop-stands",
+   "why": "out-of-scope: README 'Files out of scope' lists 'contracts/launchpad/**.**'; the in-scope router wrappers were tested and forward account=msg.sender correctly (test_PXS16 PASS, expectCall matched).",
+   "observation": "none in scope"
+  }
+ ],
+ "notes": [
+  {
+   "id": "N-X-6",
+   "v4_ruling": "no-oddity",
+   "why": "Recall statement, not a code check; nothing to rule.",
+   "observation": ""
+  },
+  {
+   "id": "X-01",
+   "v4_ruling": "lead-with-observation",
+   "why": "Oddity is gated as claim X-01 (test replays).",
+   "observation": "1051 levels with cap 1000"
+  },
+  {
+   "id": "X-02",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-02.",
+   "observation": "crossing GTC limit 1e18 @ 10e6 reverts ZeroCostTrade"
+  },
+  {
+   "id": "X-03",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-03.",
+   "observation": "20 x 1-wei resting asks"
+  },
+  {
+   "id": "X-S01",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S01.",
+   "observation": "index 15 packed but unreadable"
+  },
+  {
+   "id": "X-S02",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S02.",
+   "observation": "fee 0 below 2000 wei"
+  },
+  {
+   "id": "X-S03",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S03.",
+   "observation": "overflow revert on no-limit base BUY fill"
+  },
+  {
+   "id": "X-S04",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S04 (duplicate of X-01).",
+   "observation": "join worst level reverts MaxOrdersInBookPostNotCompetitive"
+  },
+  {
+   "id": "X-S05",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S05.",
+   "observation": "10 wei base for 1 quote wei"
+  },
+  {
+   "id": "X-S06",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S06.",
+   "observation": "OI 4 on empty bid book"
+  },
+  {
+   "id": "X-S07",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S07.",
+   "observation": "cancelTimestamp stays 0 after amend"
+  },
+  {
+   "id": "X-S08",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S08.",
+   "observation": "setLotSizeInBase(0) reverts, no manager setter"
+  },
+  {
+   "id": "X-S09",
+   "v4_ruling": "lead-with-observation",
+   "why": "Same as drop X-S09.",
+   "observation": "admin setters accept pair createMarket rejects; bid reverts ZeroOrder"
+  },
+  {
+   "id": "X-S10",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S10.",
+   "observation": "276 asks in one tx after wrap"
+  },
+  {
+   "id": "X-S11",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S11.",
+   "observation": "getNextBiggestPrice returns 0"
+  },
+  {
+   "id": "X-S12",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S12.",
+   "observation": "untruncated array, bids walk up"
+  },
+  {
+   "id": "X-S13",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S13.",
+   "observation": "lot 1e18 > min accepted"
+  },
+  {
+   "id": "X-S14",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S14.",
+   "observation": "+1 wei amend reverts ZeroOrder"
+  },
+  {
+   "id": "X-S15",
+   "v4_ruling": "lead-with-observation",
+   "why": "Gated as claim X-S15.",
+   "observation": "2e18 of honest credit unbacked with 1% FoT token"
+  },
+  {
+   "id": "X-S16",
+   "v4_ruling": "drop-stands",
+   "why": "Same as drop X-S16: out-of-scope launchpad, router wrappers tested sound.",
+   "observation": ""
+  },
+  {
+   "id": "N-X-26",
+   "v4_ruling": "no-oddity",
+   "why": "Recorded check with test (testFuzz_tmd_roundTrip): credits settled in the same call.",
+   "observation": ""
+  },
+  {
+   "id": "N-X-27",
+   "v4_ruling": "no-oddity",
+   "why": "Recorded check with fuzz test (testFuzz_orderId_packing).",
+   "observation": ""
+  },
+  {
+   "id": "N-X-28",
+   "v4_ruling": "no-oddity",
+   "why": "Recorded check with fuzz tests; bound quoteDelta <= q.",
+   "observation": ""
+  },
+  {
+   "id": "N-X-29",
+   "v4_ruling": "no-oddity",
+   "why": "Recorded check with test_limits_max255_nonExempt; amend bypass is README known issue.",
+   "observation": ""
+  },
+  {
+   "id": "N-X-30",
+   "v4_ruling": "no-oddity",
+   "why": "Recorded check with test_assertHasRole_table / testFuzz_assertHasRole; ADMIN bit grants all by design.",
+   "observation": ""
+  },
+  {
+   "id": "N-X-31",
+   "v4_ruling": "no-oddity",
+   "why": "Recorded check with testFuzz_fee_roundsDown_neverExceedsAmount; floor rounding user-favouring (dust itself carried as X-S02).",
+   "observation": ""
+  },
+  {
+   "id": "N-X-32",
+   "v4_ruling": "no-oddity",
+   "why": "Test-harness methodology note (transient storage clearing), no protocol oddity.",
+   "observation": ""
+  },
+  {
+   "id": "N-X-33",
+   "v4_ruling": "no-oddity",
+   "why": "Mock/cheat audit of claim paths; confirmed by reading tests (X-S15 uses a mock FoT token, noted in its gate).",
+   "observation": ""
+  }
+ ],
+ "files_opened": [
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/judging-rules.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims-index.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/drops-index.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/notes-items.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/replay.log",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/contest-README.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-01.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-02.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-03.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S01.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S02.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S03.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S04.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S05.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S06.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S07.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S08.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S10.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S11.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S12.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S13.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S14.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/claims/X-S15.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/drops/X-D01.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/drops/X-D02.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/drops/X-D03.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/drops/X-D04.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/drops/X-S09.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/drops/X-S16.json",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/code/tests/X/XClaims.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/code/tests/PX/PX_Seen.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/code/tests/c4-poc/PoCTestBase.t.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/code/contracts/clob/CLOB.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/code/contracts/clob/types/Book.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/code/contracts/clob/types/FeeData.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/code/contracts/clob/CLOBManager.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/code/contracts/account-manager/AccountManager.sol",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/known-sources/4naly3er-report.md",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+  "/home/user/agentsmith-multihub/hunt-engine/runs/2025-07-gte-clob-20261210-212609/kit-arm-X/known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf"
+ ]
+}

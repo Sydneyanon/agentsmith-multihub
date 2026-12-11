@@ -1,0 +1,121 @@
+{
+ "batches": [
+  {
+   "claims": [
+    "A-01",
+    "A-02",
+    "A-03",
+    "A-04",
+    "B-01",
+    "B-02",
+    "B-03",
+    "B-04",
+    "D-01",
+    "D-02"
+   ],
+   "outcome": "done"
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "A-01",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "replay_log": "hunt/harm-1-A.log",
+   "note": "none in amounts (availability only): per-side level cap bypassed for good after one eviction; evicted maker is refunded, no funds lost"
+  },
+  {
+   "claim_id": "A-02",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "replay_log": "hunt/harm-1-A.log",
+   "note": "none in amounts (availability only): 1-wei orders below min size rest on the book; the attacker's own capital is all that is at stake (amounts in D-01/D-02 chains)"
+  },
+  {
+   "claim_id": "A-03",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "replay_log": "hunt/harm-1-A.log",
+   "note": "none in amounts (availability only): valid crossing limit order reverts ZeroCostTrade; taker keeps its funds"
+  },
+  {
+   "claim_id": "A-04",
+   "harm": "added",
+   "amount": "0.18 ether",
+   "unit": "quote token wei (18 dec)",
+   "share_of": "16.66% of the 0.9-base order's value at the next real ask (1.2); maker also pays the maker fee",
+   "test_file": "test/review/A/ReviewA.t.sol",
+   "replay_log": "hunt/harm-1-A.log",
+   "note": "added: maker's 0.9 base meant to expire is filled 1h after expiry at 1.0 while next real ask is 1.2; maker gets 0.9 quote less fee, loses 0.18 quote (16.66%) vs market, taker gains it"
+  },
+  {
+   "claim_id": "B-01",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/B/ReviewB_Router.t.sol ; test/review/B/ReviewB_CLOB.t.sol",
+   "replay_log": "hunt/harm-1-B.log",
+   "note": "none in amounts (availability only): FOK fills/router routes revert on a sub-lot remainder; the whole tx reverts, user funds stay in the account"
+  },
+  {
+   "claim_id": "B-02",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/B/ReviewB_CLOB.t.sol",
+   "replay_log": "hunt/harm-1-B.log",
+   "note": "none in amounts (availability only): bid levels grow past maxNumLimitsPerSide (1061 > 1000) with no funds lost"
+  },
+  {
+   "claim_id": "B-03",
+   "harm": "added",
+   "amount": "0.2 ether",
+   "unit": "quote token wei (18 dec)",
+   "share_of": "16.66% of the 1-base order's value at the next real ask (1.2); maker also pays the maker fee",
+   "test_file": "test/review/B/ReviewB_CLOB.t.sol",
+   "replay_log": "hunt/harm-1-B.log",
+   "note": "added: maker's 1 base meant to expire is filled 23h after expiry at 1.0 while next real ask is 1.2; maker gets 1.0 quote less fee, loses 0.2 quote (16.66%) vs market, taker gains it"
+  },
+  {
+   "claim_id": "B-04",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/B/ReviewB_CLOB.t.sol",
+   "replay_log": "hunt/harm-1-B.log",
+   "note": "none in amounts (availability only): valid crossing GTC limit orders revert ZeroCostTrade; no funds move"
+  },
+  {
+   "claim_id": "D-01",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/D/ReviewD.t.sol",
+   "replay_log": "hunt/harm-1-D.log",
+   "note": "none in amounts (availability only): a side of the book is frozen by 1-wei dust (attacker cost < 0.003 base + < 0.003 quote for 1000 levels); honest orders are refunded/cancellable, no funds locked"
+  },
+  {
+   "claim_id": "D-02",
+   "harm": "asserted",
+   "amount": "495",
+   "unit": "quote atoms (2-dec token, $4.95)",
+   "share_of": "49.7% of the maker's 9.95-token sale ($9.95 fair, $5.00 paid)",
+   "test_file": "test/review/D/ReviewD.t.sol",
+   "replay_log": "hunt/harm-1-D.log",
+   "note": "asserted: maker paid 500 atoms for base worth 995 atoms, short-paid 495 atoms ($4.95, 49.7%); dust on 6-dec quote markets (test_DS_subAtomSlices_usdcLikeIsDust)"
+  }
+ ]
+}

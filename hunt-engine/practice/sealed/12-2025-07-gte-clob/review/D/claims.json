@@ -1,0 +1,67 @@
+[
+ {
+  "id": "D-01",
+  "title": "A below-minimum dust remainder (1 wei) that is worth 0 quote atoms freezes a whole side of the book: every order that trades only against it reverts ZeroCostTrade / PostOnlyOrderWouldFill, and repeated it replaces the entire ask side with dust",
+  "contract": "CLOB.sol / types/Book.sol",
+  "functions": [
+   "CLOB.postLimitOrder",
+   "CLOB.postFillOrder",
+   "CLOB._matchIncomingOrder",
+   "CLOB._processFillBidOrder",
+   "CLOB._processFillAskOrder",
+   "CLOB._processLimitBidOrder",
+   "CLOB._executeBidLimitOrder",
+   "CLOB._executeAskLimitOrder",
+   "BookLib.getQuoteTokenAmount"
+  ],
+  "severity": "Medium",
+  "condition": "Any ordinary account. A resting order is reduced to a remainder whose base amount is worth 0 quote atoms at its price (base*price/baseSize floors to 0; a 1-wei remainder always qualifies). The attacker creates this with a post-only min-size order at a fresh best price plus a self IOC fill of min-1 (link F-02/F-25), or an ordinary taker leaves 1 wei of an honest maker's order. Repeated across the 1000-level cap it uses the eviction behaviour (F-01/F-38) to drop every honest level.",
+  "root_cause": "The matching dust (worth 0 quote) stays on the book as the best price. getQuoteTokenAmount floors to 0 (Book.sol:476), so any incoming order matching only it computes quote=0; the fill path reverts `totalQuote==0 || totalBase==0` (CLOB.sol:439/468) and the limit path reverts `base != quote && base & quote == 0` (CLOB.sol:503/544). Post-only orders at/through the dust price revert PostOnlyOrderWouldFill (CLOB.sol:578/611) because the dust sits at best. minLimitOrderAmountInBase is never enforced on a post-match remainder (CLOB.sol:847), so the dust is allowed to rest.",
+  "chain": "F-02/F-25: a resting order is cut to a 1-wei remainder (self-fill or ordinary taker). -> F-15/F-39: getQuoteTokenAmount floors that remainder to 0 quote atoms. -> F-03/F-08: any order trading only against it has quote==0 and reverts ZeroCostTrade, and post-only orders at/through its price revert PostOnlyOrderWouldFill; nobody can trade at or past the dust price until independent real liquidity appears and is swept. -> F-01/F-38 (repeat): doing this on each fresh best level fills all 1000 level slots with dust and evicts every honest order, bricking the side.",
+  "links": [
+   "F-02",
+   "F-25",
+   "F-15",
+   "F-39",
+   "F-03",
+   "F-08",
+   "F-01",
+   "F-38"
+  ],
+  "promise_id": "README DoS: order flooding/min-order-size must not be manipulable; core function: crossing/market orders must execute; areas of concern: rounding must not have unintended consequences",
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D01_dustRemainderFreezesPriceLevel ; test_D01b_takerLeavesOneWeiOfVictimBid_sellersFrozen ; test_D01c_dustLevelsReplaceWholeAskSide",
+  "property_sketch": "If a side of the book holds any open interest at acceptable prices, a market/fill order and a crossing limit order for a reachable amount must not revert with ZeroCostTrade; a post-only order must only be refused when it would actually fill nonzero value.",
+  "eligibility_note": "Builds on proven lows A-02/A-03/B-01/B-04 (single-mechanism claims) and on the fill-rounding known-issue note, but the END impact here is a new chained DoS: a <1-cent cost freezes an entire side and, repeated, evicts all honest liquidity. Zellic CLOB 4.1 (many expiring orders DoS) is a different root cause (gas, not the zero-quote revert). Not in README known issues, 4naly3er or either Zellic report in my reading.",
+  "harm": "none in amounts (availability only): a side of the book is frozen by 1-wei dust (attacker cost < 0.003 base + < 0.003 quote for 1000 levels); honest orders are refunded/cancellable, no funds locked"
+ },
+ {
+  "id": "D-02",
+  "title": "No minimum size / per-tx limit on fill orders lets a taker buy at ~half price by slicing each match to just under 2 quote atoms (pays 1): on a low-decimals quote token the maker is short-paid ~50% of the trade",
+  "contract": "CLOB.sol / types/Book.sol / AccountManager.sol",
+  "functions": [
+   "CLOB.postFillOrder",
+   "CLOB._processFillBidOrder",
+   "CLOB._matchIncomingOrder",
+   "BookLib.getQuoteTokenAmount",
+   "AccountManager.settleIncomingOrder"
+  ],
+  "severity": "Medium",
+  "condition": "A market whose quote token has few decimals (so one atom has real value, e.g. a 2-decimals USD stablecoin). Any taker with an account; fill orders have no minimum size (F-02 scope) and no per-tx cap, so the taker sends many small IOC buys whose per-match base is worth just under 2 quote atoms (e.g. 1.99), each paying floor = 1 atom.",
+  "root_cause": "matchData.quoteDelta = getQuoteTokenAmount(price, baseDelta) = baseDelta*price/baseSize, floored (Book.sol:476; CLOB.sol:820). The taker is debited this floored quote (AccountManager.settleIncomingOrder BUY path, :242) and the maker credited it (:282); there is no minimum notional per match, and fill orders bypass lot/min checks. Repeated, the floor loss is ~0.5 atom per slice, which is ~50% of value when the slice is ~2 atoms.",
+  "chain": "F-15/F-39: per-match quote is floored in the taker's favour (1 wei each in the contest base = dust). -> repeat/no-min-on-fills (F-02): the taker chooses the match size so the floor loss is ~half of each slice. -> low-decimals quote token: one atom is real money (here $0.01), so the aggregate under-payment is material (~50% discount, maker short-paid ~$4.95 of a $9.95 sale).",
+  "links": [
+   "F-15",
+   "F-39",
+   "F-02",
+   "F-16",
+   "F-33"
+  ],
+  "promise_id": "Areas of concern: 'any form of rounding ... that can result in someone erroneously receiving more tokens than they deserve is unacceptable. Neither party ... should end up with more tokens than either had available to match.'",
+  "test_file": "test/review/D/ReviewD.t.sol",
+  "test_name": "test_D02_subAtomSlicesBuyAtHalfPrice (control/dust variant: test_DS_subAtomSlices_usdcLikeIsDust)",
+  "property_sketch": "For a filled taker BUY, sum of quote paid across all matches >= floor(totalBase*price/baseSize) - (number of price levels crossed); a taker must not obtain base worth N quote atoms for materially less than N atoms by splitting the order.",
+  "eligibility_note": "A-S07/A-D01/F-39 saw single-wei rounding and dropped it as 'dust / no material gain', and the per-fill floor is noted in README fill-rounding. The new facts here: fill orders have NO minimum and NO per-tx cap, and on a low-decimals quote token the atom is valuable, so the dropped dust becomes a ~50% systematic under-payment of makers, which the areas-of-concern invariant forbids. Materiality depends on the deployed quote token's decimals (whether GTE lists 2-4 decimals quote tokens is the missing fact; see deps.json/notes). Severity Medium pending that.",
+  "harm": "asserted: maker paid 500 atoms for base worth 995 atoms, short-paid 495 atoms ($4.95, 49.7%); dust on 6-dec quote markets (test_DS_subAtomSlices_usdcLikeIsDust)"
+ }
+]

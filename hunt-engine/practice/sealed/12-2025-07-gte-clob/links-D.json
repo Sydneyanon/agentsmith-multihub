@@ -1,0 +1,445 @@
+{
+ "by": "D",
+ "per_fact": {
+  "F-01": {
+   "next": "Keep adding price levels past the per-side cap once one eviction occurs.",
+   "combines_with": "F-38/F-06 (same bypass); D-01c (fill the extra slots with dust).",
+   "last_in_line": "Honest makers whose far orders are evicted when the attacker exceeds the cap; last legitimate order loses its slot.",
+   "repeat": "Unbounded levels on a side; combined with D-01 the whole side becomes dust (test_D01c)."
+  },
+  "F-02": {
+   "next": "Leave a resting order of any size, incl. a 1-wei remainder below the minimum, on the book.",
+   "combines_with": "F-15/F-39 (the remainder is worth 0 quote); F-26 (amend it back up keeping priority).",
+   "last_in_line": "Any taker who tries to trade through the dust price: reverts (D-01). Or the honest maker left at 1 wei.",
+   "repeat": "Many dust levels -> whole side frozen/evicted (D-01c); dust placeholders squat best prices (D-S03)."
+  },
+  "F-03": {
+   "next": "Reject a valid crossing limit order whenever matched base & quote share no set bit.",
+   "combines_with": "F-02/F-15 (a 0-quote dust match guarantees base&quote==0); F-08 (same bug).",
+   "last_in_line": "The taker whose crossing order reverts; combined with dust, every bidder/seller at the frozen side.",
+   "repeat": "Attacker shapes dust so all crossing orders revert -> D-01 freeze."
+  },
+  "F-04": {
+   "next": "Keep an order fillable past the expiry the maker set via a same-price amend.",
+   "combines_with": "ordinary event: market moves past the intended expiry; any taker.",
+   "last_in_line": "The maker, filled at a stale price after they thought the order died (A-04/B-03 claim).",
+   "repeat": "Each amend that sets an expiry on a same-price order silently drops it."
+  },
+  "F-05": {
+   "next": "Make every router route with a CLOB SELL hop after a BUY/UniV2 hop revert on lot>1 markets.",
+   "combines_with": "ordinary event: any market configured with lotSizeInBase>1; UniV2 arbitrary output.",
+   "last_in_line": "The router user whose multi-hop trade reverts (B-01 claim).",
+   "repeat": "All such routes unusable for that market."
+  },
+  "F-06": {
+   "next": "Exceed the per-side level cap by evicting a multi-order worst level's tail.",
+   "combines_with": "F-01 (same); D-01c.",
+   "last_in_line": "Honest makers evicted past the cap.",
+   "repeat": "Cap gone for good; dust fill (D-01c)."
+  },
+  "F-07": {
+   "next": "Keep an amended order trading after its requested expiry.",
+   "combines_with": "market move + taker (A-04/B-03).",
+   "last_in_line": "The maker filled post-expiry.",
+   "repeat": "Each same-price amend."
+  },
+  "F-08": {
+   "next": "Revert a valid crossing GTC order when base&quote disjoint.",
+   "combines_with": "F-03 (same); F-02/F-15 dust.",
+   "last_in_line": "The crossing taker; frozen-side participants (D-01).",
+   "repeat": "D-01 freeze."
+  },
+  "F-09": {
+   "next": "Nothing new (view-only, off-chain).",
+   "combines_with": "none",
+   "last_in_line": "Off-chain consumer reads a short bid list.",
+   "repeat": "Harmless."
+  },
+  "F-10": {
+   "next": "Nothing (index 15 unreachable).",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "Harmless."
+  },
+  "F-11": {
+   "next": "Leave 1 wei of protocol-favourable quote dust in AccountManager per fill.",
+   "combines_with": "F-32/F-47 (same floor); D-06 sound check.",
+   "last_in_line": "The last withdrawer is still paid (surplus, D-S06).",
+   "repeat": "Surplus grows slowly; never a shortfall."
+  },
+  "F-12": {
+   "next": "Refuse a non-exempt caller after exempt callers in a batched tx.",
+   "combines_with": "none (restrictive only).",
+   "last_in_line": "The later caller in a shared-tx; stricter not looser.",
+   "repeat": "Only stricter."
+  },
+  "F-13": {
+   "next": "Give a non-exempt caller a fresh allowance after a uint8 wrap.",
+   "combines_with": "needs a whitelisted account to place 256 limits in the attacker's tx.",
+   "last_in_line": "The attacker who exceeds the per-tx cap after the wrap.",
+   "repeat": "Needs trusted help; low."
+  },
+  "F-14": {
+   "next": "Nothing (no caller for setLotSizeInBase).",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "Dead code."
+  },
+  "F-15": {
+   "next": "Pay 0 quote for a sub-atom base match (taker favour).",
+   "combines_with": "F-02 (1-wei remainder is always 0 quote); F-39; D-02 (low-decimals quote).",
+   "last_in_line": "The maker short-paid; combined with D-01 the dust blocks everyone.",
+   "repeat": "D-02: ~50% maker under-payment by slicing; D-01: 0-quote dust freezes a side."
+  },
+  "F-16": {
+   "next": "Pay 0 taker/maker fee on a tiny fill.",
+   "combines_with": "D-02/D-S06 (low-decimals quote makes atoms valuable).",
+   "last_in_line": "Protocol loses fee revenue.",
+   "repeat": "Splitting avoids fees entirely on low-decimals markets (D-S06)."
+  },
+  "F-17": {
+   "next": "Reuse a cached exemption within the tx.",
+   "combines_with": "none (admin action, stale only within tx).",
+   "last_in_line": "n/a",
+   "repeat": "Within one tx only."
+  },
+  "F-18": {
+   "next": "Share the router's exemption across users.",
+   "combines_with": "needs owner to whitelist the router (documented intentional).",
+   "last_in_line": "Users via router; harmless unless router whitelisted.",
+   "repeat": "Config-dependent."
+  },
+  "F-19": {
+   "next": "Revert a max-priceLimit base buy on an extreme ask instead of filling below it.",
+   "combines_with": "D-S05 (reproduced); F-35.",
+   "last_in_line": "The buyer whose market order Panics.",
+   "repeat": "Griefs base-denominated max-limit buys; extreme ask is first evicted."
+  },
+  "F-20": {
+   "next": "ADMIN bit grants all roles incl. withdraw (opt-in).",
+   "combines_with": "none (account opt-in, intended).",
+   "last_in_line": "The account that approved an ADMIN operator.",
+   "repeat": "Intended."
+  },
+  "F-21": {
+   "next": "Emit events on no-op approvals.",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "Informational."
+  },
+  "F-22": {
+   "next": "Return 0 not MAX/MIN past the tree bound (views).",
+   "combines_with": "none",
+   "last_in_line": "Off-chain callers handle 0.",
+   "repeat": "Harmless."
+  },
+  "F-23": {
+   "next": "Revert a whole cancel batch on a foreign id.",
+   "combines_with": "none (caller's own ids).",
+   "last_in_line": "The caller who mixed ids.",
+   "repeat": "Informational."
+  },
+  "F-24": {
+   "next": "Toolchain: transient storage cleared between top-level calls.",
+   "combines_with": "harness fact; use a helper contract (SlicerD/BatchD).",
+   "last_in_line": "Harness writer.",
+   "repeat": "Tests must batch in one call."
+  },
+  "F-25": {
+   "next": "Leave a resting order below min after a partial fill.",
+   "combines_with": "F-02/F-15 -> D-01; F-26 priority.",
+   "last_in_line": "Taker through the dust price frozen (D-01).",
+   "repeat": "D-01 freeze / dust squatting."
+  },
+  "F-26": {
+   "next": "Amend a dust order back to full size keeping its queue head position.",
+   "combines_with": "F-02/F-25 (dust placeholder); D-S03.",
+   "last_in_line": "A maker who rested at that price loses priority to the just-enlarged order.",
+   "repeat": "Squat best-of-queue cheaply (D-S03)."
+  },
+  "F-27": {
+   "next": "Only stricter per-tx counting (shared, not per-caller).",
+   "combines_with": "none",
+   "last_in_line": "Later caller refused.",
+   "repeat": "Only stricter."
+  },
+  "F-28": {
+   "next": "View-only wrong direction.",
+   "combines_with": "none",
+   "last_in_line": "Off-chain.",
+   "repeat": "Harmless."
+  },
+  "F-29": {
+   "next": "Trap ETH / no-op unknown selectors in router.",
+   "combines_with": "none (user mistake).",
+   "last_in_line": "User who sends ETH to the router.",
+   "repeat": "No protocol funds."
+  },
+  "F-30": {
+   "next": "Nothing (dead setter).",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "Dead."
+  },
+  "F-31": {
+   "next": "Over-credit FoT / flash hook tokens.",
+   "combines_with": "known Zellic 4.5; unsupported tokens; D-D03.",
+   "last_in_line": "Depositor/protocol if such a token were listed.",
+   "repeat": "Known/acknowledged."
+  },
+  "F-32": {
+   "next": "Protocol-favourable quote dust in AM.",
+   "combines_with": "F-11/F-47; D-S06 sound.",
+   "last_in_line": "Last withdrawer still paid (surplus).",
+   "repeat": "Surplus only."
+  },
+  "F-33": {
+   "next": "0 fee on tiny fills.",
+   "combines_with": "F-16; D-S06.",
+   "last_in_line": "Protocol fee revenue.",
+   "repeat": "Fee avoidance on low-decimals markets."
+  },
+  "F-34": {
+   "next": "Unreachable index.",
+   "combines_with": "none",
+   "last_in_line": "n/a",
+   "repeat": "Harmless."
+  },
+  "F-35": {
+   "next": "Overflow revert on an astronomically-priced ask.",
+   "combines_with": "F-19; D-S05.",
+   "last_in_line": "The buyer reaching it.",
+   "repeat": "Griefs max-limit base buys."
+  },
+  "F-36": {
+   "next": "Front-run the permit to grief a deposit.",
+   "combines_with": "standard permit griefing; retryable.",
+   "last_in_line": "The depositor retries with plain deposit.",
+   "repeat": "Annoyance only."
+  },
+  "F-37": {
+   "next": "0% fee on a mis-set tier.",
+   "combines_with": "admin misconfig (trusted).",
+   "last_in_line": "Protocol.",
+   "repeat": "Config."
+  },
+  "F-38": {
+   "next": "Evict a far order with a min-size order (price-only compare).",
+   "combines_with": "F-01/F-06; D-01c (dust evicts honest asks).",
+   "last_in_line": "Honest makers of evicted orders.",
+   "repeat": "D-01c: all honest liquidity evicted by dust."
+  },
+  "F-39": {
+   "next": "Taker gets base for ~0 quote via sub-unit matches.",
+   "combines_with": "F-15/F-02; D-02.",
+   "last_in_line": "Maker short-paid.",
+   "repeat": "D-02 ~50% under-payment on low-decimals quote."
+  },
+  "F-40": {
+   "next": "Nothing (fee only on matching side).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-41": {
+   "next": "Nothing (amend forces POST_ONLY).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-42": {
+   "next": "Nothing (OI cannot underflow).",
+   "combines_with": "none (sound); D-S06 confirms surplus.",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-43": {
+   "next": "Nothing (id prefixes disjoint).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-44": {
+   "next": "Nothing (counter global per market).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-45": {
+   "next": "Nothing (post-only amend never matches).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-46": {
+   "next": "Nothing (fee only on matching side).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-47": {
+   "next": "Nothing (AM stays solvent).",
+   "combines_with": "F-11/F-32; D-S06.",
+   "last_in_line": "Last withdrawer paid (surplus 13 wei).",
+   "repeat": "Surplus only."
+  },
+  "F-48": {
+   "next": "Nothing (id guard).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-49": {
+   "next": "Nothing (hops act on own balance only).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-50": {
+   "next": "Router depositFromRouter arbitrary from.",
+   "combines_with": "none (sound, D-D02): onlyGTERouter + msg.sender forwarded.",
+   "last_in_line": "n/a",
+   "repeat": "False positive."
+  },
+  "F-51": {
+   "next": "deposit arbitrary from.",
+   "combines_with": "none (sound, D-D02): operator-checked account.",
+   "last_in_line": "n/a",
+   "repeat": "False positive."
+  },
+  "F-52": {
+   "next": "Divide-before-multiply is intentional lot flooring.",
+   "combines_with": "F-15 (that floor is the D-02/D-01 root).",
+   "last_in_line": "Maker via floored quote.",
+   "repeat": "D-02/D-01 via the floor."
+  },
+  "F-53": {
+   "next": "Same as F-52.",
+   "combines_with": "F-52.",
+   "last_in_line": "Same.",
+   "repeat": "Same."
+  },
+  "F-54": {
+   "next": "Strict equality is an address(0) guard.",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-55": {
+   "next": "Uninitialized-local is zeroed refund var set before use.",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-56": {
+   "next": "settleParams struct populated before use.",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-57": {
+   "next": "Same as F-55.",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-58": {
+   "next": "createMarket config struct populated.",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-59": {
+   "next": "amend newOrder struct populated.",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-60": {
+   "next": "write-after-write bestAskPrice reassigned in loop (intended).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-61": {
+   "next": "Same for bestBidPrice.",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Sound."
+  },
+  "F-62": {
+   "next": "CLOBManager setter reentrancy (own CLOBs only).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "No external untrusted call."
+  },
+  "F-63": {
+   "next": "setTickSizes reentrancy.",
+   "combines_with": "none (sound); D-S04 uses it benignly.",
+   "last_in_line": "n/a",
+   "repeat": "Own CLOBs."
+  },
+  "F-64": {
+   "next": "setMinLimitOrderAmounts reentrancy.",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Own CLOBs."
+  },
+  "F-65": {
+   "next": "executeRoute reentrancy guarded (nonReentrant).",
+   "combines_with": "none (sound).",
+   "last_in_line": "n/a",
+   "repeat": "Guarded."
+  },
+  "F-66": {
+   "next": "deposit exercised (funding in all D tests).",
+   "combines_with": "none; access control holds.",
+   "last_in_line": "Depositor credited.",
+   "repeat": "Fine."
+  },
+  "F-67": {
+   "next": "depositFromRouter exercised (B base).",
+   "combines_with": "none (sound D-D02).",
+   "last_in_line": "Router user.",
+   "repeat": "Fine."
+  },
+  "F-68": {
+   "next": "withdraw exercised (D-S06).",
+   "combines_with": "F-11/F-47 dust.",
+   "last_in_line": "Last withdrawer paid in full (surplus).",
+   "repeat": "Surplus only."
+  },
+  "F-69": {
+   "next": "withdrawToRouter exercised (router routes).",
+   "combines_with": "F-05/B-01.",
+   "last_in_line": "Router user.",
+   "repeat": "Fine except B-01 FOK route."
+  },
+  "F-70": {
+   "next": "collectFees exercised (D-S06).",
+   "combines_with": "F-16/F-33 fee floors.",
+   "last_in_line": "Fee collector; AM solvent after.",
+   "repeat": "Fine."
+  },
+  "F-71": {
+   "next": "spotDepositPermit2 exercised (F-36 griefing seen).",
+   "combines_with": "F-36.",
+   "last_in_line": "Depositor retries on front-run.",
+   "repeat": "Annoyance."
+  }
+ },
+ "unproven_chains": [
+  {
+   "chain": "D-02 to High: sub-atom slicing on a production low-decimals quote token drains makers of ~50% on every routed/UI trade",
+   "failed_link": "Could not prove a low-decimals quote token is actually listed by GTE (no repo/deps-docs fact on quote-token decimals). Proven on a synthetic 2-decimals market; the real-world severity (High vs the Medium claimed) depends on that unavailable fact. See deps.json createMarket/decimals 'cannot check'."
+  },
+  {
+   "chain": "F-13 uint8 counter wrap -> non-exempt caller bypasses maxLimitsPerTx -> order flooding DoS",
+   "failed_link": "Requires a whitelisted (trusted) account to place 256 limits inside the attacker's transaction; a non-exempt account alone cannot reach 255 (F-24 toolchain + the trust requirement). No ordinary-user path, so not claimable."
+  },
+  {
+   "chain": "D-S05 extreme-ask Panic -> router/market-order DoS of real depth",
+   "failed_link": "The router sends quote-denominated buys with max priceLimit, which break the match loop cleanly instead of Panicking; only a naive base-denominated max-priceLimit buy Panics, and the extreme ask is the first evicted when the book fills, so no durable protocol-level DoS proven. Kept as seen-low D-S05."
+  }
+ ]
+}

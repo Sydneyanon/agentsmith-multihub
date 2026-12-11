@@ -1,0 +1,282 @@
+{
+  "reviewer": "fable",
+  "round": 1,
+  "claims": [
+    {
+      "id": "A-01",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "ReviewA.t.sol: assertEq(_countAskLevels(), maxLevels + 1, \"levels now exceed cap\"); assertEq(_countAskLevels(), maxLevels + n, \"cap permanently bypassed\"); assertEq(clob.getNumAsks(), numAsksBefore + (n - 1), \"no order was evicted\"). A01b: assertEq(clob.getLimit(worst, Side.SELL).numOrders, 0, \"worst order evicted for nothing\"). StrengthenM1: assertEq(clob.getOrder(vId).owner, address(0)); assertEq(accountManager.getAccountBalance(victim, address(baseToken)), amt, \"victim refunded base\"); assertEq(victimQuoteAttack, 0, \"victim gets no fill\").",
+        "victim": "maker resting at the worst price level (evicted, fully refunded); the protocol's per-side level cap",
+        "amount": "0 tokens lost (victim refunded 0.005 base in full); missed fill worth 10496350150000000 quote wei in the control; level count 1006 vs cap 1000",
+        "test_shows": "none",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "any non-exempt account placing ordinary GTC limit orders through postLimitOrder",
+        "mocks_or_cheats": "none beyond ERC20 harness tokens, vm.prank and vm.snapshotState for the control; book filled to 1000 levels by an ordinary user",
+        "why": "CLOB.sol:592/625 compare tree size with `==`; :596/:629 evict only the tail order of the worst level; Book.sol _updateLimitRemoveOrder keeps the tree node when numOrders > 1; _updateBookPostOrder then inserts the new price, so size becomes max+1 and the `==` test is false afterwards. The same check runs before knowing whether the incoming price is already a level. All reachable by a plain user."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "Zellic (CLOB and Launchpad) 3.9, acknowledged: \"However, it only validates that the newOrder.price > minBidPrice or newOrder.price < maxAskPrice respectfully ... competitive potential of an order should be calculated by volume * price.\" This is about which order may evict (value vs price), not the `size() == max` comparison or the eviction without a new level. Not the same root cause.",
+        "sources_checked": ["contest-README.md", "judging-rules.md", "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf", "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf", "known-sources/4naly3er-report.md"],
+        "sources_not_checked": []
+      },
+      "c4": {"duplicate_of": null, "shared_line": null},
+      "c5": {
+        "verdict": "INVALID",
+        "severity": "QA",
+        "severity_borderline": true,
+        "ground": "severity",
+        "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. / QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments.",
+        "condition_unmet": "\"the function of the protocol or its availability could be impacted, or leak value\": neither test shows any user call reverting, slowing or costing more because the tree holds more than maxNumLimitsPerSide levels (the claim file itself says \"No gas/revert harm from >max levels was attempted\"), and the evicted maker is refunded in full. The missed fill of the evicted maker is the same outcome an attacker already gets from the acknowledged eviction rule by posting one tick better than the worst level (Zellic 3.9), so the `==` defect adds a spec deviation (cap not held, eviction when no slot is needed) but no shown impact on function, availability or value.",
+        "code_line": "contracts/clob/CLOB.sol:592 `if (ds.bidTree.size() == maxNumLimitsPerSide) {` and :625 `if (ds.askTree.size() == maxNumLimitsPerSide) {`",
+        "why": "The bug is real and reachable: the documented cap (\"Maximum number of unique price levels (limits) allowed per side of the order book\", CLOB.sol:137) stops being enforced after one eviction from a multi-order worst level. But what is asserted is a wrong level count and an eviction with a full refund. That is 'function incorrect as to spec'. Borderline, because the cap is the sponsor's stated failsafe against a stalled book; a shown stall, revert or gas blow-up beyond the cap would lift it to Medium."
+      },
+      "evidence_ask": "A test where, with the ask tree above maxNumLimitsPerSide, a victim's post, fill, amend or cancel reverts or its gas grows with the extra levels past a block limit, or where the no-slot-needed eviction costs the evicted maker tokens that a one-tick-better eviction would not.",
+      "no_test_can_change": null,
+      "eligibility_note": "Not in the README known-issues section. Zellic 3.9 (acknowledged) touches the same function and the same symptom (far orders evicted cheaply); a contest judge may read the sponsor's reply (\"Removing non competitive orders is a failsafe so that a book with over 2 billion orders doesn't stall\") as accepting eviction behaviour in general. 4naly3er: no entry on this comparison seen (searched by keyword only).",
+      "notes": "Tests extend CLOBTestBase (test/clob/utils), not the c4-poc PoCTestBase; README asks PoCs to use the provided suite and `--match-test submissionValidity`. Format matter only. The control sweep of 1000 levels costs 66,711,021 gas, so the 'lost fill' control is itself not a single-block transaction."
+    },
+    {
+      "id": "A-S04",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "ProverP1.t.sol: vm.expectRevert(BookLib.LimitsPlacedExceedsMax.selector); b.run(ex, 2, nonEx, 1). StrengthenM1: assertFalse(ok[1], \"honest user's single limit refused because of the MM's op\"); assertEq(denied, 3, \"honest user denied in 3/3 bundles\"); control assertTrue(ok[0], \"control: user's op succeeds when not sharing the tx\").",
+        "victim": "a non-exempt account whose postLimitOrder runs later in the same transaction as other callers' placements",
+        "amount": "0 tokens; 1 placement refused per shared transaction",
+        "test_shows": "core_function_denied",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "any account whose placements precede the victim's inside one transaction (exempt maker or a non-exempt account placing maxLimitsPerTx orders)",
+        "mocks_or_cheats": "BatchP1 / BundlerM1 are test-only batching contracts standing in for out-of-scope infrastructure (the test file says: \"Generic bundler (stands in for an ERC-4337 EntryPoint, out of scope)\"); _setMaxLimitWhitelist is an admin setup call",
+        "why": "The counter is a single transient slot (Book.sol:89, :129-142) incremented for every caller, exempt or not, so the behaviour is real. It only bites when unrelated accounts share a transaction, which no in-scope contract arranges (GTERouter has no multicall); the shared transaction comes from external batching."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "README: \"This finding relates to how the transient limit \\\"maximum limit orders placed per transaction\\\" is not properly incremented during `amend()` invocations.\" Same counter, different root cause (missing increment in amend vs one slot shared by all callers).",
+        "sources_checked": ["contest-README.md", "judging-rules.md", "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf", "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf", "known-sources/4naly3er-report.md"],
+        "sources_not_checked": []
+      },
+      "c4": {"duplicate_of": null, "shared_line": null},
+      "c5": {
+        "verdict": "INVALID",
+        "severity": "QA",
+        "severity_borderline": false,
+        "ground": "severity",
+        "severity_rule_quote": "Loss of fees / yield, or a temporary denial of service: usually Medium if it is material and not trivially recoverable; otherwise QA.",
+        "condition_unmet": "\"material and not trivially recoverable\": the denial lasts one transaction and the victim's own control passes (\"control: user's op succeeds when not sharing the tx\"); the user recovers by sending the order in a transaction of its own. No funds, fees or resting orders are affected.",
+        "code_line": "contracts/clob/types/Book.sol:130-140 `uint8 limitsPlaced = getTransientLimitsPlaced(); if (limitsPlaced >= self.settings().maxLimitsPerTx && !isMaxLimitExempt(self, factory, account)) { revert LimitsPlacedExceedsMax(); } ... tstore(slot, add(limitsPlaced, 1))`",
+        "why": "The counter is per market per transaction, not per caller, although CLOB.sol:367 says the limit \"is enforced on the caller\". The effect is a stricter limit than intended for callers that happen to share a transaction; it never lets anyone exceed the limit (README goal 1 holds) and it self-heals in the next transaction. The non-exempt griefer case in bundles 2-4 is two orders in one tx reaching maxLimitsPerTx = 2, i.e. the per-tx limit working as coded."
+      },
+      "evidence_ask": "A test through an in-scope entry point (no test-only batcher) where an ordinary user's limit order is refused repeatedly because of another party, and cannot be placed by resending it alone.",
+      "no_test_can_change": null,
+      "eligibility_note": "The README puts the amend-increment error on the same transient counter out of scope; a contest judge might group this with it, but the root cause differs. 4naly3er only lists the slot constant in a style item (keyword search only).",
+      "notes": "Zellic CLOB report function notes say for incrementLimitsPlaced: \"If account has an exemption from the max limit, the TRANSIENT_LIMITS_PLACED will not be incremented\"; the current code increments for exempt callers too. That is a description of an earlier version, not a finding; quoted here for completeness."
+    },
+    {
+      "id": "A-S12",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "ProverP1.t.sol: accountManager.approveOperator(op, 1 << uint8(OperatorRoles.ADMIN)); vm.prank(op); accountManager.withdraw(honest, address(quoteToken), 5 ether); assertEq(quoteToken.balanceOf(op) - opBefore, 0, \"operator itself gains 0 from the withdraw\"). StrengthenM1: assertEq(10 ether - accountManager.getAccountBalance(honest, address(quoteToken)), 5 ether, \"account paid 5 ether\"); assertEq(gained, 5 ether - 5 ether * MAKER_FEE_RATE_BASE / 1e7).",
+        "victim": "an account that approved the operator with the ADMIN bit",
+        "amount": "5 ether quote paid by the account for 0.005 base in the strengthening test (operator nets 4.9985 ether); the withdraw itself moves 5 ether to the account's own wallet, 0 to the operator",
+        "test_shows": "loss_of_funds",
+        "floor_applies": true
+      },
+      "c2": {
+        "verdict": "FAIL",
+        "attacker": "an operator the account itself approved with OperatorRoles.ADMIN",
+        "mocks_or_cheats": "no cheat; precondition is the victim's own call `accountManager.approveOperator(op, 1 << uint8(OperatorRoles.ADMIN)); // only bit 0`",
+        "why": "Every action in both tests is done by an address holding the account's ADMIN approval. An address without that approval can do none of it. The token loss in the strengthening test comes from trading for the account (postFillOrder), which the test's own control reproduces with a CLOB_FILL-only operator (\"same 5 ether with CLOB_FILL only\"); it does not come from SPOT_WITHDRAW being implied."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "README invariant: \"For functions guarded by an operator approval check, only the \\\"account\\\", or a caller who has been approved by the account for that operator role required should be able to call the function\". Nothing in the README or audits says ADMIN excludes SPOT_WITHDRAW. Zellic CLOB 3.2 \"Revoked operators still retain user approvals\" concerns an older allow-list model, different root cause.",
+        "sources_checked": ["contest-README.md", "judging-rules.md", "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf", "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf", "known-sources/4naly3er-report.md"],
+        "sources_not_checked": []
+      },
+      "c4": {"duplicate_of": null, "shared_line": null},
+      "c5": {
+        "verdict": "INVALID",
+        "severity": "QA",
+        "severity_borderline": false,
+        "ground": "not-reachable",
+        "severity_rule_quote": null,
+        "condition_unmet": null,
+        "code_line": "contracts/utils/types/OperatorHelperLib.sol:12 `if (rolesPacked & 1 << uint8(role) == 0 && rolesPacked & 1 == 0) revert OperatorDoesNotHaveRole();`",
+        "why": "The state needs a role the attacker does not have unless the account gives it: `accountManager.approveOperator(op, 1 << uint8(OperatorRoles.ADMIN)); // only bit 0`. The check deliberately tests bit 0 as a second way to pass, and the role is named ADMIN, so an ADMIN operator holding every role is the role acting as written, not an escalation. The withdraw goes to the account's own wallet (AccountManager.withdraw has no recipient argument), and the strengthening test's gain is obtained through trading power, which the control shows CLOB_FILL alone gives. No party that did not grant ADMIN is touched."
+      },
+      "evidence_ask": "A test where an operator WITHOUT bit 0 and without the specific role passes an onlySenderOrOperator check, or where an account that never approved the operator is acted upon.",
+      "no_test_can_change": "judging-rules.md: \"an issue that requires a trusted role to act maliciously or wrongly is generally invalid or QA unless the README says the role is untrusted in that respect\" (the ADMIN operator is trusted by the account that appoints it; a missing natspec on what ADMIN includes is a documentation point).",
+      "eligibility_note": "Not in README known issues, 4naly3er (keyword search) or the Zellic reports. Would fit a QA report as a documentation note on OperatorRoles.ADMIN.",
+      "notes": "floor_applies is true only because the strengthening test asserts a 5 ether transfer from the account to the operator; the ruling does not rest on severity. The test's own comment says: \"ADMIN is not needed\" for that extraction."
+    },
+    {
+      "id": "B-S02",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "ProverP2.t.sol: assertEq(clob.getLimit(1 ether, Side.SELL).headOrder.unwrap(), ra.orderId, \"a still at head after 500x size increase\"); assertEq(bDidFill, 0, \"b filled 0 base\"); assertEq(accountManager.getAccountBalance(a, address(quoteToken)), 5 ether - getMakerFee(a, 5 ether)). StrengthenM2: assertEq(bFillJump, 0, \"b filled 0\"); assertEq(bFillFresh, 4.99 ether, \"b filled 4.99\"); assertEq(extracted, 499748500000000000).",
+        "victim": "maker b who rested 5 base at the same price before the size increase",
+        "amount": "b fills 0 instead of 4.99 base (99.8% of its order); attacker gets 0.4997485 quote more for the same 5 base than by queuing fresh and exiting at the 0.90 bid; b keeps its 5 base, 0 principal lost",
+        "test_shows": "none",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "any maker with a resting order (minimum size is enough) at a price level, calling amend on its own order",
+        "mocks_or_cheats": "none (ERC20 harness tokens, vm.prank, vm.snapshotState for the comparison branch)",
+        "why": "amend with the same side and price goes to _executeAmendAmount, which only rewrites order.amount and open interest; the order is not unlinked and re-queued, so the added size inherits the old queue position. Plain user call, no role."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "Zellic (CLOB and Launchpad) 3.4, fixed: \"amendments do not validate tick spacing for price amendments ... a malicious user can game the ordering by amending their order's price to 6.150000001e18\" - same symptom (queue jump via amend), different root cause (missing tick check on price, since fixed by assertLimitPriceInBounds at CLOB.sol:402). README known issue on amend is about the per-tx counter not being incremented, also a different root cause.",
+        "sources_checked": ["contest-README.md", "judging-rules.md", "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf", "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf", "known-sources/4naly3er-report.md"],
+        "sources_not_checked": []
+      },
+      "c4": {"duplicate_of": null, "shared_line": "contracts/clob/CLOB.sol:724 `order.amount = amount;` (shared with D-S03; B-S02 kept as the primary)"},
+      "c5": {
+        "verdict": "VALID",
+        "severity": "Medium",
+        "severity_borderline": true,
+        "ground": null,
+        "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+        "condition_unmet": null,
+        "code_line": "contracts/clob/CLOB.sol:705-725 _executeAmendAmount: `baseTokenDelta = order.amount.toInt256() - amount.toInt256(); ... order.amount = amount;` with no removeOrderFromBook / addOrderToBook, reached from :661-663 when side and price are unchanged",
+        "why": "The README describes the matching rule as price-time priority: \"the highest buy offers and lowest sell offers are settled first, followed by the chronological sequence of orders placed at that limit price\". A same-price amend lets size added later be filled ahead of orders that were placed earlier, so the core matching function does not do what the protocol says, and any maker can use it: keep minimum-size orders at the head of levels and enlarge them only when a fill is coming. The strengthening test shows the jumper is paid 0.4997485 quote more for the same 5 base than through a fresh order, taken from b's 4.99 fill. I found no README line, code comment or prior-audit finding (not fixed) that states increases keep priority on purpose. Borderline because no principal is lost and a judge may call queue-position policy a design choice; the stated price-time rule in the README is what tips it."
+      },
+      "evidence_ask": null,
+      "no_test_can_change": null,
+      "eligibility_note": "A contest judge could group this with the README's out-of-scope amend item (amend does not bump the per-tx limit counter) if the write-up leans on amend avoiding the placement limit; keep the write-up on queue position only. Not in 4naly3er (keyword search).",
+      "notes": "The 'extracted' figure is measured against the attacker crossing a 10% spread to exit; with a tight spread the gain per event is small, the queue jump itself is unchanged. D-S03 is the same root cause with a 1-wei placeholder; its capital-free reservation and its test should be merged into this claim's write-up as the stronger attack shape."
+    },
+    {
+      "id": "D-S02",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "ProverP3.t.sol: vm.expectRevert(OperatorHelperLib.OperatorDoesNotHaveRole.selector); clob.postFillOrder(victim, f); then assertEq(r.baseTokenAmountTraded, int256(1 ether), \"limit-only operator executed a full taker trade\"). StrengthenM2: assertEq(victimPaid, 9.9 ether, ...); assertEq(opGain, 9 ether - getMakerFee(op, 9 ether), ...); assertEq(overpay, 8.1 ether, ...).",
+        "victim": "an account that approved the operator for CLOB_LIMIT only",
+        "amount": "victim pays 9.9 quote for 2 base worth 1.8 at the 0.90 market (8.1 quote overpaid, 40.5% of its 20); operator's own account receives 8.9973 quote",
+        "test_shows": "loss_of_funds",
+        "floor_applies": true
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "an operator the account approved for CLOB_LIMIT (not CLOB_FILL)",
+        "mocks_or_cheats": "none; precondition is the victim's own `accountManager.approveOperator(op, 1 << uint256(OperatorRoles.CLOB_LIMIT))`",
+        "why": "postLimitOrder is gated by CLOB_LIMIT (CLOB.sol:358) and a GTC order is matched against the opposite side before the remainder rests (:583, :616), so a CLOB_LIMIT operator can take liquidity at any limit price it names. Reachable given the stated assumption of a malicious approved operator."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "README invariant: \"For functions guarded by an operator approval check, only the \\\"account\\\", or a caller who has been approved by the account for that operator role required should be able to call the function\". The operator holds the role postLimitOrder requires, so the stated invariant is not broken. No known-issue entry on role separation.",
+        "sources_checked": ["contest-README.md", "judging-rules.md", "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf", "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf", "known-sources/4naly3er-report.md"],
+        "sources_not_checked": []
+      },
+      "c4": {"duplicate_of": null, "shared_line": null},
+      "c5": {
+        "verdict": "INVALID",
+        "severity": "QA",
+        "severity_borderline": true,
+        "ground": "intended-design",
+        "severity_rule_quote": null,
+        "condition_unmet": null,
+        "code_line": "contracts/clob/CLOB.sol:491 `/// @dev Places a bid limit order onto the book, matching and settling any fill if possible` (and :532 for asks; :573 `Performs the core matching and placement of a bid limit order into the book`), under :356-358 `postLimitOrder ... onlySenderOrOperator(account, OperatorRoles.CLOB_LIMIT)`",
+        "why": "The code comments state that a limit order is matched and settled when it crosses, and that function is the one the CLOB_LIMIT role gates. So a CLOB_LIMIT operator executing a crossing GTC order is the limit-order function working as described; the role is tied to the function (README invariant), not to maker-versus-taker outcome. No README or interface line says CLOB_LIMIT must not take liquidity (the claim file concedes this). The 8.1 quote loss is real in the test but is what any party trusted to set the account's limit prices can cause; the claim's own caveat notes a mispriced resting bid plus self-fill extracts without taking when the ask side is empty. Borderline: two separate roles named FILL and LIMIT invite the reading that LIMIT is maker-only, and the control shows taking raises the extractable amount from spread-bounded to unbounded."
+      },
+      "evidence_ask": "A README, natspec or interface line saying CLOB_LIMIT is maker-only (must not take liquidity); with that, the existing test is enough.",
+      "no_test_can_change": "ground 5 rests on the code comment at CLOB.sol:491; only a contrary sponsor statement, not another test, changes it.",
+      "eligibility_note": "Not in README known issues, the Zellic reports or 4naly3er (keyword search). Suitable for a QA report as a role-granularity note.",
+      "notes": "floor_applies is true because the strengthening test asserts an 8.1 quote loss to the victim; the ruling is not on severity. If the orchestrator does not accept a function-level comment as a statement of intent for the role, the remaining objection is only the approved-operator assumption, and the claim would then stand as Medium at most."
+    },
+    {
+      "id": "D-S03",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "ProverP3.t.sol: assertEq(_bal(attacker, address(quoteToken)) - atkQ, fillQ - getMakerFee(attacker, fillQ), \"attacker took the full 4.75 quote fill\"); assertEq(_bal(honest, address(quoteToken)) - honestQ, 0, ...). StrengthenM2: assertEq(clob.getOrder(hId).amount, 5 ether, \"honest unfilled\"); assertEq(valueAtk, 4 ether - getTakerFee(honest, 4 ether)); assertGt(valueCtl - valueAtk, 0.74 ether).",
+        "victim": "honest maker resting 5 base at 0.95 behind a 1-wei placeholder",
+        "amount": "missed fill of 4.75 quote; 0.750575 quote less after a later price drop to 0.80 that the attacker does not control; 0 principal lost",
+        "test_shows": "none",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "any account: posts a minimum-size order, buys back all but 1 wei with its own fill order, later amends the remainder up",
+        "mocks_or_cheats": "none (vm.warp one day, vm.snapshotState for the control branch; the later 0.80 bid is a scenario assumption, not a cheat)",
+        "why": "Same-price amend keeps queue position (CLOB.sol:705-725) and a partially filled order may rest below the minimum, so the head slot can be held with 1 wei. Plain user calls."
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "Zellic (CLOB and Launchpad) 3.4, fixed: \"a malicious user can game the ordering by amending their order's price to 6.150000001e18\" - queue jump through a missing tick check, different root cause. Zellic CLOB 3.3 \"Inconsistent handling of orders with minimum amountInBaseLots\" is about minimum-amount handling, not queue position on amend.",
+        "sources_checked": ["contest-README.md", "judging-rules.md", "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf", "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf", "known-sources/4naly3er-report.md"],
+        "sources_not_checked": []
+      },
+      "c4": {"duplicate_of": "B-S02", "shared_line": "contracts/clob/CLOB.sol:724 `order.amount = amount;` in _executeAmendAmount (same-price amend rewrites the amount without re-queuing the order)"},
+      "c5": {
+        "verdict": "INVALID",
+        "severity": "Medium",
+        "severity_borderline": true,
+        "ground": "duplicate",
+        "severity_rule_quote": null,
+        "condition_unmet": null,
+        "code_line": "contracts/clob/CLOB.sol:724 `order.amount = amount;`",
+        "why": "Same root cause as B-S02: an amend that increases size at the same price keeps time priority. Re-queuing on increase fixes both. B-S02 has the stronger proof: its strengthening test measures a gain to the attacker (0.4997485 quote for the same 5 base) with no later market move, while this claim's measured loss (0.750575 quote) depends on a price drop the attacker does not control (the claim file says so). The only extra here is that the head slot is held with 1 wei, which comes from the separate sub-minimum-remainder behaviour, not from a different defect in amend. As a bug it is real; it is ruled out only as a second entry."
+      },
+      "evidence_ask": "A test where the 1-wei placeholder causes harm that remains after same-price amend increases are re-queued (i.e. harm from the dust remainder alone), which would make it a separate root cause.",
+      "no_test_can_change": "judging-rules.md: \"Duplicates are grouped by root cause; the judge may give partial credit (25/50/75%) to duplicates with incomplete impact.\"",
+      "eligibility_note": "If submitted, fold into B-S02 as the capital-free variant. The dust-remainder creation overlaps the README 'CLOB Fill Rounding' topic only loosely (that section is about lot rounding on fills); not the same root cause.",
+      "notes": "Stands or falls with B-S02. Its test is worth keeping inside the B-S02 write-up: it shows priority can be reserved for 1 wei of capital for a day."
+    }
+  ],
+  "drops": [],
+  "notes": [
+    "No drop-rule items were supplied in the prompt; drops is empty.",
+    "Nothing was built or run; rulings on replay rest on replay.log and strengthen-replay.log, where all twelve named tests show [PASS].",
+    "The two Zellic PDFs were read as extracted text: findings list and sections 3.1, 3.4 and 3.9 of the CLOB-and-Launchpad report and discussion 4.1 plus the incrementLimitsPlaced function note of the CLOB report were read in full; the rest was searched by keyword (priority, evict, non-competitive, operator, admin, amend, transient, max limits) and only skimmed.",
+    "4naly3er-report.md was searched by keyword only (maxNumLimits, priority, transient, operator); it was not read end to end. It is used for eligibility notes only.",
+    "Code4rena severity text in judging-rules.md is marked as written from memory; severity rulings quote it as given.",
+    "All proof tests extend CLOBTestBase from the repository's own test tree rather than tests/c4-poc/PoCTestBase; the README requires PoCs on the provided suite, so a submission would need porting. Not used as a ground.",
+    "B-S02 and D-S03 share one root cause; I kept B-S02 and ruled D-S03 the duplicate. If the orchestrator prefers D-S03 as primary, the pair still yields exactly one claim.",
+    "Line numbers for CLOB.sol were taken from the kit copy (992 lines); Book.sol line numbers quoted from the claim files were checked against the first 200 lines only, the rest by content."
+  ],
+  "files_opened": [
+    "kit-round1/judging-rules.md",
+    "kit-round1/claims-index.md",
+    "kit-round1/contest-README.md",
+    "kit-round1/claims/A-01.json",
+    "kit-round1/claims/A-S04.json",
+    "kit-round1/claims/A-S12.json",
+    "kit-round1/claims/B-S02.json",
+    "kit-round1/claims/D-S02.json",
+    "kit-round1/claims/D-S03.json",
+    "kit-round1/replay.log",
+    "kit-round1/strengthen-replay.log",
+    "kit-round1/code/contracts/clob/CLOB.sol",
+    "kit-round1/code/contracts/clob/types/Book.sol",
+    "kit-round1/code/contracts/utils/Operator.sol",
+    "kit-round1/code/contracts/utils/types/OperatorHelperLib.sol",
+    "kit-round1/code/contracts/utils/interfaces/IOperator.sol",
+    "kit-round1/code/contracts/account-manager/AccountManager.sol",
+    "kit-round1/code/contracts/account-manager/IAccountManager.sol",
+    "kit-round1/code/contracts/clob/ICLOB.sol",
+    "kit-round1/code/tests/A/ReviewA.t.sol",
+    "kit-round1/code/tests/P1/ProverP1.t.sol",
+    "kit-round1/code/tests/P2/ProverP2.t.sol",
+    "kit-round1/code/tests/P3/ProverP3.t.sol",
+    "kit-round1/code/tests/RM1/StrengthenM1.t.sol",
+    "kit-round1/code/tests/RM2/StrengthenM2.t.sol",
+    "kit-round1/known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf",
+    "kit-round1/known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf",
+    "kit-round1/known-sources/4naly3er-report.md",
+    "prompts/gate-current-fable-round1.md"
+  ]
+}

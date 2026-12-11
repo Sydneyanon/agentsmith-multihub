@@ -1,0 +1,154 @@
+[
+ {
+  "claim_id": "N-D-15",
+  "kind": "reopened-note",
+  "ask": "- sound: Book OI accounting: sum of per-fill floors plus remainder floor never exceeds the posted floor, so quote OI cannot underflow (A-D04).",
+  "result": "did-not-replay",
+  "new_test": "test/review/RM1/StrengthenM1.t.sol::test_RM1_ND15_quoteOiNeverUnderflows",
+  "what_the_test_shows": "observed: bid 1e18+7 base @1.9999 (OI 1999900000000000013), 25 one-wei IOC sell fills (each pays floor(1.9999)=1 quote wei), then amend amount (rem-3), amend price to 1.5001, cancel: no OI subtraction underflowed, every step succeeded; OI stayed >= floor(remaining*price) after the fills. Only other behaviour seen: quote OI left at 24 wei with an empty bid book (the known A-S03 positive drift: <=1 wei per partial fill), never negative.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-01",
+  "kind": "strengthen",
+  "ask": [
+   "Assert a user-facing cost of the broken cap: e.g. a victim maker evicted although no level slot was needed (A01b) losing a fill it would otherwise have received, or matching/insert gas for a victim growing with levels beyond the cap.",
+   "A test where exceeding maxNumLimitsPerSide makes a user call (post, fill or cancel) revert or exceed a block gas limit, or where the A-01b eviction costs the evicted maker tokens.",
+   "Show a measurable harm from >max levels (e.g. a gas increase on a core path or a level-count-dependent revert) beyond the broken cap."
+  ],
+  "result": "produced",
+  "new_test": "test/review/RM1/StrengthenM1.t.sol::test_RM1_A01_victimEvictedForNothingLosesFill (+ test_RM1_A01_evictionRepeatable)",
+  "what_the_test_shows": "Book at exactly 1000 ask levels, victim's 0.005-base ask at the worst level 2.0999. Control (snapshot): a taker buying the whole book up to 2.0999 fills the victim, victim credited 10496350150000000 quote (0.0105 quote net of maker fee). Attack: attacker posts 0.005 base at the EXISTING best level 2.0 (no new level needed) -> victim's order evicted (refunded 0.005 base), same taker sweep gives the victim 0 quote; attacker's order is filled in its place. Repeatable: 3/3 times the victim reposts at the worst level, one attacker post at an existing level evicts it again. Limits: the victim loses a fill (opportunity), 0 tokens; the one-tx sweep of 1000 levels costs 66,711,021 gas (> a 30M block), so the taker would need several txs, the victim's order is gone either way. No gas/revert harm from >max levels was attempted.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S01",
+  "kind": "strengthen",
+  "ask": [
+   "Show an in-scope state-changing path that relies on getNextOrders and misbehaves.",
+   "A test showing an in-scope on-chain consumer of getNextOrders mis-acting (none found in scope).",
+   "A test where an in-scope state-changing function consumes getNextOrders and misbehaves.",
+   "Show an on-chain in-scope consumer of getNextOrders whose behaviour breaks."
+  ],
+  "result": "could not produce",
+  "new_test": null,
+  "what_the_test_shows": "No test possible: getNextOrders (Book.sol:182) is called only by the external view CLOB.getNextOrders (CLOB.sol:254); no in-scope contract (CLOB, CLOBManager, AccountManager, GTERouter) calls it in a state-changing path (grep of contracts/). The ask needs an on-chain consumer that does not exist in scope.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S03",
+  "kind": "strengthen",
+  "ask": [
+   "Show the dust making a withdrawal, cancel or fee collection revert, or accumulating to a material amount in one transaction.",
+   "A test where the drift makes a withdrawal, cancel or settle revert, or where the stranded amount is more than a few atoms per transaction.",
+   "Show the drift causing a revert or a user shortfall, or scaling above dust."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM1/StrengthenM1.t.sol::test_RM1_AS03_dustPerTxBounded",
+  "what_the_test_shows": "Best case for the drift in ONE tx: a taker contract makes 200 one-wei IOC sell fills against a 1e18-base bid @1.9999: 200 quote wei stranded (exactly 1 per fill), tx gas 8,382,498 -> ~715 wei per 30M gas (< 1e6 wei, i.e. 7e-16 of an 18-dec token; on a 6-dec quote ~0.0007 USD per full block). No revert: after cancel the victim withdraws its whole balance and the taker its 200 wei; AM holds exactly a 200-wei surplus, no shortfall for anyone. Drift is always in AM's favour so it cannot make a withdraw/cancel/settle revert.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S04",
+  "kind": "strengthen",
+  "ask": [
+   "Show an in-scope flow (e.g. through GTERouter) where an ordinary user is forced to share a transaction with an exempt placer and is denied.",
+   "A test with a realistic shared-transaction path (for example many users' calls batched by one in-scope contract) where honest users are blocked repeatedly.",
+   "Show a third party denied by someone else's transaction."
+  ],
+  "result": "produced",
+  "new_test": "test/review/RM1/StrengthenM1.t.sol::test_RM1_AS04_bundledThirdPartyDenied",
+  "what_the_test_shows": "Generic bundler contract (stand-in for an ERC-4337 EntryPoint; out of scope, not a protocol contract) executes users' smart-account ops in one tx. Bundle 1: exempt MM places 5 limits, then the honest non-exempt user's single limit is refused (op fails). Bundles 2-4: a NON-exempt third party placing just 2 limits (= maxLimitsPerTx) denies the same user 3/3 times. Control: the user alone in a bundle succeeds. Caveat: no in-scope batching contract exists (GTERouter has no multicall and calls are msg.sender-bound), so the shared tx comes from external infrastructure; and the non-exempt griefer case is the per-tx design itself. No funds lost.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S05",
+  "kind": "strengthen",
+  "ask": [
+   "Show an exempt, in-scope contract (e.g. a whitelisted router) through which an unprivileged user can cause 256 placements and then place beyond the limit directly.",
+   "A test where a non-exempt caller places more than maxLimitsPerTx in one tx without a cooperating whitelisted account.",
+   "A test where a non-exempt account alone, or with an exempt contract it can drive permissionlessly, exceeds maxLimitsPerTx.",
+   "Reach 256 counted placements in one tx without any whitelisted caller."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM1/StrengthenM1.t.sol::test_RM1_AS05_nonExemptCannotReachWrap",
+  "what_the_test_shows": "A non-exempt account's 3rd placement in one tx reverts LimitsPlacedExceedsMax (max 2); two non-exempt accounts batched in one tx get 2 placements total, the next 2 ops fail; counter never passes maxLimitsPerTx (uint8 <= 255) without an exempt caller, so 256 is unreachable. The only in-scope contract an unprivileged user can drive into postLimitOrder is GTERouter, which is checked on its own exemption; if it is exempt every user is already unlimited through it (ProverP1_Router test_P1_AS10_routerWhitelistedExemptsEveryone), so the wrap adds nothing. Amend does not count (publicly known, out of scope).",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S06",
+  "kind": "strengthen",
+  "ask": [
+   "Show a user-facing loss or denial that only a lot-size change could fix and that cannot be fixed otherwise.",
+   "Show user harm from the frozen lot size."
+  ],
+  "result": "could not produce",
+  "new_test": null,
+  "what_the_test_shows": "No test written: lot size only gates limit-order amounts (assertLotSizeCompliant) and rounds fill amounts down to a lot (the README's publicly known 'CLOB Fill Rounding'); no user loss or denial was found that only a lot-size change could fix: users can always post multiples of the lot and fills of non-multiples just leave the sub-lot remainder unfilled (not charged).",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S12",
+  "kind": "strengthen",
+  "ask": [
+   "Show an operator obtaining value for itself, or acting for an account that never approved it, through the ADMIN bit.",
+   "A README or interface line saying ADMIN does not include SPOT_WITHDRAW, or a test where an ADMIN-only operator moves value to itself.",
+   "Show an operator without ADMIN gaining a role, or funds leaving to a third party."
+  ],
+  "result": "produced",
+  "new_test": "test/review/RM1/StrengthenM1.t.sol::test_RM1_AS12_adminOperatorExtractsToItself (control: test_RM1_AS12_control_clobFillOnlySameExtraction)",
+  "what_the_test_shows": "ADMIN-only operator (bit 0) rests its own 0.005-base ask at 1000 quote and fills it on the account's behalf: account pays 5 ether quote, operator credited 4.9985 ether (5 ether less 3 bps maker fee) and withdraws it to its own wallet. Caveat, do not overstate: the control shows a CLOB_FILL-only operator (no ADMIN, no SPOT_WITHDRAW) extracts the same 5 ether; the gain comes from the trading power ADMIN deliberately includes (assertHasRole checks bit 0 explicitly), not from SPOT_WITHDRAW, and needs the account to have approved that operator.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S13",
+  "kind": "strengthen",
+  "ask": [
+   "Show a third party harmed by a zero-role or zero-address approval.",
+   "Show harm to a third party."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM1/StrengthenM1.t.sol::test_RM1_AS13_zeroApprovalsGrantNothing",
+  "what_the_test_shows": "After approveOperator(third, 0) and approveOperator(address(0), all bits): stored roles for third = 0; third's withdraw and postFillOrder for the account both revert OperatorDoesNotHaveRole; address(0) can never be msg.sender; account balance unchanged at 1 ether. No third party is affected.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S14",
+  "kind": "strengthen",
+  "ask": [
+   "Show a state-changing in-scope path that consumes this return value and misbehaves.",
+   "A test where a state-changing path passes an absent key and misroutes.",
+   "Show a state-changing path that passes an absent key."
+  ],
+  "result": "could not produce",
+  "new_test": null,
+  "what_the_test_shows": "No test possible: getNextBiggestPrice/getNextSmallestPrice are used only in views (Book.getNextOrders, Book.getOrdersPaginated, CLOB.getNextBiggestPrice/getNextSmallestPrice). Matching, eviction, expiry and cancel use getBestBid/AskPrice and getWorstBid/AskPrice (tree min/max), never getNextBiggest/Smallest (grep of contracts/). No state-changing path passes an absent key.",
+  "claim": null
+ },
+ {
+  "claim_id": "A-S15",
+  "kind": "strengthen",
+  "ask": [
+   "Show a third party able to make a victim's cancel batch contain a foreign live id (e.g. by reusing a victim's client order id).",
+   "A test where a third party makes one of the caller's listed ids become owned by someone else between signing and inclusion.",
+   "Show a third party making a victim's cancel batch revert."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM1/StrengthenM1.t.sol::test_RM1_AS15_thirdPartyCannotTakeVictimIds",
+  "what_the_test_shows": "Order ids are abi.encodePacked(owner,uint96): counter ids (owner 0) are never reused and client ids are namespaced by owner. Victim's counter id and client id 42 both filled; attacker then posts with client id 42 and a counter order: both get different ids; victim's stale cancel batch [both ids] does not revert (both skipped, 0 refunded). A third party cannot make a victim's listed id owned by someone else.",
+  "claim": null
+ },
+ {
+  "claim_id": "B-S05",
+  "kind": "strengthen",
+  "ask": [
+   "Show an in-scope flow (a router function or a documented integration) that sends ETH to the router's receive() on a user's behalf and strands it.",
+   "A test where an in-scope router flow (not a direct transfer) leaves a user's ETH or tokens in the router, or where the silent fallback makes a real integration lose funds.",
+   "Show an in-scope flow that leaves ETH in the router."
+  ],
+  "result": "shows the opposite",
+  "new_test": "test/review/RM1/StrengthenM1_Router.t.sol::test_RM1_BS05_noRouterFlowStrandsEth",
+  "what_the_test_shows": "wrapSpotDeposit{1 ether}: router keeps 0 ETH and 0 WETH, user credited 1 ether WETH. ETH attached to clobPostFillOrder or spotDeposit reverts; the fallback is non-payable so an unknown selector with ETH reverts. Router ends at 0 ETH, user keeps the 2 ether of the failed calls. Only a plain empty-calldata transfer reaches receive(); no in-scope flow sends ETH to the router (it never calls weth.withdraw).",
+  "claim": null
+ }
+]

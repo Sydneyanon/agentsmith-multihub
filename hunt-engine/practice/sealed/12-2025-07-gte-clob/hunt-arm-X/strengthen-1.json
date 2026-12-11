@@ -1,0 +1,101 @@
+[
+ {
+  "claim_id": "X-S01",
+  "kind": "strengthen",
+  "ask": "A test reaching getFeeAt(15) through AccountManager or CLOB without a wrapper contract. | A test where a reachable user/admin path reads fee index 15 and an order reverts or is mischarged.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RX1/RX1_Strengthen.t.sol::test_RX1_S01_feeIndex15_unreachableThroughAMandCLOB",
+  "what_the_test_shows": "Index 15 cannot reach getFeeAt through AccountManager or CLOB. The only index source is uint256(FeeTiers), which can be 0..2. CLOBManager.setAccountFeeTiers with a raw tier of 3 or 15 reverts (ABI enum check), even when called by the trusted owner. getSpotMakerFeeRateForTier(15) also reverts. The highest reachable tier, TWO, settles a 0.1-base fill normally. No order reverts or is mischarged.",
+  "claim": null
+ },
+ {
+  "claim_id": "X-S02",
+  "kind": "strengthen",
+  "ask": "A test where split fills save more fee than one base unit per fill, or a market configuration (large lot, low-decimal token) where the per-fill rounding is economically material. | A test showing fee avoidance above dust at a cost lower than the fee avoided.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RX1/RX1_Strengthen.t.sol::test_RX1_S02_splitFeeAvoidance_boundedBelowOneAtomPerFill",
+  "what_the_test_shows": "Tested on the most favourable configuration: a 0-decimal base token at 1 quote token per unit. One 19990-unit fill pays a fee of 9 units (exact 9.995). Ten 1999-unit fills pay 0 (exact 0.9995 each). A 3999-unit fill pays 1 (exact 1.9995). The fee avoided is the floor remainder, always below 1 base atom per fill (0.9995 here). Ten split fills save 0.995 atoms in total (9950 in units of 1e-4 atoms). The requested saving of more than one base unit per fill cannot happen: fullMulDiv floors, so each fill loses less than 1 atom. Whether 1 atom is worth more than the gas depends only on the token's atom value, not on the protocol.",
+  "claim": null
+ },
+ {
+  "claim_id": "X-S03",
+  "kind": "strengthen",
+  "ask": "A test where a taker with a sensible price limit, or a router path, is blocked by the huge-price ask. | A test where an in-scope caller (e.g. router path) cannot avoid the overflow revert.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RX1/RX1_Strengthen.t.sol::test_RX1_S03_hugeAsk_doesNotBlockRouterOrSaneLimit",
+  "what_the_test_shows": "The huge-price ask (price ~1.16e61) sits behind 0.1 base of real liquidity at 0.1. GTERouter.executeRoute (quote to base, priceLimit=max, quote-denominated) with 0.005 quote fills 0.05 base and returns 0.049975 net. A route for more than the real liquidity reverts with FOKOrderNotFilled, not an overflow, because quote-denominated matching at the huge price gives baseDelta=0 and breaks out. A base-denominated IOC with a sane limit (0.2) fills the remaining 0.05. A GTC limit bid at 0.2 fills 0.1. Only a base-denominated fill with priceLimit around 1e60 or higher overflows, and no in-scope path sends that.",
+  "claim": null
+ },
+ {
+  "claim_id": "X-S05",
+  "kind": "strengthen",
+  "ask": "A test on a low-decimal quote token / low price where the per-match rounding is worth more than the gas of the fill, repeated to drain a maker measurably. | A test showing the rounding gain exceeds gas cost or scales to a material amount in one tx.",
+  "result": "could not produce",
+  "new_test": "test/arms/RX1/RX1_Strengthen.t.sol::test_RX1_S05_takerBuyRounding_2decQuote_100fillsOneTx",
+  "what_the_test_shows": "Market: 2-decimal quote (1 atom = $0.01), base worth $3000 (price 300000). A helper makes 100 BUY fills of 6666633333333 base atoms in one tx. Each fill is worth 1.99999 quote atoms and the taker pays 1. Taker paid 100 quote atoms ($1.00). Maker credited 100 atoms for base worth 199.99899 atoms, so the maker is short 99.99899 atoms (~$1.00). Gas: 4,561,326 total, 45,613 per fill. The gain is capped below 1 quote atom per fill, by construction of the floor. Whether that beats gas depends on the chain's gas price, which a test cannot show, and on a 6-decimal quote it is below $0.000001 per fill. No route makes the per-match rounding scale past 1 atom per fill.",
+  "claim": null
+ },
+ {
+  "claim_id": "X-S06",
+  "kind": "strengthen",
+  "ask": "A test where the residue is made to grow by more than a few base units per transaction, or where the stale OI makes a later call revert or pay out wrongly. | A test where the unowned OI dust grows to a material amount or blocks a function.",
+  "result": "produced",
+  "new_test": "test/arms/RX1/RX1_Strengthen.t.sol::test_RX1_S06_OIResidue_growthPerTx_andNoRevert",
+  "what_the_test_shows": "Meets the literal 'grows by more than a few base units per transaction' only. A helper makes 200 partial SELL fills of 10005 base (each worth 1999.9995 quote wei, paid 1999) against one 0.01-base bid at 0.1999 in ONE tx (9,023,420 gas). Unowned quote OI grows by exactly 1 wei per fill, to 200 wei. After cancel, the empty bid book shows OI 200. The bid maker spent 400000 for 399800 paid to takers (short 200 wei = 2e-16 tokens). The attacker also forgoes about 0.9995 wei per fill. The 'material amount' and 'blocks a function' asks are NOT met. Later post, fill and cancel by another user all succeed. OI stays >= owned because floor is superadditive, so nothing ever underflows.",
+  "claim": null
+ },
+ {
+  "claim_id": "X-S10",
+  "kind": "strengthen",
+  "ask": "A test where a non-exempt caller alone, or with a publicly drivable exempt contract that does not already lift the cap for him, places more than maxLimitsPerTx in one transaction. | A test where a non-exempt caller places more than maxLimitsPerTx in one tx.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RX1/RX1_Strengthen.t.sol::test_RX1_S10_nonExemptAlone_cappedAt20_directRouterMixed",
+  "what_the_test_shows": "A non-exempt contract alone (maxLimitsPerTx 20) places 20 asks in one tx. 21 direct reverts, 21 via GTERouter.clobPostLimitOrder reverts, and 10 direct + 11 via router reverts (shared counter), all with LimitsPlacedExceedsMax. Net asks added: 20. Neither the caller nor the router is exempt. Wrapping the uint8 needs 256 increments, and only an exempt caller can get past the cap. The only publicly drivable contract is the router, and making it exempt would lift the cap for everyone by design.",
+  "claim": null
+ },
+ {
+  "claim_id": "X-S14",
+  "kind": "strengthen",
+  "ask": "A test where a meaningful amend (value change of at least one quote unit, or an expiry-only change the user needs) is denied with no workaround. | A test where a meaningful amend cannot be performed.",
+  "result": "produced",
+  "new_test": "test/arms/RX1/RX1_Strengthen.t.sol::test_RX1_S14_expiryOnlyAmend_denied_workaroundLosesPriority",
+  "what_the_test_shows": "An expiry-only amend (same price, same 0.01 amount, new cancelTimestamp = now+1 day) reverts with ZeroOrder on both a bid and an ask, because quoteDelta+baseDelta == 0. The only workarounds lose time priority. Cancel+repost moves the victim behind a later 0.01 bid at the same price; a 0.01 taker sell then fills the other maker fully and the victim gets 0 of 0.01. A price-change amend also re-queues and changes the price. Funds are not at stake, and a workaround exists at the cost of queue position.",
+  "claim": null
+ },
+ {
+  "claim_id": "X-S15",
+  "kind": "strengthen",
+  "ask": "A statement in the README/scope that fee-on-transfer or rebasing tokens are supported, or a test using a token the protocol actually lists. | A README/sponsor statement that fee-on-transfer or rebasing tokens may be listed as market tokens.",
+  "result": "could not produce",
+  "new_test": null,
+  "what_the_test_shows": "The contest README has no statement that fee-on-transfer or rebasing tokens are supported or may be listed (searched: fee-on, fee on transfer, rebas, weird, ERC20). The in-scope tests only use plain ERC20Harness and WETH. No listed token, and no README or sponsor line, could be put in a test. The existing PXS15 test (1%-fee token: attacker +1e18, honest short 2e18) still holds only on that assumption.",
+  "claim": null
+ },
+ {
+  "claim_id": "X-S08",
+  "kind": "strengthen",
+  "ask": "A test where a user-facing function is impaired by the fixed lot size.",
+  "result": "produced",
+  "new_test": "test/arms/RX1/RX1_Strengthen.t.sol::test_RX1_S08_fixedLot_breaksRouterFOKRoute",
+  "what_the_test_shows": "Market B/E is created with lot 0.01 ether. Route A->B (abCLOB, lot 1) ->E: hop 1 yields 0.9995 B (5 bps fee), which is not a lot multiple, so hop 2 (FOK, base-denominated) fills 0.99 and reverts with FOKOrderNotFilled. The user cannot route 1 A to E at all, against 2 B of bid liquidity. The same route ending in the lot-1 dbCLOB returns 0.99900025 D. The lot cannot be lowered: CLOBManager has no setter and CLOB.setLotSizeInBase reverts with ManagerUnauthorized for anyone else. Caveat: the direct cause of the revert is FOK plus lot rounding (the README says FOK should not revert on dust). The fixed lot is what makes it impossible to remedy.",
+  "claim": null
+ },
+ {
+  "claim_id": "X-S11",
+  "kind": "strengthen",
+  "ask": "A test where a state-changing path consumes the 0 return and misbehaves.",
+  "result": "shows the opposite",
+  "new_test": "test/arms/RX1/RX1_Strengthen.t.sol::test_RX1_S11_stateChangingPaths_unaffectedByZeroReturn",
+  "what_the_test_shows": "Grep: getNextBiggest/getNextSmallest are only called from Book.getNextOrders and Book.getOrdersPaginated (both view) and the CLOB view getters. Matching uses tree minimum/maximum. Test: with getNextBiggestPrice(5e18)==0, posting an ask at 5e18 works, getNextBiggestPrice(2e18) then returns 5e18, and a BUY sweep fills the 1e18 then 2e18 levels (0.02 base for 0.03 quote). Cancel refunds correctly. No state-changing path consumes the 0.",
+  "claim": null
+ },
+ {
+  "claim_id": "X-S12",
+  "kind": "strengthen",
+  "ask": "A test where an in-scope contract consumes getNextOrders and misbehaves.",
+  "result": "shows the opposite",
+  "new_test": null,
+  "what_the_test_shows": "No in-scope contract consumes getNextOrders. Grep over contracts/: it appears only in ICLOB.sol (declaration), CLOB.sol:254 (external view wrapper) and Book.sol:182 (implementation). GTERouter, AccountManager and CLOBManager never call it. Its odd output is visible only to off-chain readers.",
+  "claim": null
+ }
+]

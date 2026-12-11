@@ -1,0 +1,23 @@
+# Reviewer B notes (lens A: value flows), GTE spot CLOB + router, practice run
+
+- sound: I do not recall any judged report or findings list for this contest and used none. Inputs read were the README, money map, promises, static leads, known issues, 4naly3er report, both Zellic PDFs (converted with pdftotext into work/), lessons.md, recent-hacks.md (empty) and similar-patterns.json.
+- B-01: FOK fills revert when only a sub-lot remainder is left (`newOrder.amount > 0` after the loop breaks on `baseDelta == 0`). The README says FOK should not revert in this case. GTERouter hard-codes FILL_OR_KILL and passes the previous hop's output, which is never lot-aligned after taker fees or a UniV2 hop, so CLOB→CLOB(SELL) and Uni→CLOB(SELL) routes revert on any market with lotSizeInBase > 1. The control shows the same route passes with lot 1. All PoC/test-suite markets use lot 1, which is why the suite does not catch this. Test markets with lot 0.01 were created by the test contract acting as MARKET_CREATOR (deployment config, not an attack).
+- B-02: the cap check `size() == maxNumLimitsPerSide` plus eviction of only the tail order lets the tree reach max+1 levels, and after that the cap is never enforced. Rated Low because RB-tree operations are O(log n) and I did not show harm beyond the broken stated cap. It is related to the acknowledged Zellic 3.9 issue (eviction compares price only) but has a different root cause.
+- B-03: same-price amend drops args.cancelTimestamp even though it validates the value and emits it. A maker who shortens the expiry gets filled after it.
+- B-04: `base & quote == 0` is a bitwise AND where `||` was meant. The same trade passes as a fill order and fails as a GTC limit. A Python simulation of an ETH/USDC-like market (lot 1e15, 6-dec quote) gives about 0.45% false reverts on crossing limits.
+- B-S01: partial or self fills can leave resting orders below minLimitOrderAmountInBase (tested down to 1 wei). The README asks that min-amount enforcement not be manipulable, so a chain step could revisit this for top-of-book dust flooding.
+- B-S02: increasing an order's size by amend keeps its queue priority (tested).
+- B-S03: the max-limits-per-tx counter is global per market per tx. That is stricter than the "enforced on the caller" comment, and it cannot be bypassed by using many caller contracts (tested inside one call through a helper, per the forge transient-storage note).
+- B-S04: getNextOrders walks the bid side in the wrong direction. View only, tested.
+- B-S05: the router's silent fallback and ETH stuck via receive(). Tested.
+- B-S06: CLOB.setLotSizeInBase has no caller in CLOBManager.
+- B-S07: credit-before-transfer in deposit. The ordering is already in Zellic CLOB 4.5 (acknowledged). FoT tokens are not addressed by the README.
+- B-S08: rounding dust. floor(p*f1)+...+floor(p*rem) <= floor(p*A), so AccountManager stays solvent and quote OI only drifts upward. Covered by the README rounding note.
+- B-S09/B-S10/B-S11/B-S12/B-S13/B-S14: small items as listed in seen-low.json (zero fees on dust, fee index bound 15, overflow at absurd ask price, permit front-run grief, admin fee misconfig, price-only eviction = known Zellic 3.9).
+- sound: settleIncomingOrder charges the taker fee on the received leg (base for BUY, quote for SELL). Makers are charged only on the filled leg. Expiry refunds (base for expired asks during BUY, quote for expired bids during SELL) are never charged a fee.
+- sound: amend to a new price/side cannot leave unsettled TransientMakerData, because POST_ONLY is forced and the post-only check uses the best price including expired orders, so the match loop never runs.
+- sound: OperatorHelperLib precedence `(roles & (1 << role)) == 0` is correct and ADMIN (bit 0) is a wildcard. Every router wrapper passes msg.sender as account, so the router bypass cannot act for others.
+- sound: order id spaces cannot collide. Client ids have the account in the top 160 bits and auto ids have address(0). assertUnusedOrderId guards client ids.
+- sound: empty-book matching with priceLimit 0 / max hits an empty Limit and breaks on baseDelta == 0, so there is no infinite loop.
+- sound: similar-patterns check. DoS (G11) → B-02/B-04/B-S01. Fees (F01) were checked and are sound. Accounting drift (A01) is sound (OI and balances traced). Access control (G01) is sound. Token quirks → B-S07. Casting/overflow → B-S11. Liquidation, AMM ticks, governance, withdrawal queues and upgrade-init do not apply: there are no such mechanisms in scope beyond proxies with locked implementations.
+- sound: known issue "amend does not increment the max limits per tx counter" was confirmed in code and left alone as publicly disclosed and out of scope.

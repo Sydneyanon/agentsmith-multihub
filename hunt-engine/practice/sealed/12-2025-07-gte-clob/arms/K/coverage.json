@@ -1,0 +1,252 @@
+[
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.deposit",
+  "verdict": "sound",
+  "why": "credit-before-transfer is Zellic 4.5 (known); codeless token reverts in vendored solady (K-S01); FOT only if admin lists (K-S11)",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.depositFromRouter",
+  "verdict": "sound",
+  "why": "onlyGTERouter; router always passes msg.sender and approves exact amount which is pulled",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.withdraw",
+  "verdict": "sound",
+  "why": "operator SPOT_WITHDRAW sends to account, not msg.sender; debit checked before transfer",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.withdrawToRouter",
+  "verdict": "sound",
+  "why": "onlyGTERouter; only used in executeRoute with msg.sender as account",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.settleIncomingOrder",
+  "verdict": "sound",
+  "why": "taker debit gross, fee from received token; maker fee only on matched-side token; expiry refunds credited without fee",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.creditAccount",
+  "verdict": "sound",
+  "why": "onlyMarket; unchecked add bounded by real token flows",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.creditAccountNoEvent",
+  "verdict": "sound",
+  "why": "onlyMarket; missing AccountCredited event recorded as K-S05",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.debitAccount",
+  "verdict": "sound",
+  "why": "onlyMarket; balance check before unchecked sub",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.collectFees",
+  "verdict": "sound",
+  "why": "owner/FEE_COLLECTOR only; claims unclaimedFees once and zeroes it",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.registerMarket",
+  "verdict": "sound",
+  "why": "onlyCLOBManager; only called from createMarket",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.setSpotAccountFeeTier",
+  "verdict": "sound",
+  "why": "onlyCLOBManager; tier TWO zero fee needs trusted role (K-S13)",
+  "by": "K"
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.setSpotAccountFeeTiers",
+  "verdict": "sound",
+  "why": "onlyCLOBManager; array length check present",
+  "by": "K"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.postLimitOrder",
+  "verdict": "claim",
+  "why": "eviction check size()==max lets level count exceed cap (K-01); bitwise ZeroCostTrade false revert (K-03)",
+  "by": "K",
+  "claim_id": "K-01"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.postFillOrder",
+  "verdict": "claim",
+  "why": "partial fills keep maker remainders below min on the book (K-02); FOK dust is README known",
+  "by": "K",
+  "claim_id": "K-02"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.amend",
+  "verdict": "claim",
+  "why": "amount-only path drops args.cancelTimestamp (K-04); counter not incremented is README known",
+  "by": "K",
+  "claim_id": "K-04"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.cancel",
+  "verdict": "sound",
+  "why": "owner check, null orders skipped with event, refund = floor(p*amount) consistent with posting",
+  "by": "K"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setMaxLimitsPerTx",
+  "verdict": "sound",
+  "why": "onlyManager, rejects 0; only reachable via role-gated manager",
+  "by": "K"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setTickSize",
+  "verdict": "sound",
+  "why": "onlyManager, rejects 0; only reachable via role-gated manager",
+  "by": "K"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setMinLimitOrderAmountInBase",
+  "verdict": "claim",
+  "why": "natspec says orders reduced below min get cancelled; fills do not (K-02)",
+  "by": "K",
+  "claim_id": "K-02"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setLotSizeInBase",
+  "verdict": "sound",
+  "why": "onlyManager but unreachable from CLOBManager (K-S08); nothing to exploit",
+  "by": "K"
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.createMarket",
+  "verdict": "sound",
+  "why": "validates tick*min/baseSize>0, min>=100, lot>0, pair order-independent hash",
+  "by": "K"
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setMaxLimitsExempt",
+  "verdict": "sound",
+  "why": "role-gated; exemption keyed by msg.sender of the CLOB call (K-S02 about the shared counter)",
+  "by": "K"
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setMaxLimitsPerTx",
+  "verdict": "sound",
+  "why": "role-gated loop over CLOB setter with length check",
+  "by": "K"
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setMinLimitOrderAmounts",
+  "verdict": "sound",
+  "why": "role-gated loop; CLOB enforces >= 100",
+  "by": "K"
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setTickSizes",
+  "verdict": "sound",
+  "why": "role-gated loop with length check",
+  "by": "K"
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setAccountFeeTiers",
+  "verdict": "sound",
+  "why": "role-gated, forwards to AM which checks lengths",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.executeRoute",
+  "verdict": "sound",
+  "why": "msg.sender used for every CLOB fill and AM withdraw/deposit; final slippage check; FOK dust is README known",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.spotDeposit",
+  "verdict": "sound",
+  "why": "pulls from msg.sender only; exact approve consumed by depositFromRouter",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.spotDepositPermit2",
+  "verdict": "sound",
+  "why": "permit front-run causes revert only, griefing (K-S10)",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.wrapSpotDeposit",
+  "verdict": "sound",
+  "why": "wraps msg.value and credits msg.sender",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.spotWithdraw",
+  "verdict": "sound",
+  "why": "withdraws msg.sender's balance to msg.sender",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.clobCancel",
+  "verdict": "sound",
+  "why": "isMarket check, passes msg.sender as account",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.clobAmend",
+  "verdict": "sound",
+  "why": "isMarket check, passes msg.sender as account",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.clobPostLimitOrder",
+  "verdict": "sound",
+  "why": "isMarket check, passes msg.sender; limit counter applies with router as caller",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.clobPostFillOrder",
+  "verdict": "sound",
+  "why": "isMarket check, passes msg.sender as account",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.fallback",
+  "verdict": "sound",
+  "why": "silently accepts unknown selectors (K-S06), no value path",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.receive",
+  "verdict": "sound",
+  "why": "accepts ETH with no sweep; only a user mistake strands ETH",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.launchpadSell",
+  "verdict": "out",
+  "why": "launchpad is out of scope; wrapper passes msg.sender as account and recipient",
+  "by": "K"
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.launchpadBuy",
+  "verdict": "out",
+  "why": "launchpad is out of scope; wrapper passes msg.sender as account and recipient",
+  "by": "K"
+ },
+ {
+  "stone": "utils/Operator.sol::Operator.approveOperator",
+  "verdict": "sound",
+  "why": "msg.sender-keyed, OR of roles, cannot touch other accounts",
+  "by": "K"
+ },
+ {
+  "stone": "utils/Operator.sol::Operator.disapproveOperator",
+  "verdict": "sound",
+  "why": "msg.sender-keyed; ADMIN bit super-role noted K-S12",
+  "by": "K"
+ }
+]

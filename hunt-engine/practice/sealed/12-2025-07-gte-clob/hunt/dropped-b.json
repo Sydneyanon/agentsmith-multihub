@@ -1,0 +1,32 @@
+[
+ {
+  "title": "Bypass of maxLimitsPerTx by spreading placements over many caller contracts in one tx",
+  "where": "BookLib.incrementLimitsPlaced",
+  "reason": "Counter is global per market per tx (see B-S03), so extra callers do not get extra budget. observed: helper test shows the shared counter reverts the second caller."
+ },
+ {
+  "title": "Amend to new price/side matching against the book without taker settlement (lost TransientMakerData credits)",
+  "where": "CLOB._executeAmendNewOrder",
+  "reason": "amend forces POST_ONLY and the post-only check uses best price including expired orders, so _matchIncoming* never iterates; no unsettled transient credit possible. Checked by reading; no wrong behaviour to observe."
+ },
+ {
+  "title": "Maker fee charged on expiry refunds",
+  "where": "AccountManager.settleIncomingOrder",
+  "reason": "BUY takers only meet asks (expired ask refunds are base; fee only on quote), SELL takers only meet bids (refunds quote; fee only on base). Sound."
+ },
+ {
+  "title": "Rounding lets a bid maker receive base for less quote than owed / AM insolvency",
+  "where": "BookLib.getQuoteTokenAmount",
+  "reason": "floor(x)+floor(y) <= floor(x+y): takers absorb <=1 wei per fill, AM never pays out more than locked. See B-S08."
+ },
+ {
+  "title": "Order id collision between client order ids and auto ids",
+  "where": "OrderIdLib.getOrderId",
+  "reason": "Client ids carry the non-zero account in the top 160 bits, auto ids carry address(0); assertUnusedOrderId guards client ids."
+ },
+ {
+  "title": "Router hop with HopType NULL or reused tokens stealing funds",
+  "where": "GTERouter._executeAllHops",
+  "reason": "Every hop acts only on msg.sender's own account balance; NULL hop is a no-op; invalid enum reverts."
+ }
+]

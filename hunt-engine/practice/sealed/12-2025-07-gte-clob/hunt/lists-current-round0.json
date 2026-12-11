@@ -1,0 +1,1043 @@
+{
+ "claims": {
+  "A-01": {
+   "list": "PROBABLE",
+   "doubt": "fable: INVALID (severity) The behaviour is real (size()==max at CLOB.sol:592/625, only the tail order of the worst level is evicted, Book.sol:307-318 keeps the level)",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in README known issues or 4naly3er; Zellic 3.9 is a different root cause.",
+    "Not in README known issues or 4naly3er."
+   ]
+  },
+  "A-02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "README areas of concern explicitly ask to break min-size enforcement; would be grouped with D-01.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in 4naly3er or Zellic.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-04": {
+   "list": "PROBABLE",
+   "doubt": "opus: INVALID (duplicate) Same root cause as B-03; B-03 is the kept report (PoC base, same harm assertions). A-04's price-change control is a useful addition for the ",
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues (the listed amend issue is the per-tx limit counter), Zellic reports or 4naly3er."
+   ]
+  },
+  "B-01": {
+   "list": "PROBABLE",
+   "doubt": "opus: eligibility: Judge may read it as touching the README 'CLOB Fill Rounding' known section; the section itself states FOK should not re; fable: eligibility: The behaviour sits under the README heading 'Automated Findings / Publicly Known Issues > CLOB Fill Rounding', whose not",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Judge may read it as touching the README 'CLOB Fill Rounding' known section; the section itself states FOK should not revert and invites consequences, so it stays in scope in my reading.",
+    "The behaviour sits under the README heading 'Automated Findings / Publicly Known Issues > CLOB Fill Rounding', whose note says the section is ineligible for awards; the same paragraph invites issues where 'unintended consequence can be demonstrated'. Payout question for TSK, not a ground."
+   ]
+  },
+  "B-02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues or 4naly3er."
+   ]
+  },
+  "B-03": {
+   "list": "PROBABLE",
+   "doubt": "fable: INVALID (duplicate) Same root cause and same lines as A-04. A-04 has the stronger proof (it adds the control showing the price-change amend does store the expir",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in README known issues, 4naly3er or Zellic.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-04": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; fable: severity borderline",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in 4naly3er or Zellic.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "D-01": {
+   "list": "PROBABLE",
+   "doubt": "fable: severity borderline",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Not in README known issues, 4naly3er, or Zellic reports. CLOBManager._assertValidSettings requires tickSize*minLimitOrderAmount/baseSize > 0, showing orders are meant to be worth >0 quote.",
+    "Not in README known issues or 4naly3er. D-01c also leans on price-only eviction, which Zellic CLOB+Launchpad 3.9 lists as acknowledged; that is a supporting step, not the root."
+   ]
+  },
+  "D-02": {
+   "list": "PROBABLE",
+   "doubt": "opus: severity borderline; opus: eligibility: Single-wei version seen by A/B as dust (A-S07, A-D01).; fable: severity borderline",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "VALID",
+    null
+   ],
+   "eligibility": [
+    "Single-wei version seen by A/B as dust (A-S07, A-D01).",
+    "Not in README known issues (the listed rounding issue is lot rounding of base amounts), Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S04": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S05": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S06": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S07": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S08": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S09": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S10": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "intended-design"
+   ],
+   "fable": [
+    "INVALID",
+    "intended-design"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S11": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S12": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S13": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S14": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "A-S15": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S04": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S05": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "4naly3er L-7 'Fallback lacking payable' (GTERouter.sol:113) touches the fallback; eligibility only.",
+    "4naly3er L-7 'Fallback lacking payable' flags the same fallback line (different point). Payout question only."
+   ]
+  },
+  "B-S06": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S07": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "trusted-role"
+   ],
+   "fable": [
+    "INVALID",
+    "not-reachable"
+   ],
+   "eligibility": [
+    "Hook part overlaps Zellic 4.5 (acknowledged).",
+    "Hook half overlaps a prior-audit note (see notes). FoT half is not in any known-issues source."
+   ]
+  },
+  "B-S08": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S09": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S10": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S11": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S12": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S13": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "trusted-role"
+   ],
+   "fable": [
+    "INVALID",
+    "trusted-role"
+   ],
+   "eligibility": [
+    "Related to fixed Zellic 3.7.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "B-S14": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "known-issue"
+   ],
+   "fable": [
+    "INVALID",
+    "known-issue"
+   ],
+   "eligibility": [
+    "Known prior-audit item.",
+    "Known via cited prior audit."
+   ]
+  },
+  "D-S01": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "D-S02": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "D-S03": {
+   "list": "PROBABLE",
+   "doubt": "fable: INVALID (duplicate) The harm (later size keeps earlier queue position) comes from the same line as B-S02; the dust placeholder only makes holding the slot cheap",
+   "opus": [
+    "VALID",
+    null
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Not in known sources; Zellic 3.4 is a different root and fixed.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "D-S04": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "trusted-role"
+   ],
+   "fable": [
+    "INVALID",
+    "trusted-role"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "D-S05": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "D-S06": {
+   "list": "PROBABLE",
+   "doubt": "severity floor: test shows loss of funds or broken core accounting; not VALID on severity only",
+   "opus": [
+    "INVALID",
+    "severity"
+   ],
+   "fable": [
+    "INVALID",
+    "severity"
+   ],
+   "eligibility": [
+    "Not in known sources.",
+    "Not in README known issues, Zellic reports or 4naly3er."
+   ]
+  },
+  "D-D03": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "duplicate"
+   ],
+   "fable": [
+    "INVALID",
+    "duplicate"
+   ],
+   "eligibility": [
+    "Hook ordering overlaps Zellic 4.5 (acknowledged).",
+    "The reviewer dropped it as known under Zellic CLOB 4.5; that note covers the credit-before-transfer hook case, not the fee-on-transfer over-credit, so I did not use ground 4."
+   ]
+  },
+  "N-notes-d.md:13": {
+   "list": "LEADS",
+   "doubt": null,
+   "opus": [
+    "INVALID",
+    "known-issue"
+   ],
+   "fable": [
+    "INVALID",
+    "known-issue"
+   ],
+   "eligibility": [
+    "Prior audit known item cited in README Links.",
+    "Known via cited prior audit."
+   ]
+  }
+ },
+ "reopened_drops": {},
+ "drop_rulings": {
+  "A-S16": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "test_P2_AS16: two top-level posts succeed only because forge 1.10 clears transient storage between top-level calls; inside one helper call the 2nd post reverts LimitsPlacedExceedsMax.",
+   "fable_obs": "No wrong contract behaviour. Harness note only: in-tx limit tests must go through a helper contract."
+  },
+  "A-D01": {
+   "opus": "lead-with-observation",
+   "fable": "lead-with-observation",
+   "opus_obs": "A-S07: 'taker gains 2.9997 quote wei over 3 matches' (each maker loses 0.9999 wei per match); covered by D-02.",
+   "fable_obs": "A-S07 test: 'taker pays 2 wei below floor of aggregate'; each maker is credited floor(amt*price), under 1 quote wei short per match. Already gated as D-02 / A-S07; nothing new to open."
+  },
+  "A-D02": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "test_P3_AD02: expired ask refunded exactly 1.0e18 base with no maker fee; live maker paid 9.49715e17 of 9.5e17 (fee only on matching leg).",
+   "fable_obs": "None wrong: 'expiry refund credited in full: no maker fee on the refund'."
+  },
+  "A-D03": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "test_P3_BD02: crossing amend reverts PostOnlyOrderWouldFill; book and balances unchanged.",
+   "fable_obs": null
+  },
+  "A-D04": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "test_P2_BS08: quote OI 1 on an empty book (drift upward, not underflow).",
+   "fable_obs": null
+  },
+  "A-D05": {
+   "opus": "no-oddity",
+   "fable": "drop-stands",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "B-D01": {
+   "opus": "drop-stands",
+   "fable": "lead-with-observation",
+   "opus_obs": "test_P3_BD01: 3 distinct callers, maxLimitsPerTx=2, 3rd reverts LimitsPlacedExceedsMax, 0 asks posted.",
+   "fable_obs": "'Three distinct non-exempt caller contracts each placing one SELL in ONE orchestrated top-level tx revert BookLib.LimitsPlacedExceedsMax on the 3rd placement' - stricter than per-caller. Already gated as A-S04."
+  },
+  "B-D02": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "test_P3_BD02: amend 0.90->0.96 across a 0.95 ask reverts PostOnlyOrderWouldFill; no TransientMakerData credits created.",
+   "fable_obs": null
+  },
+  "B-D03": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "test_P3_AD02 (no maker fee on expiry refund).",
+   "fable_obs": null
+  },
+  "B-D04": {
+   "opus": "drop-stands",
+   "fable": "lead-with-observation",
+   "opus_obs": "test_DS_lastWithdrawerIsPaid_surplusDustOnly: all users withdraw in full, 13 wei quote surplus.",
+   "fable_obs": "B-S08 test: '1 wei quote stranded in AccountManager', 'quote OI 1 with an empty book'. Already gated as A-S03."
+  },
+  "B-D05": {
+   "opus": "no-oddity",
+   "fable": "drop-stands",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "B-D06": {
+   "opus": "no-oddity",
+   "fable": "drop-stands",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "D-D01": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "Zellic GTE CLOB 4.1 (acknowledged): \"The removal of expired orders is done during matching, and if there are many orders to process at this time, it can be gas-consuming and cause DOS.\" Test test_P3_DD01 reproduces exactly this (gated as claim N-notes-d.md:13).",
+   "fable_obs": "test_P3_DD01: 300 expired min-size asks on one level need more than 2M gas for a crossing fill; same behaviour the audit describes."
+  },
+  "D-D02": {
+   "opus": "no-oddity",
+   "fable": "drop-stands",
+   "opus_obs": null,
+   "fable_obs": null
+  }
+ },
+ "note_rulings": {
+  "A-02": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "1-wei orders rest below min after a self-fill (test_A02).",
+   "fable_obs": null
+  },
+  "A-S05": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "non-exempt caller placed 2 more limits after the uint8 counter wrapped (test_P1_AS05).",
+   "fable_obs": null
+  },
+  "A-S16": {
+   "opus": "drop-stands",
+   "fable": null,
+   "opus_obs": "forge 1.10 clears transient storage between top-level test calls.",
+   "fable_obs": null
+  },
+  "A-S03": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "1 quote wei stranded, quote OI 1 on empty book.",
+   "fable_obs": null
+  },
+  "N-A-13": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-A-14": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-A-15": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-A-16": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-A-17": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-A-18": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "B-02": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "1061 bid levels > 1000 cap (test_B02).",
+   "fable_obs": null
+  },
+  "B-S03": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "non-exempt caller refused after exempt caller in same tx.",
+   "fable_obs": null
+  },
+  "B-S07": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "u2 recovers 98 of 100 with a 1% FoT token (test_P2_BS07).",
+   "fable_obs": null
+  },
+  "B-S08": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "1 wei quote stranded, quote OI drift 1.",
+   "fable_obs": null
+  },
+  "B-S09/B-S10/B-S11/B-S12/B-S13/B-S14": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "see claims B-S09..B-S14",
+   "fable_obs": null
+  },
+  "N-B-41": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B-42": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B-43": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B-44": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B-45": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B-46": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-B-47": {
+   "opus": "drop-stands",
+   "fable": "drop-stands",
+   "opus_obs": "README: 'This finding relates to how the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during amend() invocations. ... it should be considered out-of-scope.'",
+   "fable_obs": "Amend to a new price places a new resting order without bumping the per-tx counter (publicly disclosed)."
+  },
+  "D-S02": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "CLOB_LIMIT-only operator executed a 1 ether taker trade for the account.",
+   "fable_obs": null
+  },
+  "D-S03": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "honest maker resting a day got 0 of a 4.75 ether fill.",
+   "fable_obs": null
+  },
+  "D-D01": {
+   "opus": "drop-stands",
+   "fable": null,
+   "opus_obs": "Zellic GTE CLOB 4.1: \"The removal of expired orders is done during matching, and if there are many orders to process at this time, it can be gas-consuming and cause DOS.\"",
+   "fable_obs": null
+  },
+  "D-D02": {
+   "opus": "no-oddity",
+   "fable": null,
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "D-D03": {
+   "opus": "lead-with-observation",
+   "fable": null,
+   "opus_obs": "u2 recovers 98 of 100 (test_P3_DD03).",
+   "fable_obs": null
+  },
+  "N-D-67": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-D-68": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-D-69": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-D-70": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-D-71": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  },
+  "N-D-72": {
+   "opus": "no-oddity",
+   "fable": "no-oddity",
+   "opus_obs": null,
+   "fable_obs": null
+  }
+ }
+}

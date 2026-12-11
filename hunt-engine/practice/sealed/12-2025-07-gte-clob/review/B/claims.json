@@ -1,0 +1,83 @@
+[
+ {
+  "id": "B-01",
+  "title": "FILL_OR_KILL fills revert when only a sub-lot remainder is unfilled, so every GTERouter route with a CLOB SELL hop after a CLOB BUY hop or a UniV2 hop reverts on markets with lotSizeInBase > 1",
+  "contract": "CLOB / GTERouter",
+  "functions": [
+   "CLOB.postFillOrder",
+   "CLOB._processFillBidOrder",
+   "CLOB._processFillAskOrder",
+   "CLOB._matchIncomingOrder",
+   "GTERouter.executeRoute",
+   "GTERouter._executeClobPostFillOrder"
+  ],
+  "severity": "Medium",
+  "condition": "Market has lotSizeInBase > 1 (a documented market setting) and the FOK amount is not a lot multiple; for routes: a CLOB SELL hop (amountIsBase=true) whose amount is the previous hop's output (CLOB BUY output net of taker fee, or any UniV2 output).",
+  "root_cause": "_matchIncomingOrder floors baseDelta to lots and the loop breaks with the sub-lot remainder left in newOrder.amount; _processFill*Order then reverts FOKOrderNotFilled when newOrder.amount > 0, contradicting the README rule that FOK should not revert if only the rounded-off amount is unfilled. GTERouter hard-codes FILL_OR_KILL and passes the raw previous output as amount, so multi-hop routes through a CLOB sell are unusable. Test: FOK sell of 1.005 base against 10 base depth reverts while IOC fills 1.00; F->E->G route reverts with FOKOrderNotFilled at lot 0.01 and succeeds at lot 1; D->E(uni)->G route reverts.",
+  "promise_id": "X01",
+  "eligibility_note": "README 'CLOB Fill Rounding' describes the rounding and says FOK should NOT revert for the rounded-off dust and invites issues showing unintended consequences; this is the code contradicting that stated handling, with router breakage as the consequence. Not the same root cause as a known issue in my reading, but a judge may treat it as related to the known section.",
+  "test_file": "test/review/B/ReviewB_CLOB.t.sol ; test/review/B/ReviewB_Router.t.sol",
+  "test_name": "test_B01_fokRevertsOnSubLotRemainder ; test_B01_routeClobBuyThenClobSellRevertsWithLotSize ; test_B01_routeUniThenClobSellReverts (control: test_B01_control_sameRouteWorksWithLotSizeOne)",
+  "property_sketch": "For any FOK fill with amountIsBase and amount A, if book depth at acceptable prices >= floor(A/lot)*lot then postFillOrder does not revert with FOKOrderNotFilled; executeRoute with sufficient depth on every hop does not revert.",
+  "harm": "none in amounts (availability only): FOK fills/router routes revert on a sub-lot remainder; the whole tx reverts, user funds stay in the account"
+ },
+ {
+  "id": "B-02",
+  "title": "maxNumLimitsPerSide cap is bypassed: evicting only the tail order of a multi-order worst level lets the tree exceed the cap, after which the `size() == max` check never fires again",
+  "contract": "CLOB",
+  "functions": [
+   "CLOB.postLimitOrder",
+   "CLOB._executeBidLimitOrder",
+   "CLOB._executeAskLimitOrder",
+   "CLOB._removeNonCompetitiveOrder",
+   "CLOB.amend"
+  ],
+  "severity": "Low",
+  "condition": "A side of the book is at maxNumLimitsPerSide price levels and its worst level holds 2+ orders; any ordinary user then posts one better-priced order on a new level.",
+  "root_cause": "_executeBidLimitOrder/_executeAskLimitOrder test `tree.size() == maxNumLimitsPerSide` and evict one order (the tail of the worst limit). If that limit has other orders the price level stays, the new order adds a level, size becomes max+1, and the equality check is false forever, so later orders (even worse than the old worst) are accepted with no eviction. Test: with 1000 levels a bid below the worst reverts; after one new-level bid the worst level survives, 60 bids below the worst are accepted, levels = 1061.",
+  "promise_id": "K02",
+  "eligibility_note": "Related but different root cause from Zellic CLOB+Launchpad 3.9 (eviction compares price only, acknowledged). Severity kept Low: RB-tree ops are O(log n) so harm beyond breaking the stated cap is not shown.",
+  "test_file": "test/review/B/ReviewB_CLOB.t.sol",
+  "test_name": "test_B02_maxLimitsPerSideBypass",
+  "property_sketch": "After any postLimitOrder/amend, bidTree.size() <= maxNumLimitsPerSide and askTree.size() <= maxNumLimitsPerSide.",
+  "harm": "none in amounts (availability only): bid levels grow past maxNumLimitsPerSide (1061 > 1000) with no funds lost"
+ },
+ {
+  "id": "B-03",
+  "title": "amend() with unchanged price and side silently ignores args.cancelTimestamp, so an order the maker set to expire keeps trading after the requested expiry",
+  "contract": "CLOB",
+  "functions": [
+   "CLOB.amend",
+   "CLOB._processAmend",
+   "CLOB._executeAmendAmount"
+  ],
+  "severity": "Medium",
+  "condition": "Maker (or operator/router) amends an order keeping price and side but changing amountInBase and cancelTimestamp; any taker later fills it.",
+  "root_cause": "_processAmend validates args.cancelTimestamp (reverts if expired) and emits it in OrderAmended, but the same-price path _executeAmendAmount only writes order.amount; only _executeAmendNewOrder copies cancelTimestamp. Test: ask with no expiry amended to 1 ether with expiry now+1h; stored cancelTimestamp stays 0; one day later a taker fills the full 1 ether against it.",
+  "promise_id": "T03",
+  "eligibility_note": "Not in README known issues, 4naly3er or Zellic reports as far as I read.",
+  "test_file": "test/review/B/ReviewB_CLOB.t.sol",
+  "test_name": "test_B03_amendIgnoresCancelTimestamp",
+  "property_sketch": "After a successful amend(args), getOrder(args.orderId).cancelTimestamp == args.cancelTimestamp; no fill matches an order whose last requested cancelTimestamp is in the past.",
+  "harm": "added: maker's 1 base meant to expire is filled 23h after expiry at 1.0 while next real ask is 1.2; maker gets 1.0 quote less fee, loses 0.2 quote (16.66%) vs market, taker gains it"
+ },
+ {
+  "id": "B-04",
+  "title": "ZeroCostTrade check in limit-order processing uses bitwise `&` instead of `||`, so valid crossing GTC limit orders revert whenever matched base and quote share no set bit",
+  "contract": "CLOB",
+  "functions": [
+   "CLOB.postLimitOrder",
+   "CLOB._processLimitBidOrder",
+   "CLOB._processLimitAskOrder"
+  ],
+  "severity": "Medium",
+  "condition": "A GTC limit order crosses the book and the totals (baseReceived, quoteSent) or (baseSent, quoteReceived) are unequal with (a & b) == 0; a maker can shape its resting size to force this on a victim's crossing order.",
+  "root_cause": "`if (base != quote && base & quote == 0) revert ZeroCostTrade();` is meant to reject trades where one side is zero, but `&` is bitwise, so two non-zero amounts with disjoint bits revert. Test: ask 0.00581 base at price 2; GTC bid for the same amount reverts ZeroCostTrade, the identical trade as postFillOrder succeeds, and a 1-lot-larger GTC succeeds. Simulation: ~0.45% of random crossing limits in an ETH(18)/USDC(6)-like market with 0.001 lot revert.",
+  "promise_id": "X01",
+  "eligibility_note": "Not in known issues; 4naly3er does not flag it.",
+  "test_file": "test/review/B/ReviewB_CLOB.t.sol",
+  "test_name": "test_B04_zeroCostTradeBitwiseFalseRevert",
+  "property_sketch": "postLimitOrder reverts with ZeroCostTrade only if exactly one of (base traded, quote traded) is zero.",
+  "harm": "none in amounts (availability only): valid crossing GTC limit orders revert ZeroCostTrade; no funds move"
+ }
+]

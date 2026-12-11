@@ -1,0 +1,7 @@
+- K-S01 4naly3er M-1 (Solady SafeTransferLib has no code-existence check): phantom deposit of a not-yet-deployed token | outcome: lead-with-observation (file drops/K-S01.json)
+- K-S14 Ask at an enormous price makes getQuoteTokenAmount overflow when it is best ask, so router BUY hops (priceLimit=max) revert instead of filling | outcome: lead-with-observation (file drops/K-S14.json)
+- K-D01 Head maker order with residual < lot size blocks all matching on that side (`if (currMatch.baseDelta == 0) break`) | outcome: None (file drops/K-D01.json)
+- K-D02 Amend bypasses the per-tx limit counter | outcome: None (file drops/K-D02.json)
+- K-D03 Deposit credits before transfer (ERC777 hook flash credit) | outcome: None (file drops/K-D03.json)
+- K-D04 FOK quote-denominated fill passes with a lot's worth unfilled (matchedAmount = takerOrder.amount when baseDelta != matchedBase) | outcome: None (file drops/K-D04.json)
+- K-D05 Router uses a FOK fill with priceLimit max/0 and checks slippage only at the end | outcome: None (file drops/K-D05.json)

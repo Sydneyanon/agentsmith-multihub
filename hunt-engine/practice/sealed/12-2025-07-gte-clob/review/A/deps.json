@@ -1,0 +1,65 @@
+[
+ {
+  "dependency": "solady RedBlackTreeLib",
+  "where": "contracts/clob/types/RedBlackTree.sol:268-318",
+  "assumes": "first/last return 0 on empty tree; value(0)=0; insert reverts on duplicate and on 0; remove reverts if absent; nearestAfter/Before return the nearest >=/<= pointer or 0; capacity large enough",
+  "checked_against": "lib/solady/src/utils/g/RedBlackTreeLib.sol:238-247 ('If ptr is empty, the result will be zero'), :191-208 ('Reverts if the value x already exists' / 'does not exist'), :88 _BITMASK_KEY=(1<<31)-1 (max ~2.1e9 nodes)",
+  "holds": true
+ },
+ {
+  "dependency": "solady FixedPointMathLib.fullMulDiv",
+  "where": "contracts/clob/types/FeeData.sol:99,111; CLOBManager.sol _assertValidSettings",
+  "assumes": "floor(x*y/d) with 512-bit intermediate, reverts on d==0 or overflow",
+  "checked_against": "lib/solady/src/utils/FixedPointMathLib.sol fullMulDiv natspec 'Calculates floor(x * y / d) with full precision. Throws if result overflows a uint256 or when d is zero.'",
+  "holds": true
+ },
+ {
+  "dependency": "ICLOBManager.getMaxLimitExempt (in-scope CLOBManager)",
+  "where": "contracts/clob/types/Book.sol:174",
+  "assumes": "returns the whitelist bool for msg.sender of the CLOB call; view, never reverts",
+  "checked_against": "contracts/clob/CLOBManager.sol getMaxLimitExempt returns maxLimitWhitelist[account]",
+  "holds": true
+ },
+ {
+  "dependency": "AccountManager.settleIncomingOrder / creditAccount / creditAccountNoEvent / debitAccount (in-scope, CLOB -> AM)",
+  "where": "contracts/clob/CLOB.sol:420-421,880,883,961,967-975",
+  "assumes": "amounts in token atoms (quote computed with Book.getQuoteTokenAmount floor); taker debited takerQuote/Base incl. postAmount; maker credits include fills and expiry refunds; reverts on insufficient balance; CLOB is registered market",
+  "checked_against": "contracts/account-manager/AccountManager.sol:231-309; registerMarket called in CLOBManager.createMarket",
+  "holds": true
+ },
+ {
+  "dependency": "IOperator.getOperatorRoleApprovals (AccountManager as operator registry, in-scope)",
+  "where": "contracts/utils/types/OperatorHelperLib.sol:299,307; CLOB.sol:146",
+  "assumes": "bitmask of roles where bit i = OperatorRoles(i); bit 0 (ADMIN) grants all",
+  "checked_against": "contracts/utils/Operator.sol:55-75 stores OR/AND-NOT of the roles bitmask set by the account",
+  "holds": true
+ },
+ {
+  "dependency": "GTERouter as trusted bypass (gteRouter immutable in CLOB and AccountManager)",
+  "where": "contracts/utils/types/OperatorHelperLib.sol:297,318",
+  "assumes": "router always acts for msg.sender only",
+  "checked_against": "contracts/router/GTERouter.sol:123-192,314,334 pass msg.sender as account in every CLOB/AM call",
+  "holds": true
+ },
+ {
+  "dependency": "ERC20 quote/base tokens via SafeTransferLib",
+  "where": "AccountManager.sol:168,174,180,186,206",
+  "assumes": "standard non-fee-on-transfer, non-rebasing tokens (balance credited = amount)",
+  "checked_against": "README lists no token restrictions; no deps-docs folder in run",
+  "holds": "cannot check"
+ },
+ {
+  "dependency": "IERC20Metadata.decimals",
+  "where": "contracts/clob/CLOBManager.sol createMarket",
+  "assumes": "decimals <= 77 so 10**decimals fits; baseSize used as divisor in Book.getQuoteTokenAmount",
+  "checked_against": "admin-created markets; OZ IERC20Metadata interface only",
+  "holds": "cannot check"
+ },
+ {
+  "dependency": "Transient storage (EIP-1153) semantics",
+  "where": "Book.sol:124,140,170,250; TransientMakerData.sol all",
+  "assumes": "tload/tstore persist for the whole transaction across calls to the same contract and are reverted on revert",
+  "checked_against": "EIP-1153 (known); testbed forge 1.10 clears transient storage between top-level test calls (contest test CLOBPost.t.sol:710 fails), so tests must batch inside one call",
+  "holds": true
+ }
+]

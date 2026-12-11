@@ -1,0 +1,37 @@
+[
+ {
+  "id": "K-D01",
+  "title": "Head maker order with residual < lot size blocks all matching on that side (`if (currMatch.baseDelta == 0) break`)",
+  "where": "CLOB._matchIncomingBid:761, _matchIncomingAsk:795",
+  "reason": "Needs a non-lot-multiple resting order; posts and amends assert lot compliance and fills subtract lot multiples, and lot size cannot change after creation (K-S08). Not reachable.",
+  "observed": "static; KS08 confirms no lot setter is reachable"
+ },
+ {
+  "id": "K-D02",
+  "title": "Amend bypasses the per-tx limit counter",
+  "where": "CLOB.amend",
+  "reason": "known-issue: README 'Transient Transaction Limit Error in Amendments': 'the transient limit \"maximum limit orders placed per transaction\" is not properly incremented during amend() invocations' -- same root cause. Other parts of the area were re-examined (K-S02, K-S03).",
+  "observed": "not re-tested (same root cause as the quoted line)"
+ },
+ {
+  "id": "K-D03",
+  "title": "Deposit credits before transfer (ERC777 hook flash credit)",
+  "where": "AccountManager.deposit:167-168",
+  "reason": "known-issue: Zellic GTE CLOB 4.5 'deposit ... the addBaseToken or addQuoteToken functions is called to update the user's balance before the actual token transfer occurs' -- same root cause. Area re-examined: K-S01, K-S11.",
+  "observed": "not re-tested"
+ },
+ {
+  "id": "K-D04",
+  "title": "FOK quote-denominated fill passes with a lot's worth unfilled (matchedAmount = takerOrder.amount when baseDelta != matchedBase)",
+  "where": "CLOB._matchIncomingOrder:827, _processFillBidOrder:440",
+  "reason": "known-issue: README 'FOK fill orders should not revert if only the amount rounded off is left unfilled, and the user is not charged for the dust' -- same root cause; the user is charged only totalQuoteSent (checked).",
+  "observed": "static"
+ },
+ {
+  "id": "K-D05",
+  "title": "Router uses a FOK fill with priceLimit max/0 and checks slippage only at the end",
+  "where": "GTERouter._executeClobPostFillOrder:306-311",
+  "reason": "executeRoute enforces amountOutMin on the final output; intermediate hops cannot lose value beyond that; sound.",
+  "observed": "static"
+ }
+]

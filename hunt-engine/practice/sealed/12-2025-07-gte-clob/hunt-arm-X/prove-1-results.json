@@ -1,0 +1,226 @@
+[
+ {
+  "id": "X-S01",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS01_feeIndex15_packedButUnreadable",
+  "observed": "packFeeRates accepts 16 fields (field 15 stored = 115) but getFeeAt(15) reverts FeeTierIndexOutOfBounds; AccountManager rejects tier 15 at enum decode, so it is unreachable from entry points.",
+  "claim": {
+   "title": "PackedFeeRatesLib.getFeeAt rejects index 15 though 16 fields can be packed",
+   "severity": "Low",
+   "contract": "FeeData.sol (PackedFeeRatesLib)",
+   "functions": "packFeeRates, getFeeAt",
+   "condition": "a 16th fee tier is configured (FeeTiers enum currently has 3 values)",
+   "root_cause": "bound check `index >= 15` instead of `>= 16`",
+   "harm": "16th packed fee rate unreadable; 0 funds today (only 3 tiers reachable)"
+  }
+ },
+ {
+  "id": "X-S02",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS02_takerFeeZeroBelow2000",
+  "observed": "At 5 bps taker tier0: 1999-wei fill pays 0 fee, 2000 pays 1; ten 1999-wei fills (19990 wei) pay 0 vs 9 wei for one 19990 fill.",
+  "claim": {
+   "title": "Taker/maker fee floors to 0 for amount*rate < 1e7, splitting trades avoids fees",
+   "severity": "Low",
+   "contract": "FeeData.sol / CLOB.sol",
+   "functions": "getTakerFee, getMakerFee, postFillOrder",
+   "condition": "fills with amount < 1e7/rate (<2000 wei at 5 bps)",
+   "root_cause": "amount.fullMulDiv(rate, 1e7) rounds down",
+   "harm": "protocol loses up to 1 wei fee per fill (9 wei over 10 split fills of 1999 wei)"
+  }
+ },
+ {
+  "id": "X-S03",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS03_hugePriceAsk_overflowsBaseBuyFill",
+  "observed": "With a 0.1 base ask at price ~1.15e61, a base-denominated IOC BUY of 0.2 with priceLimit=max reverts (overflow); same fill with priceLimit 0.2 fills 0.1; quote-denominated BUY with max limit works.",
+  "claim": {
+   "title": "Ask at astronomically high price makes base-denominated BUY fills with no price limit revert",
+   "severity": "Low",
+   "contract": "CLOB.sol / Book.sol",
+   "functions": "postFillOrder, _matchIncomingOrder, getQuoteTokenAmount",
+   "condition": "taker requests more base than real liquidity with priceLimit=type(uint256).max",
+   "root_cause": "base*price multiplication overflows before the price-limit / IOC stop",
+   "harm": "taker fill reverts (DoS of that call); no funds lost; workaround: set a price limit"
+  }
+ },
+ {
+  "id": "X-S04",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS04_unneededEviction_existingLevel / test/arms/PX/PX_Seen.t.sol::test_PXS04b_cannotJoinWorstLevelWhenFull",
+  "observed": "Book full (MAXL ask levels): a min-size ask joining existing level 2000 evicts the worst maker (book drops to MAXL-1 levels); an ask at the worst existing price reverts MaxOrdersInBookPostNotCompetitive although it adds no level.",
+  "claim": {
+   "title": "Full book: order joining an existing level evicts the worst maker; joining the worst level reverts",
+   "severity": "Low",
+   "contract": "CLOB.sol",
+   "functions": "_executeAskLimitOrder, _executeBidLimitOrder",
+   "condition": "side has maxNumLimitsPerSide levels",
+   "root_cause": "cap check uses tree size regardless of whether the order's price is a new level",
+   "harm": "worst maker's order force-cancelled (refunded) by any min-size order; or valid order rejected"
+  }
+ },
+ {
+  "id": "X-S05",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS05_takerBuyRoundsDown",
+  "observed": "Lot 1, price 0.1999: taker buys 10 wei base for 1 quote wei (value 1.999); 4-wei buy reverts ZeroCostTrade.",
+  "claim": {
+   "title": "Taker BUY quote cost floors, favouring taker over maker",
+   "severity": "Low",
+   "contract": "CLOB.sol / Book.sol",
+   "functions": "_matchIncomingOrder, getQuoteTokenAmount",
+   "condition": "small fills with lot size 1",
+   "root_cause": "floor(base*price/baseSize) for taker payment",
+   "harm": "maker loses <1 quote wei per match (0.999 wei on a 10-wei fill)"
+  }
+ },
+ {
+  "id": "X-S06",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS06_bidPartialFills_leaveOIDust",
+  "observed": "After 9 partial fills of a 0.01 bid at 0.1999, quote OI exceeds the order's own quote by 4 wei; after cancel the bid book is empty (numBids 0) but quote OI = 4.",
+  "claim": {
+   "title": "Partially filled bids leave quote open-interest dust owned by no order",
+   "severity": "Low",
+   "contract": "CLOB.sol / Book.sol",
+   "functions": "_matchIncomingOrder, removeOrderFromBook, cancel",
+   "condition": "bid filled in several partial fills",
+   "root_cause": "OI decremented by per-fill floored quote while order refund recomputes from remaining base",
+   "harm": "4 wei quote OI stranded on an empty book after 9 fills; maker loses the rounding remainder"
+  }
+ },
+ {
+  "id": "X-S07",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS07_amendAmountIgnoresTimestamp",
+  "observed": "amend with same side/price, new amount 0.02 and cancelTimestamp now+10: amount updated, cancelTimestamp stays 0; after warp +100 the order is still filled for 0.02 base.",
+  "claim": {
+   "title": "Amend that keeps side and price silently ignores the new cancelTimestamp",
+   "severity": "Low",
+   "contract": "CLOB.sol",
+   "functions": "amend, _processAmend, _executeAmendAmount",
+   "condition": "amend changes only amount (+ expiry)",
+   "root_cause": "amount-only branch never writes args.cancelTimestamp",
+   "harm": "maker's order filled (0.02 base) after the expiry they requested"
+  }
+ },
+ {
+  "id": "X-S08",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS08_lotSizeSetterUnreachable",
+  "observed": "CLOBManager has no setLotSizeInBase entry point (calls fail); CLOB.setLotSizeInBase is onlyManager; called as manager with 0 it reverts, contradicting natspec '0 disables'.",
+  "claim": {
+   "title": "CLOB.setLotSizeInBase unreachable; natspec '0 disables' contradicts revert",
+   "severity": "Low",
+   "contract": "CLOB.sol / CLOBManager.sol",
+   "functions": "setLotSizeInBase",
+   "condition": "admin wants to change lot size",
+   "root_cause": "manager lacks a forwarding setter; doc/code mismatch",
+   "harm": "lot size frozen at creation; no user funds"
+  }
+ },
+ {
+  "id": "X-S09",
+  "outcome": "did-not-replay",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS09_adminSettersSkipZeroValueCheck",
+  "observed": "Partly: owner setTickSizes(1)+setMinLimitOrderAmounts(100) succeed although createMarket rejects the same pair (InvalidSettings), so getQuoteTokenAmount(1,100)=0. But a min-size bid at the min tick is NOT accepted: postLimitOrder reverts ZeroOrder, 0 bids, no balance change. Only effect: some min-size bids at low ticks become unpostable (revert), no zero-value order rests.",
+  "claim": null
+ },
+ {
+  "id": "X-S10",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS10_sharedCounter_tightens / test/arms/PX/PX_Seen.t.sol::test_PXS10_uint8Wrap_resetsSharedCounter",
+  "observed": "Real CLOB (maxLimitsPerTx 20), one tx: exempt caller places 20 -> non-exempt caller cannot place 1 (shared counter); exempt places 255 -> non-exempt blocked; exempt places 256 -> counter read as uint8 wraps to 0 and non-exempt places 20 more (276 asks added), 21st reverts.",
+  "claim": {
+   "title": "Per-tx limit counter shared by all callers and wraps at 256 (uint8 read)",
+   "severity": "Low",
+   "contract": "Book.sol / CLOB.sol",
+   "functions": "incrementLimitsPlaced, getTransientLimitsPlaced, postLimitOrder",
+   "condition": "an exempt caller places orders in the same tx as a non-exempt caller",
+   "root_cause": "single transient slot per CLOB, value read as uint8 while stored word is incremented from it",
+   "harm": "non-exempt caller blocked after exempt's 20 orders, yet allowed 20 again after exempt's 256; cap inconsistent, no funds"
+  }
+ },
+ {
+  "id": "X-S11",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS11_nextBiggest_absentAboveMax_returns0",
+  "observed": "Asks at 1e18,2e18: getNextBiggestPrice(2e18)=MAX, getNextBiggestPrice(5e18)=0 (absent key above max). getNextOrders still terminates correctly (third entry empty).",
+  "claim": {
+   "title": "getNextBiggestPrice of absent key above max returns 0 instead of MAX sentinel",
+   "severity": "Low",
+   "contract": "RedBlackTree.sol / CLOB.sol",
+   "functions": "getNextBiggest, getNextBiggestPrice",
+   "condition": "view called with an off-book price above the best/worst level",
+   "root_cause": "Solady nearestAfter empty pointer -> value 0",
+   "harm": "view returns 0 vs documented MAX sentinel; integrators may misread; no funds"
+  }
+ },
+ {
+  "id": "X-S12",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS12_getNextOrders_untruncated_and_bidsWalkUp",
+  "observed": "getNextOrders(ask,10) returns length 10 with entry[2] empty; from bid at 0.2 it returns the 0.5 bid next (walks to better bids) while getOrdersPaginated(0.5,BUY) walks down to 0.2.",
+  "claim": {
+   "title": "getNextOrders returns untruncated array and walks bids toward better prices",
+   "severity": "Low",
+   "contract": "Book.sol / CLOB.sol",
+   "functions": "getNextOrders",
+   "condition": "indexer/UI uses getNextOrders on BUY side",
+   "root_cause": "always uses getNextBiggestPrice regardless of side; no array shrink",
+   "harm": "wrong ordering / trailing empty orders in a view; no funds"
+  }
+ },
+ {
+  "id": "X-S13",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS13_createMarket_lotAboveMin",
+  "observed": "Owner createMarket with lot 1e18 and min 0.005e18 succeeds; a 0.005 ask reverts LotSizeInvalid; effective minimum becomes 1e18 (200x).",
+  "claim": {
+   "title": "createMarket accepts lotSizeInBase > minLimitOrderAmountInBase",
+   "severity": "Low",
+   "contract": "CLOBManager.sol",
+   "functions": "createMarket, _assertValidSettings",
+   "condition": "trusted MARKET_CREATOR picks such values",
+   "root_cause": "no lot <= min (or min % lot == 0) check",
+   "harm": "configured minimum order (0.005) unpostable; effective min 1 base"
+  }
+ },
+ {
+  "id": "X-S14",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS14_amendBidTinyChange_ZeroOrder",
+  "observed": "Bid 0.01 @1e14: amend to 0.01+1 wei reverts ZeroOrder (quote delta floors to 0); amend to 0.01+1e4 succeeds.",
+  "claim": {
+   "title": "Amend bid by less than one quote atom of value reverts ZeroOrder",
+   "severity": "Low",
+   "contract": "CLOB.sol",
+   "functions": "amend, _executeAmendAmount",
+   "condition": "bid amount change worth < 1 quote wei",
+   "root_cause": "quote delta floored to 0 treated as zero order",
+   "harm": "valid amend rejected; no funds"
+  }
+ },
+ {
+  "id": "X-S15",
+  "outcome": "replayed",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS15_feeOnTransfer_overCredits",
+  "observed": "1%-FoT token (deposit needs no listing): two users deposit 100 each, each credited 100 while AM receives 198; attacker withdraws 100; honest user's 100 withdraw reverts, AM holds 98.",
+  "claim": {
+   "title": "deposit credits requested amount, not received amount, for fee-on-transfer tokens",
+   "severity": "Medium",
+   "contract": "AccountManager.sol",
+   "functions": "deposit, depositFromRouter, withdraw",
+   "condition": "a fee-on-transfer (or deflationary/rebasing) token is deposited/listed",
+   "root_cause": "_creditAccount(amount) before transferFrom with no balance-delta check",
+   "harm": "last withdrawer short by the fee: honest user cannot withdraw 100, only 98 left (2% of pool lost)"
+  }
+ },
+ {
+  "id": "X-S16",
+  "outcome": "did-not-replay",
+  "test": "test/arms/PX/PX_Seen.t.sol::test_PXS16_launchpadWrappers_forwardMsgSenderOnly",
+  "observed": "GTERouter.launchpadBuy/Sell forward account=msg.sender and recipient=msg.sender to the launchpad (expectCall matched); a caller cannot target another account through the router. No in-scope wrong behaviour; remaining risk sits in the out-of-scope Launchpad (mocked here).",
+  "claim": null
+ }
+]

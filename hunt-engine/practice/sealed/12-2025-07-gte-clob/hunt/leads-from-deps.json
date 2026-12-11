@@ -1,0 +1,51 @@
+[
+ {
+  "source": "deps-a.json",
+  "dependency": "ERC20 quote/base tokens via SafeTransferLib",
+  "assumes": "standard non-fee-on-transfer, non-rebasing tokens (balance credited = amount)",
+  "where": "AccountManager.sol:168,174,180,186,206",
+  "missing_fact": "README lists no token restrictions; no deps-docs folder in run"
+ },
+ {
+  "source": "deps-a.json",
+  "dependency": "IERC20Metadata.decimals",
+  "assumes": "decimals <= 77 so 10**decimals fits; baseSize used as divisor in Book.getQuoteTokenAmount",
+  "where": "contracts/clob/CLOBManager.sol createMarket",
+  "missing_fact": "admin-created markets; OZ IERC20Metadata interface only"
+ },
+ {
+  "source": "deps-b.json",
+  "dependency": "ERC20 tokens (base/quote/any deposit token)",
+  "assumes": "Standard ERC20: transfer moves exactly amount (no fee-on-transfer, no rebasing), no transfer hooks, decimals() exists and <= 77.",
+  "where": "AccountManager.sol:168,174,180,186,206; GTERouter.sol:125-126,142,149,337,361; CLOBManager.sol:174-175 (decimals)",
+  "missing_fact": "Solady SafeTransferLib (lib/solady/src/utils/SafeTransferLib.sol:198,282,334) only checks success/return data, not balance deltas or code existence; README lists no token restrictions."
+ },
+ {
+  "source": "deps-b.json",
+  "dependency": "Uniswap V2 router",
+  "assumes": "swapExactTokensForTokens pulls exactly amountIn, sends amounts[last] to router; amountOutMin 0 is acceptable because executeRoute checks final output.",
+  "where": "GTERouter.sol:339-345",
+  "missing_fact": "Only a mock in repo (test/mocks/MockUniV2Router.sol:45-66); real UniV2 router02 semantics from interface contracts/router/interfaces/IUniswapV2Router01.sol"
+ },
+ {
+  "source": "deps-b.json",
+  "dependency": "Launchpad (out of scope)",
+  "assumes": "launchpad.buy/sell honour account=msg.sender and check the router as trusted caller.",
+  "where": "GTERouter.sol:200-223",
+  "missing_fact": "contracts/launchpad out of scope, not reviewed"
+ },
+ {
+  "source": "deps-d.json",
+  "dependency": "ERC20 token decimals() (used to set baseSize/quoteSize at market creation)",
+  "assumes": "decimals() is honest and >= enough that one quote atom is negligible value; implicitly that quote decimals are high (18/6) so getQuoteTokenAmount floor loss is dust",
+  "where": "contracts/clob/CLOBManager.createMarket:176-179 (quoteSize=10**quoteDecimals, baseSize=10**baseDecimals)",
+  "missing_fact": "README lists no token requirements; areas-of-concern invariant forbids any rounding that over-pays either party. No file in repo or deps-docs constrains the decimals of listed quote tokens."
+ },
+ {
+  "source": "deps-d.json",
+  "dependency": "GTERouter -> UniswapV2 router (IUniswapV2Router01.swapExactTokensForTokens)",
+  "assumes": "returns amounts[]; amountOut = amounts[last]; sends output to the router; does not revert on 0 amountOutMin; path[0] is the input token",
+  "where": "contracts/router/GTERouter.sol:339-345",
+  "missing_fact": "interface contracts/router/interfaces/IUniswapV2Router01.sol; real UniV2 behaviour (not vendored; external). In testbed a MockUniV2Router stands in."
+ }
+]

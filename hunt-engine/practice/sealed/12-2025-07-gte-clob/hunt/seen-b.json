@@ -1,0 +1,86 @@
+[
+ {
+  "id": "B-S01",
+  "title": "Partial fills (incl. self-fills) leave resting orders below minLimitOrderAmountInBase (down to 1 wei)",
+  "where": "CLOB._matchIncomingOrder (makerOrder.amount -= baseDelta)",
+  "why": "Tested (test_BS_partialFillLeavesOrderBelowMin): a 0.005 ask self-filled down to 1 wei rests in the book. Inherent to partial fills; flooding this way needs TOB position and a fill per order and maxLimitsPerTx still bounds placements, so judged low; README says min amount enforcement should not be manipulable, so a chain step could revisit."
+ },
+ {
+  "id": "B-S02",
+  "title": "amend that increases size keeps the order's time priority at its level",
+  "where": "CLOB._executeAmendAmount",
+  "why": "Tested (test_BS_amendIncreaseKeepsPriority): order amended 0.01->5 stays head of level ahead of a 5-ether order placed earlier. Fairness issue for same-level makers; no fund loss."
+ },
+ {
+  "id": "B-S03",
+  "title": "Limits-placed transient counter is global per market per tx, not per caller as the comment says; an exempt caller's limits consume a non-exempt caller's budget in the same tx",
+  "where": "BookLib.incrementLimitsPlaced, CLOB.postLimitOrder:367-369",
+  "why": "Tested (test_BS_limitCounterSharedAcrossCallers) via helper contract in one call. Only stricter than intended; cannot be used to bypass the limit."
+ },
+ {
+  "id": "B-S04",
+  "title": "getNextOrders walks the bid side toward higher prices, so it never returns the next (worse) bid level",
+  "where": "BookLib.getNextOrders (used by CLOB.getNextOrders)",
+  "why": "Tested (test_BS_getNextOrdersBidDirection). View-only, off-chain consumers only."
+ },
+ {
+  "id": "B-S05",
+  "title": "GTERouter fallback() is a silent no-op for unknown selectors and receive() traps ETH with no sweep",
+  "where": "GTERouter.sol:113-115",
+  "why": "Tested (test_BS_routerFallbackAndStuckEth). Needs user mistake; no protocol funds."
+ },
+ {
+  "id": "B-S06",
+  "title": "CLOB.setLotSizeInBase is onlyManager but CLOBManager has no function calling it: lot size is effectively immutable",
+  "where": "CLOB.sol:329, CLOBManager.sol",
+  "why": "Admin-side dead code; no user harm. Test attempt: none needed (grep shows no caller)."
+ },
+ {
+  "id": "B-S07",
+  "title": "AccountManager credits before transferFrom; fee-on-transfer tokens over-credit, hook tokens get a free flash balance",
+  "where": "AccountManager.deposit:166-169, depositFromRouter:172-175",
+  "why": "Zellic CLOB audit 4.5 documents the ordering (acknowledged); FoT tokens not mentioned as supported in README. Not tested."
+ },
+ {
+  "id": "B-S08",
+  "title": "Rounding: maker/taker receive floor(price*base/baseSize) per fill, bid makers lock floor(price*amount); residual dust stays in AccountManager and quote OI drifts upward",
+  "where": "BookLib.getQuoteTokenAmount, CLOB._matchIncomingOrder, Book._updateBookRemoveOrder",
+  "why": "Checked by hand: sum of floors of parts <= floor of whole so AM stays solvent and OI never underflows; loss <= 1 wei per fill. Covered by README rounding note."
+ },
+ {
+  "id": "B-S09",
+  "title": "Fees round down to 0 for tiny fills (fullMulDiv floor)",
+  "where": "FeeDataLib.getTakerFee/getMakerFee",
+  "why": "Fills are >= 1 lot and gas cost dominates; dust-level."
+ },
+ {
+  "id": "B-S10",
+  "title": "PackedFeeRatesLib.getFeeAt reverts for index >= 15 although 16 rates can be packed",
+  "where": "FeeData.sol:37",
+  "why": "FeeTiers enum has only 3 values; unreachable."
+ },
+ {
+  "id": "B-S11",
+  "title": "An ask at an astronomically high price makes getQuoteTokenAmount overflow when matched, reverting buys that reach it",
+  "where": "CLOB._matchIncomingOrder -> getQuoteTokenAmount",
+  "why": "Only reached when every cheaper ask is consumed; a buy reaching it would pay that price anyway. Not tested."
+ },
+ {
+  "id": "B-S12",
+  "title": "spotDepositPermit2 can be griefed by front-running the permit signature (permit call then reverts)",
+  "where": "GTERouter.spotDepositPermit2:140",
+  "why": "Standard permit front-run griefing, user can retry with plain deposit; no loss."
+ },
+ {
+  "id": "B-S13",
+  "title": "Fee tier configured above the number of packed rates silently yields 0% fee",
+  "where": "AccountManager constructor / PackedFeeRatesLib.getFeeAt",
+  "why": "Needs admin misconfiguration (trusted role)."
+ },
+ {
+  "id": "B-S14",
+  "title": "Eviction of non-competitive orders compares price only; anyone can evict far orders with a min-size order",
+  "where": "CLOB._executeBidLimitOrder/_executeAskLimitOrder",
+  "why": "Same root cause as Zellic CLOB+Launchpad 3.9 (acknowledged, design). Known."
+ }
+]

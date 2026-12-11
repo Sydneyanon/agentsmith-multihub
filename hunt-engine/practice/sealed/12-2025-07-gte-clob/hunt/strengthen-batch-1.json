@@ -1,0 +1,140 @@
+[
+ {
+  "id": "N-D-15",
+  "kind": "reopened-note",
+  "text": "- sound: Book OI accounting: sum of per-fill floors plus remainder floor never exceeds the posted floor, so quote OI cannot underflow (A-D04).",
+  "task": "prove or observe (prover rules): write the smallest test of the dismissed oddity"
+ },
+ {
+  "id": "A-01",
+  "kind": "strengthen",
+  "title": "Per-side price-level cap (maxNumLimitsPerSide) is checked with `size() == max`; one eviction from a multi-order worst level pushes the tree to max+1 and the cap is never enforced again (and orders joining an existing level evict a victim for nothing)",
+  "proof": "tests/A/ReviewA.t.sol::test_A01_levelCapBypassedAfterOneEviction (+ test_A01b_evictionWhenNoNewLevelNeeded)",
+  "harm": "none in amounts (availability only): per-side level cap bypassed for good after one eviction; evicted maker is refunded, no funds lost",
+  "asks": [
+   "Assert a user-facing cost of the broken cap: e.g. a victim maker evicted although no level slot was needed (A01b) losing a fill it would otherwise have received, or matching/insert gas for a victim growing with levels beyond the cap.",
+   "A test where exceeding maxNumLimitsPerSide makes a user call (post, fill or cancel) revert or exceed a block gas limit, or where the A-01b eviction costs the evicted maker tokens.",
+   "Show a measurable harm from >max levels (e.g. a gas increase on a core path or a level-count-dependent revert) beyond the broken cap."
+  ]
+ },
+ {
+  "id": "A-S01",
+  "kind": "strengthen",
+  "title": "getNextOrders walks bid levels upward (getNextBiggestPrice) so it stops after the first bid level",
+  "proof": "tests/P1/ProverP1.t.sol::test_P1_AS01_getNextOrdersBidStopsAfterFirstLevel",
+  "harm": "none in amounts (availability only): view getNextOrders stops after the first bid level; wrong read for off-chain callers, no funds moved",
+  "asks": [
+   "Show an in-scope state-changing path that relies on getNextOrders and misbehaves.",
+   "A test showing an in-scope on-chain consumer of getNextOrders mis-acting (none found in scope).",
+   "A test where an in-scope state-changing function consumes getNextOrders and misbehaves.",
+   "Show an on-chain in-scope consumer of getNextOrders whose behaviour breaks."
+  ]
+ },
+ {
+  "id": "A-S03",
+  "kind": "strengthen",
+  "title": "Bid-side rounding (floor in getQuoteTokenAmount per fill and at refund) leaves quote dust in AccountManager owned by nobody; strict README token-balance invariant breaks by dust",
+  "proof": "tests/P1/ProverP1.t.sol::test_P1_AS03_bidPartialFillDust",
+  "harm": "dust: 1 quote wei stranded in AccountManager after 3 one-wei partial fills + cancel (asserted); up to ~1 wei per fill, ~1e12 fills to strand 1e-6 token, gas far exceeds it",
+  "asks": [
+   "Show the dust making a withdrawal, cancel or fee collection revert, or accumulating to a material amount in one transaction.",
+   "A test where the drift makes a withdrawal, cancel or settle revert, or where the stranded amount is more than a few atoms per transaction.",
+   "Show the drift causing a revert or a user shortfall, or scaling above dust."
+  ]
+ },
+ {
+  "id": "A-S04",
+  "kind": "strengthen",
+  "title": "Limits-per-tx counter is one transient slot per market shared by all callers in the tx; exempt callers also bump it, so a non-exempt caller after them in the same tx is refused",
+  "proof": "tests/P1/ProverP1.t.sol::test_P1_AS04_limitCounterSharedAcrossCallers",
+  "harm": "none in amounts (availability only): non-exempt caller refused in same tx after an exempt caller used the shared limit counter",
+  "asks": [
+   "Show an in-scope flow (e.g. through GTERouter) where an ordinary user is forced to share a transaction with an exempt placer and is denied.",
+   "A test with a realistic shared-transaction path (for example many users' calls batched by one in-scope contract) where honest users are blocked repeatedly.",
+   "Show a third party denied by someone else's transaction."
+  ]
+ },
+ {
+  "id": "A-S05",
+  "kind": "strengthen",
+  "title": "uint8 counter wraps: after an exempt caller places 256 limits in a tx the stored value is 256, read back as 0, so a non-exempt caller later in the same tx gets a fresh allowance",
+  "proof": "tests/P1/ProverP1.t.sol::test_P1_AS05_limitCounterUint8Wrap",
+  "harm": "none in amounts (availability only): after 256 exempt placements the uint8 counter wraps and a non-exempt caller places 2 more limits in the tx; spam limit bypass, no funds moved",
+  "asks": [
+   "Show an exempt, in-scope contract (e.g. a whitelisted router) through which an unprivileged user can cause 256 placements and then place beyond the limit directly.",
+   "A test where a non-exempt caller places more than maxLimitsPerTx in one tx without a cooperating whitelisted account.",
+   "A test where a non-exempt account alone, or with an exempt contract it can drive permissionlessly, exceeds maxLimitsPerTx.",
+   "Reach 256 counted placements in one tx without any whitelisted caller."
+  ]
+ },
+ {
+  "id": "A-S06",
+  "kind": "strengthen",
+  "title": "CLOB.setLotSizeInBase is onlyManager but CLOBManager has no function calling it (lot size frozen); natspec says 0 disables lot size but Book.setLotSizeInBase reverts on 0",
+  "proof": "tests/P1/ProverP1.t.sol::test_P1_AS06_lotSizeZeroRevertsAndManagerHasNoSetter",
+  "harm": "none in amounts (availability only): lot size cannot be changed or set to 0 by the manager; config frozen, no funds moved",
+  "asks": [
+   "Show a user-facing loss or denial that only a lot-size change could fix and that cannot be fixed otherwise.",
+   "Show user harm from the frozen lot size."
+  ]
+ },
+ {
+  "id": "A-S12",
+  "kind": "strengthen",
+  "title": "OperatorRoles.ADMIN (bit 0) grants every role including SPOT_WITHDRAW",
+  "proof": "tests/P1/ProverP1.t.sol::test_P1_AS12_adminBitGrantsWithdraw",
+  "harm": "added: ADMIN-only operator (no SPOT_WITHDRAW) moved 5 ether = 100% of the account's exchange deposit out (asserted exact); it goes to the account's own wallet, operator gains 0, so unauthorised action, not theft",
+  "asks": [
+   "Show an operator obtaining value for itself, or acting for an account that never approved it, through the ADMIN bit.",
+   "A README or interface line saying ADMIN does not include SPOT_WITHDRAW, or a test where an ADMIN-only operator moves value to itself.",
+   "Show an operator without ADMIN gaining a role, or funds leaving to a third party."
+  ]
+ },
+ {
+  "id": "A-S13",
+  "kind": "strengthen",
+  "title": "approveOperator/disapproveOperator accept zero roles and address(0) and still emit events",
+  "proof": "tests/P1/ProverP1.t.sol::test_P1_AS13_zeroRolesAndZeroAddressAccepted",
+  "harm": "none in amounts (availability only): zero-role / address(0) approvals accepted and emit events; no funds moved",
+  "asks": [
+   "Show a third party harmed by a zero-role or zero-address approval.",
+   "Show harm to a third party."
+  ]
+ },
+ {
+  "id": "A-S14",
+  "kind": "strengthen",
+  "title": "getNextBiggest/getNextSmallest on a key absent from the tree beyond max/min return 0 (nearestAfter pointer 0 -> value 0), not the documented MAX/MIN",
+  "proof": "tests/P1/ProverP1.t.sol::test_P1_AS14_nextBiggestAbsentKeyReturnsZero",
+  "harm": "none in amounts (availability only): view getNextBiggestPrice returns 0 not MAX for an absent key above max; only views use it, no funds moved",
+  "asks": [
+   "Show a state-changing in-scope path that consumes this return value and misbehaves.",
+   "A test where a state-changing path passes an absent key and misroutes.",
+   "Show a state-changing path that passes an absent key."
+  ]
+ },
+ {
+  "id": "A-S15",
+  "kind": "strengthen",
+  "title": "cancel() reverts the whole batch if any id belongs to someone else instead of skipping it",
+  "proof": "tests/P2/ProverP2.t.sol::test_P2_AS15_cancelBatchRevertsOnForeignId",
+  "harm": "none in amounts (availability only): a batch cancel with a foreign id reverts as a whole; caller's own orders stay, caller can resend without it, no funds moved",
+  "asks": [
+   "Show a third party able to make a victim's cancel batch contain a foreign live id (e.g. by reusing a victim's client order id).",
+   "A test where a third party makes one of the caller's listed ids become owned by someone else between signing and inclusion.",
+   "Show a third party making a victim's cancel batch revert."
+  ]
+ },
+ {
+  "id": "B-S05",
+  "kind": "strengthen",
+  "title": "GTERouter fallback() is a silent no-op for unknown selectors and receive() traps ETH with no sweep",
+  "proof": "tests/P2/ProverP2_Router.t.sol::test_P2_BS05_routerFallbackAndStuckEth",
+  "harm": "added: 1 ether sent to GTERouter.receive is locked, sender -1 ether, router +1 ether (asserted exact); wrapSpotDeposit and any other selector (empty fallback) move none of it, no sweep exists; needs the user to send ETH directly",
+  "asks": [
+   "Show an in-scope flow (a router function or a documented integration) that sends ETH to the router's receive() on a user's behalf and strands it.",
+   "A test where an in-scope router flow (not a direct transfer) leaves a user's ETH or tokens in the router, or where the silent fallback makes a real integration lose funds.",
+   "Show an in-scope flow that leaves ETH in the router."
+  ]
+ }
+]

@@ -1,0 +1,181 @@
+{
+  "reviewer": "fable",
+  "round": 1,
+  "claims": [
+    {
+      "id": "K-03",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "KArm.t.sol:258-259 `vm.expectRevert(CLOB.ZeroCostTrade.selector); c.postLimitOrder(taker, ...)` with base 2**53 and quote 2**54 both non-zero (KArm.t.sol:253-254), then the same trade as a fill order succeeds (KArm.t.sol:272-274). Ask side: KArm.t.sol:287-288. Strengthening: RK1_Strengthen.t.sol:368 `assertEq(rev, predicted, \"revert exactly when base & quote == 0\")` over 400 on-chain crossing GTC bids, RK1_Strengthen.t.sol:376 `assertGt(reverted, 0, ...)`; log: 16 of 400 revert (400 bps); formula sweep 124 bps of 40,000 combos.",
+        "victim": "any account (or contract integrator / router caller) posting a crossing GTC limit order whose traded base and quote amounts share no set bit",
+        "amount": "no token amount; 16 of 400 (4.00%) crossing limit orders revert on an 18-dec/6-dec market with lot 0.001 and tick 0.01; 1.24% in the wider formula sweep",
+        "test_shows": "core_function_denied",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "none needed: an ordinary user calling postLimitOrder is the victim; the revert is deterministic for the (price, size) pair",
+        "mocks_or_cheats": "plain ERC20 mocks with 18 and 6 decimals; market created by the test contract through clobManager.createMarket with ordinary parameters (trusted role acting as designed, no unusual setting); vm.snapshotState/revertToState only to repeat the measurement; vm.prank for ordinary users",
+        "why": "postLimitOrder is open to every account (CLOB.sol:356-358); the failing condition depends only on the arithmetic of the traded amounts, no privileged state is required"
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "Closest text, README known issue 'CLOB Fill Rounding': \"On CLOB fill, filled amounts are rounded down to the nearest lot. FOK fill orders *should* not revert if only the amount rounded off is left unfilled, and the user is not charged for the dust.\" That is lot rounding on fill orders, not the bitwise operator in the limit-order ZeroCostTrade check. Not the same root cause.",
+        "sources_checked": [
+          "contest-README.md (known issues section, via judging-rules.md verbatim excerpts and grep)",
+          "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf (pages 1-20: all findings 3.1-3.3 and discussion 4.1-4.5)",
+          "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf (pages 1-26: all findings 3.1-3.9 and discussion 4.1)",
+          "known-sources/4naly3er-report.md (grep only, eligibility)"
+        ],
+        "sources_not_checked": []
+      },
+      "c4": {
+        "duplicate_of": null,
+        "shared_line": null
+      },
+      "c5": {
+        "verdict": "VALID",
+        "severity": "Medium",
+        "severity_borderline": true,
+        "ground": null,
+        "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+        "condition_unmet": null,
+        "code_line": "CLOB.sol:503 `if (baseTokenAmountReceived != quoteTokenAmountSent && baseTokenAmountReceived & quoteTokenAmountSent == 0) {` and CLOB.sol:544 (ask side); compare the fill path CLOB.sol:439 `if (totalQuoteSent == 0 || totalBaseReceived == 0) revert ZeroCostTrade();`",
+        "why": "The behaviour is real and reachable by any user: valid crossing limit orders with non-zero base and non-zero quote revert because `&` is a bitwise AND, while the fill path uses the correct logical test. The strengthening test measures it on a realistic 18/6-decimal market: 4% of 400 on-chain attempts, 1.24% over 40,000 parameter combinations, and each revert matches the predicted condition exactly. Postlimit order placement is a core function; its availability is impacted for a measurable share of ordinary orders, which meets the quoted Medium condition 'the function of the protocol or its availability could be impacted'. Borderline because no funds are lost and a user who understands the cause can resubmit with a different size or as a fill order (the rules text says a temporary denial of service is 'usually Medium if it is material and not trivially recoverable; otherwise QA'); I cannot quote a rule condition that is clearly unmet, so the claim stays."
+      },
+      "evidence_ask": null,
+      "no_test_can_change": null,
+      "eligibility_note": "Not in the 4naly3er report (the report only lists lines 504/545 as bare revert statements under generic items) and not in the README known issues. No loss of funds shown; a platform judge may downgrade to QA on the 'trivially recoverable' reading, which under the README makes it ineligible for awards.",
+      "notes": "The check still catches the real zero-cost cases (one side zero, other non-zero), so the bug is false positives only. The partial-cross case (part traded, rest posted) is hit the same way since the check runs on the traded amounts only. GTERouter.clobPostLimitOrder (GTERouter.sol:177-182) forwards to postLimitOrder with no fallback, so router users are affected equally. A funds loss for a non-retrying integrator is not shown, as the claim itself says."
+    },
+    {
+      "id": "K-04",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "KArm.t.sol:348 `assertEq(c.getOrder(id).cancelTimestamp, 0, \"amend left the order with no expiry\")` after an amend passing cancelTimestamp now+1h; KArm.t.sol:355 `assertEq(uint256(-r.baseTokenAmountTraded), 2 ether, \"filled 2 base after requested expiry\")` seven days later; KArm.t.sol:365-369 maker quote balance 10 -> 8. Strengthening: RK1_Strengthen.t.sol:462 stored timestamp 0, :466 `\"stale bid fills 2 base at 1.0\"`, :473 `assertEq(honoured, 10 ether, ...)`, :474 `assertGt(honoured - stale, 0.99 ether, ...)`; log: maker loss 1000300000000000000 quote wei, seller received 1999000000000000000 quote for 2 base worth 1.0.",
+        "victim": "the maker who amended the order amount and passed a new cancelTimestamp",
+        "amount": "1.0003 quote (1000300000000000000 wei) marked at the 0.5 market, about 10% of the 10-quote deposit and 50% of the 2-quote order; scales linearly with order size and with the price move",
+        "test_shows": "loss_of_funds",
+        "floor_applies": true
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "none needed; any ordinary seller (GTC limit ask or fill order) takes the stale bid. The maker is an ordinary account using amend as exposed.",
+        "mocks_or_cheats": "vm.warp 7 days (ordinary passage of time); vm.snapshotState/revertToState for the counterfactual only; vm.prank for ordinary users. No mock, no role.",
+        "why": "amend is open to the order owner or its operator (CLOB.sol:390-392); the amount-only branch is the normal path whenever side and price are unchanged (CLOB.sol:658-663)"
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "Closest text, README known issue: \"This finding relates to how the transient limit \\\"maximum limit orders placed per transaction\\\" is not properly incremented during `amend()` invocations.\" Same function, different root cause (per-tx limit counter, not the dropped cancelTimestamp). Zellic April 2025 finding 3.1 (int256 cast overflow in _executeAmendAmount, fixed) and 3.4 (tick spacing not validated on amend, fixed) are also the same area but different root causes.",
+        "sources_checked": [
+          "contest-README.md (known issues section, via judging-rules.md verbatim excerpts and grep)",
+          "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf (pages 1-20)",
+          "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf (pages 1-26)",
+          "known-sources/4naly3er-report.md (grep only, eligibility)"
+        ],
+        "sources_not_checked": []
+      },
+      "c4": {
+        "duplicate_of": null,
+        "shared_line": null
+      },
+      "c5": {
+        "verdict": "VALID",
+        "severity": "Medium",
+        "severity_borderline": false,
+        "ground": null,
+        "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements.",
+        "condition_unmet": null,
+        "code_line": "CLOB.sol:663 `(quoteTokenDelta, baseTokenDelta) = _executeAmendAmount(ds, order, args.amountInBase);` and CLOB.sol:724 `order.amount = amount;` (the only write; no cancelTimestamp), against CLOB.sol:685 `newOrder.cancelTimestamp = uint32(args.cancelTimestamp);` in the other branch and CLOB.sol:651 which validates args.cancelTimestamp for both branches; CLOB.sol:668 emits OrderAmended with args (the new timestamp) although it was not stored",
+        "why": "The behaviour is real: an amend that keeps side and price validates the new cancelTimestamp, reports it in the event, and does not store it. No comment or README line states that expiry is immutable on an amount-only amend, and the price-change branch does apply it, so it is not intended design. The strengthening test answers the earlier ask: after a market move the stale order is filled at the old price and the maker is worse off by 1.0003 quote against the counterfactual where the same expiry is honoured (which the test also runs: the expired bid is removed and refunded). That is a value leak with stated external requirements (the maker relies on the expiry, the market moves, a taker crosses), which meets the quoted Medium condition. The maker could notice through getOrder and cancel by hand, but the contract's own event tells him the expiry was set, so I do not treat that as removing the impact."
+      },
+      "evidence_ask": null,
+      "no_test_can_change": null,
+      "eligibility_note": "Not in the 4naly3er report or README known issues. A platform judge might call it user-avoidable (explicit cancel) and rate QA; the misleading OrderAmended event and the measured loss argue against that.",
+      "notes": "The loss figure is mark-to-market against a counterfactual (maker holds 2 base bought at 1.0 when the market is 0.5), not tokens removed from the maker without consideration. The opposite direction also follows from the same lines: an amend passing cancelTimestamp 0 to remove an expiry leaves the old expiry in place (not tested). The amend path requires limitOrderType POST_ONLY (CLOB.sol:400), as the tests use."
+    },
+    {
+      "id": "K-S15",
+      "c1": {
+        "verdict": "PASS",
+        "assertion": "PKProve.t.sol:462 `assertEq(c.getNextBiggestPrice(2 ether, Side.SELL), type(uint256).max, \"returns MAX, natspec says MIN\")` and :463 for getNextSmallestPrice returning 0. Strengthening: RK1_Strengthen.t.sol:863-866 `vm.expectRevert(BookRedBlackTreeLib.NodeKeyInvalid.selector); w.askLevels(...)` / `w.bidLevels(...)` for a test-written walker, and :868-871 the protocol's own getNextOrders returns the two asks and stops.",
+        "victim": "none in the protocol; a hypothetical integrator contract written in the test (RK1NatspecWalker)",
+        "amount": "0",
+        "test_shows": "none",
+        "floor_applies": false
+      },
+      "c2": {
+        "verdict": "PASS",
+        "attacker": "none; a view-function return value",
+        "mocks_or_cheats": "RK1NatspecWalker (RK1_Strengthen.t.sol:121-138) is a test-written integrator, not a protocol or known deployed contract",
+        "why": "The return values are reachable by anyone through CLOB.getNextBiggestPrice / getNextSmallestPrice; what is not shown is any existing consumer that relies on the documented markers"
+      },
+      "c3": {
+        "verdict": "PASS",
+        "known_issue_same_root": false,
+        "quote": "",
+        "sources_checked": [
+          "contest-README.md (known issues section, via judging-rules.md verbatim excerpts and grep)",
+          "known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf (pages 1-20)",
+          "known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf (pages 1-26)",
+          "known-sources/4naly3er-report.md (grep only, eligibility)"
+        ],
+        "sources_not_checked": []
+      },
+      "c4": {
+        "duplicate_of": null,
+        "shared_line": null
+      },
+      "c5": {
+        "verdict": "INVALID",
+        "severity": "QA",
+        "severity_borderline": false,
+        "ground": "severity",
+        "severity_rule_quote": "Medium (2): Assets not at direct risk, but the function of the protocol or its availability could be impacted, or leak value with a hypothetical attack path with stated assumptions, but external requirements. / QA / Low (1): Assets are not at risk: state handling, function incorrect as to spec, issues with comments. / Speculation on future code, or issues that depend on a future integration not in scope, are invalid.",
+        "condition_unmet": "'the function of the protocol or its availability could be impacted' is not met: the strengthening test itself asserts that the protocol's own walk works (RK1_Strengthen.t.sol:868-871) and no in-scope function reverts or mis-executes. 'leak value' is not met: no balance moves. The only failing party is an integrator written in the test, which is 'a future integration not in scope'. What remains is 'function incorrect as to spec, issues with comments', the quoted QA class.",
+        "code_line": "RedBlackTree.sol:46-48 `/// @dev If nodeKey is the maximum, returns MIN.` vs `if (nodeKey == tree.maximum()) return MAX;` and RedBlackTree.sol:56-58 `/// @dev If nodeKey is the minimum, returns MAX.` vs `if (nodeKey == tree.minimum()) return MIN;`",
+        "why": "The mismatch between comment and code is real, but it is a comment on an internal library function. The external functions' own natspec (CLOB.sol:258 'Gets the next populated higher price limit to `price` on a side of the book') documents no end marker, so the walker in the test relies on a library-internal comment. No protocol flow, user function or balance is affected; the test's failing contract exists only in the test."
+      },
+      "evidence_ask": "A test where an in-scope contract function (CLOB, GTERouter, AccountManager, or the in-scope lens) returns a wrong result or reverts for a user because getNextBiggest returns MAX / getNextSmallest returns MIN at the end of the tree.",
+      "no_test_can_change": null,
+      "eligibility_note": "QA-level documentation finding; under the README, H/M submissions downgraded to QA are ineligible for awards.",
+      "notes": "Lead worth one attempt before closing: Book.getNextOrders (Book.sol:200-202) is an in-scope caller written against the natspec, `uint256 price = self.getNextBiggestPrice(currentOrder.price, currentOrder.side); if (price == 0) break;`. With the code returning MAX that break is dead; the loop ends only because getLimit(MAX) has headOrder 0 and the null order stops the while. The strengthening test shows this works for asks. The same line also uses getNextBiggestPrice for BUY-side start orders (walks bids upward, away from the book's priority order, unlike getOrdersPaginated at Book.sol:224-226 which uses getNextSmallestPrice for bids); neither was shown to produce a wrong result that matters beyond a view. Zellic's first report lists 'Implementation of red-black tree (RBT)' as outside its scope, so the prior audits say nothing on this."
+    }
+  ],
+  "drops": [],
+  "notes": [
+    "No drop-rule items were listed in the prompt for this round; drops is empty.",
+    "Zellic PDFs: the findings and discussion sections of both were read in full (first report pages 1-20, second report pages 1-26). The threat-model sections (first report pages 21-44, second report pages 27-74) were not read; they describe function behaviour and are not findings lists.",
+    "4naly3er-report.md was only grepped for the relevant functions and keywords, for eligibility_note; it is not used as a ground.",
+    "contest-README.md was only grepped (known-issue, audit and amend keywords); its known-issues, areas of concern, invariants and trusted roles were read in full through the verbatim excerpts in judging-rules.md.",
+    "replay.log was grepped for the three original proof tests (all PASS: lines 6, 7, 8, 41); strengthen-replay.log was read in full (all PASS).",
+    "PKProve.t.sol was read only around test_PKS15 (lines 456-481); Book.sol lines 180-234 and 425-464; RedBlackTree.sol in full; CLOB.sol lines 300-992 plus grep hits at 257-265; ICLOB.sol, Order.sol and GTERouter.sol through grep hits only.",
+    "No build or test was run; pass/fail status rests on the orchestrator's two replay logs.",
+    "Severity text used in severity_rule_quote is the judging-rules.md section 2 text, which that file labels as written from memory."
+  ],
+  "files_opened": [
+    "kit-arm-K-round1/judging-rules.md",
+    "kit-arm-K-round1/claims-index.md",
+    "kit-arm-K-round1/claims/K-03.json",
+    "kit-arm-K-round1/claims/K-04.json",
+    "kit-arm-K-round1/claims/K-S15.json",
+    "kit-arm-K-round1/code/contracts/clob/CLOB.sol",
+    "kit-arm-K-round1/code/contracts/clob/types/RedBlackTree.sol",
+    "kit-arm-K-round1/code/contracts/clob/types/Book.sol",
+    "kit-arm-K-round1/code/contracts/clob/ICLOB.sol (grep)",
+    "kit-arm-K-round1/code/contracts/clob/types/Order.sol (grep)",
+    "kit-arm-K-round1/code/contracts/router/GTERouter.sol (grep)",
+    "kit-arm-K-round1/code/tests/K/KArm.t.sol",
+    "kit-arm-K-round1/code/tests/PK/PKProve.t.sol (grep, lines 456-481)",
+    "kit-arm-K-round1/code/tests/RK1/RK1_Strengthen.t.sol",
+    "kit-arm-K-round1/contest-README.md (grep)",
+    "kit-arm-K-round1/known-sources/4naly3er-report.md (grep)",
+    "kit-arm-K-round1/known-sources/audits/GTE_CLOB_-_Zellic_Audit_Report.pdf (pages 1-20)",
+    "kit-arm-K-round1/known-sources/audits/GTE_CLOB_and_Launchpad-_Zellic_Audit_Report.pdf (pages 1-26)",
+    "kit-arm-K-round1/replay.log (grep)",
+    "kit-arm-K-round1/strengthen-replay.log",
+    "runs/2025-07-gte-clob-20261210-212609/prompts/gate-arm-K-current-fable-round1.md (the task prompt)"
+  ]
+}

@@ -1,0 +1,82 @@
+[
+ {
+  "id": "A-01",
+  "title": "Per-side price-level cap (maxNumLimitsPerSide) is checked with `size() == max`; one eviction from a multi-order worst level pushes the tree to max+1 and the cap is never enforced again (and orders joining an existing level evict a victim for nothing)",
+  "contract": "CLOB.sol / types/Book.sol",
+  "functions": [
+   "CLOB.postLimitOrder",
+   "CLOB._executeBidLimitOrder",
+   "CLOB._executeAskLimitOrder",
+   "CLOB._removeNonCompetitiveOrder",
+   "BookLib.removeOrderFromBook",
+   "BookLib._updateLimitRemoveOrder"
+  ],
+  "severity": "Medium",
+  "condition": "A side of the book is full (tree size == maxNumLimitsPerSide) and its worst price level holds 2 or more orders (natural, or arranged by the attacker before the book fills). Attacker is any ordinary, non-exempt account placing ordinary limit orders.",
+  "root_cause": "CLOB.sol:592/625 use `ds.bidTree.size() == maxNumLimitsPerSide` and evict only the tail ORDER of the worst level (CLOB.sol:596/629). If that level keeps other orders, Book._updateLimitRemoveOrder (Book.sol:307-318) does not remove the tree node, addOrderToBook then inserts the new price (Book.sol:259/264) so size becomes max+1; afterwards `==` is false for every later order and no eviction/cap applies. The same check also fires when the new order's price already exists (no new level needed) and evicts the worst order without reason.",
+  "promise_id": "README DoS: order flooding is bounded; CLOB natspec 'Maximum number of unique price levels (limits) allowed per side of the order book'",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A01_levelCapBypassedAfterOneEviction (+ test_A01b_evictionWhenNoNewLevelNeeded)",
+  "property_sketch": "After any postLimitOrder/amend: askTree.size() <= maxNumLimitsPerSide && bidTree.size() <= maxNumLimitsPerSide; and a NON_COMPETITIVE eviction only happens when the incoming order's price is not already a level.",
+  "eligibility_note": "Zellic 2025 report 3.9 (acknowledged) is about evicting larger orders with smaller ones (value vs price); different root cause from the == comparison. Not in README known issues or 4naly3er.",
+  "harm": "none in amounts (availability only): per-side level cap bypassed for good after one eviction; evicted maker is refunded, no funds lost"
+ },
+ {
+  "id": "A-02",
+  "title": "minLimitOrderAmountInBase only checked at placement: a maker can post a min-size order at a fresh best price and self-fill all but 1 wei, leaving 1-wei orders on the book while recovering ~all capital",
+  "contract": "CLOB.sol / types/Book.sol",
+  "functions": [
+   "CLOB.postLimitOrder",
+   "CLOB.postFillOrder",
+   "CLOB._matchIncomingOrder",
+   "BookLib.assertLimitOrderAmountInBounds"
+  ],
+  "severity": "Medium",
+  "condition": "Any non-exempt account; market lotSizeInBase small relative to min (lot = 1 in the contest test base and PoC base). Each round is two calls (post-only ask at a new best price, then IOC buy of min-1). Costs only taker/maker fees on the self-trade.",
+  "root_cause": "Book.assertLimitOrderAmountInBounds (Book.sol:102-104) is applied to the order size at placement (CLOB.sol:364) and to the post-match remainder of the incoming order (CLOB.sol:586/619) but never to a resting maker order after it is partially filled (CLOB.sol:847 `makerOrder.amount -= baseDelta`). Self-matching is allowed, so the owner controls the remainder.",
+  "promise_id": "README: 'enforcing minLimitOrderAmountInBase ... cannot be manipulated' (DoS / order flooding)",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A02_minOrderSizeBypassedBySelfFill",
+  "property_sketch": "For every resting order o created or reduced by the same account that owns it: o.amount >= minLimitOrderAmountInBase unless reduced by another account's fill; harness: track base OI per order, assert no order of attacker below min after attacker-only actions.",
+  "eligibility_note": "Doubt: judges may call partial-fill remainders below min by design (any partial fill creates them). The test shows the owner can create them on purpose at 1 wei with capital fully recovered (5 levels, 5 wei of base locked instead of 0.025 ether).",
+  "harm": "none in amounts (availability only): 1-wei orders below min size rest on the book; the attacker's own capital is all that is at stake (amounts in D-01/D-02 chains)"
+ },
+ {
+  "id": "A-03",
+  "title": "Zero-cost check in limit-order processing uses bitwise AND: valid crossing limit orders whose base and quote amounts share no set bit revert with ZeroCostTrade",
+  "contract": "CLOB.sol",
+  "functions": [
+   "CLOB.postLimitOrder",
+   "CLOB._processLimitBidOrder",
+   "CLOB._processLimitAskOrder"
+  ],
+  "severity": "Low",
+  "condition": "A limit order that crosses the book and the matched totals satisfy (base & quote) == 0 with base != quote. Happens for ordinary values, e.g. 0.025 base at price 1.5214 (18/18 decimals); for an 18-dec base / 6-dec quote market about 0.5% of (0.001-step size, 1000-4000 price) combinations revert.",
+  "root_cause": "CLOB.sol:503 and 544: `if (base != quote && base & quote == 0) revert ZeroCostTrade();` intends `base == 0 || quote == 0` but `&` is bitwise AND of the two amounts.",
+  "promise_id": "Core function: limit orders that cross must execute (taker side of GTC/limit orders)",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A03_validCrossingLimitOrderRevertsZeroCostTrade",
+  "property_sketch": "If a postFillOrder with the same side/amount/price succeeds on a state, a GTC postLimitOrder with the same parameters must not revert with ZeroCostTrade.",
+  "eligibility_note": "Not in 4naly3er or Zellic reports. Severity Low/Med: no fund loss, unpredictable revert of valid orders; user can retry with other amounts.",
+  "harm": "none in amounts (availability only): valid crossing limit order reverts ZeroCostTrade; taker keeps its funds"
+ },
+ {
+  "id": "A-04",
+  "title": "amend() with unchanged side and price ignores args.cancelTimestamp (but emits it in OrderAmended): a maker who amends to add or shorten an expiry stays fillable after it",
+  "contract": "CLOB.sol",
+  "functions": [
+   "CLOB.amend",
+   "CLOB._processAmend",
+   "CLOB._executeAmendAmount"
+  ],
+  "severity": "Medium",
+  "condition": "Maker amends an order keeping side and price (amount change) and sets a new cancelTimestamp; the market moves past the time they wanted the order to die; any taker fills it.",
+  "root_cause": "CLOB.sol:658-666 routes same side/price amends to _executeAmendAmount (CLOB.sol:705-725), which only writes order.amount. cancelTimestamp is validated (CLOB.sol:651) and emitted (CLOB.sol:668) but never stored; only _executeAmendNewOrder (CLOB.sol:685) applies it.",
+  "promise_id": "AmendArgs.cancelTimestamp semantics: order is cancelled after the timestamp (ICLOB PostLimitOrderArgs comment); event/indexer consistency",
+  "test_file": "test/review/A/ReviewA.t.sol",
+  "test_name": "test_A04_amendSamePriceIgnoresNewCancelTimestamp",
+  "property_sketch": "After a successful amend(args): getOrder(args.orderId).cancelTimestamp == args.cancelTimestamp; and no fill of an order after the cancelTimestamp the owner last set.",
+  "eligibility_note": "Not in README known issues (the known amend issue is the limits-per-tx counter), 4naly3er or Zellic reports. Doubt: harm needs a market move; a stale order filled at the old price.",
+  "harm": "added: maker's 0.9 base meant to expire is filled 1h after expiry at 1.0 while next real ask is 1.2; maker gets 0.9 quote less fee, loses 0.18 quote (16.66%) vs market, taker gains it"
+ }
+]

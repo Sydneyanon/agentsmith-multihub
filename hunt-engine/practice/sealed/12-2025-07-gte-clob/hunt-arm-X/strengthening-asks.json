@@ -1,0 +1,138 @@
+{
+ "X-S01": [
+  {
+   "judge": "arm-X-current-fable",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "A test reaching getFeeAt(15) through AccountManager or CLOB without a wrapper contract."
+  },
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a reachable user/admin path reads fee index 15 and an order reverts or is mischarged."
+  }
+ ],
+ "X-S02": [
+  {
+   "judge": "arm-X-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where split fills save more fee than one base unit per fill, or a market configuration (large lot, low-decimal token) where the per-fill rounding is economically material."
+  },
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test showing fee avoidance above dust at a cost lower than the fee avoided."
+  }
+ ],
+ "X-S03": [
+  {
+   "judge": "arm-X-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a taker with a sensible price limit, or a router path, is blocked by the huge-price ask."
+  },
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where an in-scope caller (e.g. router path) cannot avoid the overflow revert."
+  }
+ ],
+ "X-S05": [
+  {
+   "judge": "arm-X-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test on a low-decimal quote token / low price where the per-match rounding is worth more than the gas of the fill, repeated to drain a maker measurably."
+  },
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test showing the rounding gain exceeds gas cost or scales to a material amount in one tx."
+  }
+ ],
+ "X-S06": [
+  {
+   "judge": "arm-X-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the residue is made to grow by more than a few base units per transaction, or where the stale OI makes a later call revert or pay out wrongly."
+  },
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the unowned OI dust grows to a material amount or blocks a function."
+  }
+ ],
+ "X-S10": [
+  {
+   "judge": "arm-X-current-fable",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "A test where a non-exempt caller alone, or with a publicly drivable exempt contract that does not already lift the cap for him, places more than maxLimitsPerTx in one transaction."
+  },
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a non-exempt caller places more than maxLimitsPerTx in one tx."
+  }
+ ],
+ "X-S14": [
+  {
+   "judge": "arm-X-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a meaningful amend (value change of at least one quote unit, or an expiry-only change the user needs) is denied with no workaround."
+  },
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a meaningful amend cannot be performed."
+  }
+ ],
+ "X-S15": [
+  {
+   "judge": "arm-X-current-fable",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "A statement in the README/scope that fee-on-transfer or rebasing tokens are supported, or a test using a token the protocol actually lists."
+  },
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "A README/sponsor statement that fee-on-transfer or rebasing tokens may be listed as market tokens."
+  }
+ ],
+ "X-S08": [
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a user-facing function is impaired by the fixed lot size."
+  }
+ ],
+ "X-S11": [
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a state-changing path consumes the 0 return and misbehaves."
+  }
+ ],
+ "X-S12": [
+  {
+   "judge": "arm-X-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where an in-scope contract consumes getNextOrders and misbehaves."
+  }
+ ]
+}

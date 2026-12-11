@@ -1,0 +1,104 @@
+[
+ {
+  "dependency": "ERC20 tokens (base/quote/any deposit token)",
+  "where": "AccountManager.sol:168,174,180,186,206; GTERouter.sol:125-126,142,149,337,361; CLOBManager.sol:174-175 (decimals)",
+  "assumes": "Standard ERC20: transfer moves exactly amount (no fee-on-transfer, no rebasing), no transfer hooks, decimals() exists and <= 77.",
+  "checked_against": "Solady SafeTransferLib (lib/solady/src/utils/SafeTransferLib.sol:198,282,334) only checks success/return data, not balance deltas or code existence; README lists no token restrictions.",
+  "holds": "cannot check",
+  "missing_fact": "Which tokens GTE will list (FoT/rebasing). Recorded as B-S07."
+ },
+ {
+  "dependency": "Solady RedBlackTreeLib",
+  "where": "RedBlackTree.sol:161-211 used by Book.sol bidTree/askTree",
+  "assumes": "first()/last() return bytes32(0) on empty tree; insert reverts on 0 and on duplicates; size() returns number of distinct keys; nearestAfter/Before return nearest key >= / <= x.",
+  "checked_against": "lib/solady/src/utils/RedBlackTreeLib.sol:15-27 (ValueIsEmpty, ValueAlreadyExists, TreeIsFull), :99 size, :163/:173 nearestBefore/After, :248/:254 first/last",
+  "holds": true
+ },
+ {
+  "dependency": "Solady SafeTransferLib.safeApprove (router approvals)",
+  "where": "GTERouter.sol:126,142,149,337,361",
+  "assumes": "approve to exact amount then fully consumed by AccountManager/UniV2 so allowance returns to 0 (USDT-style non-zero->non-zero not hit).",
+  "checked_against": "AccountManager.depositFromRouter pulls exactly amount (AccountManager.sol:174); MockUniV2Router pulls amountIn (test/mocks/MockUniV2Router.sol:52)",
+  "holds": true
+ },
+ {
+  "dependency": "Uniswap V2 router",
+  "where": "GTERouter.sol:339-345",
+  "assumes": "swapExactTokensForTokens pulls exactly amountIn, sends amounts[last] to router; amountOutMin 0 is acceptable because executeRoute checks final output.",
+  "checked_against": "Only a mock in repo (test/mocks/MockUniV2Router.sol:45-66); real UniV2 router02 semantics from interface contracts/router/interfaces/IUniswapV2Router01.sol",
+  "holds": "cannot check",
+  "missing_fact": "Real router behaviour with FoT tokens (exact output to router). Low relevance."
+ },
+ {
+  "dependency": "Permit2 (IAllowanceTransfer)",
+  "where": "GTERouter.sol:140-141",
+  "assumes": "permit() sets allowance for router; transferFrom(from,to,uint160,token) pulls exactly amount.",
+  "checked_against": "lib/permit2/src/interfaces/IAllowanceTransfer.sol (permit, transferFrom signatures)",
+  "holds": true
+ },
+ {
+  "dependency": "WETH (Solady)",
+  "where": "GTERouter.sol:148-150",
+  "assumes": "deposit{value} mints msg.value WETH 1:1 to router.",
+  "checked_against": "lib/solady/src/tokens/WETH.sol deposit()",
+  "holds": true
+ },
+ {
+  "dependency": "Launchpad (out of scope)",
+  "where": "GTERouter.sol:200-223",
+  "assumes": "launchpad.buy/sell honour account=msg.sender and check the router as trusted caller.",
+  "checked_against": "contracts/launchpad out of scope, not reviewed",
+  "holds": "cannot check",
+  "missing_fact": "Launchpad's caller check for account; out of scope."
+ },
+ {
+  "dependency": "In-scope: CLOB -> AccountManager.settleIncomingOrder",
+  "where": "CLOB.sol:961",
+  "assumes": "AccountManager debits taker takerQuoteAmount (BUY) / takerBaseAmount (SELL), credits taker net of fee, credits each maker credit net of maker fee; reverts BalanceInsufficient if taker lacks funds; fee on base for BUY, quote for SELL; makers only charged on the filled leg.",
+  "checked_against": "AccountManager.sol:231-294",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: CLOB -> AccountManager.creditAccount/creditAccountNoEvent/debitAccount",
+  "where": "CLOB.sol:420-421,880,883,967-975",
+  "assumes": "onlyMarket; credit unchecked add; debit reverts on insufficient balance (amend increase must be funded).",
+  "checked_against": "AccountManager.sol:297-335, isMarket set by registerMarket from CLOBManager.createMarket (CLOBManager.sol:217)",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: CLOB/AccountManager -> Operator approvals",
+  "where": "CLOB.sol:146 (OperatorHelperLib.onlySenderOrOperator(IOperator,...)), AccountManager.sol:96",
+  "assumes": "getOperatorRoleApprovals(account, msg.sender) returns role bitmask, bit 0 (ADMIN) = all roles; gteRouter bypass (router always passes its msg.sender).",
+  "checked_against": "Operator.sol:427-447, OperatorHelperLib.sol:459-493 (precedence: (roles & (1<<role)) == 0), GTERouter passes msg.sender in every wrapper (GTERouter.sol:129,155,164,173,182,191,314,334,362)",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: CLOB -> CLOBManager.getMaxLimitExempt",
+  "where": "Book.sol:174 via CLOB.sol:369",
+  "assumes": "Returns whitelist bool for msg.sender; cached in transient storage per caller for the tx.",
+  "checked_against": "CLOBManager.sol:152-154,271-282",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: CLOBManager -> CLOB setters / AccountManager.registerMarket / setSpotAccountFeeTiers",
+  "where": "CLOBManager.sol:217,231,244,257,267",
+  "assumes": "CLOB setters onlyManager; AM onlyCLOBManager. No path calls CLOB.setLotSizeInBase.",
+  "checked_against": "CLOB.sol:311-331, AccountManager.sol:194,211-224",
+  "holds": true
+ },
+ {
+  "dependency": "In-scope: GTERouter -> CLOB.postFillOrder/postLimitOrder/amend/cancel/getQuoteToken; CLOBManager.isMarket/getMarketAddress",
+  "where": "GTERouter.sol:164,173,182,191,256,299,306,314",
+  "assumes": "FILL_OR_KILL with amount = previous output fills fully whenever depth exists; result.baseTokenAmountTraded/quoteTokenAmountTraded are gross and takerFee is in the received token.",
+  "checked_against": "CLOB.sol:437-485 and _matchIncomingOrder:817-831: FOK reverts on sub-lot remainder",
+  "holds": false,
+  "note": "Does not hold for lotSizeInBase > 1 -> claim B-01."
+ },
+ {
+  "dependency": "In-scope: GTERouter -> AccountManager deposit/depositFromRouter/withdraw/withdrawToRouter",
+  "where": "GTERouter.sol:127,129,143,150,155,334,362",
+  "assumes": "AM trusts gteRouter immutable == this router; deposit pulls from account with account's approval to AM.",
+  "checked_against": "AccountManager.sol:64,83-86,166-187",
+  "holds": true
+ }
+]

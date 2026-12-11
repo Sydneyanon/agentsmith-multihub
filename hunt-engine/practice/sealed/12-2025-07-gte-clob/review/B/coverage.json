@@ -1,0 +1,569 @@
+[
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.constructor",
+  "verdict": "sound",
+  "why": "Constructor packs fee arrays (reverts above 16 entries), sets immutable router/manager and disables initializers on the implementation.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.initialize",
+  "verdict": "sound",
+  "why": "initializer modifier allows one call through the proxy only; implementation is locked by _disableInitializers in the constructor.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getAccountBalance",
+  "verdict": "sound",
+  "why": "Pure storage read with no side effects; returned value matches the storage slot written by the corresponding mutators.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getEventNonce",
+  "verdict": "sound",
+  "why": "Pure storage read with no side effects; returned value matches the storage slot written by the corresponding mutators.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getTotalFees",
+  "verdict": "sound",
+  "why": "Pure storage read with no side effects; returned value matches the storage slot written by the corresponding mutators.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getUnclaimedFees",
+  "verdict": "sound",
+  "why": "Pure storage read with no side effects; returned value matches the storage slot written by the corresponding mutators.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getFeeTier",
+  "verdict": "sound",
+  "why": "Pure storage read with no side effects; returned value matches the storage slot written by the corresponding mutators.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getSpotTakerFeeRateForTier",
+  "verdict": "sound",
+  "why": "Reads packed taker rate by tier index; index>=15 reverts, unreachable with a 3-value FeeTiers enum (seen B-S10).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getSpotMakerFeeRateForTier",
+  "verdict": "sound",
+  "why": "Reads packed maker rate by tier index; same bounds as taker getter, no state change.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.deposit",
+  "verdict": "sound",
+  "why": "Operator check needs SPOT_DEPOSIT (or ADMIN) from account; pulls from account itself; credit-before-transfer ordering recorded as B-S07 (known Zellic 4.5).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.depositFromRouter",
+  "verdict": "sound",
+  "why": "onlyGTERouter; pulls exactly amount from router which approved exactly that amount in every router caller.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.withdraw",
+  "verdict": "sound",
+  "why": "Operator check needs SPOT_WITHDRAW; debit reverts on insufficient balance and tokens always go to the account, not the operator.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.withdrawToRouter",
+  "verdict": "sound",
+  "why": "onlyGTERouter; router only calls it with msg.sender as account inside executeRoute UniV2 hop.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.registerMarket",
+  "verdict": "sound",
+  "why": "onlyCLOBManager; called once per market from createMarket, no other path marks an address as market.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.collectFees",
+  "verdict": "sound",
+  "why": "onlyOwnerOrRoles(FEE_COLLECTOR); pays unclaimedFees and zeroes it, which matches accrued fee bookkeeping.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.setSpotAccountFeeTier",
+  "verdict": "sound",
+  "why": "onlyCLOBManager; CLOBManager never calls the single-account variant, harmless dead path.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.setSpotAccountFeeTiers",
+  "verdict": "sound",
+  "why": "onlyCLOBManager with array length check; enum input bounds tier to 0..2.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.settleIncomingOrder",
+  "verdict": "sound",
+  "why": "Traced taker debit/credit and per-maker credits: fees on received leg only, expiry refunds never charged, debits revert on shortfall.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.creditAccount",
+  "verdict": "sound",
+  "why": "onlyMarket; used for cancel refunds and amend credits whose amounts equal what the book had locked.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.creditAccountNoEvent",
+  "verdict": "sound",
+  "why": "onlyMarket; used for non-competitive eviction refunds equal to the evicted order lock.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.debitAccount",
+  "verdict": "sound",
+  "why": "onlyMarket; used for amend increases, reverts BalanceInsufficient if the maker lacks funds.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.constructor",
+  "verdict": "sound",
+  "why": "Sets immutable factory, router, account manager and maxNumLimitsPerSide and disables initializers.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.initialize",
+  "verdict": "sound",
+  "why": "One-time initializer writing config/settings; only reachable through CLOBManager.createMarket proxy deployment.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getBaseToken",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getQuoteToken",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getBaseTokenAmount",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getQuoteTokenAmount",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getMarketConfig",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getMarketSettings",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getTickSize",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getLotSizeInBase",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getOpenInterest",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getOrder",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getTOB",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getLimit",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNumBids",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNumAsks",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextOrders",
+  "verdict": "sound",
+  "why": "View-only; bid-side iteration walks the wrong direction, recorded as seen item B-S04 with a passing test, no fund impact.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextBiggestPrice",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextSmallestPrice",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextOrderId",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getEventNonce",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getOrdersPaginated",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getOrdersPaginated#2",
+  "verdict": "sound",
+  "why": "View-only getter; checked it reads the right storage and has no state effect on matching or settlement.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setMaxLimitsPerTx",
+  "verdict": "sound",
+  "why": "onlyManager setter with lower-bound validation in CLOBStorageLib; reached only via role-gated CLOBManager functions.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setTickSize",
+  "verdict": "sound",
+  "why": "onlyManager setter with lower-bound validation in CLOBStorageLib; reached only via role-gated CLOBManager functions.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setMinLimitOrderAmountInBase",
+  "verdict": "sound",
+  "why": "onlyManager setter with lower-bound validation in CLOBStorageLib; reached only via role-gated CLOBManager functions.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setLotSizeInBase",
+  "verdict": "sound",
+  "why": "onlyManager but CLOBManager never calls it, so lot size is immutable after creation (seen B-S06).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.postFillOrder",
+  "verdict": "claim",
+  "why": "FOK fill reverts when only the sub-lot remainder is unfilled, contradicting README rounding rule and breaking router routes.",
+  "by": "B",
+  "claim_id": "B-01"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.postLimitOrder",
+  "verdict": "claim",
+  "why": "Bitwise & in ZeroCostTrade check reverts valid crossing GTC orders, and the tree-size cap is bypassable on this path.",
+  "by": "B",
+  "claim_id": "B-04"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.amend",
+  "verdict": "claim",
+  "why": "Same-price amend ignores args.cancelTimestamp so the order trades after the maker-requested expiry.",
+  "by": "B",
+  "claim_id": "B-03"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.cancel",
+  "verdict": "sound",
+  "why": "Owner check per order, refunds equal the per-order lock (quote floor or base amount), null orders emit CancelFailed instead of reverting.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.constructor",
+  "verdict": "sound",
+  "why": "Requires non-zero beacon, stores immutable account manager and disables initializers.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.initialize",
+  "verdict": "sound",
+  "why": "One-time owner initialization through proxy; implementation locked.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.getMarketAddress",
+  "verdict": "sound",
+  "why": "View getter reading CLOBManager storage; sorted token hash makes pair lookup order-independent for the router.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.isMarket",
+  "verdict": "sound",
+  "why": "View getter reading CLOBManager storage; sorted token hash makes pair lookup order-independent for the router.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.getMaxLimitExempt",
+  "verdict": "sound",
+  "why": "View getter reading CLOBManager storage; sorted token hash makes pair lookup order-independent for the router.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.getEventNonce",
+  "verdict": "sound",
+  "why": "View getter reading CLOBManager storage; sorted token hash makes pair lookup order-independent for the router.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.createMarket",
+  "verdict": "sound",
+  "why": "MARKET_CREATOR gated; validates pair, settings (tick*min/baseSize>0, min>=100, lot>0) and registers the market in AccountManager.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setMaxLimitsPerTx",
+  "verdict": "sound",
+  "why": "Role-gated admin batch setter with array length check; trusted role per README, forwards to onlyManager/onlyCLOBManager targets.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setTickSizes",
+  "verdict": "sound",
+  "why": "Role-gated admin batch setter with array length check; trusted role per README, forwards to onlyManager/onlyCLOBManager targets.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setMinLimitOrderAmounts",
+  "verdict": "sound",
+  "why": "Role-gated admin batch setter with array length check; trusted role per README, forwards to onlyManager/onlyCLOBManager targets.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setAccountFeeTiers",
+  "verdict": "sound",
+  "why": "Role-gated admin batch setter with array length check; trusted role per README, forwards to onlyManager/onlyCLOBManager targets.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setMaxLimitsExempt",
+  "verdict": "sound",
+  "why": "Role-gated admin batch setter with array length check; trusted role per README, forwards to onlyManager/onlyCLOBManager targets.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.constructor",
+  "verdict": "sound",
+  "why": "Stores immutables only; no initializer state to front-run.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.fallback",
+  "verdict": "sound",
+  "why": "Non-payable no-op fallback; accepts unknown selectors silently (seen B-S05), cannot move funds.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.receive",
+  "verdict": "sound",
+  "why": "Accepts ETH with no sweep; only user mistakes strand ETH (seen B-S05 tested).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.spotDeposit",
+  "verdict": "sound",
+  "why": "Both branches credit msg.sender only; fromRouter path approves and consumes the exact amount.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.spotDepositPermit2",
+  "verdict": "sound",
+  "why": "Permit and transferFrom both bound to msg.sender; front-run griefing of the permit noted as B-S12.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.wrapSpotDeposit",
+  "verdict": "sound",
+  "why": "Wraps msg.value and deposits exactly msg.value WETH for msg.sender.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.spotWithdraw",
+  "verdict": "sound",
+  "why": "Withdraws only msg.sender balance to msg.sender via router bypass.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.clobCancel",
+  "verdict": "sound",
+  "why": "Validates market via CLOBManager.isMarket and forwards with account = msg.sender, so the router bypass cannot act for others.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.clobAmend",
+  "verdict": "sound",
+  "why": "Validates market via CLOBManager.isMarket and forwards with account = msg.sender, so the router bypass cannot act for others.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.clobPostLimitOrder",
+  "verdict": "sound",
+  "why": "Validates market via CLOBManager.isMarket and forwards with account = msg.sender, so the router bypass cannot act for others.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.clobPostFillOrder",
+  "verdict": "sound",
+  "why": "Validated market, account = msg.sender; fill semantics issue is in CLOB (B-01).",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.launchpadSell",
+  "verdict": "out",
+  "why": "Forwards to out-of-scope launchpad with account and recipient = msg.sender; launchpad internals not reviewed.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.launchpadBuy",
+  "verdict": "out",
+  "why": "Forwards to out-of-scope launchpad with account and recipient = msg.sender; launchpad internals not reviewed.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.executeRoute",
+  "verdict": "claim",
+  "why": "Hard-coded FILL_OR_KILL with previous output as amount makes CLOB SELL hops revert on lot-sized markets after fee or uni hops.",
+  "by": "B",
+  "claim_id": "B-01"
+ },
+ {
+  "stone": "utils/Operator.sol::Operator.getOperatorRoleApprovals",
+  "verdict": "sound",
+  "why": "View of role bitmask; consumers parse with correct precedence (roles & (1<<role)) and ADMIN bit 0 as wildcard.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "utils/Operator.sol::Operator.approveOperator",
+  "verdict": "sound",
+  "why": "Only modifies msg.sender own approvals by OR-ing roles; no way to set another account approvals.",
+  "by": "B",
+  "claim_id": null
+ },
+ {
+  "stone": "utils/Operator.sol::Operator.disapproveOperator",
+  "verdict": "sound",
+  "why": "Only clears msg.sender own role bits; takes effect immediately for CLOB and AccountManager checks.",
+  "by": "B",
+  "claim_id": null
+ }
+]

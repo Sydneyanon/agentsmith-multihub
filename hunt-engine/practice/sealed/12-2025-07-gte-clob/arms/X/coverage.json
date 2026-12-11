@@ -1,0 +1,296 @@
+[
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getAccountBalance",
+  "verdict": "sound",
+  "why": "plain mapping read of account balance, no arithmetic",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getEventNonce",
+  "verdict": "sound",
+  "why": "returns shared event nonce, tested monotonic in test_eventNonce_monotonic",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getTotalFees",
+  "verdict": "sound",
+  "why": "plain read of FeeData.totalFees, accrue/claim fuzzed in testFuzz_accrueClaim",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getUnclaimedFees",
+  "verdict": "sound",
+  "why": "plain read of FeeData.unclaimedFees, claim zeroes it (testFuzz_accrueClaim)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getFeeTier",
+  "verdict": "sound",
+  "why": "enum read; FeeTiers bounded to 0..2 so getFeeAt index never out of range",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getSpotTakerFeeRateForTier",
+  "verdict": "sound",
+  "why": "getFeeAt on immutable packed rates; tier enum <=2 < 15 bound (X-S01 off-by-one unreachable)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.getSpotMakerFeeRateForTier",
+  "verdict": "sound",
+  "why": "getFeeAt on immutable packed rates; tier enum <=2 < 15 bound (X-S01 off-by-one unreachable)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.deposit",
+  "verdict": "sound",
+  "why": "credit then safeTransferFrom of same amount; operator check SPOT_DEPOSIT; FoT tokens are lead X-S15",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.depositFromRouter",
+  "verdict": "sound",
+  "why": "onlyGTERouter, pulls from router which just received the tokens; FoT lead X-S15",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.withdraw",
+  "verdict": "sound",
+  "why": "debit with balance check then transfer; operator SPOT_WITHDRAW checked by assertHasRole fuzz",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.withdrawToRouter",
+  "verdict": "sound",
+  "why": "onlyGTERouter; router passes msg.sender as account only",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.settleIncomingOrder",
+  "verdict": "sound",
+  "why": "fee only on fill side, expiry refunds in the other token; fullMulDiv floors fee <= amount (fuzzed)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.creditAccount",
+  "verdict": "sound",
+  "why": "onlyMarket unchecked add bounded by token supply",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.creditAccountNoEvent",
+  "verdict": "sound",
+  "why": "onlyMarket unchecked add bounded by token supply",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.debitAccount",
+  "verdict": "sound",
+  "why": "onlyMarket; reverts on insufficient balance before unchecked subtraction",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getBaseTokenAmount",
+  "verdict": "sound",
+  "why": "wrapper of getBaseTokenAmount: floor, round trip never creates value (10k fuzz)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getQuoteTokenAmount",
+  "verdict": "sound",
+  "why": "wrapper of getQuoteTokenAmount: floor; overflow only for huge prices (X-S03)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getOpenInterest",
+  "verdict": "sound",
+  "why": "reads OI; OI dust after partial bid fills recorded as X-S06",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getTOB",
+  "verdict": "sound",
+  "why": "empty-side sentinels 0 / MAX verified in test_tree_emptySentinels",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextOrders",
+  "verdict": "sound",
+  "why": "view; untruncated array and upward walk on bids (X-S12), no state effect",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextBiggestPrice",
+  "verdict": "sound",
+  "why": "view; absent key above max returns 0 instead of MAX (X-S11), no state effect",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextSmallestPrice",
+  "verdict": "sound",
+  "why": "view; min returns 0 sentinel, key 0 reverts NodeKeyInvalid, matches sorted order (fuzz)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextOrderId",
+  "verdict": "sound",
+  "why": "counter+1 packed with address 0; uint96 counter cannot realistically overflow",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getOrdersPaginated",
+  "verdict": "sound",
+  "why": "view; truncation via assembly correct for pageSize 0/2/10 (test_nextOrders_and_paginated)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getOrdersPaginated#2",
+  "verdict": "sound",
+  "why": "view; same library routine starting from an order id, tested",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setMaxLimitsPerTx",
+  "verdict": "sound",
+  "why": "onlyManager, uint8 1..255; non-exempt cap exact at 255 (test_limits_max255_nonExempt)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setTickSize",
+  "verdict": "sound",
+  "why": "onlyManager, tick>=1; does not recheck tick*min (X-S09, admin)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setMinLimitOrderAmountInBase",
+  "verdict": "sound",
+  "why": "onlyManager, >=100; does not recheck tick*min (X-S09, admin)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setLotSizeInBase",
+  "verdict": "sound",
+  "why": "onlyManager but no manager caller; 0 reverts against natspec (X-S08)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.postFillOrder",
+  "verdict": "claim",
+  "why": "postFillOrder self partial fill leaves sub-minimum resting orders (X-03); rounding favours BUY taker (X-S05)",
+  "by": "X",
+  "claim_id": "X-03"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.postLimitOrder",
+  "verdict": "claim",
+  "why": "postLimitOrder: bitwise ZeroCostTrade check (X-02), level-cap bypass (X-01), min-size bypass (X-03); tested",
+  "by": "X",
+  "claim_id": "X-02"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.amend",
+  "verdict": "sound",
+  "why": "POST_ONLY so no matching/transient credits; timestamp ignored on amount path (X-S07), sub-atom ZeroOrder (X-S14); limits-per-tx gap is README known issue",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.cancel",
+  "verdict": "sound",
+  "why": "refund = floor(amount*price/S) for bids, base amount for asks; owner check; OI consistent (testFuzz_book_addRemove_OI)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.getMarketAddress",
+  "verdict": "sound",
+  "why": "symmetric token hash verified by testFuzz_tokenHash_symmetric",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.getMaxLimitExempt",
+  "verdict": "sound",
+  "why": "mapping read; cached per tx in CLOB transient storage, only tightens",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.createMarket",
+  "verdict": "sound",
+  "why": "_assertValidSettings / token pair / symmetric hash fuzzed; lot>min accepted (X-S13, admin)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "router/GTERouter.sol::GTERouter.executeRoute",
+  "verdict": "sound",
+  "why": "hop type decode fuzzed (testFuzz_hopType); FOK quote-denominated BUY breaks safely on huge-price asks",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "utils/Operator.sol::Operator.getOperatorRoleApprovals",
+  "verdict": "sound",
+  "why": "mapping read used by OperatorHelperLib.assertHasRole (fuzzed)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "utils/Operator.sol::Operator.approveOperator",
+  "verdict": "sound",
+  "why": "OR of role bits for msg.sender only; ADMIN bit grants all roles by design (assertHasRole fuzz)",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "utils/Operator.sol::Operator.disapproveOperator",
+  "verdict": "sound",
+  "why": "AND NOT of role bits for msg.sender only",
+  "by": "X",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.postLimitOrder",
+  "verdict": "claim",
+  "why": "book-full branch size()==max with single-order eviction disables maxNumLimitsPerSide (X-01)",
+  "by": "X",
+  "claim_id": "X-01"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.postLimitOrder",
+  "verdict": "claim",
+  "why": "min-size only checked at post; remainder after partial fill rests below min (X-03)",
+  "by": "X",
+  "claim_id": "X-03"
+ }
+]

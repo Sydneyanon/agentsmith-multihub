@@ -1,0 +1,210 @@
+{
+ "K-01": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "VALID",
+   "ground": null,
+   "ask": "(already VALID) a test showing a concrete cost of levels above the cap would remove the borderline flag"
+  }
+ ],
+ "K-03": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test over realistic market parameters (e.g. 6-decimal quote, lot size > 1) that measures the share of crossing limit orders reverting, or a caller that cannot retry (contract integrator) losing a fill."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test showing a victim's crossing limit order (or a protocol/router flow without a fallback) is denied persistently or loses value because of the bitwise check."
+  }
+ ],
+ "K-04": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "VALID",
+   "ground": null,
+   "ask": "(already VALID) a test where the market moves after the requested expiry and the maker's fill is asserted worse than market by an amount would remove the borderline flag"
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the market price moves after the requested expiry and the stale fill leaves the maker with measurably less value than with the expiry honoured."
+  }
+ ],
+ "K-S02": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where an unprivileged third party makes a victim's limit order revert without the victim choosing to share a transaction with it."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where an attacker's transaction blocks a different user's limit placement in that user's own transaction."
+  }
+ ],
+ "K-S03": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a non-exempt caller, using only accounts it controls plus an exempt contract callable by anyone, places more than maxLimitsPerTx limits in one transaction."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a non-whitelisted caller places more than maxLimitsPerTx limits in one tx without help from a whitelisted account."
+  }
+ ],
+ "K-S04": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the drift goes the other way (owed > held) or where a withdrawal reverts because of it."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the rounding surplus grows beyond a few wei per transaction or makes any party short."
+  }
+ ],
+ "K-S06": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a user loses funds or a required action silently does not happen through an in-scope caller relying on the router call succeeding."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a caller loses funds or a protocol flow breaks because the fallback swallows a call."
+  }
+ ],
+ "K-S07": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where an attacker keeps post-only makers out of a price range for a sustained period at a cost lower than the victims' and no ordinary order clears it."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the block persists after a taker or GTC order clears the expired order, or costs a victim funds."
+  }
+ ],
+ "K-S08": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test showing a user-facing loss or stuck state that only a lot-size change could fix."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test showing a user-facing loss or denial caused by the frozen lot size."
+  }
+ ],
+ "K-S09": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where repeated sub-unit matches extract an amount above dust from a victim maker at a cost below the amount extracted."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a third party (not the dust creator) loses more than a few wei per transaction through zero-quote matches."
+  }
+ ],
+ "K-S10": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the reverted deposit is part of an atomic flow whose failure costs the user funds."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where the griefing permanently prevents the user from depositing or causes a loss."
+  }
+ ],
+ "K-S11": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "not-reachable",
+   "ask": "README or deployment evidence that fee-on-transfer/rebasing tokens are meant to be listed, or a test with a token the protocol actually lists."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "trusted-role",
+   "ask": "A README/spec line stating fee-on-transfer tokens are supported, or a test showing victim FOT balances arise without a trusted listing."
+  }
+ ],
+ "K-S12": [
+  {
+   "judge": "arm-K-current-fable",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where an operator that was never granted ADMIN or the needed role acts for the account."
+  },
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where an operator without ADMIN, or after full disapproval, moves the account's funds to itself."
+  }
+ ],
+ "K-S05": [
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test showing a balance or availability impact from the missing event."
+  }
+ ],
+ "K-S13": [
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "trusted-role",
+   "ask": "A test where an untrusted account obtains tier TWO or a zero fee without the FEE_TIER_SETTER."
+  }
+ ],
+ "K-S15": [
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where a protocol or integrator flow mis-executes because of the returned MAX."
+  }
+ ],
+ "K-S16": [
+  {
+   "judge": "arm-K-current-opus",
+   "verdict": "INVALID",
+   "ground": "severity",
+   "ask": "A test where repeated unnecessary evictions cause a measurable loss or deny makers the book."
+  }
+ ]
+}

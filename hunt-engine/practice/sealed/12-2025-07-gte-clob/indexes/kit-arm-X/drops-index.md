@@ -1,0 +1,6 @@
+- X-S09 setTickSize / setMinLimitOrderAmountInBase do not re-check tick*min/baseSize > 0 (createMarket does), so admin changes can allow min-size bids worth 0 | outcome: lead-with-observation (file drops/X-S09.json)
+- X-S16 Lead (deps cannot-check): launchpad buy/sell wrappers depend on out-of-scope Launchpad | outcome: lead-with-observation (file drops/X-S16.json)
+- X-D01 Transient maker credits leak from one settlement into another taker's settlement | outcome: None (file drops/X-D01.json)
+- X-D02 Order id collision between nonce ids and client ids | outcome: None (file drops/X-D02.json)
+- X-D03 Quote-denominated fill (amountIsBase=false) charges more quote than it delivers or underflows incomingOrder.amount | outcome: None (file drops/X-D03.json)
+- X-D04 Non-exempt caller exceeds maxLimitsPerTx via uint8 wrap of the transient counter | outcome: None (file drops/X-D04.json)

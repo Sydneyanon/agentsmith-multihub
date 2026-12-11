@@ -1,0 +1,92 @@
+[
+ {
+  "claim_id": "X-01",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/X/XClaims.t.sol",
+  "replay_log": "hunt-arm-X/harm-1-X.log",
+  "note": "none in amounts (availability only): ask side holds 1051 levels against a cap of 1000 and the cap never fires again; no funds at stake (test unchanged)"
+ },
+ {
+  "claim_id": "X-02",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/X/XClaims.t.sol",
+  "replay_log": "hunt-arm-X/harm-1-X.log",
+  "note": "none in amounts (availability only): crossing GTC limit order of 1e18 base @ 10e6 quote reverts ZeroCostTrade while the same fill order settles; no funds at stake (test unchanged)"
+ },
+ {
+  "claim_id": "X-03",
+  "harm": "availability_only",
+  "amount": "1e17 - 20",
+  "unit": "base wei of min-size capital not required",
+  "share_of": "N * minLimitOrderAmountInBase = 1e17 wei for 20 levels",
+  "test_file": "testbed/test/arms/X/XClaims.t.sol",
+  "replay_log": "hunt-arm-X/harm-1-X.log",
+  "note": "none in amounts (availability only): no user loses funds; test now asserts exactly 20 wei of base rests behind 20 top-of-book levels vs 1e17 required (attacker cost 5e13 base + 2971499999980 quote wei of fees); takers revert or pay ~1.46M gas"
+ },
+ {
+  "claim_id": "X-S01",
+  "harm": "not_shown",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-1-PX.log",
+  "note": "not shown (no reachable harm: index 15 is only reachable through the 3-value FeeTiers enum, which rejects it before getFeeAt; no funds or availability affected)"
+ },
+ {
+  "claim_id": "X-S02",
+  "harm": "dust",
+  "amount": "9",
+  "unit": "wei of taker fee (18-dec quote) forgone over 19990 wei traded in ten 1999-wei fills",
+  "share_of": "100% of the 9 wei fee due on 19990 wei",
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-1-PX.log",
+  "note": "dust: ten 1999-wei fills pay 0 fee vs 9 wei for one 19990-wei fill (already asserted exactly); <1 wei forgone per fill, so ~1e18 split fills (each paying gas) to forgo 1 token of fee"
+ },
+ {
+  "claim_id": "X-S03",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-1-PX.log",
+  "note": "none in amounts (availability only): base-denominated BUY fill with no price limit reverts on overflow; same fill with a sane limit fills 0.1 base; no funds lost (test unchanged)"
+ },
+ {
+  "claim_id": "X-S04",
+  "harm": "availability_only",
+  "amount": null,
+  "unit": null,
+  "share_of": null,
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-1-PX.log",
+  "note": "none in amounts (availability only): with the ask side full, an order at the worst existing level's price reverts MaxOrdersInBookPostNotCompetitive; no funds at stake (test unchanged)"
+ },
+ {
+  "claim_id": "X-S05",
+  "harm": "dust",
+  "amount": "0.999",
+  "unit": "quote wei lost by the ask maker per fill (1 credited for 1.999 of value)",
+  "share_of": "49.97% of a 1.999-wei fill; ~0 of the 0.01e18 base order",
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-1-PX.log",
+  "note": "dust: test now asserts the ask maker is credited 1 quote wei for 10 wei of base worth 1.999 (short 0.999 wei); under 1 wei per fill, so ~1e18 fills (each paying gas) to lose 1 token"
+ },
+ {
+  "claim_id": "X-S06",
+  "harm": "dust",
+  "amount": "4",
+  "unit": "quote wei lost by the bid maker (stuck in AccountManager as unowned OI)",
+  "share_of": "4 / 1.999e15 wei of the bid order (2e-15)",
+  "test_file": "testbed/test/arms/PX/PX_Seen.t.sol",
+  "replay_log": "hunt-arm-X/harm-1-PX.log",
+  "note": "dust: test now asserts the bid maker spent 1799100000000013 quote wei while takers were paid 1799100000000009 for the same 9 fills (4 wei short, left as OI on an empty book); under 1 wei per partial fill, so ~1e18 partial fills to lose 1 token"
+ }
+]

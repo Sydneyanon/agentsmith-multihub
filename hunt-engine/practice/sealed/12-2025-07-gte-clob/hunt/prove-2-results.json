@@ -1,0 +1,242 @@
+[
+ {
+  "id": "A-S15",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_AS15_cancelBatchRevertsOnForeignId",
+  "observed": "cancel([ownId, othersId]) reverts CancelUnauthorized; own 0.01 order stays resting. With a null (filled) id instead, the batch skips it and cancels own order.",
+  "claim": {
+   "title": "cancel() aborts the whole batch when one id belongs to another account, while null ids are skipped",
+   "severity": "Low",
+   "contract": "CLOB",
+   "functions": [
+    "cancel",
+    "_executeCancel"
+   ],
+   "condition": "caller includes any id owned by someone else (e.g. id reused/wrong in a batch)",
+   "root_cause": "_executeCancel reverts CancelUnauthorized instead of emitting CancelFailed and continuing",
+   "harm": "all N cancels in the batch fail (1 of 1 own orders left resting in test); no funds lost"
+  }
+ },
+ {
+  "id": "A-S16",
+  "outcome": "did-not-replay",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_AS16_toolchainClearsTransientBetweenTopLevelCalls",
+  "observed": "Toolchain only, no contract behaviour: forge 1.10.1 clears transient storage between top-level test calls; inside one call the per-tx limit holds. Toolchain fact, not a contract bug: with maxLimitsPerTx=1 two top-level postLimitOrder calls by a non-exempt user both succeed (asks +2); the same 2 posts inside one helper call revert LimitsPlacedExceedsMax. Contest test test_PostLimitOrder_LimitsPlacedExceedsMax_ExpectRevert fails here with 'next call did not revert as expected'.",
+  "claim": null
+ },
+ {
+  "id": "B-S01",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_BS01_partialFillLeavesOrderBelowMin",
+  "observed": "0.005 ether ask self-filled by 0.005e18-1 leaves a 1-wei order resting (< min 0.005e18).",
+  "claim": {
+   "title": "Partial fills leave resting orders below minLimitOrderAmountInBase (down to 1 wei)",
+   "severity": "Low",
+   "contract": "CLOB",
+   "functions": [
+    "_matchIncomingOrder",
+    "postFillOrder"
+   ],
+   "condition": "any partial fill (incl. self-fill) of a resting order",
+   "root_cause": "makerOrder.amount -= baseDelta with no min-size check/cancel of the remainder",
+   "harm": "1-wei order (5e15x below min) occupies a book slot/level"
+  }
+ },
+ {
+  "id": "B-S02",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_BS02_amendIncreaseKeepsPriority",
+  "observed": "Order amended 0.01->5 ether at same price stays head of level; a 5-ether taker buy fills it completely and the earlier 5-ether maker receives 0 quote.",
+  "claim": {
+   "title": "amend() size increase keeps time priority, letting a maker jump ahead of earlier same-price makers",
+   "severity": "Low",
+   "contract": "CLOB",
+   "functions": [
+    "amend",
+    "_executeAmendAmount"
+   ],
+   "condition": "maker places a tiny order early, later amends to a large size at the same price",
+   "root_cause": "same-price amend updates amount in place without re-queuing to the tail when size increases",
+   "harm": "earlier maker's 5 ether at the level got 0 of a 5 ether fill"
+  }
+ },
+ {
+  "id": "B-S03",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_BS03_limitCounterSharedAcrossCallers",
+  "observed": "In one tx, an exempt contract places 3 limits, then a non-exempt contract that placed 0 in that tx is refused (LimitsPlacedExceedsMax).",
+  "claim": {
+   "title": "Per-tx limits counter is global per market, so an exempt caller's orders exhaust a non-exempt caller's budget",
+   "severity": "Low",
+   "contract": "CLOB / BookLib",
+   "functions": [
+    "postLimitOrder",
+    "incrementLimitsPlaced"
+   ],
+   "condition": "exempt and non-exempt accounts post limits in the same tx (e.g. bundlers/aggregators)",
+   "root_cause": "transient counter keyed by market only, not by account",
+   "harm": "non-exempt caller's 1st limit (budget 2) reverts after 3 exempt limits"
+  }
+ },
+ {
+  "id": "B-S04",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_BS04_getNextOrdersBidDirection",
+  "observed": "Bids at 1.0 and 0.5: getNextOrders(best,2) returns [best, empty]; second (worse) bid level not returned.",
+  "claim": {
+   "title": "getNextOrders on the bid side looks for higher prices and never returns worse bid levels",
+   "severity": "Low",
+   "contract": "CLOB / BookLib",
+   "functions": [
+    "getNextOrders"
+   ],
+   "condition": "bid side with more than one price level",
+   "root_cause": "uses getNextBiggestPrice for both sides; bids should walk downward",
+   "harm": "view returns 1 of 2 orders; off-chain consumers see a truncated bid book"
+  }
+ },
+ {
+  "id": "B-S05",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2_Router.t.sol::test_P2_BS05_routerFallbackAndStuckEth",
+  "observed": "Unknown selector multicall(bytes[]) succeeds as no-op; 1 ETH sent to router stays there (router balance 1 ether, no sweep).",
+  "claim": {
+   "title": "GTERouter fallback silently accepts unknown calls and receive() traps ETH",
+   "severity": "Low",
+   "contract": "GTERouter",
+   "functions": [
+    "fallback",
+    "receive"
+   ],
+   "condition": "user mistakenly calls a non-existent function or sends ETH directly",
+   "root_cause": "empty fallback() and payable receive() with no ETH recovery path",
+   "harm": "1 ETH permanently stuck in router in test"
+  }
+ },
+ {
+  "id": "B-S06",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_BS06_noManagerPathToSetLotSize",
+  "observed": "No CLOBManager selector reaches setLotSizeInBase (4 candidate selectors fail); direct call by owner reverts ManagerUnauthorized; lot size stays 1.",
+  "claim": {
+   "title": "CLOB.setLotSizeInBase is unreachable: lot size cannot be changed after market creation",
+   "severity": "Low",
+   "contract": "CLOB / CLOBManager",
+   "functions": [
+    "setLotSizeInBase"
+   ],
+   "condition": "admin wants to change lot size",
+   "root_cause": "onlyManager setter with no corresponding CLOBManager function",
+   "harm": "lot size frozen at creation value (1) for every market"
+  }
+ },
+ {
+  "id": "B-S07",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_BS07_feeOnTransferOverCreditsAndHookSeesCredit",
+  "observed": "1% FoT token: two 100e18 deposits credit 200e18 while AM holds 198e18; after u1 withdraws 100, u2's 100 withdraw reverts (only 98 left). Hook token: during transferFrom hook the depositor already has 50e18 credited while AM holds 0.",
+  "claim": {
+   "title": "AccountManager credits the stated amount before/independent of tokens received: fee-on-transfer tokens over-credit, hook tokens see credit before payment",
+   "severity": "Low",
+   "contract": "AccountManager",
+   "functions": [
+    "deposit",
+    "depositFromRouter"
+   ],
+   "condition": "a fee-on-transfer or sender-hook token is deposited (no token whitelist on AM)",
+   "root_cause": "_creditAccount(amount) runs before safeTransferFrom and does not measure balance delta",
+   "harm": "last withdrawer of a 1% FoT token short 2e18 per 200e18 deposited (cannot withdraw its 100e18)"
+  }
+ },
+ {
+  "id": "B-S08",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_BS08_bidPartialFillDustAndOiDrift",
+  "observed": "Bid 1e18+3 at 1.5: three 1-wei sell fills pay 3 quote total (floor 1 each); after cancel 1 wei quote is neither paid nor refunded and quote OI stays 1 with an empty book.",
+  "claim": {
+   "title": "Per-fill floor rounding strands quote dust in AccountManager and leaves quote open interest non-zero",
+   "severity": "Low",
+   "contract": "CLOB / BookLib",
+   "functions": [
+    "getQuoteTokenAmount",
+    "_matchIncomingOrder",
+    "cancel"
+   ],
+   "condition": "bid maker partially filled in amounts where price*base/1e18 is fractional",
+   "root_cause": "maker lock, per-fill payout and refund each floored separately",
+   "harm": "1 wei quote per such sequence stranded; quote OI drifts to 1 with empty book"
+  }
+ },
+ {
+  "id": "B-S09",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_BS09_takerFeeRoundsToZero",
+  "observed": "5 FOK buys of 1999 base at price 1 pay 0 taker fee in total; a 2000-base buy pays 1 wei.",
+  "claim": {
+   "title": "Taker fee floors to zero for fills below 2000 wei base",
+   "severity": "Low",
+   "contract": "FeeDataLib / CLOB",
+   "functions": [
+    "getTakerFee",
+    "postFillOrder"
+   ],
+   "condition": "fill size*rate < 1e7 (here <2000 wei at 5bps)",
+   "root_cause": "fullMulDiv floor on fee",
+   "harm": "9995 wei base traded with 0 fee instead of ~5 wei"
+  }
+ },
+ {
+  "id": "B-S10",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_BS10_feeIndex15Rejected",
+  "observed": "16 packed rates: getFeeAt(14)=66, getFeeAt(15) reverts FeeTierIndexOutOfBounds although packFeeRates accepted 16.",
+  "claim": {
+   "title": "PackedFeeRatesLib.getFeeAt off-by-one: 16th packed rate unreadable",
+   "severity": "Low",
+   "contract": "PackedFeeRatesLib (FeeData.sol)",
+   "functions": [
+    "getFeeAt",
+    "packFeeRates"
+   ],
+   "condition": "a fee tier index of 15 is used (FeeTiers enum currently has 3 values)",
+   "root_cause": "bound check index >= 15 instead of >= 16",
+   "harm": "tier 15's rate (77) unreachable; call reverts"
+  }
+ },
+ {
+  "id": "B-S11",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2.t.sol::test_P2_BS11_extremeAskRevertsMarketBuy",
+  "observed": "With 1e18 ask at price 1 and a min-size ask at ~uint256.max, an IOC buy of 2e18 with priceLimit=max reverts with arithmetic overflow; buyer gets 0 of the 1e18 available honest liquidity.",
+  "claim": {
+   "title": "A min-size ask at an extreme price makes market buys (priceLimit=max) revert instead of filling cheaper liquidity",
+   "severity": "Medium",
+   "contract": "CLOB / BookLib",
+   "functions": [
+    "postFillOrder",
+    "_matchIncomingOrder",
+    "getQuoteTokenAmount"
+   ],
+   "condition": "attacker posts a 0.005 ask near uint256.max; a taker buy with uncapped priceLimit sweeps past cheaper asks",
+   "root_cause": "baseAmount*price overflows in getQuoteTokenAmount; no upper price bound on limit orders",
+   "harm": "buy for 2e18 reverts; 0 of 1e18 available base bought (DoS of uncapped market buys / router hops)"
+  }
+ },
+ {
+  "id": "B-S12",
+  "outcome": "replayed",
+  "test": "test/review/P2/ProverP2_Router.t.sol::test_P2_BS12_permitFrontRunRevertsDeposit",
+  "observed": "Attacker submits the user's permit to permit2 first; user's spotDepositPermit2 then reverts; deposit not made, user's 1e18 tokens untouched.",
+  "claim": {
+   "title": "spotDepositPermit2 can be griefed by front-running the permit signature",
+   "severity": "Low",
+   "contract": "GTERouter",
+   "functions": [
+    "spotDepositPermit2"
+   ],
+   "condition": "attacker observes the signature in the mempool and calls permit2.permit first",
+   "root_cause": "router calls permit2.permit unconditionally (no try/catch or allowance check)",
+   "harm": "user's 1e18 deposit tx reverts (gas lost, no token loss)"
+  }
+ }
+]

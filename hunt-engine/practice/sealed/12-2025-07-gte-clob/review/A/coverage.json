@@ -1,0 +1,184 @@
+[
+ {
+  "stone": "utils/Operator.sol::Operator.approveOperator",
+  "verdict": "sound",
+  "why": "Checked roles are OR-ed into the caller's own mapping only, so no one can grant roles on another account's behalf.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "utils/Operator.sol::Operator.disapproveOperator",
+  "verdict": "sound",
+  "why": "Checked roles are cleared with AND-NOT on the caller's own mapping only; zero roles is a harmless no-op (A-S13).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "utils/Operator.sol::Operator.getOperatorRoleApprovals",
+  "verdict": "sound",
+  "why": "Checked it returns the raw bitmask that OperatorHelperLib.assertHasRole tests with correct operator precedence.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.postLimitOrder",
+  "verdict": "claim",
+  "why": "Checked price/amount/lot asserts, limit counter, id creation, matching, eviction and the zero-cost check; level cap bypass, min-size bypass and bitwise zero check found.",
+  "by": "A",
+  "claim_id": "A-01"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.postFillOrder",
+  "verdict": "claim",
+  "why": "Checked matching rounding, FOK/zero-cost checks and settlement; used by the owner to self-fill own order down to 1 wei below the minimum size.",
+  "by": "A",
+  "claim_id": "A-02"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.amend",
+  "verdict": "claim",
+  "why": "Checked owner/operator auth, post-only enforcement, refund/debit deltas and OI updates; same-price amend drops the new cancelTimestamp.",
+  "by": "A",
+  "claim_id": "A-04"
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.cancel",
+  "verdict": "sound",
+  "why": "Checked refunds use the same floor formula as posting and OI removal, foreign ids revert, missing ids are skipped (A-S15).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextOrders",
+  "verdict": "sound",
+  "why": "Checked traversal; bid side walks upward and stops early but it is a view only (A-S01).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getOrdersPaginated",
+  "verdict": "sound",
+  "why": "Checked bid/ask traversal directions and the assembly length rewrite; it only writes scratch memory when the page is full.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getOrdersPaginated#2",
+  "verdict": "sound",
+  "why": "Checked it starts from a stored order and shares the same paginated traversal, view only.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextBiggestPrice",
+  "verdict": "sound",
+  "why": "Checked RedBlackTree.getNextBiggest at max key, empty tree and absent key; returns MAX or 0, view only (A-S14).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextSmallestPrice",
+  "verdict": "sound",
+  "why": "Checked RedBlackTree.getNextSmallest at min key, key 0 revert and absent key, view only (A-S14).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getTOB",
+  "verdict": "sound",
+  "why": "Checked empty-tree sentinels: best bid 0 and best ask uint256 max, consistent with matching loop conditions.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getLimit",
+  "verdict": "sound",
+  "why": "Checked it returns the side's limit struct by price, view only.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getBaseTokenAmount",
+  "verdict": "sound",
+  "why": "Checked floor rounding quote*baseSize/price; reverts only on price 0 which callers never pass.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getQuoteTokenAmount",
+  "verdict": "sound",
+  "why": "Checked floor rounding base*price/baseSize and its use everywhere for both posting and refunds (A-S03, A-S11).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getOpenInterest",
+  "verdict": "sound",
+  "why": "Checked OI bookkeeping on post, fill, amend, cancel, expiry and eviction never underflows (A-D04).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.getNextOrderId",
+  "verdict": "sound",
+  "why": "Checked it mirrors incrementOrderId with the address(0) prefix.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setMaxLimitsPerTx",
+  "verdict": "sound",
+  "why": "Checked onlyManager and zero rejection in CLOBStorageLib.setMaxLimitsPerTx; uint8 range noted in A-S05.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setTickSize",
+  "verdict": "sound",
+  "why": "Checked onlyManager and tick >= 1, so price % tickSize never divides by zero.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setMinLimitOrderAmountInBase",
+  "verdict": "sound",
+  "why": "Checked onlyManager and the >= 100 floor; existing smaller orders remain, as documented.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.setLotSizeInBase",
+  "verdict": "sound",
+  "why": "Checked onlyManager; no manager function calls it and natspec about 0 contradicts the revert (A-S06).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOB.sol::CLOB.initialize",
+  "verdict": "sound",
+  "why": "Checked initializer-only and that CLOBStorageLib.init copies config/settings validated by CLOBManager._assertValidSettings.",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "account-manager/AccountManager.sol::AccountManager.settleIncomingOrder",
+  "verdict": "sound",
+  "why": "Checked taker debit/credit with fee, maker credit loop with fee only on the matching side and expiry refunds (A-D02).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.getMaxLimitExempt",
+  "verdict": "sound",
+  "why": "Checked it returns the whitelist flag that Book.isMaxLimitExempt caches per caller in transient storage (A-S09).",
+  "by": "A",
+  "claim_id": null
+ },
+ {
+  "stone": "clob/CLOBManager.sol::CLOBManager.setMaxLimitsExempt",
+  "verdict": "sound",
+  "why": "Checked role gate and array length check; exemption is read for msg.sender of the CLOB call (A-S10).",
+  "by": "A",
+  "claim_id": null
+ }
+]

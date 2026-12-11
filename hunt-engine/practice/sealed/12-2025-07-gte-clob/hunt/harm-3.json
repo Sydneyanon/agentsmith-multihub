@@ -1,0 +1,121 @@
+{
+ "batches": [
+  {
+   "claims": [
+    "A-S11",
+    "A-S12",
+    "A-S13",
+    "A-S14",
+    "A-S15",
+    "B-S01",
+    "B-S02",
+    "B-S03",
+    "B-S04",
+    "B-S05"
+   ],
+   "outcome": "done"
+  }
+ ],
+ "claims": [
+  {
+   "claim_id": "A-S11",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-3-P1.log",
+   "note": "none in amounts (availability only): an attacker's min-size ask at ~uint256 max price makes an IOC BUY with priceLimit=max overflow and revert; buyer keeps all funds and can retry with a finite priceLimit"
+  },
+  {
+   "claim_id": "A-S12",
+   "harm": "added",
+   "amount": "5000000000000000000",
+   "unit": "quote token wei",
+   "share_of": "100% of the account's 5 ether quote deposit on the exchange",
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-3-P1.log",
+   "note": "added: ADMIN-only operator (no SPOT_WITHDRAW) moved 5 ether = 100% of the account's exchange deposit out (asserted exact); it goes to the account's own wallet, operator gains 0, so unauthorised action, not theft"
+  },
+  {
+   "claim_id": "A-S13",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-3-P1.log",
+   "note": "none in amounts (availability only): zero-role / address(0) approvals accepted and emit events; no funds moved"
+  },
+  {
+   "claim_id": "A-S14",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P1/ProverP1.t.sol",
+   "replay_log": "hunt/harm-3-P1.log",
+   "note": "none in amounts (availability only): view getNextBiggestPrice returns 0 not MAX for an absent key above max; only views use it, no funds moved"
+  },
+  {
+   "claim_id": "A-S15",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "none in amounts (availability only): a batch cancel with a foreign id reverts as a whole; caller's own orders stay, caller can resend without it, no funds moved"
+  },
+  {
+   "claim_id": "B-S01",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "none in amounts (availability only): partial fill leaves a 1-wei order below the minimum resting in the book; book clutter, no funds moved"
+  },
+  {
+   "claim_id": "B-S02",
+   "harm": "added",
+   "amount": "4990000000000000000",
+   "unit": "base token wei of fill",
+   "share_of": "99.8% of the earlier maker b's 5 ether resting order",
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "added: size increase by amend keeps head priority; b, queued ahead of the increase, fills 0 instead of 4.99 ether base (99.8% of its order) and a takes the full 5 ether quote net of maker fee (asserted exact); lost fill/queue position, b's funds stay intact"
+  },
+  {
+   "claim_id": "B-S03",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "none in amounts (availability only): exempt caller's limits use up the shared per-tx counter so a non-exempt caller is refused in the same tx; no funds moved"
+  },
+  {
+   "claim_id": "B-S04",
+   "harm": "availability_only",
+   "amount": null,
+   "unit": null,
+   "share_of": null,
+   "test_file": "test/review/P2/ProverP2.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "none in amounts (availability only): view getNextOrders never returns the next (worse) bid level; wrong read for off-chain callers, no funds moved"
+  },
+  {
+   "claim_id": "B-S05",
+   "harm": "added",
+   "amount": "1000000000000000000",
+   "unit": "wei (ETH)",
+   "share_of": "100% of the 1 ether the sender sent to the router",
+   "test_file": "test/review/P2/ProverP2_Router.t.sol",
+   "replay_log": "hunt/harm-3-P2.log",
+   "note": "added: 1 ether sent to GTERouter.receive is locked, sender -1 ether, router +1 ether (asserted exact); wrapSpotDeposit and any other selector (empty fallback) move none of it, no sweep exists; needs the user to send ETH directly"
+  }
+ ]
+}
