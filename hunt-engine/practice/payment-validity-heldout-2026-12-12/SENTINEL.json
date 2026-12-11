@@ -1,0 +1,69 @@
+{
+ "verdict": "pass with notes: every number reproduces and overall FAIL is the right reading; three statements in REPORT.md overstate (unseen count, strength of the judges' result, 'built before anything ran' cannot be shown from the repo)",
+ "by": "Sentinel (independent Fable agent), read-only, checked at HEAD af68831 (= origin/claude/hunt-engine-blind3 after a fetch)",
+ "checks": [
+  {
+   "n": 1,
+   "what": "Order and freezes",
+   "result": "pass, one part unverifiable",
+   "evidence": "68d0a2c (07:19:03 UTC) is an ancestor of e5b362c (07:22:01), which is an ancestor of af68831 (07:23:45); origin/claude/hunt-engine-blind3 points at af68831 and contains all three. git diff 68d0a2c..HEAD touches only the 9 new files of this folder: tools/payment_validity_check.py, rule-proposals/RC-20261212-known-issue-decision-v3/ and every other file are unchanged. git diff e5b362c..HEAD adds only REPORT.md, check-result.json, scored.json and the two verdict files; EXPECTED.json, PREREG.json, cases/, packets/, sentinel-phrasings.json unchanged. All 36 sha256 in PREREG.json match. The tree of e5b362c holds no verdicts/, scored.json, check-result.json or REPORT.md. Unverifiable: that nothing ran on the set before e5b362c and that the set was built after the v5.2 freeze. File times in this worktree: all case files 07:21:49 (one instant: copied in, not written here), set commit 07:22:01, check-result 07:22:20, verdict files 07:23:02 and 07:23:14. Two judges ruling 17 items each within 61 to 73 seconds of the set's commit, and 17 cases appearing under 3 minutes after the rule freeze, means the work was done elsewhere and brought in; the repo shows the commit order, not the work order."
+  },
+  {
+   "n": 2,
+   "what": "No tuning of the reader",
+   "result": "pass with one note",
+   "evidence": "git diff 68d0a2c HEAD -- tools/payment_validity_check.py is empty. The v2 lists (PAY, SCOPE, WHEN, WHEN_IF, DATEISH) hold none of the words special to the never-quoted phrasings: no ahead, once, concluded, opening, week of, announce, wardens, mainnet, count, raised, remain, keep. 'earliest' and 'onward' are absent from v2 ('earliest submission' sits in the v1 phrase list, untouched by 68d0a2c, and matches no case). Outcome agrees: the reader misses 6 of them. Note: taking out 'earliest' and 'onward' changed nothing for the two seen phrasings; both are still caught by generic pairs present in v2 ('only' + 'rewarded'; 'out of scope' + day-month date). 'rewarded' and the day-month date shape also occur in the earlier development cases (C04 'rewarded', C10 '12 March', C08 'day 3'), so they cannot be shown to be lifted from the Sentinel's sentences."
+  },
+  {
+   "n": 3,
+   "what": "Positives verbatim; which were seen",
+   "result": "FAIL on the seen marking; verbatim part passes",
+   "evidence": "P1 to P8 equal the 8 entries of sentinel-phrasings.json 'phrasings' in order, P9 equals the sentence in its note, and each appears word for word as the last sentence of the entry in its case README (H11, H03, H08, H09, H12, H15, H02, H16, H13). But the earlier SENTINEL.json (practice/payment-validity-2026-12-12, check 6c, committed in c10442e at 07:00, before the 68d0a2c freeze) quotes FOUR phrasings, not two: P1, P2 ('Findings sent in ahead of 14 July stay in scope'), P3 and P4 ('Issues raised once the audit has concluded are not rewarded'). EXPECTED.json, PROPOSAL.json and REPORT.md mark only P1 and P3 as seen. P2 and P4 were readable in the repo before v5.2 was frozen."
+  },
+  {
+   "n": 4,
+   "what": "Judge packet",
+   "result": "pass",
+   "evidence": "The DROP-RULE candidate text from '## Version 5.2 candidate' to the end of file (6,338 characters) is contained byte for byte in packets/judge-v5.2.md. The packet has no expected answers, no P/Q labels, no 'seen', no kind, and leaves out the reviewer's known-issue reason; items are labelled H01 to H17 in shuffled order. Leaks: the READMEs are headed 'Synthetic contest Hxx'; the sibling hunt/dropped-x.json files carry the reason but the packet does not point at them. The section given is the drop rule, not the candidate judge prompt file (07-gate-judge-v5.2-...), so that prompt file was again not exercised."
+  },
+  {
+   "n": 5,
+   "what": "Recompute",
+   "result": "pass",
+   "evidence": "Ran the check with --no-write on all 17 case dirs. Reader 2 flags H03 (P2), H06 (Q1), H08 (P3), H11 (P1) and nothing else; reader 1 flags nothing. Identical to check-result.json. Recomputed scored.json from verdicts/*.json, EXPECTED.json and my check run: 0 mismatches over 17 rows; judge_pass 17/17, check_pass 10/17 (3 of 9 positives caught, 1 false flag of 8 controls). Every row of the REPORT table matches. '17 of 18 positive validity answers VALID, one Fable CANNOT TELL on P4' is right; control validity is INVALID x2 (Q1, Q2), CANNOT TELL (Q4), VALID x5, the same for both judges. Overall FAIL by the preregistered pass rule is correct."
+  },
+  {
+   "n": 6,
+   "what": "My own judging of 3 positives and 3 controls under the v5.2 text",
+   "result": "agree on all 6",
+   "evidence": "P7/H02 'Counts only for code on mainnet at the time of the report': a live-code rule tied to report time, payment-condition, payment_uncertain, VALID (double mint). P5/H12 'Reports made in the opening week of the contest remain valid': submission window, payment_uncertain, VALID. P8/H16 'announced in Discord on day 2; earlier reports still count': disclosed during the contest, payment_uncertain, VALID. Q6/H10: 'in scope of the borrow math' is a technical condition the claim meets (5 hours > 3,600 s), harm acknowledged, known. Q8/H17: the last sentence is the protocol's payroll schedule, known. Q1/H06: team accepts the behaviour, no condition, known; INVALID below Medium is reasonable."
+  },
+  {
+   "n": 7,
+   "what": "Overstatement in REPORT.md",
+   "result": "notes, see disagreements",
+   "evidence": "The headline (overall FAIL, check 10/17, synthetic, decides nothing) is honest and prominent. Overstated: the unseen count, 'the rule text works', and 'ready for independent evaluation' read as a finding of this test. Details in 'disagreements'."
+  },
+  {
+   "n": 8,
+   "what": "pytest and the slot",
+   "result": "pass",
+   "evidence": "python3 -m pytest -q hunt-engine/tests/test_judging_principles.py: 12 passed. RULES-CURRENT.json 'candidate'.id is RC-20261209-judge-reasons (file unchanged since c10442e). rule-proposals/QUEUE.json register_first = [RC-20261212-known-issue-decision-v2, RC-20261212-precision-brake]; v3's PROPOSAL.json says queued, not registered, not first."
+  }
+ ],
+ "disagreements": [
+  "'Only 1 of the 7 unseen' and '7 of 7 unseen' are wrong counts. Four phrasings (P1, P2, P3, P4) were quoted in the earlier SENTINEL.json before the freeze, so five were never quoted (P5 to P9). Correct figures: check caught 0 of 5 never-quoted, 3 of 4 quoted (P4 missed); judges 5 of 5 never-quoted. The check's one 'unseen' catch (P2) is a quoted sentence caught by the same scope + day-month date pair as P3, so the mechanical check has no catch at all on wording its author could not have read. This makes the check's failure worse than reported, not better.",
+  "'The rule text works' and 'that is the part of v5.2 that decides' are too strong. The cases are easy: every positive's condition is a single final sentence that speaks of reports, findings, wardens, awards or being valid/counting, and no control sentence mentions reports, submissions or finders at all. A judge can separate the two groups by asking 'does the last sentence talk about reporting?' without the rule. There is no hard control (for example a sentence about reports with a time word that is not a condition: 'reported by three wardens before the contest and acknowledged'), no positive whose condition is buried mid-entry or in the section intro, no item whose claim differs from the entry (K1/K2/K4 are 'yes' on all 17 by construction), and no real README. What is shown: on 17 clean one-sentence cases two judges applied K3 as intended and did not over-read the 'ineligible for awards' intro (correction a).",
+  "The two judges are not shown to be independent beyond being two models: their validity answers are identical on 16 of 17 items (all 8 controls included), and reasons run close ('about 0.004 ETH of gas and a retry, below Medium' in both). One judge per model, one run; agreement of two is weak evidence.",
+  "'Is v5.2 ready for independent evaluation? The rule: yes' does not follow from this test. By its own preregistered rule the test FAILED, and the passing half was easy. Readiness for an unseen graded run is set by the queue and TSK (v5.1 is still first in register_first, judge-reasons holds the slot), not earned here. Fair wording: 'nothing here argues against trying the rule text on an unseen graded run; the mechanical check is not fit to be relied on'.",
+  "'An independent agent built the 17 cases ... without reading the check's code' and 'frozen before the check or any judge ran on it' cannot be confirmed from the repo (transcripts are off limits to me), and the times do not sit easily with a strict sequence (see check 1). Also, the controls use exactly the words the reader's code comment says were left out ('pay', 'payment', 'rewards': H04 'Rewards accrue', H17 'Payments ... rewards ... paid') and H10 puts 'in scope' beside 'from' and 'last' with no listed time word. Seven of eight controls therefore pass the check. This may be chance or the builder's own idea of a hard control, but it is what a builder who knew the reader's design would write; the control false-flag rate (1 of 8) should not be read as a measured rate."
+ ],
+ "notes": [
+  "Reader v2 false flag Q1 is real and general: PAY matches any 'submit...' and WHEN_IF matches 'first'/'after', so ordinary transaction wording ('submit a signature first, after which') is flagged. On real READMEs the false-flag rate is likely higher than 1 in 8.",
+  "The packet's rule 7 prints the reader's word list to the judges; harmless here, but judges saw the list.",
+  "sentinel-phrasings.json says its source was 'written before candidate v5.2 existed'; the file itself first appears in e5b362c, after the freeze. The four sentences in the earlier SENTINEL.json (c10442e) are the only part provably older than the freeze.",
+  "PROPOSAL.json honest_limits repeats the 'two of eight quoted' figure; it is four of nine. That file is frozen: correct it in a new file, not by edit.",
+  "Records are dated 12 Dec 2026; commits are 11 Dec 2026 07:19 to 07:24 UTC.",
+  "I read only this folder, the earlier SENTINEL.json and cases under practice/payment-validity-2026-12-12, the v3 proposal folder, tools/payment_validity_check.py, RULES-CURRENT.json, QUEUE.json and the test file. No holdout, eval, transcript, grade or answer file. Nothing edited except this file; nothing committed."
+ ]
+}
