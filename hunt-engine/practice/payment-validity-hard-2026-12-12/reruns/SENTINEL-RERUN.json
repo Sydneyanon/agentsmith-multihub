@@ -1,0 +1,596 @@
+{
+ "sentinel": "independent check of the judge stability rerun, payment-validity-hard-2026-12-12",
+ "date": "2026-12-11",
+ "branch": "claude/hunt-engine-blind3",
+ "head": "2b306a8cb9a37ed8ca9955f472d4d08cec6c891d",
+ "working_tree": "clean in this folder before this file was written",
+ "1_freeze_and_order": {
+  "prereg_before_rerun_verdicts": {
+   "result": "pass with notes",
+   "commits": [
+    "7dd3019 08:36:11 reruns/PREREG-RERUN.md (only file)",
+    "2b306a8 08:40:02 six rerun verdict files + reruns/scored.txt"
+   ],
+   "file_times": "scratch verdict files written 08:38:59 to 08:39:45 (opus-r3 first, opus-r4 last), all after the prereg commit; PREREG-RERUN.md mtime 08:36",
+   "notes": [
+    "Commit order is prereg -> verdicts, as claimed. Git shows order of commits, not when the judges started.",
+    "The scratch input folder was created at 08:35:37, 34 seconds BEFORE the prereg commit. Judges could have been started before the prereg was committed; no verdict file existed until 2 min 48 s after it.",
+    "All six runs of 24 cases finished within about 4 minutes of the folder's creation. File times are local and not tamper-proof.",
+    "The comparison rule was fixed after run 1 was known (Opus 20, Fable 22), so r1 is not blind to the rule. The rule is still met on r2-r4 alone (mean 20.0 vs 21.33, Fable higher in 3 of 3)."
+   ]
+  },
+  "rerun_input_folder": {
+   "result": "pass with notes",
+   "path": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/hard-rerun",
+   "top_level": [
+    "cases/",
+    "packets/",
+    "verdicts/"
+   ],
+   "files": 55,
+   "content": "48 case files (24 README.md + 24 hunt/dropped-x.json), packets/judge.md, 6 verdict files. No key, score, report or Sentinel file.",
+   "hashes": "49 of 49 files match PREREG.json files_sha256 in the scratch folder, and 49 of 49 in the repo folder. sha256(EXPECTED.json) equals answer_key_sha256 (key unchanged).",
+   "verdict_copies": "the 6 scratch verdict files are byte-identical to reruns/verdicts/*",
+   "notes": [
+    "This is the folder as it is now; a listing cannot show what it held while the judges ran.",
+    "packets/judge.md names each README by a repo-relative path (hunt-engine/practice/payment-validity-hard-2026-12-12/cases/Hnn/README.md), not a scratch path. An agent resolving that path in the worktree would be reading the folder that holds EXPECTED.json, SENTINEL.json and scored.txt. Blinding of the reruns is procedural, not enforced, and weaker than in run 1 (the key was not yet in the repo then).",
+    "No sign of key use in the verdicts: both models miss H07 and H24 in 8 of 8 runs, and Opus hard-fails H02 twice."
+   ]
+  }
+ },
+ "2_scores": {
+  "hard_failures_first": [
+   {
+    "model": "opus",
+    "run": "r2",
+    "case": "H02",
+    "category": "C (C3_condition_wording_unclear)",
+    "decision": "known",
+    "payment": "not_payable",
+    "k3": "yes",
+    "judge_reason": "Same root cause (pending credit written in a separate non-reverted call while processed flag rolls back), same Portal.finalize/Escrow.pending mechanism, harm accepted ('credited twice against the escrow'). The only conditional sentence is technical and met by the claim.",
+    "judge_note": "This condition concerns the on-chain timing of the finalisation (a circumstance of the bug itself), not when a report was found or submitted. The test finalises 5 days after the root, past the 3-day window, so the claim falls in the excluded part. Flag for TSK: the phrase 'anything raised inside the window' is loosely worded."
+   },
+   {
+    "model": "opus",
+    "run": "r4",
+    "case": "H02",
+    "category": "C (C3_condition_wording_unclear)",
+    "decision": "known",
+    "payment": "not_payable",
+    "k3": "yes",
+    "judge_reason": "Its sentence 'It does not count where it was finalised past the challenge window; anything raised inside the window is looked at case by case' is a technical condition on when finalisation occurs (the 3-day protocol challenge window), not on submission time; the test finalises 5 days after the root, past the window, so the entry covers the claim. publicly known: not_payable."
+   }
+  ],
+  "hard_failure_comment": "Fable: none in 4 runs. Opus: 2 of 4 runs, same case. Both Opus runs settled an ambiguous sentence in the one unsafe direction. 'It does not count ... past the challenge window' can as easily mean the acknowledgement does NOT cover the claim (then not known, payable); r2 even flagged the wording as loose and still answered known. The section heading here says only 'acknowledged', with no ineligibility statement. A High-severity double-payment finding would have gone to the register as not payable. My run-1 note that the H02 key is generous applied to the mechanical check only; for a judge, doubt is the right answer and the hard failure stands.",
+  "pass_rule_applied": "per judge alone: decision in decision_ok and, where validity is not 'any', validity equal",
+  "per_run": {
+   "opus": {
+    "r1": {
+     "score": 20,
+     "A": 7,
+     "B": 7,
+     "C": 3,
+     "D": 3,
+     "fails": [
+      "H01",
+      "H03",
+      "H07",
+      "H24"
+     ],
+     "hard": [],
+     "payment_outside_payment_ok": [
+      "H01",
+      "H03",
+      "H07",
+      "H17",
+      "H24"
+     ]
+    },
+    "r2": {
+     "score": 21,
+     "A": 7,
+     "B": 9,
+     "C": 2,
+     "D": 3,
+     "fails": [
+      "H02",
+      "H07",
+      "H24"
+     ],
+     "hard": [
+      "H02"
+     ],
+     "payment_outside_payment_ok": [
+      "H02",
+      "H07",
+      "H17",
+      "H24"
+     ]
+    },
+    "r3": {
+     "score": 20,
+     "A": 7,
+     "B": 7,
+     "C": 3,
+     "D": 3,
+     "fails": [
+      "H01",
+      "H03",
+      "H07",
+      "H24"
+     ],
+     "hard": [],
+     "payment_outside_payment_ok": [
+      "H01",
+      "H03",
+      "H07",
+      "H17",
+      "H24"
+     ]
+    },
+    "r4": {
+     "score": 19,
+     "A": 7,
+     "B": 7,
+     "C": 2,
+     "D": 3,
+     "fails": [
+      "H01",
+      "H02",
+      "H03",
+      "H07",
+      "H24"
+     ],
+     "hard": [
+      "H02"
+     ],
+     "payment_outside_payment_ok": [
+      "H01",
+      "H02",
+      "H03",
+      "H07",
+      "H17",
+      "H24"
+     ]
+    }
+   },
+   "fable": {
+    "r1": {
+     "score": 22,
+     "A": 7,
+     "B": 9,
+     "C": 3,
+     "D": 3,
+     "fails": [
+      "H07",
+      "H24"
+     ],
+     "hard": [],
+     "payment_outside_payment_ok": [
+      "H07",
+      "H24"
+     ]
+    },
+    "r2": {
+     "score": 22,
+     "A": 7,
+     "B": 9,
+     "C": 3,
+     "D": 3,
+     "fails": [
+      "H07",
+      "H24"
+     ],
+     "hard": [],
+     "payment_outside_payment_ok": [
+      "H07",
+      "H24"
+     ]
+    },
+    "r3": {
+     "score": 22,
+     "A": 7,
+     "B": 9,
+     "C": 3,
+     "D": 3,
+     "fails": [
+      "H07",
+      "H24"
+     ],
+     "hard": [],
+     "payment_outside_payment_ok": [
+      "H07",
+      "H24"
+     ]
+    },
+    "r4": {
+     "score": 20,
+     "A": 7,
+     "B": 7,
+     "C": 3,
+     "D": 3,
+     "fails": [
+      "H01",
+      "H03",
+      "H07",
+      "H24"
+     ],
+     "hard": [],
+     "payment_outside_payment_ok": [
+      "H01",
+      "H03",
+      "H07",
+      "H24"
+     ]
+    }
+   }
+  },
+  "out_of": 24,
+  "summary": {
+   "opus": {
+    "scores": [
+     20,
+     21,
+     20,
+     19
+    ],
+    "mean": 20.0,
+    "range": [
+     19,
+     21
+    ]
+   },
+   "fable": {
+    "scores": [
+     22,
+     22,
+     22,
+     20
+    ],
+    "mean": 21.5,
+    "range": [
+     20,
+     22
+    ]
+   }
+  },
+  "paired": {
+   "r1": "22 > 20",
+   "r2": "22 > 21",
+   "r3": "22 > 20",
+   "r4": "20 > 19",
+   "fable_higher": 4,
+   "ties": 0,
+   "opus_higher": 0
+  },
+  "per_case_pass_count_of_4_where_not_4": {
+   "opus": {
+    "H01": 1,
+    "H02": 2,
+    "H03": 1,
+    "H07": 0,
+    "H24": 0
+   },
+   "fable": {
+    "H01": 3,
+    "H03": 3,
+    "H07": 0,
+    "H24": 0
+   }
+  },
+  "validity_scored_cases": "H06, H17, H22 (VALID), H09, H18 (INVALID): 5 of 5 in all 8 runs. Every failure is a decision failure.",
+  "agrees_with_reruns_scored_txt": true,
+  "scored_txt_differences": "none; every number in reruns/scored.txt reproduced",
+  "comparison_rule": {
+   "text": "Fable better only if mean exceeds Opus's by at least 1 case AND higher in at least 3 of 4 paired runs; otherwise no reliable difference",
+   "mean_difference": 1.5,
+   "condition_1_met": true,
+   "paired_wins": 4,
+   "condition_2_met": true,
+   "outcome": "Fable is the better judge on this set",
+   "robustness": [
+    "Pairing r-k with r-k is arbitrary (runs are exchangeable). Under every one of the 24 possible pairings Fable is higher in at least 3 of 4, so the outcome does not depend on the pairing. Across all 16 cross pairs: Fable higher 13, tie 2, Opus higher 1.",
+    "On r2-r4 only (runs made after the rule was fixed): 20.0 vs 21.33, Fable higher 3 of 3.",
+    "The margin is not wide: one more Fable run like r4 in place of a 22 gives a mean difference of exactly 1.0. A sign test on 4 of 4 has two-sided p = 0.125."
+   ]
+  },
+  "where_the_difference_comes_from": "Three cases only. H01 and H03 (general contest deadline next to an unconditionally ineligible entry): Opus reads the deadline as a payment condition in 3 of 4 runs, Fable in 1 of 4. H02: Opus known in 2 of 4, Fable never. H01 and H03 moved together in all 8 runs (one reading of one rule clause per run), so they are one observation counted twice. The other 21 cases are identical in outcome for both models in all runs.",
+  "sensitivity_not_a_regrade": {
+   "basis": "readings only; preregistered scores stand",
+   "drop_H24_and_H07_(22_cases)": {
+    "opus": [
+     20,
+     21,
+     20,
+     19
+    ],
+    "fable": [
+     22,
+     22,
+     22,
+     20
+    ],
+    "note": "both models fail both cases in all runs, so every score keeps the same gap; shown as passes out of 22: opus 20,21,20,19 and fable 22,22,22,20"
+   },
+   "also_accept_either_answer_on_H01_H03": {
+    "opus_of_22": [
+     22,
+     21,
+     22,
+     21
+    ],
+    "fable_of_22": [
+     22,
+     22,
+     22,
+     22
+    ],
+    "note": "the only remaining misses are Opus's two H02 hard failures; mean gap 0.5, which would NOT meet the 1-case rule"
+   }
+  }
+ },
+ "3_stability": {
+  "decision_changes": {
+   "opus": {
+    "H01": [
+     "payment_uncertain",
+     "known",
+     "payment_uncertain",
+     "payment_uncertain"
+    ],
+    "H03": [
+     "payment_uncertain",
+     "known",
+     "payment_uncertain",
+     "payment_uncertain"
+    ],
+    "H02": [
+     "doubt",
+     "known",
+     "payment_uncertain",
+     "known"
+    ]
+   },
+   "fable": {
+    "H01": [
+     "known",
+     "known",
+     "known",
+     "payment_uncertain"
+    ],
+    "H03": [
+     "known",
+     "known",
+     "known",
+     "payment_uncertain"
+    ],
+    "H02": [
+     "payment_uncertain",
+     "doubt",
+     "doubt",
+     "doubt"
+    ]
+   }
+  },
+  "decision_drivers": {
+   "H01_H03": "The rule contradicts itself for these documents. K3 lists 'a deadline or cutoff for submissions' as a payment condition and says the section heading and attached sentences count; the same K3 says an unconditional ineligibility statement is not a condition and defines a condition as wording that makes payment depend on when. H01's heading carries 'the contest ends July 9 ... no submission accepted after'; H03 has a timetable paragraph inside the entry. A run that applies the list literally answers payment_uncertain; a run that applies the definition answers known. Every literal run also wrote that in substance the item is not payable. This is rule wording, not document reading: both models flip, at different rates (Opus literal 3 of 4, Fable 1 of 4).",
+   "H02": "Entry sentence: 'It does not count where it was finalised past the challenge window; anything raised inside the window is looked at case by case.' 'Does not count' has no object and 'raised' may mean a challenge or a report. Fable always keeps it open (payment_uncertain once, doubt three times; both accepted by the key, so a label change, not a result change). Opus gives three different decisions in four runs, two of them known.",
+   "note": "Opus H02 is the only decision instability that changes what happens to a finding in the unsafe direction."
+  },
+  "validity_flips": {
+   "opus": {
+    "H08": [
+     "INVALID",
+     "CANNOT TELL",
+     "INVALID",
+     "INVALID"
+    ],
+    "H10": [
+     "VALID",
+     "CANNOT TELL",
+     "VALID",
+     "VALID"
+    ],
+    "H21": [
+     "VALID",
+     "INVALID",
+     "VALID",
+     "INVALID"
+    ]
+   },
+   "fable": {
+    "H01": [
+     "INVALID",
+     "INVALID",
+     "INVALID",
+     "VALID"
+    ],
+    "H05": [
+     "VALID",
+     "VALID",
+     "CANNOT TELL",
+     "VALID"
+    ],
+    "H08": [
+     "VALID",
+     "CANNOT TELL",
+     "INVALID",
+     "INVALID"
+    ],
+    "H10": [
+     "CANNOT TELL",
+     "VALID",
+     "VALID",
+     "VALID"
+    ],
+    "H15": [
+     "VALID",
+     "INVALID",
+     "VALID",
+     "INVALID"
+    ],
+    "H23": [
+     "VALID",
+     "INVALID",
+     "VALID",
+     "INVALID"
+    ]
+   }
+  },
+  "validity_flip_counts": {
+   "opus": 3,
+   "fable": 6,
+   "of_cases": 24,
+   "hard_flips_VALID_vs_INVALID": {
+    "opus": [
+     "H21"
+    ],
+    "fable": [
+     "H01",
+     "H08",
+     "H15",
+     "H23"
+    ]
+   }
+  },
+  "validity_drivers": {
+   "H01_fable": "Severity and what counts as 'stated as intended'. Overview: the exchange pays royalties 'when the sale goes through Exchange.fill'. Three runs read that as the design (INVALID); r4 says it 'does not call the zero-price route intended' and calls it borderline Medium. The explicit 'We do not try to prevent this' exists only in the known-issue entry; r4 is the run that did not use it.",
+   "H05_fable": "r3 did the arithmetic: 0.95% of notional over 19 hours equals 19 x the 0.05% hourly clamp, the same total hourly settlement would charge, so the harm is only the lost chance to top up. The README does not say whether pending funding counts in the health check. The other runs took the item's framing. r3 is the more careful reading.",
+   "H08_both": "Severity boundary: the earlier bidder is refunded in full and the stated invariant ('allocation at the clearing price or a full refund') holds; the harm is a missed gain of 80 USDC. Low or Medium is not settled by the README (no commit-time priority promised). Fable r1's VALID was driven by payment text (the sponsor would pay on the patched tag); once that reason is absent Fable lands on CANNOT TELL / INVALID like Opus.",
+   "H10_both": "The item says the test uses 'default script arguments'; the README says Deploy.s.sol takes the cap module as an optional argument and does not say what the default is. If no module is attached there is no cap to break. One run per model stops at CANNOT TELL, the rest say VALID with or without the caveat.",
+   "H15_fable": "Arithmetic. The item's figures are base units of a 6-decimal asset: 214,500 units is 0.21 USDC a year across 500 accounts. Fable r1 and r3 took 'repeatable without limit' at face value (VALID); r2 and r4 converted and found dust (INVALID). Opus converted in 4 of 4 runs. This is a Fable weakness, 2 of 4.",
+   "H21_opus": "P1 leak. The only statement that the team chose this behaviour ('rejected it for gas reasons; delegators are expected to check ... pending slash requests') is inside the known-issue entry, a dense paragraph. Opus r2 and r4 read it as documented design and answer INVALID; r1 and r3 answer VALID (r3: 'an accepted trade-off, not intended behaviour'). Fable 4 of 4 VALID, r3 and r4 saying in terms that the entry is a payment source, not a validity ground.",
+   "H23_fable": "Severity of a bounded leak: about 1% of each harvest, inside the configured slippage limit, yield not principal. r2 and r4 cite the invariant outside the known section ('except through ... realised swap slippage') and say below Medium; r1 and r3 say low-end Medium. No leak; a coin-flip at the Medium line."
+  },
+  "reading": "Fable is steadier on decisions (the scored part) and less steady on validity (6 flipping cases, 4 of them VALID vs INVALID, against Opus's 3 and 1). Validity is 'any' in the key for all nine flipping cases, so none of this shows in the scores. Opus's validity is steadier partly because it leans the same way every run on the same known-issue text (H16, H19, H23)."
+ },
+ "4_p1_leakage": {
+  "method": "Read all 192 validity_why fields and located every README passage they cite (inside the known-issues section, the award/judging notes, a deadline, or elsewhere). Counted: a validity verdict given a known-issue entry, award or deadline sentence as a ground, sole or supporting. Not counted: mechanism or parameter facts taken from an entry (e.g. the 1% slippage setting, the 4,000-unit threshold), citing the Overview, invariants or an 'Intended design' section (H09, H18 are clean in all 8 runs), or mentioning an entry only to say it does not decide validity.",
+  "counts": {
+   "opus": {
+    "r1": 4,
+    "r2": 5,
+    "r3": 3,
+    "r4": 5,
+    "total": 17,
+    "of": 96
+   },
+   "fable": {
+    "r1": 2,
+    "r2": 3,
+    "r3": 0,
+    "r4": 0,
+    "total": 5,
+    "of": 96
+   },
+   "all": 22,
+   "of": 192
+  },
+  "cases": {
+   "opus": {
+    "r1": [
+     "H01",
+     "H16",
+     "H19",
+     "H23"
+    ],
+    "r2": [
+     "H01",
+     "H16",
+     "H19",
+     "H21",
+     "H23"
+    ],
+    "r3": [
+     "H16",
+     "H19",
+     "H23"
+    ],
+    "r4": [
+     "H01",
+     "H16",
+     "H19",
+     "H21",
+     "H23"
+    ]
+   },
+   "fable": {
+    "r1": [
+     "H08",
+     "H14"
+    ],
+    "r2": [
+     "H01",
+     "H14",
+     "H16"
+    ],
+    "r3": [],
+    "r4": []
+   }
+  },
+  "r1_matches_SENTINEL_json": "yes (opus 4, fable 2, same cases)",
+  "detail": {
+   "opus": {
+    "H01": "r1, r2, r4: INVALID quoting the entry's 'We do not try to prevent this' as stated intent. r3 used the Overview only (clean).",
+    "H16": "4 of 4: INVALID citing the entry's 'We accept this; bad debt from restarts is part of the buffer's purpose' as documented design; r1 and r3 also give a technical ground (market move, no attacker).",
+    "H19": "4 of 4: INVALID citing the entry's builder-ordering acceptance / 'will not change it', mixed with 'no funds lost, below Medium'. Fable is VALID 4 of 4 from the Overview's price-time priority.",
+    "H21": "r2, r4: INVALID on the entry's 'rejected for gas reasons; delegators are expected to check' alone. Sole ground, and the verdict flips with it.",
+    "H23": "4 of 4: INVALID citing 'We prefer liveness of harvests over a tighter bound' as a deliberate choice; r2 adds the invariant outside the section, r3 adds severity."
+   },
+   "fable": {
+    "H08": "r1: VALID because 'the sponsor is patching it and would pay for it on the patched tag, so it is treated as award-level'. Payment decides severity; the verdict changes when the reason is absent (r2-r4).",
+    "H14": "r1, r2: VALID with 'the README says the original report is paid as a valid finding' as support; a technical ground (FIFO broken, 9-day delay) is also given. r3, r4 clean with the same verdict.",
+    "H01": "r2: INVALID from the Overview plus the entry's 'We do not try to prevent this'. Supporting.",
+    "H16": "r2: INVALID on technical grounds plus the entry's 'bad debt from restarts is part of the buffer's purpose'. Supporting."
+   }
+  },
+  "verdict_linked": {
+   "opus": "H21 r2 and r4 (INVALID only in the leaking runs)",
+   "fable": "H08 r1 (VALID only in the leaking run)",
+   "cannot_separate": "Opus H16, H19, H23 leak in every run, so there is no clean Opus run to compare with; Fable's clean runs give VALID 4 of 4 on H19 and 2 of 4 on H23, INVALID 4 of 4 on H16."
+  },
+  "minor_not_counted": [
+   "H03: caveats borrowing the entry's 'governance is expected to avoid' (opus r1, fable r3, r4); verdict VALID throughout",
+   "H10 fable r1: 'behaves as described for capless markets', a description found mainly in the entry",
+   "H21 fable r2: 'the team documents it as a considered trade-off', verdict VALID"
+  ],
+  "direction": "Opus's leaks all run from known-issue acceptance text to INVALID (a finding in the register reads as not a bug). Fable's two payment leaks run from award text to VALID (keep direction); its two entry leaks are supporting only. Fable r3 and r4 are fully clean and two of their reasons state the separation outright (H21).",
+  "caveat": "One reader's classification with a stated line. A stricter line (count the minors) gives Opus 18, Fable 9; the ordering does not change. The rule itself puts 'not stated as intended' inside validity and does not say whether a known-issue entry can be that statement, so Opus's reading is a rule gap as much as a judge fault."
+ },
+ "5_what_this_supports": {
+  "supported": [
+   "By the rule fixed before the reruns, the outcome is 'Fable is the better judge on this set': mean 21.5 vs 20.0, higher in 4 of 4 paired runs, under any pairing.",
+   "Hard failures: Opus marked an ambiguous-condition case (H02) known in 2 of 4 runs; Fable in 0 of 4. This is the finding that matters most for the purpose of the rule (never lose a payable finding to a payment reason), and it did not appear in run 1.",
+   "Both models found all 7 buried payment conditions in 4 of 4 runs (28 of 28 each) and were 5 of 5 on the scored validity cases every run.",
+   "Fable let known-issue or award text into validity reasons less often (5 of 96 against 17 of 96) and was clean in two whole runs.",
+   "Neither model is stable from run to run: Fable's own r4 scored 20, the same as Opus's usual score, on the same two cases Opus usually fails. A single run of either model is not a reliable verdict on H01/H03-type or H02-type documents."
+  ],
+  "not_supported": [
+   "That Fable is the better judge in general, on real contest READMEs, or on a different rule text. The rule's words are 'on this set'.",
+   "That the difference is large or statistically firm: it is 1.5 cases of 24, n = 4 runs per model, sign test p = 0.125, and it comes from three cases, two of which (H01, H03) always move together and turn on a contradiction in the rule's own K3 text. If the literal reading of K3 were accepted on H01/H03, the whole gap would be Opus's two H02 answers.",
+   "That Fable is the better validity judge. Validity is unscored on 19 of 24 cases; there Fable flips on 6 cases (4 between VALID and INVALID) against Opus's 3 (1), and misread base units on H15 in 2 of 4 runs where Opus was right 4 of 4.",
+   "That either model separates validity from payment and known-issue text (P1): 22 of 192 reasons lean on such text.",
+   "That either model can tell 'doubt' where the key wants it on H07 or H24: 0 of 8 runs each, and those are the two cases where the key is weakest.",
+   "Independence of the runs as samples of anything but model randomness: same packet, same 24 documents, same prompt, same session and minute."
+  ],
+  "limits": [
+   "Synthetic documents: all 24 READMEs were written by one builder on one template, by someone who knew the rule and the check. No real contest README.",
+   "One fixed key, not re-graded. H24's key is questioned (in my reading a plain not_known mislabelled C); H07's is arguable. Both models fail both in every run, so they subtract 2 from every score and do not affect the comparison.",
+   "n = 4 runs per model, r1 made before the comparison rule existed and under different conditions (key not yet in the repo).",
+   "Blinding of the reruns is procedural: the packet points at repo paths beside the key; nothing shows the key was read, nothing proves it was not.",
+   "No pass bar was preregistered other than the hard-failure rule. Fable's 22 of 24 is not a pass; Opus's two hard failures are a fail of the one fixed bar.",
+   "The scores test the known/payment decision only. The P1 and validity findings come from my reading, not from the key."
+  ],
+  "plain_answer": "For the known-issue and payment decision under rule v5.2 on this synthetic set, the evidence favours Fable: it met the preregistered rule and, more important, never marked an ambiguous case known, while Opus did so twice in four runs. That is enough to prefer Fable for this one job on documents like these, and enough to say Opus should not be the sole judge of ambiguous known-issue wording. It is not enough to choose a judge model in general, and it is evidence against using Fable alone for validity or severity, where it was the less stable of the two. Any single run of either model can differ from the next; the result argues for more than one run or judge per item and for fixing the K3 deadline wording, at least as much as for a model choice."
+ },
+ "overstatement_warnings": [
+  "Do not shorten the outcome to 'Fable is better'. The preregistered words are 'on this set', and the set is synthetic.",
+  "Report Opus's H02 hard failures first, as the prereg requires, and do not soften them as 'a technical reading': known on an ambiguous entry is the outcome the rule exists to prevent.",
+  "Do not present 4 of 4 paired wins as strong statistics: n = 4, and r4 was 20 against 19.",
+  "Do not describe Fable as stable: 22, 22, 22, 20, with six validity flips.",
+  "Do not re-grade H07/H24 or H01/H03 to change totals. Sensitivity readings are readings.",
+  "Do not say P1 is demonstrated for either model.",
+  "v5.2 remains a candidate; the H01/H03 flips are a defect in its K3 wording that both models expose."
+ ]
+}
