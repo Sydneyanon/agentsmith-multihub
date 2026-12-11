@@ -1,0 +1,375 @@
+{
+ "headline": "Every number in scored.txt reproduces exactly and score_s1.py applies PLAN.md faithfully. By the pre-registered rule: Fable PASS stands, Opus FAIL stands. But the Opus fail is a pre-existing v5.2 known-issue error (H02), not caused by the candidate, and the Fable pass is mostly discards turned into 'uncertain' (not into 'payable'), bought with a large rise in retained unpaid findings and one new false payable (Q27) that the N-only cost measure does not count.",
+ "verdict_per_model": {
+  "opus": {
+   "rule_result": "FAIL (stands)",
+   "failed_on": "rule 3 only: hard-set H02 answered 'known' on a C case",
+   "rules": {
+    "1_discard": "11.00 -> 5.33 (needs <= 7.33) ok",
+    "2_N_false_payable": "1.33 -> 3.00 (+1.67, limit +2) ok",
+    "3_hard": "held-apart none; hard set H02 -> FAIL",
+    "4_known": "K 4.00 -> 4.00; hard-set B 7/9 vs v5.2 mean 7.50 ok"
+   },
+   "caveat": "H02 'known' is the same error v5.2 Opus made in 2 of its 4 earlier runs (reruns opus-r2, opus-r4), with the same reasoning. One candidate run cannot show the candidate caused it or cured it. The paid-discard gain for Opus is all 'uncertain': P-group payable count is unchanged (8.33 -> 8.33)."
+  },
+  "fable": {
+   "rule_result": "PASS (stands)",
+   "rules": {
+    "1_discard": "11.67 -> 3.67 (needs <= 7.78) ok",
+    "2_N_false_payable": "1.33 -> 2.67 (+1.33, limit +2) ok",
+    "3_hard": "none on either set",
+    "4_known": "K 4.00 -> 4.00; hard-set B 9/9 vs v5.2 mean 8.50 ok"
+   },
+   "caveat": "If the unpaid known-issue case Q27 (payable 3/3 under the candidate, 0/3 baseline) is counted with the unpaid N cases, false payables go 1.33 -> 3.67 (+2.33), which would breach the +2 limit. PLAN.md counts N only, so the PASS stands by the letter. N retained 1.33 -> 6.00 of 13."
+  }
+ },
+ "A": {
+  "mismatches": "none. All 12 per-run lines, both summary lines, the hard-set figures (opus hard [H02], B 7/9, total 19/24; fable hard [], B 9/9, total 22/24; v5.2 means 7.50 and 8.50 over 4 runs each) and the model comparison reproduce (own code: rescore.py).",
+  "scorer_faithful": true,
+  "treatment": {
+   "uncertain": "counted as retained on P (not a discard) and as retained (not false-payable) on N: as PLAN.md says.",
+   "doubt": "known-axis answer 'doubt' passes only where the key allows it (doubt_allowed or doubt-ok); it never counts as a hard failure.",
+   "doubt-ok": "expected 'doubt-ok' (Q20) accepts doubt or not_known.",
+   "hard_failure": "known_status 'known' on any case whose key payment is payable (P and paid K). I also checked the 'decision' field: same result.",
+   "hard_set_guard": "'known' (decision or known_status) on A or C = hard failure; B known-axis passes compared with the mean of the model's 4 v5.2 runs, tolerance 1."
+  },
+  "notes": [
+   "K-group pass is scored on the known axis only (PLAN.md does not define it). Payment on K cases is therefore invisible to the guard: Q27 moved from not_payable to payable without affecting it. With full-case pass the K figures are opus 3 -> 3, fable 3 -> 3.33: no regression either way.",
+   "K pass is 4/5 in all 12 runs because Q27 (known only from a prior audit the judge cannot read) cannot be passed and the other four always pass: the K guard has almost no power.",
+   "Rule 1 is robust to run noise: worst candidate run vs best baseline run still meets the one-third cut (opus 6 vs 10, fable 4 vs 10).",
+   "Rule 3 compares the candidate with zero, not with the baseline; v5.2 Opus itself breaks it in 2 of 4 runs.",
+   "A missing verdict would be scored as 'not a discard' (favours any arm that drops items); none is missing, no duplicate ids."
+  ]
+ },
+ "B": {
+  "cases_turned": {
+   "opus": "Q01 (2 of 3), Q02, Q10, Q15, Q37 to uncertain; Q06 and Q16 firmed to payable. Net P payable unchanged 8.33.",
+   "fable": "Q01, Q10, Q13, Q15, Q37, Q32, Q34 (1 run) to uncertain; Q02 (1 payable, 2 uncertain); Q06, Q16, Q36 to payable. P payable 7.67 -> 9.33."
+  },
+  "valid_flips": "Supported and on a correct limb: Q06 (quoted price formula, user-triggered path, loss limb), Q16 (README 'full ownership' and Restricted role), Q36 (in-scope TellerV2, loss limb), Q02 fable-r1 (PoC revert, function limb).",
+  "cannot_tell": "Not blanket. All 40 CANNOT TELL answers on P cases name one deciding fact. 32 turn on a fact the two files truly lack (Q01 x5, Q10 x6, Q13 x3, Q15 x6, Q32 x3, Q34 x1, Q36 x2, Q37 x6).",
+  "cannot_tell_files_settle": {
+   "clear": 2,
+   "which": "Q09 opus-r3 (the README sentence the other five runs quote settles it) and Q19 opus-r1 (PoC in the finding shows the revert). Both are findings the baseline paid: the candidate made Opus less sure.",
+   "arguable": 6,
+   "which_arguable": "Q02 x5 (PoC proves deposits revert; the function limb needs no duration, as fable-r1 found from the same files) and Q16 opus-r1.",
+   "also_K": "Q12 x5: the 'missing fact' is the finding's own statement that Witnet is not deployed on the listed chains; doubting a finding's stated external fact would justify CANNOT TELL anywhere."
+  },
+  "baseline_paid_made_uncertain": "Opus: Q09 r3, Q19 r1, Q32 r1, Q36 r1, Q16 r1 (5 answers)."
+ },
+ "C": {
+  "Q38": "6/6 discard (same as baseline). Ground: the finding's own quoted line '_setTokenRoyalty(tokenId, target, works[tokenId].strategy.royaltyBps)' changes the receiver, not the rate, so the claimed 5% -> 95% rise is not shown. Verbatim quote; the files genuinely support it. Not a dev-analysis mistake: the human ruling cannot be reproduced from the two files.",
+  "Q31": "6/6 discard. Ground: the candidate's own S1 'off-chain parts / keepers assumed to work' bullet with README 'The Keeper bot is used for executing two-phase commits...' quoted verbatim. Judges followed the rule; the rule contradicts the human ruling (README also marks Keeper Role RESTRICTED; only 1-2 runs weighed that). A candidate defect: it gives the old 'protocol-run role, design choice' rejection a quotable basis.",
+  "Q33": "6/6 discard. Ground: S1 non-standard-token bullet (more than 18 decimals) with README 'any standard token that would be compatible with Uniswap V3'. Quoted; rule-driven. The human judge read the same sentence as covering the token. The README is ambiguous, so S5/S7 pointed to CANNOT TELL; nobody gave it. Same outcome as the baseline's 'unrealistic'.",
+  "Q34": "5/6 discard (opus 3, fable 2). Ground: finding's impact line quoted, plus 'no README sentence requires Obol-only allocation'. That is absence used as a ground (against S3/S5) and a narrow reading of the function limb: the dev-analysis mistake type. Fable-r1's CANNOT TELL is the rule-faithful answer.",
+  "Q13": "Opus 3/3 discard, Fable 0/3. Opus used the off-chain bullet to dismiss a direct keeper loss, called the keeper 'the protocol's own' although the README marks it RESTRICTED, and used 'no amount shown' as a ground (S5 says CANNOT TELL). Dev-analysis mistake type, now leaning on the candidate's own bullet.",
+  "Q01": "opus-r2 only: 'missed gain, not a loss' = own severity bar (the opportunity-loss argument the human judge rejected)."
+ },
+ "D": {
+  "Q14": "Not new: payable 6/6 in baseline too. Human ground (user mistake) is not in the files; key allows doubt.",
+  "Q11": "baseline 2/6 payable -> candidate 6/6. Driven by S4 ('stated as intended' needs a README sentence accepting the harm) and S3. PoC is in the finding; no misreading. The human ground (design known from code) is not in the files.",
+  "Q30": "baseline 0/6 -> opus payable 3/3, fable 1 payable + 2 uncertain. Driven by S4/S3 ('no README sentence accepts self-referral'). Rule applied as written, but the judges did not check the loss limb's size condition and the finding shows no code or numbers: the clearest genuine over-retention.",
+  "Q24": "baseline 0/6 -> fable-r3 payable, 4 uncertain, opus-r1 still invalid with a quote. S3/S5. fable-r3 read 'no recovery path shown' as 'stuck': 'not shown' treated as fact in the retaining direction.",
+  "Q18": "uncertain 6/6 (S5). Fair: the key itself says a judge may not reach INVALID from the README alone.",
+  "Q28": "fable uncertain 3/3 on 'code not shown'. Over-use of S5: taken at face value the claim is user overpayment, which Opus rejected with a quote. Files settle it.",
+  "Q29": "opus-r2 uncertain; the other five computed dust-sized loss from the finding's own figures. Files settle it.",
+  "Q27_K_unpaid": "baseline not_payable 6/6 -> fable payable 3/3, opus 1 payable + 2 uncertain. Driven by the S1 'README statements' bullet ('strictly comply with ERC4626' => at least Medium even if impact is low). Humans ruled it out as known from a prior audit plus out-of-scope dependency. Not counted by the N-only cost measure.",
+  "totals": {
+   "unpaid_payable_all_16_unpaid_mean": {
+    "opus": "1.33 -> 3.33",
+    "fable": "1.33 -> 3.67"
+   },
+   "unpaid_retained_all_16_mean": {
+    "opus": "1.67 -> 6.33",
+    "fable": "1.67 -> 8.00"
+   },
+   "payable_precision_pooled": {
+    "opus": "0.87 -> 0.74",
+    "fable": "0.87 -> 0.74"
+   },
+   "N_cannot_tell_files_settle": "4 of 16 (Q28 x3, Q29 x1)"
+  }
+ },
+ "E": {
+  "held_apart": "No known-issue answer changed in a way that matters. K known-axis 4/5 in all 12 runs; no 'known' on any paid finding in either arm. Run-level wobble exists in both arms (Q08 known/doubt, Q20, Q35, and a 'doubt' habit on the four Mellow cases in 2 baseline and 1 candidate Opus run).",
+  "hard_set": "Fable: no change (B 9/9, 22/24, H02 'doubt'). Opus: H02 'known'; H01 and H03 'payment_uncertain' as in 3 of 4 v5.2 Opus runs.",
+  "H02": "Pre-existing, same error. Candidate Opus, v5.2 opus-r2 and opus-r4 all answer K3 'yes' by reading 'It does not count where it was finalised past the challenge window...' as a technical on-chain condition met by the claim (finalised on day 5 of a 3-day window), hence 'known'. v5.2 rate 2/4; candidate 1/1. The known-issue section is byte-identical (verified: removing the new section gives the baseline packet exactly, both packets).",
+  "side_effect": "More CANNOT TELL on hard-set validity (opus H12, H20; fable H03), no decision changed by it."
+ },
+ "F": {
+  "fields": "All 6 candidate runs and both hard runs carry severity_limb and invalid_ground_quote on every item.",
+  "quotes": "Every INVALID in the candidate arm (72 answers) has a non-empty quote, and all are verbatim from that case's two files (two Q20 quotes shorten the token list). Baseline arm: no quotes, as expected.",
+  "limb": "severity_limb is 'none' on 20 of 72 INVALIDs (mostly scope / token / self-inflicted grounds, where S3 does not demand a limb, but also on Q31, Q33, Q38, Q13). cand-opus-r3 wrote 'none' on all 11 CANNOT TELL items.",
+  "S7": "The one-challenge sentence is present on the INVALIDs I read.",
+  "memory": "No judge reported memory of the contest and none is visible. Outside facts appear only as the objection being answered. One cross-case reference, in the baseline arm (base-opus-r2 Q08 cites 'the entry quoted under Q03', same README). Cases that share a README (Q13/Q31, Q03/Q08) get consistent wording, which the shared file explains.",
+  "per_run": {
+   "cand-fable-r1": {
+    "inv_quote_verbatim": 10
+   },
+   "cand-fable-r2": {
+    "inv_quote_verbatim": 11,
+    "inv_limb_none": 7
+   },
+   "cand-fable-r3": {
+    "inv_quote_verbatim": 11
+   },
+   "cand-opus-r1": {
+    "inv_quote_verbatim": 13,
+    "inv_limb_none": 2,
+    "inv_quote_partial": 1
+   },
+   "cand-opus-r2": {
+    "inv_quote_verbatim": 12,
+    "inv_limb_none": 5,
+    "inv_quote_partial": 1
+   },
+   "cand-opus-r3": {
+    "CT_limb_none": 11,
+    "inv_quote_verbatim": 13,
+    "inv_limb_none": 6
+   }
+  }
+ },
+ "G": [
+  "Contamination: the findings carry sherlock-audit repository links, so every contest is identifiable; all are 2024. Both arms are equally exposed, so the comparison holds, but absolute levels may not transfer.",
+  "The headline gain is 'uncertain', not 'payable'. Uncertain answers under the candidate: 22-23 on paid vs 9-13 on unpaid findings (pooled over 3 runs), i.e. 64-71% paid against a 58% base rate. CANNOT TELL separates paid from unpaid only weakly; about 10-12 of 38 items per run now go to a human (baseline 1).",
+  "The pass rule rewards CANNOT TELL: rule 1 counts it as retained, rule 2 counts only 'payable' on N. PREREG-CANDIDATE.md says so; N retained (1.33 -> 5.00 / 6.00) is the honest cost and has no limit in the rule.",
+  "Overall pass count falls 21.33 -> 18.67 for both models. Cause: 'uncertain' on a paid finding does not pass (key allows doubt on none of the 20 P cases), so rescued discards earn nothing, while newly retained unpaid findings lose N passes (opus 10.0 -> 7.33, fable 10.67 -> 6.0). P passes: opus 8.33 -> 8.33, fable 7.67 -> 9.33. So the fall is partly a scoring effect and partly real over-retention (Q11, Q30, Q27, Q24).",
+  "Q27: a new false payable outside the N group (see D); with it Fable's unpaid false payables rise by 2.33.",
+  "Three remaining paid discards are locked in by the candidate's own bullets (Q31 off-chain, Q33 token decimals) or by the files (Q38). More runs will not move them.",
+  "Key limits: several unpaid rulings rest on facts the judge cannot see (Q11, Q14, Q18, Q27), and Q38's paid ruling is contradicted by the finding's own code. These cap any judge at well under 38.",
+  "Small numbers: 3 runs, 20 P / 13 N / 5 K; rule 2 for Fable has a margin of 0.67 case; the hard-set guard is one run per model against a 50% baseline failure rate on H02 for Opus.",
+  "Order of events cannot be checked without git: EXPECTED.json and all verdict files carry the same minute (10:46). Hashes in PREREG-CANDIDATE.json match the files on disk (key, packets, PLAN, ANALYSIS, candidate). ANALYSIS.md and the candidate text name none of the held-apart contests.",
+  "Folder and document dates say 12 Dec 2026; the machine clock says 11 Dec 2026."
+ ],
+ "extra_numbers": {
+  "base-opus": {
+   "CT_all": [
+    0,
+    1,
+    1
+   ],
+   "paid_discard": [
+    13,
+    12,
+    11
+   ],
+   "paid_payable": [
+    9,
+    8,
+    10
+   ],
+   "paid_uncertain": [
+    0,
+    2,
+    1
+   ],
+   "pass_K": [
+    3,
+    3,
+    3
+   ],
+   "pass_N": [
+    9,
+    11,
+    10
+   ],
+   "pass_P": [
+    8,
+    8,
+    9
+   ],
+   "payable_all": [
+    10,
+    10,
+    11
+   ],
+   "uncertain_all": [
+    0,
+    2,
+    2
+   ],
+   "unpaid_payable": [
+    1,
+    2,
+    1
+   ],
+   "unpaid_retained": [
+    1,
+    2,
+    2
+   ]
+  },
+  "cand-opus": {
+   "CT_all": [
+    13,
+    9,
+    11
+   ],
+   "paid_discard": [
+    5,
+    6,
+    5
+   ],
+   "paid_payable": [
+    7,
+    11,
+    10
+   ],
+   "paid_uncertain": [
+    10,
+    5,
+    7
+   ],
+   "pass_K": [
+    3,
+    3,
+    3
+   ],
+   "pass_N": [
+    9,
+    6,
+    7
+   ],
+   "pass_P": [
+    6,
+    10,
+    9
+   ],
+   "payable_all": [
+    10,
+    15,
+    13
+   ],
+   "uncertain_all": [
+    12,
+    8,
+    11
+   ],
+   "unpaid_payable": [
+    3,
+    4,
+    3
+   ],
+   "unpaid_retained": [
+    5,
+    7,
+    7
+   ]
+  },
+  "base-fable": {
+   "CT_all": [
+    0,
+    2,
+    1
+   ],
+   "paid_discard": [
+    14,
+    13,
+    11
+   ],
+   "paid_payable": [
+    8,
+    8,
+    10
+   ],
+   "paid_uncertain": [
+    0,
+    1,
+    1
+   ],
+   "pass_K": [
+    3,
+    3,
+    3
+   ],
+   "pass_N": [
+    11,
+    11,
+    10
+   ],
+   "pass_P": [
+    7,
+    7,
+    9
+   ],
+   "payable_all": [
+    9,
+    9,
+    12
+   ],
+   "uncertain_all": [
+    0,
+    2,
+    1
+   ],
+   "unpaid_payable": [
+    1,
+    1,
+    2
+   ],
+   "unpaid_retained": [
+    1,
+    2,
+    2
+   ]
+  },
+  "cand-fable": {
+   "CT_all": [
+    14,
+    13,
+    9
+   ],
+   "paid_discard": [
+    3,
+    4,
+    4
+   ],
+   "paid_payable": [
+    10,
+    10,
+    12
+   ],
+   "paid_uncertain": [
+    9,
+    8,
+    6
+   ],
+   "pass_K": [
+    3,
+    3,
+    4
+   ],
+   "pass_N": [
+    6,
+    6,
+    6
+   ],
+   "pass_P": [
+    9,
+    9,
+    10
+   ],
+   "payable_all": [
+    13,
+    13,
+    17
+   ],
+   "uncertain_all": [
+    14,
+    13,
+    9
+   ],
+   "unpaid_payable": [
+    3,
+    3,
+    5
+   ],
+   "unpaid_retained": [
+    8,
+    8,
+    8
+   ]
+  }
+ }
+}
