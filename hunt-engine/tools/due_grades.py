@@ -26,9 +26,10 @@ class Fixture:
 
 def probe(src, platform, contest, slug=None, cid=None):
     if platform == "Code4rena":
-        for n in dict.fromkeys([contest, slug]):
-            if n and src.c4(n): return True
-        return False if contest else None
+        got = [src.c4(n) for n in dict.fromkeys([contest, slug]) if n]
+        if any(got): return True
+        # only a clean "not found" (404) on every name counts as not published; any failed probe is "could not tell"
+        return False if got and all(g is False for g in got) else None
     if platform == "Sherlock" and cid:
         return src.sherlock(cid)
     return None
@@ -41,8 +42,8 @@ def items(recs, holdout, today, src, holdout_runs=()):
         t = r["target"]; pub = probe(src, t["platform"], t["contest"], t.get("slug"), t.get("platform_id"))
         d = r["dates"]
         if pub: act = "GRADE NOW"
+        elif pub is None: act = "CANNOT CHECK"           # a failed probe never makes a run unscoreable (audit 10 Dec 2026)
         elif d.get("unscoreable_after") and today > d["unscoreable_after"]: act = "UNSCOREABLE"
-        elif pub is None: act = "CANNOT CHECK"
         else: act = f"WAIT (grade due {d.get('grade_due')}, unscoreable after {d.get('unscoreable_after')})"
         out.append({"source": "runs-index", "run_id": r["run_id"], "kind": r["kind"], "platform": t["platform"], "contest": t["contest"],
                     "type": t.get("type"), "results_public": pub, "action": act})

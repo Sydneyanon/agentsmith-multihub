@@ -4,6 +4,8 @@
   python3 hunt-engine/tools/rule_candidate.py queue <hunt-engine/rule-proposals/<id>/PROPOSAL.json>
   python3 hunt-engine/tools/rule_candidate.py decide <run record.json> [--dry]
   python3 hunt-engine/tools/rule_candidate.py status
+  python3 hunt-engine/tools/rule_candidate.py fingerprint <id>            (sha256 of the candidate's files, for the run record)
+  python3 hunt-engine/tools/rule_candidate.py fingerprint-check <id> <sha256>   (exit 1 if its files changed since)
 
 A run may PROPOSE a change: a folder hunt-engine/rule-proposals/<id>/ holding the new version file(s) and PROPOSAL.json
 {id, weakness, from_run, tuned_on: [contests], replaces: {<RULES-CURRENT key>: {path, version}}, condition}.
@@ -85,8 +87,35 @@ def queue(path, queue_file=None, he=None, today=None):
     return 0, f"queued {p['id']}"
 
 
+FP_SKIP = {"RESULT.json", "FINGERPRINTS.jsonl"}
+
+
+def fingerprint(cid, he=None):
+    """TSK, 11 Dec 2026 ("Yes"): every arm records the exact candidate files it ran, so a result can later be tied to
+    files that have not changed since. Covers the proposal folder (minus its RESULT.json) and every file its
+    `replaces` names. Returns {"id", "sha256", "files": {path: sha256}}; a missing proposal folder raises."""
+    import hashlib
+    he = Path(he or C.HE); root = he.parent
+    folder = he / "rule-proposals" / cid
+    if not folder.is_dir(): raise FileNotFoundError(f"no proposal folder {folder}")
+    paths = {p for p in folder.rglob("*") if p.is_file() and p.name not in FP_SKIP and "__pycache__" not in p.parts}
+    prop = C.load_json(folder / "PROPOSAL.json", {}) or {}
+    for v in (prop.get("replaces") or {}).values():
+        q = root / (v or {}).get("path", "")
+        if q.is_file(): paths.add(q)
+    files = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(paths)}
+    whole = hashlib.sha256("".join(f"{k}\0{v}\n" for k, v in sorted(files.items())).encode()).hexdigest()
+    return {"id": cid, "sha256": whole, "files": files}
+
+
 def main(argv):
     r = C.rules()
+    if argv[:1] == ["fingerprint"] and len(argv) == 2:
+        print(json.dumps(fingerprint(argv[1]), indent=1)); return 0
+    if argv[:1] == ["fingerprint-check"] and len(argv) == 3:
+        now = fingerprint(argv[1])["sha256"]
+        print("unchanged" if now == argv[2] else f"CHANGED: files of {argv[1]} differ from {argv[2][:12]} (now {now[:12]})")
+        return 0 if now == argv[2] else 1
     cmd = argv[0] if argv else "status"
     if cmd == "queue" and len(argv) == 2:
         code, line = queue(argv[1]); print(line); return code
