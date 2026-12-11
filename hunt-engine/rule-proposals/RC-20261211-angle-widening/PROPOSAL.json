@@ -1,0 +1,36 @@
+{
+ "id": "RC-20261211-angle-widening",
+ "origin": "practice",
+ "status": "QUEUED, not registered: the candidate slot is one at a time. Register only when the slot is free: python3 hunt-engine/tools/rule_candidate.py register hunt-engine/rule-proposals/RC-20261211-angle-widening/PROPOSAL.json",
+ "weakness": "A proven claim is tested from one angle only; the judged bug is the same weakness reached by another trigger or with worse harm, and a partial match is paid nothing. 2025-07-gte-clob M-04 (4,214 USD): B-S14 proved price-only eviction by a min-size order, the judged immediate-expiry/cancel angle was never tested (practice/grades/12-2025-07-gte-clob-files/misses.json). karak M-02: A-01 named the same revert from a different trigger (practice/grades/01-karak.json).",
+ "honest_limits": "Written after both contests' answers were open, so both are in tuned_on and can never be its test; they are motivation, not evidence. Two partial matches in about a dozen practice grades is a small base. The step adds tests, not claims, except for split-off W claims, so precision in CERTAIN+PROBABLE can fall if W claims are wrong. The live-mode additions cannot be measured by the fixed condition (it grades past contests only); they are written in now so the live step is the same step, and are judged only by live outcomes reported privately. Rust track not covered: rust_chain is unchanged.",
+ "source": "TSK, 11 Dec 2026 ('Yes and the other stuff you just mentioned'): write the angle-widening step as a rule candidate with the live-bounty parts (programme tier first, money at risk measured with a test, excluded-impacts list, time cap)",
+ "from_run": "2025-07-gte-clob-20261210-212609",
+ "from_run_kind": "past (practice): where the candidate was motivated, never its test",
+ "tuned_on": [
+  "2025-07-gte-clob",
+  "karak"
+ ],
+ "tuned_on_note": "motivated by the GTE M-04 and Karak M-02 partial matches; it can never be measured on either contest",
+ "replaces": {
+  "solidity_chain": {
+   "path": "hunt-engine/rule-proposals/RC-20261211-angle-widening/01c-chain-v5-angle-widening-candidate.md",
+   "version": "5-candidate",
+   "section": "## v5 candidate: angle widening"
+  }
+ },
+ "changes": "The chain prompt v1-v4 is copied unchanged; a new v5 section adds one sub-step that runs after step 5a and before the breach check: list alternative angles per proven claim by a checklist, rank by provable impact tier, test at most 3, lead the write-up with the worst proven angle, split real new bugs into W claims. No drop rule, gate, judge prompt or list rule changes. It sits under solidity_chain only because a candidate must replace an existing RULES-CURRENT key.",
+ "arms": "NESTED arms from one hunt: current arm = the run as it stands without the widening sub-step (original tests and write-ups); candidate arm = the same claims after widening (new angle tests, re-led write-ups, W claims). Each arm judged separately by fresh blind judges; both lists sealed in the same commit.",
+ "cost_per_run_tokens_estimate": "about +10-15% of a run's tokens (up to 3 extra tests per proven claim, plus gate for W claims); estimate, not measured",
+ "expected": "unknown. Two partial matches suggest it; that is a fit, not a measurement.",
+ "measure": "Fixed 11 Dec 2026, before any arm has run. DECIDES: the condition below, both arms on the same sealed run. REPORTED BESIDE IT for each arm, deciding nothing: partial matches turned into full matches (count, payout); W claims added and how many matched a judged bug; claims whose best_tier rose; tokens spent by the sub-step.",
+ "condition": "CONDITION (written 9 Dec 2026, before any candidate exists or is tested): on the next graded UNSEEN run (shadow or hold-out, sealed before its judged results were public; run_record.scorecard_rule) whose contest is not in the candidate's tuned_on list, both arms sealed in the same commit: adopt iff candidate matched payout in CERTAIN+PROBABLE > current matched payout in CERTAIN+PROBABLE and candidate precision in CERTAIN+PROBABLE >= current precision in CERTAIN+PROBABLE (precision = matched claims / claims; an empty CERTAIN+PROBABLE has precision 1.0: nothing wrong was put forward). Otherwise the candidate FAILS: it is recorded (RESULT.json) and kept, and the slot is freed. If the run had no judged High/Medium in the hunted scope the result is \"no contest\": the candidate waits for the next unseen graded run. A practice run never decides: it can only be where a candidate was tuned.",
+ "condition_source": "tools/rule_candidate.py docstring (fixed 9 Dec 2026, before any candidate); copied, not rewritten",
+ "written_on": "2026-12-11",
+ "adoption": "by the fixed condition only (rule_candidate.py decide on an unseen graded run), like every candidate; nothing switches it on before that",
+ "targets_stage": [
+  "proven_partial_match",
+  "severity_under_shown"
+ ],
+ "overlaps": "RC-20261209-code-history also replaces solidity_chain; whichever is adopted first, the other is rewritten on top of it as a new candidate version, not edited. Step 5a (05b-assert-harm.md) is a fixed step, not a candidate, and is unchanged."
+}
