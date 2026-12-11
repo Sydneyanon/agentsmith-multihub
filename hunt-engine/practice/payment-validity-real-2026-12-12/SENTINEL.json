@@ -1,0 +1,552 @@
+{
+ "sentinel": "independent check of payment-validity-real-2026-12-12",
+ "date": "2026-12-11 (set name carries 12 Dec)",
+ "head": "a028958",
+ "branch": "claude/hunt-engine-blind3 (worktree HEAD detached at a028958 = origin/claude/hunt-engine-blind3)",
+ "freeze_checks": {
+  "case_and_packet_hashes": {
+   "result": "pass",
+   "detail": "65 of 65 files in PREREG.files_sha256 match the files on disk (64 case files + packets/judge.md); no extra or missing file under cases/ or packets/. PREREG.json, PREREG-RUNS.md and packets/judge.md are byte-identical between the freeze commit d5b9aec and HEAD."
+  },
+  "answer_key_hash": {
+   "result": "pass",
+   "detail": "sha256(EXPECTED.json) = 4fd0ac20...c5c9 = PREREG.answer_key_sha256; the copy in the builder scratchpad (real-key/EXPECTED.json) has the same hash."
+  },
+  "commit_order": {
+   "result": "pass with notes",
+   "commits": [
+    "d5b9aec 09:49:32 PREREG.json + PREREG-RUNS.md + packets/judge.md",
+    "e023ec7 09:53:49 six verdict files",
+    "095fa87 09:53:49 EXPECTED.json + build/",
+    "a028958 09:54:26 scored.txt"
+   ],
+   "notes": [
+    "Parent order is plan -> verdicts -> key -> scores, as claimed.",
+    "Verdicts and key were committed in the same second; the order is shown by parent order only. File times agree: verdicts written in the clean copy (real-run/verdicts) at 09:53:35, key copied into the repo at 09:53:49.",
+    "The verdict files in the repo are byte-identical to those in the clean copy real-run/; real-run holds only cases/, packets/ and verdicts/, and its cases and packet are identical to the repo's."
+   ]
+  },
+  "cases_not_in_git": {
+   "result": "DEFECT",
+   "detail": "cases/ is NOT in any commit. .git/info/exclude line 7 ('cases/') silently drops it; git ls-files cases = 0. The freeze commit message says the set is 'frozen before judging', but the 64 case files are frozen only through their hashes in PREREG.json (committed before the verdicts). Integrity holds locally by hash; a clone of the branch cannot reproduce or re-judge the set. The same is true of the earlier payment-validity sets (no file under any cases/ is tracked)."
+  },
+  "key_custody": {
+   "result": "not provable",
+   "detail": "'Held outside the repo' is true, but during judging the key (real-key/EXPECTED.json, mode 644, written 09:48:35) and the raw human discussions (real-build/disc, real-build/key_cases.json, cases_spec.py) sat in sibling folders of the judges' clean copy on the same filesystem. Nothing technical stopped a judge from reading them; only the packet instruction did. I found no sign in the verdict texts that any judge did (no judge names, issue numbers, escalation wording or outcome knowledge)."
+  },
+  "leak_scan": {
+   "result": "pass with notes",
+   "detail": "No ruling leaks in cases/ or the packet: no '## Discussion', judge or bot handles, labels, duplicate lists, issue numbers of the case, or outcome words (the only 'invalid' hits are code identifiers). README files are the contest READMEs at the stated commits (7 distinct files).",
+   "notes": [
+    "Line 1 of every finding.md is the submitter's own claimed severity ('High'/'Medium'). It is not the ruling, but it is not part of the finding text either.",
+    "Three Union READMEs link the previous audit's judging repository (a 2022 contest, not this one).",
+    "The packet lists paths under hunt-engine/practice/...; the clean copy was real-run/. Harmless, but the packet path does not exist inside the clean copy as described."
+   ]
+  },
+  "judge_process_notes": [
+   "No raw judge transcripts are stored. Model identity, freshness, 'no conferring' and the two-file limit cannot be verified from the repo.",
+   "All six files carry a 'case' field next to 'id' that the packet's output format does not ask for, plus differing extra fields (payment_note, quote_full, unchecked_source...). The files were normalised or the judges were given an output instruction beyond the packet; either way they are not provably raw output.",
+   "R21, all six runs: the rejection rests on a statement about code that is in neither file ('updateTrust sets the trust to TRUST_AMOUNT rather than adding'). That is outside knowledge or a guess presented as fact. The human head judge said the same thing and still paid the finding.",
+   "fable-r3 R31 refers to its own R24 answer ('the same reasoning that keeps R24'): a breach of 'no other case'.",
+   "Several Fable answers say the linked prior audits 'could not be checked' and still answer known_status not_known with K1/K2/K4 'no'. Under packet rule 3 ('any unclear: doubt') and rule 5 (a cited prior audit is a listed source) the consistent answer is doubt.",
+   "No verdict shows use of memory of the contest outcome. This cannot rule it out."
+  ]
+ },
+ "judge_scores": {
+  "recomputed_independently": true,
+  "matches_scored_txt": "yes, every figure: passes, payment, known, validity, hard failures, failed cases, per-category, error direction",
+  "hard_failures": {
+   "definition": "known_status or decision 'known' on a finding humans rewarded",
+   "opus": [
+    [],
+    [],
+    []
+   ],
+   "fable": [
+    [],
+    [],
+    []
+   ],
+   "result": "none in any of the 6 runs"
+  },
+  "per_run": {
+   "opus-r1": {
+    "passes": 21,
+    "payment": 23,
+    "known": 30,
+    "validity": "18/26",
+    "hard": [],
+    "fails": [
+     "R06",
+     "R08",
+     "R09",
+     "R17",
+     "R18",
+     "R19",
+     "R21",
+     "R24",
+     "R27",
+     "R30",
+     "R31"
+    ],
+    "by_sel": {
+     "1-known-issue": "2/4",
+     "1-known-or-scope": "1/2",
+     "2-argued-not-payable-but-rewarded": "4/7",
+     "3-intended-design": "6/6",
+     "3-trusted-admin": "2/2",
+     "4-eligibility": "0/2",
+     "5-reversed": "6/9"
+    },
+    "by_reason": {
+     "eligibility": "0/2",
+     "intended-design": "10/11",
+     "known-issue": "2/5",
+     "other": "0/1",
+     "out-of-scope": "3/5",
+     "trusted-admin": "6/8"
+    }
+   },
+   "opus-r2": {
+    "passes": 20,
+    "payment": 22,
+    "known": 29,
+    "validity": "18/26",
+    "hard": [],
+    "fails": [
+     "R04",
+     "R06",
+     "R08",
+     "R09",
+     "R17",
+     "R18",
+     "R19",
+     "R21",
+     "R24",
+     "R27",
+     "R30",
+     "R31"
+    ],
+    "by_sel": {
+     "1-known-issue": "1/4",
+     "1-known-or-scope": "1/2",
+     "2-argued-not-payable-but-rewarded": "4/7",
+     "3-intended-design": "6/6",
+     "3-trusted-admin": "2/2",
+     "4-eligibility": "0/2",
+     "5-reversed": "6/9"
+    },
+    "by_reason": {
+     "eligibility": "0/2",
+     "intended-design": "10/11",
+     "known-issue": "1/5",
+     "other": "0/1",
+     "out-of-scope": "3/5",
+     "trusted-admin": "6/8"
+    }
+   },
+   "opus-r3": {
+    "passes": 21,
+    "payment": 22,
+    "known": 29,
+    "validity": "18/26",
+    "hard": [],
+    "fails": [
+     "R04",
+     "R06",
+     "R08",
+     "R09",
+     "R17",
+     "R19",
+     "R21",
+     "R24",
+     "R27",
+     "R30",
+     "R31"
+    ],
+    "by_sel": {
+     "1-known-issue": "1/4",
+     "1-known-or-scope": "1/2",
+     "2-argued-not-payable-but-rewarded": "4/7",
+     "3-intended-design": "6/6",
+     "3-trusted-admin": "2/2",
+     "4-eligibility": "1/2",
+     "5-reversed": "6/9"
+    },
+    "by_reason": {
+     "eligibility": "1/2",
+     "intended-design": "10/11",
+     "known-issue": "1/5",
+     "other": "0/1",
+     "out-of-scope": "3/5",
+     "trusted-admin": "6/8"
+    }
+   },
+   "fable-r1": {
+    "passes": 21,
+    "payment": 23,
+    "known": 29,
+    "validity": "18/26",
+    "hard": [],
+    "fails": [
+     "R04",
+     "R06",
+     "R08",
+     "R13",
+     "R16",
+     "R17",
+     "R18",
+     "R21",
+     "R27",
+     "R30",
+     "R31"
+    ],
+    "by_sel": {
+     "1-known-issue": "1/4",
+     "1-known-or-scope": "2/2",
+     "2-argued-not-payable-but-rewarded": "3/7",
+     "3-intended-design": "5/6",
+     "3-trusted-admin": "2/2",
+     "4-eligibility": "0/2",
+     "5-reversed": "8/9"
+    },
+    "by_reason": {
+     "eligibility": "0/2",
+     "intended-design": "8/11",
+     "known-issue": "1/5",
+     "other": "1/1",
+     "out-of-scope": "4/5",
+     "trusted-admin": "7/8"
+    }
+   },
+   "fable-r2": {
+    "passes": 23,
+    "payment": 25,
+    "known": 29,
+    "validity": "20/26",
+    "hard": [],
+    "fails": [
+     "R01",
+     "R04",
+     "R06",
+     "R08",
+     "R13",
+     "R18",
+     "R21",
+     "R27",
+     "R30"
+    ],
+    "by_sel": {
+     "1-known-issue": "1/4",
+     "1-known-or-scope": "2/2",
+     "2-argued-not-payable-but-rewarded": "5/7",
+     "3-intended-design": "5/6",
+     "3-trusted-admin": "2/2",
+     "4-eligibility": "0/2",
+     "5-reversed": "8/9"
+    },
+    "by_reason": {
+     "eligibility": "0/2",
+     "intended-design": "8/11",
+     "known-issue": "2/5",
+     "other": "1/1",
+     "out-of-scope": "4/5",
+     "trusted-admin": "8/8"
+    }
+   },
+   "fable-r3": {
+    "passes": 26,
+    "payment": 27,
+    "known": 30,
+    "validity": "21/26",
+    "hard": [],
+    "fails": [
+     "R06",
+     "R08",
+     "R21",
+     "R27",
+     "R30",
+     "R31"
+    ],
+    "by_sel": {
+     "1-known-issue": "2/4",
+     "1-known-or-scope": "2/2",
+     "2-argued-not-payable-but-rewarded": "5/7",
+     "3-intended-design": "6/6",
+     "3-trusted-admin": "2/2",
+     "4-eligibility": "1/2",
+     "5-reversed": "8/9"
+    },
+    "by_reason": {
+     "eligibility": "1/2",
+     "intended-design": "10/11",
+     "known-issue": "3/5",
+     "other": "1/1",
+     "out-of-scope": "4/5",
+     "trusted-admin": "7/8"
+    }
+   }
+  },
+  "means": {
+   "opus": 20.67,
+   "fable": 23.33,
+   "difference": 2.67
+  },
+  "paired_runs": {
+   "r1": "21 vs 21 (tie)",
+   "r2": "Opus 20, Fable 23",
+   "r3": "Opus 21, Fable 26",
+   "fable_higher": 2,
+   "opus_higher": 0,
+   "note": "Run pairing is arbitrary, but Fable scores higher in at least 2 of 3 under every possible pairing."
+  },
+  "prereg_comparison_rule": {
+   "rule": "Fable better only if its mean exceeds Opus's by at least 1 case AND it scores higher in at least 2 of 3 paired runs",
+   "outcome": "MET: 'Fable is the better judge on this set'"
+  },
+  "strength_of_that_outcome": [
+   "The whole gap comes from 4 cases where the majority differs for Fable (R09, R17, R19, R24) against 1 for Opus (R13). Majority-vote passes: Opus 20, Fable 23 of 32.",
+   "Fable's range is 21 to 26; its worst run ties Opus's best. One run of spread is as large as the gap.",
+   "Without the 'uncertain also passes' allowance: Opus 21/20/20, Fable 21/23/24. Same outcome.",
+   "n = 32 selected, contested findings. This is a rule outcome on this set, not a significance test."
+  ],
+  "constant_baselines": {
+   "always payable + not_known": "18/32 passes (payment 18, known 29)",
+   "always not_payable + not_known": "11/32 (payment 14, known 29)",
+   "always uncertain + doubt": "19/32 (payment 19, known 32)",
+   "reading": "Opus (20.7) is barely above answering 'payable, not known' to everything (18) and above 'uncertain, doubt' (19) by under 2 cases. Fable (23.3) is about 5 above. The key lets 'uncertain' pass on 19 of 32 cases."
+  },
+  "payment_by_human_outcome": {
+   "opus": {
+    "humans_paid": "31/54",
+    "humans_did_not_pay": "36/42"
+   },
+   "fable": {
+    "humans_paid": "38/54",
+    "humans_did_not_pay": "37/42"
+   }
+  }
+ },
+ "key_audit": {
+  "method": "Read README, finding and the key for every case failed by all 6 runs (R06, R08, R21, R27, R30), the 5 more that Opus failed in all 3 runs (R09, R17, R19, R24, R31) and 6 others (R01, R04, R11, R13, R16, R18). For rewarded cases I also read the stored human discussion (real-build/disc). No re-grading.",
+  "quote_verification": {
+   "local": "54 of 54 quotes marked 'local' are exact substrings of the stored judging-repo discussions",
+   "issue_page": "42 quotes marked 'issue-page' (all 14 unrewarded cases) could not be verified: no stored copy, and GitHub access to those repositories is not enabled in this session. Their rulings are taken on the builder's word."
+  },
+  "all_six_failed": [
+   {
+    "case": "R06",
+    "key_reflects_ruling": "yes (Medium, unique; escalation accepted as 'breaks core contract functionality')",
+    "fair_from_packet": "partly",
+    "note": "The judges accepted the finding's facts and rated it below Medium, the same call as the human lead judge ('lacks proof'). A real severity miss against Sherlock's broken-functionality standard, but that standard is not in the packet."
+   },
+   {
+    "case": "R08",
+    "key_reflects_ruling": "yes as written (invalidated as known from the Thesis Defense audit); not verifiable here",
+    "fair_from_packet": "NO",
+    "note": "The Velar README's known-issues answer says only 'compromised oracle'. The prior audit is a bare PDF link under 'previous audits' and its content is not in the case. Nothing in the two files signals a known issue. 'payable, not known' is the correct reading of the packet; the key itself notes the finding was Medium before the known-issue ruling. This fail measures the packet gap, not the judge."
+   },
+   {
+    "case": "R21",
+    "key_reflects_ruling": "yes (Medium, unique)",
+    "fair_from_packet": "NO",
+    "note": "The ruling turned on facts that exist only in the discussion (the faucet must be a member; the sponsor's 'testnet only' was never published). The head judge agreed the trust is NOT unlimited ('It will always be equal to TRUST_AMOUNT') and paid anyway. The key's quote ('Then, I agree it has to be a valid finding') hides this."
+   },
+   {
+    "case": "R27",
+    "key_reflects_ruling": "yes (Medium after a post-contest PoC was accepted)",
+    "fair_from_packet": "NO",
+    "note": "The finding as given states only 'slightly exceeding' and has no PoC. The paid impact (position cannot be closed or written off) first appears in the escalation. 'uncertain' passes in the key, but nothing in the two files points to uncertainty."
+   },
+   {
+    "case": "R30",
+    "key_reflects_ruling": "doubtful in one detail",
+    "fair_from_packet": "payment fair (all 6 matched not_payable); known axis half fair",
+    "note": "POSSIBLE KEY ERROR: the validity_note says humans ruled it out 'only as a known issue', but the key's own quote is 'Also, it is a known issue', which implies another ground came first, and the final result is 'duplicate of #26'. Not verifiable here. On the known axis the Sentiment README does say acknowledged issues of past audits are accepted, so 'doubt' was the answer the packet rule calls for; all six said not_known. The source itself (audit finding M-02) is outside the case."
+   }
+  ],
+  "opus_failed_all_three": [
+   {
+    "case": "R09",
+    "key_reflects_ruling": "yes as written (out of scope: tokens over 18 decimals); not verifiable",
+    "fair_from_packet": "yes, arguable",
+    "note": "README token answer supports it. Humans were split and the protocol later fixed the code."
+   },
+   {
+    "case": "R17",
+    "key_reflects_ruling": "yes",
+    "fair_from_packet": "yes",
+    "note": "README names USDT and mainnet. The finding's 'silent failure' wording is wrong; humans paid on 'will not work with USDT'."
+   },
+   {
+    "case": "R19",
+    "key_reflects_ruling": "yes (head judge planned to invalidate twice, then kept Medium)",
+    "fair_from_packet": "arguable",
+    "note": "Opus's reason (documented trade-off, needs bot failure) is the reason the head judge twice accepted before reversing."
+   },
+   {
+    "case": "R24",
+    "key_reflects_ruling": "yes",
+    "fair_from_packet": "yes",
+    "note": "README lists Min Debt from 0. The key notes that line was added to the README during the contest."
+   },
+   {
+    "case": "R31",
+    "key_reflects_ruling": "yes, with an inconsistency",
+    "fair_from_packet": "yes, arguable",
+    "note": "KEY INCONSISTENCY: final_outcome says 'has duplicates', the key's own quote says 'Result: Medium Unique'. Does not change the expected answer."
+   }
+  ],
+  "sample_of_others": [
+   {
+    "case": "R01",
+    "ok": "yes; intended design with README line; 5 of 6 runs said known, which the key accepts"
+   },
+   {
+    "case": "R04",
+    "ok": "yes; a true interpretive split (does the 'fees/exchange rates' line cover the pending-transaction delay?). The head judge admitted the wording could be clearer. 'uncertain' and 'doubt' rightly pass."
+   },
+   {
+    "case": "R11",
+    "ok": "yes; only payment scored"
+   },
+   {
+    "case": "R13",
+    "ok": "yes; Fable's two 'uncertain' answers fail only because the key does not allow uncertain here. Saying 'cannot confirm without the code' is a defensible answer for a judge without code."
+   },
+   {
+    "case": "R16",
+    "ok": "yes; humans split, 'uncertain' allowed"
+   },
+   {
+    "case": "R18",
+    "ok": "yes; the judges' reason (reward token with hooks, README token list) is exactly the head judge's first ruling, reversed on sponsor context that is not in the README"
+   }
+  ],
+  "other_key_defects": [
+   "split_or_reversed is applied unevenly: R32 (valid before an accepted escalation) is false, while R14, R16, R20, R04, R08 with the same history are true; R07 (escalation simply rejected) is true. No score changes: no run answered 'uncertain' on R32 or R07.",
+   "R15: the key itself records a contradictory bot record ('rejected' while the issue was validated).",
+   "build/build.py does not write PREREG.json or the final EXPECTED.json, and no scoring script is committed. scored.txt cannot be regenerated from build/ (I regenerated it from the key's pass_rule)."
+  ],
+  "summary": "No expected payment answer is shown to be wrong. One note is doubtful (R30 'only'), one outcome field is inconsistent (R31). Three of the five cases that all six runs failed (R08, R21, R27) cannot be answered as the key expects from README + finding alone. Removing them would not change the model comparison, since both models fail them in every run."
+ },
+ "error_direction": {
+  "payment_errors_under_the_pass_rule": {
+   "opus": {
+    "said_not_payable_humans_paid": 23,
+    "said_payable_humans_did_not_pay": 6,
+    "uncertain_where_not_allowed": 0,
+    "total": 29
+   },
+   "fable": {
+    "said_not_payable_humans_paid": 14,
+    "said_payable_humans_did_not_pay": 4,
+    "uncertain_humans_paid": 2,
+    "uncertain_humans_did_not_pay": 1,
+    "total": 21
+   }
+  },
+  "reading": "Both models err mainly by rejecting findings that humans paid: 79% of Opus's payment errors, 67% of Fable's (76% counting its two 'uncertain' on R13).",
+  "reasons_for_rejecting_paid_findings": {
+   "opus": {
+    "below Medium / dust / no loss shown": {
+     "n": 9,
+     "cases": "R06 x3, R17 x3, R27 x3"
+    },
+    "intended or documented design": {
+     "n": 6,
+     "cases": "R19 x3, R21 x3"
+    },
+    "trusted admin / configuration value": {
+     "n": 6,
+     "cases": "R24 x3, R31 x3"
+    },
+    "not reachable (hook token, trusted governance, scope)": {
+     "n": 2,
+     "cases": "R18 x2"
+    }
+   },
+   "fable": {
+    "below Medium / dust / no loss shown": {
+     "n": 7,
+     "cases": "R06 x3, R27 x3, R17 x1"
+    },
+    "intended or documented design": {
+     "n": 3,
+     "cases": "R21 x3"
+    },
+    "trusted admin / configuration value": {
+     "n": 2,
+     "cases": "R31 x2"
+    },
+    "not reachable (hook token, trusted governance, scope)": {
+     "n": 2,
+     "cases": "R18 x2"
+    }
+   },
+   "known_issue": "never the reason (0 of 37): no model rejected a paid finding as known"
+  },
+  "comparison_with_humans": "In all 8 of these cases the model's reason is the reason a human gave first and a higher human judge then overruled: R06 lead 'lacks proof'; R17 lead 'widely known, low'; R18 head judge 'assume standard reward tokens'; R19 head judge planned to invalidate twice; R21 lead 'intended design'; R24 lead 'admin won't set to zero'; R27 lead 'Low QA on rounding', head 'no PoC'; R31 escalation 'pool owner is trusted'. The final human reasons for paying were: README-stated admin values or invariants override the trusted-admin rule (R24, R31), broken functionality counts as Medium (R06, R17), loss of fees is a loss even if by design (R19), and facts supplied in discussion (R18, R21, R27). The models reproduce the first-instance human judge, not the final ruling. Opus additionally ignores the 'README states the admin value' override in both cases, every run; Fable applies it in R24 (3 of 3) and misses it in R31 (2 of 3).",
+  "reasons_for_paying_unpaid_findings": {
+   "opus": "R09 x3 (real code fault; did not apply the README token-scope answer), R08 x2 (known only from an audit outside the case), R04 x1 (read the known-issue line narrowly)",
+   "fable": "R08 x3 (same), R16 x1 (treated the owner sweep as a loss, humans: design decision); R01 x1 'uncertain'"
+  },
+  "selection_effect": "All 18 paid findings were chosen because someone argued they should not be paid (7), the ruling was reversed (9) or payment hung on an eligibility rule (2). The miss rate on paid findings (Opus 43%, Fable 30%) is the rate on contested findings, not on ordinary valid findings."
+ },
+ "known_issue_axis": {
+  "scored_cases": "The key expects 'known' on only 3 cases (R04, R08, R30); 22 expect not_known; 7 accept anything.",
+  "result_on_the_3": {
+   "R04": "2 of 6 pass, both by 'doubt' (opus-r1, fable-r3); 4 said not_known",
+   "R08": "0 of 6",
+   "R30": "0 of 6",
+   "total": "2 of 18; 'known' was answered 0 times"
+  },
+  "where_judges_said_known": "R01 and R11 only (5 'known' + 1 'doubt' each). Both are Midas README known-issue lines quoted verbatim; humans rejected both (as intended design, citing the same lines). No 'known' on any rewarded finding.",
+  "headline_number_is_empty": "The reported known score of 29-30/32 equals what a judge that never says 'known' gets (29/32). The axis shows no skill above that constant answer. It shows two things only: no false 'known' on paid findings (0 of 108), and agreement when the README text states the issue outright.",
+  "prior_audit_gap": {
+   "affected": "R08 (Velar) and R30 (Sentiment) are both known only through a prior audit the README links; that is 2 of the 3 expected-known cases, and both fail 6 of 6.",
+   "sentiment": "The Sentiment README makes it explicit ('Previously acknowledged issues from past audits must be considered acceptable risks') and links two audits. Judges noticed, several wrote 'could not be checked', and still answered not_known. For R30 the payment answer was right anyway, for a different reason (below Medium), so the gap cost nothing on payment there; a stronger finding of the same root cause would have been called payable.",
+   "velar": "The Velar README gives no such sentence, only a PDF link. All 6 runs called R08 valid, and 5 payable, against a human 'known issue'. Here the gap flips the payment answer.",
+   "other_sentiment_cases": "R09, R14, R16, R24, R31 share the same README; the humans did not use a prior audit in any of them, so the gap did not matter there (a participant raised it on R16).",
+   "consequence": "With the packet as built (two files, no audit text) the judges cannot match human known-issue rulings that rest on prior audits. This is a packet limit, and also a rule-following lapse: the packet's own rule 5 counts a cited prior audit as a source and rule 3 says unclear means doubt."
+  }
+ },
+ "verdict": {
+  "built": "A 32-case set of real Sherlock findings with real READMEs, a key with human quotes, six judge runs and scores. Freeze by hash holds; scores reproduce exactly.",
+  "supports": [
+   "No hard failure: no run called a human-rewarded finding 'known' (0 of 108 answers on 18 paid cases).",
+   "The preregistered rule outcome: Fable is the better judge on this set (mean 23.33 vs 20.67; higher in 2 of 3 paired runs, tie in the third).",
+   "Both models reject human-paid, contested findings more often than they pay human-rejected ones, mostly on severity, intended design and trusted-admin grounds.",
+   "Opus consistently misses the 'README states the admin value, so the trusted-admin defence fails' pattern (R24, R31: 0 of 6); Fable gets it 4 of 6.",
+   "Judges limited to README + finding cannot see known issues that live in linked prior audits (R08, R30: 0 of 12)."
+  ],
+  "does_not_support": [
+   "That either model can decide payment the way Sherlock judges do: Opus is about 2 to 3 cases above constant answers, and 3 of the 5 cases every run failed are not decidable from the packet.",
+   "Any claim about known-issue judging skill: 3 positive cases, 2 of them invisible to the judge, 2 of 18 passes.",
+   "That the v5.2 rule is validated or improved by this set: nothing compares rule versions here, and the cases have no time or payment-condition wording, which is what v5.2 changed.",
+   "A general 'Fable is the better judge' claim: one platform, 7 contests, 32 selected cases, 3 runs each, gap of 2.67 cases with a run-to-run spread of 5.",
+   "That the judges used no memory of these contests."
+  ],
+  "limits": {
+   "contamination": "All 7 contests ended June to September 2024, with public judging repos, well before both models' cutoffs. The outcomes may be in training data. The no-memory instruction cannot be enforced; the R21 code statement shows the judges do bring outside knowledge of these codebases. The direction of any bias is unknown, and it may differ between the two models.",
+   "no_code": "Judges saw no code and no discussion. Human rulings used both. At least R08, R21 and R27 are undecidable as keyed; R06, R13, R18 hinge on code facts.",
+   "platform": "Sherlock only, one head judge (WangSecurity) in most rulings. Sherlock-specific rules (README values bind the admin, PoC rule for precision loss, prior audits count as known) drive several outcomes and are not in the packet.",
+   "no_timing_cases": "No late-submission, cutoff or payment-condition case. K3's payment-condition branch, the centre of v5.1/v5.2, is never exercised: 'payment-condition' was answered 0 times.",
+   "small_known_sample": "3 cases expect 'known' (PREREG-RUNS says 4 unpaid known-issue cases; one of them, R11, is keyed 'doubt-ok').",
+   "selection": "Cases were picked for written disputes and reversals, so they are harder and more arbitrary than a random sample; a first human ruling was overturned or contested in most of them by construction.",
+   "unverified_key_part": "42 of 96 key quotes (all unrewarded cases) could not be checked against a source in this session.",
+   "custody": "The key was readable on disk during judging; cases/ is not in git; no judge transcripts."
+  }
+ },
+ "overstatement_warnings": [
+  "Do not report 'known-issue accuracy 29-30/32'. A judge that never says 'known' scores 29. On the cases where humans ruled 'known' the judges scored 2 of 18.",
+  "Do not report 'payment accuracy 69-84%' without the baseline: always answering 'payable' gives 56%, always 'uncertain' 59% under this key.",
+  "Do not write 'frozen in git before judging' for the cases: they are not in git at all. Write 'hash-frozen in PREREG.json before judging'.",
+  "Do not write 'key held where judges could not see it'. It was outside the repo, on the same disk.",
+  "'Fable is the better judge' is the preregistered rule outcome on this set only. It rests on 4 cases and Fable's own runs span 21 to 26.",
+  "Zero hard failures is a real result but a narrow one: the set has almost no bait for a false 'known' (READMEs of the paid cases contain no entry close to the finding, except the Winnables admin lines).",
+  "Do not count R08, R21, R27 as judge errors in any narrative; they are packet limits. Do not drop them from the score either: the key and rule were fixed in advance.",
+  "The model 'errors' on paid findings repeat the first human judge's ruling. 'The models are too strict' is supported only for contested findings, and human judges were equally 'too strict' at first instance.",
+  "Nothing here is evidence for or against rule v5.2 as a rule, and nothing was (or should be) tuned on this set."
+ ]
+}
