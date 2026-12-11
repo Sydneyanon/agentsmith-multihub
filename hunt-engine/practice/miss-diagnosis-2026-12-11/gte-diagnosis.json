@@ -1,0 +1,151 @@
+{
+ "contest": "code4rena 2025-07-gte-clob",
+ "scope_commit": "92a8839",
+ "run": "2026-12-10-c4-2025-07-gte-clob",
+ "total_recorded_loss_usd": 12999,
+ "not_verified": [
+  "no test was replayed (forge not on PATH); corrupted-level statements are read from code",
+  "Zellic PDFs not re-read; 3.9 wording from gate judges' quotes",
+  "'chain C stopped while reading Book.sol' not confirmable from sealed STATUS.json"
+ ],
+ "misses": [
+  {
+   "id": "H-01",
+   "severity": "High",
+   "payout_usd": 74,
+   "finders": 26,
+   "loss_step_recorded": "examined_not_suspected",
+   "loss_step_found": "examined_not_suspected (main engine); found and proven by arm P, discarded after safety stop",
+   "label_looked_at_not_suspected_accurate": "yes for the main engine, incomplete for the night",
+   "inspected": {
+    "owner": "reviewer A (area S08 Book.sol, first-pass-A.md:20)",
+    "coverage": "no stone exists for any Book.sol function (coverage_ledger.py counts external/public only); 81/81 turned says nothing about addOrderToBook",
+    "evidence": [
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/review/A/areas.json S08 'Book.sol read line by line'",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/review/A/claims.json A-01 cites BookLib._updateLimitRemoveOrder, Book.sol:307-318",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/arms/X/extreme.json addOrderToBook/removeOrderFromBook 10k fuzz 'no-fault'",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/arms/X/test/XExtreme.t.sol:354-392",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/review/A/test/ReviewA.t.sol:93-94",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/review/B/test/ReviewB_CLOB.t.sol:154",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/arms/X/test/XClaims.t.sol:104",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/arms/K/test/KArm.t.sol:157",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/arms/P/HANDBACK.md P-06",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/tests/arms/P/P_LinkedList.t.sol",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/review/C/STATUS.json"
+    ]
+   },
+   "clue": {
+    "code": [
+     "contracts/clob/types/Book.sol:150-154",
+     "Book.sol:269 self.orders[order.id] = order",
+     "Book.sol:280-281 tailOrder.nextOrderId (storage) vs order.prevOrderId (memory)",
+     "Book.sol:320-327 reader"
+    ]
+   },
+   "clue_status": "missed (never noticed) by A, B, D, K, X; executed in their tests without being observed; noticed and proven by arm P",
+   "responsible_steps": [
+    "first-pass reviewer A",
+    "test oracles (aggregate counters only)",
+    "coverage accounting (no stones for internal library code)",
+    "safety-stop handling (arm P result not carried; chain C stopped)"
+   ],
+   "clue_class": "lost write: storage field read by logic but never written to storage (memory copy mutated after the store; paired update split across storage and memory)",
+   "improvement": {
+    "what": "per-field storage read/write table before first pass, fields with a reader and no storage writer become seen items; container walk-vs-counter invariant in tests",
+    "measure": "mutation score on removed/redirected storage writes in unseen code; recall on past judged 'state not persisted' findings",
+    "false_alarms": "whole-struct assignment by design, assembly writes, reserved fields, view-only readers",
+    "policy_option_for_owner": "replay a stopped reviewer's on-disk tests in the prove step (no relaunch, no rewording)"
+   }
+  },
+  {
+   "id": "H-03",
+   "severity": "High",
+   "payout_usd": 8711,
+   "finders": 2,
+   "loss_step_recorded": "suspected_dropped",
+   "loss_step_found": "suspected_dropped (by rule, as written)",
+   "label_looked_at_not_suspected_accurate": "no",
+   "inspected": {
+    "evidence": [
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/review/B/notes.md last line 'confirmed in code and left alone as publicly disclosed and out of scope' (sound: note, no seen or drop entry, no main-arm ledger row)",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/arms/K/dropped.json K-D02 known-issue, 'not re-tested'",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/hunt-arm-K/drop-ledger.json K-D02 allowed_drop",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/arms/X/dropped.json X-D04 'Bypass via amend is the README known issue'",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/hunt/breach-check.txt (does not flag B's line)"
+    ]
+   },
+   "clue": {
+    "code": [
+     "contracts/clob/CLOB.sol:369 incrementLimitsPlaced in postLimitOrder",
+     "CLOB.sol:390-408 amend",
+     "CLOB.sol:644-703 _processAmend/_executeAmendNewOrder"
+    ],
+    "readme": "README.md:33-37 'Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope'",
+    "history": "commit 92a8839 (1 Aug 2025, 'update to known issues') adds only these README lines"
+   },
+   "clue_status": "bug found in code by B, K, X; reasoned away as known issue; the conditional second sentence of the entry was not acted on",
+   "responsible_steps": [
+    "drop rule v4 rule 1 (no notion of a conditional entry)",
+    "rule 2 'eligibility is never a drop' not applied",
+    "first-pass B notes + breach_check.py skipping 'sound:' lines",
+    "practice set-up: hunted the post-disclosure README"
+   ],
+   "clue_class": "known-issue entry stating a payment or time condition, or added after the contest began",
+   "improvement": {
+    "already_in_worktree": "AUTOPILOT.md 4c known_issue_check.py and 4d payment_validity_check.py (written after the grade, fitted to this case, unproven)",
+    "what": "diff known-issues section between contest start commit and scope commit; entries added later are eligibility notes, never drops, and are tested",
+    "measure": "late-added entries per contest, items dropped against them, how many judges paid",
+    "false_alarms": "truly unpaid when entering after disclosure; must be shown as 'valid, payment depends on timing', not as submittable"
+   },
+   "caution": "only winnable by a submission made before the walkthrough; 67% of the night's recorded loss"
+  },
+  {
+   "id": "M-04",
+   "severity": "Medium",
+   "payout_usd": 4214,
+   "finders": 1,
+   "loss_step_recorded": "proven_judged_out",
+   "loss_step_found": "examined_not_suspected for the paid mechanism; B-S14 is the known Zellic 3.9 item, fairly ruled known",
+   "label_looked_at_not_suspected_accurate": "yes for the part that was paid, although recorded otherwise",
+   "inspected": {
+    "evidence": [
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/review/B/seen-low.json B-S14 'Known.'",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/hunt/prove-3-results.json test_P3_BS14_minOrderEvictsLargeFarOrderWhenBookFull (single eviction)",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/hunt/harm-4.json B-S14 availability_only, refunded in full",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/verdicts/current-opus.json, current-fable.json, candidate-opus.json, candidate-fable.json: INVALID known-issue, Zellic 3.9 quoted",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/review/D/notes.md D-01c whole ask side wiped for 0.0025 ether (matched to H-02)",
+     "hunt-engine/practice/sealed/12-2025-07-gte-clob/arms/X/extreme.json isExpired unit boundaries only",
+     "both first-pass reviewers ran lens A; lens C (state over time, liveness) unassigned"
+    ]
+   },
+   "clue": {
+    "code": [
+     "contracts/clob/CLOB.sol:381 only isExpired() check, no minimum lifetime",
+     "contracts/clob/types/Order.sol:89",
+     "CLOB.sol:410-425 cancel: free, immediate, full refund",
+     "CLOB.sol:592-597 and 625-630 eviction on a full side"
+    ],
+    "readme": "README.md:110 flooding protection relies on minOrderSize and maxLimitsPlacedPerTx"
+   },
+   "clue_status": "eviction rule noticed, proven, judged known; the zero-cost element (instant expiry/cancel) never noticed",
+   "responsible_steps": [
+    "first pass and chain (no time/liveness lens)",
+    "prove step (smallest case, not scaled or unwound)",
+    "harm step (attacker cost never recorded)",
+    "gate known-issue test (minor)"
+   ],
+   "clue_class": "protection that assumes a resource stays committed, beside an instant exit (cancel, user-chosen expiry, withdraw)",
+   "improvement": {
+    "what": "harm step asserts attacker net cost after unwinding by every public exit and the effect at per-tx/per-side limits; zero-cost variants of known mechanisms flagged to the owner as 'known-issue variant: cost differs'; or assign lens C to one first-pass reviewer",
+    "measure": "share of availability claims carrying an asserted attacker net cost; recall on past judged costless-griefing findings",
+    "false_alarms": "free cancel is often by design and rated QA; more judge's-call items, lower precision"
+   },
+   "caution": "the grade's partial match in LEADS (counted in all_lists $6,372) is generous"
+  }
+ ],
+ "framing": {
+  "owner_label": "looked at, not suspected",
+  "verdict": "true for H-01 ($74); false for H-03 ($8,711, suspected and dropped by rule); true for the paid part of M-04 ($4,214) though recorded as proven_judged_out",
+  "share_of_loss_from_rule_decision": 0.67
+ }
+}
