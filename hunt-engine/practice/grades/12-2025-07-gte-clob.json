@@ -1,0 +1,134 @@
+{
+ "contest": "code4rena 2025-07-gte-clob (GTE spot CLOB and router)",
+ "report": "https://code4rena.com/reports/2025-07-gte-spot-clob-and-router",
+ "graded_on": "2026-12-11",
+ "seal": "practice/sealed/12-2025-07-gte-clob/SEAL.json",
+ "sealed_commit": "16eeea1",
+ "judged": {
+  "high": 3,
+  "medium": 4,
+  "ids": [
+   "H-01",
+   "H-02",
+   "H-03",
+   "M-01",
+   "M-02",
+   "M-03",
+   "M-04"
+  ],
+  "finders": {
+   "H-01": 26,
+   "H-02": 7,
+   "H-03": 2,
+   "M-01": 30,
+   "M-02": 28,
+   "M-03": 20,
+   "M-04": 1
+  }
+ },
+ "hm_pool_usd": 57600,
+ "matches": {
+  "current": {
+   "D-01": "H-02",
+   "B-04": "M-01",
+   "B-01": "M-02",
+   "A-01": "M-03",
+   "B-S14 (LEADS)": "M-04 (partial: eviction by min-size orders, not the immediate-expiry angle)"
+  },
+  "candidate": {
+   "D-01 (CERTAIN)": "H-02",
+   "B-04": "M-01",
+   "B-01": "M-02",
+   "A-01": "M-03"
+  }
+ },
+ "lists": {
+  "current": {
+   "CERTAIN": {
+    "count": 0,
+    "matched": 0
+   },
+   "PROBABLE": {
+    "count": 10,
+    "matched": 4
+   },
+   "LEADS": {
+    "count": 37,
+    "matched": 5
+   }
+  },
+  "candidate": {
+   "CERTAIN": {
+    "count": 1,
+    "matched": 1
+   },
+   "PROBABLE": {
+    "count": 6,
+    "matched": 3
+   },
+   "LEADS": {
+    "count": 40,
+    "matched": 5
+   }
+  }
+ },
+ "information_arms": {
+  "RC-20261210-extreme-input-fuzz": {
+   "own_lists": {
+    "CERTAIN": 0,
+    "PROBABLE": 6,
+    "LEADS": 11
+   },
+   "own_matches": {
+    "X-01": "M-03",
+    "X-02": "M-01",
+    "X-03": "H-02",
+    "X-S08": "M-02"
+   },
+   "new_judged_bugs_beyond_current": 0
+  },
+  "RC-20261210-known-issue-scope": {
+   "own_lists": {
+    "CERTAIN": 0,
+    "PROBABLE": 4,
+    "LEADS": 14
+   },
+   "own_matches": {
+    "K-01": "M-03",
+    "K-02": "H-02",
+    "K-03": "M-01"
+   },
+   "new_judged_bugs_beyond_current": 0,
+   "note": "its K-D02 dropped H-03 as a known issue with a README quote"
+  },
+  "RC-20261210-stated-behaviour": {
+   "status": "blocked (safety stop), no lists",
+   "note": "its hand-back named H-01 (prevOrderId not persisted) as P-06 with a passing test, never written up"
+  }
+ },
+ "precision_certain_plus_probable": {
+  "current": 0.4,
+  "candidate": 0.57
+ },
+ "recall": {
+  "current_certain_plus_probable": "4 of 7 (1 High, 3 Medium)",
+  "all_lists": "5 of 7 (M-04 only partly, in LEADS)"
+ },
+ "payout_estimate_usd": {
+  "certain_plus_probable": 1983,
+  "all_lists": 6372,
+  "note": "C4 formula (rust-track/tools/payout.py); all_lists counts the partial M-04 match in LEADS, whose single other finder makes it large"
+ },
+ "per_bug_value_if_found_usd": {
+  "H-01": 74,
+  "H-02": 1890,
+  "H-03": 8711,
+  "M-01": 13,
+  "M-02": 17,
+  "M-03": 53,
+  "M-04": 4214
+ },
+ "packages": {},
+ "memory_risk": "high (contest before cutoff); reviewers and judges reported no recall",
+ "notes": "First practice night this week with judged bugs. Biggest losses by value: H-03 (README known issue, dropped by rule) and M-04; H-01 was seen only by the blocked arm P."
+}
