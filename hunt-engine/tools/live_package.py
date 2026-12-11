@@ -151,17 +151,39 @@ def test_files(claim):
 
 
 def replay_now(run, cid, names, timeout=900):
-    """no saved replay log names the test: run it once (forge, -vv) in the run's workspace and keep the output as
-    hunt/replay-package-<cid>.log, so PROOF.md carries real output. Returns the log path or None."""
-    import subprocess
+    """no saved replay log names the test: run it once (forge, -vv) in the run's testbed (else workspace) and keep the
+    output as hunt/replay-package-<cid>.log, so PROOF.md carries real output. Runs with isolate off (contest-era
+    Foundry: one test is one transaction), then again with isolate on; when the two differ the log says so, because
+    the proof then depends on several calls sharing one transaction. Returns the log path or None."""
+    import os, subprocess
     run = Path(run)
-    root = next((d for d in (run / "workspace", run.parent.parent / "targets" / run.name, run.parent / "targets" / run.name) if (d / "foundry.toml").exists()), None)
+    root = next((d for d in (run / "testbed", run / "workspace", run.parent.parent / "targets" / run.name, run.parent / "targets" / run.name) if (d / "foundry.toml").exists()), None)
     if root is None or not names: return None
     cmd = ["forge", "test", "--match-test", "|".join(re.escape(n) for n in names), "-vv"]
-    try: r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout)
-    except (OSError, subprocess.TimeoutExpired): return None
+    outs = {}
+    for iso in ("false", "true"):
+        try: r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, env={**os.environ, "FOUNDRY_ISOLATE": iso})
+        except (OSError, subprocess.TimeoutExpired): return None if iso == "false" else _write_replay(run, cid, cmd, root, outs, None)
+        outs[iso] = r.stdout + r.stderr
+    return _write_replay(run, cid, cmd, root, outs, isolate_differs(outs["false"], outs["true"]))
+
+
+def isolate_differs(off, on):
+    """test names whose PASS/FAIL differs between isolate off and on"""
+    rx = re.compile(r"^\[(PASS|FAIL)[^\]]*\]\s+(\S+?)\(")
+    def res(t): return {m.group(2): m.group(1) for m in (rx.match(l.strip()) for l in t.splitlines()) if m}
+    a, b = res(off), res(on)
+    return sorted(n for n in a if n in b and a[n] != b[n])
+
+
+def _write_replay(run, cid, cmd, root, outs, differs):
     log = run / "hunt" / f"replay-package-{cid}.log"; log.parent.mkdir(parents=True, exist_ok=True)
-    log.write_text(f"$ {' '.join(cmd)}  (in {root})\n" + r.stdout + r.stderr)
+    text = f"$ FOUNDRY_ISOLATE=false {' '.join(cmd)}  (in {root})\n" + outs.get("false", "")
+    if "true" in outs:
+        note = (f"NOTE: with isolate on (each call its own transaction) these tests change result: {', '.join(differs)}. "
+                "The proof must show why one transaction is realistic.\n" if differs else "isolate on: same results.\n")
+        text += f"\n$ FOUNDRY_ISOLATE=true {' '.join(cmd)}\n" + note + outs["true"]
+    log.write_text(text)
     return log
 
 

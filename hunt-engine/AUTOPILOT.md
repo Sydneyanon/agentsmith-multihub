@@ -266,6 +266,14 @@ the prompts named in RULES-CURRENT.json, nothing older.
   (`autopilot/private-outcomes/lessons.md`) and never to quote or restate it in a claim, note or file. Practice,
   shadow and live hunts all get them. Their text is never pasted into a prompt or copied into the run folder: a
   practice run folder is sealed and pushed, and the guard refuses a commit that repeats 12 words of them (hard rule 12).
+- **Preflight (11 Dec 2026).** The prep runs `tools/preflight.py <clone> <run>` before any reviewer starts: it builds
+  the contest, runs the contest's own tests (names and counts only go in `ai-tasks/review/preflight.json`) and makes
+  `<run>/testbed`, a real copy without the contest's tests and with `isolate = false`. Foundry 1.10 runs each call in
+  a test as its own transaction by default, which wipes temporary storage between calls (GTE's own test failed);
+  contest-era Foundry ran a test as one transaction. A failed build, or every contest test failing, stops the prep.
+  Tell every reviewer: write tests in `<run>/testbed/test` (keep master copies as before), run `forge test` there, no
+  symlinked testbeds, no `FOUNDRY_ALLOW_PATHS` workarounds. Package replays run both ways; a proof whose result
+  changes with isolate on must say why one transaction is realistic, or it is a LEAD.
 - **Search plan: reviewers scale with the code (10 Dec 2026, after Panoptic; staffing, no rule file changes).** Before
   the first pass:
 

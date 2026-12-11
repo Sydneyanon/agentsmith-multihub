@@ -19,6 +19,9 @@ cd "$HE" && ./hunt run "targets/$NAME" --budget-minutes ${BUDGET:-12} --new-stag
 RUN=$(comm -13 <(printf '%s\n' $BEFORE | sort) <(ls -d "$HE"/runs/"$NAME"-* | sort))
 [ "$(printf '%s\n' "$RUN" | grep -c .)" = 1 ] || { echo "PREP FAILED: expected one new run folder for $NAME, found: ${RUN:-none}"; exit 3; }
 mkdir -p "$RUN/ai-tasks/review/prep-errors"; E=$RUN/ai-tasks/review/prep-errors
+# 11 Dec 2026: build the contest and run its own tests first (from the clone, which still has them), and give the
+# reviewers one working testbed (real copy, isolate off as in contest-era Foundry). A failed build stops the prep.
+python3 "$HE/tools/preflight.py" "$SRC" "$RUN" || { echo "PREP FAILED: preflight (see $RUN/ai-tasks/review/preflight.json)"; exit 3; }
 # the whole workspace, not workspace/src: many contests keep code in contracts/ (10 Dec 2026: Panoptic's lookup ran on an
 # empty folder and returned generic patterns). similar.py skips libraries, build output and .hunt-removed, and exits
 # non-zero on an empty target; a failed lookup stops the prep instead of handing reviewers a blank list.
