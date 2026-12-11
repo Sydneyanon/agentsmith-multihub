@@ -241,7 +241,18 @@ HACK_INBOX = C.ROOT / "hunt-library/inbox/x-hacks.jsonl"
 HACK_KINDS = ("solidity", "evm", "rust", "vyper", "solana")
 
 
-def hack_replays(notes, blocked, bounty_list):
+def hack_refs():
+    """hub_id -> the latest hack_source.py record (hunt-library/inbox/hack-refs.jsonl), for notes with no GitHub link"""
+    p = C.LIB / "inbox" / "hack-refs.jsonl"
+    out = {}
+    if p.exists():
+        for l in p.read_text().splitlines():
+            if l.strip():
+                r = json.loads(l); out[r.get("hub_id")] = r
+    return out
+
+
+def hack_replays(notes, blocked, bounty_list, refs=None):
     """Hack notes that can be replayed blind (TSK, 9 Dec 2026: they count on the unseen scorecard). A note qualifies when the hack
     happened after the model cutoff (so neither the code's flaw nor its write-up can be remembered), it names the vulnerable code as
     a GitHub repository, and its code is a kind we hunt. Only the protocol, the repository and the hack date leave this function:
@@ -252,8 +263,22 @@ def hack_replays(notes, blocked, bounty_list):
         m = re.search(r"github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", ref)
         name = f"hack-{date}-{re.sub(r'[^a-z0-9]+', '-', proto.lower()).strip('-')}"
         why = None
+        ref = (refs if refs is not None else {}).get(n.get("hub_id")) or {}
+        local = ref.get("source_dir") if ref.get("status") == "sourced" else None
         if not date or date <= C.MODEL_CUTOFF: why = "hack on or before the model cutoff"
-        elif not m: why = "no GitHub link to the vulnerable code in the note"
+        elif not m and not local:
+            why = ("no GitHub link in the note and no verified source found (hack_source.py: " + (ref.get("status") or "not resolved yet") + ")")
+        elif not m:
+            b = blocked_by(name, "", blocked) or blocked_by(proto, "", blocked)
+            hits = BG.matches(proto, "", bounty_list)
+            why = b or ("on the hub's bounty list: " + "; ".join(h["bounty"] or h["key"] for h in hits) if hits else None)
+            if not why:
+                out.append({"platform": "Hack replay", "contest": name, "kind": "hack_replay", "repo": None, "source_dir": local,
+                            "hack_date": date, "protocol": proto, "start": date, "end": date, "pool": None, "language": "solidity",
+                            "lines": None, "memory_risk": "low", "memory_note": "the hack happened after the model cutoff",
+                            "bounty_check": "no match", "pin": "verified source as deployed, implementations read at the block before the exploit",
+                            "hacks_before": date})
+                continue
         elif not any(k in HACK_KINDS for k in [str(x).lower() for x in (n.get("code_kind") or [])]): why = "code kind not hunted"
         else:
             repo = "https://github.com/" + m.group(1).removesuffix(".git")
@@ -382,7 +407,7 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
         shadow.append(c)
     shadow.sort(key=lambda c: (RISK_RANK[c["memory_risk"]], LANG_RANK.get(c.get("language") or "", 1), -(c.get("pool") or 0)))
 
-    replays, replays_skipped = hack_replays(hack_notes, blocked, bounty_list)
+    replays, replays_skipped = hack_replays(hack_notes, blocked, bounty_list, refs=hack_refs())
     # order of nights: a shadow run when one is due, else a hack replay (unseen, and gradeable at once), else a past contest
     night = "shadow" if (shadow and not shadow_recent) else "hack_replay" if replays else "past"
     if night == "hack_replay":
@@ -414,7 +439,7 @@ def free_selection_path(folder, today):
 
 
 def brief(c):
-    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "in_library", "results_public", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
+    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "in_library", "results_public", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo", "source_dir", "hack_date", "pin", "hacks_before")
     return {k: c.get(k) for k in keys if c.get(k) is not None}
 
 

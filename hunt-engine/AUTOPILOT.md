@@ -192,7 +192,13 @@ are kept as information and never adopt or fail the candidate.
 
 ## 3. Pick tonight's target (selection committed before anything is opened)
 
+    python3 hunt-engine/tools/hack_source.py resolve-all   # 11 Dec 2026: find verified source for new hack notes
     python3 hunt-engine/tools/pick_target.py           # writes hunt-engine/autopilot/selections/<date>.json
+
+`hack_source.py` (key: `ETHERSCAN_API_KEY`, never printed) reads each new hack note's exploit transaction, leaves out
+the attacker's contracts and shared infrastructure, and writes the hacked contracts' verified source, as it was at
+the block before the exploit, to `hunt-library/hack-sources/<name>/` plus one line in `inbox/hack-refs.jsonl`. Exit 6
+means a note could not be read yet (rate limit): it is tried again next night. Commit both outputs with the selection.
 
 Before a past contest is confirmed the picker reads ONE thing from its judged results: how many High and Medium
 findings were judged (`apcommon.judged_hm_counts`: counts only; the text is dropped in that function). A contest with
@@ -243,6 +249,11 @@ model cutoff, GitHub link to the vulnerable code, a kind we hunt, not on the bou
 - Clone the pick's repository and check out **the last commit before `hack_date`** on its default branch; record the
   commit in `SELECTION.json` and commit that before opening any code. If no commit predates the hack, or the vulnerable
   contract is not in the repository at that commit, stop this pick (`stopped`, reason recorded) and take a past contest.
+- **A pick with `source_dir` instead of `repo`** (verified source from `hack_source.py`): that folder is the clone; pass
+  it to `practice_prep.sh` as `<clone>`. Before prep, the orchestrator (never a reviewer) checks the hack note's
+  write-up against `hack-refs.jsonl`: if the contract the write-up names as exploited is not among the sourced
+  contracts, stop this pick (`stopped: exploited contract not in the verified source`) and take a past contest. A
+  replay of the wrong code is not a test. Reviewers get the folder only: no addresses, chain, date or note.
 - Prep with `HACKS_BEFORE=<hack_date>` so the note and anything newer is out of `recent-hacks.md` and the lessons.
   Reviewers and judges get the code and the usual prompts only: nothing about a hack, the date, the loss or the note.
   Nobody in the run searches the web for the protocol.
