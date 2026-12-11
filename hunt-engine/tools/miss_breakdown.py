@@ -14,6 +14,10 @@ CERTAIN or PROBABLE: {claim_id, lost_at: "false_in_list", why}. `lost_at` is the
   proven_judged_out       proven, then ruled out by the gate or the judges, or left in LEADS
   caught                  in CERTAIN or PROBABLE with the right root cause
   false_in_list           (wrong claims only) a claim in CERTAIN or PROBABLE that matched nothing
+Finding-loss ledger (TSK, 12 Dec 2026): rows lost at suspected_dropped or proven_judged_out also carry decision (what
+was decided, e.g. "dropped as known-issue"), decision_kind (tools/loss_ledger.py KINDS), decided_by (reviewer-<arm>,
+judge-opus, judge-fable, list-rule, orchestrator), reasoning (the reason given at the time, quoted) and would_have_kept
+(what rule or evidence would have kept it). `add` refuses such rows without them; tools/loss_ledger.py builds the ledger.
 The ledger adds these up over graded runs, unseen and practice kept apart, and names the step losing the most payout.
 `steer` then says which queued candidates aim at that step and, if none does, that tonight's ONE rule proposal must.
 Nothing here adopts or changes a rule: adoption stays with rule_candidate.py.
@@ -27,6 +31,7 @@ import provenance as PV
 
 STAGES = ("stone_unturned", "examined_not_suspected", "suspected_dropped", "claimed_not_proven", "proven_judged_out", "caught", "false_in_list")
 LOSS = STAGES[:5]
+DECIDED = ("suspected_dropped", "proven_judged_out")     # lost by a decision someone made, not by not looking
 LEDGER = C.AP / "weakness-ledger.json"
 RECORDS = C.RUNS_INDEX / "records"
 PLAIN = {"stone_unturned": "never looked at", "examined_not_suspected": "looked at, not suspected", "suspected_dropped": "suspected, then dropped",
@@ -35,7 +40,7 @@ PLAIN = {"stone_unturned": "never looked at", "examined_not_suspected": "looked 
 TARGETS = {"RC-20261209-judge-reasons": ["proven_judged_out"], "RC-20261210-certain-evidence": ["proven_judged_out", "false_in_list"]}
 
 
-def check(rows, judged_hm=None):
+def check(rows, judged_hm=None, require_decision_free=False):
     probs, seen = [], set()
     for i, r in enumerate(rows):
         s = r.get("lost_at")
@@ -50,6 +55,11 @@ def check(rows, judged_hm=None):
         seen.add(j)
         if r.get("severity") not in ("High", "Medium"): probs.append(f"row {i}: severity must be High or Medium")
         if s in ("claimed_not_proven", "proven_judged_out", "caught") and not r.get("claim_id"): probs.append(f"row {i}: {s} needs claim_id")
+        # finding-loss ledger (TSK, 12 Dec 2026): a bug lost by a DECISION records the decision, its reasoning and what
+        # would have kept it (tools/loss_ledger.py). Rows written before 12 Dec 2026 are not re-checked.
+        if s in DECIDED and not require_decision_free:
+            for k in ("decision", "decision_kind", "decided_by", "reasoning", "would_have_kept"):
+                if not str(r.get(k) or "").strip(): probs.append(f"row {i}: {s} needs {k} (finding-loss ledger)")
     if judged_hm is not None and len(seen) != judged_hm: probs.append(f"{len(seen)} judged bugs listed but the record says judged_hm = {judged_hm}: every one needs a row")
     return probs
 

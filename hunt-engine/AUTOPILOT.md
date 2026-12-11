@@ -481,6 +481,15 @@ notes files, the proofs and the lists, not from memory; plus one row per wrong c
 (`false_in_list`). Then `python3 hunt-engine/tools/miss_breakdown.py add <record.json> <misses.json>` BEFORE
 `run_record.py add`. It refuses a file that does not account for every judged bug, writes `miss_breakdown` into the
 record and rebuilds `autopilot/weakness-ledger.json`.
+**Finding-loss ledger (12 Dec 2026, TSK).** A row lost at `suspected_dropped` or `proven_judged_out` also carries
+`decision` (what was decided), `decision_kind` (`tools/loss_ledger.py` KINDS: known_issue, severity, not_reproduced,
+trusted_role, out_of_scope, eligibility, duplicate, intended_design, list_rule, wrong_angle, other), `decided_by`
+(reviewer-<arm>, judge-opus, judge-fable, list-rule, orchestrator), `reasoning` (the reason given at the time, quoted from
+the drop, notes or verdict file) and `would_have_kept` (the rule or evidence that would have kept it); `add` refuses the
+row without them. For `examined_not_suspected` rows write `reasoning` too when a reviewer note says why it looked sound.
+Then `python3 hunt-engine/tools/loss_ledger.py build` and `python3 hunt-engine/tools/scoreboards.py build`. The three
+scoreboards (historical, unseen, live readiness) are reported separately; never add them up or quote a blended number,
+and never claim an improvement from the historical board.
 
 ## 7. Autopsy and lessons (after every grade, no human needed)
 For each judged bug we missed, lost to a drop, or put in the wrong list, and each false claim in CERTAIN/PROBABLE,

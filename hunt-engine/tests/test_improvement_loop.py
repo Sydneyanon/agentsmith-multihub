@@ -49,7 +49,8 @@ class Coverage(unittest.TestCase):
         self.assertIn("src/Vault.sol::Vault.withdraw", s["unturned_value"]); self.assertEqual(s["unturned_view"], ["src/Vault.sol::Vault.preview"])
 
 
-ROWS = [{"judged_id": "H-01", "severity": "High", "payout_usd": 900, "lost_at": "proven_judged_out", "claim_id": "A-01", "why": "ruled known issue"},
+ROWS = [{"judged_id": "H-01", "severity": "High", "payout_usd": 900, "lost_at": "proven_judged_out", "claim_id": "A-01", "why": "ruled known issue",
+         "decision": "ruled known", "decision_kind": "known_issue", "decided_by": "judge-opus", "reasoning": "related bullet", "would_have_kept": "same-root quote"},
         {"judged_id": "M-02", "severity": "Medium", "payout_usd": 100, "lost_at": "stone_unturned", "why": "nobody read sweep()"},
         {"judged_id": "M-03", "severity": "Medium", "payout_usd": 100, "lost_at": "caught", "claim_id": "B-02", "why": "PROBABLE"},
         {"claim_id": "C-09", "lost_at": "false_in_list", "why": "matched nothing"}]
