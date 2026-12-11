@@ -27,7 +27,8 @@ How it is enforced now, without editing a frozen file:
   eligibility". The gap was timing exceptions inside known-issue entries (GTE H-03, 2025-07-gte-clob).
 - `tools/payment_validity_check.py` (AUTOPILOT.md step 4d) reads every drop, every notes line set aside as known and
   every judge ruling, finds the FULL README entry behind any known-issue quote (a judge quoting a fragment cannot hide
-  the entry's exception) and reopens anything that payment or a time condition decided. Exit 1 on any hit.
+  the entry's exception) and reopens anything that payment or a time condition decided, for the wording it knows (a
+  backstop, not a guarantee). Exit 1 on any hit.
 - Candidate v5.1 (`rule-proposals/RC-20261212-known-issue-decision-v2`) writes P1 into the drop rule and judge prompt;
   it is adopted only by measurement, like every candidate.
 - `tests/test_judging_principles.py` keeps P1's text, the frozen baseline's agreement with it and the check's behaviour

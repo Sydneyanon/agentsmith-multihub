@@ -50,7 +50,8 @@ def test_timing_conditions_reopen_and_plain_known_issues_do_not():
         assert not P.scan(str(CASES / "cases" / lab[cid])), cid
 
 
-def test_gte_h03_reopened_by_every_route_and_nothing_else_on_sealed_runs():
+def test_gte_h03_routes_reopened_and_nothing_else_on_sealed_runs():
+    # K-D02 and notes-b.md:23 are H-03; X-D04 is another mechanism the old judges ruled known on the same entry
     gte = {h["id"] for h in P.scan(str(HE / "practice/sealed/12-2025-07-gte-clob"))}
     assert gte == {"K-D02", "X-D04", "notes-b.md:23"}
     for run in ("08-2025-12-panoptic", "09-2025-11-ekubo", "10-2025-11-sequence", "11-2025-10-covenant"):

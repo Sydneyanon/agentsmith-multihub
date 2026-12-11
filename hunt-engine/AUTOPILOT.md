@@ -397,8 +397,9 @@ a time or payment condition (walkthrough, cutoff, submission window, submissions
 contest, live-code, first reporter). Each hit (`payment-validity-reopen.json`) goes back to BOTH gate judges with one
 instruction: decide validity only. If they rule it valid it goes where that verdict puts it, carrying the hit's
 `payment_review_note` for TSK. Nothing is dropped by this step. No rule file changes, every arm alike; `run.json` gets
-`"payment_validity_check": true`. On the five sealed practice runs it reopens GTE H-03 by all three routes it was lost
-(arm K's K-D02, arm X's X-D04, reviewer B's notes line) and nothing else.
+`"payment_validity_check": true`. On the five sealed practice runs it reopens GTE H-03 by both routes it was lost
+(arm K's K-D02, reviewer B's notes line), plus X-D04, ruled known on the same entry, and nothing else. It catches wording
+it knows, not every phrasing (Sentinel, 12 Dec 2026): it is a backstop, and the judges' v5.1 test is the rule.
 
 **Context note for every reviewer (11 Dec 2026).** Every reviewer the night starts (first pass, re-assigned areas,
 sweep, chain, prove, harm, strengthening, every arm alike) gets `prompts/00-context.md` placed before its own prompt.

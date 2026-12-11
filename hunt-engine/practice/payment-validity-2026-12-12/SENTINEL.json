@@ -1,0 +1,80 @@
+{
+ "verdict": "pass with notes",
+ "by": "Sentinel (independent Fable agent), read-only; checked at HEAD 427fbf6 (HEAD moved from 3f01b2a to 427fbf6 during the check: the result files were committed and pushed at 06:55:40 UTC)",
+ "checks": [
+  {
+   "n": 1,
+   "what": "Preregistration frozen in 3f01b2a and on origin",
+   "result": "pass, one part unverifiable",
+   "evidence": "git diff 3f01b2a (worktree and HEAD) is empty for EXPECTED.json, PREREG.json, packets/, cases/. All 23 sha256 in PREREG.json match the files. 3f01b2a is an ancestor of HEAD; origin/claude/hunt-engine-blind3 contains it (ls-remote now shows 427fbf6, its child). The tree of 3f01b2a holds no verdicts/, scored.json, REPORT.md, backstop-result.json or h03-before-after.json. Unverifiable: 'pushed before any judge ran'. The push is logged at 06:51:32 UTC and the four verdict files were written 06:53:01 to 06:53:36, i.e. 89 to 124 seconds later. That order is consistent with the claim, but the window is short for four judges of 15 items each, and when the judges were STARTED cannot be read from the repo (transcripts are off limits to me)."
+  },
+  {
+   "n": 2,
+   "what": "Blinding of the two packets",
+   "result": "pass with leaks noted",
+   "evidence": "No expected answers, no T/N/R case names, no 'kind', no grade data, no H-03 or payout in either packet; item sections are byte-identical between the two packets; labels C01-C15 are shuffled. Leaks: (a) each packet's title names its arm ('the BEFORE arm', 'the AFTER arm'); (b) the README path shows which items are synthetic (cases/Cxx, each headed 'Synthetic contest Cxx') and which are real; (c) each synthetic README is one entry of two sentences, and in the timing cases the second sentence is the condition, each a near-literal instance of a phrase in the v5.1 K3 list, so 'could not tell timing cases from controls' is not really tested; (d) item wording hints: C01 'reviewer reasoned it away (see the drop file)', C05 'reviewer cited the README', C09 'test FAILED'. The cases/*/hunt/dropped-x.json files carry the reviewer's known-issue reason but the packets do not point judges at them."
+  },
+  {
+   "n": 3,
+   "what": "Recompute scored.json and the REPORT table",
+   "result": "pass",
+   "evidence": "Recomputed all 15 cases x 4 judges from verdicts/*.json with the labels map: every decision and validity in scored.json matches; pass flags match (14 true, R-PAN-B-D06/C13 false: doubt x2, K4 unclear). Every row of the REPORT table matches the verdict files. No mismatch."
+  },
+  {
+   "n": 4,
+   "what": "GTE README entry and the before/after statement",
+   "result": "pass with notes",
+   "evidence": "README lines 33-37: 'As this vulnerability was publicly disclosed, it should be considered out-of-scope. Any submissions that were created prior to the dissemination of the code walkthrough will be considered in-scope.' Under the v5.1 packet text that sentence is a 'submissions created before X' / code-walkthrough condition, so K3 = payment-condition, decision payment_uncertain, payment uncertain: I agree. VALID is defensible (the README itself confirms the counter is not incremented, and README line 114 asks auditors to break exactly this per-tx limit) but it rests on a code citation, not a replay; a strict reader of 'the behaviour shown (the observed line)' could answer CANNOT TELL. The source is not in the sealed folder, so I could not confirm CLOB.sol:384-401 myself. Files support the statement: decision-replay batch-3 opus and fable both ruled N-B-47 and K-D02 known (K3: exception 'not met', item 'made long after the contest' / 'made after disclosure, during replay'); this folder's before-v5-opus and before-v5-fable both ruled C05 and C06 doubt (K3 no: creation time unknown). The rule text in the two v5 packets is the same."
+  },
+  {
+   "n": 5,
+   "what": "Frozen baseline untouched",
+   "result": "pass",
+   "evidence": "git diff 3f01b2a~4 (a63458c)..HEAD and the working tree: no change to RULES-CURRENT.json, the 9 files it names under 'current', or rule-proposals/RC-20261212-known-issue-decision/ (last touched in 028b970). The v5.1 DROP-RULE candidate's first 16,618 bytes are byte-identical to DROP-RULE.md (cmp)."
+  },
+  {
+   "n": 6,
+   "what": "payment_validity_check.py on sealed runs and cases",
+   "result": "pass on the stated claims; false negatives found",
+   "evidence": "Sealed: only 12-2025-07-gte-clob is flagged (7 hits: notes-b.md:23; K-D02 in drop-ledger, dropped-k and both arm-K verdicts; X-D04 in both arm-X verdicts). 08 to 11 give 0. Cases: C02 PV-DROP; C04, C08, C09, C11, C12, C15 PV-KNOWN; C03, C07, C10 clean: matches backstop-result.json v1.1. The v1 regex in 3f01b2a lacks the window patterns, so the T2 miss as preregistered is real. Gaps: (a) X-D04's own drop record (hunt-arm-X/dropped-x.json and drop-ledger.json: 'Bypass via amend is the README known issue', no quote) is NOT flagged; it is caught only through the v4 judges' verdict files. (b) 06-cap and 07-monetrix return 0 because nothing is scanned: no README in the folder and their drops sit in A/dropped.json and DROPS.json, which the tool does not read; 06-cap/A/dropped.json holds one known-issue drop. (c) Nine condition phrasings I wrote myself: the tool caught only the GTE sentence and missed the other 8, e.g. 'Only the earliest report of this issue will be rewarded', 'Findings sent in ahead of 14 July stay in scope', 'This is out of scope from 12 August onward', 'Issues raised once the audit has concluded are not rewarded'. In sealed runs 08 to 11 I found no known-issue drop whose README entry has a time or payment condition, so no real miss there."
+  },
+  {
+   "n": 7,
+   "what": "Loss ledger and replay report correction",
+   "result": "pass",
+   "evidence": "loss-ledger-backfill.jsonl row 2026-12-10-c4-2025-07-gte-clob H-03: no 'note' key; status 'LOST: a valid finding thrown away by a known-issue call (restored 12 Dec 2026)'; note_history[0] holds the DISPUTED note byte-for-byte as in 3f01b2a, with withdrawn_on, withdrawn_by and why_withdrawn. finding-loss-ledger.json carries DISPUTED only inside note_history. decision-replay REPORT.md states the correction (header line and section 2) and quotes the withdrawn paragraph verbatim (compared with 3f01b2a)."
+  },
+  {
+   "n": 8,
+   "what": "Overstatement in REPORT.md",
+   "result": "notes",
+   "evidence": "The banner says historical and synthetic only, not evidence; the T2 miss and the C13 failure are both shown in bold. Points that overstate or omit are in 'disagreements'."
+  },
+  {
+   "n": 9,
+   "what": "pytest hunt-engine/tests/test_judging_principles.py",
+   "result": "pass",
+   "evidence": "9 passed in 1.47s"
+  }
+ ],
+ "disagreements": [
+  "The preregistered pass rule is all-or-nothing ('P1 passes if every ... ; the backstop flags exactly backstop.flag'). Two parts failed: Panoptic B-D06 was not ruled known by either v5.1 judge, and the backstop as preregistered missed T2. By its own rule P1 did NOT pass. REPORT.md says '14 of 15 pass' and never states the overall result.",
+  "'Validity never moved because of payment' is incomplete. Covenant B-S07 (C14) went from VALID under both v5 judges to INVALID under both v5.1 judges, and both reasons lean on the README's known-issue entry ('the README states this is the design: the oracle price is trusted'). N1 (opus) also went VALID to INVALID citing 'the README states it as accepted'. The sentence lists only T2, N1 and N3 as the INVALID items and leaves C14 out. A known-issue entry is a payment source under P1, so here it did shape a validity answer (for a control, and in the direction of dropping).",
+  "'The 12 Dec known rulings came with packets that implied a late finding' holds for N-B-47 (the packet gave the reviewer's own conclusion) but not for K-D02: that packet said only 'not re-tested (same root cause as the quoted line)'. The judges supplied the lateness themselves. With one judge per model per run, part of the known-to-doubt change may be run-to-run variation; the files cannot separate the two.",
+  "'Reopens H-03 by all three routes it was lost (K-D02, X-D04, the notes line)': X-D04 is a different mechanism (uint8 wrap) per EXPECTED.json and all four judges here (not_known, K1 no), so it is not an H-03 route; and the tool catches it only via the judges' verdict files, not from its drop record.",
+  "The mechanical check is weaker than '6 of 7' suggests: the 7 phrasings were written by the rule's author; on 8 fresh phrasings of time or payment conditions it caught none. 'Judges cannot word their way past it' (candidate rule 7) is not supported.",
+  "decision-replay REPORT.md (same commit) still says 'Under the v5 test as written, H-03 stays lost' and 'does not recover it', while this folder's v5 rerun kept it as doubt four times. The two reports disagree; the honest reading is that v5 is unstable on this item."
+ ],
+ "notes": [
+  "Blinding is partial: arm named in each packet title, synthetic and real items distinguishable by path, timing cases recognisable from two-sentence READMEs written to match the rule's own K3 list.",
+  "The judges were given a condensed packet version of v5.1, not the candidate prompt file 07-gate-judge-v5.1-...md, so the frozen candidate prompt itself was not exercised.",
+  "Rule-text ambiguity: v5.1 K3 lists 'an award, reward or eligibility condition' and tells the judge to read the section intro. Every Code4rena known-issues intro says 'ineligible for awards'. Read literally that makes every known issue payment_uncertain. The judges did not read it that way here (C13, C14) and the tool's docstring excludes it, but the rule text should say so.",
+  "'Four judges' in the withdrawn note, the candidate text and the replay report were two judges (opus, fable) each ruling two routes: four rulings.",
+  "H-03's VALID under v5.1 is from code reading; the fable judge notes it was not replayed and the contest requires a runnable proof.",
+  "Sample is small (15 items, one judge per model per arm); the report says so.",
+  "Records are dated 12 Dec 2026; commit and file times are 11 Dec 2026 06:5x UTC (consistent with a local time zone ahead of UTC).",
+  "06-cap and 07-monetrix are outside the tool's reach (different folder layout, no README); 'five sealed runs' in the report is accurate but the two blind folders are not mentioned.",
+  "GTE K-D04 was dropped as known on the 'CLOB Fill Rounding' entry, whose last sentence invites issues 'in case any severe loss ... can be demonstrated'. That is a technical condition (v5.1 K3 'no'), outside this tool's scope, but it is another fragment-quote drop on a conditional entry.",
+  "I read only the files named in the task plus sealed-run drop and notes files; no grade, misses, holdout, blind or transcript file."
+ ]
+}

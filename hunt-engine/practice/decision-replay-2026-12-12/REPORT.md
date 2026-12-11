@@ -51,12 +51,13 @@ both judges answer yes on all four of K1-K4. Graded afterwards from the grade fi
 New money recovered in this history is small: the four K2 bugs pay $243 together (crowded and tool-reported), and GTE
 M-04 was only a partial match (its judged angle was never tested), which pays nothing.
 
-**GTE H-03 is a real loss of a valid finding (corrected 12 Dec 2026, TSK: "Rubbish", then "Approved").** All four
-judges ruled it known because the README exception ("Any submissions that were created prior to the dissemination of
+**GTE H-03 is a real loss of a valid finding (corrected 12 Dec 2026, TSK: "Rubbish", then "Approved").** Both judges (two routes each)
+ruled it known because the README exception ("Any submissions that were created prior to the dissemination of
 the code walkthrough will be considered in-scope") was "not met" by a finding made on our replay date. That judged the
 date of our run, not the bug: a participant hunting from the contest's first day could have found and submitted it
 before the walkthrough and been paid. Whether it would be paid is a payment question, and payment never decides validity
-(JUDGING-PRINCIPLES.md P1). Under the v5 test as written, H-03 stays lost; under v5.1 (`rule-proposals/
+(JUDGING-PRINCIPLES.md P1). Under the v5 test H-03's fate is unstable (lost in this replay, kept as "doubt" by both judges in a rerun with a neutral
+packet); under v5.1 (`rule-proposals/
 RC-20261212-known-issue-decision-v2`) it is kept with a payment-review note. The before and after decisions are in
 `practice/payment-validity-2026-12-12`.
 
@@ -75,8 +76,8 @@ resting on them were answered "unclear" or decided on the README alone. The judg
 ## 3. What this says
 - The known-issue test works as written: it kept 28 of 34 reviewer and judge calls for a second look and recovered
   every K2 bug a known-issue call had cost, without losing anything caught. In money, on this history, the gain is small.
-- GTE H-03 ($8,711) stays a real known-issue loss. The v5 test as written does not recover it, because it lets a timing
-  exception decide validity; v5.1 fixes that (see the correction in section 2).
+- GTE H-03 ($8,711) stays a real known-issue loss. The v5 test recovers it only sometimes, because it leaves the timing
+  exception to the judge's guess about dates; v5.1 fixes that (see the correction in section 2).
 - The brake halves the wrong claims in the top lists but, as written, cannot pass the fixed adoption condition.
 
 ## 4. Sentinel check (independent Fable agent, `SENTINEL.json`, 24 checks, 2 not matching)
