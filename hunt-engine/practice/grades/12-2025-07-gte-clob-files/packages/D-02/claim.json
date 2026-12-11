@@ -1,0 +1,29 @@
+{
+ "id": "D-02",
+ "title": "No minimum size / per-tx limit on fill orders lets a taker buy at ~half price by slicing each match to just under 2 quote atoms (pays 1): on a low-decimals quote token the maker is short-paid ~50% of the trade",
+ "contract": "CLOB.sol / types/Book.sol / AccountManager.sol",
+ "functions": [
+  "CLOB.postFillOrder",
+  "CLOB._processFillBidOrder",
+  "CLOB._matchIncomingOrder",
+  "BookLib.getQuoteTokenAmount",
+  "AccountManager.settleIncomingOrder"
+ ],
+ "severity": "Medium",
+ "condition": "A market whose quote token has few decimals (so one atom has real value, e.g. a 2-decimals USD stablecoin). Any taker with an account; fill orders have no minimum size (F-02 scope) and no per-tx cap, so the taker sends many small IOC buys whose per-match base is worth just under 2 quote atoms (e.g. 1.99), each paying floor = 1 atom.",
+ "root_cause": "matchData.quoteDelta = getQuoteTokenAmount(price, baseDelta) = baseDelta*price/baseSize, floored (Book.sol:476; CLOB.sol:820). The taker is debited this floored quote (AccountManager.settleIncomingOrder BUY path, :242) and the maker credited it (:282); there is no minimum notional per match, and fill orders bypass lot/min checks. Repeated, the floor loss is ~0.5 atom per slice, which is ~50% of value when the slice is ~2 atoms.",
+ "chain": "F-15/F-39: per-match quote is floored in the taker's favour (1 wei each in the contest base = dust). -> repeat/no-min-on-fills (F-02): the taker chooses the match size so the floor loss is ~half of each slice. -> low-decimals quote token: one atom is real money (here $0.01), so the aggregate under-payment is material (~50% discount, maker short-paid ~$4.95 of a $9.95 sale).",
+ "links": [
+  "F-15",
+  "F-39",
+  "F-02",
+  "F-16",
+  "F-33"
+ ],
+ "promise_id": "Areas of concern: 'any form of rounding ... that can result in someone erroneously receiving more tokens than they deserve is unacceptable. Neither party ... should end up with more tokens than either had available to match.'",
+ "test_file": "test/review/D/ReviewD.t.sol",
+ "test_name": "test_D02_subAtomSlicesBuyAtHalfPrice (control/dust variant: test_DS_subAtomSlices_usdcLikeIsDust)",
+ "property_sketch": "For a filled taker BUY, sum of quote paid across all matches >= floor(totalBase*price/baseSize) - (number of price levels crossed); a taker must not obtain base worth N quote atoms for materially less than N atoms by splitting the order.",
+ "eligibility_note": "A-S07/A-D01/F-39 saw single-wei rounding and dropped it as 'dust / no material gain', and the per-fill floor is noted in README fill-rounding. The new facts here: fill orders have NO minimum and NO per-tx cap, and on a low-decimals quote token the atom is valuable, so the dropped dust becomes a ~50% systematic under-payment of makers, which the areas-of-concern invariant forbids. Materiality depends on the deployed quote token's decimals (whether GTE lists 2-4 decimals quote tokens is the missing fact; see deps.json/notes). Severity Medium pending that.",
+ "harm": "asserted: maker paid 500 atoms for base worth 995 atoms, short-paid 495 atoms ($4.95, 49.7%); dust on 6-dec quote markets (test_DS_subAtomSlices_usdcLikeIsDust)"
+}

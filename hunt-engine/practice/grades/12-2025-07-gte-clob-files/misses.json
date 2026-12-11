@@ -1,0 +1,88 @@
+[
+ {
+  "severity": "High",
+  "lost_at": "examined_not_suspected",
+  "claim_id": null,
+  "why": "Order.prevOrderId set only in memory after the storage write (Book.sol addOrderToBook). Reviewer A owned Book.sol and marked its stones sound; the Opus chain reviewer stopped (safety check) while reading Book.sol; the stated-behaviour arm P saw it (P-06) but was stopped by a safety check before writing any claim.",
+  "judged_id": "H-01",
+  "payout_usd": 74
+ },
+ {
+  "severity": "High",
+  "lost_at": "caught",
+  "claim_id": "D-01",
+  "why": "Chain claim D-01 (dust remainder freezes a book side via ZeroCostTrade); PROBABLE (current), CERTAIN (candidate). Duplicates A-02/B-S01/X-03/K-02.",
+  "judged_id": "H-02",
+  "payout_usd": 1890
+ },
+ {
+  "severity": "High",
+  "lost_at": "suspected_dropped",
+  "claim_id": null,
+  "why": "amend() does not count toward maxLimitsPerTx. Seen by reviewer B (notes: 'known issue ... left alone as publicly disclosed') and arm K (K-D02 dropped as known-issue, README quote). The README lists it as publicly known; the judges still rated submissions made before the walkthrough in scope.",
+  "judged_id": "H-03",
+  "payout_usd": 8711
+ },
+ {
+  "severity": "Medium",
+  "lost_at": "caught",
+  "claim_id": "B-04",
+  "why": "Bitwise AND in the ZeroCostTrade check; B-04 PROBABLE in both arms (A-03 duplicate).",
+  "judged_id": "M-01",
+  "payout_usd": 13
+ },
+ {
+  "severity": "Medium",
+  "lost_at": "caught",
+  "claim_id": "B-01",
+  "why": "FOK revert on a sub-lot remainder, breaking router routes; B-01 PROBABLE in both arms.",
+  "judged_id": "M-02",
+  "payout_usd": 17
+ },
+ {
+  "severity": "Medium",
+  "lost_at": "caught",
+  "claim_id": "A-01",
+  "why": "Evicting only the tail order keeps the level, so the tree exceeds maxNumLimitsPerSide; A-01 PROBABLE in both arms (B-02 duplicate).",
+  "judged_id": "M-03",
+  "payout_usd": 53
+ },
+ {
+  "severity": "Medium",
+  "lost_at": "proven_judged_out",
+  "claim_id": "B-S14",
+  "why": "Spamming orders to evict legit orders from a one-sided book. Closest proven claim B-S14 (price-only eviction by a min-size order) was judged a known issue (Zellic 3.9) and stayed in LEADS; the immediate-expiry/cancel angle was not tested.",
+  "judged_id": "M-04",
+  "payout_usd": 4214
+ },
+ {
+  "claim_id": "A-04",
+  "lost_at": "false_in_list",
+  "why": "Same-price amend ignores the new cancelTimestamp (PROBABLE): not judged H/M."
+ },
+ {
+  "claim_id": "B-03",
+  "lost_at": "false_in_list",
+  "why": "Duplicate of A-04 (PROBABLE): not judged H/M."
+ },
+ {
+  "claim_id": "D-02",
+  "lost_at": "false_in_list",
+  "why": "Sub-atom slicing short-pays makers on a 2-decimal quote token (PROBABLE): not judged H/M."
+ },
+ {
+  "claim_id": "B-S02",
+  "lost_at": "false_in_list",
+  "why": "Amend up keeps queue priority (PROBABLE after round 1): not judged H/M."
+ },
+ {
+  "claim_id": "D-S03",
+  "lost_at": "false_in_list",
+  "why": "Placeholder amend keeps priority (PROBABLE, current rules): not judged H/M."
+ },
+ {
+  "claim_id": "D-S06",
+  "lost_at": "false_in_list",
+  "why": "Fee avoided by slicing on a 2-decimal quote token (PROBABLE): not judged H/M."
+ }
+]

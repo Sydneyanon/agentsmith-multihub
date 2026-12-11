@@ -1,0 +1,472 @@
+[
+ {
+  "id": "A-01",
+  "title": "Per-side price-level cap (maxNumLimitsPerSide) is checked with `size() == max`; one eviction from a multi-order worst level pushes the tree to max+1 and the cap is never enforced again (and orders joining an existing level evict a victim for nothing)",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): per-side level cap bypassed for good after one eviction; evicted maker is refunded, no funds lost",
+  "matched": "M-03",
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-04",
+  "title": "amend() with unchanged side and price ignores args.cancelTimestamp (but emits it in OrderAmended): a maker who amends to add or shorten an expiry stays fillable after it",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: maker's 0.9 base meant to expire is filled 1h after expiry at 1.0 while next real ask is 1.2; maker gets 0.9 quote less fee, loses 0.18 quote (16.66%) vs market, taker gains it",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-01",
+  "title": "FILL_OR_KILL fills revert when only a sub-lot remainder is unfilled, so every GTERouter route with a CLOB SELL hop after a CLOB BUY hop or a UniV2 hop reverts on markets with lotSizeInBase > 1",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): FOK fills/router routes revert on a sub-lot remainder; the whole tx reverts, user funds stay in the account",
+  "matched": "M-02",
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-03",
+  "title": "amend() with unchanged price and side silently ignores args.cancelTimestamp, so an order the maker set to expire keeps trading after the requested expiry",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: maker's 1 base meant to expire is filled 23h after expiry at 1.0 while next real ask is 1.2; maker gets 1.0 quote less fee, loses 0.2 quote (16.66%) vs market, taker gains it",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-04",
+  "title": "ZeroCostTrade check in limit-order processing uses bitwise `&` instead of `||`, so valid crossing GTC limit orders revert whenever matched base and quote share no set bit",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): valid crossing GTC limit orders revert ZeroCostTrade; no funds move",
+  "matched": "M-01",
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S02",
+  "title": "amend that increases size keeps the order's time priority at its level",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: size increase by amend keeps head priority; b, queued ahead of the increase, fills 0 instead of 4.99 ether base (99.8% of its order) and a takes the full 5 ether quote net of maker fee (asserted exact); lost fill/queue position, b's funds stay intact",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-01",
+  "title": "A below-minimum dust remainder (1 wei) that is worth 0 quote atoms freezes a whole side of the book: every order that trades only against it reverts ZeroCostTrade / PostOnlyOrderWouldFill, and repeated it replaces the entire ask side with dust",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): a side of the book is frozen by 1-wei dust (attacker cost < 0.003 base + < 0.003 quote for 1000 levels); honest orders are refunded/cancellable, no funds locked",
+  "matched": "H-02",
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-02",
+  "title": "No minimum size / per-tx limit on fill orders lets a taker buy at ~half price by slicing each match to just under 2 quote atoms (pays 1): on a low-decimals quote token the maker is short-paid ~50% of the trade",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "asserted: maker paid 500 atoms for base worth 995 atoms, short-paid 495 atoms ($4.95, 49.7%); dust on 6-dec quote markets (test_DS_subAtomSlices_usdcLikeIsDust)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S03",
+  "title": "A 1-wei dust remainder keeps its time priority; the owner amends it back up to full size and is filled ahead of a maker who rested at that price the whole time",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: attacker's 1-wei placeholder amended to 5 base keeps priority and takes the full 4.75 ether quote fill less maker fee (asserted exact), honest maker gets 0; lost fill/priority, no principal lost",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S06",
+  "title": "Low-decimals quote token: taker SELL fee (floor) is 0 for every slice under ~2000 atoms, so the fee-free splitting of F-16/F-33 becomes material fee avoidance on such a market",
+  "list": "PROBABLE",
+  "proof_replays": true,
+  "harm_text": "added: 100 slices of 19.9 tokens pay 0 taker fee vs 99 atoms on one 1990-token sell; seller nets 199000 vs 198901 (asserted exact); <1 atom per slice but 0.01 token each on a 2-decimals quote, grows linearly with volume",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-02",
+  "title": "minLimitOrderAmountInBase only checked at placement: a maker can post a min-size order at a fresh best price and self-fill all but 1 wei, leaving 1-wei orders on the book while recovering ~all capital",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): 1-wei orders below min size rest on the book; the attacker's own capital is all that is at stake (amounts in D-01/D-02 chains)",
+  "matched": "H-02 (duplicate)",
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-03",
+  "title": "Zero-cost check in limit-order processing uses bitwise AND: valid crossing limit orders whose base and quote amounts share no set bit revert with ZeroCostTrade",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): valid crossing limit order reverts ZeroCostTrade; taker keeps its funds",
+  "matched": "M-01 (duplicate)",
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S01",
+  "title": "getNextOrders walks bid levels upward (getNextBiggestPrice) so it stops after the first bid level",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): view getNextOrders stops after the first bid level; wrong read for off-chain callers, no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S02",
+  "title": "getFeeAt rejects index 15 although packFeeRates packs 16 tiers (off by one)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): fee tier index 15 reverts on read; a tier-15 account cannot be charged/trade, no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S03",
+  "title": "Bid-side rounding (floor in getQuoteTokenAmount per fill and at refund) leaves quote dust in AccountManager owned by nobody; strict README token-balance invariant breaks by dust",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "dust: 1 quote wei stranded in AccountManager after 3 one-wei partial fills + cancel (asserted); up to ~1 wei per fill, ~1e12 fills to strand 1e-6 token, gas far exceeds it",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S04",
+  "title": "Limits-per-tx counter is one transient slot per market shared by all callers in the tx; exempt callers also bump it, so a non-exempt caller after them in the same tx is refused",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): non-exempt caller refused in same tx after an exempt caller used the shared limit counter",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S05",
+  "title": "uint8 counter wraps: after an exempt caller places 256 limits in a tx the stored value is 256, read back as 0, so a non-exempt caller later in the same tx gets a fresh allowance",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): after 256 exempt placements the uint8 counter wraps and a non-exempt caller places 2 more limits in the tx; spam limit bypass, no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S06",
+  "title": "CLOB.setLotSizeInBase is onlyManager but CLOBManager has no function calling it (lot size frozen); natspec says 0 disables lot size but Book.setLotSizeInBase reverts on 0",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): lot size cannot be changed or set to 0 by the manager; config frozen, no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S07",
+  "title": "Per-match floor of quoteDelta favours the buyer: a taker BUY pays up to 1 quote wei less than fair per maker order matched",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "dust (assertions added): each maker credited floor(amt*price) and loses 0.9999 quote wei per match, taker gains 2.9997 wei over 3 matches (asserted exact); dust, <1 wei per match, ~1e12 matches to reach 1e-6 token",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S08",
+  "title": "Taker and maker fees round down to 0 for small amounts (fullMulDiv floor)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "dust (assertions added): 5 fills of 1999 base pay 0 taker fee vs 4 base wei owed on one 9995-base fill; protocol loses <1 wei per fill (dust), gas per fill far exceeds the saving",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S09",
+  "title": "Max-limit exemption cached in transient storage per address and never cleared within the tx",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): revoked exemption still honoured for the rest of the tx (3 extra limits placed); needs an admin revoke mid-tx, no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S10",
+  "title": "Max-limit exemption is checked on msg.sender, not on the account; through the router every user shares the router's status",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): exempt account limited to max limits when routed through GTERouter (router's status used); if router is exempt everyone is; no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S11",
+  "title": "An ask posted at an extreme price makes getQuoteTokenAmount overflow when a BUY with priceLimit max reaches it, reverting the whole IOC fill instead of filling what is below",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): an attacker's min-size ask at ~uint256 max price makes an IOC BUY with priceLimit=max overflow and revert; buyer keeps all funds and can retry with a finite priceLimit",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S12",
+  "title": "OperatorRoles.ADMIN (bit 0) grants every role including SPOT_WITHDRAW",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: ADMIN-only operator (no SPOT_WITHDRAW) moved 5 ether = 100% of the account's exchange deposit out (asserted exact); it goes to the account's own wallet, operator gains 0, so unauthorised action, not theft",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S13",
+  "title": "approveOperator/disapproveOperator accept zero roles and address(0) and still emit events",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): zero-role / address(0) approvals accepted and emit events; no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S14",
+  "title": "getNextBiggest/getNextSmallest on a key absent from the tree beyond max/min return 0 (nearestAfter pointer 0 -> value 0), not the documented MAX/MIN",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): view getNextBiggestPrice returns 0 not MAX for an absent key above max; only views use it, no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "A-S15",
+  "title": "cancel() reverts the whole batch if any id belongs to someone else instead of skipping it",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): a batch cancel with a foreign id reverts as a whole; caller's own orders stay, caller can resend without it, no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-02",
+  "title": "maxNumLimitsPerSide cap is bypassed: evicting only the tail order of a multi-order worst level lets the tree exceed the cap, after which the `size() == max` check never fires again",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): bid levels grow past maxNumLimitsPerSide (1061 > 1000) with no funds lost",
+  "matched": "M-03 (duplicate)",
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S01",
+  "title": "Partial fills (incl. self-fills) leave resting orders below minLimitOrderAmountInBase (down to 1 wei)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): partial fill leaves a 1-wei order below the minimum resting in the book; book clutter, no funds moved",
+  "matched": "H-02 (duplicate)",
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S03",
+  "title": "Limits-placed transient counter is global per market per tx, not per caller as the comment says; an exempt caller's limits consume a non-exempt caller's budget in the same tx",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): exempt caller's limits use up the shared per-tx counter so a non-exempt caller is refused in the same tx; no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S04",
+  "title": "getNextOrders walks the bid side toward higher prices, so it never returns the next (worse) bid level",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): view getNextOrders never returns the next (worse) bid level; wrong read for off-chain callers, no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S05",
+  "title": "GTERouter fallback() is a silent no-op for unknown selectors and receive() traps ETH with no sweep",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: 1 ether sent to GTERouter.receive is locked, sender -1 ether, router +1 ether (asserted exact); wrapSpotDeposit and any other selector (empty fallback) move none of it, no sweep exists; needs the user to send ETH directly",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S06",
+  "title": "CLOB.setLotSizeInBase is onlyManager but CLOBManager has no function calling it: lot size is effectively immutable",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): lot size cannot be changed by the manager (no CLOBManager path); config frozen, no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S07",
+  "title": "AccountManager credits before transferFrom; fee-on-transfer tokens over-credit, hook tokens get a free flash balance",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: with a 1% fee-on-transfer token both depositors are credited 100; u1 withdraws 100 (backed 99, +1 ether), u2 can recover only 98 and keeps 2 ether of unbacked credit that cannot be withdrawn (asserted exact); needs a fee-on-transfer token; hook part shows credit before transfer, no amount",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S08",
+  "title": "Rounding: maker/taker receive floor(price*base/baseSize) per fill, bid makers lock floor(price*amount); residual dust stays in AccountManager and quote OI drifts upward",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "dust (already asserted): 1 quote wei stranded in AccountManager and quote OI 1 on an empty book after 3 one-wei fills + cancel; <1 wei per fill, ~1e12 fills to strand 1e-6 token",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S09",
+  "title": "Fees round down to 0 for tiny fills (fullMulDiv floor)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "dust (assertions added): 5 fills of 1999 base pay 0 taker fee vs 4 base wei owed on one 9995-base fill (asserted exact); protocol loses <1 wei per fill, gas per fill far exceeds it",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S10",
+  "title": "PackedFeeRatesLib.getFeeAt reverts for index >= 15 although 16 rates can be packed",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): getFeeAt reverts for index 15 although 16 rates can be packed; no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S11",
+  "title": "An ask at an astronomically high price makes getQuoteTokenAmount overflow when matched, reverting buys that reach it",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): a min-size ask at ~uint256 max price makes an IOC BUY with priceLimit=max overflow and revert; buyer keeps all funds and can retry with a finite priceLimit",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S12",
+  "title": "spotDepositPermit2 can be griefed by front-running the permit signature (permit call then reverts)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): front-run permit makes spotDepositPermit2 revert; user's tokens untouched (asserted), deposit can be redone",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S13",
+  "title": "Fee tier configured above the number of packed rates silently yields 0% fee",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: a tier-TWO account pays 0 taker fee vs 5e14 base wei (5 bps) owed at tier ZERO on the same 1 ether buy (asserted exact); protocol fee revenue lost on every trade of that account; needs FEE_TIER_SETTER to assign tier TWO (no ordinary-user path)",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "B-S14",
+  "title": "Eviction of non-competitive orders compares price only; anyone can evict far orders with a min-size order",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): a 0.005 order evicts an honest 10 ether far ask when the side is full; the maker is refunded the full 10 ether (asserted), loses only the resting order; no funds lost",
+  "matched": "M-04 (partial)",
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-D03",
+  "title": "FoT / rebasing / hook token over-credit (deposit credits before transferFrom)",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: with a 1% fee-on-transfer token both depositors are credited 100; u1 withdraws 100 (backed 99), u2 recovers only 98 and 2 ether of credit is unbacked, every further withdraw reverts (asserted exact); needs a fee-on-transfer token",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S01",
+  "title": "An expired order still counts for the post-only best-price check: one expired min-size ask blocks every post-only bid and every post-only amend at/through its price until a GTC/crossing order cleans it",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): an expired min-size ask blocks post-only bids/amends at its price until a GTC order cleans it; attacker refunded in full, victim loses no funds",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S02",
+  "title": "An operator approved only for CLOB_LIMIT can execute a full taker trade for the account via a crossing GTC limit order, without the CLOB_FILL role",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "added: a CLOB_LIMIT-only operator spends 0.9 ether of the victim's quote in an immediate taker buy of 1 base, victim pays 5e14 base taker fee (asserted exact); trade at the maker's price, so loss is the unauthorised fill + fee, not a price loss",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S04",
+  "title": "Raising the tick size (routine TICK_SIZE_SETTER admin action) strands resting orders whose price is no longer a tick multiple: same-price amend reverts LimitPriceInvalid; only cancel works",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): after an admin tick-size raise a same-price amend reverts LimitPriceInvalid; cancel returns all 100 ether (asserted), no funds lost",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "D-S05",
+  "title": "An ask posted at a near-2^256 tick-aligned price makes a base-denominated IOC/market buy with a high priceLimit revert with an arithmetic Panic (getQuoteTokenAmount overflow) instead of filling the depth below it",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): an extreme-price min-size ask makes a base-mode IOC buy with max priceLimit Panic; buyer keeps funds and fills with a finite priceLimit",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ },
+ {
+  "id": "N-notes-d.md:13",
+  "title": "D-D01: expiring-order gas DoS dropped as known (Zellic GTE CLOB 4.1 \"Potential DOS with many small orders\", acknowledged; quote: \"The removal of expired orders is done during matching, and if there ar",
+  "list": "LEADS",
+  "proof_replays": true,
+  "harm_text": "none in amounts (availability only): 300 expired min-size asks on one level make a crossing fill need >2M gas (~40k gas per expired order), no partial progress; no funds moved",
+  "matched": null,
+  "payout_usd": 0,
+  "note": null
+ }
+]
