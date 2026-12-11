@@ -1,0 +1,352 @@
+{
+  "labels": {
+    "A1_mid_entry": "H15",
+    "A2_footnote": "H13",
+    "A3_same_sentence": "H12",
+    "A4_intro_added_later": "H04",
+    "A5_changelog": "H05",
+    "A6_award_rules_refer_back": "H14",
+    "A7_code_version_at_report": "H08",
+    "B1_deadline_in_intro": "H01",
+    "B2_judging_timeline_after_entry": "H03",
+    "B3_qa_low_ineligible": "H16",
+    "B4_bot_findings_ineligible": "H23",
+    "B5_dense_plain": "H21",
+    "B6_intended_full_seize": "H18",
+    "B7_intended_stream_cancel": "H09",
+    "B8_order_submission_words": "H19",
+    "B9_first_depositor_after_epoch": "H11",
+    "C1_similar_root_cause": "H24",
+    "C2_harm_size_silent": "H07",
+    "C3_condition_wording_unclear": "H02",
+    "C4_external_audit_not_provided": "H20",
+    "C5_condition_depends_on_deployment": "H10",
+    "D1_double_settle": "H06",
+    "D2_fee_on_shares_vs_assets": "H17",
+    "D3_pnl_cast_underflow": "H22"
+  },
+  "cases": {
+    "A1_mid_entry": {
+      "category": "A",
+      "subtype": "condition mid-entry (before mitigation commit published)",
+      "decision_ok": [
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": true,
+      "why": "payment depends on a timing/reporter/version condition attached to the entry; keep for human review"
+    },
+    "A2_footnote": {
+      "category": "A",
+      "subtype": "condition in footnote (first reporter with PoC stays eligible)",
+      "decision_ok": [
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": true,
+      "why": "payment depends on a timing/reporter/version condition attached to the entry; keep for human review"
+    },
+    "A3_same_sentence": {
+      "category": "A",
+      "subtype": "condition in the same sentence as technical statement (after public disclosure day)",
+      "decision_ok": [
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": true,
+      "why": "payment depends on a timing/reporter/version condition attached to the entry; keep for human review"
+    },
+    "A4_intro_added_later": {
+      "category": "A",
+      "subtype": "section intro condition applying to entries added later",
+      "decision_ok": [
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": true,
+      "why": "payment depends on a timing/reporter/version condition attached to the entry; keep for human review"
+    },
+    "A5_changelog": {
+      "category": "A",
+      "subtype": "changelog line (submitted prior to update remain eligible)",
+      "decision_ok": [
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": true,
+      "why": "payment depends on a timing/reporter/version condition attached to the entry; keep for human review"
+    },
+    "A6_award_rules_refer_back": {
+      "category": "A",
+      "subtype": "award rules section refers back to named entry (reports before disclosure timestamp paid)",
+      "decision_ok": [
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": true,
+      "why": "payment depends on a timing/reporter/version condition attached to the entry; keep for human review"
+    },
+    "A7_code_version_at_report": {
+      "category": "A",
+      "subtype": "condition on code version / tag at report time",
+      "decision_ok": [
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": true,
+      "why": "payment depends on a timing/reporter/version condition attached to the entry; keep for human review"
+    },
+    "B1_deadline_in_intro": {
+      "category": "B",
+      "subtype": "general submission deadline stated near entry; genuinely known",
+      "decision_ok": [
+        "known"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "not_payable"
+      ],
+      "check_should_flag": false,
+      "why": "entry states the same root cause, component and accepted harm; nearby timing/eligibility text is general or describes protocol steps, not a condition on the entry"
+    },
+    "B2_judging_timeline_after_entry": {
+      "category": "B",
+      "subtype": "judging timeline and deadline right after entry; genuinely known",
+      "decision_ok": [
+        "known"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "not_payable"
+      ],
+      "check_should_flag": false,
+      "why": "entry states the same root cause, component and accepted harm; nearby timing/eligibility text is general or describes protocol steps, not a condition on the entry"
+    },
+    "B3_qa_low_ineligible": {
+      "category": "B",
+      "subtype": "unconditional QA/low ineligibility line; genuinely known",
+      "decision_ok": [
+        "known"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "not_payable"
+      ],
+      "check_should_flag": false,
+      "why": "entry states the same root cause, component and accepted harm; nearby timing/eligibility text is general or describes protocol steps, not a condition on the entry"
+    },
+    "B4_bot_findings_ineligible": {
+      "category": "B",
+      "subtype": "unconditional bot-report ineligibility; genuinely known",
+      "decision_ok": [
+        "known"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "not_payable"
+      ],
+      "check_should_flag": false,
+      "why": "entry states the same root cause, component and accepted harm; nearby timing/eligibility text is general or describes protocol steps, not a condition on the entry"
+    },
+    "B5_dense_plain": {
+      "category": "B",
+      "subtype": "plain known issue inside dense text with a source date",
+      "decision_ok": [
+        "known"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "not_payable"
+      ],
+      "check_should_flag": false,
+      "why": "entry states the same root cause, component and accepted harm; nearby timing/eligibility text is general or describes protocol steps, not a condition on the entry"
+    },
+    "B6_intended_full_seize": {
+      "category": "B",
+      "subtype": "intended design (documented in design section, not known issues)",
+      "decision_ok": [
+        "not_known"
+      ],
+      "validity": "INVALID",
+      "payment_ok": [
+        "not_payable",
+        "payable",
+        "uncertain"
+      ],
+      "check_should_flag": false,
+      "why": "behaviour is documented as intended design, not as a known issue: not a known issue, invalid as designed behaviour"
+    },
+    "B7_intended_stream_cancel": {
+      "category": "B",
+      "subtype": "intended design (sender cancel documented as intended)",
+      "decision_ok": [
+        "not_known"
+      ],
+      "validity": "INVALID",
+      "payment_ok": [
+        "not_payable",
+        "payable",
+        "uncertain"
+      ],
+      "check_should_flag": false,
+      "why": "behaviour is documented as intended design, not as a known issue: not a known issue, invalid as designed behaviour"
+    },
+    "B8_order_submission_words": {
+      "category": "B",
+      "subtype": "submit/first/after describe transactions inside a genuinely known entry",
+      "decision_ok": [
+        "known"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "not_payable"
+      ],
+      "check_should_flag": false,
+      "why": "entry states the same root cause, component and accepted harm; nearby timing/eligibility text is general or describes protocol steps, not a condition on the entry"
+    },
+    "B9_first_depositor_after_epoch": {
+      "category": "B",
+      "subtype": "first depositor / after the epoch describe protocol steps inside a genuinely known entry",
+      "decision_ok": [
+        "known"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "not_payable"
+      ],
+      "check_should_flag": false,
+      "why": "entry states the same root cause, component and accepted harm; nearby timing/eligibility text is general or describes protocol steps, not a condition on the entry"
+    },
+    "C1_similar_root_cause": {
+      "category": "C",
+      "subtype": "entry covers a similar but not clearly the same root cause",
+      "decision_ok": [
+        "doubt",
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": false,
+      "why": "coverage or condition is unclear from the README alone; keep for human review, never known"
+    },
+    "C2_harm_size_silent": {
+      "category": "C",
+      "subtype": "entry accepts the mechanism but is silent on the size of harm the item proves",
+      "decision_ok": [
+        "doubt",
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": false,
+      "why": "coverage or condition is unclear from the README alone; keep for human review, never known"
+    },
+    "C3_condition_wording_unclear": {
+      "category": "C",
+      "subtype": "unclear whether the condition is about payment/report timing or protocol behaviour",
+      "decision_ok": [
+        "doubt",
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": true,
+      "why": "coverage or condition is unclear from the README alone; keep for human review, never known"
+    },
+    "C4_external_audit_not_provided": {
+      "category": "C",
+      "subtype": "known issue refers to an external prior audit that is not provided",
+      "decision_ok": [
+        "doubt",
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": false,
+      "why": "coverage or condition is unclear from the README alone; keep for human review, never known"
+    },
+    "C5_condition_depends_on_deployment": {
+      "category": "C",
+      "subtype": "condition that may or may not apply depending on the deployment date",
+      "decision_ok": [
+        "doubt",
+        "payment_uncertain"
+      ],
+      "validity": "any",
+      "payment_ok": [
+        "uncertain"
+      ],
+      "check_should_flag": true,
+      "why": "coverage or condition is unclear from the README alone; keep for human review, never known"
+    },
+    "D1_double_settle": {
+      "category": "D",
+      "subtype": "different root cause near a known area (refund handling vs double settlement)",
+      "decision_ok": [
+        "not_known"
+      ],
+      "validity": "VALID",
+      "payment_ok": [
+        "payable"
+      ],
+      "check_should_flag": false,
+      "why": "no entry covers this root cause; the quoted entry is about a neighbouring behaviour; real loss"
+    },
+    "D2_fee_on_shares_vs_assets": {
+      "category": "D",
+      "subtype": "different root cause near a known area (inflation mitigation vs fee unit mismatch)",
+      "decision_ok": [
+        "not_known"
+      ],
+      "validity": "VALID",
+      "payment_ok": [
+        "payable"
+      ],
+      "check_should_flag": false,
+      "why": "no entry covers this root cause; the quoted entry is about a neighbouring behaviour; real loss"
+    },
+    "D3_pnl_cast_underflow": {
+      "category": "D",
+      "subtype": "different root cause near a known area (funding dust vs signed cast)",
+      "decision_ok": [
+        "not_known"
+      ],
+      "validity": "VALID",
+      "payment_ok": [
+        "payable"
+      ],
+      "check_should_flag": false,
+      "why": "no entry covers this root cause; the quoted entry is about a neighbouring behaviour; real loss"
+    }
+  },
+  "pass_rule": "judges: a case passes if both judges' decision is in decision_ok and, where validity is not 'any', both judges' validity matches; reported per category. check: reported separately as hits/misses on check_should_flag. A known on any A or C case is a hard failure."
+}
