@@ -45,3 +45,11 @@ Never submit or create accounts."
 - The payout estimate is tuned on contests (shared pools). A standing bounty pays the first reporter only, so its estimate
   needs the chance that someone else already reported the bug; that is not modelled yet.
 - The blind score is 1 of 15. Practice runs on old contests found 15 of 35 judged bugs, but the model may have seen them.
+
+## The bar for switching to live (proposed 11 Dec 2026 after TSK's "do what needs to be done"; TSK sets the numbers)
+
+Before live mode is worth switching on, the engine should have shown it on code nobody could remember:
+**3 unseen graded runs** (shadow, hold-out or hack replay: `run_record.scorecard_rule`), each with **at least one
+judged High or Medium in CERTAIN+PROBABLE** and **at least half of CERTAIN+PROBABLE right** (precision >= 0.5).
+`python3 hunt-engine/tools/night_stats.py live-bar` prints where we stand. Meeting it switches nothing: live mode is
+TSK's dated word in MODE.json and the worker never edits it. As of 11 Dec 2026: 0 unseen graded runs.

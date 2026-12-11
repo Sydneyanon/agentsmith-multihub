@@ -296,6 +296,13 @@ the prompts named in RULES-CURRENT.json, nothing older.
   sealed. **Both arms are sealed in the same commit** (`seal_predictions.py` once, both arms' lists inside it); the
   run record carries the current arm in `lists` and the candidate's in `candidate_arm` {candidate_id, lists}. On a
   past (practice) night the arms are graded and shown, but only an unseen graded run can decide (step 2).
+- **Replicate arm: how much is luck (TSK, 11 Dec 2026: "do what needs to be done").** On the first past (practice)
+  night of each week (Monday UTC or the first one after), run the current rules a second time as `replicate_arm`: fresh
+  reviewers for every step, the same prompts as sent and the same models, sealed in the same commit, graded the same
+  way. It runs after the candidate's arm and before the information arms (the 18:00 UTC cut takes the information arms
+  first). The run record carries it in `replicate_arm` {lists, tokens}; `python3 hunt-engine/tools/night_stats.py
+  noise` prints the gap. Until 3 replicate nights exist, say in every summary that a difference between two arms of
+  one night may be luck; after that, name the largest gap seen. It never adopts or fails anything.
 - **Information arm for queued candidates** (TSK, 9 Dec 2026, "Yes set them up"; starts on the night of 10 Dec):
   candidates waiting in `rule-proposals/QUEUE.json` cannot be tested until the single slot frees, and an unseen graded
   run is rare. So on a PRACTICE night (past contest), after the registered candidate's arm, run the queued candidates
@@ -346,6 +353,12 @@ claims (`claims-carried.json`, judge's-call tier) and go through 5a, the breach 
 rules as any claim: nothing is placed on a list by this step and no bar moves. `carry_forward.py status` must exit 0
 before the gate starts. `drop-ledger.json` (every drop: item, who dropped it, reason, allowed or not, carried,
 re-opened, outcome) is sealed with the run.
+
+**Context note for every reviewer (11 Dec 2026).** Every reviewer the night starts (first pass, re-assigned areas,
+sweep, chain, prove, harm, strengthening, every arm alike) gets `prompts/00-context.md` placed before its own prompt.
+It changes no task, rule or list; it is part of the "prompts as sent" and identical in every arm. (GTE: the Opus chain
+reviewer, stopped every night so far, and the stated-behaviour arm, whose stopped report named a missed High, ran
+without it.) A reviewer stopped by a safety check is still not relaunched or reworded.
 
 **5a. Assert the harm in numbers (every night from 9 Dec 2026; `prompts/05b-assert-harm.md`).** Before the breach
 check, every surviving claim's test is extended to assert the amount lost, mis-accounted or locked (and, for a lock,
@@ -420,6 +433,27 @@ run: the arms were skipped for this reason). If time is short, run fewer arms, n
 A past contest: after the seal is pushed, open its judged results (Code4rena report / Sherlock API report), grade by
 root cause and payout (rust-track/tools/payout.py formula), write the grade file and a trend row. A shadow run: its
 run record says `sealed-grade-due`; step 2 grades it on a later night.
+
+**Cost per step (11 Dec 2026).** Every run record from 12 Dec 2026 carries `tokens_by_step` {pick, prep, first_pass,
+sweep, chain, carry_forward, prove, harm, gate, strengthen, candidate_arm, replicate_arm, information_arms, grade,
+report, learn} (run_record.py refuses a record without it), and the summary names the three costliest steps.
+`night_stats.py cost` averages them; after 7 nights the summary proposes the one cut that costs the most and found the
+least (a proposal for TSK, never applied by the worker).
+
+**Seal with `tools/seal_practice.py`** (11 Dec 2026): it copies the night's working files, fingerprints every arm's
+candidate, runs the blindness and judging-rules checks, refuses a seal with no replay log, numbers the folder and writes
+SEAL.json; commit and push straight after. (`seal_predictions.py` stays for hold-out and live runs.)
+
+**A fresh grader grades (TSK, 11 Dec 2026: "do what needs to be done").** The session that ran the hunt has argued for
+its claims all night, so it does not match them to the judged bugs itself. One fresh Opus agent (model passed
+explicitly) gets ONLY: the sealed lists of every arm, each listed claim's text and test name, the contest's judged
+High/Medium findings (title, root cause, affected code, finder count) and the payout formula. It returns, per judged
+bug, the claim ids that share its root cause (full or partial, with one line of reason), and per listed claim: matched
+(which bug) or false alarm. The orchestrator writes the grade file from that answer unchanged and may add notes, never
+change a match; a disagreement goes in `grader_disputes` for TSK. Also report **precision counting each root cause
+once** (`precision_by_root_cause`): claims that share one root cause count once, matched or not, so two write-ups of
+one false alarm count as one false alarm. It is reported beside the existing precision; the adoption condition in
+rule_candidate.py is unchanged.
 
 **6a. Where each bug was lost (every graded run, from 10 Dec 2026).** Write `<run>/grade/misses.json`: one row per
 judged High/Medium in the hunted scope with the FIRST step that lost it (`stone_unturned`, `examined_not_suspected`,

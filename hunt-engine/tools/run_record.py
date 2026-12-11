@@ -89,6 +89,8 @@ def problems(r):
         elif r["dates"][k] is not None and not DATE_RX.match(str(r["dates"][k])):     # audit 10 Dec 2026: any text passed
             out.append(f"dates.{k} is not a date: {r['dates'][k]!r} (YYYY-MM-DD or an ISO time)")
     if r["grade_state"] == "graded" and not r["dates"].get("graded"): out.append("graded without dates.graded")
+    if str(r["dates"].get("hunt_start") or "") >= "2026-12-12" and r.get("kind") != "live" and not isinstance(r.get("tokens_by_step"), dict):
+        out.append("tokens_by_step missing (AUTOPILOT step 6, cost per step)")
     # TSK, 11 Dec 2026: from that night every arm carries the fingerprint of the candidate files it ran
     if str(r["dates"].get("hunt_start") or "") >= "2026-12-11":
         arms = list(r.get("candidate_info") or []) + ([r["candidate_arm"]] if isinstance(r.get("candidate_arm"), dict) else [])
