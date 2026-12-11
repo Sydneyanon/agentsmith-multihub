@@ -126,7 +126,7 @@ async function healthChip(api: Api): Promise<HTMLElement> {
 
 export function boot(root: HTMLElement): void {
   let unlockNote: string | undefined;
-  const api = createApi({ getToken, onUnauthorized: () => { clearToken(); unlockNote = "The access token was rejected. Enter it again."; draw(); } });
+  const api = createApi({ getToken, onUnauthorized: () => { clearToken(); unlockNote = "The access token was rejected. Enter it again."; draw(); }, onRetry: wakingNotice });
   const ctx: Ctx = { api, go: (hash) => { if (location.hash === hash) draw(); else location.hash = hash; } };
   function draw(): void {
     clear(root);
@@ -147,3 +147,19 @@ export function boot(root: HTMLElement): void {
 
 const mountPoint = typeof document !== "undefined" ? document.getElementById("app") : null;
 if (mountPoint) boot(mountPoint);
+
+/** A small fixed notice while reads are being retried (the database wakes from a pause in up to ~25 s). */
+let wakingRetries = 0;
+function wakingNotice(attempt: number): void {
+  wakingRetries = Math.max(0, wakingRetries + (attempt === 0 ? -1 : attempt === 1 ? 1 : 0));
+  let el = document.getElementById("waking-notice");
+  if (wakingRetries === 0) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "waking-notice";
+    el.setAttribute("role", "status");
+    el.style.cssText = "position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:#3a2f0b;color:#ffe9a8;font-size:14px;z-index:1000;max-width:calc(100vw - 32px)";
+    document.body.append(el);
+  }
+  el.textContent = "The backend is waking up. Retrying for up to 30 seconds…";
+}
