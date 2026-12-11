@@ -2,10 +2,10 @@
  "schema": "agentsmith-release/1",
  "note": "The ONE release baseline. Every production machine must run `candidate.image` once approved; scripts/release-check.ts compares production with this file and exits non-zero on any drift. Update this file in the same commit as a new release candidate; set `approved` only when the owner approves it.",
  "candidate": {
-  "commit": "c3bf0ffd9be9d94a081f053ce6553e43e165552c",
-  "image": "registry.fly.io/agentsmith-hub@sha256:5781b48ec672554a21f31112cc8f0ff3e02b5e93b4db57bbb7c514119684b784",
+  "commit": "76706c9ea786fb189dadd423721f13ca113d8971",
+  "image": "registry.fly.io/agentsmith-hub@sha256:76c7b0dd40c8230cba71181c64cbac8aaa639c9d24328be2e27ede0436ca25b1",
   "smoke": "42/42",
-  "built_on": "2026-12-10",
+  "built_on": "2026-12-11",
   "analyzer": "structural-solidity/2 (specialists 1 + storage-reference writes, execution validators 1)",
   "migrations": [
    "0001",
@@ -37,18 +37,18 @@
   ]
  },
  "approved": {
-  "commit": "c3bf0ff",
-  "image": "registry.fly.io/agentsmith-hub@sha256:5781b48ec672554a21f31112cc8f0ff3e02b5e93b4db57bbb7c514119684b784",
-  "approved_on": "2026-12-10",
-  "served_assets_sha256": "ce0923f3df10df56c6527e76ed17a39dfbbde85033fe4dffaf6889b07848e4f4",
-  "scope": "TSK's \"Deploy\" of 10 Dec 2026 in the deploying session to \"Deploy 81d506e (Cantina collector every 6 h, Copy buttons, migration 0059)?\": claude/hub-release-2 fast-forwarded onto main dbeb0f3. 81d506e stopped at the image smoke (39/41: hub-image-smoke.sh still expected Cantina blocked); nothing was pushed or deployed. The hunt session's c3bf0ff changed only scripts/hub-image-smoke.sh (Cantina ships enabled; a new check requires a real Cantina outcome, never a skip), and everything was rerun on it. Contents: Cantina collector over robots.txt, sitemap and /bounties/<uuid> pages 2 s apart, never /api/; Submissions Copy buttons; migration 0059 enables cantina (permitted, min_interval_seconds 21600). Migration: read-only pre-flight found exactly 0001-0007, 0011-0017, 0034, 0036, 0049, 0051-0058 and cantina enabled=false/blocked_robots/3600; one-off --rm machine printed Applied 0059_cantina_source.sql only, MIGRATE_EXIT 0. 0008, 0035 and 0050 excluded. Checks on c3bf0ff: npm ci, typecheck 0, unit 3146 passed / 0 failed / 98 skipped (263 files), integration 781 passed / 0 failed / 13 skipped (92 files), build 0, image smoke 42/42, push PASS. fly deploy --image; bounty-collector-3, autopilot and bounty-enrich updated (enrich cmd unchanged). scripts/post-deploy-check.sh c3bf0ff: served_commit c3bf0ffd9be9, 63 assets, mismatches 0. Autopilot switch, worker and tokens untouched."
+  "commit": "76706c9",
+  "image": "registry.fly.io/agentsmith-hub@sha256:76c7b0dd40c8230cba71181c64cbac8aaa639c9d24328be2e27ede0436ca25b1",
+  "approved_on": "2026-12-11",
+  "served_assets_sha256": "fdb9095af429e30b2f054d5b75e1f8145ee0446195dd8bbf57fa9382b1389e5b",
+  "scope": "TSK's \"Deploy\" of 11 Dec 2026 in the deploying session to \"Deploy 76706c9 (pages retry while the database wakes up)?\": claude/hub-release-3 fast-forwarded onto main 98e2334 (web client only: GET reads with no response or a 5xx are retried at 3, 6, 12, 12 s with a 'backend is waking up' notice; writes, 4xx and settled 503s never retried). No API, schema or migration change. Checks: npm ci, typecheck 0, unit 3149 passed / 0 failed / 98 skipped (263 files), integration 781 passed / 0 failed / 13 skipped (92 files), build 0, image smoke 42/42, push PASS. fly deploy --image; bounty-collector-3, autopilot and bounty-enrich updated (enrich cmd unchanged). scripts/post-deploy-check.sh 76706c9: served_commit 76706c9ea786, 63 assets, mismatches 0. Autopilot switch, worker and tokens untouched."
  },
  "previous": {
   "api": {
-   "commit": "d564353106fdefd8b129677e7c926f1778fd5bcf",
-   "image": "registry.fly.io/agentsmith-hub@sha256:0c41fdfed98073490bfebe68453eb6cda379db367ad811d233b5cb846884ef63",
-   "served_assets_sha256": "1853ee46f3cb2f42eae6ee4c22832841ebadfc3eec902793a76706917814b3be",
-   "note": "scripts/post-deploy-check.sh d564353 (2026-12-10): 63 assets, mismatches 0. Replaced by c3bf0ff."
+   "commit": "c3bf0ffd9be9d94a081f053ce6553e43e165552c",
+   "image": "registry.fly.io/agentsmith-hub@sha256:5781b48ec672554a21f31112cc8f0ff3e02b5e93b4db57bbb7c514119684b784",
+   "served_assets_sha256": "ce0923f3df10df56c6527e76ed17a39dfbbde85033fe4dffaf6889b07848e4f4",
+   "note": "scripts/post-deploy-check.sh c3bf0ff (2026-12-10): 63 assets, mismatches 0. Replaced by 76706c9."
   },
   "collector": {
    "commit": "d6d7269b5ce8d7faa49646ef1bb6c9534b4e3f78",
