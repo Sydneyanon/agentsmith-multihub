@@ -108,7 +108,7 @@ def steer(ledger, rules, queue):
     reg = (rules or {}).get("candidate")
     if reg: cands.append((reg["id"], targets_of(reg["id"], reg), "being tested"))
     for e in (queue or {}).get("queue", []):
-        cands.append((e["id"], targets_of(e["id"], C.load_json(C.ROOT / e.get("proposal", ""), {})), "waiting"))
+        cands.append((e["id"], targets_of(e["id"], (C.load_json(C.ROOT / e["proposal"], {}) if str(e.get("proposal", "")).endswith(".json") else {})), "waiting"))
     aimed = [(c, st) for c, t, st in cands if top in t]
     s = {"top_loss": top, "plain": PLAIN.get(top), "basis": ledger.get("top_loss_basis"), "aimed_at_it": [{"id": c, "state": st} for c, st in aimed],
          "register_order": [c for c, t, st in cands if st == "waiting" and top in t] + [c for c, t, st in cands if st == "waiting" and top not in t]}

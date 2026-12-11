@@ -54,7 +54,7 @@ def rule_queue(root=None):
     if cand: out.append({"id": cand["id"], "label": label(cand["id"]), "status": "testing", "position": None})
     q = (C.load_json(root / "rule-proposals/QUEUE.json", {}) or {}).get("queue") or []
     for i, e in enumerate(q, 1):
-        p = C.load_json(C.ROOT / e.get("proposal", ""), {}) or {}
+        p = (C.load_json(C.ROOT / e["proposal"], {}) if str(e.get("proposal", "")).endswith(".json") else {}) or {}
         owner = NEEDS_OWNER in str(p.get("adoption", ""))
         out.append({"id": e["id"], "label": label(e["id"]), "status": "needs_owner" if owner else "waiting", "position": i})
     return out[:20]

@@ -1,0 +1,160 @@
+[
+ {
+  "item_id": "clean",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "bal",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Fixture.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "CLAIM"
+ },
+ {
+  "item_id": "dup-test",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:40",
+  "test_file": "test/triage/Fixture.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "MERGED"
+ },
+ {
+  "item_id": "dup-claim",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.deposit"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:13",
+  "test_file": "test/triage/Fixture.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "MERGED"
+ },
+ {
+  "item_id": "priv",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.setFee",
+   "Vault.withdraw"
+  ],
+  "field": null,
+  "test_file": "test/triage/Fixture.t.sol",
+  "test_name": "test_fee",
+  "control_test_name": "test_fee_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "PRIVILEGED"
+ },
+ {
+  "item_id": "badctl",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "bal",
+  "test_file": "test/triage/Fixture.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_badctl_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NOT_DEMONSTRATED"
+ },
+ {
+  "item_id": "wrongfn",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdraw"
+  ],
+  "field": "lastPrice",
+  "test_file": "test/triage/Fixture.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NOT_DEMONSTRATED"
+ },
+ {
+  "item_id": "dust",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdraw"
+  ],
+  "field": null,
+  "test_file": "test/triage/Fixture.t.sol",
+  "test_name": "test_dust",
+  "control_test_name": "test_dust_control",
+  "defaults_test_name": "test_dust_defaults",
+  "expect": "CONFIG_ONLY"
+ },
+ {
+  "item_id": "nodefaults",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "bal",
+  "test_file": "test/triage/Fixture.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain",
+  "expect": "CONFIG_ONLY"
+ },
+ {
+  "item_id": "poke",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "bal",
+  "test_file": "test/triage/Poke.t.sol",
+  "test_name": "test_poke",
+  "control_test_name": "test_poke_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NOT_REACHABLE"
+ },
+ {
+  "item_id": "sub",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "bal",
+  "test_file": "test/triage/Sub.t.sol",
+  "test_name": "test_sub",
+  "control_test_name": "test_sub_control",
+  "defaults_test_name": "test_sub",
+  "expect": "NOT_REACHABLE"
+ },
+ {
+  "item_id": "missing",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "test_file": "test/triage/Fixture.t.sol",
+  "test_name": "test_drain",
+  "expect": "NONCOMPLIANT"
+ },
+ {
+  "item_id": "excl",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "skim",
+  "faulty_line": "src/Vault.sol:25",
+  "test_file": "test/triage/Fixture.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "EXCLUDED"
+ }
+]
