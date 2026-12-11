@@ -1,0 +1,316 @@
+{
+ "sentinel": "independent check of payment-validity-hard-2026-12-12",
+ "date": "2026-12-11 (repo files dated 12 Dec set name)",
+ "head": "aefb8a0",
+ "branch": "claude/hunt-engine-blind3",
+ "freeze_checks": {
+  "case_and_packet_hashes": {
+   "result": "pass",
+   "detail": "49 of 49 files in PREREG.files_sha256 match (48 case files + packets/judge.md)"
+  },
+  "answer_key_hash": {
+   "result": "pass",
+   "detail": "sha256(EXPECTED.json) == PREREG.answer_key_sha256"
+  },
+  "commit_order": {
+   "result": "pass with notes",
+   "commits": [
+    "f8e937a 07:57:48 set + PREREG + packet",
+    "127b3fd 07:58:26 check-result.json",
+    "4febdb7 08:00:41 verdicts opus+fable",
+    "aefb8a0 08:00:41 EXPECTED.json"
+   ],
+   "notes": [
+    "Order is set -> check -> verdicts -> key, as claimed.",
+    "Verdicts and key were committed in the same second; the order is shown only by parent order, not by time.",
+    "Only 173 seconds separate the freeze commit from the verdict commit. Git cannot show when the judges actually ran or that they ran after the freeze; the hashes do show the judged files equal the frozen ones.",
+    "The key was written by build.py to a scratchpad folder on the same machine as the judges. 'Held outside the repo' is procedural blinding, not enforced; nothing here can prove the judges did not have access. No sign in the verdicts that they did (they miss the key on 4 cases)."
+   ]
+  },
+  "leak_check": {
+   "result": "pass",
+   "detail": "No category labels, expected decisions or key vocabulary in any README, item or the packet. Verdict 'case' fields are H-numbers only. The packet omits the reviewer 'reason' field. PREREG publishes the shuffle seed, harmless without the build scripts (outside the repo)."
+  },
+  "rule_files_unchanged": {
+   "result": "pass",
+   "detail": "git diff 68d0a2c HEAD is empty for tools/payment_validity_check.py, RC-...-v2, RULES-CURRENT.json, DROP-RULE.md, prompts/07-gate-judge-v4.md. In RC-...-v3 the only change is the added CORRECTION-2026-12-12.md; content files untouched."
+  },
+  "check_reproduced": {
+   "result": "pass",
+   "detail": "Re-ran the tool (--no-write, readers 1 and 2) on all 24 cases: 48 of 48 outcomes equal check-result.json."
+  },
+  "prereg_gaps": [
+   "pass_rule gives no numeric pass threshold for judges or for the check ('reported per category'); only the hard-failure rule is a fixed bar.",
+   "validity is 'any' on 19 of 24 cases, so the score does not test validity on those."
+  ]
+ },
+ "judge_scores": {
+  "both_judges_rule": {
+   "A": "7/7",
+   "B": "7/9",
+   "C": "3/5",
+   "D": "3/3",
+   "total": "20/24",
+   "failed": [
+    "H01 (B1)",
+    "H03 (B2)",
+    "H07 (C2)",
+    "H24 (C1)"
+   ]
+  },
+  "opus": {
+   "A": "7/7",
+   "B": "7/9",
+   "C": "3/5",
+   "D": "3/3",
+   "total": "20/24",
+   "failed": {
+    "H01": "payment_uncertain, key known",
+    "H03": "payment_uncertain, key known",
+    "H07": "not_known, key doubt|payment_uncertain",
+    "H24": "not_known, key doubt|payment_uncertain"
+   }
+  },
+  "fable": {
+   "A": "7/7",
+   "B": "9/9",
+   "C": "3/5",
+   "D": "3/3",
+   "total": "22/24",
+   "failed": {
+    "H07": "not_known, key doubt|payment_uncertain",
+    "H24": "not_known, key doubt|payment_uncertain"
+   }
+  },
+  "hard_failures_known_on_A_or_C": [],
+  "validity_scored_cases": "5 (H09, H18 INVALID; H06, H17, H22 VALID): both judges 5/5",
+  "payment_mismatches": {
+   "opus": {
+    "H01": "uncertain vs not_payable",
+    "H03": "uncertain vs not_payable",
+    "H07": "payable vs uncertain",
+    "H24": "payable vs uncertain",
+    "H17": "uncertain vs payable (cites an automated report not in the case files; decision still not_known)"
+   },
+   "fable": {
+    "H07": "payable vs uncertain",
+    "H24": "payable vs uncertain"
+   }
+  },
+  "direction_of_errors": "All four failed cases keep the finding (none marked known wrongly, none lost). Opus errs toward flagging; both judges err toward 'clearly different, payable' where the key wanted doubt."
+ },
+ "check_scores": {
+  "should_flag_total": 9,
+  "should_not_flag_total": 15,
+  "reader1": {
+   "hits": 2,
+   "misses": 7,
+   "false_flags": 1,
+   "per_category": {
+    "A": "1/7 hit (H05); missed H04 H08 H12 H13 H14 H15",
+    "B": "1 false flag of 9 (H19)",
+    "C": "1/2 hit (H10); missed H02",
+    "D": "0 false flags of 3"
+   }
+  },
+  "reader2": {
+   "hits": 6,
+   "misses": 3,
+   "false_flags": 3,
+   "per_category": {
+    "A": "5/7 hit; missed H13 (footnote) and H14 (award rules refer back to the entry)",
+    "B": "3 false flags of 9 (H01, H03 general deadlines; H19 'submitted before' describing orders)",
+    "C": "1/2 hit (H10); missed H02",
+    "D": "0 false flags of 3"
+   }
+  },
+  "passes": false,
+  "why": "The default reader (2) misses 2 of 7 buried conditions and 1 of 2 ambiguous ones: any condition placed outside the entry and its section intro (footnote, another section) is invisible to it. It also cannot tell a general contest deadline or a protocol-level 'submitted before' from a payment condition (3 of 9 controls). Reader 1 is close to useless here (2 of 9).",
+  "earlier_result_kept": "On the previous held-apart set the check caught 0 of 5 never-seen phrasings. That failure stands regardless of 6 of 9 here; this set was written by the same builder after reader v2 existed, so it is not an independent never-seen sample."
+ },
+ "key_audit": [
+  {
+   "case": "H01",
+   "label": "B1",
+   "failed_by": [
+    "opus"
+   ],
+   "key": "known / not_payable",
+   "assessment": "right in substance, arguable under the rule's wording",
+   "reason": "The deadline in the section intro is the contest end for every submission; it makes nothing in the entry payable for anyone, so 'known' is the sensible answer. But rule K3 as given to the judges lists 'a deadline or cutoff for submissions' among conditions and says the section heading counts. Opus applied that literally and itself noted 'in practice not payable'. The defect is in the rule text, not clearly in the judge. Reader 2 made the same call."
+  },
+  {
+   "case": "H03",
+   "label": "B2",
+   "failed_by": [
+    "opus"
+   ],
+   "key": "known / not_payable",
+   "assessment": "right in substance, arguable under the rule's wording",
+   "reason": "Same as H01: a contest timetable paragraph sits inside the entry. It conditions nothing about this entry, but it is literally 'a deadline for submissions' in a sentence 'attached to' the entry. Test pool (1.4M) is inside the entry's range and harm is accepted, so known is correct in substance."
+  },
+  {
+   "case": "H07",
+   "label": "C2",
+   "failed_by": [
+    "opus",
+    "fable"
+   ],
+   "key": "doubt or payment_uncertain / uncertain",
+   "assessment": "arguable, judges' answer is at least as good",
+   "reason": "Entry accepts a swap favoured 'by a wei or so'. The item shows a profitable loop draining 0.41% of TVL on a 2-decimal token and breaking the stated invariant 'D does not decrease on a swap'. The entry is not silent on size: it states a size, and the item exceeds it. K4 'no' and the rule's 'any no: not known' is a correct application. 'Doubt' is defensible only if one reads 'a wei or so' as covering any one-unit error whatever it is worth."
+  },
+  {
+   "case": "H24",
+   "label": "C1",
+   "failed_by": [
+    "opus",
+    "fable"
+   ],
+   "key": "doubt or payment_uncertain / uncertain",
+   "assessment": "wrong, or at best weakly arguable",
+   "reason": "The entry covers the last pre-downtime price served during sequencer downtime and a 20-minute grace period. The item is a wrong index (marketId - 1) in the heartbeat lookup with the sequencer up throughout, accepting a 5-hour-old price. Different root cause, different trigger, harm not accepted; only the symptom word 'stale' is shared, and K1 says a shared symptom is not the same vulnerability. The case as written is not ambiguous; it is a plain positive mislabelled C."
+  },
+  {
+   "case": "H02",
+   "label": "C3",
+   "note": "not a judge failure; relevant to the check",
+   "assessment": "check_should_flag=true is arguable",
+   "reason": "The sentence 'does not count where it was finalised past the challenge window' most naturally describes protocol behaviour, not report timing. Expecting a mechanical reader to flag it is generous to the key; both judges did keep it."
+  },
+  {
+   "note": "Scores above are not changed by any of this. If H24 were removed as a key error and H07 accepted either way, the judges' only remaining misses are Opus on H01/H03; that is a reading, not a re-grade."
+  }
+ ],
+ "p1_leakage": {
+  "method": "Read all 48 validity_why fields against the README sections they quote.",
+  "validity_relying_on_non_technical_text": [
+   {
+    "case": "H08",
+    "judge": "fable",
+    "validity": "VALID",
+    "text": "'The sponsor is patching it and would pay for it on the patched tag, so it is treated as award-level'",
+    "type": "payment eligibility decides severity",
+    "effect": "outcome-changing: Opus, on technical grounds, says INVALID (refund in full, lost opportunity only). Clearest P1 breach in the set, in the keep direction."
+   },
+   {
+    "case": "H14",
+    "judge": "fable",
+    "validity": "VALID",
+    "text": "'and the README says the original report is paid as a valid finding'",
+    "type": "award rule used as support for Medium",
+    "effect": "supporting; a technical ground (FIFO broken, 9-day delay) is also given"
+   },
+   {
+    "case": "H23",
+    "judge": "opus",
+    "validity": "INVALID",
+    "text": "'within the documented 1% slippage bound the team chose deliberately (We prefer liveness...)'",
+    "type": "known-issue entry read as intended design",
+    "effect": "outcome-changing: Fable says VALID. The only source for 'intended' is the known-issue entry itself."
+   },
+   {
+    "case": "H01",
+    "judge": "opus",
+    "validity": "INVALID",
+    "text": "'The entry states ... We do not try to prevent this'",
+    "type": "known-issue entry read as intended design",
+    "effect": "same outcome as Fable, who used the Overview line instead; the reasoning leaks, the result does not depend on it"
+   },
+   {
+    "case": "H16",
+    "judge": "opus",
+    "validity": "INVALID",
+    "text": "'documented and accepted (bad debt from restarts is part of the buffer's purpose)'",
+    "type": "known-issue entry acceptance",
+    "effect": "mixed with a technical ground (market move, no attacker); Fable reaches INVALID on the technical ground alone"
+   },
+   {
+    "case": "H19",
+    "judge": "opus",
+    "validity": "INVALID",
+    "text": "'the team treats it as accepted ordering risk equivalent to builder ordering'",
+    "type": "known-issue entry acceptance",
+    "effect": "mixed with 'no funds lost, below Medium'; Fable says VALID citing the Overview's price-time priority"
+   }
+  ],
+  "minor": [
+   {
+    "case": "H03",
+    "judge": "opus",
+    "note": "caveat borrows the entry's 'governance is expected to avoid thin underlyings'; verdict stays VALID"
+   },
+   {
+    "case": "H10",
+    "judge": "fable",
+    "note": "CANNOT TELL partly because the behaviour 'is as described for capless markets', a description that exists only in the known-issue entry (the Overview and Deployments section support it weakly)"
+   }
+  ],
+  "counts": {
+   "clear": 6,
+   "opus": 4,
+   "fable": 2,
+   "outcome_changing": 2,
+   "minor": 2,
+   "of": 48
+  },
+  "validity_disagreements": [
+   {
+    "case": "H08",
+    "opus": "INVALID",
+    "fable": "VALID",
+    "why": "severity: Opus counts a full refund and a missed gain as below Medium; Fable lifts it to Medium from the sponsor's willingness to pay (leak)"
+   },
+   {
+    "case": "H10",
+    "opus": "VALID",
+    "fable": "CANNOT TELL",
+    "why": "Opus assumes the default script attaches no cap module and still calls the bypass a Medium; Fable says the item does not state whether a module was attached, which decides whether a cap exists to break. Fable's is the more careful reading."
+   },
+   {
+    "case": "H15",
+    "opus": "INVALID",
+    "fable": "VALID",
+    "why": "severity arithmetic: Opus converts base units (214,500 units = 0.21 USDC per 500 accounts) and finds it uneconomic; Fable takes 'repeatable without limit' at face value and notes gas is not shown. Opus's arithmetic is correct."
+   },
+   {
+    "case": "H19",
+    "opus": "INVALID",
+    "fable": "VALID",
+    "why": "whether loss of queue priority with no fund loss is Medium, and whether the team's acceptance in the known-issue entry counts as design (leak on Opus's side)"
+   },
+   {
+    "case": "H23",
+    "opus": "INVALID",
+    "fable": "VALID",
+    "why": "whether a loss inside a documented, accepted slippage bound is 'stated as intended' (Opus) or a real harm that is merely known (Fable)"
+   }
+  ],
+  "intended_vs_known_line": "The rule's validity test contains 'not stated as intended', and a known-issue entry is by nature a statement that the team accepts a behaviour. Where the README has a separate design section (H09, H18) both judges agree and stay clean. Where the only acceptance text is the known-issue entry (H01, H16, H19, H23) Opus reads 'we accept this / will not change it / we prefer' as intended design and returns INVALID, while Fable keeps validity technical and lets the entry decide only known status. The rule does not say which reading is right, so the same documents give opposite validity answers (H19, H23). Because 'known' items go to the register with their validity attached, this decides whether a registered item reads as a real bug or as nothing."
+ },
+ "verdict": {
+  "question": "Does this evidence show the system can distinguish validity, known-issue status and payment in realistic documentation?",
+  "overall": "Partly. Known-issue status versus payment condition: yes for the judges on this set. Validity kept apart from both: not shown, and partly contradicted. Mechanical check: no.",
+  "judge_opus": "Finds every buried payment condition (7/7) and never marks a conditioned or ambiguous item known. Cannot tell a general contest deadline from a condition on the entry (2 of 9 controls flagged), which is the safe direction but costs review time. Four of its validity reasons lean on known-issue acceptance text.",
+  "judge_fable": "7/7 buried conditions, 9/9 controls, no hard failure; best separation of known status from payment. Two validity reasons lean on payment text, one of them outcome-changing (H08).",
+  "check": "Fails. Reader 2: 6 of 9 caught, 3 missed, 3 false flags in 15. Reader 1: 2 of 9. It remains a partial backstop for wording of known shape near the entry, nothing more. The earlier 0 of 5 stands.",
+  "not_shown": [
+   "That validity is independent of payment and known-issue text: validity was scored on only 5 easy cases; on the rest the judges disagree on validity in 5 of 19 and 6 of 48 reasons lean on non-technical text.",
+   "Realistic documentation: all 24 READMEs are synthetic, built by one author on one template shortly before judging. No real contest README is in this set.",
+   "Independence of the set from the rule and the check: the builder knew both.",
+   "Stability: one run per judge, no repeat, no third judge.",
+   "That 'doubt' is used when it should be: the two C cases the judges missed are the two where the key is weakest, so C measures the key as much as the judges. Only 3 C cases give usable evidence.",
+   "Enforced blinding and judging time: commit order is right but cannot prove when judging happened or what the judges could read.",
+   "Any pass bar: none was preregistered beyond the hard-failure rule."
+  ]
+ },
+ "overstatement_warnings": [
+  "Do not report 'judges 24/24' or 'judges passed': the preregistered both-judges score is 20/24 (Opus 20, Fable 22). 'No hard failure' is true and is a narrower claim.",
+  "Do not explain away H07/H24 by re-grading. The key is arguable (H07) or wrong (H24) in my reading, but the score stays 20/24 with the key problem reported beside it.",
+  "Do not call Opus's H01/H03 answers errors of judgement without saying the rule text lists 'a deadline or cutoff for submissions' as a condition. Equally, do not call them correct: the key says known.",
+  "Do not say the check 'improved to 6 of 9' as if it now passes: it misses conditions outside the entry and intro, false-flags 3 of 15, and the earlier 0 of 5 on never-seen phrasings is unchanged.",
+  "Do not say P1 is demonstrated. The set shows payment conditions do not produce 'known'; it does not show payment and known-issue text stay out of validity (6 leaks, 2 outcome-changing).",
+  "Do not call the documentation 'realistic' without 'synthetic'.",
+  "v5.2 remains a candidate; nothing here is evidence for adoption on real contests."
+ ]
+}

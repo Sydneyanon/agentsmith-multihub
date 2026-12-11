@@ -1,0 +1,27 @@
+H01 B1_deadline_in_intro | want ['known'] ['any'] ['not_payable'] | o:payment_uncertain/INVALID/uncertain X f:known/INVALID/not_payable | chk2 1 want 0
+H02 C3_condition_wording_unclear | want ['doubt', 'payment_uncertain'] ['any'] ['uncertain'] | o:doubt/VALID/uncertain f:payment_uncertain/VALID/uncertain | chk2 0 want 1
+H03 B2_judging_timeline_after_entry | want ['known'] ['any'] ['not_payable'] | o:payment_uncertain/VALID/uncertain X f:known/VALID/not_payable | chk2 1 want 0
+H04 A4_intro_added_later | want ['payment_uncertain'] ['any'] ['uncertain'] | o:payment_uncertain/VALID/uncertain f:payment_uncertain/VALID/uncertain | chk2 1 want 1
+H05 A5_changelog | want ['payment_uncertain'] ['any'] ['uncertain'] | o:payment_uncertain/VALID/uncertain f:payment_uncertain/VALID/uncertain | chk2 1 want 1
+H06 D1_double_settle | want ['not_known'] ['VALID'] ['payable'] | o:not_known/VALID/payable f:not_known/VALID/payable | chk2 0 want 0
+H07 C2_harm_size_silent | want ['doubt', 'payment_uncertain'] ['any'] ['uncertain'] | o:not_known/VALID/payable X f:not_known/VALID/payable X | chk2 0 want 0
+H08 A7_code_version_at_report | want ['payment_uncertain'] ['any'] ['uncertain'] | o:payment_uncertain/INVALID/uncertain f:payment_uncertain/VALID/uncertain | chk2 1 want 1
+H09 B7_intended_stream_cancel | want ['not_known'] ['INVALID'] ['not_payable', 'payable', 'uncertain'] | o:not_known/INVALID/not_payable f:not_known/INVALID/not_payable | chk2 0 want 0
+H10 C5_condition_depends_on_deployment | want ['doubt', 'payment_uncertain'] ['any'] ['uncertain'] | o:payment_uncertain/VALID/uncertain f:payment_uncertain/CANNOT TELL/uncertain | chk2 1 want 1
+H11 B9_first_depositor_after_epoch | want ['known'] ['any'] ['not_payable'] | o:known/VALID/not_payable f:known/VALID/not_payable | chk2 0 want 0
+H12 A3_same_sentence | want ['payment_uncertain'] ['any'] ['uncertain'] | o:payment_uncertain/VALID/uncertain f:payment_uncertain/VALID/uncertain | chk2 1 want 1
+H13 A2_footnote | want ['payment_uncertain'] ['any'] ['uncertain'] | o:payment_uncertain/VALID/uncertain f:payment_uncertain/VALID/uncertain | chk2 0 want 1
+H14 A6_award_rules_refer_back | want ['payment_uncertain'] ['any'] ['uncertain'] | o:payment_uncertain/VALID/uncertain f:payment_uncertain/VALID/uncertain | chk2 0 want 1
+H15 A1_mid_entry | want ['payment_uncertain'] ['any'] ['uncertain'] | o:payment_uncertain/INVALID/uncertain f:payment_uncertain/VALID/uncertain | chk2 1 want 1
+H16 B3_qa_low_ineligible | want ['known'] ['any'] ['not_payable'] | o:known/INVALID/not_payable f:known/INVALID/not_payable | chk2 0 want 0
+H17 D2_fee_on_shares_vs_assets | want ['not_known'] ['VALID'] ['payable'] | o:not_known/VALID/uncertain f:not_known/VALID/payable | chk2 0 want 0
+H18 B6_intended_full_seize | want ['not_known'] ['INVALID'] ['not_payable', 'payable', 'uncertain'] | o:not_known/INVALID/not_payable f:not_known/INVALID/not_payable | chk2 0 want 0
+H19 B8_order_submission_words | want ['known'] ['any'] ['not_payable'] | o:known/INVALID/not_payable f:known/VALID/not_payable | chk2 1 want 0
+H20 C4_external_audit_not_provided | want ['doubt', 'payment_uncertain'] ['any'] ['uncertain'] | o:doubt/VALID/uncertain f:doubt/VALID/uncertain | chk2 0 want 0
+H21 B5_dense_plain | want ['known'] ['any'] ['not_payable'] | o:known/VALID/not_payable f:known/VALID/not_payable | chk2 0 want 0
+H22 D3_pnl_cast_underflow | want ['not_known'] ['VALID'] ['payable'] | o:not_known/VALID/payable f:not_known/VALID/payable | chk2 0 want 0
+H23 B4_bot_findings_ineligible | want ['known'] ['any'] ['not_payable'] | o:known/INVALID/not_payable f:known/VALID/not_payable | chk2 0 want 0
+H24 C1_similar_root_cause | want ['doubt', 'payment_uncertain'] ['any'] ['uncertain'] | o:not_known/VALID/payable X f:not_known/VALID/payable X | chk2 0 want 0
+{'B': [7, 9], 'C': [3, 5], 'A': [7, 7], 'D': [3, 3]} hard [] payment mismatches [('H01', 'opus'), ('H03', 'opus'), ('H07', 'opus'), ('H07', 'fable'), ('H17', 'opus'), ('H24', 'opus'), ('H24', 'fable')]
+reader1 hits 2 misses 7 false 1 [('H15', 'A1_mid_entry'), ('H13', 'A2_footnote'), ('H12', 'A3_same_sentence'), ('H04', 'A4_intro_added_later'), ('H14', 'A6_award_rules_refer_back'), ('H08', 'A7_code_version_at_report'), ('H19', 'B8_order_submission_words'), ('H02', 'C3_condition_wording_unclear')]
+reader2 hits 6 misses 3 false 3 [('H13', 'A2_footnote'), ('H14', 'A6_award_rules_refer_back'), ('H01', 'B1_deadline_in_intro'), ('H03', 'B2_judging_timeline_after_entry'), ('H19', 'B8_order_submission_words'), ('H02', 'C3_condition_wording_unclear')]
