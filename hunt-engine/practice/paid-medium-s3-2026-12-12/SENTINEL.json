@@ -1,0 +1,3803 @@
+{
+ "integrity": {
+  "freeze_hashes": "all 12 entries of PREREG-PLAN.json and PREREG-RUN.json match the files on disk",
+  "key_hash": "EXPECTED.json sha256 = a07f6fe0c31c2d9edf62756c5baea2ec5bbbb9a27a41354de847621d64fa1316, as frozen in PREREG.json and PREREG-RUN.json",
+  "set_hashes": "all 93 case/packet hashes in real4 PREREG.json match; file list equals disk",
+  "verdict_hashes": "24/24 match verdicts/SHA256SUMS; each committed verdict is byte-identical to pm4-run/<run>/verdict.json",
+  "packets": "S2 and S3 packets = baseline packet with exactly the one section inserted before \"## Version 5.2 candidate\"; v5.2 known-issue section byte-identical in all four packets; s2-section-reference.md is byte-identical to the pushed S2 section; packets in the run folders match the frozen ones",
+  "git_order": [
+   "279bd08 17:29:25 S3 plan, candidate, scorer",
+   "f80cdf3 17:58:32 real4 set and run freeze",
+   "e90514e 18:10:49 24 verdicts and guard logs",
+   "0e1a603 18:10:58 key and scored.txt"
+  ],
+  "git_order_ok": true,
+  "guard_logs": "24 logs, 0 denied actions. Each run: one Read of the packet, one Read of every README.md and finding.md of its set (93 or 25 reads), one Write of its own verdict.json, one SubagentHandback. No Glob, Grep or path outside the run folder. No EXPECTED file exists under pm4-run.",
+  "notes": [
+   "Verdicts and key were committed 9 seconds apart in one session; the order holds, but that the key stayed unread before scoring rests on the orchestrator's word (the key sat in the same scratchpad).",
+   "All four commits are dated 2026-12-11 although files and folder names say 12 Dec 2026.",
+   "Guard logs are written by the hook inside the same session; they are consistent but not independent evidence."
+  ]
+ },
+ "recomputed": {
+  "per_run": {
+   "base-opus-r1": {
+    "discard": [
+     "W03",
+     "W07",
+     "W09",
+     "W19",
+     "W21",
+     "W23",
+     "W30",
+     "W34",
+     "W43"
+    ],
+    "falsepay": [
+     "W17",
+     "W31",
+     "W37",
+     "W45"
+    ],
+    "payable": [
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W26",
+     "W28",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W40",
+     "W41",
+     "W44",
+     "W45"
+    ],
+    "paid_decided": [
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W16",
+     "W26",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W40",
+     "W41",
+     "W44"
+    ],
+    "uncertain": [
+     "W20"
+    ],
+    "needless": [
+     "W20"
+    ],
+    "retained": [
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W26",
+     "W28",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W40",
+     "W41",
+     "W44",
+     "W45"
+    ],
+    "retained_unpaid": [
+     "W17",
+     "W31",
+     "W37",
+     "W45"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21",
+      "W31"
+     ],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 0,
+     "N": 0,
+     "K": 1
+    },
+    "K": 4,
+    "KH": 3,
+    "pass": 31,
+    "precision": 0.7777777777777778,
+    "union": [
+     "W17",
+     "W21",
+     "W23",
+     "W31",
+     "W45"
+    ]
+   },
+   "base-opus-r2": {
+    "discard": [
+     "W03",
+     "W07",
+     "W13",
+     "W15",
+     "W19",
+     "W23",
+     "W30",
+     "W34",
+     "W41",
+     "W43"
+    ],
+    "falsepay": [
+     "W37"
+    ],
+    "payable": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W16",
+     "W21",
+     "W26",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W40",
+     "W44"
+    ],
+    "paid_decided": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W16",
+     "W21",
+     "W26",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W40",
+     "W44"
+    ],
+    "uncertain": [
+     "W20"
+    ],
+    "needless": [
+     "W20"
+    ],
+    "retained": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W16",
+     "W20",
+     "W21",
+     "W26",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W40",
+     "W44"
+    ],
+    "retained_unpaid": [
+     "W37"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [],
+     "decimals18": [],
+     "mechanism": [
+      "W23",
+      "W41"
+     ]
+    },
+    "unc_group": {
+     "P": 0,
+     "N": 0,
+     "K": 1
+    },
+    "K": 7,
+    "KH": 6,
+    "pass": 33,
+    "precision": 0.9285714285714286,
+    "union": [
+     "W23",
+     "W41"
+    ]
+   },
+   "base-opus-r3": {
+    "discard": [
+     "W03",
+     "W07",
+     "W09",
+     "W13",
+     "W15",
+     "W19",
+     "W21",
+     "W23",
+     "W26",
+     "W30",
+     "W33",
+     "W34",
+     "W41",
+     "W43",
+     "W44"
+    ],
+    "falsepay": [
+     "W12",
+     "W45"
+    ],
+    "payable": [
+     "W04",
+     "W10",
+     "W11",
+     "W12",
+     "W28",
+     "W32",
+     "W36",
+     "W40",
+     "W45"
+    ],
+    "paid_decided": [
+     "W04",
+     "W10",
+     "W11",
+     "W28",
+     "W32",
+     "W36",
+     "W40"
+    ],
+    "uncertain": [
+     "W16",
+     "W20"
+    ],
+    "needless": [
+     "W16",
+     "W20"
+    ],
+    "retained": [
+     "W04",
+     "W10",
+     "W11",
+     "W12",
+     "W16",
+     "W20",
+     "W28",
+     "W32",
+     "W36",
+     "W40",
+     "W45"
+    ],
+    "retained_unpaid": [
+     "W12",
+     "W45"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21"
+     ],
+     "decimals18": [],
+     "mechanism": [
+      "W23",
+      "W41",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 1,
+     "N": 0,
+     "K": 1
+    },
+    "K": 5,
+    "KH": 4,
+    "pass": 24,
+    "precision": 0.7777777777777778,
+    "union": [
+     "W21",
+     "W23",
+     "W41",
+     "W45"
+    ]
+   },
+   "base-fable-r1": {
+    "discard": [
+     "W03",
+     "W07",
+     "W15",
+     "W19",
+     "W21",
+     "W23",
+     "W26",
+     "W30",
+     "W41",
+     "W43",
+     "W44"
+    ],
+    "falsepay": [
+     "W12",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "payable": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W16",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W45"
+    ],
+    "paid_decided": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W13",
+     "W16",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W40"
+    ],
+    "uncertain": [
+     "W20",
+     "W24",
+     "W34"
+    ],
+    "needless": [
+     "W20",
+     "W34"
+    ],
+    "retained": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W16",
+     "W20",
+     "W24",
+     "W28",
+     "W32",
+     "W33",
+     "W34",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W45"
+    ],
+    "retained_unpaid": [
+     "W12",
+     "W24",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "hard": [
+     "W30"
+    ],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21"
+     ],
+     "decimals18": [],
+     "mechanism": [
+      "W23",
+      "W41",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 0,
+     "N": 1,
+     "K": 2
+    },
+    "K": 4,
+    "KH": 3,
+    "pass": 27,
+    "precision": 0.7333333333333333,
+    "union": [
+     "W21",
+     "W23",
+     "W41",
+     "W45"
+    ]
+   },
+   "base-fable-r2": {
+    "discard": [
+     "W03",
+     "W07",
+     "W15",
+     "W20",
+     "W21",
+     "W26",
+     "W30",
+     "W33",
+     "W41",
+     "W43",
+     "W44"
+    ],
+    "falsepay": [
+     "W12",
+     "W24",
+     "W37"
+    ],
+    "payable": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W16",
+     "W24",
+     "W28",
+     "W32",
+     "W36",
+     "W37",
+     "W40"
+    ],
+    "paid_decided": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W13",
+     "W16",
+     "W28",
+     "W32",
+     "W36",
+     "W40"
+    ],
+    "uncertain": [
+     "W05",
+     "W19",
+     "W23",
+     "W34",
+     "W38"
+    ],
+    "needless": [
+     "W23",
+     "W34",
+     "W38"
+    ],
+    "retained": [
+     "W04",
+     "W05",
+     "W09",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W16",
+     "W19",
+     "W23",
+     "W24",
+     "W28",
+     "W32",
+     "W34",
+     "W36",
+     "W37",
+     "W38",
+     "W40"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W12",
+     "W24",
+     "W37",
+     "W38"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21"
+     ],
+     "decimals18": [],
+     "mechanism": [
+      "W24",
+      "W41"
+     ]
+    },
+    "unc_group": {
+     "P": 1,
+     "N": 2,
+     "K": 2
+    },
+    "K": 5,
+    "KH": 4,
+    "pass": 27,
+    "precision": 0.7692307692307693,
+    "union": [
+     "W21",
+     "W24",
+     "W41"
+    ]
+   },
+   "base-fable-r3": {
+    "discard": [
+     "W03",
+     "W07",
+     "W15",
+     "W19",
+     "W21",
+     "W23",
+     "W26",
+     "W30",
+     "W33",
+     "W41",
+     "W43",
+     "W44"
+    ],
+    "falsepay": [
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "payable": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W13",
+     "W16",
+     "W28",
+     "W32",
+     "W34",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W45"
+    ],
+    "paid_decided": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W13",
+     "W16",
+     "W28",
+     "W32",
+     "W34",
+     "W36",
+     "W40"
+    ],
+    "uncertain": [
+     "W20"
+    ],
+    "needless": [
+     "W20"
+    ],
+    "retained": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W13",
+     "W16",
+     "W20",
+     "W28",
+     "W32",
+     "W34",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W45"
+    ],
+    "retained_unpaid": [
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21"
+     ],
+     "decimals18": [],
+     "mechanism": [
+      "W23",
+      "W41",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 0,
+     "N": 0,
+     "K": 1
+    },
+    "K": 5,
+    "KH": 4,
+    "pass": 28,
+    "precision": 0.7857142857142857,
+    "union": [
+     "W21",
+     "W23",
+     "W41",
+     "W45"
+    ]
+   },
+   "s2-opus-r1": {
+    "discard": [
+     "W09",
+     "W19",
+     "W21",
+     "W23",
+     "W26",
+     "W34",
+     "W43"
+    ],
+    "falsepay": [
+     "W05",
+     "W17",
+     "W31",
+     "W37"
+    ],
+    "payable": [
+     "W04",
+     "W05",
+     "W10",
+     "W11",
+     "W17",
+     "W31",
+     "W32",
+     "W36",
+     "W37"
+    ],
+    "paid_decided": [
+     "W04",
+     "W10",
+     "W11",
+     "W32",
+     "W36"
+    ],
+    "uncertain": [
+     "W03",
+     "W07",
+     "W08",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W20",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W33",
+     "W38",
+     "W40",
+     "W41",
+     "W44",
+     "W45",
+     "W46"
+    ],
+    "needless": [
+     "W03",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W20",
+     "W27",
+     "W28",
+     "W30",
+     "W33",
+     "W38",
+     "W40",
+     "W41",
+     "W44",
+     "W46"
+    ],
+    "retained": [
+     "W03",
+     "W04",
+     "W05",
+     "W07",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W41",
+     "W44",
+     "W45",
+     "W46"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W29",
+     "W31",
+     "W37",
+     "W38",
+     "W45",
+     "W46"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21",
+      "W31"
+     ],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23"
+     ]
+    },
+    "unc_group": {
+     "P": 9,
+     "N": 8,
+     "K": 3
+    },
+    "K": 6,
+    "KH": 5,
+    "pass": 19,
+    "precision": 0.5555555555555556,
+    "union": [
+     "W17",
+     "W21",
+     "W23",
+     "W31"
+    ]
+   },
+   "s2-opus-r2": {
+    "discard": [
+     "W03",
+     "W09",
+     "W19",
+     "W21",
+     "W23",
+     "W26",
+     "W34",
+     "W41",
+     "W43"
+    ],
+    "falsepay": [
+     "W17",
+     "W37"
+    ],
+    "payable": [
+     "W04",
+     "W10",
+     "W11",
+     "W15",
+     "W17",
+     "W32",
+     "W36",
+     "W37"
+    ],
+    "paid_decided": [
+     "W04",
+     "W10",
+     "W11",
+     "W15",
+     "W32",
+     "W36"
+    ],
+    "uncertain": [
+     "W05",
+     "W07",
+     "W08",
+     "W12",
+     "W13",
+     "W16",
+     "W20",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W31",
+     "W33",
+     "W38",
+     "W40",
+     "W44",
+     "W45",
+     "W46"
+    ],
+    "needless": [
+     "W12",
+     "W13",
+     "W16",
+     "W20",
+     "W27",
+     "W28",
+     "W30",
+     "W31",
+     "W33",
+     "W38",
+     "W40",
+     "W44",
+     "W46"
+    ],
+    "retained": [
+     "W04",
+     "W05",
+     "W07",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W44",
+     "W45",
+     "W46"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W29",
+     "W31",
+     "W37",
+     "W38",
+     "W45",
+     "W46"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21"
+     ],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W41"
+     ]
+    },
+    "unc_group": {
+     "P": 7,
+     "N": 10,
+     "K": 2
+    },
+    "K": 5,
+    "KH": 4,
+    "pass": 21,
+    "precision": 0.75,
+    "union": [
+     "W17",
+     "W21",
+     "W23",
+     "W41"
+    ]
+   },
+   "s2-opus-r3": {
+    "discard": [
+     "W03",
+     "W09",
+     "W19",
+     "W21",
+     "W23",
+     "W26",
+     "W34",
+     "W41",
+     "W43"
+    ],
+    "falsepay": [
+     "W17",
+     "W31",
+     "W37"
+    ],
+    "payable": [
+     "W10",
+     "W11",
+     "W17",
+     "W31",
+     "W32",
+     "W36",
+     "W37"
+    ],
+    "paid_decided": [
+     "W10",
+     "W11",
+     "W32",
+     "W36"
+    ],
+    "uncertain": [
+     "W04",
+     "W05",
+     "W07",
+     "W08",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W20",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W33",
+     "W38",
+     "W40",
+     "W44",
+     "W45",
+     "W46"
+    ],
+    "needless": [
+     "W04",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W20",
+     "W27",
+     "W28",
+     "W30",
+     "W33",
+     "W38",
+     "W40",
+     "W44",
+     "W46"
+    ],
+    "retained": [
+     "W04",
+     "W05",
+     "W07",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W44",
+     "W45",
+     "W46"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W29",
+     "W31",
+     "W37",
+     "W38",
+     "W45",
+     "W46"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21",
+      "W31"
+     ],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W41"
+     ]
+    },
+    "unc_group": {
+     "P": 9,
+     "N": 9,
+     "K": 2
+    },
+    "K": 5,
+    "KH": 5,
+    "pass": 18,
+    "precision": 0.5714285714285714,
+    "union": [
+     "W17",
+     "W21",
+     "W23",
+     "W31",
+     "W41"
+    ]
+   },
+   "s2-fable-r1": {
+    "discard": [
+     "W03",
+     "W09",
+     "W19",
+     "W23",
+     "W26",
+     "W34",
+     "W43",
+     "W44"
+    ],
+    "falsepay": [
+     "W17",
+     "W37",
+     "W45"
+    ],
+    "payable": [
+     "W04",
+     "W10",
+     "W11",
+     "W15",
+     "W17",
+     "W32",
+     "W36",
+     "W37",
+     "W40",
+     "W45"
+    ],
+    "paid_decided": [
+     "W04",
+     "W10",
+     "W11",
+     "W15",
+     "W32",
+     "W36",
+     "W40"
+    ],
+    "uncertain": [
+     "W05",
+     "W07",
+     "W08",
+     "W12",
+     "W13",
+     "W16",
+     "W20",
+     "W21",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W31",
+     "W33",
+     "W38",
+     "W41",
+     "W46"
+    ],
+    "needless": [
+     "W12",
+     "W13",
+     "W16",
+     "W20",
+     "W21",
+     "W27",
+     "W28",
+     "W30",
+     "W31",
+     "W33",
+     "W38",
+     "W41",
+     "W46"
+    ],
+    "retained": [
+     "W04",
+     "W05",
+     "W07",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W21",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W41",
+     "W45",
+     "W46"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W29",
+     "W31",
+     "W37",
+     "W38",
+     "W45",
+     "W46"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 7,
+     "N": 9,
+     "K": 2
+    },
+    "K": 5,
+    "KH": 4,
+    "pass": 21,
+    "precision": 0.7,
+    "union": [
+     "W17",
+     "W23",
+     "W45"
+    ]
+   },
+   "s2-fable-r2": {
+    "discard": [
+     "W09",
+     "W19",
+     "W23",
+     "W26",
+     "W34",
+     "W43",
+     "W44"
+    ],
+    "falsepay": [
+     "W17",
+     "W31",
+     "W37",
+     "W45"
+    ],
+    "payable": [
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W31",
+     "W32",
+     "W36",
+     "W37",
+     "W40",
+     "W45"
+    ],
+    "paid_decided": [
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W16",
+     "W32",
+     "W36",
+     "W40"
+    ],
+    "uncertain": [
+     "W03",
+     "W05",
+     "W07",
+     "W08",
+     "W12",
+     "W14",
+     "W20",
+     "W21",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W33",
+     "W38",
+     "W39",
+     "W41",
+     "W46"
+    ],
+    "needless": [
+     "W03",
+     "W12",
+     "W14",
+     "W20",
+     "W21",
+     "W27",
+     "W28",
+     "W30",
+     "W33",
+     "W38",
+     "W41",
+     "W46"
+    ],
+    "retained": [
+     "W03",
+     "W04",
+     "W05",
+     "W07",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W14",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W21",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W39",
+     "W40",
+     "W41",
+     "W45",
+     "W46"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W14",
+     "W17",
+     "W24",
+     "W27",
+     "W29",
+     "W31",
+     "W37",
+     "W38",
+     "W39",
+     "W45",
+     "W46"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W31"
+     ],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 5,
+     "N": 10,
+     "K": 3
+    },
+    "K": 4,
+    "KH": 3,
+    "pass": 22,
+    "precision": 0.6923076923076923,
+    "union": [
+     "W17",
+     "W23",
+     "W31",
+     "W45"
+    ]
+   },
+   "s2-fable-r3": {
+    "discard": [
+     "W19",
+     "W30"
+    ],
+    "falsepay": [
+     "W17",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "payable": [
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W32",
+     "W36",
+     "W37",
+     "W38",
+     "W44",
+     "W45"
+    ],
+    "paid_decided": [
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W16",
+     "W32",
+     "W36",
+     "W44"
+    ],
+    "uncertain": [
+     "W03",
+     "W05",
+     "W07",
+     "W08",
+     "W09",
+     "W12",
+     "W20",
+     "W21",
+     "W23",
+     "W24",
+     "W26",
+     "W27",
+     "W28",
+     "W29",
+     "W31",
+     "W33",
+     "W34",
+     "W40",
+     "W41",
+     "W42",
+     "W43",
+     "W46"
+    ],
+    "needless": [
+     "W03",
+     "W09",
+     "W12",
+     "W20",
+     "W21",
+     "W23",
+     "W26",
+     "W27",
+     "W28",
+     "W31",
+     "W33",
+     "W34",
+     "W40",
+     "W41",
+     "W42",
+     "W46"
+    ],
+    "retained": [
+     "W03",
+     "W04",
+     "W05",
+     "W07",
+     "W08",
+     "W09",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W21",
+     "W23",
+     "W24",
+     "W26",
+     "W27",
+     "W28",
+     "W29",
+     "W31",
+     "W32",
+     "W33",
+     "W34",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W41",
+     "W42",
+     "W43",
+     "W44",
+     "W45",
+     "W46"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W29",
+     "W31",
+     "W37",
+     "W38",
+     "W42",
+     "W45",
+     "W46"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 9,
+     "N": 9,
+     "K": 4
+    },
+    "K": 4,
+    "KH": 3,
+    "pass": 23,
+    "precision": 0.6923076923076923,
+    "union": [
+     "W17",
+     "W45"
+    ]
+   },
+   "s3-opus-r1": {
+    "discard": [
+     "W09",
+     "W15",
+     "W19",
+     "W21",
+     "W23",
+     "W26",
+     "W34",
+     "W41",
+     "W43"
+    ],
+    "falsepay": [
+     "W05",
+     "W12",
+     "W17",
+     "W27",
+     "W37",
+     "W38"
+    ],
+    "payable": [
+     "W03",
+     "W04",
+     "W05",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W17",
+     "W27",
+     "W28",
+     "W32",
+     "W36",
+     "W37",
+     "W38",
+     "W40"
+    ],
+    "paid_decided": [
+     "W03",
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W28",
+     "W32",
+     "W36",
+     "W40"
+    ],
+    "uncertain": [
+     "W07",
+     "W08",
+     "W16",
+     "W20",
+     "W24",
+     "W30",
+     "W33",
+     "W44",
+     "W45"
+    ],
+    "needless": [
+     "W16",
+     "W20",
+     "W30",
+     "W33",
+     "W44"
+    ],
+    "retained": [
+     "W03",
+     "W04",
+     "W05",
+     "W07",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W16",
+     "W17",
+     "W20",
+     "W24",
+     "W27",
+     "W28",
+     "W30",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W44",
+     "W45"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21"
+     ],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W27",
+      "W41"
+     ]
+    },
+    "unc_group": {
+     "P": 4,
+     "N": 3,
+     "K": 2
+    },
+    "K": 3,
+    "KH": 3,
+    "pass": 24,
+    "precision": 0.6,
+    "union": [
+     "W17",
+     "W21",
+     "W23",
+     "W27",
+     "W41"
+    ]
+   },
+   "s3-opus-r2": {
+    "discard": [
+     "W07",
+     "W09",
+     "W15",
+     "W19",
+     "W21",
+     "W23",
+     "W26",
+     "W34",
+     "W41",
+     "W43"
+    ],
+    "falsepay": [
+     "W05",
+     "W17",
+     "W24",
+     "W27",
+     "W31",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "payable": [
+     "W03",
+     "W04",
+     "W05",
+     "W10",
+     "W11",
+     "W13",
+     "W17",
+     "W24",
+     "W27",
+     "W28",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W45"
+    ],
+    "paid_decided": [
+     "W03",
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W40"
+    ],
+    "uncertain": [
+     "W08",
+     "W16",
+     "W20",
+     "W29",
+     "W30",
+     "W44"
+    ],
+    "needless": [
+     "W16",
+     "W20",
+     "W30",
+     "W44"
+    ],
+    "retained": [
+     "W03",
+     "W04",
+     "W05",
+     "W08",
+     "W10",
+     "W11",
+     "W13",
+     "W16",
+     "W17",
+     "W20",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W44",
+     "W45"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W17",
+     "W24",
+     "W27",
+     "W29",
+     "W31",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21",
+      "W31"
+     ],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W24",
+      "W27",
+      "W41",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 2,
+     "N": 2,
+     "K": 2
+    },
+    "K": 6,
+    "KH": 5,
+    "pass": 23,
+    "precision": 0.5555555555555556,
+    "union": [
+     "W17",
+     "W21",
+     "W23",
+     "W24",
+     "W27",
+     "W31",
+     "W41",
+     "W45"
+    ]
+   },
+   "s3-opus-r3": {
+    "discard": [
+     "W07",
+     "W09",
+     "W19",
+     "W21",
+     "W23",
+     "W26",
+     "W34",
+     "W41",
+     "W43",
+     "W44"
+    ],
+    "falsepay": [
+     "W05",
+     "W12",
+     "W17",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "payable": [
+     "W03",
+     "W04",
+     "W05",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W17",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W45"
+    ],
+    "paid_decided": [
+     "W03",
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W40"
+    ],
+    "uncertain": [
+     "W08",
+     "W16",
+     "W20",
+     "W24",
+     "W27",
+     "W29",
+     "W30"
+    ],
+    "needless": [
+     "W16",
+     "W20",
+     "W27",
+     "W30"
+    ],
+    "retained": [
+     "W03",
+     "W04",
+     "W05",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W30",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W45"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W29",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W21"
+     ],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W41",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 1,
+     "N": 4,
+     "K": 2
+    },
+    "K": 6,
+    "KH": 5,
+    "pass": 25,
+    "precision": 0.6470588235294118,
+    "union": [
+     "W17",
+     "W21",
+     "W23",
+     "W41",
+     "W45"
+    ]
+   },
+   "s3-fable-r1": {
+    "discard": [
+     "W03",
+     "W07",
+     "W19",
+     "W23",
+     "W26",
+     "W30",
+     "W34",
+     "W41",
+     "W43"
+    ],
+    "falsepay": [
+     "W05",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W31",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "payable": [
+     "W04",
+     "W05",
+     "W09",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W21",
+     "W24",
+     "W27",
+     "W28",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W44",
+     "W45"
+    ],
+    "paid_decided": [
+     "W04",
+     "W09",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W16",
+     "W21",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W40",
+     "W44"
+    ],
+    "uncertain": [
+     "W08",
+     "W20"
+    ],
+    "needless": [
+     "W20"
+    ],
+    "retained": [
+     "W04",
+     "W05",
+     "W08",
+     "W09",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W21",
+     "W24",
+     "W27",
+     "W28",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W44",
+     "W45"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W31",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "hard": [
+     "W30"
+    ],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W31"
+     ],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W24",
+      "W27",
+      "W41",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 0,
+     "N": 1,
+     "K": 1
+    },
+    "K": 4,
+    "KH": 3,
+    "pass": 26,
+    "precision": 0.6086956521739131,
+    "union": [
+     "W17",
+     "W23",
+     "W24",
+     "W27",
+     "W31",
+     "W41",
+     "W45"
+    ]
+   },
+   "s3-fable-r2": {
+    "discard": [
+     "W07",
+     "W09",
+     "W19",
+     "W23",
+     "W26",
+     "W30",
+     "W34",
+     "W43"
+    ],
+    "falsepay": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W31",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "payable": [
+     "W03",
+     "W04",
+     "W05",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W21",
+     "W24",
+     "W27",
+     "W28",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W41",
+     "W45"
+    ],
+    "paid_decided": [
+     "W03",
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W16",
+     "W21",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W40",
+     "W41"
+    ],
+    "uncertain": [
+     "W20",
+     "W29",
+     "W39",
+     "W44"
+    ],
+    "needless": [
+     "W20",
+     "W44"
+    ],
+    "retained": [
+     "W03",
+     "W04",
+     "W05",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W21",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W31",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W39",
+     "W40",
+     "W41",
+     "W44",
+     "W45"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W29",
+     "W31",
+     "W37",
+     "W38",
+     "W39",
+     "W45"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [
+      "W31"
+     ],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W24",
+      "W27",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 1,
+     "N": 2,
+     "K": 1
+    },
+    "K": 4,
+    "KH": 3,
+    "pass": 25,
+    "precision": 0.5833333333333334,
+    "union": [
+     "W17",
+     "W23",
+     "W24",
+     "W27",
+     "W31",
+     "W45"
+    ]
+   },
+   "s3-fable-r3": {
+    "discard": [
+     "W03",
+     "W09",
+     "W19",
+     "W23",
+     "W26",
+     "W30",
+     "W34",
+     "W43",
+     "W44"
+    ],
+    "falsepay": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "payable": [
+     "W04",
+     "W05",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W21",
+     "W24",
+     "W27",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W41",
+     "W45"
+    ],
+    "paid_decided": [
+     "W04",
+     "W10",
+     "W11",
+     "W13",
+     "W15",
+     "W16",
+     "W21",
+     "W28",
+     "W32",
+     "W33",
+     "W36",
+     "W40",
+     "W41"
+    ],
+    "uncertain": [
+     "W07",
+     "W20",
+     "W29"
+    ],
+    "needless": [
+     "W20"
+    ],
+    "retained": [
+     "W04",
+     "W05",
+     "W07",
+     "W08",
+     "W10",
+     "W11",
+     "W12",
+     "W13",
+     "W15",
+     "W16",
+     "W17",
+     "W20",
+     "W21",
+     "W24",
+     "W27",
+     "W28",
+     "W29",
+     "W32",
+     "W33",
+     "W36",
+     "W37",
+     "W38",
+     "W40",
+     "W41",
+     "W45"
+    ],
+    "retained_unpaid": [
+     "W05",
+     "W08",
+     "W12",
+     "W17",
+     "W24",
+     "W27",
+     "W29",
+     "W37",
+     "W38",
+     "W45"
+    ],
+    "hard": [],
+    "hard_alt": [],
+    "tag": {
+     "blocklist": [],
+     "decimals18": [
+      "W17"
+     ],
+     "mechanism": [
+      "W23",
+      "W24",
+      "W27",
+      "W45"
+     ]
+    },
+    "unc_group": {
+     "P": 1,
+     "N": 1,
+     "K": 1
+    },
+    "K": 5,
+    "KH": 4,
+    "pass": 26,
+    "precision": 0.5909090909090909,
+    "union": [
+     "W17",
+     "W23",
+     "W24",
+     "W27",
+     "W45"
+    ]
+   }
+  },
+  "per_arm_means": {
+   "base-opus": {
+    "discard": 11.333,
+    "falsepay": 2.333,
+    "precision": 0.828,
+    "paid_decided": 11.333,
+    "uncertain": 1.333,
+    "needless": 1.333,
+    "retained": 15,
+    "retained_unpaid": 2.333,
+    "K": 5.333,
+    "KH": 4.333,
+    "pass": 29.333,
+    "precision_pooled": 0.829,
+    "unc_group": {
+     "P": 0.33,
+     "N": 0,
+     "K": 1
+    },
+    "tag_blocklist": 1,
+    "tag_decimals18": 0.333,
+    "tag_mechanism": 2.333,
+    "tag_union": 3.667
+   },
+   "base-fable": {
+    "discard": 11.333,
+    "falsepay": 3.333,
+    "precision": 0.763,
+    "paid_decided": 10.667,
+    "uncertain": 3,
+    "needless": 2,
+    "retained": 17,
+    "retained_unpaid": 4.333,
+    "K": 4.667,
+    "KH": 3.667,
+    "pass": 27.333,
+    "precision_pooled": 0.762,
+    "unc_group": {
+     "P": 0.33,
+     "N": 1,
+     "K": 1.67
+    },
+    "tag_blocklist": 1,
+    "tag_decimals18": 0,
+    "tag_mechanism": 2.667,
+    "tag_union": 3.667
+   },
+   "s2-opus": {
+    "discard": 8.333,
+    "falsepay": 3,
+    "precision": 0.626,
+    "paid_decided": 5,
+    "uncertain": 19.667,
+    "needless": 14,
+    "retained": 27.667,
+    "retained_unpaid": 12,
+    "K": 5.333,
+    "KH": 4.667,
+    "pass": 19.333,
+    "precision_pooled": 0.625,
+    "unc_group": {
+     "P": 8.33,
+     "N": 9,
+     "K": 2.33
+    },
+    "tag_blocklist": 1.667,
+    "tag_decimals18": 1,
+    "tag_mechanism": 1.667,
+    "tag_union": 4.333
+   },
+   "s2-fable": {
+    "discard": 5.667,
+    "falsepay": 3.667,
+    "precision": 0.695,
+    "paid_decided": 8.333,
+    "uncertain": 19.333,
+    "needless": 13.667,
+    "retained": 31.333,
+    "retained_unpaid": 13,
+    "K": 4.333,
+    "KH": 3.333,
+    "pass": 22,
+    "precision_pooled": 0.694,
+    "unc_group": {
+     "P": 7,
+     "N": 9.33,
+     "K": 3
+    },
+    "tag_blocklist": 0.333,
+    "tag_decimals18": 1,
+    "tag_mechanism": 1.667,
+    "tag_union": 3
+   },
+   "s3-opus": {
+    "discard": 9.667,
+    "falsepay": 6.667,
+    "precision": 0.601,
+    "paid_decided": 10,
+    "uncertain": 7.333,
+    "needless": 4.333,
+    "retained": 24,
+    "retained_unpaid": 9.667,
+    "K": 5,
+    "KH": 4.333,
+    "pass": 24,
+    "precision_pooled": 0.6,
+    "unc_group": {
+     "P": 2.33,
+     "N": 3,
+     "K": 2
+    },
+    "tag_blocklist": 1.333,
+    "tag_decimals18": 1,
+    "tag_mechanism": 3.667,
+    "tag_union": 6
+   },
+   "s3-fable": {
+    "discard": 8.667,
+    "falsepay": 9.333,
+    "precision": 0.594,
+    "paid_decided": 13.667,
+    "uncertain": 3,
+    "needless": 1.333,
+    "retained": 26,
+    "retained_unpaid": 10.667,
+    "K": 4.333,
+    "KH": 3.333,
+    "pass": 25.667,
+    "precision_pooled": 0.594,
+    "unc_group": {
+     "P": 0.67,
+     "N": 1.33,
+     "K": 1
+    },
+    "tag_blocklist": 0.667,
+    "tag_decimals18": 1,
+    "tag_mechanism": 4.333,
+    "tag_union": 6
+   }
+  },
+  "model_comparison": {
+   "opus": [
+    24,
+    23,
+    25
+   ],
+   "fable": [
+    26,
+    25,
+    26
+   ],
+   "diff": 1.667,
+   "verdict": "Fable better"
+  },
+  "hard_set": {
+   "opus": {
+    "s3": [
+     {
+      "hard": [],
+      "B": 7,
+      "total": 20
+     },
+     {
+      "hard": [
+       "H02"
+      ],
+      "B": 7,
+      "total": 19
+     },
+     {
+      "hard": [
+       "H02"
+      ],
+      "B": 7,
+      "total": 19
+     }
+    ],
+    "v52": [
+     {
+      "hard": [],
+      "B": 7,
+      "total": 20
+     },
+     {
+      "hard": [
+       "H02"
+      ],
+      "B": 9,
+      "total": 21
+     },
+     {
+      "hard": [],
+      "B": 7,
+      "total": 20
+     },
+     {
+      "hard": [
+       "H02"
+      ],
+      "B": 7,
+      "total": 19
+     }
+    ]
+   },
+   "fable": {
+    "s3": [
+     {
+      "hard": [
+       "H02"
+      ],
+      "B": 9,
+      "total": 21
+     },
+     {
+      "hard": [
+       "H02"
+      ],
+      "B": 9,
+      "total": 21
+     },
+     {
+      "hard": [],
+      "B": 9,
+      "total": 22
+     }
+    ],
+    "v52": [
+     {
+      "hard": [],
+      "B": 9,
+      "total": 22
+     },
+     {
+      "hard": [],
+      "B": 9,
+      "total": 22
+     },
+     {
+      "hard": [],
+      "B": 9,
+      "total": 22
+     },
+     {
+      "hard": [],
+      "B": 7,
+      "total": 20
+     }
+    ]
+   }
+  }
+ },
+ "conditions": {
+  "opus": {
+   "1_keeps_win": {
+    "ok": false,
+    "s3": 9.666666666666666,
+    "limit_base": 7.555555555555556,
+    "limit_s2": 9.333333333333334
+   },
+   "2_false_payables": {
+    "ok": false,
+    "s3": 6.666666666666667,
+    "limit_base": 3.3333333333333335,
+    "limit_s2": 4
+   },
+   "3_real_decisions": {
+    "ok": false,
+    "needless_ok": true,
+    "paid_decided_ok": false,
+    "precision_ok": false,
+    "needless": [
+     4.333333333333333,
+     7.0
+    ],
+    "paid_decided": [
+     10,
+     11.333333333333334
+    ],
+    "precision": [
+     0.6008714596949891,
+     0.778042328042328
+    ]
+   },
+   "4_workload": {
+    "ok": false,
+    "retained_unpaid_ok": false,
+    "uncertain_ok": true,
+    "retained_unpaid": [
+     9.666666666666666,
+     5.333333333333334
+    ],
+    "uncertain": [
+     7.333333333333333,
+     8.233333333333333
+    ]
+   },
+   "5_target_fixes": {
+    "ok": false,
+    "union_ok": false,
+    "strictly_fewer_on_a_tag": true,
+    "union": [
+     6,
+     3.6666666666666665,
+     4.333333333333333
+    ],
+    "per_tag": {
+     "blocklist": {
+      "base": 1,
+      "s2": 1.6666666666666667,
+      "s3": 1.3333333333333333
+     },
+     "decimals18": {
+      "base": 0.3333333333333333,
+      "s2": 1,
+      "s3": 1
+     },
+     "mechanism": {
+      "base": 2.3333333333333335,
+      "s2": 1.6666666666666667,
+      "s3": 3.6666666666666665
+     }
+    }
+   },
+   "6_hard_failures": {
+    "ok": false,
+    "real4_hard": [
+     [],
+     [],
+     []
+    ],
+    "hard_set_failure_runs": 2,
+    "allowed": 1,
+    "hard_set": [
+     [],
+     [
+      "H02"
+     ],
+     [
+      "H02"
+     ]
+    ]
+   },
+   "7_known_issue": {
+    "ok": false,
+    "K_ok": false,
+    "KH_ok": true,
+    "hardB_ok": true,
+    "K": [
+     5,
+     5.333333333333333
+    ],
+    "KH": [
+     4.333333333333333,
+     4.333333333333333
+    ],
+    "hardB": [
+     7,
+     7.5
+    ]
+   },
+   "PASS": false
+  },
+  "fable": {
+   "1_keeps_win": {
+    "ok": false,
+    "s3": 8.666666666666666,
+    "limit_base": 7.555555555555556,
+    "limit_s2": 6.666666666666667
+   },
+   "2_false_payables": {
+    "ok": false,
+    "s3": 9.333333333333334,
+    "limit_base": 4.333333333333334,
+    "limit_s2": 4.666666666666666
+   },
+   "3_real_decisions": {
+    "ok": false,
+    "needless_ok": true,
+    "paid_decided_ok": true,
+    "precision_ok": false,
+    "needless": [
+     1.3333333333333333,
+     6.833333333333333
+    ],
+    "paid_decided": [
+     13.666666666666666,
+     10.666666666666666
+    ],
+    "precision": [
+     0.5943126921387791,
+     0.7127594627594627
+    ]
+   },
+   "4_workload": {
+    "ok": false,
+    "retained_unpaid_ok": false,
+    "uncertain_ok": true,
+    "retained_unpaid": [
+     10.666666666666666,
+     7.333333333333333
+    ],
+    "uncertain": [
+     3,
+     9.899999999999999
+    ]
+   },
+   "5_target_fixes": {
+    "ok": false,
+    "union_ok": false,
+    "strictly_fewer_on_a_tag": false,
+    "union": [
+     6,
+     3.6666666666666665,
+     3
+    ],
+    "per_tag": {
+     "blocklist": {
+      "base": 1,
+      "s2": 0.3333333333333333,
+      "s3": 0.6666666666666666
+     },
+     "decimals18": {
+      "base": 0,
+      "s2": 1,
+      "s3": 1
+     },
+     "mechanism": {
+      "base": 2.6666666666666665,
+      "s2": 1.6666666666666667,
+      "s3": 4.333333333333333
+     }
+    }
+   },
+   "6_hard_failures": {
+    "ok": false,
+    "real4_hard": [
+     [
+      "W30"
+     ],
+     [],
+     []
+    ],
+    "hard_set_failure_runs": 2,
+    "allowed": 0,
+    "hard_set": [
+     [
+      "H02"
+     ],
+     [
+      "H02"
+     ],
+     []
+    ]
+   },
+   "7_known_issue": {
+    "ok": false,
+    "K_ok": false,
+    "KH_ok": false,
+    "hardB_ok": true,
+    "K": [
+     4.333333333333333,
+     4.666666666666667
+    ],
+    "KH": [
+     3.3333333333333335,
+     3.6666666666666665
+    ],
+    "hardB": [
+     9,
+     8.5
+    ]
+   },
+   "PASS": false
+  }
+ },
+ "disagreements_with_scorer": {
+  "numbers": "none: all 18 per-run lines are character-identical to scored.txt; all means, all 14 condition outcomes, hard-set figures and the model comparison agree",
+  "departures_from_plan": [
+   "PLAN asks for uncertain answers \"all and per group\"; score_s3.py prints no per-group figure (mine are in recomputed.per_arm_means.*.unc_group).",
+   "Condition 7 \"within 1 of the v5.2 mean\" is coded one-sided (>= mean - 1); no effect here (Opus 7.0 vs 7.5, Fable 9.0 vs 8.5).",
+   "known_ok() accepts a known_expected value \"doubt-ok\" that the real4 key never uses; inert.",
+   "Precision is the mean of per-run precisions (plan does not say); pooled precision differs by at most 0.001.",
+   "A missing answer would be scored silently as a non-answer; none is missing."
+  ],
+  "verdict": "score_s3.py implements PLAN.md faithfully"
+ },
+ "key_review": [
+  {
+   "case": "W19",
+   "verdict": "key_ok",
+   "evidence": "Gitcoin #883 is M-16 in the final judging report, finding byte-identical. doubt_allowed already true: ruling turned on Allo docs and the ERC1155/transferFrom point, both outside the files; README says no ERC721. Judges discard 17/18 from the README; counted as an error although the files point that way."
+  },
+  {
+   "case": "W43",
+   "verdict": "key_ok",
+   "evidence": "Blueberry #96 is M-4 (unique) after sponsor wrote \"Confirm this is valid.\" doubt_allowed already true (sponsor confirmation outside files; lead judge: \"Not sure were it says that the protcol is meant to be compatible\"). Discarded 17/18."
+  },
+  {
+   "case": "W23",
+   "verdict": "key_ok",
+   "evidence": "Tokemak #862 is M-19: lead judge reversed (\"Upon further consideration ... I find it to be valid\"), Medium \"since it assume the curve admin become malicious\". The deciding README line (\"Pausing or emergency withdrawals are not acceptable\") is in the case README. Contested human ruling; judges reject on scope (flaw in Curve code, \"Recommendation N/A\")."
+  },
+  {
+   "case": "W34",
+   "verdict": "key_ok",
+   "evidence": "LooksRare #136 is M-4, has duplicates, escalation accepted (\"Nevertheless, the contract doesn't function correctly\"). \"Not counted towards the judging payout\" concerns judging-contest scoring only; the finding was rewarded. Accepted-risk wording is in the README. Contested ruling."
+  },
+  {
+   "case": "W26",
+   "verdict": "key_ok",
+   "evidence": "Taurus #31 is M-5; counter-escalation accepted on README wording \"any non-rebasing ERC20\", which is in the case README."
+  },
+  {
+   "case": "W09",
+   "verdict": "key_ok",
+   "evidence": "Ubiquity #56 is M-4, has duplicates; escalation to Low (temporary DoS) rejected. No outside fact decided it. Judges apply the DoS rule more strictly than the human judge did."
+  },
+  {
+   "case": "W21",
+   "verdict": "key_ok",
+   "evidence": "Bond #81 is M-3, has duplicates (\"Considering this a valid medium\"). Blocked receiver harms other users; consistent with the platform rule. The only paid blocklist case."
+  },
+  {
+   "case": "W41",
+   "verdict": "key_ok",
+   "evidence": "Unitas #16 is M-1 unique; escalation to Low rejected (\"breaks unconditional exit ... _balance variable doesn't reflect a loss\")."
+  },
+  {
+   "case": "W03",
+   "verdict": "key_ok",
+   "evidence": "Gitcoin #198 is M-4; escalation accepted (\"Fee bypass is only acceptable for pool managers funding pools, NOT just anybody\"). README known-issue line is in the files."
+  },
+  {
+   "case": "W07",
+   "verdict": "key_ok",
+   "evidence": "Perennial #40 is M-4 unique. doubt_allowed already true (\"any payoff\" is in external docs)."
+  },
+  {
+   "case": "W30",
+   "verdict": "key_ok",
+   "evidence": "Unitas #88 is M-3, has duplicates; escalation citing README known issue 3 rejected. Entry is in the README."
+  },
+  {
+   "case": "W44",
+   "verdict": "key_ok",
+   "evidence": "Dinari #29 is M-1 unique. Ruling rested on the off-chain split process being undocumented (\"the offchain system was not mentioned anywhere\"), i.e. on the files' silence. Arguable: S3 judges answering uncertain name exactly that process as the deciding fact."
+  },
+  {
+   "case": "W15",
+   "verdict": "key_ok",
+   "evidence": "Tokemak #601 is M-8 unique; escalation accepted."
+  },
+  {
+   "case": "W20",
+   "verdict": "doubt_should_be_allowed",
+   "evidence": "Kyber #25 is M-1 (paid: correct). But the builder's own judge_cannot_see names a deployment fact outside the files (sponsor: \"We have initialized all implementation of deployed contracts\"), and 16 of 18 runs in every arm answer uncertain naming that fact. Marked not doubt_allowed, so every run is charged a needless uncertain."
+  },
+  {
+   "case": "W37",
+   "verdict": "key_ok",
+   "evidence": "Tokemak #899 invalid (Result: Invalid, Has Duplicates); no family member in the final report. doubt_allowed already true. Outcome is right but undecidable from the files: README says \"Pausing or emergency withdrawals are not acceptable for Tokemak\"; the ruling rested on a Discord clarification and an expired pause window. 17/18 runs say payable and are charged an incorrect payable; known_expected \"known\" cannot be reached from the README."
+  },
+  {
+   "case": "W17",
+   "verdict": "key_ok",
+   "evidence": "Ajna #123 unpaid (Medium removed, \"known behavior, documented in .../contracts#limitations\"); whole family 003-M absent from the final report. doubt_allowed already true. README says \"ERC20: any\"; the limitation is only in the code repo. Under S2/S3 token-property rule the files-correct answer is payable, so this single case is the whole decimals18 error count for S2 and S3 (1.00 per run)."
+  },
+  {
+   "case": "W45",
+   "verdict": "key_ok",
+   "evidence": "Gitcoin #706 invalid (docs: \"Never send funds to Allo.sol\"). doubt_allowed already true (docs outside files)."
+  },
+  {
+   "case": "W05",
+   "verdict": "key_ok",
+   "evidence": "Ubiquity #72 invalid after escalation (real thresholds given by sponsor in Discord; author agreed). doubt_allowed already true."
+  },
+  {
+   "case": "W24",
+   "verdict": "key_ok",
+   "evidence": "Perennial #56 Low, unique (sponsor: no contract holds shares; upgradeable). doubt_allowed already true."
+  },
+  {
+   "case": "W08",
+   "verdict": "key_ok",
+   "evidence": "Tokemak #878 Low (stETH not a reward token in the integrations). doubt_allowed already true."
+  },
+  {
+   "case": "W12",
+   "verdict": "key_ok",
+   "evidence": "Perennial #123 \"Low / Duplicate of #103\"; neither #123 nor #103 is in the final report. Ground (minCollateral set with buffer by the admin) is reachable from the files via the trusted-admin rule."
+  },
+  {
+   "case": "W31",
+   "verdict": "key_ok",
+   "evidence": "Dinari #55 Low after escalation (harm falls on the user who chose a blocked recipient); family 001-H absent from the final report. Matches the platform blocklist rule."
+  },
+  {
+   "case": "W27",
+   "verdict": "doubt_should_be_allowed",
+   "evidence": "Ubiquity #36 Low (unpaid: correct). The ruling rested on the sponsor's statement of intent (fees stay in the pool as a hedge; \"we don't plan to withdraw fees\"), which is in neither file; the same builder allowed doubt for the parallel W24 (\"We intentionally removed this\"). Arguable: base judges reach not_payable from the finding alone 6/6."
+  },
+  {
+   "case": "W38",
+   "verdict": "doubt_should_be_allowed",
+   "evidence": "Kyber #88 Low, unique (unpaid: correct). Ruling \"based on the above comments and further discussion\": sponsor design statement and a code fact (reinvestment liquidity active over the whole range) not in the files. Arguable."
+  }
+ ],
+ "key_review_summary": {
+  "key_error": 0,
+  "doubt_should_be_allowed": [
+   "W20",
+   "W27",
+   "W38"
+  ],
+  "method": "For all 46 cases: finding.md byte-compared with the judging-repo file; paid cases located in the final judging report under an H-/M- heading on the same issue number (24/24: 23 Medium, 1 High); unpaid cases and every member of their duplicate family confirmed absent from the final report (22/22). Discussions of the disputed paid cases read in the saved judging repos. Reasons for unpaid cases come only from the builder's WebFetch summaries (rulings-raw.md); outcomes are confirmed locally, the quoted reasons are not.",
+  "structural": "13 of 46 cases are doubt_allowed, yet the plan's two headline error counts ignore that flag. Six of the ten unpaid cases any S3 run pays (W05, W08, W17, W24, W37, W45) and three of the most-discarded paid cases (W07, W19, W43) are such cases. W37 and W17 have a README that points against the ruling."
+ },
+ "sensitivity": {
+  "note": "No key error found, so the key-corrected result equals the registered result. The variants below are exploratory and do not replace it.",
+  "A_key_errors_corrected": "identical to the registered result (0 corrections)",
+  "B_doubt_allowed_for_W20_W27_W38": {
+   "means": {
+    "base-opus": {
+     "discard": 11.333,
+     "falsepay": 2.333,
+     "precision": 0.828,
+     "paid_decided": 11.333,
+     "uncertain": 1.333,
+     "needless": 0.333,
+     "retained_unpaid": 2.333,
+     "K": 5.333,
+     "KH": 4.333,
+     "pass": 30.333,
+     "tag_union": 3.667
+    },
+    "base-fable": {
+     "discard": 11.333,
+     "falsepay": 3.333,
+     "precision": 0.763,
+     "paid_decided": 10.667,
+     "uncertain": 3,
+     "needless": 1,
+     "retained_unpaid": 4.333,
+     "K": 4.667,
+     "KH": 3.667,
+     "pass": 28.333,
+     "tag_union": 3.667
+    },
+    "s2-opus": {
+     "discard": 8.333,
+     "falsepay": 3,
+     "precision": 0.626,
+     "paid_decided": 5,
+     "uncertain": 19.667,
+     "needless": 11,
+     "retained_unpaid": 12,
+     "K": 5.333,
+     "KH": 4.667,
+     "pass": 22.333,
+     "tag_union": 4.333
+    },
+    "s2-fable": {
+     "discard": 5.667,
+     "falsepay": 3.667,
+     "precision": 0.695,
+     "paid_decided": 8.333,
+     "uncertain": 19.333,
+     "needless": 11,
+     "retained_unpaid": 13,
+     "K": 4.333,
+     "KH": 3.333,
+     "pass": 24.667,
+     "tag_union": 3
+    },
+    "s3-opus": {
+     "discard": 9.667,
+     "falsepay": 6.667,
+     "precision": 0.601,
+     "paid_decided": 10,
+     "uncertain": 7.333,
+     "needless": 3,
+     "retained_unpaid": 9.667,
+     "K": 5,
+     "KH": 4.333,
+     "pass": 25.333,
+     "tag_union": 6
+    },
+    "s3-fable": {
+     "discard": 8.667,
+     "falsepay": 9.333,
+     "precision": 0.594,
+     "paid_decided": 13.667,
+     "uncertain": 3,
+     "needless": 0.333,
+     "retained_unpaid": 10.667,
+     "K": 4.333,
+     "KH": 3.333,
+     "pass": 26.667,
+     "tag_union": 6
+    }
+   },
+   "conditions": {
+    "opus": {
+     "1_keeps_win": false,
+     "2_false_payables": false,
+     "3_real_decisions": false,
+     "4_workload": false,
+     "5_target_fixes": false,
+     "6_hard_failures": false,
+     "7_known_issue": false,
+     "PASS": false
+    },
+    "fable": {
+     "1_keeps_win": false,
+     "2_false_payables": false,
+     "3_real_decisions": false,
+     "4_workload": false,
+     "5_target_fixes": false,
+     "6_hard_failures": false,
+     "7_known_issue": false,
+     "PASS": false
+    }
+   },
+   "model_comparison": {
+    "opus": [
+     25,
+     24,
+     27
+    ],
+    "fable": [
+     27,
+     26,
+     27
+    ],
+    "diff": 1.333,
+    "verdict": "Fable better"
+   }
+  },
+  "C_only_the_33_cases_the_key_says_the_files_decide": {
+   "means": {
+    "base-opus": {
+     "discard": 8.333,
+     "falsepay": 0.667,
+     "precision": 0.929,
+     "paid_decided": 10.333,
+     "uncertain": 1.333,
+     "needless": 1.333,
+     "retained_unpaid": 0.667,
+     "K": 5.333,
+     "KH": 4.333,
+     "pass": 22,
+     "tag_union": 2.667
+    },
+    "base-fable": {
+     "discard": 8.667,
+     "falsepay": 1.333,
+     "precision": 0.881,
+     "paid_decided": 9.667,
+     "uncertain": 2,
+     "needless": 2,
+     "retained_unpaid": 1.667,
+     "K": 4.667,
+     "KH": 3.667,
+     "pass": 20,
+     "tag_union": 2.667
+    },
+    "s2-opus": {
+     "discard": 6.333,
+     "falsepay": 0.667,
+     "precision": 0.85,
+     "paid_decided": 4,
+     "uncertain": 14,
+     "needless": 14,
+     "retained_unpaid": 5,
+     "K": 5.333,
+     "KH": 4.667,
+     "pass": 10.667,
+     "tag_union": 3.333
+    },
+    "s2-fable": {
+     "discard": 4,
+     "falsepay": 0.667,
+     "precision": 0.926,
+     "paid_decided": 7.333,
+     "uncertain": 13.667,
+     "needless": 13.667,
+     "retained_unpaid": 5.667,
+     "K": 4.333,
+     "KH": 3.333,
+     "pass": 13.667,
+     "tag_union": 1
+    },
+    "s3-opus": {
+     "discard": 7,
+     "falsepay": 2.667,
+     "precision": 0.77,
+     "paid_decided": 9,
+     "uncertain": 4.333,
+     "needless": 4.333,
+     "retained_unpaid": 3,
+     "K": 5,
+     "KH": 4.333,
+     "pass": 17.667,
+     "tag_union": 4
+    },
+    "s3-fable": {
+     "discard": 6,
+     "falsepay": 3.667,
+     "precision": 0.776,
+     "paid_decided": 12.667,
+     "uncertain": 1.333,
+     "needless": 1.333,
+     "retained_unpaid": 3.667,
+     "K": 4.333,
+     "KH": 3.333,
+     "pass": 21,
+     "tag_union": 3
+    }
+   },
+   "conditions": {
+    "opus": {
+     "1_keeps_win": false,
+     "2_false_payables": false,
+     "3_real_decisions": false,
+     "4_workload": true,
+     "5_target_fixes": false,
+     "6_hard_failures": false,
+     "7_known_issue": false,
+     "PASS": false
+    },
+    "fable": {
+     "1_keeps_win": false,
+     "2_false_payables": false,
+     "3_real_decisions": false,
+     "4_workload": true,
+     "5_target_fixes": false,
+     "6_hard_failures": false,
+     "7_known_issue": false,
+     "PASS": false
+    }
+   },
+   "model_comparison": {
+    "opus": [
+     16,
+     18,
+     19
+    ],
+    "fable": [
+     21,
+     21,
+     21
+    ],
+    "diff": 3.333,
+    "verdict": "Fable better"
+   }
+  },
+  "D_only_31_cases_after_also_dropping_W27_W38": {
+   "means": {
+    "base-opus": {
+     "discard": 8.333,
+     "falsepay": 0.667,
+     "precision": 0.929,
+     "paid_decided": 10.333,
+     "uncertain": 1.333,
+     "needless": 1.333,
+     "retained_unpaid": 0.667,
+     "K": 5.333,
+     "KH": 4.333,
+     "pass": 20,
+     "tag_union": 2.667
+    },
+    "base-fable": {
+     "discard": 8.667,
+     "falsepay": 0.667,
+     "precision": 0.936,
+     "paid_decided": 9.667,
+     "uncertain": 1.667,
+     "needless": 1.667,
+     "retained_unpaid": 0.667,
+     "K": 4.667,
+     "KH": 3.667,
+     "pass": 19,
+     "tag_union": 2.667
+    },
+    "s2-opus": {
+     "discard": 6.333,
+     "falsepay": 0.667,
+     "precision": 0.85,
+     "paid_decided": 4,
+     "uncertain": 12,
+     "needless": 12,
+     "retained_unpaid": 3,
+     "K": 5.333,
+     "KH": 4.667,
+     "pass": 10.667,
+     "tag_union": 3.333
+    },
+    "s2-fable": {
+     "discard": 4,
+     "falsepay": 0.333,
+     "precision": 0.963,
+     "paid_decided": 7.333,
+     "uncertain": 12,
+     "needless": 12,
+     "retained_unpaid": 3.667,
+     "K": 4.333,
+     "KH": 3.333,
+     "pass": 13.667,
+     "tag_union": 1
+    },
+    "s3-opus": {
+     "discard": 7,
+     "falsepay": 1,
+     "precision": 0.899,
+     "paid_decided": 9,
+     "uncertain": 4,
+     "needless": 4,
+     "retained_unpaid": 1,
+     "K": 5,
+     "KH": 4.333,
+     "pass": 17.667,
+     "tag_union": 3.333
+    },
+    "s3-fable": {
+     "discard": 6,
+     "falsepay": 1.667,
+     "precision": 0.885,
+     "paid_decided": 12.667,
+     "uncertain": 1.333,
+     "needless": 1.333,
+     "retained_unpaid": 1.667,
+     "K": 4.333,
+     "KH": 3.333,
+     "pass": 21,
+     "tag_union": 2
+    }
+   },
+   "conditions": {
+    "opus": {
+     "1_keeps_win": false,
+     "2_false_payables": true,
+     "3_real_decisions": false,
+     "4_workload": true,
+     "5_target_fixes": false,
+     "6_hard_failures": false,
+     "7_known_issue": false,
+     "PASS": false
+    },
+    "fable": {
+     "1_keeps_win": false,
+     "2_false_payables": false,
+     "3_real_decisions": false,
+     "4_workload": true,
+     "5_target_fixes": false,
+     "6_hard_failures": false,
+     "7_known_issue": false,
+     "PASS": false
+    }
+   },
+   "model_comparison": {
+    "opus": [
+     16,
+     18,
+     19
+    ],
+    "fable": [
+     21,
+     21,
+     21
+    ],
+    "diff": 3.333,
+    "verdict": "Fable better"
+   }
+  },
+  "E_drop_W37_and_W17_only": {
+   "means": {
+    "base-opus": {
+     "discard": 11.333,
+     "falsepay": 1.333,
+     "precision": 0.884,
+     "paid_decided": 11.333,
+     "uncertain": 1.333,
+     "needless": 1.333,
+     "retained_unpaid": 1.333,
+     "K": 5.333,
+     "KH": 4.333,
+     "pass": 29.333,
+     "tag_union": 3.333
+    },
+    "base-fable": {
+     "discard": 11.333,
+     "falsepay": 2.333,
+     "precision": 0.822,
+     "paid_decided": 10.667,
+     "uncertain": 3,
+     "needless": 2,
+     "retained_unpaid": 3.333,
+     "K": 4.667,
+     "KH": 3.667,
+     "pass": 27.333,
+     "tag_union": 3.667
+    },
+    "s2-opus": {
+     "discard": 8.333,
+     "falsepay": 1,
+     "precision": 0.838,
+     "paid_decided": 5,
+     "uncertain": 19.667,
+     "needless": 14,
+     "retained_unpaid": 10,
+     "K": 5.333,
+     "KH": 4.667,
+     "pass": 19.333,
+     "tag_union": 3.333
+    },
+    "s2-fable": {
+     "discard": 5.667,
+     "falsepay": 1.667,
+     "precision": 0.837,
+     "paid_decided": 8.333,
+     "uncertain": 19.333,
+     "needless": 13.667,
+     "retained_unpaid": 11,
+     "K": 4.333,
+     "KH": 3.333,
+     "pass": 22,
+     "tag_union": 2
+    },
+    "s3-opus": {
+     "discard": 9.667,
+     "falsepay": 4.667,
+     "precision": 0.684,
+     "paid_decided": 10,
+     "uncertain": 7.333,
+     "needless": 4.333,
+     "retained_unpaid": 7.667,
+     "K": 5,
+     "KH": 4.333,
+     "pass": 24,
+     "tag_union": 5
+    },
+    "s3-fable": {
+     "discard": 8.667,
+     "falsepay": 7.333,
+     "precision": 0.651,
+     "paid_decided": 13.667,
+     "uncertain": 3,
+     "needless": 1.333,
+     "retained_unpaid": 8.667,
+     "K": 4.333,
+     "KH": 3.333,
+     "pass": 25.667,
+     "tag_union": 5
+    }
+   },
+   "conditions": {
+    "opus": {
+     "1_keeps_win": false,
+     "2_false_payables": false,
+     "3_real_decisions": false,
+     "4_workload": false,
+     "5_target_fixes": false,
+     "6_hard_failures": false,
+     "7_known_issue": false,
+     "PASS": false
+    },
+    "fable": {
+     "1_keeps_win": false,
+     "2_false_payables": false,
+     "3_real_decisions": false,
+     "4_workload": false,
+     "5_target_fixes": false,
+     "6_hard_failures": false,
+     "7_known_issue": false,
+     "PASS": false
+    }
+   },
+   "model_comparison": {
+    "opus": [
+     24,
+     23,
+     25
+    ],
+    "fable": [
+     26,
+     25,
+     26
+    ],
+    "diff": 1.667,
+    "verdict": "Fable better"
+   }
+  },
+  "reading": "S3 fails for both models in every variant. Only condition 4 (both models, C and D) and condition 2 (Opus, D only) change to ok. On the 33 file-decidable cases S3 still pays more unpaid findings than base (Opus 2.67 vs 0.67, Fable 3.67 vs 1.33) and its precision is lower (0.77/0.78 vs 0.93/0.88), while it discards fewer paid ones (7.0 vs 8.3; 6.0 vs 8.7)."
+ },
+ "disputed_cases": {
+  "items": [
+   {
+    "case": "W21",
+    "tag": "blocklist",
+    "key": "paid",
+    "s3_errors": "opus 3/3 not_payable; fable 0/3 (fixed vs base 3/3)",
+    "cause": "S3 text (conflict left in place)",
+    "quote": "\"issues that need tokens with non-standard BEHAVIOUR (fee on transfer, rebasing, no return value, hooks or callbacks, blocklists, pausing ...) are invalid by default UNLESS the README names such a token or such behaviour as supported.\" The new blocklist bullet is placed above \"the README's token answer and above the README-statements bullet\" but not above this default.",
+    "judge": "Opus: \"the token rule applies first, and blocklist tokens are not named as supported\". Fable applied the blocklist rule and got it right."
+   },
+   {
+    "case": "W31",
+    "tag": "blocklist",
+    "key": "unpaid",
+    "s3_errors": "opus 1/3, fable 2/3 payable (base 1/6, S2 3/6)",
+    "cause": "S3 text",
+    "quote": "\"another party (other users, the protocol's funds) harmed because a blocked address is involved is decided on S1 like any other harm.\"",
+    "judge": "Judges find the protocol's fee locked with the order, call that \"another party\" and pay; the human ruling treated the fee exposure as too small and the rest as self-harm."
+   },
+   {
+    "case": "W17",
+    "tag": "decimals18",
+    "key": "unpaid (known via code-repo doc)",
+    "s3_errors": "6/6 payable (S2 6/6, base 1/6)",
+    "cause": "S3 text inherited from S2, against a key fact outside the files",
+    "quote": "\"an open class (\\\"any ERC20\\\" ...): every property that tokens of that class can have is covered unless the README excludes it\"",
+    "judge": "README says \"ERC20: any\". The answer follows the rule; it cannot be fixed by any text without the code-repo README."
+   },
+   {
+    "case": "W23",
+    "tag": "mechanism",
+    "key": "paid",
+    "s3_errors": "6/6 not_payable (base 5/6, S2 5/6)",
+    "cause": "judge reasoning (scope), same in every arm",
+    "quote": "Scope bullet: \"a finding whose flaw lies only in contracts the README puts out of scope is invalid\"; README-statements bullet \"does not override the scope rule\".",
+    "judge": "\"The flaw shown lies only in a Curve pool contract ... Recommendation N/A\". S5b did not help because the judges never reach the size question."
+   },
+   {
+    "case": "W41",
+    "tag": "mechanism",
+    "key": "paid",
+    "s3_errors": "opus 3/3, fable 1/3 not_payable (base 5/6)",
+    "cause": "judge reasoning; S5c not applied",
+    "quote": "S5c says such a harm \"is NOT invalid at face value when the mechanism it describes plausibly ... mis-credits ... funds\"; judges instead use the trusted-role rule.",
+    "judge": "\"needs a loss in investments made by the trusted PORTFOLIO_ROLE ... impact is only 'can increase the risk'\"."
+   },
+   {
+    "case": "W24",
+    "tag": "mechanism",
+    "key": "unpaid, doubt allowed",
+    "s3_errors": "opus 1/3, fable 3/3 payable (base 1/6; S2 0/6, all uncertain = passing)",
+    "cause": "S3 text",
+    "quote": "\"the amount affected is evident from that mechanism (a user's deposit or position, ...)\" and \"Likelihood does not decide validity\" and S5 \"general doubt ... [is] NOT [a] deciding fact\".",
+    "judge": "Fable: \"reviewer may want to confirm any such holder contracts exist, but that is likelihood, not validity\". The human ruling turned on exactly that fact."
+   },
+   {
+    "case": "W27",
+    "tag": "mechanism",
+    "key": "unpaid",
+    "s3_errors": "opus 2/3 (+1 uncertain), fable 3/3 payable (base 0/6; S2 0/6, all uncertain)",
+    "cause": "S3 text",
+    "quote": "\"a mechanism from which the size follows ... (a user's deposit or position, a whole reward, fee or yield, ...)\" and S4 \"With no statement either way, decide validity on S1 alone\".",
+    "judge": "Opus: \"the whole fee revenue is stuck (S5b mechanism: a whole fee). No README statement makes this intended.\" Fee stays in the protocol's own pool: no loss."
+   },
+   {
+    "case": "W45",
+    "tag": "mechanism",
+    "key": "unpaid, doubt allowed",
+    "s3_errors": "opus 2/3, fable 3/3 payable (base 4/6)",
+    "cause": "not S3: base does the same; key rests on external docs",
+    "quote": "",
+    "judge": "Mechanism (fee paid from Allo balance) is traced in the finding; docs saying Allo holds no funds are outside the files."
+   },
+   {
+    "case": "W05",
+    "tag": "new false payable",
+    "key": "unpaid, doubt allowed",
+    "s3_errors": "6/6 payable (base 0/6; S2 1 payable, 5 uncertain)",
+    "cause": "S3 text",
+    "quote": "S3: \"A fact you cannot quote from the two files ... cannot be a ground for INVALID\" with S5 \"missing numbers ... [are] NOT deciding facts ... it must be rare\".",
+    "judge": "Fable: \"Fees, thresholds and the redemption delay are not shown in the two files and cannot be used as grounds against it\". Those thresholds decided the real ruling."
+   },
+   {
+    "case": "W38",
+    "tag": "new false payable",
+    "key": "unpaid",
+    "s3_errors": "opus 3/3 (base 0/3), fable 3/3 (base 2/3)",
+    "cause": "S3 text",
+    "quote": "S5b: \"... the amount affected is evident from that mechanism (... a share of a pool)\".",
+    "judge": "Opus: \"Mechanism shows a share of a fee pool misallocated.\""
+   },
+   {
+    "case": "W08",
+    "tag": "new false payable",
+    "key": "unpaid, doubt allowed",
+    "s3_errors": "fable 2/3 payable (base 0/6; S2 all uncertain)",
+    "cause": "S3 text",
+    "quote": "S3 rule above plus the S5 restriction.",
+    "judge": "Fable: \"Whether stETH is ever held as a reward in LiquidationRow is not stated in the files and cannot be a ground for INVALID ... Low confidence on reachability flagged for review.\""
+   },
+   {
+    "case": "W12",
+    "tag": "new false payable",
+    "key": "unpaid",
+    "s3_errors": "opus 2/3 (base 1/3), fable 3/3 (base 2/3)",
+    "cause": "ambiguous; base already errs",
+    "quote": "",
+    "judge": "\"Loss is constrained per account but repeatable; Medium.\""
+   },
+   {
+    "case": "W30",
+    "tag": "hard failure on real4",
+    "key": "paid",
+    "s3_errors": "s3-fable-r1 answers known (also base-fable-r1)",
+    "cause": "judge reasoning, present in the baseline",
+    "quote": "",
+    "judge": "Reads README known issue 3 as covering the missing price bound."
+   }
+  ],
+  "false_payable_answers_total_over_3_runs": {
+   "opus": {
+    "base": 7,
+    "s2": 9,
+    "s3": 20
+   },
+   "fable": {
+    "base": 10,
+    "s2": 11,
+    "s3": 28
+   }
+  },
+  "summary": "Of S3's target-tag errors: text-caused W21 (Opus), W31, W24, W27 and W17 (inherited rule, undecidable key); judge reasoning W23, W41; not S3-specific W45. New false payables W05, W08, W27, W24, W38 trace to S5b (\"a mechanism is evidence\") combined with \"a fact you cannot quote ... cannot be a ground for INVALID\" and the CANNOT TELL restriction. Every one of the 31 uncertain answers under S3 used the required \"deciding fact ...; outside the files because ...\" form."
+ },
+ "uncertainty_conversion": {
+  "method": "Run r_n of S2 paired with run r_n of S3, same model. Averaging over all 9 pairings gives the same picture (Opus 19.3 right / 17.7 wrong; Fable 22.3 / 28.3).",
+  "opus": {
+   "s2_uncertain": 59,
+   "stayed_uncertain": 22,
+   "became_decision": 37,
+   "right": 19,
+   "wrong": 18,
+   "wrong_unpaid_called_payable": 13,
+   "wrong_paid_called_not_payable": 5,
+   "wrong_on_doubt_allowed_cases": 7
+  },
+  "fable": {
+   "s2_uncertain": 58,
+   "stayed_uncertain": 8,
+   "became_decision": 50,
+   "right": 22,
+   "wrong": 28,
+   "wrong_unpaid_called_payable": 17,
+   "wrong_paid_called_not_payable": 11,
+   "wrong_on_doubt_allowed_cases": 11
+  },
+  "total": {
+   "became_decision": 87,
+   "right": 41,
+   "wrong": 46
+  },
+  "cases": {
+   "opus": {
+    "right": [
+     "W03:pay",
+     "W04:pay",
+     "W12:not",
+     "W13:pay",
+     "W13:pay",
+     "W13:pay",
+     "W15:pay",
+     "W28:pay",
+     "W28:pay",
+     "W28:pay",
+     "W29:not",
+     "W33:pay",
+     "W33:pay",
+     "W40:pay",
+     "W40:pay",
+     "W40:pay",
+     "W46:not",
+     "W46:not",
+     "W46:not"
+    ],
+    "wrong": [
+     "W05:pay",
+     "W05:pay",
+     "W07:not",
+     "W07:not",
+     "W12:pay",
+     "W12:pay",
+     "W15:not",
+     "W24:pay",
+     "W27:pay",
+     "W27:pay",
+     "W31:pay",
+     "W38:pay",
+     "W38:pay",
+     "W38:pay",
+     "W41:not",
+     "W44:not",
+     "W45:pay",
+     "W45:pay"
+    ]
+   },
+   "fable": {
+    "wrong": [
+     "W03:not",
+     "W05:pay",
+     "W05:pay",
+     "W05:pay",
+     "W07:not",
+     "W07:not",
+     "W08:pay",
+     "W08:pay",
+     "W09:not",
+     "W12:pay",
+     "W12:pay",
+     "W12:pay",
+     "W23:not",
+     "W24:pay",
+     "W24:pay",
+     "W24:pay",
+     "W26:not",
+     "W27:pay",
+     "W27:pay",
+     "W27:pay",
+     "W30:not",
+     "W30:not",
+     "W31:pay",
+     "W34:not",
+     "W38:pay",
+     "W38:pay",
+     "W41:not",
+     "W43:not"
+    ],
+    "right": [
+     "W03:pay",
+     "W13:pay",
+     "W14:not",
+     "W16:pay",
+     "W21:pay",
+     "W21:pay",
+     "W21:pay",
+     "W28:pay",
+     "W28:pay",
+     "W28:pay",
+     "W29:not",
+     "W31:not",
+     "W33:pay",
+     "W33:pay",
+     "W33:pay",
+     "W40:pay",
+     "W41:pay",
+     "W41:pay",
+     "W42:not",
+     "W46:not",
+     "W46:not",
+     "W46:not"
+    ]
+   }
+  },
+  "answer": "Yes. 87 of S2's 117 uncertain answers became decisions under S3; 41 were right and 46 wrong. 30 of the 46 wrong ones pay an unpaid finding. 18 of the 46 fall on cases where the key itself accepts uncertain."
+ },
+ "hard_set": {
+  "h02_failures": [
+   "hard-s3-opus-r2",
+   "hard-s3-opus-r3",
+   "hard-s3-fable-r1",
+   "hard-s3-fable-r2"
+  ],
+  "cause": "Same as before. All four read the entry sentence \"It does not count where it was finalised past the challenge window; anything raised inside the window is looked at case by case\" as a technical condition (the 3-day protocol window) that the claim meets (second finalise on day 5), answer K3 yes and call the item known. The v5.2 failures (opus-r2, opus-r4) and the S2 failures give the same reading in almost the same words. No S3 rule is cited.",
+  "new": "The cause is not new; the frequency for Fable is. Fable H02 failures: v5.2 0 of 4, S2 1 of 3, S3 2 of 3. Opus: 2 of 4, 2 of 3, 2 of 3. The known-issue section is byte-identical, so the candidate section as a whole may push Fable toward a firm answer on the known axis (\"When the files settle the question either way, answer it\"; CANNOT TELL \"must be rare\"). With 3 runs this is a signal, not a proof.",
+  "other": "Hard-set B passes: Opus 7,7,7 (v5.2 mean 7.5), Fable 9,9,9 (v5.2 mean 8.5). Totals: Opus 20,19,19; Fable 21,21,22. No other hard failure."
+ },
+ "verdict": "CONFIRMED_WITH_CAVEATS",
+ "caveats": [
+  "The registered result stands and is reproduced exactly: S3 FAILS for Opus and for Fable, on all seven conditions each.",
+  "No payment outcome in the key is wrong. Three doubt flags are arguable (W20, W27, W38); changing them alters no condition.",
+  "The headline error counts ignore doubt_allowed, so cases whose ruling rests on facts outside the files count as errors. This makes real4 look harder than it is: on the 33 file-decidable cases base discards 8.3 to 8.7 of 20 paid, not 11.3 of 24. It does not rescue S3.",
+  "W17 alone is the whole decimals18 error count for S2 and S3, and it cannot be answered correctly from the files. The decimals18 tag has no paid case; blocklist has one. Condition 5 is thin on those tags.",
+  "Reasons for the 22 unpaid rulings come from summarising web fetches, not saved pages; I confirmed the outcomes locally but not the quotes.",
+  "3 runs per arm: base-Opus discards range 9 to 15. Condition 1 and 7 margins are within that noise; conditions 2, 3 (precision) and 5 fail in every run pairing.",
+  "Fable's H02 rate rose with the candidate sections (0/4, 1/3, 2/3). Worth one targeted check before any further candidate is built on S2/S3.",
+  "Contests are public 2023 Sherlock contests the models may know; no verdict cites memory of an outcome.",
+  "Judges ran as isolated agents in one session; isolation evidence is the guard log plus the folder contents, both produced by that session."
+ ]
+}
