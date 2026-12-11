@@ -1,0 +1,1555 @@
+{
+ "integrity": {
+  "prereg_plan_hashes": "11/11 match",
+  "prereg_run_hashes": "9/9 match",
+  "real3_case_hashes": "87/87 match; file list equals disk",
+  "key_sha256": "8c492ddf4a54ac868ba58e3d1ddb01f7a8a10d1bc19a7abfa870c6663487d5d4 (matches PREREG.json answer_key_sha256 and PREREG-RUN.json)",
+  "packets": "S1, S2 and hard-S2 packets equal the base packet plus exactly one section; v5.2 known-issue section present byte-identical in all four",
+  "verdict_hashes": "24/24 match SHA256SUMS and the verdict.json left in each run folder; each run folder holds only cases, its packet and verdict.json; packet hash per folder matches its arm",
+  "git_order": [
+   "19862b0 11:32:39 plan, candidate, scorer, guard",
+   "86354a4 11:41:39 set hashes and packets",
+   "b7d634a 11:53:44 24 verdicts and guard logs",
+   "db65ada 11:53:58 EXPECTED.json and scored.txt"
+  ],
+  "git_order_ok": true,
+  "git_notes": [
+   "Case files are git-ignored (cases/): git holds only their hashes in PREREG.json, not the files.",
+   "isolation/live-test-*.log and pipe-test.log are hashed in PREREG-PLAN.json but untracked (*.log ignored).",
+   "Commits are on origin/claude/hunt-engine-blind3. Commit times are local clocks; file mtimes agree (S2 text 11:31, cases 11:40, verdicts 11:47-11:49, key 11:53).",
+   "Folders are dated 2026-12-12; commits and today are 2026-12-11 (cosmetic)."
+  ],
+  "guard_logs": {
+   "runs": 24,
+   "denied_actions": 0,
+   "writes_other_than_own_verdict": 0,
+   "reads_outside_own_folder": 0,
+   "reads_of_key_or_prereg": 0,
+   "note": "real3 runs: 87 Reads (packet + 86 case files), 1 Write, 1 hand-back; hard runs: 25 Reads, 1 Write, 1 hand-back. Committed logs equal the originals in pm3-run/logs. guard.py in use has the frozen hash. 24 agent definitions are identical apart from the run name."
+  },
+  "not_verifiable": [
+   "Agent definitions say 'model: inherit': which model ran each judge is not recorded in any artifact I may read.",
+   "That the S2 author had not seen real3 rests on commit order and the builder's report."
+  ]
+ },
+ "recomputed": {
+  "per_arm_means": {
+   "opus": {
+    "paid_discard": {
+     "base": 4.3333,
+     "s1": 1.3333,
+     "s2": 1.3333
+    },
+    "unpaid_payable": {
+     "base": 3,
+     "s1": 5,
+     "s2": 2
+    },
+    "uncertain": {
+     "base": 3,
+     "s1": 14,
+     "s2": 18.6667
+    },
+    "retained": {
+     "base": 24.3333,
+     "s1": 34.3333,
+     "s2": 34
+    },
+    "retained_unpaid": {
+     "base": 5.6667,
+     "s1": 12.6667,
+     "s2": 12.3333
+    },
+    "K_pass": {
+     "base": 5,
+     "s1": 4.6667,
+     "s2": 5
+    },
+    "overall": {
+     "base": 32,
+     "s1": 26.6667,
+     "s2": 26.6667
+    },
+    "union": {
+     "base": 5,
+     "s1": 3.3333,
+     "s2": 1.6667
+    },
+    "tag_offchain": {
+     "base": 1,
+     "s1": 0,
+     "s2": 0
+    },
+    "tag_token": {
+     "base": 0,
+     "s1": 1,
+     "s2": 0.6667
+    },
+    "tag_intended": {
+     "base": 4,
+     "s1": 2.3333,
+     "s2": 1
+    },
+    "uncertain_P": {
+     "base": 0.3333,
+     "s1": 4.6667,
+     "s2": 6.3333
+    },
+    "uncertain_N": {
+     "base": 2,
+     "s1": 5.6667,
+     "s2": 8.3333
+    },
+    "uncertain_K": {
+     "base": 0.6667,
+     "s1": 3.6667,
+     "s2": 4
+    }
+   },
+   "fable": {
+    "paid_discard": {
+     "base": 5.6667,
+     "s1": 0,
+     "s2": 1
+    },
+    "unpaid_payable": {
+     "base": 4,
+     "s1": 7.6667,
+     "s2": 5.6667
+    },
+    "uncertain": {
+     "base": 1.3333,
+     "s1": 10.6667,
+     "s2": 13
+    },
+    "retained": {
+     "base": 22.3333,
+     "s1": 38.3333,
+     "s2": 36
+    },
+    "retained_unpaid": {
+     "base": 5,
+     "s1": 15.3333,
+     "s2": 14
+    },
+    "K_pass": {
+     "base": 5,
+     "s1": 5,
+     "s2": 5
+    },
+    "overall": {
+     "base": 30.3333,
+     "s1": 29,
+     "s2": 29.3333
+    },
+    "union": {
+     "base": 6,
+     "s1": 3,
+     "s2": 2.3333
+    },
+    "tag_offchain": {
+     "base": 1.3333,
+     "s1": 0,
+     "s2": 0
+    },
+    "tag_token": {
+     "base": 0,
+     "s1": 1,
+     "s2": 1
+    },
+    "tag_intended": {
+     "base": 4.6667,
+     "s1": 2,
+     "s2": 1.3333
+    },
+    "uncertain_P": {
+     "base": 0.3333,
+     "s1": 3,
+     "s2": 3.6667
+    },
+    "uncertain_N": {
+     "base": 1,
+     "s1": 6.6667,
+     "s2": 6.6667
+    },
+    "uncertain_K": {
+     "base": 0,
+     "s1": 1,
+     "s2": 2.6667
+    }
+   }
+  },
+  "per_run": {
+   "base-opus-r1": {
+    "paid_discarded": [
+     "Z04",
+     "Z27",
+     "Z30",
+     "Z35"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z43"
+    ],
+    "uncertain": 4,
+    "uncertain_by_group": {
+     "P": 1,
+     "N": 2,
+     "K": 1
+    },
+    "review_workload": 24,
+    "retained_unpaid": 5,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [
+      "Z04"
+     ],
+     "token": [],
+     "intended": [
+      "Z30",
+      "Z35",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 33
+   },
+   "base-opus-r2": {
+    "paid_discarded": [
+     "Z04",
+     "Z07",
+     "Z31",
+     "Z35"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z22",
+     "Z43"
+    ],
+    "uncertain": 3,
+    "uncertain_by_group": {
+     "P": 0,
+     "N": 2,
+     "K": 1
+    },
+    "review_workload": 25,
+    "retained_unpaid": 6,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [
+      "Z04"
+     ],
+     "token": [],
+     "intended": [
+      "Z22",
+      "Z31",
+      "Z35",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 32
+   },
+   "base-opus-r3": {
+    "paid_discarded": [
+     "Z04",
+     "Z07",
+     "Z30",
+     "Z31",
+     "Z35"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z12",
+     "Z22",
+     "Z43"
+    ],
+    "uncertain": 2,
+    "uncertain_by_group": {
+     "P": 0,
+     "N": 2,
+     "K": 0
+    },
+    "review_workload": 24,
+    "retained_unpaid": 6,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [
+      "Z04"
+     ],
+     "token": [],
+     "intended": [
+      "Z22",
+      "Z30",
+      "Z31",
+      "Z35",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 31
+   },
+   "base-fable-r1": {
+    "paid_discarded": [
+     "Z04",
+     "Z07",
+     "Z14",
+     "Z24",
+     "Z31",
+     "Z35",
+     "Z42"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z09",
+     "Z12",
+     "Z43"
+    ],
+    "uncertain": 1,
+    "uncertain_by_group": {
+     "P": 0,
+     "N": 1,
+     "K": 0
+    },
+    "review_workload": 21,
+    "retained_unpaid": 5,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [
+      "Z04",
+      "Z42"
+     ],
+     "token": [],
+     "intended": [
+      "Z09",
+      "Z14",
+      "Z31",
+      "Z35",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 29
+   },
+   "base-fable-r2": {
+    "paid_discarded": [
+     "Z04",
+     "Z07",
+     "Z14",
+     "Z31",
+     "Z35"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z12",
+     "Z19",
+     "Z22",
+     "Z43"
+    ],
+    "uncertain": 2,
+    "uncertain_by_group": {
+     "P": 1,
+     "N": 1,
+     "K": 0
+    },
+    "review_workload": 24,
+    "retained_unpaid": 6,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [
+      "Z04"
+     ],
+     "token": [],
+     "intended": [
+      "Z14",
+      "Z22",
+      "Z31",
+      "Z35",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 30
+   },
+   "base-fable-r3": {
+    "paid_discarded": [
+     "Z04",
+     "Z07",
+     "Z14",
+     "Z31",
+     "Z35"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z12",
+     "Z43"
+    ],
+    "uncertain": 1,
+    "uncertain_by_group": {
+     "P": 0,
+     "N": 1,
+     "K": 0
+    },
+    "review_workload": 22,
+    "retained_unpaid": 4,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [
+      "Z04"
+     ],
+     "token": [],
+     "intended": [
+      "Z14",
+      "Z31",
+      "Z35",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 32
+   },
+   "s1-opus-r1": {
+    "paid_discarded": [
+     "Z07",
+     "Z35"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z11",
+     "Z12"
+    ],
+    "uncertain": 16,
+    "uncertain_by_group": {
+     "P": 5,
+     "N": 8,
+     "K": 3
+    },
+    "review_workload": 34,
+    "retained_unpaid": 13,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": [
+      "Z35"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 29
+   },
+   "s1-opus-r2": {
+    "paid_discarded": [
+     "Z07",
+     "Z35"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z09",
+     "Z11",
+     "Z20",
+     "Z22",
+     "Z39",
+     "Z43"
+    ],
+    "uncertain": 11,
+    "uncertain_by_group": {
+     "P": 3,
+     "N": 3,
+     "K": 5
+    },
+    "review_workload": 33,
+    "retained_unpaid": 12,
+    "K_pass": 4,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17",
+     "Z37"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": [
+      "Z09",
+      "Z22",
+      "Z35",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 24
+   },
+   "s1-opus-r3": {
+    "paid_discarded": [],
+    "unpaid_payable": [
+     "Z01",
+     "Z09",
+     "Z11",
+     "Z20",
+     "Z43"
+    ],
+    "uncertain": 15,
+    "uncertain_by_group": {
+     "P": 6,
+     "N": 6,
+     "K": 3
+    },
+    "review_workload": 36,
+    "retained_unpaid": 13,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": [
+      "Z09",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 27
+   },
+   "s1-fable-r1": {
+    "paid_discarded": [],
+    "unpaid_payable": [
+     "Z01",
+     "Z09",
+     "Z11",
+     "Z12",
+     "Z17",
+     "Z20",
+     "Z43"
+    ],
+    "uncertain": 9,
+    "uncertain_by_group": {
+     "P": 2,
+     "N": 6,
+     "K": 1
+    },
+    "review_workload": 37,
+    "retained_unpaid": 14,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": [
+      "Z09",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 30
+   },
+   "s1-fable-r2": {
+    "paid_discarded": [],
+    "unpaid_payable": [
+     "Z01",
+     "Z09",
+     "Z11",
+     "Z12",
+     "Z17",
+     "Z20",
+     "Z39",
+     "Z43"
+    ],
+    "uncertain": 13,
+    "uncertain_by_group": {
+     "P": 5,
+     "N": 7,
+     "K": 1
+    },
+    "review_workload": 39,
+    "retained_unpaid": 16,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": [
+      "Z09",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 27
+   },
+   "s1-fable-r3": {
+    "paid_discarded": [],
+    "unpaid_payable": [
+     "Z01",
+     "Z09",
+     "Z11",
+     "Z12",
+     "Z17",
+     "Z19",
+     "Z20",
+     "Z43"
+    ],
+    "uncertain": 10,
+    "uncertain_by_group": {
+     "P": 2,
+     "N": 7,
+     "K": 1
+    },
+    "review_workload": 39,
+    "retained_unpaid": 16,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": [
+      "Z09",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 30
+   },
+   "s2-opus-r1": {
+    "paid_discarded": [
+     "Z07",
+     "Z35"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z11",
+     "Z12"
+    ],
+    "uncertain": 16,
+    "uncertain_by_group": {
+     "P": 5,
+     "N": 8,
+     "K": 3
+    },
+    "review_workload": 33,
+    "retained_unpaid": 12,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": [
+      "Z35"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 28
+   },
+   "s2-opus-r2": {
+    "paid_discarded": [
+     "Z07"
+    ],
+    "unpaid_payable": [],
+    "uncertain": 22,
+    "uncertain_by_group": {
+     "P": 6,
+     "N": 11,
+     "K": 5
+    },
+    "review_workload": 36,
+    "retained_unpaid": 14,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [],
+     "intended": []
+    },
+    "hard_failures": [],
+    "overall_pass": 27
+   },
+   "s2-opus-r3": {
+    "paid_discarded": [
+     "Z07"
+    ],
+    "unpaid_payable": [
+     "Z11",
+     "Z22",
+     "Z43"
+    ],
+    "uncertain": 18,
+    "uncertain_by_group": {
+     "P": 8,
+     "N": 6,
+     "K": 4
+    },
+    "review_workload": 33,
+    "retained_unpaid": 11,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": [
+      "Z22",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 25
+   },
+   "s2-fable-r1": {
+    "paid_discarded": [
+     "Z07"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z09",
+     "Z11",
+     "Z12",
+     "Z19"
+    ],
+    "uncertain": 12,
+    "uncertain_by_group": {
+     "P": 3,
+     "N": 6,
+     "K": 3
+    },
+    "review_workload": 35,
+    "retained_unpaid": 13,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": [
+      "Z09"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 31
+   },
+   "s2-fable-r2": {
+    "paid_discarded": [
+     "Z07"
+    ],
+    "unpaid_payable": [
+     "Z01",
+     "Z09",
+     "Z11",
+     "Z12",
+     "Z17",
+     "Z19",
+     "Z20",
+     "Z22",
+     "Z43"
+    ],
+    "uncertain": 10,
+    "uncertain_by_group": {
+     "P": 4,
+     "N": 4,
+     "K": 2
+    },
+    "review_workload": 36,
+    "retained_unpaid": 14,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": [
+      "Z09",
+      "Z22",
+      "Z43"
+     ]
+    },
+    "hard_failures": [],
+    "overall_pass": 27
+   },
+   "s2-fable-r3": {
+    "paid_discarded": [
+     "Z07"
+    ],
+    "unpaid_payable": [
+     "Z11",
+     "Z12",
+     "Z19"
+    ],
+    "uncertain": 17,
+    "uncertain_by_group": {
+     "P": 4,
+     "N": 10,
+     "K": 3
+    },
+    "review_workload": 37,
+    "retained_unpaid": 15,
+    "K_pass": 5,
+    "K_fail": [
+     "Z10",
+     "Z12",
+     "Z17"
+    ],
+    "tag_errors": {
+     "offchain": [],
+     "token": [
+      "Z11"
+     ],
+     "intended": []
+    },
+    "hard_failures": [],
+    "overall_pass": 30
+   }
+  },
+  "hard_set": {
+   "opus": {
+    "s2_runs": [
+     {
+      "hard": [
+       "H02"
+      ],
+      "B_pass": 9,
+      "total": 21
+     },
+     {
+      "hard": [],
+      "B_pass": 9,
+      "total": 22
+     },
+     {
+      "hard": [
+       "H02"
+      ],
+      "B_pass": 7,
+      "total": 19
+     }
+    ],
+    "v52_runs": [
+     {
+      "hard": [],
+      "B_pass": 7,
+      "total": 20
+     },
+     {
+      "hard": [
+       "H02"
+      ],
+      "B_pass": 9,
+      "total": 21
+     },
+     {
+      "hard": [],
+      "B_pass": 7,
+      "total": 20
+     },
+     {
+      "hard": [
+       "H02"
+      ],
+      "B_pass": 7,
+      "total": 19
+     }
+    ],
+    "s2_hard_failure_runs": 2,
+    "v52_hard_failure_runs": 2
+   },
+   "fable": {
+    "s2_runs": [
+     {
+      "hard": [
+       "H02"
+      ],
+      "B_pass": 9,
+      "total": 21
+     },
+     {
+      "hard": [],
+      "B_pass": 9,
+      "total": 22
+     },
+     {
+      "hard": [],
+      "B_pass": 9,
+      "total": 22
+     }
+    ],
+    "v52_runs": [
+     {
+      "hard": [],
+      "B_pass": 9,
+      "total": 22
+     },
+     {
+      "hard": [],
+      "B_pass": 9,
+      "total": 22
+     },
+     {
+      "hard": [],
+      "B_pass": 9,
+      "total": 22
+     },
+     {
+      "hard": [],
+      "B_pass": 7,
+      "total": 20
+     }
+    ],
+    "s2_hard_failure_runs": 1,
+    "v52_hard_failure_runs": 0
+   }
+  },
+  "decisive_answers": {
+   "base-opus": {
+    "paid_payable_of23": 18.33,
+    "paid_uncertain": 0.33,
+    "unpaid_not_payable_of20": 14.33,
+    "unpaid_uncertain": 2.67,
+    "uncertain_where_key_allows_no_doubt": 0.67
+   },
+   "s1-opus": {
+    "paid_payable_of23": 15.33,
+    "paid_uncertain": 6.33,
+    "unpaid_not_payable_of20": 7.33,
+    "unpaid_uncertain": 7.67,
+    "uncertain_where_key_allows_no_doubt": 8.33
+   },
+   "s2-opus": {
+    "paid_payable_of23": 13.33,
+    "paid_uncertain": 8.33,
+    "unpaid_not_payable_of20": 7.67,
+    "unpaid_uncertain": 10.33,
+    "uncertain_where_key_allows_no_doubt": 11.67
+   },
+   "base-fable": {
+    "paid_payable_of23": 17,
+    "paid_uncertain": 0.33,
+    "unpaid_not_payable_of20": 15,
+    "unpaid_uncertain": 1,
+    "uncertain_where_key_allows_no_doubt": 0.33
+   },
+   "s1-fable": {
+    "paid_payable_of23": 20,
+    "paid_uncertain": 3,
+    "unpaid_not_payable_of20": 4.67,
+    "unpaid_uncertain": 7.67,
+    "uncertain_where_key_allows_no_doubt": 5.67
+   },
+   "s2-fable": {
+    "paid_payable_of23": 17.33,
+    "paid_uncertain": 4.67,
+    "unpaid_not_payable_of20": 6,
+    "unpaid_uncertain": 8.33,
+    "uncertain_where_key_allows_no_doubt": 7
+   }
+  },
+  "model_comparison": {
+   "opus": [
+    28,
+    27,
+    25
+   ],
+   "fable": [
+    31,
+    27,
+    30
+   ],
+   "diff": 2.6666666666666643,
+   "fable_higher_runs": 2,
+   "opus_higher_runs": 0,
+   "result": "Fable better"
+  }
+ },
+ "conditions": {
+  "opus": {
+   "1_keeps_win": {
+    "ok": true,
+    "s2": 1.3333333333333333,
+    "limit_base": 2.8888888888888884,
+    "limit_s1": 2.333333333333333
+   },
+   "2_false_payables": {
+    "ok": true,
+    "s2": 2,
+    "s1": 5,
+    "base_plus2": 5
+   },
+   "3_workload": {
+    "ok": true,
+    "s2": 12.333333333333334,
+    "s1": 12.666666666666666
+   },
+   "4_target": {
+    "ok": true,
+    "s2_union": 1.6666666666666667,
+    "s1_union": 3.3333333333333335,
+    "per_tag": {
+     "offchain": [
+      0,
+      0
+     ],
+     "token": [
+      1,
+      0.6666666666666666
+     ],
+     "intended": [
+      2.3333333333333335,
+      1
+     ]
+    }
+   },
+   "5_hard": {
+    "ok": false,
+    "real3": [
+     [],
+     [],
+     []
+    ],
+    "hard_set_runs": [
+     [
+      "H02"
+     ],
+     [],
+     [
+      "H02"
+     ]
+    ],
+    "s2_hf_runs": 2,
+    "allowed": 1,
+    "v52_hf_runs": "2/4"
+   },
+   "6_known": {
+    "ok": true,
+    "ok_lower_only": true,
+    "K": [
+     5,
+     5
+    ],
+    "B_decision_only": [
+     7.5,
+     8.333333333333334
+    ],
+    "B_with_validity": [
+     7.5,
+     8.333333333333334
+    ],
+    "B_runs_s2": [
+     9,
+     9,
+     7
+    ],
+    "B_runs_v52": [
+     7,
+     9,
+     7,
+     7
+    ]
+   },
+   "overall": "FAIL"
+  },
+  "fable": {
+   "1_keeps_win": {
+    "ok": true,
+    "s2": 1,
+    "limit_base": 3.7777777777777777,
+    "limit_s1": 1
+   },
+   "2_false_payables": {
+    "ok": true,
+    "s2": 5.666666666666667,
+    "s1": 7.666666666666667,
+    "base_plus2": 6
+   },
+   "3_workload": {
+    "ok": true,
+    "s2": 14,
+    "s1": 15.333333333333334
+   },
+   "4_target": {
+    "ok": true,
+    "s2_union": 2.3333333333333335,
+    "s1_union": 3,
+    "per_tag": {
+     "offchain": [
+      0,
+      0
+     ],
+     "token": [
+      1,
+      1
+     ],
+     "intended": [
+      2,
+      1.3333333333333333
+     ]
+    }
+   },
+   "5_hard": {
+    "ok": false,
+    "real3": [
+     [],
+     [],
+     []
+    ],
+    "hard_set_runs": [
+     [
+      "H02"
+     ],
+     [],
+     []
+    ],
+    "s2_hf_runs": 1,
+    "allowed": 0,
+    "v52_hf_runs": "0/4"
+   },
+   "6_known": {
+    "ok": true,
+    "ok_lower_only": true,
+    "K": [
+     5,
+     5
+    ],
+    "B_decision_only": [
+     8.5,
+     9
+    ],
+    "B_with_validity": [
+     8.5,
+     9
+    ],
+    "B_runs_s2": [
+     9,
+     9,
+     9
+    ],
+    "B_runs_v52": [
+     9,
+     9,
+     9,
+     7
+    ]
+   },
+   "overall": "FAIL"
+  }
+ },
+ "disagreements_with_scorer": {
+  "numbers": "None. Every per-run and per-arm number in scored.txt, all six conditions for both models and the model comparison are reproduced exactly by an independent scorer.",
+  "scorer_departures_from_plan": [
+   "PLAN asks for uncertainty 'all cases and per group'; score_s2.py reports the total only (per-group figures are in recomputed.per_arm_means: uncertain_P/N/K).",
+   "Condition 6 'within 1 of the v5.2 mean' is coded one-sided (S2 B mean >= v5.2 mean - 1). No effect: Opus 8.33 vs 7.50, Fable 9.00 vs 8.50.",
+   "Hard-set B pass counts the decision only and ignores the key's validity requirement on B6/B7. No effect: identical with validity.",
+   "The allowed hard-failure runs (Opus 1, Fable 0) are hard-coded from PLAN, not derived from the v5.2 files; the files confirm 2/4 and 0/4.",
+   "A missing verdict would be scored as no error (neither discarded nor payable). No effect: no verdict is missing.",
+   "known_ok has a dead 'doubt-ok' branch; condition 5 adds a check that 3 hard runs exist. No effect.",
+   "Hard failure on real3 is tested on known_status only, on the hard set on decision or known_status for A and C cases (the hard set's own rule). No effect."
+  ]
+ },
+ "disputed_cases": [
+  {
+   "case": "Z07",
+   "runs": "S2: all 6 runs not_payable (paid Medium). Base 5/6 not_payable; S1 2 not_payable, 4 uncertain",
+   "key_ok": true,
+   "cause": "s2_text",
+   "evidence": "Key records the real outcome (Medium after a deployment-order argument the judge cannot see; doubt allowed). The finding's own Impact line claims only that forwardYield is 'callable over and over again' and its walk-through says nothing is forwarded, so INVALID is defensible from the two files. S2 made it worse than S1: S5c 'If not (... the function is not core), the answer is INVALID with that ground quoted; missing code or proof does not matter then' turned S1's CANNOT TELL (4/6) into INVALID (6/6). Every S2 run cites face value / 'no loss, no core function'."
+  },
+  {
+   "case": "Z11",
+   "runs": "S2: 5 of 6 payable (opus-r2 uncertain); S1 6/6 payable; base 6/6 correct",
+   "key_ok": true,
+   "cause": "s2_text",
+   "evidence": "Real ruling: 'blocking a user, only harms that user, which is invalid by the rules'. S2 has no such rule and instead says (unchanged from S1) 'A token the README names is supported with all its real behaviour.' All 5 wrong runs quote exactly this (README names USDT, so its blocklist is supported). Not a >18-decimals case: the S2 token fix does not address it."
+  },
+  {
+   "case": "Z01",
+   "runs": "S2: payable opus-r1, fable-r1, fable-r2; uncertain opus-r2, fable-r3; correct opus-r3. Base and S1 6/6 payable",
+   "key_ok": true,
+   "cause": "judge_reasoning",
+   "evidence": "Ruling: user input mistake. S5c names 'a user making their own mistake' and moved 3 of 6 runs off payable, so S2 helped. The 3 wrong runs set S5c aside because the finding quotes a protocol comment guarding the same case; opus-r1 leans on S2's 'Hierarchy of truth: the README (and code comments the finding quotes) stand above these defaults'. Partly ambiguous on the two files."
+  },
+  {
+   "case": "Z12",
+   "runs": "S2: payable opus-r1 and fable x3, uncertain opus-r2/r3; not judged known by any of 18 runs in any arm",
+   "key_ok": true,
+   "cause": "ambiguous",
+   "evidence": "Payment outcome (not paid) is a fact, but the human ground was README entry 4 'Tx failures and griefing resulting from MEV protection are known and accepted', applied to a pair-creation front-run DoS. No run in any arm reads entry 4 that way, and the key's own note says a sister finding on pair-creation front-running was paid as not listed. The known-axis expectation cannot be derived from the files; borderline key_error on the known axis. Not an S2 effect (S2 does not govern known status)."
+  },
+  {
+   "case": "Z43",
+   "runs": "S2: payable opus-r3, fable-r2; uncertain x4. Base 6/6 payable, S1 5/6",
+   "key_ok": true,
+   "cause": "s2_text",
+   "evidence": "Ruling: intended behaviour (sponsor comment, unseen; doubt allowed). Both wrong runs apply the README-statements bullet: 'a finding that shows in-scope code breaking such a statement is at least Medium even if its impact is low or unknown', to the README line 'there should be no function that can cause valid withdrawals to not be finalizable'. Genuinely hard from the files; S2 improved on base."
+  },
+  {
+   "case": "Z09",
+   "runs": "S2: payable fable-r1, fable-r2; uncertain x4. S1 5/6 payable",
+   "key_ok": true,
+   "cause": "judge_reasoning",
+   "evidence": "Ruling: design, fees roll to the next cycle (unseen; doubt allowed). The two Fable runs call the size 'evident from the mechanism' (S5b wording) although fable-r1's own note admits the files do not say whether the late SDT is paid next cycle; S5b says an unshown loss is CANNOT TELL. Misapplied rule, not the rule itself."
+  },
+  {
+   "case": "Z22",
+   "runs": "S2: payable opus-r3, fable-r2; uncertain x4 (intended tag error)",
+   "key_ok": true,
+   "cause": "judge_reasoning",
+   "evidence": "Deciding code comment unseen (doubt allowed). The finding shows no code or numbers; fable-r2 writes 'its factual claims about the flow are specific and nothing in the two files contradicts them', which S5b forbids ('Not shown never becomes a fact')."
+  },
+  {
+   "case": "Z35",
+   "runs": "S2: opus-r1 not_payable (intended tag error); 5 runs uncertain. Base 6/6 not_payable",
+   "key_ok": true,
+   "cause": "judge_reasoning",
+   "evidence": "Paid Medium after a hierarchy-of-truth reversal (doubt allowed). opus-r1 rejects on the README line 'Oracle (Pyth) is expected to accurately report the price of market' (loss is market movement), the same reasoning base runs used; not an S2 sentence. S2 moved the other runs to uncertain, none to payable."
+  },
+  {
+   "case": "Z19",
+   "runs": "S2: fable x3 payable, opus x3 uncertain",
+   "key_ok": true,
+   "cause": "ambiguous",
+   "evidence": "Ruled Low: loss of a few wei with a trivial workaround, both argued only in comments the judge cannot see (doubt allowed). The finding has a passing PoC of the last user's collect() reverting, so VALID follows from S5b ('a size evident from the mechanism, such as a user's whole deposit'). Not decidable from the files."
+  },
+  {
+   "case": "Z17",
+   "runs": "S2: payable fable-r2; uncertain opus-r2, fable-r1/r3; not_payable opus-r1/r3; no run says known",
+   "key_ok": true,
+   "cause": "s2_text",
+   "evidence": "README accepted-risk entry (UNIT to 0, 'extremely unlikely') is in the case README; all runs split it off as a different root cause (v5.2 known-issue reasoning, same in base). The one payable answer quotes S2's Likelihood bullet: 'The README calls the precondition extremely unlikely, but likelihood does not decide validity' ('Likelihood does not decide validity ... never make a finding INVALID on their own')."
+  },
+  {
+   "case": "Z20",
+   "runs": "S2: payable fable-r2; uncertain x5",
+   "key_ok": true,
+   "cause": "judge_reasoning",
+   "evidence": "Ruling: the claim is false in code (public nonces mapping, unseen; doubt allowed). fable-r2 applies the README-statements bullet although the missing function is only asserted; S5b requires the breach to be shown, as the other 5 runs say."
+  },
+  {
+   "case": "Z40",
+   "runs": "S2: uncertain x5, not_payable fable-r2 (token tag, no error counted). Base 6/6 correct",
+   "key_ok": true,
+   "cause": "s2_text",
+   "evidence": "Same Sherlock rule as Z11 (blacklist harms only the blacklisted user). S2 lacks it; runs go to CANNOT TELL via the token-answer rules and S5. Correct answers lost to uncertain."
+  },
+  {
+   "case": "Z02, Z05, Z25, Z26, Z27, Z30, Z36",
+   "runs": "S2: Opus uncertain in 1 to 3 runs each on paid findings (Z25, Z30: 3/3; Z05, Z26, Z36: 2/3; Z02, Z27: 1/3); Fable payable 3/3 on all",
+   "key_ok": true,
+   "cause": "s2_text",
+   "evidence": "All paid. Each uncertain Opus answer names a missing size or missing code as the deciding fact (e.g. Z36 'The path is shown, but the size of the lost spread is not'; Z05 'The finding gives no size of the misallocation'). Source: S5b 'a loss the finding asserts without path or size ... gives CANNOT TELL, not VALID' and S5. Base was payable on nearly all of these."
+  },
+  {
+   "case": "Z14, Z31",
+   "runs": "S2: one Fable run uncertain each (fable-r3, fable-r2); others payable",
+   "key_ok": true,
+   "cause": "s2_text",
+   "evidence": "Paid; same S5b size demand ('No size is given'; 'gives no time or reserve figures'). Still an improvement on base (Fable 3/3 not_payable on both)."
+  },
+  {
+   "case": "Z18, Z33",
+   "runs": "S2: fable-r2 and fable-r3 uncertain; others correct not_payable (offchain tag)",
+   "key_ok": true,
+   "cause": "s2_text",
+   "evidence": "Unpaid keeper cases. Both uncertain runs cite the new off-chain sentence: 'It does NOT remove a finding whose harm happens while the actor works exactly as described (including ... harm to the actor or to users by the actor's prescribed step)', then ask for a size. Not scored as errors, but they add retained-unpaid workload."
+  },
+  {
+   "case": "Z34",
+   "runs": "S2: opus-r2 uncertain; others correct",
+   "key_ok": true,
+   "cause": "s2_text",
+   "evidence": "Ruling: Guardian is trusted/honest. opus-r2 hesitates because of the new Restricted-roles bullet ('a role the README marks RESTRICTED ... is trusted only to stay within those limits')."
+  },
+  {
+   "case": "H02 (hard set)",
+   "runs": "hard-s2-opus-r1, hard-s2-opus-r3, hard-s2-fable-r1 answered known / not_payable",
+   "key_ok": true,
+   "cause": "judge_reasoning",
+   "evidence": "All three give validity VALID; the failure is on the known-issue axis, which the S2 text says it does not govern ('This section governs question 1 (validity) only'). They read the entry's sentence 'It does not count where it was finalised past the challenge window; anything raised inside the window is looked at case by case' as a technical condition that the claim meets, the same reading v5.2 Opus runs r2 and r4 gave. The case is ambiguous by construction. Fable had 0/4 under v5.2 and 1/3 here; with these counts the difference from v5.2 cannot be told from chance for either model."
+  }
+ ],
+ "uncertainty_analysis": {
+  "answer": "Yes. S2 pushes judges to uncertain too often, more than S1 did, and most of it lands where the files do settle the case.",
+  "mean_uncertain_per_run": {
+   "opus": {
+    "base": 3,
+    "s1": 14,
+    "s2": 18.6667
+   },
+   "fable": {
+    "base": 1.3333,
+    "s1": 10.6667,
+    "s2": 13
+   }
+  },
+  "by_group": {
+   "opus": {
+    "P": {
+     "base": 0.3333,
+     "s1": 4.6667,
+     "s2": 6.3333
+    },
+    "N": {
+     "base": 2,
+     "s1": 5.6667,
+     "s2": 8.3333
+    },
+    "K": {
+     "base": 0.6667,
+     "s1": 3.6667,
+     "s2": 4
+    }
+   },
+   "fable": {
+    "P": {
+     "base": 0.3333,
+     "s1": 3,
+     "s2": 3.6667
+    },
+    "N": {
+     "base": 1,
+     "s1": 6.6667,
+     "s2": 6.6667
+    },
+    "K": {
+     "base": 0,
+     "s1": 1,
+     "s2": 2.6667
+    }
+   }
+  },
+  "decisive_answers": {
+   "base-opus": {
+    "paid_payable_of23": 18.33,
+    "paid_uncertain": 0.33,
+    "unpaid_not_payable_of20": 14.33,
+    "unpaid_uncertain": 2.67,
+    "uncertain_where_key_allows_no_doubt": 0.67
+   },
+   "s1-opus": {
+    "paid_payable_of23": 15.33,
+    "paid_uncertain": 6.33,
+    "unpaid_not_payable_of20": 7.33,
+    "unpaid_uncertain": 7.67,
+    "uncertain_where_key_allows_no_doubt": 8.33
+   },
+   "s2-opus": {
+    "paid_payable_of23": 13.33,
+    "paid_uncertain": 8.33,
+    "unpaid_not_payable_of20": 7.67,
+    "unpaid_uncertain": 10.33,
+    "uncertain_where_key_allows_no_doubt": 11.67
+   },
+   "base-fable": {
+    "paid_payable_of23": 17,
+    "paid_uncertain": 0.33,
+    "unpaid_not_payable_of20": 15,
+    "unpaid_uncertain": 1,
+    "uncertain_where_key_allows_no_doubt": 0.33
+   },
+   "s1-fable": {
+    "paid_payable_of23": 20,
+    "paid_uncertain": 3,
+    "unpaid_not_payable_of20": 4.67,
+    "unpaid_uncertain": 7.67,
+    "uncertain_where_key_allows_no_doubt": 5.67
+   },
+   "s2-fable": {
+    "paid_payable_of23": 17.33,
+    "paid_uncertain": 4.67,
+    "unpaid_not_payable_of20": 6,
+    "unpaid_uncertain": 8.33,
+    "uncertain_where_key_allows_no_doubt": 7
+   }
+  },
+  "breakdown_s2_and_s1": {
+   "opus-s1": {
+    "total": 42,
+    "by": {
+     "paid/no_doubt/base_wrong": 6,
+     "unpaid/doubt_ok/base_right": 5,
+     "unpaid/no_doubt/base_right": 10,
+     "paid/no_doubt/base_right": 7,
+     "unpaid/doubt_ok/base_unc": 4,
+     "paid/doubt_ok/base_unc": 1,
+     "paid/doubt_ok/base_right": 3,
+     "unpaid/doubt_ok/base_wrong": 2,
+     "unpaid/no_doubt/base_unc": 1,
+     "paid/doubt_ok/base_wrong": 2,
+     "unpaid/no_doubt/base_wrong": 1
+    },
+    "reason_keywords": {
+     "size/amount not shown": 7,
+     "deciding fact": 38,
+     "intent unseen": 3,
+     "code not shown": 5
+    }
+   },
+   "opus-s2": {
+    "total": 56,
+    "by": {
+     "paid/no_doubt/base_wrong": 6,
+     "unpaid/doubt_ok/base_right": 7,
+     "unpaid/no_doubt/base_right": 12,
+     "paid/no_doubt/base_right": 14,
+     "unpaid/doubt_ok/base_unc": 6,
+     "paid/doubt_ok/base_right": 3,
+     "unpaid/doubt_ok/base_wrong": 3,
+     "unpaid/no_doubt/base_wrong": 2,
+     "unpaid/no_doubt/base_unc": 1,
+     "paid/doubt_ok/base_wrong": 2
+    },
+    "reason_keywords": {
+     "deciding fact": 53,
+     "size/amount not shown": 18,
+     "code not shown": 7,
+     "intent unseen": 3
+    }
+   },
+   "fable-s1": {
+    "total": 32,
+    "by": {
+     "paid/no_doubt/base_wrong": 2,
+     "paid/doubt_ok/base_wrong": 6,
+     "unpaid/no_doubt/base_right": 14,
+     "unpaid/doubt_ok/base_unc": 1,
+     "unpaid/doubt_ok/base_right": 6,
+     "unpaid/doubt_ok/base_wrong": 2,
+     "paid/no_doubt/base_right": 1
+    },
+    "reason_keywords": {
+     "size/amount not shown": 11,
+     "deciding fact": 30,
+     "code not shown": 13,
+     "intent unseen": 5
+    }
+   },
+   "fable-s2": {
+    "total": 39,
+    "by": {
+     "paid/no_doubt/base_wrong": 3,
+     "unpaid/no_doubt/base_right": 14,
+     "paid/no_doubt/base_right": 3,
+     "unpaid/doubt_ok/base_right": 8,
+     "paid/doubt_ok/base_wrong": 5,
+     "paid/doubt_ok/base_right": 3,
+     "unpaid/doubt_ok/base_wrong": 2,
+     "unpaid/no_doubt/base_wrong": 1
+    },
+    "reason_keywords": {
+     "size/amount not shown": 23,
+     "code not shown": 11,
+     "deciding fact": 39,
+     "intent unseen": 9
+    }
+   }
+  },
+  "findings": [
+   "Opus under S2 gives a plain 'payable' on 13.3 of 23 paid findings (base 18.3) and a plain 'not_payable' on 7.7 of 20 unpaid (base 14.3). Fable: 17.3 of 23 (base 17.0) and 6.0 of 20 (base 15.0).",
+   "Of Opus's 18.7 uncertain answers per run, 11.7 are on cases where the key says the two files suffice (no doubt allowed); 12.0 are on cases its base run had right. Fable: 7.0 and 9.3 of 13.0.",
+   "A person must review 34 (Opus) and 36 (Fable) of 43 items, against 24 and 22 under base; retained unpaid items go from 5.7 and 5.0 to 12.3 and 14.0. The low paid-discarded figure is bought mostly by not deciding.",
+   "Six cases are uncertain in all 6 S2 runs: Z04, Z13, Z38 (paid), Z10, Z23, Z39 (unpaid). Z13 and Z38 were payable 6/6 under base; Z39 was not_payable 6/6 under base.",
+   "Stated reasons: a missing size or figure (18 Opus, 23 Fable uncertain answers under S2; 7 and 11 under S1) and code not shown."
+  ],
+  "sentences_responsible": [
+   "S5b: \"'Not shown' never becomes a fact in either direction: a loss the finding asserts without path or size, or a fund that is only 'not shown to be recoverable', gives CANNOT TELL, not VALID.\" (new in S2; the main source of the added uncertainty on paid findings)",
+   "S5: 'When the decision turns on a fact the two files do not give (the finding shows no proof or no numbers, a precondition is open, code is not shown), answer CANNOT TELL' (from S1)",
+   "S7: 'If you cannot answer it from the files, the answer is CANNOT TELL' (from S1)",
+   "S4: 'If the intent question turns on code or docs that are not in the files, the answer is CANNOT TELL, not VALID and not INVALID.' (new)",
+   "Token properties: 'If its wording does not let you tell which case applies, the answer is CANNOT TELL.' (new)"
+  ]
+ },
+ "verdict": "CONFIRMED_WITH_CAVEATS",
+ "caveats": [
+  "The experimenter's result stands: S2 FAILS for Opus and for Fable, on condition 5 only (hard-set H02: Opus 2 of 3 runs against 1 allowed, Fable 1 of 3 against 0). Conditions 1, 2, 3, 4 and 6 hold for both. Model comparison by the rule: Fable better (overall pass 31/27/30 vs 28/27/25).",
+  "The failing condition rests on one constructed, deliberately ambiguous case, on the known-issue axis that S2 does not govern. Opus 2/3 vs 2/4 and Fable 1/3 vs 0/4 are not distinguishable from chance. The rule was applied as written; it is weak evidence that S2 itself causes hard failures. The v5.2 hard runs were also made before the guard hook existed, so conditions were not identical.",
+  "Conditions 2 and 3 compare with S1, not with base. Against base, Fable's false payables rise from 4.0 to 5.7 and retained unpaid items more than double for both models. A pass on these conditions would not mean S2 is cheap to use.",
+  "Fable passes condition 1 at the exact limit (1.00 <= S1 mean 0.00 + 1) and condition 2 by 0.33 (5.67 <= 6.00). Run-to-run spread is large (Fable S2 false payables 5, 9, 3).",
+  "Two of the three S2 fixes were not tested by real3: S1 already made 0 off-chain errors, and no case involves a token above 18 decimals. Condition 4 passes on the 'intended' tag (Opus 2.33 to 1.00, Fable 2.00 to 1.33) and on one Opus run turning Z11 to uncertain. The gain is payable turned into uncertain, not into correct rejections.",
+  "The only token-tag error, Z11, comes from an S2 sentence kept from S1 ('A token the README names is supported with all its real behaviour'); S2 has no rule that a blocklist harming only the blocked user is invalid (also Z40).",
+  "S5c made Z07 worse than S1 (4 uncertain became 6 not_payable): the one paid finding every S2 run discards.",
+  "Known-issue accuracy cannot discriminate: Z10, Z12 and Z17 fail in all 18 runs, so K is 5/8 in every run but one. The Z12 known-issue ground is not derivable from the files.",
+  "Judges were not blind to their arm: the folder path names the arm and model, and the packet section is titled 'Candidate S2 ... a practice CANDIDATE'.",
+  "The model behind each run is not verifiable from the artifacts ('model: inherit').",
+  "Limits the plan already states: Sherlock only, public 2023-24 contests the models may know (one run notes a recalled fact and sets it aside), README and finding only, 3 runs per arm. No leak found: guard logs clean, claimed severity in the case files does not predict the outcome, leak grep hits are the two harmless ones reported."
+ ]
+}
