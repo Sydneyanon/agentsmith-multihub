@@ -1,0 +1,559 @@
+{
+ "forge": "forge 1.10.1 (~/.foundry/bin)",
+ "general": {
+  "npm_tarball_method": "Only the Solidity packages were installed: each tarball fetched at the lockfile's exact version (or the date-resolved version where no lockfile ships) and extracted into node_modules/<name>; no install scripts run. Full yarn/npm installs were abandoned: they filled the disk and several fail on Node 22 engine checks.",
+  "submodule_method": "git init + fetch --depth 1 <pinned commit> from the .gitmodules URL, then submodule update --init --recursive; .git dirs left in lib/<name>.",
+  "source_check": "All project .sol files (outside lib/ and node_modules/) are byte-identical to the source clones.",
+  "optimizer_note": "Foundry >=1.0 turns the optimizer off by default; added foundry.toml files set it explicitly to the project's hardhat/brownie value."
+ },
+ "folders": {
+  "C01": {
+   "build_dir": "C01",
+   "kind": "foundry",
+   "installed": {
+    "submodules": [
+     {
+      "path": "lib/forge-std",
+      "url": "https://github.com/brockelmore/forge-std",
+      "commit": "eb980e1d4f0e8173ec27da77297ae411840c8ccb"
+     },
+     {
+      "path": "lib/openzeppelin-contracts",
+      "url": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+      "commit": "49c0e4370d0cc50ea6090709e3835a3091e33ee2"
+     }
+    ]
+   },
+   "config_changes": [],
+   "command": "forge build",
+   "compiles": true,
+   "notes": "Builds src + tests with project's own foundry.toml (solc 0.8.17).",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/C01"
+  },
+  "C02": {
+   "build_dir": "C02/contracts",
+   "kind": "foundry",
+   "installed": {
+    "npm": "npm install --ignore-scripts --before=2023-10-16 (no lockfile shipped; wrote a new package-lock.json; JS-only tooling, not used by the Solidity build)",
+    "submodules": "lib/ (forge-std, openzeppelin-contracts, safe-contracts, solady) is vendored in the source repo; nothing fetched"
+   },
+   "config_changes": [],
+   "command": "forge build",
+   "compiles": true,
+   "notes": "solc 0.8.19, includes tests and scripts.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/C02/contracts"
+  },
+  "C03": {
+   "build_dir": "C03",
+   "kind": "bare contracts (no build config, no package.json)",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.3.2",
+     "@uniswap/v2-periphery": "1.1.0-beta.0"
+    },
+    "version_rule": "newest release published before the snapshot commit date 2021-10-30"
+   },
+   "config_changes": [
+    "added foundry.toml: src=contracts, solc 0.8.7 (all files pin =0.8.7), optimizer 200, remappings @openzeppelin/ and @uniswap/ -> node_modules"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/C03"
+  },
+  "C04": {
+   "build_dir": "C04/juice-buyback",
+   "kind": "foundry + npm",
+   "installed": {
+    "npm": "npm install --ignore-scripts --before=2023-05-19 (no lockfile shipped; wrote a new package-lock.json)",
+    "key_versions": {
+     "@jbx-protocol/juice-contracts-v3": "3.1.2",
+     "@openzeppelin/contracts": "4.8.3",
+     "@paulrberg/contracts": "3.7.0",
+     "@uniswap/v3-core": "1.0.2-solc-0.8-simulate",
+     "@uniswap/v3-periphery": "git b325bb0905d922ae61fcc7df85ee802e8df5e96c",
+     "forge-std": "git 06c5a8f760f7d2392697cb092eda80c864e4fc06",
+     "ds-test": "git e282159d5170298eb2455a6c05280ab5a73a4ef0",
+     "prb-math": "2.4.3"
+    }
+   },
+   "config_changes": [
+    "foundry.toml: added skip = ['contracts/test/**'] (DelegateE2E.t.sol fails with 'Identifier already declared' between v3-periphery and OpenZeppelin IERC721/IERC165)"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "notes": "Non-test sources (JBXBuybackDelegate, interfaces, mock) compile; solc auto-detected 0.8.33 from ^0.8 pragmas. Test folder excluded.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/C04/juice-buyback"
+  },
+  "C05": {
+   "build_dir": "C05",
+   "kind": "hardhat + foundry",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.7.3",
+     "@openzeppelin/contracts-upgradeable": "4.5.2",
+     "@orcaprotocol/contracts": "5.4.3",
+     "@uniswap/v2-periphery": "1.1.0-beta.0",
+     "@uniswap/v2-core": "1.0.1",
+     "@uniswap/lib": "1.1.4",
+     "@chainlink/contracts": "0.1.9",
+     "@rari-capital/solmate": "6.4.0",
+     "@ensdomains/ens-contracts": "0.0.7",
+     "@gnosis.pm/zodiac": "1.0.7",
+     "@gnosis.pm/safe-contracts": "1.3.0"
+    },
+    "version_rule": "package-lock.json, integrity-checked"
+   },
+   "config_changes": [],
+   "command": "forge build",
+   "compiles": true,
+   "notes": "Project's own foundry.toml/remappings. Solc auto-detect per pragma (0.4.26, 0.8.7, 0.8.10, 0.8.33); hardhat would have used 0.8.10 for ^0.8.4 files. Lockfile nests @uniswap/lib 1.1.1 under v2-periphery, remapping uses top-level 1.1.4.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/C05"
+  },
+  "C06": {
+   "build_dir": "C06",
+   "kind": "foundry",
+   "installed": {
+    "submodules": [
+     {
+      "path": "lib/forge-std",
+      "url": "https://github.com/foundry-rs/forge-std",
+      "commit": "f32dbdc3f014176539d95099cbe617968fd0b059"
+     },
+     {
+      "path": "lib/vault-interfaces",
+      "url": "https://github.com/yieldprotocol/vault-interfaces",
+      "commit": "cf12f06c3ac9a64e2ebfd4989b042f376ab72e48"
+     },
+     {
+      "path": "lib/yield-utils-v2",
+      "url": "https://github.com/yieldprotocol/yield-utils-v2",
+      "commit": "33b4f19bffa871d19e3cef9bfe43b8f5c3eef068"
+     }
+    ],
+    "npm": "package.json has no dependencies"
+   },
+   "config_changes": [],
+   "command": "forge build",
+   "compiles": true,
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/C06"
+  },
+  "P01-vuln": {
+   "build_dir": "P01-vuln",
+   "kind": "hardhat",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.6.0",
+     "hardhat": "2.9.3"
+    },
+    "version_rule": "yarn.lock, integrity-checked"
+   },
+   "config_changes": [
+    "added foundry.toml: src=contracts, solc 0.8.11, optimizer 200 (from hardhat.config.ts), remappings @openzeppelin/ and hardhat/ -> node_modules, test/script dirs pointed at non-existent folders"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P01-vuln"
+  },
+  "P01-fixed": {
+   "build_dir": "P01-fixed",
+   "kind": "hardhat",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.6.0",
+     "hardhat": "2.9.3"
+    },
+    "version_rule": "yarn.lock, integrity-checked"
+   },
+   "config_changes": [
+    "replaced the stale legacy foundry.toml ([default] profile, src='src' which does not exist; original kept at lw1-build/orig_P01-fixed_foundry.toml) with the same foundry.toml as P01-vuln"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "notes": ".gitmodules lists forge/... submodules for paths that do not exist in the repo and have no pinned commit; ignored.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P01-fixed"
+  },
+  "P02-vuln": {
+   "build_dir": "P02-vuln/contracts",
+   "kind": "hardhat",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.3.1 (exact pin)",
+     "@openzeppelin/contracts-upgradeable": "4.3.2",
+     "hardhat": "2.6.4"
+    },
+    "version_rule": "no lockfile: package.json ranges resolved to newest release before snapshot date 2021-09-15"
+   },
+   "config_changes": [
+    "added contracts/foundry.toml (in the hardhat project dir P02-vuln/contracts): src=contracts, solc 0.8.7, optimizer 1 run, remappings to node_modules"
+   ],
+   "command": "forge build (run in P02-vuln/contracts)",
+   "compiles": true,
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P02-vuln/contracts"
+  },
+  "P03-vuln": {
+   "build_dir": "P03-vuln",
+   "kind": "foundry",
+   "installed": {
+    "submodules": [
+     {
+      "path": "lib/clones-with-immutable-args",
+      "url": "https://github.com/wighawag/clones-with-immutable-args",
+      "commit": "96f785571b534764094e268f7e608c393e88f7b6"
+     },
+     {
+      "path": "lib/ds-test",
+      "url": "https://github.com/dapphub/ds-test",
+      "commit": "9310e879db8ba3ea6d5c6489a579118fd264a3f5"
+     },
+     {
+      "path": "lib/forge-std",
+      "url": "https://github.com/foundry-rs/forge-std",
+      "commit": "17656a2fa5453f495d8c1302a0cedded912457eb"
+     },
+     {
+      "path": "lib/gpl",
+      "url": "https://github.com/AstariaXYZ/astaria-gpl (repo not reachable; identical commit fetched from public fork github.com/dorucioclea/astaria-gpl)",
+      "commit": "4b49fe993d9b807fe68b3421ee7f2fe91267c9ef"
+     },
+     {
+      "path": "lib/seaport",
+      "url": "https://github.com/projectopensea/seaport",
+      "commit": "b05547e48183781ae3c7a1b4eda9eeac1a485a04"
+     },
+     {
+      "path": "lib/solmate",
+      "url": "https://github.com/rari-capital/solmate",
+      "commit": "c2594bf4635ad773a8f4763e20b7e79582e41535"
+     }
+    ],
+    "npm": "not needed (yarn install refused: node engine ^16 required; Solidity build uses lib/ only)"
+   },
+   "config_changes": [
+    "foundry.toml: added optimizer = true, optimizer_runs = 200 (Foundry >=1.0 defaults optimizer off; without it 'Stack too deep')"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "notes": "Nested submodules of each lib cloned recursively at their pinned commits. Builds src incl. src/test.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P03-vuln"
+  },
+  "P04-vuln": {
+   "build_dir": "P04-vuln",
+   "kind": "hardhat",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.9.6",
+     "@openzeppelin/contracts-upgradeable": "4.9.6",
+     "@cryptoalgebra/integral-core": "1.2.5",
+     "@cryptoalgebra/integral-periphery": "1.2.1",
+     "@cryptoalgebra/integral-base-plugin": "1.2.1",
+     "@cryptoalgebra/integral-farming": "1.2.1",
+     "hardhat": "2.24.1"
+    },
+    "version_rule": "no lockfile: package.json ranges resolved to newest release before snapshot date 2025-05-28",
+    "submodules": [
+     {
+      "path": "lib/forge-std",
+      "url": "https://github.com/foundry-rs/forge-std",
+      "commit": "3b20d60d14b343ee4f908cb8079495c07f5e8981"
+     }
+    ]
+   },
+   "config_changes": [
+    "added foundry.toml: src=contracts, solc 0.8.13, optimizer 10 runs (hardhat.config.js), remappings @openzeppelin/, @cryptoalgebra/, hardhat/ -> node_modules"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "notes": ".gitmodules also lists ds-test, solmate, openzeppelin-contracts, LayerZero but the source tree pins only lib/forge-std.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P04-vuln"
+  },
+  "P05-vuln": {
+   "build_dir": "P05-vuln",
+   "kind": "bare contracts (no build config, no package.json)",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.0.0",
+     "@uniswap/v2-core": "1.0.1"
+    },
+    "version_rule": "newest release before snapshot date 2021-04-01"
+   },
+   "config_changes": [
+    "added foundry.toml: src=contracts, solc 0.8.3, optimizer 200, remappings @openzeppelin/, @uniswap/ -> node_modules, libraries/ -> contracts/ (UniswapStyleLib.sol is imported as ../libraries/ but ships in contracts/)"
+   ],
+   "command": "forge build",
+   "compiles": false,
+   "reason": "Source files are missing from the contest repo itself: contracts/Fund.sol imports ../interfaces/IWETH.sol and contracts/MarginRouter.sol imports ../interfaces/IMarginTrading.sol; no interfaces/ folder exists in the source clone (git history has only contracts/, data/, README). Fixing would require adding .sol source files, which is out of scope.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P05-vuln"
+  },
+  "P06-vuln": {
+   "build_dir": "P06-vuln",
+   "kind": "hardhat (+ foundry tests)",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.7.3",
+     "@openzeppelin/contracts-upgradeable": "4.5.0",
+     "@blockswaplab/stakehouse-solidity-api": "2.1.0",
+     "@blockswaplab/stakehouse-contract-interfaces": "1.0.12"
+    },
+    "version_rule": "yarn.lock, integrity-checked",
+    "submodules": "lib/forge-std vendored in source"
+   },
+   "config_changes": [
+    "added foundry.toml: src=contracts, test=test, solc 0.8.13, optimizer 200, remappings to node_modules and lib/forge-std"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "notes": "Compiles contracts and the foundry tests.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P06-vuln"
+  },
+  "P07-vuln": {
+   "build_dir": "P07-vuln",
+   "kind": "foundry + hardhat",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.8.0",
+     "@openzeppelin/contracts-upgradeable": "4.8.0"
+    },
+    "version_rule": "yarn.lock, integrity-checked",
+    "submodules": "lib/ vendored in source"
+   },
+   "config_changes": [],
+   "command": "forge build",
+   "compiles": true,
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P07-vuln"
+  },
+  "P07-fixed": {
+   "build_dir": "P07-fixed",
+   "kind": "foundry + hardhat",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.8.1",
+     "@openzeppelin/contracts-upgradeable": "4.8.1"
+    },
+    "version_rule": "yarn.lock, integrity-checked",
+    "submodules": [
+     {
+      "path": "lib/erc4626-tests",
+      "url": "https://github.com/a16z/erc4626-tests",
+      "commit": "8b1d7c2ac248c33c3506b1bff8321758943c5e11"
+     },
+     {
+      "path": "lib/forge-std",
+      "url": "https://github.com/foundry-rs/forge-std",
+      "commit": "2b58ecbcf3dfde7a75959dc7b4eb3d0670278de6"
+     },
+     {
+      "path": "lib/sol-utils",
+      "url": "https://github.com/multisig-labs/sol-utils",
+      "commit": "02fc9773f6a8ce32f76e48ba3b501e200895bddf"
+     },
+     {
+      "path": "lib/solmate",
+      "url": "https://github.com/transmissions11/solmate",
+      "commit": "2001af43aedb46fdc2335d2a7714fb2dae7cfcd1"
+     }
+    ]
+   },
+   "config_changes": [],
+   "command": "forge build",
+   "compiles": true,
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P07-fixed"
+  },
+  "P08-vuln": {
+   "build_dir": "P08-vuln",
+   "kind": "foundry + hardhat",
+   "installed": {
+    "npm": "npm ci --ignore-scripts (full install from package-lock.json)",
+    "key_versions": {
+     "@openzeppelin/contracts": "4.9.5",
+     "@openzeppelin/contracts-upgradeable": "4.9.5",
+     "@chainlink/contracts": "0.7.1",
+     "@chainlink/contracts-ccip": "1.2.1",
+     "@connext/interfaces": "2.0.5"
+    },
+    "submodules": [
+     {
+      "path": "lib/forge-std",
+      "url": "https://github.com/foundry-rs/forge-std",
+      "commit": "5475f852e3f530d7e25dfb4596aa1f9baa8ffdfc"
+     },
+     {
+      "path": "lib/prb-test",
+      "url": "https://github.com/paulrberg/prb-test",
+      "commit": "bdc94959599f18ff135e54615e2eb02b93abba63"
+     },
+     {
+      "path": "lib/solmate",
+      "url": "https://github.com/transmissions11/solmate",
+      "commit": "c892309933b25c03d32b1b0d674df7ae292ba925"
+     }
+    ]
+   },
+   "config_changes": [],
+   "command": "forge build",
+   "compiles": true,
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P08-vuln"
+  },
+  "P09-vuln": {
+   "build_dir": "P09-vuln",
+   "kind": "hardhat",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.9.6",
+     "@openzeppelin/contracts-upgradeable": "4.9.6",
+     "@morpho-org/morpho-blue": "1.0.0"
+    },
+    "version_rule": "package-lock.json, integrity-checked (full npm ci fails: lockfile has a darwin-only package)"
+   },
+   "config_changes": [
+    "added foundry.toml: src=contracts, solc 0.8.24, optimizer 200, remappings @openzeppelin/, @morpho-org/ -> node_modules"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P09-vuln"
+  },
+  "P09-fixed": {
+   "build_dir": "P09-fixed",
+   "kind": "hardhat",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.9.6",
+     "@openzeppelin/contracts-upgradeable": "4.9.6",
+     "@morpho-org/morpho-blue": "1.0.0"
+    },
+    "version_rule": "package-lock.json, integrity-checked"
+   },
+   "config_changes": [
+    "added foundry.toml identical to P09-vuln"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P09-fixed"
+  },
+  "P10-vuln": {
+   "build_dir": "P10-vuln",
+   "kind": "foundry",
+   "installed": {
+    "submodules": [
+     {
+      "path": "lib/forge-std",
+      "url": "https://github.com/foundry-rs/forge-std",
+      "commit": "1cefc0e4e3d2a1f604c654004c90bd6701b2b5e2"
+     },
+     {
+      "path": "lib/openzeppelin-contracts",
+      "url": "https://github.com/Openzeppelin/openzeppelin-contracts",
+      "commit": "54b3f14346da01ba0d159114b399197fea8b7cda"
+     },
+     {
+      "path": "lib/rdpx-eth-oracle",
+      "url": "https://github.com/dopex-io/rdpx-eth-oracle",
+      "commit": "5762c2339b1c45b87ff4db172e43cef4a0ff603a"
+     },
+     {
+      "path": "lib/solmate",
+      "url": "https://github.com/transmissions11/solmate",
+      "commit": "fadb2e2778adbf01c80275bfb99e5c14969d964b"
+     },
+     {
+      "path": "lib/v3-core",
+      "url": "https://github.com/Uniswap/v3-core",
+      "commit": "d8b1c635c275d2a9450bd6a78f3fa2484fef73eb"
+     }
+    ]
+   },
+   "config_changes": [
+    "foundry.toml: optimizer = true, optimizer_runs = 200 (else 'Stack too deep')",
+    "foundry.toml remappings for wrong-case import paths (repo written on a case-insensitive FS): contracts/uniswap_v2/ -> contracts/uniswap_V2/, contracts/relp/ -> contracts/reLP/, contracts/amo/UniV{2,3}LiquidityAMO.sol -> ...Amo.sol"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "notes": "Original foundry.toml kept at lw1-build/orig_P10_foundry.toml.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P10-vuln"
+  },
+  "P11-vuln": {
+   "build_dir": "P11-vuln",
+   "kind": "hardhat (yarn berry)",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.9.3",
+     "@openzeppelin/contracts-upgradeable": "4.9.3",
+     "@venusprotocol/governance-contracts": "0.0.2",
+     "@venusprotocol/oracle": "1.7.1",
+     "@venusprotocol/isolated-pools": "2.0.0"
+    },
+    "version_rule": "yarn.lock (berry) resolutions; fetched from registry.npmjs.org (berry checksums not verified)"
+   },
+   "config_changes": [
+    "added foundry.toml: src=contracts, solc auto-detect, optimizer 200, remappings to node_modules"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "notes": "Compiled with solc 0.5.16, 0.5.17 (for ^0.5.16 files; hardhat would use 0.5.16) and 0.8.13.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P11-vuln"
+  },
+  "P11-fixed": {
+   "build_dir": "P11-fixed",
+   "kind": "hardhat (yarn berry)",
+   "installed": {
+    "npm_tarballs": {
+     "@openzeppelin/contracts": "4.9.3",
+     "@openzeppelin/contracts-upgradeable": "4.9.3",
+     "@venusprotocol/governance-contracts": "0.0.2",
+     "@venusprotocol/oracle": "1.7.1",
+     "@venusprotocol/isolated-pools": "2.0.0"
+    },
+    "version_rule": "yarn.lock (berry)"
+   },
+   "config_changes": [
+    "added foundry.toml identical to P11-vuln"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "notes": "Same solc mix as P11-vuln.",
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P11-fixed"
+  },
+  "P12-vuln": {
+   "build_dir": "P12-vuln",
+   "kind": "brownie",
+   "installed": {
+    "git": {
+     "lib/openzeppelin-contracts": "github.com/OpenZeppelin/openzeppelin-contracts tag v4.3.2 = 0c4de6721d9668d7b5b2c5a9400fd0b2a5e8de90 (brownie dependency OpenZeppelin/openzeppelin-contracts@4.3.2)"
+    }
+   },
+   "config_changes": [
+    "added foundry.toml mirroring brownie-config.yaml: solc 0.8.7, evm london, optimizer 400, @openzeppelin/ -> lib/openzeppelin-contracts/"
+   ],
+   "command": "forge build",
+   "compiles": true,
+   "build_dir_abs": "/tmp/claude-0/-home-user/d017b33b-1da9-5839-a680-c641201fb3bd/scratchpad/lw1-run/tool/work/P12-vuln"
+  }
+ },
+ "summary": {
+  "compiles": [
+   "C01",
+   "C02",
+   "C03",
+   "C04",
+   "C05",
+   "C06",
+   "P01-fixed",
+   "P01-vuln",
+   "P02-vuln",
+   "P03-vuln",
+   "P04-vuln",
+   "P06-vuln",
+   "P07-fixed",
+   "P07-vuln",
+   "P08-vuln",
+   "P09-fixed",
+   "P09-vuln",
+   "P10-vuln",
+   "P11-fixed",
+   "P11-vuln",
+   "P12-vuln"
+  ],
+  "fails": [
+   "P05-vuln"
+  ]
+ }
+}

@@ -1,0 +1,79 @@
+[
+ {
+  "id": "LW1-a-86f2fc1f52",
+  "kind": "a",
+  "contract": "Auction",
+  "function": "withdrawBounty",
+  "file": "contracts/Auction.sol",
+  "line": 147,
+  "field": "active",
+  "evidence": "memory value loaded from storage (contracts/Auction.sol:143); .active assigned here, not written back to storage before end of Auction.withdrawBounty; IAuction.Bounty.active read from storage at contracts/Auction.sol:144 (withdrawBounty)",
+  "confidence": "medium"
+ },
+ {
+  "id": "LW1-b-b29af9e0ef",
+  "kind": "b",
+  "contract": "Auction",
+  "function": "",
+  "file": "contracts/Auction.sol",
+  "line": 23,
+  "field": "Auction.basket",
+  "evidence": "init-only: state variable Auction.basket read by 4 function(s) (first Auction.onlyBasket) but set only in constructor/initialiser (Auction.initialize)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-26757a2823",
+  "kind": "b",
+  "contract": "Auction",
+  "function": "",
+  "file": "contracts/Auction.sol",
+  "line": 24,
+  "field": "Auction.factory",
+  "evidence": "init-only: state variable Auction.factory read by 2 function(s) (first Auction.bondForRebalance) but set only in constructor/initialiser (Auction.initialize)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-7efea98a43",
+  "kind": "b",
+  "contract": "Basket",
+  "function": "",
+  "file": "contracts/Basket.sol",
+  "line": 22,
+  "field": "Basket.factory",
+  "evidence": "init-only: state variable Basket.factory read by 2 function(s) (first Basket.handleFees) but set only in constructor/initialiser (Basket.initialize)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-ea84e05094",
+  "kind": "b",
+  "contract": "Basket",
+  "function": "",
+  "file": "contracts/Basket.sol",
+  "line": 23,
+  "field": "Basket.auction",
+  "evidence": "init-only: state variable Basket.auction read by 6 function(s) (first Basket.mintTo) but set only in constructor/initialiser (Basket.initialize)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-e1088c98ed",
+  "kind": "b",
+  "contract": "Factory",
+  "function": "",
+  "file": "contracts/Factory.sol",
+  "line": 26,
+  "field": "Factory.auctionImpl",
+  "evidence": "init-only: state variable Factory.auctionImpl read by 1 function(s) (first Factory.createBasket) but set only in constructor/initialiser (Factory.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-c331b33628",
+  "kind": "b",
+  "contract": "Factory",
+  "function": "",
+  "file": "contracts/Factory.sol",
+  "line": 27,
+  "field": "Factory.basketImpl",
+  "evidence": "init-only: state variable Factory.basketImpl read by 2 function(s) (first Factory.proposeBasketLicense) but set only in constructor/initialiser (Factory.constructor)",
+  "confidence": "low"
+ }
+]

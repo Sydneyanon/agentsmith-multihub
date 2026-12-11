@@ -1,0 +1,145 @@
+[
+ {
+  "id": "LW1-a-323e4a7430",
+  "kind": "a",
+  "contract": "VoteEscrow",
+  "function": "_writeCheckpoint",
+  "file": "contracts/vote-escrow/VoteEscrowDelegation.sol",
+  "line": 104,
+  "field": "delegatedTokenIds",
+  "evidence": "memory value loaded from storage (contracts/vote-escrow/VoteEscrowDelegation.sol:101); .delegatedTokenIds assigned here, not written back to storage before end of VoteEscrow._writeCheckpoint; VoteEscrow.Checkpoint.delegatedTokenIds read from storage at contracts/vote-escrow/VoteEscrowDelegation.sol:81 (delegate)",
+  "confidence": "high"
+ },
+ {
+  "id": "LW1-b-9130b713d4",
+  "kind": "b",
+  "contract": "Emitter",
+  "function": "",
+  "file": "contracts/core/Emitter.sol",
+  "line": 5,
+  "field": "Emitter.eip712DomainHash",
+  "evidence": "init-only: state variable Emitter.eip712DomainHash read by 1 function(s) (first Emitter.pushOrder) but set only in constructor/initialiser (Emitter.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-7c06be048d",
+  "kind": "b",
+  "contract": "GolomTrader",
+  "function": "",
+  "file": "contracts/core/GolomTrader.sol",
+  "line": 45,
+  "field": "GolomTrader.WETH",
+  "evidence": "init-only: state variable GolomTrader.WETH read by 1 function(s) (first GolomTrader._settleBalances) but set only at declaration",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-e9835996fa",
+  "kind": "b",
+  "contract": "GovernorAlpha",
+  "function": "",
+  "file": "contracts/governance/GovernerBravo.sol",
+  "line": 39,
+  "field": "GovernorAlpha.timelock",
+  "evidence": "init-only: state variable GovernorAlpha.timelock read by 8 function(s) (first GovernorAlpha.queue) but set only in constructor/initialiser (GovernorAlpha.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-1c77f63bf7",
+  "kind": "b",
+  "contract": "GovernorAlpha",
+  "function": "",
+  "file": "contracts/governance/GovernerBravo.sol",
+  "line": 42,
+  "field": "GovernorAlpha.comp",
+  "evidence": "init-only: state variable GovernorAlpha.comp read by 3 function(s) (first GovernorAlpha.propose) but set only in constructor/initialiser (GovernorAlpha.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-9689107354",
+  "kind": "b",
+  "contract": "GovernorAlpha",
+  "function": "",
+  "file": "contracts/governance/GovernerBravo.sol",
+  "line": 45,
+  "field": "GovernorAlpha.voteEscrow",
+  "evidence": "init-only: state variable GovernorAlpha.voteEscrow read by 2 function(s) (first GovernorAlpha.propose) but set only in constructor/initialiser (GovernorAlpha.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-4040b43df7",
+  "kind": "b",
+  "contract": "DummyRewardDistributor",
+  "function": "",
+  "file": "contracts/rewards/DummyRewardDistributor.sol",
+  "line": 18,
+  "field": "DummyRewardDistributor.trader",
+  "evidence": "init-only: state variable DummyRewardDistributor.trader read by 1 function(s) (first DummyRewardDistributor.onlyTrader) but set only in constructor/initialiser (DummyRewardDistributor.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-4ca1371adc",
+  "kind": "b",
+  "contract": "GolomAidrop",
+  "function": "",
+  "file": "contracts/rewards/GolomAirdrop.sol",
+  "line": 69,
+  "field": "GolomAidrop.ve",
+  "evidence": "init-only: state variable GolomAidrop.ve read by 1 function(s) (first GolomAidrop.claim) but set only in constructor/initialiser (GolomAidrop.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-dc4722b0bd",
+  "kind": "b",
+  "contract": "RewardDistributor",
+  "function": "",
+  "file": "contracts/rewards/RewardDistributor.sol",
+  "line": 46,
+  "field": "RewardDistributor.startTime",
+  "evidence": "init-only: state variable RewardDistributor.startTime read by 1 function(s) (first RewardDistributor.addFee) but set only in constructor/initialiser (RewardDistributor.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-74ce25b5c9",
+  "kind": "b",
+  "contract": "RewardDistributor",
+  "function": "",
+  "file": "contracts/rewards/RewardDistributor.sol",
+  "line": 68,
+  "field": "RewardDistributor.rewardToken",
+  "evidence": "init-only: state variable RewardDistributor.rewardToken read by 4 function(s) (first RewardDistributor.addFee) but set only in constructor/initialiser (RewardDistributor.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-29b3971581",
+  "kind": "b",
+  "contract": "RewardDistributor",
+  "function": "",
+  "file": "contracts/rewards/RewardDistributor.sol",
+  "line": 69,
+  "field": "RewardDistributor.weth",
+  "evidence": "init-only: state variable RewardDistributor.weth read by 2 function(s) (first RewardDistributor.addFee) but set only in constructor/initialiser (RewardDistributor.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-800dd684ca",
+  "kind": "b",
+  "contract": "VoteEscrowCore",
+  "function": "",
+  "file": "contracts/vote-escrow/VoteEscrowCore.sol",
+  "line": 300,
+  "field": "VoteEscrowCore.token",
+  "evidence": "init-only: state variable VoteEscrowCore.token read by 2 function(s) (first VoteEscrowCore._deposit_for) but set only in constructor/initialiser (VoteEscrow.constructor)",
+  "confidence": "low"
+ },
+ {
+  "id": "LW1-b-2b1a307223",
+  "kind": "b",
+  "contract": "VoteEscrowCore",
+  "function": "",
+  "file": "contracts/vote-escrow/VoteEscrowCore.sol",
+  "line": 344,
+  "field": "VoteEscrowCore.supportedInterfaces",
+  "evidence": "init-only: state variable VoteEscrowCore.supportedInterfaces read by 1 function(s) (first VoteEscrowCore.supportsInterface) but set only in constructor/initialiser (VoteEscrow.constructor)",
+  "confidence": "low"
+ }
+]
