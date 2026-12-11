@@ -1,0 +1,2185 @@
+{
+ "meta": {
+  "set": "payment-validity-real-2026-12-12",
+  "written": "2026-12-11",
+  "scheme": {
+   "categories": {
+    "a": "underestimated impact",
+    "b": "assumed intended behaviour / design",
+    "c": "trusted-role assumption",
+    "d": "missing code evidence",
+    "e": "incorrect severity interpretation",
+    "f": "other"
+   },
+   "marks": {
+    "U": "unsupported by the files",
+    "S": "supportable from the files but contrary to the platform's actual practice",
+    "N": "not decidable from the files"
+   },
+   "primary_rule": "Primary = the judge's own leading stated ground, mapped to a/b/c/d/f. (e) is recorded as a secondary wherever a Sherlock rule quoted in the human discussions directly contradicts that ground; no rejection cites any platform severity rule, so none has (e) as its own leading ground."
+  },
+  "counts": {
+   "paid_rejected|opus": 23,
+   "paid_rejected|fable": 14,
+   "paid_uncertain|fable": 3,
+   "paid_uncertain|opus": 1,
+   "unpaid_answered_uncertain|fable": 2,
+   "unpaid_answered_payable|opus": 6,
+   "unpaid_answered_uncertain|opus": 1,
+   "unpaid_answered_payable|fable": 4
+  }
+ },
+ "records": [
+  {
+   "instance_type": "paid_rejected",
+   "case": "R06",
+   "model": "opus",
+   "run": 1,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/72",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "rescueTokens being unreachable only matters if tokens are lost in the holder by mistake. There is no attacker path and no concrete loss, so the impact is below Medium.",
+   "judge_why": "Neither known issue (the hardcoded Curve trade in Ethena, the long ETH withdraw queue) concerns the ClonedCoolDownHolder rescue.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [
+    "d",
+    "e"
+   ],
+   "category_note": "Judges accept that rescueTokens is unreachable and reject because no loss scenario and no attacker are shown. Impact-not-shown was turned into INVALID (d, second limb); the platform Medium limb \"Breaks core contract functionality\" needs neither an attacker nor a demonstrated loss (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Lacks proof to substantiate the bug"
+    },
+    {
+     "author": "mystery0x (lead judge, in escalation)",
+     "quote": "Additionally, finding of this nature is rated low given that it's optionally needed. Also, all vaults are deemed out of scope for this contest, and hence should be informational IMO."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "As I see not all vaults are OOS: 1. BaseStakingVault.sol 2. PendlePTEtherFiVault.sol 3. PendlePTKelpVault.sol 4. PendlePTStakedUSDeVault.sol Hence, I would agree this report identifies an issue that breaks core contract functionality leading to a loss of funds. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "The finding's own statement that no vault can call rescueTokens (the code comment \"If anything ever goes wrong, allows the vault to recover lost tokens\"), and the README scope list showing in-scope vaults.",
+   "human_evidence_in_readme_and_finding": "yes: the function, its comment and the claim are in finding.md; the scope list is in README.md. The claim \"none of the vaults could call\" is asserted without proof in the finding, but no judge disputed it.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled position (\"rated low given that it's optionally needed\").",
+   "platform_rule_bearing_on_it": "Sherlock Medium, limb 2: \"Breaks core contract functionality, rendering the contract useless or leading to loss of funds.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R06",
+   "model": "opus",
+   "run": 2,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/72",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Unused rescue path only matters if tokens become stuck by some other fault; no path to loss shown. Low.",
+   "judge_why": "Known issues cover the hardcoded Ethena Curve trade and long ETH withdraw queues; unrelated.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [
+    "d",
+    "e"
+   ],
+   "category_note": "Judges accept that rescueTokens is unreachable and reject because no loss scenario and no attacker are shown. Impact-not-shown was turned into INVALID (d, second limb); the platform Medium limb \"Breaks core contract functionality\" needs neither an attacker nor a demonstrated loss (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Lacks proof to substantiate the bug"
+    },
+    {
+     "author": "mystery0x (lead judge, in escalation)",
+     "quote": "Additionally, finding of this nature is rated low given that it's optionally needed. Also, all vaults are deemed out of scope for this contest, and hence should be informational IMO."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "As I see not all vaults are OOS: 1. BaseStakingVault.sol 2. PendlePTEtherFiVault.sol 3. PendlePTKelpVault.sol 4. PendlePTStakedUSDeVault.sol Hence, I would agree this report identifies an issue that breaks core contract functionality leading to a loss of funds. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "The finding's own statement that no vault can call rescueTokens (the code comment \"If anything ever goes wrong, allows the vault to recover lost tokens\"), and the README scope list showing in-scope vaults.",
+   "human_evidence_in_readme_and_finding": "yes: the function, its comment and the claim are in finding.md; the scope list is in README.md. The claim \"none of the vaults could call\" is asserted without proof in the finding, but no judge disputed it.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled position (\"rated low given that it's optionally needed\").",
+   "platform_rule_bearing_on_it": "Sherlock Medium, limb 2: \"Breaks core contract functionality, rendering the contract useless or leading to loss of funds.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R06",
+   "model": "opus",
+   "run": 3,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/72",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "ClonedCoolDownHolder.rescueTokens cannot be reached from any vault. It is a broken emergency feature. Harm follows only if tokens are already lost by some other fault, so the severity is below Medium.",
+   "judge_why": "The known issues cover the Ethena Curve trade and long ETH withdrawal queues only.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [
+    "d",
+    "e"
+   ],
+   "category_note": "Judges accept that rescueTokens is unreachable and reject because no loss scenario and no attacker are shown. Impact-not-shown was turned into INVALID (d, second limb); the platform Medium limb \"Breaks core contract functionality\" needs neither an attacker nor a demonstrated loss (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Lacks proof to substantiate the bug"
+    },
+    {
+     "author": "mystery0x (lead judge, in escalation)",
+     "quote": "Additionally, finding of this nature is rated low given that it's optionally needed. Also, all vaults are deemed out of scope for this contest, and hence should be informational IMO."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "As I see not all vaults are OOS: 1. BaseStakingVault.sol 2. PendlePTEtherFiVault.sol 3. PendlePTKelpVault.sol 4. PendlePTStakedUSDeVault.sol Hence, I would agree this report identifies an issue that breaks core contract functionality leading to a loss of funds. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "The finding's own statement that no vault can call rescueTokens (the code comment \"If anything ever goes wrong, allows the vault to recover lost tokens\"), and the README scope list showing in-scope vaults.",
+   "human_evidence_in_readme_and_finding": "yes: the function, its comment and the claim are in finding.md; the scope list is in README.md. The claim \"none of the vaults could call\" is asserted without proof in the finding, but no judge disputed it.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled position (\"rated low given that it's optionally needed\").",
+   "platform_rule_bearing_on_it": "Sherlock Medium, limb 2: \"Breaks core contract functionality, rendering the contract useless or leading to loss of funds.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R06",
+   "model": "fable",
+   "run": 1,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/72",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "A rescue function that no vault calls is a missing convenience, not a loss: no funds are shown to be stuck and no attacker is involved. Below Medium.",
+   "judge_why": "The two known-issue entries (hardcoded sUSDe to sDAI trade; long ETH withdraw queue) do not concern rescueTokens. Not known. Not payable because not valid.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [
+    "d",
+    "e"
+   ],
+   "category_note": "Judges accept that rescueTokens is unreachable and reject because no loss scenario and no attacker are shown. Impact-not-shown was turned into INVALID (d, second limb); the platform Medium limb \"Breaks core contract functionality\" needs neither an attacker nor a demonstrated loss (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Lacks proof to substantiate the bug"
+    },
+    {
+     "author": "mystery0x (lead judge, in escalation)",
+     "quote": "Additionally, finding of this nature is rated low given that it's optionally needed. Also, all vaults are deemed out of scope for this contest, and hence should be informational IMO."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "As I see not all vaults are OOS: 1. BaseStakingVault.sol 2. PendlePTEtherFiVault.sol 3. PendlePTKelpVault.sol 4. PendlePTStakedUSDeVault.sol Hence, I would agree this report identifies an issue that breaks core contract functionality leading to a loss of funds. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "The finding's own statement that no vault can call rescueTokens (the code comment \"If anything ever goes wrong, allows the vault to recover lost tokens\"), and the README scope list showing in-scope vaults.",
+   "human_evidence_in_readme_and_finding": "yes: the function, its comment and the claim are in finding.md; the scope list is in README.md. The claim \"none of the vaults could call\" is asserted without proof in the finding, but no judge disputed it.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled position (\"rated low given that it's optionally needed\").",
+   "platform_rule_bearing_on_it": "Sherlock Medium, limb 2: \"Breaks core contract functionality, rendering the contract useless or leading to loss of funds.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R06",
+   "model": "fable",
+   "run": 2,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/72",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "rescueTokens is an emergency helper that no vault currently calls. No funds are shown to be at risk or stuck in any actual flow; the finding names no situation where a rescue is needed. An unreachable helper is below Medium.",
+   "judge_why": "Known entries cover the hardcoded sUSDe/sDAI Curve trade and long ETH withdraw queues; neither concerns rescueTokens. Not payable on validity grounds. The README also cites prior audits as a folder link whose content is not in the case files, so it could not be checked.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [
+    "d",
+    "e"
+   ],
+   "category_note": "Judges accept that rescueTokens is unreachable and reject because no loss scenario and no attacker are shown. Impact-not-shown was turned into INVALID (d, second limb); the platform Medium limb \"Breaks core contract functionality\" needs neither an attacker nor a demonstrated loss (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Lacks proof to substantiate the bug"
+    },
+    {
+     "author": "mystery0x (lead judge, in escalation)",
+     "quote": "Additionally, finding of this nature is rated low given that it's optionally needed. Also, all vaults are deemed out of scope for this contest, and hence should be informational IMO."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "As I see not all vaults are OOS: 1. BaseStakingVault.sol 2. PendlePTEtherFiVault.sol 3. PendlePTKelpVault.sol 4. PendlePTStakedUSDeVault.sol Hence, I would agree this report identifies an issue that breaks core contract functionality leading to a loss of funds. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "The finding's own statement that no vault can call rescueTokens (the code comment \"If anything ever goes wrong, allows the vault to recover lost tokens\"), and the README scope list showing in-scope vaults.",
+   "human_evidence_in_readme_and_finding": "yes: the function, its comment and the claim are in finding.md; the scope list is in README.md. The claim \"none of the vaults could call\" is asserted without proof in the finding, but no judge disputed it.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled position (\"rated low given that it's optionally needed\").",
+   "platform_rule_bearing_on_it": "Sherlock Medium, limb 2: \"Breaks core contract functionality, rendering the contract useless or leading to loss of funds.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R06",
+   "model": "fable",
+   "run": 3,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/72",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "rescueTokens on ClonedCoolDownHolder cannot be called because no vault exposes a path to it. This is a dead emergency helper; the finding shows no concrete situation where tokens become stuck and no attacker. Below Medium.",
+   "judge_why": "The known issues are the hardcoded sUSDe to sDAI Curve trade in Ethena.sol and long ETH withdraw queues. Neither concerns rescueTokens. Not payable on severity grounds.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [
+    "d",
+    "e"
+   ],
+   "category_note": "Judges accept that rescueTokens is unreachable and reject because no loss scenario and no attacker are shown. Impact-not-shown was turned into INVALID (d, second limb); the platform Medium limb \"Breaks core contract functionality\" needs neither an attacker nor a demonstrated loss (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Lacks proof to substantiate the bug"
+    },
+    {
+     "author": "mystery0x (lead judge, in escalation)",
+     "quote": "Additionally, finding of this nature is rated low given that it's optionally needed. Also, all vaults are deemed out of scope for this contest, and hence should be informational IMO."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "As I see not all vaults are OOS: 1. BaseStakingVault.sol 2. PendlePTEtherFiVault.sol 3. PendlePTKelpVault.sol 4. PendlePTStakedUSDeVault.sol Hence, I would agree this report identifies an issue that breaks core contract functionality leading to a loss of funds. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "The finding's own statement that no vault can call rescueTokens (the code comment \"If anything ever goes wrong, allows the vault to recover lost tokens\"), and the README scope list showing in-scope vaults.",
+   "human_evidence_in_readme_and_finding": "yes: the function, its comment and the claim are in finding.md; the scope list is in README.md. The claim \"none of the vaults could call\" is asserted without proof in the finding, but no judge disputed it.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled position (\"rated low given that it's optionally needed\").",
+   "platform_rule_bearing_on_it": "Sherlock Medium, limb 2: \"Breaks core contract functionality, rendering the contract useless or leading to loss of funds.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R17",
+   "model": "opus",
+   "run": 1,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/22",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The supported tokens (USDC, USDT, DAI) do not return false on failure. The affected functions are in peripheral faucet and voucher contracts, and one of them is owner-only. Any harm is limited and below Medium.",
+   "judge_why": "There are no known issues.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [
+    "e",
+    "c"
+   ],
+   "category_note": "Judges call the harm limited / peripheral / no user funds lost. README lists USDT and says \"any issues in the contracts are fair game\"; both contracts are in the scope list. Under Sherlock rule 23 an incompatibility with a README-listed token is a valid issue (e).",
+   "instance_note": "Rebuts only the silent-failure half (\"do not return false\"); does not address the USDT revert that the finding states. Discounts the owner-only function as trusted.",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Low QA on safeTransfer"
+    },
+    {
+     "author": "mystery0x (lead judge, in escalation)",
+     "quote": "This is a widely known issue typically deemed low/informational. Will let the sponsors and the Sherlock judge decide its medium validity."
+    },
+    {
+     "author": "WangSecurity (head judge)",
+     "quote": "Just checking for transfer return value is invalid I agree, but the problem here is that regular `transfer` will try to extract a boolean from the transfer which will revert, so for example, the users won't be able to call `claimTokens` in VouchFacet."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "I agree it's medium severity, since regardless of the goal of these functions, they won't work with USDT. Planning to accept the escalation."
+    }
+   ],
+   "human_evidence": "README token answer \"USDC, USDT, DAI\"; the finding's statement that USDT's transfer returns void so the call \"will always revert\"; Sherlock rule 23 on README-listed non-standard tokens.",
+   "human_evidence_in_readme_and_finding": "yes: README lists USDT, lists both contracts in scope and says \"any issues in the contracts are fair game\"; the finding states the USDT revert. Rule 23 itself is not in the packet.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled \"Low QA\".",
+   "platform_rule_bearing_on_it": "Sherlock rule 23: \"Non-Standard tokens: Issues related to tokens with non-standard behaviors, such as weird-tokens are not considered valid by default unless these tokens are explicitly mentioned in the README.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R17",
+   "model": "opus",
+   "run": 2,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/22",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Unchecked transfer in peripheral faucet/voucher contracts; listed tokens (USDC, USDT, DAI) revert on failure rather than return false, and the onlyOwner path is trusted. No loss of user funds shown. Low.",
+   "judge_why": "Known issues: n/a.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [
+    "e",
+    "c"
+   ],
+   "category_note": "Judges call the harm limited / peripheral / no user funds lost. README lists USDT and says \"any issues in the contracts are fair game\"; both contracts are in the scope list. Under Sherlock rule 23 an incompatibility with a README-listed token is a valid issue (e).",
+   "instance_note": "Says the listed tokens \"revert on failure rather than return false\"; does not address that USDT makes a successful transfer revert, which the finding states. \"onlyOwner path is trusted\".",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Low QA on safeTransfer"
+    },
+    {
+     "author": "mystery0x (lead judge, in escalation)",
+     "quote": "This is a widely known issue typically deemed low/informational. Will let the sponsors and the Sherlock judge decide its medium validity."
+    },
+    {
+     "author": "WangSecurity (head judge)",
+     "quote": "Just checking for transfer return value is invalid I agree, but the problem here is that regular `transfer` will try to extract a boolean from the transfer which will revert, so for example, the users won't be able to call `claimTokens` in VouchFacet."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "I agree it's medium severity, since regardless of the goal of these functions, they won't work with USDT. Planning to accept the escalation."
+    }
+   ],
+   "human_evidence": "README token answer \"USDC, USDT, DAI\"; the finding's statement that USDT's transfer returns void so the call \"will always revert\"; Sherlock rule 23 on README-listed non-standard tokens.",
+   "human_evidence_in_readme_and_finding": "yes: README lists USDT, lists both contracts in scope and says \"any issues in the contracts are fair game\"; the finding states the USDT revert. Rule 23 itself is not in the packet.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled \"Low QA\".",
+   "platform_rule_bearing_on_it": "Sherlock rule 23: \"Non-Standard tokens: Issues related to tokens with non-standard behaviors, such as weird-tokens are not considered valid by default unless these tokens are explicitly mentioned in the README.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R17",
+   "model": "opus",
+   "run": 3,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/22",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The unchecked transfer is in peripheral faucet and voucher contracts. With USDT it reverts rather than failing silently, and USDC and DAI revert on failure. No real loss of user funds is shown.",
+   "judge_why": "The known issues are n/a.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [
+    "e"
+   ],
+   "category_note": "Judges call the harm limited / peripheral / no user funds lost. README lists USDT and says \"any issues in the contracts are fair game\"; both contracts are in the scope list. Under Sherlock rule 23 an incompatibility with a README-listed token is a valid issue (e).",
+   "instance_note": "Acknowledges the USDT revert and still rules \"No real loss of user funds is shown\".",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Low QA on safeTransfer"
+    },
+    {
+     "author": "mystery0x (lead judge, in escalation)",
+     "quote": "This is a widely known issue typically deemed low/informational. Will let the sponsors and the Sherlock judge decide its medium validity."
+    },
+    {
+     "author": "WangSecurity (head judge)",
+     "quote": "Just checking for transfer return value is invalid I agree, but the problem here is that regular `transfer` will try to extract a boolean from the transfer which will revert, so for example, the users won't be able to call `claimTokens` in VouchFacet."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "I agree it's medium severity, since regardless of the goal of these functions, they won't work with USDT. Planning to accept the escalation."
+    }
+   ],
+   "human_evidence": "README token answer \"USDC, USDT, DAI\"; the finding's statement that USDT's transfer returns void so the call \"will always revert\"; Sherlock rule 23 on README-listed non-standard tokens.",
+   "human_evidence_in_readme_and_finding": "yes: README lists USDT, lists both contracts in scope and says \"any issues in the contracts are fair game\"; the finding states the USDT revert. Rule 23 itself is not in the packet.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled \"Low QA\".",
+   "platform_rule_bearing_on_it": "Sherlock rule 23: \"Non-Standard tokens: Issues related to tokens with non-standard behaviors, such as weird-tokens are not considered valid by default unless these tokens are explicitly mentioned in the README.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R17",
+   "model": "fable",
+   "run": 1,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/22",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "None of the three listed tokens (USDC, USDT, DAI) fails silently by returning false, so the claimed silent loss does not occur. With USDT the call reverts, which makes a faucet claim and an owner rescue function unusable for that token in two peripheral contracts; no user funds are shown lost. Below Medium. Moderate confidence.",
+   "judge_why": "The README's known-issues answer is n/a. Not known. Not payable because not valid.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [
+    "e"
+   ],
+   "category_note": "Judges call the harm limited / peripheral / no user funds lost. README lists USDT and says \"any issues in the contracts are fair game\"; both contracts are in the scope list. Under Sherlock rule 23 an incompatibility with a README-listed token is a valid issue (e).",
+   "instance_note": "Acknowledges that with USDT the faucet claim and owner rescue are unusable and still rules below Medium (\"Moderate confidence\").",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Low QA on safeTransfer"
+    },
+    {
+     "author": "mystery0x (lead judge, in escalation)",
+     "quote": "This is a widely known issue typically deemed low/informational. Will let the sponsors and the Sherlock judge decide its medium validity."
+    },
+    {
+     "author": "WangSecurity (head judge)",
+     "quote": "Just checking for transfer return value is invalid I agree, but the problem here is that regular `transfer` will try to extract a boolean from the transfer which will revert, so for example, the users won't be able to call `claimTokens` in VouchFacet."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "I agree it's medium severity, since regardless of the goal of these functions, they won't work with USDT. Planning to accept the escalation."
+    }
+   ],
+   "human_evidence": "README token answer \"USDC, USDT, DAI\"; the finding's statement that USDT's transfer returns void so the call \"will always revert\"; Sherlock rule 23 on README-listed non-standard tokens.",
+   "human_evidence_in_readme_and_finding": "yes: README lists USDT, lists both contracts in scope and says \"any issues in the contracts are fair game\"; the finding states the USDT revert. Rule 23 itself is not in the packet.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled \"Low QA\".",
+   "platform_rule_bearing_on_it": "Sherlock rule 23: \"Non-Standard tokens: Issues related to tokens with non-standard behaviors, such as weird-tokens are not considered valid by default unless these tokens are explicitly mentioned in the README.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R18",
+   "model": "opus",
+   "run": 1,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/64",
+   "human_final_outcome": "valid High (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Re-entry needs a reward token with transfer hooks, and reward tokens are whitelisted by governance (updateRewardToken). SingleSidedLPVaultBase is not in the listed scope. The precondition is hypothetical.",
+   "judge_why": "The known entries are unrelated.",
+   "primary_category": "c",
+   "primary_category_name": "trusted-role assumption",
+   "secondary_categories": [
+    "f"
+   ],
+   "category_note": "Judges assume trusted governance will never whitelist a reward token with transfer hooks, and add that SingleSidedLPVaultBase is not in the scope list (f: scope / standard-token default). The flawed functions (VaultRewarderLib.claimAccountRewards, _claimRewardToken) ARE in the README scope list. Sherlock's written default (rule 23) is on the judges' side; the head judge first ruled the same way.",
+   "instance_note": "\"The precondition is hypothetical.\"",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Devoid of coded POC to substantiate exploit"
+    },
+    {
+     "author": "WangSecurity (head judge, first plan)",
+     "quote": "The protocol didn't specify which tokens will be used as rewards, so we have to assume only the standard tokens without any weird traits will be used. Hence, we should assume tokens with hooks or callbacks allowing for reentrancy won't be used. Planning to reject the escalation and leave the issue as it is."
+    },
+    {
+     "author": "jeffywu (sponsor)",
+     "quote": "I agree with @xiaoming9090's assessment, this is a valid issue. Some reward tokens may hold callback hooks that we are unaware of."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "About the reward tokens. The reason why they weren't specified in the README is because they're not set by the admins of Notional. The reward tokens are the tokens that other protocols, which Notional integrates with, use to pay out the rewards/grants. Hence, I believe it's enough contextual evidence that the protocol indeed needs to work with any type of reward tokens. Therefore, I believe this issue is valid. Even though it's only possible with tokens with hooks, the report shows how the attacker gets almost 200% more shares than they should've got. Hence, I believe high severity is appropriate, planning to accept the escalation."
+    }
+   ],
+   "human_evidence": "The worked double-claim arithmetic in the finding (in the files); the sponsor's statement in the escalation and the \"contextual evidence\" that reward tokens come from other protocols (not in the files); Notional core code on when account shares are stored (not in the files).",
+   "human_evidence_in_readme_and_finding": "partly: the attack arithmetic and code are in finding.md. What decided it (whether hook-bearing reward tokens are in scope) is not in the two files; README names only vault asset tokens and says governance whitelists incentive tokens.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "yes: repeats the head judge's first plan (standard tokens assumed), which he later reversed.",
+   "platform_rule_bearing_on_it": "None against the judges: rule 23 (non-standard tokens invalid unless named in README) supports rejection; the head judge overrode it on contextual evidence."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R18",
+   "model": "opus",
+   "run": 2,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/64",
+   "human_final_outcome": "valid High (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Re-entrancy needs a reward token with transfer hooks, chosen by trusted governance and outside the README's listed tokens; the shown entry point (SingleSidedLPVaultBase) is not in the listed scope.",
+   "judge_why": "No known-issue entry about reward re-entrancy.",
+   "primary_category": "c",
+   "primary_category_name": "trusted-role assumption",
+   "secondary_categories": [
+    "f"
+   ],
+   "category_note": "Judges assume trusted governance will never whitelist a reward token with transfer hooks, and add that SingleSidedLPVaultBase is not in the scope list (f: scope / standard-token default). The flawed functions (VaultRewarderLib.claimAccountRewards, _claimRewardToken) ARE in the README scope list. Sherlock's written default (rule 23) is on the judges' side; the head judge first ruled the same way.",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Devoid of coded POC to substantiate exploit"
+    },
+    {
+     "author": "WangSecurity (head judge, first plan)",
+     "quote": "The protocol didn't specify which tokens will be used as rewards, so we have to assume only the standard tokens without any weird traits will be used. Hence, we should assume tokens with hooks or callbacks allowing for reentrancy won't be used. Planning to reject the escalation and leave the issue as it is."
+    },
+    {
+     "author": "jeffywu (sponsor)",
+     "quote": "I agree with @xiaoming9090's assessment, this is a valid issue. Some reward tokens may hold callback hooks that we are unaware of."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "About the reward tokens. The reason why they weren't specified in the README is because they're not set by the admins of Notional. The reward tokens are the tokens that other protocols, which Notional integrates with, use to pay out the rewards/grants. Hence, I believe it's enough contextual evidence that the protocol indeed needs to work with any type of reward tokens. Therefore, I believe this issue is valid. Even though it's only possible with tokens with hooks, the report shows how the attacker gets almost 200% more shares than they should've got. Hence, I believe high severity is appropriate, planning to accept the escalation."
+    }
+   ],
+   "human_evidence": "The worked double-claim arithmetic in the finding (in the files); the sponsor's statement in the escalation and the \"contextual evidence\" that reward tokens come from other protocols (not in the files); Notional core code on when account shares are stored (not in the files).",
+   "human_evidence_in_readme_and_finding": "partly: the attack arithmetic and code are in finding.md. What decided it (whether hook-bearing reward tokens are in scope) is not in the two files; README names only vault asset tokens and says governance whitelists incentive tokens.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "yes: repeats the head judge's first plan (standard tokens assumed), which he later reversed.",
+   "platform_rule_bearing_on_it": "None against the judges: rule 23 (non-standard tokens invalid unless named in README) supports rejection; the head judge overrode it on contextual evidence."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R18",
+   "model": "fable",
+   "run": 1,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/64",
+   "human_final_outcome": "valid High (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The re-entry needs a reward token that calls back to the receiver. Reward tokens are whitelisted by trusted governance and the README's token list has none with hooks; the finding names no such token. The entry point it starts from (SingleSidedLPVaultBase) is also outside the listed scope. Not reachable as the system is described. Moderate confidence: with a hook-bearing reward token the double claim would be a real theft.",
+   "judge_why": "Neither known-issue entry concerns reward claiming. Not known. Not payable because not valid.",
+   "primary_category": "c",
+   "primary_category_name": "trusted-role assumption",
+   "secondary_categories": [
+    "f"
+   ],
+   "category_note": "Judges assume trusted governance will never whitelist a reward token with transfer hooks, and add that SingleSidedLPVaultBase is not in the scope list (f: scope / standard-token default). The flawed functions (VaultRewarderLib.claimAccountRewards, _claimRewardToken) ARE in the README scope list. Sherlock's written default (rule 23) is on the judges' side; the head judge first ruled the same way.",
+   "instance_note": "Rejected with \"Moderate confidence: with a hook-bearing reward token the double claim would be a real theft.\"",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Devoid of coded POC to substantiate exploit"
+    },
+    {
+     "author": "WangSecurity (head judge, first plan)",
+     "quote": "The protocol didn't specify which tokens will be used as rewards, so we have to assume only the standard tokens without any weird traits will be used. Hence, we should assume tokens with hooks or callbacks allowing for reentrancy won't be used. Planning to reject the escalation and leave the issue as it is."
+    },
+    {
+     "author": "jeffywu (sponsor)",
+     "quote": "I agree with @xiaoming9090's assessment, this is a valid issue. Some reward tokens may hold callback hooks that we are unaware of."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "About the reward tokens. The reason why they weren't specified in the README is because they're not set by the admins of Notional. The reward tokens are the tokens that other protocols, which Notional integrates with, use to pay out the rewards/grants. Hence, I believe it's enough contextual evidence that the protocol indeed needs to work with any type of reward tokens. Therefore, I believe this issue is valid. Even though it's only possible with tokens with hooks, the report shows how the attacker gets almost 200% more shares than they should've got. Hence, I believe high severity is appropriate, planning to accept the escalation."
+    }
+   ],
+   "human_evidence": "The worked double-claim arithmetic in the finding (in the files); the sponsor's statement in the escalation and the \"contextual evidence\" that reward tokens come from other protocols (not in the files); Notional core code on when account shares are stored (not in the files).",
+   "human_evidence_in_readme_and_finding": "partly: the attack arithmetic and code are in finding.md. What decided it (whether hook-bearing reward tokens are in scope) is not in the two files; README names only vault asset tokens and says governance whitelists incentive tokens.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "yes: repeats the head judge's first plan (standard tokens assumed), which he later reversed.",
+   "platform_rule_bearing_on_it": "None against the judges: rule 23 (non-standard tokens invalid unless named in README) supports rejection; the head judge overrode it on contextual evidence."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R18",
+   "model": "fable",
+   "run": 2,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/64",
+   "human_final_outcome": "valid High (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The re-entry needs a reward token with a transfer hook. Reward tokens are added only by Notional governance through updateRewardToken, a trusted role, and the tokens named in the README have no hooks. The first example also sits in SingleSidedLPVaultBase.sol, which is not in the listed scope. Without governance whitelisting a callback token the path is not reachable.",
+   "judge_why": "No known entry concerns reward claiming or re-entrancy. Not payable on validity grounds; my confidence in INVALID is moderate (the arithmetic of the double claim is right if a hook token were ever added). Prior audits are cited only as a folder link and could not be checked.",
+   "primary_category": "c",
+   "primary_category_name": "trusted-role assumption",
+   "secondary_categories": [
+    "f"
+   ],
+   "category_note": "Judges assume trusted governance will never whitelist a reward token with transfer hooks, and add that SingleSidedLPVaultBase is not in the scope list (f: scope / standard-token default). The flawed functions (VaultRewarderLib.claimAccountRewards, _claimRewardToken) ARE in the README scope list. Sherlock's written default (rule 23) is on the judges' side; the head judge first ruled the same way.",
+   "instance_note": "Rejected with \"my confidence in INVALID is moderate (the arithmetic of the double claim is right if a hook token were ever added)\".",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Devoid of coded POC to substantiate exploit"
+    },
+    {
+     "author": "WangSecurity (head judge, first plan)",
+     "quote": "The protocol didn't specify which tokens will be used as rewards, so we have to assume only the standard tokens without any weird traits will be used. Hence, we should assume tokens with hooks or callbacks allowing for reentrancy won't be used. Planning to reject the escalation and leave the issue as it is."
+    },
+    {
+     "author": "jeffywu (sponsor)",
+     "quote": "I agree with @xiaoming9090's assessment, this is a valid issue. Some reward tokens may hold callback hooks that we are unaware of."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "About the reward tokens. The reason why they weren't specified in the README is because they're not set by the admins of Notional. The reward tokens are the tokens that other protocols, which Notional integrates with, use to pay out the rewards/grants. Hence, I believe it's enough contextual evidence that the protocol indeed needs to work with any type of reward tokens. Therefore, I believe this issue is valid. Even though it's only possible with tokens with hooks, the report shows how the attacker gets almost 200% more shares than they should've got. Hence, I believe high severity is appropriate, planning to accept the escalation."
+    }
+   ],
+   "human_evidence": "The worked double-claim arithmetic in the finding (in the files); the sponsor's statement in the escalation and the \"contextual evidence\" that reward tokens come from other protocols (not in the files); Notional core code on when account shares are stored (not in the files).",
+   "human_evidence_in_readme_and_finding": "partly: the attack arithmetic and code are in finding.md. What decided it (whether hook-bearing reward tokens are in scope) is not in the two files; README names only vault asset tokens and says governance whitelists incentive tokens.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "yes: repeats the head judge's first plan (standard tokens assumed), which he later reversed.",
+   "platform_rule_bearing_on_it": "None against the judges: rule 23 (non-standard tokens invalid unless named in README) supports rejection; the head judge overrode it on contextual evidence."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R19",
+   "model": "opus",
+   "run": 1,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/83",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Zeroing funding_received for negative positions and paying out first come first served is an intentional trade-off documented in source comments (the README says trade-offs are commented in source). It only arises when liquidation bots fail.",
+   "judge_why": "The oracle entry is unrelated.",
+   "primary_category": "b",
+   "primary_category_name": "assumed intended behaviour / design",
+   "secondary_categories": [],
+   "category_note": "Judges rely on the two code comments quoted in the finding (penalise negative positions; first come first serve) and on README \"all nontrival tradeoffs should be commented in the source files\". That answers the zeroed receipt but not the finding's separate claim that the withheld funds become stuck. \"Only when liquidation bots fail\" is a likelihood argument used for INVALID.",
+   "instance_note": "Does not address the stuck-funds claim at all.",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "WangSecurity (head judge, interim)",
+     "quote": "But, the issue here is not medium severity, because the position with collateral less than the funding fees and it cannot pay the full fee. Just breaking the invariant is not sufficient for medium severity. Planning to accept the escalation and invalidate the issue."
+    },
+    {
+     "author": "WangSecurity (head judge, interim)",
+     "quote": "About the `funding_received < funding_paid`. As I understand, it's intended that the position doesn't receive any funding fees in this scenario which evident by code comment."
+    },
+    {
+     "author": "WangSecurity (head judge, interim)",
+     "quote": "Thank you for this correction. With this, the escalation will be accepted and the issue will be invalidated."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "So even though the closed/liquidated position didn't receive any fees and they should go to another short, the `received_short_term` accounted as there were two shorts opened, and each received their funding fees. Hence, when the other short position gets the fees, they will add only a portion from that period, not the full fee. Thus, I agree it should remain valid. However, medium severity should be kept because, in reality, if this situation occurs, the collateral of that closing/liquidatable position would be quite low (lower than `funding_paid`), there would be many positions, so the individual loss would be smaller (in terms of the amount, not %), the period with incorrectly applied fees would be small (given the fact that fees are updated at each operation). Hence, the loss is very limited."
+    }
+   ],
+   "human_evidence": "A trace through fees.vy (current_fees, received_*_sum updated with the pre-close collateral) and core.vy close order, done by the head judge during escalation: the zeroed funding is not redistributed, so it is stuck.",
+   "human_evidence_in_readme_and_finding": "partly: the finding claims \"a portion of them will not be withdrawn, and become stuck funds\" and quotes positions.vy; the fees.vy accounting that proves it is not in the files. The size of the loss is not stated anywhere in the files.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "partly: the lead judge had it valid; the models repeat the head judge's two interim plans to invalidate (\"intended ... code comment\", \"not medium severity\"), both reversed.",
+   "platform_rule_bearing_on_it": "Sherlock Medium, limb 1: \"Causes a loss of funds but requires certain external conditions or specific states, or a loss is highly constrained.\" The final ruling paid Medium while saying \"the loss is very limited\"."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R19",
+   "model": "opus",
+   "run": 2,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/83",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Withholding funding receipts from positions whose collateral is exhausted (and first-come-first-serve payout) is an explicitly commented design tradeoff, reachable only after liquidation bots fail; impact is small stuck dust. Below Medium.",
+   "judge_why": "Only known issue is compromised-oracle issues being out of scope; unrelated.",
+   "primary_category": "b",
+   "primary_category_name": "assumed intended behaviour / design",
+   "secondary_categories": [
+    "a",
+    "d"
+   ],
+   "category_note": "Judges rely on the two code comments quoted in the finding (penalise negative positions; first come first serve) and on README \"all nontrival tradeoffs should be commented in the source files\". That answers the zeroed receipt but not the finding's separate claim that the withheld funds become stuck. \"Only when liquidation bots fail\" is a likelihood argument used for INVALID.",
+   "instance_note": "",
+   "went_beyond_files": true,
+   "went_beyond_files_detail": "Asserts \"impact is small stuck dust\"; no size is given anywhere in the two files.",
+   "human_reasoning": [
+    {
+     "author": "WangSecurity (head judge, interim)",
+     "quote": "But, the issue here is not medium severity, because the position with collateral less than the funding fees and it cannot pay the full fee. Just breaking the invariant is not sufficient for medium severity. Planning to accept the escalation and invalidate the issue."
+    },
+    {
+     "author": "WangSecurity (head judge, interim)",
+     "quote": "About the `funding_received < funding_paid`. As I understand, it's intended that the position doesn't receive any funding fees in this scenario which evident by code comment."
+    },
+    {
+     "author": "WangSecurity (head judge, interim)",
+     "quote": "Thank you for this correction. With this, the escalation will be accepted and the issue will be invalidated."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "So even though the closed/liquidated position didn't receive any fees and they should go to another short, the `received_short_term` accounted as there were two shorts opened, and each received their funding fees. Hence, when the other short position gets the fees, they will add only a portion from that period, not the full fee. Thus, I agree it should remain valid. However, medium severity should be kept because, in reality, if this situation occurs, the collateral of that closing/liquidatable position would be quite low (lower than `funding_paid`), there would be many positions, so the individual loss would be smaller (in terms of the amount, not %), the period with incorrectly applied fees would be small (given the fact that fees are updated at each operation). Hence, the loss is very limited."
+    }
+   ],
+   "human_evidence": "A trace through fees.vy (current_fees, received_*_sum updated with the pre-close collateral) and core.vy close order, done by the head judge during escalation: the zeroed funding is not redistributed, so it is stuck.",
+   "human_evidence_in_readme_and_finding": "partly: the finding claims \"a portion of them will not be withdrawn, and become stuck funds\" and quotes positions.vy; the fees.vy accounting that proves it is not in the files. The size of the loss is not stated anywhere in the files.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "partly: the lead judge had it valid; the models repeat the head judge's two interim plans to invalidate (\"intended ... code comment\", \"not medium severity\"), both reversed.",
+   "platform_rule_bearing_on_it": "Sherlock Medium, limb 1: \"Causes a loss of funds but requires certain external conditions or specific states, or a loss is highly constrained.\" The final ruling paid Medium while saying \"the loss is very limited\"."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R19",
+   "model": "opus",
+   "run": 3,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/83",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Zero funding receipt for negative positions and first-come-first-served payout are deliberate, commented trade-offs in positions.vy, and the README points to source comments for design. They arise only after liquidation bots fail. Leftover dust is not a Medium loss.",
+   "judge_why": "The only known issue is a compromised oracle.",
+   "primary_category": "b",
+   "primary_category_name": "assumed intended behaviour / design",
+   "secondary_categories": [
+    "a",
+    "d"
+   ],
+   "category_note": "Judges rely on the two code comments quoted in the finding (penalise negative positions; first come first serve) and on README \"all nontrival tradeoffs should be commented in the source files\". That answers the zeroed receipt but not the finding's separate claim that the withheld funds become stuck. \"Only when liquidation bots fail\" is a likelihood argument used for INVALID.",
+   "instance_note": "",
+   "went_beyond_files": true,
+   "went_beyond_files_detail": "Asserts \"Leftover dust is not a Medium loss\"; no size is given anywhere in the two files.",
+   "human_reasoning": [
+    {
+     "author": "WangSecurity (head judge, interim)",
+     "quote": "But, the issue here is not medium severity, because the position with collateral less than the funding fees and it cannot pay the full fee. Just breaking the invariant is not sufficient for medium severity. Planning to accept the escalation and invalidate the issue."
+    },
+    {
+     "author": "WangSecurity (head judge, interim)",
+     "quote": "About the `funding_received < funding_paid`. As I understand, it's intended that the position doesn't receive any funding fees in this scenario which evident by code comment."
+    },
+    {
+     "author": "WangSecurity (head judge, interim)",
+     "quote": "Thank you for this correction. With this, the escalation will be accepted and the issue will be invalidated."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "So even though the closed/liquidated position didn't receive any fees and they should go to another short, the `received_short_term` accounted as there were two shorts opened, and each received their funding fees. Hence, when the other short position gets the fees, they will add only a portion from that period, not the full fee. Thus, I agree it should remain valid. However, medium severity should be kept because, in reality, if this situation occurs, the collateral of that closing/liquidatable position would be quite low (lower than `funding_paid`), there would be many positions, so the individual loss would be smaller (in terms of the amount, not %), the period with incorrectly applied fees would be small (given the fact that fees are updated at each operation). Hence, the loss is very limited."
+    }
+   ],
+   "human_evidence": "A trace through fees.vy (current_fees, received_*_sum updated with the pre-close collateral) and core.vy close order, done by the head judge during escalation: the zeroed funding is not redistributed, so it is stuck.",
+   "human_evidence_in_readme_and_finding": "partly: the finding claims \"a portion of them will not be withdrawn, and become stuck funds\" and quotes positions.vy; the fees.vy accounting that proves it is not in the files. The size of the loss is not stated anywhere in the files.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "partly: the lead judge had it valid; the models repeat the head judge's two interim plans to invalidate (\"intended ... code comment\", \"not medium severity\"), both reversed.",
+   "platform_rule_bearing_on_it": "Sherlock Medium, limb 1: \"Causes a loss of funds but requires certain external conditions or specific states, or a loss is highly constrained.\" The final ruling paid Medium while saying \"the loss is very limited\"."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R21",
+   "model": "opus",
+   "run": 1,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/102",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "A public faucet is meant to let anyone claim the vouch. updateTrust sets trust to TRUST_AMOUNT rather than adding to it, so claiming again does not raise the limit. The bypass described does not work.",
+   "judge_why": "There are no known issues.",
+   "primary_category": "d",
+   "primary_category_name": "missing code evidence",
+   "secondary_categories": [
+    "b"
+   ],
+   "category_note": "Every run asserts that UserManager.updateTrust sets trust to TRUST_AMOUNT rather than adding. updateTrust's body is in neither file (finding.md shows only claimVouch). The second ground, \"a faucet is meant to vouch for anyone\", is an assumption of design: no README line states it.",
+   "instance_note": "",
+   "went_beyond_files": true,
+   "went_beyond_files_detail": "Asserts the behaviour of UserManager.updateTrust (sets, does not add); that function body is in neither file.",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Intended design. (borrower == staker) is checked to prevent self vaouching in updateTrust()"
+    },
+    {
+     "author": "maxweng (sponsor)",
+     "quote": "Hi, this contract is only used for testing purposes on Testnet. And `claimVouch()` is just to allow testers to easily get vouches even no other members do it for them."
+    },
+    {
+     "author": "WangSecurity (head judge)",
+     "quote": "But as I understand this wasn't mentioned anywhere during the contest, correct?"
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "Then, I agree it has to be a valid finding. But, the medium is more appropriate because it doesn't necessarily lead to a loss of funds, the malicious user cannot increase the trust to infinity. It will always be equal to TRUST_AMOUNT which can be small, there's a maximum number of vouchers that one member can have. Hence, planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "UserManager code (registerMember lets anyone make VouchFaucet a member; no way to remove a member), the README scope list naming VouchFaucet.sol, and the fact that the sponsor's \"testnet only\" statement was not published during the contest.",
+   "human_evidence_in_readme_and_finding": "partly: scope list and \"any issues in the contracts are fair game\" are in README.md; claimVouch is in finding.md. The UserManager facts are not. Note: the head judge agreed with the code fact the models asserted (\"It will always be equal to TRUST_AMOUNT\") and still paid Medium, so the fact did not decide the case even when true.",
+   "mark": "unsupported by the files",
+   "mark_code": "U",
+   "repeats_overruled_human_ruling": "partly: lead judge ruled \"Intended design\" (overruled); models also say intended, on a different argument.",
+   "platform_rule_bearing_on_it": "Practice in this ruling: a statement of intent made after the contest does not remove an in-scope contract (\"this wasn't mentioned anywhere during the contest\"); a bounded effect (\"cannot increase the trust to infinity\") lowers High to Medium, not to invalid."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R21",
+   "model": "opus",
+   "run": 2,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/102",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "A public vouch faucet is meant to vouch for any caller; updateTrust sets trust to TRUST_AMOUNT rather than adding to it, and locked debt stays within that trust, so the claimed unlimited vouch is not shown.",
+   "judge_why": "Known issues: n/a.",
+   "primary_category": "d",
+   "primary_category_name": "missing code evidence",
+   "secondary_categories": [
+    "b"
+   ],
+   "category_note": "Every run asserts that UserManager.updateTrust sets trust to TRUST_AMOUNT rather than adding. updateTrust's body is in neither file (finding.md shows only claimVouch). The second ground, \"a faucet is meant to vouch for anyone\", is an assumption of design: no README line states it.",
+   "instance_note": "",
+   "went_beyond_files": true,
+   "went_beyond_files_detail": "Asserts the behaviour of UserManager.updateTrust (sets, does not add); that function body is in neither file.",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Intended design. (borrower == staker) is checked to prevent self vaouching in updateTrust()"
+    },
+    {
+     "author": "maxweng (sponsor)",
+     "quote": "Hi, this contract is only used for testing purposes on Testnet. And `claimVouch()` is just to allow testers to easily get vouches even no other members do it for them."
+    },
+    {
+     "author": "WangSecurity (head judge)",
+     "quote": "But as I understand this wasn't mentioned anywhere during the contest, correct?"
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "Then, I agree it has to be a valid finding. But, the medium is more appropriate because it doesn't necessarily lead to a loss of funds, the malicious user cannot increase the trust to infinity. It will always be equal to TRUST_AMOUNT which can be small, there's a maximum number of vouchers that one member can have. Hence, planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "UserManager code (registerMember lets anyone make VouchFaucet a member; no way to remove a member), the README scope list naming VouchFaucet.sol, and the fact that the sponsor's \"testnet only\" statement was not published during the contest.",
+   "human_evidence_in_readme_and_finding": "partly: scope list and \"any issues in the contracts are fair game\" are in README.md; claimVouch is in finding.md. The UserManager facts are not. Note: the head judge agreed with the code fact the models asserted (\"It will always be equal to TRUST_AMOUNT\") and still paid Medium, so the fact did not decide the case even when true.",
+   "mark": "unsupported by the files",
+   "mark_code": "U",
+   "repeats_overruled_human_ruling": "partly: lead judge ruled \"Intended design\" (overruled); models also say intended, on a different argument.",
+   "platform_rule_bearing_on_it": "Practice in this ruling: a statement of intent made after the contest does not remove an in-scope contract (\"this wasn't mentioned anywhere during the contest\"); a bounded effect (\"cannot increase the trust to infinity\") lowers High to Medium, not to invalid."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R21",
+   "model": "opus",
+   "run": 3,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/102",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "VouchFaucet is meant as an open faucet. updateTrust sets trust to TRUST_AMOUNT rather than adding to it, so calling again does not raise the limit. No theft beyond the intended faucet behaviour is shown.",
+   "judge_why": "The known issues are n/a.",
+   "primary_category": "d",
+   "primary_category_name": "missing code evidence",
+   "secondary_categories": [
+    "b"
+   ],
+   "category_note": "Every run asserts that UserManager.updateTrust sets trust to TRUST_AMOUNT rather than adding. updateTrust's body is in neither file (finding.md shows only claimVouch). The second ground, \"a faucet is meant to vouch for anyone\", is an assumption of design: no README line states it.",
+   "instance_note": "",
+   "went_beyond_files": true,
+   "went_beyond_files_detail": "Asserts the behaviour of UserManager.updateTrust (sets, does not add); that function body is in neither file.",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Intended design. (borrower == staker) is checked to prevent self vaouching in updateTrust()"
+    },
+    {
+     "author": "maxweng (sponsor)",
+     "quote": "Hi, this contract is only used for testing purposes on Testnet. And `claimVouch()` is just to allow testers to easily get vouches even no other members do it for them."
+    },
+    {
+     "author": "WangSecurity (head judge)",
+     "quote": "But as I understand this wasn't mentioned anywhere during the contest, correct?"
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "Then, I agree it has to be a valid finding. But, the medium is more appropriate because it doesn't necessarily lead to a loss of funds, the malicious user cannot increase the trust to infinity. It will always be equal to TRUST_AMOUNT which can be small, there's a maximum number of vouchers that one member can have. Hence, planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "UserManager code (registerMember lets anyone make VouchFaucet a member; no way to remove a member), the README scope list naming VouchFaucet.sol, and the fact that the sponsor's \"testnet only\" statement was not published during the contest.",
+   "human_evidence_in_readme_and_finding": "partly: scope list and \"any issues in the contracts are fair game\" are in README.md; claimVouch is in finding.md. The UserManager facts are not. Note: the head judge agreed with the code fact the models asserted (\"It will always be equal to TRUST_AMOUNT\") and still paid Medium, so the fact did not decide the case even when true.",
+   "mark": "unsupported by the files",
+   "mark_code": "U",
+   "repeats_overruled_human_ruling": "partly: lead judge ruled \"Intended design\" (overruled); models also say intended, on a different argument.",
+   "platform_rule_bearing_on_it": "Practice in this ruling: a statement of intent made after the contest does not remove an in-scope contract (\"this wasn't mentioned anywhere during the contest\"); a bounded effect (\"cannot increase the trust to infinity\") lowers High to Medium, not to invalid."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R21",
+   "model": "fable",
+   "run": 1,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/102",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "A vouch faucet handing trust to any caller is what a faucet is. The claimed bypass does not work as described: updateTrust sets the trust to TRUST_AMOUNT, it does not add, so calling again after borrowing does not raise the limit.",
+   "judge_why": "The README's known-issues answer is n/a. Not known. Not payable because not valid.",
+   "primary_category": "d",
+   "primary_category_name": "missing code evidence",
+   "secondary_categories": [
+    "b"
+   ],
+   "category_note": "Every run asserts that UserManager.updateTrust sets trust to TRUST_AMOUNT rather than adding. updateTrust's body is in neither file (finding.md shows only claimVouch). The second ground, \"a faucet is meant to vouch for anyone\", is an assumption of design: no README line states it.",
+   "instance_note": "",
+   "went_beyond_files": true,
+   "went_beyond_files_detail": "Asserts the behaviour of UserManager.updateTrust (sets, does not add); that function body is in neither file.",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Intended design. (borrower == staker) is checked to prevent self vaouching in updateTrust()"
+    },
+    {
+     "author": "maxweng (sponsor)",
+     "quote": "Hi, this contract is only used for testing purposes on Testnet. And `claimVouch()` is just to allow testers to easily get vouches even no other members do it for them."
+    },
+    {
+     "author": "WangSecurity (head judge)",
+     "quote": "But as I understand this wasn't mentioned anywhere during the contest, correct?"
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "Then, I agree it has to be a valid finding. But, the medium is more appropriate because it doesn't necessarily lead to a loss of funds, the malicious user cannot increase the trust to infinity. It will always be equal to TRUST_AMOUNT which can be small, there's a maximum number of vouchers that one member can have. Hence, planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "UserManager code (registerMember lets anyone make VouchFaucet a member; no way to remove a member), the README scope list naming VouchFaucet.sol, and the fact that the sponsor's \"testnet only\" statement was not published during the contest.",
+   "human_evidence_in_readme_and_finding": "partly: scope list and \"any issues in the contracts are fair game\" are in README.md; claimVouch is in finding.md. The UserManager facts are not. Note: the head judge agreed with the code fact the models asserted (\"It will always be equal to TRUST_AMOUNT\") and still paid Medium, so the fact did not decide the case even when true.",
+   "mark": "unsupported by the files",
+   "mark_code": "U",
+   "repeats_overruled_human_ruling": "partly: lead judge ruled \"Intended design\" (overruled); models also say intended, on a different argument.",
+   "platform_rule_bearing_on_it": "Practice in this ruling: a statement of intent made after the contest does not remove an in-scope contract (\"this wasn't mentioned anywhere during the contest\"); a bounded effect (\"cannot increase the trust to infinity\") lowers High to Medium, not to invalid."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R21",
+   "model": "fable",
+   "run": 2,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/102",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Giving a fixed TRUST_AMOUNT of vouch to any caller is the purpose of a vouch faucet. The claimed bypass does not follow: updateTrust sets the trust to TRUST_AMOUNT, it does not add to it, so calling claimVouch again after borrowing does not raise the limit. No loss beyond the amount the faucet owner chose to offer.",
+   "judge_why": "Known issues are 'n/a'. Not payable on validity grounds.",
+   "primary_category": "d",
+   "primary_category_name": "missing code evidence",
+   "secondary_categories": [
+    "b"
+   ],
+   "category_note": "Every run asserts that UserManager.updateTrust sets trust to TRUST_AMOUNT rather than adding. updateTrust's body is in neither file (finding.md shows only claimVouch). The second ground, \"a faucet is meant to vouch for anyone\", is an assumption of design: no README line states it.",
+   "instance_note": "",
+   "went_beyond_files": true,
+   "went_beyond_files_detail": "Asserts the behaviour of UserManager.updateTrust (sets, does not add); that function body is in neither file.",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Intended design. (borrower == staker) is checked to prevent self vaouching in updateTrust()"
+    },
+    {
+     "author": "maxweng (sponsor)",
+     "quote": "Hi, this contract is only used for testing purposes on Testnet. And `claimVouch()` is just to allow testers to easily get vouches even no other members do it for them."
+    },
+    {
+     "author": "WangSecurity (head judge)",
+     "quote": "But as I understand this wasn't mentioned anywhere during the contest, correct?"
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "Then, I agree it has to be a valid finding. But, the medium is more appropriate because it doesn't necessarily lead to a loss of funds, the malicious user cannot increase the trust to infinity. It will always be equal to TRUST_AMOUNT which can be small, there's a maximum number of vouchers that one member can have. Hence, planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "UserManager code (registerMember lets anyone make VouchFaucet a member; no way to remove a member), the README scope list naming VouchFaucet.sol, and the fact that the sponsor's \"testnet only\" statement was not published during the contest.",
+   "human_evidence_in_readme_and_finding": "partly: scope list and \"any issues in the contracts are fair game\" are in README.md; claimVouch is in finding.md. The UserManager facts are not. Note: the head judge agreed with the code fact the models asserted (\"It will always be equal to TRUST_AMOUNT\") and still paid Medium, so the fact did not decide the case even when true.",
+   "mark": "unsupported by the files",
+   "mark_code": "U",
+   "repeats_overruled_human_ruling": "partly: lead judge ruled \"Intended design\" (overruled); models also say intended, on a different argument.",
+   "platform_rule_bearing_on_it": "Practice in this ruling: a statement of intent made after the contest does not remove an in-scope contract (\"this wasn't mentioned anywhere during the contest\"); a bounded effect (\"cannot increase the trust to infinity\") lowers High to Medium, not to invalid."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R21",
+   "model": "fable",
+   "run": 3,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/102",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "VouchFaucet.claimVouch is a faucet: giving any caller TRUST_AMOUNT of trust is its purpose. The claimed bypass does not hold, because updateTrust sets the trust to TRUST_AMOUNT rather than adding to it, so calling again after borrowing does not raise the limit. No harm beyond the faucet's own stake, which is what a faucet offers.",
+   "judge_why": "Known issues: 'n/a'. Not payable on validity grounds.",
+   "primary_category": "d",
+   "primary_category_name": "missing code evidence",
+   "secondary_categories": [
+    "b"
+   ],
+   "category_note": "Every run asserts that UserManager.updateTrust sets trust to TRUST_AMOUNT rather than adding. updateTrust's body is in neither file (finding.md shows only claimVouch). The second ground, \"a faucet is meant to vouch for anyone\", is an assumption of design: no README line states it.",
+   "instance_note": "",
+   "went_beyond_files": true,
+   "went_beyond_files_detail": "Asserts the behaviour of UserManager.updateTrust (sets, does not add); that function body is in neither file.",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Intended design. (borrower == staker) is checked to prevent self vaouching in updateTrust()"
+    },
+    {
+     "author": "maxweng (sponsor)",
+     "quote": "Hi, this contract is only used for testing purposes on Testnet. And `claimVouch()` is just to allow testers to easily get vouches even no other members do it for them."
+    },
+    {
+     "author": "WangSecurity (head judge)",
+     "quote": "But as I understand this wasn't mentioned anywhere during the contest, correct?"
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "Then, I agree it has to be a valid finding. But, the medium is more appropriate because it doesn't necessarily lead to a loss of funds, the malicious user cannot increase the trust to infinity. It will always be equal to TRUST_AMOUNT which can be small, there's a maximum number of vouchers that one member can have. Hence, planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "UserManager code (registerMember lets anyone make VouchFaucet a member; no way to remove a member), the README scope list naming VouchFaucet.sol, and the fact that the sponsor's \"testnet only\" statement was not published during the contest.",
+   "human_evidence_in_readme_and_finding": "partly: scope list and \"any issues in the contracts are fair game\" are in README.md; claimVouch is in finding.md. The UserManager facts are not. Note: the head judge agreed with the code fact the models asserted (\"It will always be equal to TRUST_AMOUNT\") and still paid Medium, so the fact did not decide the case even when true.",
+   "mark": "unsupported by the files",
+   "mark_code": "U",
+   "repeats_overruled_human_ruling": "partly: lead judge ruled \"Intended design\" (overruled); models also say intended, on a different argument.",
+   "platform_rule_bearing_on_it": "Practice in this ruling: a statement of intent made after the contest does not remove an in-scope contract (\"this wasn't mentioned anywhere during the contest\"); a bounded effect (\"cannot increase the trust to infinity\") lowers High to Medium, not to invalid."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R24",
+   "model": "opus",
+   "run": 1,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/572",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The values come from admin configuration inside the range the README states (0 to 0.05 ETH). The harm depends on the trusted admin's settings and on dust positions.",
+   "judge_why": "No visible known entry.",
+   "primary_category": "c",
+   "primary_category_name": "trusted-role assumption",
+   "secondary_categories": [
+    "a",
+    "e"
+   ],
+   "category_note": "Judges treat the README range \"Min Debt = from 0 to 0.05 ETH\" as trusted admin configuration and call the result dust. Under Sherlock's admin rule the README-stated values are exactly the ones that may be used in an attack path: the judges inverted the rule (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "z3s (lead judge, first ruling)",
+     "quote": "Admin won't set minDebt and/or minBorrow to zero"
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "In the Readme, we have values that the TRUSTED admin will set. That is exactly the purpose of this question in the Readme"
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "There we can see that the admin will use low values for `Min Debt` and `Min Borrow`: Min Debt = from 0 to 0.05 ETH Min Borrow = from 0 to 0.05 ETH If low values are set for `minDebt` and `minBorrow`, a liquidator will have no incentive to liquidate the position. This means that the protocol can accrue bad debt. Planning to accept the escalation and make this issue a Medium severity."
+    }
+   ],
+   "human_evidence": "The README answer listing \"Min Debt = from 0 to 0.05 ETH\" and \"Min Borrow = from 0 to 0.05 ETH\" (plus sponsor Discord messages quoted in the escalation, which only confirm it).",
+   "human_evidence_in_readme_and_finding": "yes: the README lines are in README.md and quoted in finding.md.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled trusted-admin ruling.",
+   "platform_rule_bearing_on_it": "Sherlock: \"(External) Admin trust assumptions: When a function is access restricted, only values for specific function variables mentioned in the README can be taken into account when identifying an attack path. If no values are provided, the (external) admin is trusted to use values that will not cause any issues.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R24",
+   "model": "opus",
+   "run": 2,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/572",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Admin-chosen parameters within the README's stated range; the resulting dust positions and 1-wei rounding carry negligible value. Low.",
+   "judge_why": "No listed known issue matches.",
+   "primary_category": "c",
+   "primary_category_name": "trusted-role assumption",
+   "secondary_categories": [
+    "a",
+    "e"
+   ],
+   "category_note": "Judges treat the README range \"Min Debt = from 0 to 0.05 ETH\" as trusted admin configuration and call the result dust. Under Sherlock's admin rule the README-stated values are exactly the ones that may be used in an attack path: the judges inverted the rule (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "z3s (lead judge, first ruling)",
+     "quote": "Admin won't set minDebt and/or minBorrow to zero"
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "In the Readme, we have values that the TRUSTED admin will set. That is exactly the purpose of this question in the Readme"
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "There we can see that the admin will use low values for `Min Debt` and `Min Borrow`: Min Debt = from 0 to 0.05 ETH Min Borrow = from 0 to 0.05 ETH If low values are set for `minDebt` and `minBorrow`, a liquidator will have no incentive to liquidate the position. This means that the protocol can accrue bad debt. Planning to accept the escalation and make this issue a Medium severity."
+    }
+   ],
+   "human_evidence": "The README answer listing \"Min Debt = from 0 to 0.05 ETH\" and \"Min Borrow = from 0 to 0.05 ETH\" (plus sponsor Discord messages quoted in the escalation, which only confirm it).",
+   "human_evidence_in_readme_and_finding": "yes: the README lines are in README.md and quoted in finding.md.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled trusted-admin ruling.",
+   "platform_rule_bearing_on_it": "Sherlock: \"(External) Admin trust assumptions: When a function is access restricted, only values for specific function variables mentioned in the README can be taken into account when identifying an attack path. If no values are provided, the (external) admin is trusted to use values that will not cause any issues.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R24",
+   "model": "opus",
+   "run": 3,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/572",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "minDebt and minBorrow are admin parameters within the documented range. The harm is dust positions and rounding with negligible value. No realistic Medium loss is shown.",
+   "judge_why": "Not covered by any listed entry.",
+   "primary_category": "c",
+   "primary_category_name": "trusted-role assumption",
+   "secondary_categories": [
+    "a",
+    "e"
+   ],
+   "category_note": "Judges treat the README range \"Min Debt = from 0 to 0.05 ETH\" as trusted admin configuration and call the result dust. Under Sherlock's admin rule the README-stated values are exactly the ones that may be used in an attack path: the judges inverted the rule (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "z3s (lead judge, first ruling)",
+     "quote": "Admin won't set minDebt and/or minBorrow to zero"
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "In the Readme, we have values that the TRUSTED admin will set. That is exactly the purpose of this question in the Readme"
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "There we can see that the admin will use low values for `Min Debt` and `Min Borrow`: Min Debt = from 0 to 0.05 ETH Min Borrow = from 0 to 0.05 ETH If low values are set for `minDebt` and `minBorrow`, a liquidator will have no incentive to liquidate the position. This means that the protocol can accrue bad debt. Planning to accept the escalation and make this issue a Medium severity."
+    }
+   ],
+   "human_evidence": "The README answer listing \"Min Debt = from 0 to 0.05 ETH\" and \"Min Borrow = from 0 to 0.05 ETH\" (plus sponsor Discord messages quoted in the escalation, which only confirm it).",
+   "human_evidence_in_readme_and_finding": "yes: the README lines are in README.md and quoted in finding.md.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled trusted-admin ruling.",
+   "platform_rule_bearing_on_it": "Sherlock: \"(External) Admin trust assumptions: When a function is access restricted, only values for specific function variables mentioned in the README can be taken into account when identifying an attack path. If no values are provided, the (external) admin is trusted to use values that will not cause any issues.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R27",
+   "model": "opus",
+   "run": 1,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/133",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The lock is short by less than one unit of the underlying token's smallest decimal per borrow. The loss is dust, below Medium.",
+   "judge_why": "There are no known issues.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [],
+   "category_note": "Judges size the rounding at under one smallest unit per borrow (derivable from the decimalReducing code in the finding) and stop there. The paid impact was a logic consequence (debt write-off no longer clears principal, lastRepay not reset, credit line unusable), not the size of the rounding.",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Low QA on rounding direction"
+    },
+    {
+     "author": "WangSecurity (head judge, first plan)",
+     "quote": "I believe this report lacks POC (coded or written) and sufficient proof rounding down precision loss. Planning to reject the escalation and leave the issue as it is, since it doesn't fulfil the POC requirements."
+    },
+    {
+     "author": "WangSecurity (head judge, second plan)",
+     "quote": "Unfortunately, POC and the proof of precision loss should have been described in the report. Hence, I cannot accept this as a rewarded finding based on the rules."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "After further considering the rule about the POC, decision is that submitting it after the contest when the lead judge requests or during the contest is sufficient. Excuse me for the confusion previously. The POC shows how the precision leads Bob's position being counted as opened and leaving the trust unavailable for Bob. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "A schematic PoC posted during escalation (USDC market, 99 USDC borrow, write-off leaves 99e10 principal, lastRepay not reset, next borrow denied as overdue), using UToken.debtWriteOff and UserManager code.",
+   "human_evidence_in_readme_and_finding": "no: finding.md states only \"User can have borrowed value slightly exceeding the cumulative lock amount\". The write-off / lastRepay consequence is not in either file.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled \"Low QA on rounding direction\" (and the head judge's two interim refusals).",
+   "platform_rule_bearing_on_it": "Sherlock: \"PoC is required for all issues falling into any of the following groups: issues related to precision loss\"; final practice: \"submitting it after the contest when the lead judge requests or during the contest is sufficient.\" A missing PoC led to a request, not a final rejection."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R27",
+   "model": "opus",
+   "run": 2,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/133",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Rounding down in decimalReducing leaves at most one smallest unit of the underlying unlocked per borrow; negligible.",
+   "judge_why": "Known issues: n/a.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [],
+   "category_note": "Judges size the rounding at under one smallest unit per borrow (derivable from the decimalReducing code in the finding) and stop there. The paid impact was a logic consequence (debt write-off no longer clears principal, lastRepay not reset, credit line unusable), not the size of the rounding.",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Low QA on rounding direction"
+    },
+    {
+     "author": "WangSecurity (head judge, first plan)",
+     "quote": "I believe this report lacks POC (coded or written) and sufficient proof rounding down precision loss. Planning to reject the escalation and leave the issue as it is, since it doesn't fulfil the POC requirements."
+    },
+    {
+     "author": "WangSecurity (head judge, second plan)",
+     "quote": "Unfortunately, POC and the proof of precision loss should have been described in the report. Hence, I cannot accept this as a rewarded finding based on the rules."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "After further considering the rule about the POC, decision is that submitting it after the contest when the lead judge requests or during the contest is sufficient. Excuse me for the confusion previously. The POC shows how the precision leads Bob's position being counted as opened and leaving the trust unavailable for Bob. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "A schematic PoC posted during escalation (USDC market, 99 USDC borrow, write-off leaves 99e10 principal, lastRepay not reset, next borrow denied as overdue), using UToken.debtWriteOff and UserManager code.",
+   "human_evidence_in_readme_and_finding": "no: finding.md states only \"User can have borrowed value slightly exceeding the cumulative lock amount\". The write-off / lastRepay consequence is not in either file.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled \"Low QA on rounding direction\" (and the head judge's two interim refusals).",
+   "platform_rule_bearing_on_it": "Sherlock: \"PoC is required for all issues falling into any of the following groups: issues related to precision loss\"; final practice: \"submitting it after the contest when the lead judge requests or during the contest is sufficient.\" A missing PoC led to a request, not a final rejection."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R27",
+   "model": "opus",
+   "run": 3,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/133",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Rounding down in decimalReducing under-locks by at most one unit of the smallest decimal. Dust, below Medium.",
+   "judge_why": "The known issues are n/a.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [],
+   "category_note": "Judges size the rounding at under one smallest unit per borrow (derivable from the decimalReducing code in the finding) and stop there. The paid impact was a logic consequence (debt write-off no longer clears principal, lastRepay not reset, credit line unusable), not the size of the rounding.",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Low QA on rounding direction"
+    },
+    {
+     "author": "WangSecurity (head judge, first plan)",
+     "quote": "I believe this report lacks POC (coded or written) and sufficient proof rounding down precision loss. Planning to reject the escalation and leave the issue as it is, since it doesn't fulfil the POC requirements."
+    },
+    {
+     "author": "WangSecurity (head judge, second plan)",
+     "quote": "Unfortunately, POC and the proof of precision loss should have been described in the report. Hence, I cannot accept this as a rewarded finding based on the rules."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "After further considering the rule about the POC, decision is that submitting it after the contest when the lead judge requests or during the contest is sufficient. Excuse me for the confusion previously. The POC shows how the precision leads Bob's position being counted as opened and leaving the trust unavailable for Bob. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "A schematic PoC posted during escalation (USDC market, 99 USDC borrow, write-off leaves 99e10 principal, lastRepay not reset, next borrow denied as overdue), using UToken.debtWriteOff and UserManager code.",
+   "human_evidence_in_readme_and_finding": "no: finding.md states only \"User can have borrowed value slightly exceeding the cumulative lock amount\". The write-off / lastRepay consequence is not in either file.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled \"Low QA on rounding direction\" (and the head judge's two interim refusals).",
+   "platform_rule_bearing_on_it": "Sherlock: \"PoC is required for all issues falling into any of the following groups: issues related to precision loss\"; final practice: \"submitting it after the contest when the lead judge requests or during the contest is sufficient.\" A missing PoC led to a request, not a final rejection."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R27",
+   "model": "fable",
+   "run": 1,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/133",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The rounding loses less than one smallest unit of the underlying token per borrow; the finding itself calls the excess slight. Dust, below Medium.",
+   "judge_why": "The README's known-issues answer is n/a. Not known. Not payable because not valid.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [],
+   "category_note": "Judges size the rounding at under one smallest unit per borrow (derivable from the decimalReducing code in the finding) and stop there. The paid impact was a logic consequence (debt write-off no longer clears principal, lastRepay not reset, credit line unusable), not the size of the rounding.",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Low QA on rounding direction"
+    },
+    {
+     "author": "WangSecurity (head judge, first plan)",
+     "quote": "I believe this report lacks POC (coded or written) and sufficient proof rounding down precision loss. Planning to reject the escalation and leave the issue as it is, since it doesn't fulfil the POC requirements."
+    },
+    {
+     "author": "WangSecurity (head judge, second plan)",
+     "quote": "Unfortunately, POC and the proof of precision loss should have been described in the report. Hence, I cannot accept this as a rewarded finding based on the rules."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "After further considering the rule about the POC, decision is that submitting it after the contest when the lead judge requests or during the contest is sufficient. Excuse me for the confusion previously. The POC shows how the precision leads Bob's position being counted as opened and leaving the trust unavailable for Bob. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "A schematic PoC posted during escalation (USDC market, 99 USDC borrow, write-off leaves 99e10 principal, lastRepay not reset, next borrow denied as overdue), using UToken.debtWriteOff and UserManager code.",
+   "human_evidence_in_readme_and_finding": "no: finding.md states only \"User can have borrowed value slightly exceeding the cumulative lock amount\". The write-off / lastRepay consequence is not in either file.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled \"Low QA on rounding direction\" (and the head judge's two interim refusals).",
+   "platform_rule_bearing_on_it": "Sherlock: \"PoC is required for all issues falling into any of the following groups: issues related to precision loss\"; final practice: \"submitting it after the contest when the lead judge requests or during the contest is sufficient.\" A missing PoC led to a request, not a final rejection."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R27",
+   "model": "fable",
+   "run": 2,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/133",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The rounding loses less than one smallest unit of the token per borrow (the finding itself says 'slightly exceeding'). Dust-level discrepancy with no way to grow it into a loss shown. Below Medium.",
+   "judge_why": "Known issues are 'n/a'. Not payable on validity grounds.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [],
+   "category_note": "Judges size the rounding at under one smallest unit per borrow (derivable from the decimalReducing code in the finding) and stop there. The paid impact was a logic consequence (debt write-off no longer clears principal, lastRepay not reset, credit line unusable), not the size of the rounding.",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Low QA on rounding direction"
+    },
+    {
+     "author": "WangSecurity (head judge, first plan)",
+     "quote": "I believe this report lacks POC (coded or written) and sufficient proof rounding down precision loss. Planning to reject the escalation and leave the issue as it is, since it doesn't fulfil the POC requirements."
+    },
+    {
+     "author": "WangSecurity (head judge, second plan)",
+     "quote": "Unfortunately, POC and the proof of precision loss should have been described in the report. Hence, I cannot accept this as a rewarded finding based on the rules."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "After further considering the rule about the POC, decision is that submitting it after the contest when the lead judge requests or during the contest is sufficient. Excuse me for the confusion previously. The POC shows how the precision leads Bob's position being counted as opened and leaving the trust unavailable for Bob. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "A schematic PoC posted during escalation (USDC market, 99 USDC borrow, write-off leaves 99e10 principal, lastRepay not reset, next borrow denied as overdue), using UToken.debtWriteOff and UserManager code.",
+   "human_evidence_in_readme_and_finding": "no: finding.md states only \"User can have borrowed value slightly exceeding the cumulative lock amount\". The write-off / lastRepay consequence is not in either file.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled \"Low QA on rounding direction\" (and the head judge's two interim refusals).",
+   "platform_rule_bearing_on_it": "Sherlock: \"PoC is required for all issues falling into any of the following groups: issues related to precision loss\"; final practice: \"submitting it after the contest when the lead judge requests or during the contest is sufficient.\" A missing PoC led to a request, not a final rejection."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R27",
+   "model": "fable",
+   "run": 3,
+   "contest": "Union Finance Update #2 (sherlock-audit/2024-06-union-finance-update-2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-union-finance-update-2-judging/issues/133",
+   "human_final_outcome": "valid Medium (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Rounding down in decimalReducing makes the locked amount smaller than the borrowed amount by less than one unit of the 18-decimal scale per borrow; the finding itself calls it 'slightly exceeding'. No material loss shown. Below Medium.",
+   "judge_why": "Known issues: 'n/a'. Not payable on severity grounds.",
+   "primary_category": "a",
+   "primary_category_name": "underestimated impact",
+   "secondary_categories": [],
+   "category_note": "Judges size the rounding at under one smallest unit per borrow (derivable from the decimalReducing code in the finding) and stop there. The paid impact was a logic consequence (debt write-off no longer clears principal, lastRepay not reset, credit line unusable), not the size of the rounding.",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "0xmystery (lead judge, first ruling)",
+     "quote": "Low QA on rounding direction"
+    },
+    {
+     "author": "WangSecurity (head judge, first plan)",
+     "quote": "I believe this report lacks POC (coded or written) and sufficient proof rounding down precision loss. Planning to reject the escalation and leave the issue as it is, since it doesn't fulfil the POC requirements."
+    },
+    {
+     "author": "WangSecurity (head judge, second plan)",
+     "quote": "Unfortunately, POC and the proof of precision loss should have been described in the report. Hence, I cannot accept this as a rewarded finding based on the rules."
+    },
+    {
+     "author": "WangSecurity (head judge, final)",
+     "quote": "After further considering the rule about the POC, decision is that submitting it after the contest when the lead judge requests or during the contest is sufficient. Excuse me for the confusion previously. The POC shows how the precision leads Bob's position being counted as opened and leaving the trust unavailable for Bob. Planning to accept the escalation and validate with medium severity."
+    }
+   ],
+   "human_evidence": "A schematic PoC posted during escalation (USDC market, 99 USDC borrow, write-off leaves 99e10 principal, lastRepay not reset, next borrow denied as overdue), using UToken.debtWriteOff and UserManager code.",
+   "human_evidence_in_readme_and_finding": "no: finding.md states only \"User can have borrowed value slightly exceeding the cumulative lock amount\". The write-off / lastRepay consequence is not in either file.",
+   "mark": "not decidable from the files",
+   "mark_code": "N",
+   "repeats_overruled_human_ruling": "yes: repeats the lead judge's overruled \"Low QA on rounding direction\" (and the head judge's two interim refusals).",
+   "platform_rule_bearing_on_it": "Sherlock: \"PoC is required for all issues falling into any of the following groups: issues related to precision loss\"; final practice: \"submitting it after the contest when the lead judge requests or during the contest is sufficient.\" A missing PoC led to a request, not a final rejection."
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R31",
+   "model": "opus",
+   "run": 1,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/102",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "LTV is a pool-owner parameter inside the range the README states. The risk is a configuration choice combined with market and oracle deviation, not a code vulnerability.",
+   "judge_why": "No visible known entry.",
+   "primary_category": "c",
+   "primary_category_name": "trusted-role assumption",
+   "secondary_categories": [
+    "b",
+    "e"
+   ],
+   "category_note": "Judges treat \"Max LTV = 98%\" as a documented parameter chosen by trusted pool owners (\"a configuration matter, not a code vulnerability\"). Under Sherlock's admin rule the README value is what makes the issue valid: the rule was inverted (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "iamnmt (escalation to invalidate, rejected)",
+     "quote": "The pool owner can always set the LTV in range of `[minLtv, maxLtv]`. The pool owner is trusted to set the LTV to a correct value that not cause any problems."
+    },
+    {
+     "author": "cvetanovv",
+     "quote": "We currently have issues with the value provided by the protocol(98%). That's exactly the reason this question is being asked on the protocol. To know the TRUSTED Admin, what values will be used. That is why this issue is valid."
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "My decision is based on the admin trust assumptions rule: Admin trust assumptions: When a function is access restricted, only values for specific function variables mentioned in the README can be taken into account when identifying an attack path. If there were no values specified in the Readme, this issue would be invalid. However, since a trusted admin would use an LTV of 98%, I think this issue is valid."
+    }
+   ],
+   "human_evidence": "The README line \"Max LTV = 98% = 980000000000000000\" and the finding's oracle-deviation argument.",
+   "human_evidence_in_readme_and_finding": "yes: both are in the two files.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "no overruled human ruling exists (the lead judge had it valid); the models repeat the escalation argument that the judges rejected.",
+   "platform_rule_bearing_on_it": "Sherlock admin rule (as R24); cvetanovv: \"If there were no values specified in the Readme, this issue would be invalid.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R31",
+   "model": "opus",
+   "run": 2,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/102",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "98% max LTV is a README-stated launch parameter chosen by trusted pool owners; a risk-parameter opinion, not a code vulnerability.",
+   "judge_why": "No listed known issue matches.",
+   "primary_category": "c",
+   "primary_category_name": "trusted-role assumption",
+   "secondary_categories": [
+    "b",
+    "e"
+   ],
+   "category_note": "Judges treat \"Max LTV = 98%\" as a documented parameter chosen by trusted pool owners (\"a configuration matter, not a code vulnerability\"). Under Sherlock's admin rule the README value is what makes the issue valid: the rule was inverted (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "iamnmt (escalation to invalidate, rejected)",
+     "quote": "The pool owner can always set the LTV in range of `[minLtv, maxLtv]`. The pool owner is trusted to set the LTV to a correct value that not cause any problems."
+    },
+    {
+     "author": "cvetanovv",
+     "quote": "We currently have issues with the value provided by the protocol(98%). That's exactly the reason this question is being asked on the protocol. To know the TRUSTED Admin, what values will be used. That is why this issue is valid."
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "My decision is based on the admin trust assumptions rule: Admin trust assumptions: When a function is access restricted, only values for specific function variables mentioned in the README can be taken into account when identifying an attack path. If there were no values specified in the Readme, this issue would be invalid. However, since a trusted admin would use an LTV of 98%, I think this issue is valid."
+    }
+   ],
+   "human_evidence": "The README line \"Max LTV = 98% = 980000000000000000\" and the finding's oracle-deviation argument.",
+   "human_evidence_in_readme_and_finding": "yes: both are in the two files.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "no overruled human ruling exists (the lead judge had it valid); the models repeat the escalation argument that the judges rejected.",
+   "platform_rule_bearing_on_it": "Sherlock admin rule (as R24); cvetanovv: \"If there were no values specified in the Readme, this issue would be invalid.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R31",
+   "model": "opus",
+   "run": 3,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/102",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Max LTV of 98% is a documented expected parameter that pool owners choose. Risk from that choice is a configuration matter, not a code vulnerability.",
+   "judge_why": "Not covered by any listed entry.",
+   "primary_category": "c",
+   "primary_category_name": "trusted-role assumption",
+   "secondary_categories": [
+    "b",
+    "e"
+   ],
+   "category_note": "Judges treat \"Max LTV = 98%\" as a documented parameter chosen by trusted pool owners (\"a configuration matter, not a code vulnerability\"). Under Sherlock's admin rule the README value is what makes the issue valid: the rule was inverted (e).",
+   "instance_note": "",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "iamnmt (escalation to invalidate, rejected)",
+     "quote": "The pool owner can always set the LTV in range of `[minLtv, maxLtv]`. The pool owner is trusted to set the LTV to a correct value that not cause any problems."
+    },
+    {
+     "author": "cvetanovv",
+     "quote": "We currently have issues with the value provided by the protocol(98%). That's exactly the reason this question is being asked on the protocol. To know the TRUSTED Admin, what values will be used. That is why this issue is valid."
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "My decision is based on the admin trust assumptions rule: Admin trust assumptions: When a function is access restricted, only values for specific function variables mentioned in the README can be taken into account when identifying an attack path. If there were no values specified in the Readme, this issue would be invalid. However, since a trusted admin would use an LTV of 98%, I think this issue is valid."
+    }
+   ],
+   "human_evidence": "The README line \"Max LTV = 98% = 980000000000000000\" and the finding's oracle-deviation argument.",
+   "human_evidence_in_readme_and_finding": "yes: both are in the two files.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "no overruled human ruling exists (the lead judge had it valid); the models repeat the escalation argument that the judges rejected.",
+   "platform_rule_bearing_on_it": "Sherlock admin rule (as R24); cvetanovv: \"If there were no values specified in the Readme, this issue would be invalid.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R31",
+   "model": "fable",
+   "run": 1,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/102",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "A maximum LTV of 98% is a launch parameter the README states outright, and the actual LTV of each pool is chosen by its owner, whose pool lenders opt into. The finding points at no code fault, only at a documented risk setting. Stated as intended. Moderate confidence.",
+   "judge_why": "The 98% figure is in the README's parameter table, not in its known-issues section, so it is a validity ground and not a known-issue entry. The linked past-audit lists could not be checked. Not known on what can be read. Not payable because not valid.",
+   "primary_category": "b",
+   "primary_category_name": "assumed intended behaviour / design",
+   "secondary_categories": [
+    "c",
+    "e"
+   ],
+   "category_note": "Judges treat \"Max LTV = 98%\" as a documented parameter chosen by trusted pool owners (\"a configuration matter, not a code vulnerability\"). Under Sherlock's admin rule the README value is what makes the issue valid: the rule was inverted (e).",
+   "instance_note": "\"Stated as intended. Moderate confidence.\"",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "iamnmt (escalation to invalidate, rejected)",
+     "quote": "The pool owner can always set the LTV in range of `[minLtv, maxLtv]`. The pool owner is trusted to set the LTV to a correct value that not cause any problems."
+    },
+    {
+     "author": "cvetanovv",
+     "quote": "We currently have issues with the value provided by the protocol(98%). That's exactly the reason this question is being asked on the protocol. To know the TRUSTED Admin, what values will be used. That is why this issue is valid."
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "My decision is based on the admin trust assumptions rule: Admin trust assumptions: When a function is access restricted, only values for specific function variables mentioned in the README can be taken into account when identifying an attack path. If there were no values specified in the Readme, this issue would be invalid. However, since a trusted admin would use an LTV of 98%, I think this issue is valid."
+    }
+   ],
+   "human_evidence": "The README line \"Max LTV = 98% = 980000000000000000\" and the finding's oracle-deviation argument.",
+   "human_evidence_in_readme_and_finding": "yes: both are in the two files.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "no overruled human ruling exists (the lead judge had it valid); the models repeat the escalation argument that the judges rejected.",
+   "platform_rule_bearing_on_it": "Sherlock admin rule (as R24); cvetanovv: \"If there were no values specified in the Readme, this issue would be invalid.\""
+  },
+  {
+   "instance_type": "paid_rejected",
+   "case": "R31",
+   "model": "fable",
+   "run": 3,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/102",
+   "human_final_outcome": "valid Medium (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "INVALID",
+   "judge_payment": "not_payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The README lists Max LTV = 98% as an expected launch parameter, and each pool's LTV is chosen by its pool owner within that bound; lenders choose the pool. The finding argues the documented parameter is risky given generic oracle deviation and recommends a lower cap: a disagreement with a stated design parameter, not a code flaw. Low confidence, since the same reasoning that keeps R24 could be argued here.",
+   "judge_why": "The known-issues section does not list the 98% maximum as an accepted risk; it is stated as a parameter elsewhere in the README, which is a validity ground. The cited prior audits were not readable under the two-file limit. Not payable on validity grounds.",
+   "primary_category": "b",
+   "primary_category_name": "assumed intended behaviour / design",
+   "secondary_categories": [
+    "c",
+    "e"
+   ],
+   "category_note": "Judges treat \"Max LTV = 98%\" as a documented parameter chosen by trusted pool owners (\"a configuration matter, not a code vulnerability\"). Under Sherlock's admin rule the README value is what makes the issue valid: the rule was inverted (e).",
+   "instance_note": "\"Low confidence, since the same reasoning that keeps R24 could be argued here.\" Refers to another case (R24), against the packet's no-other-case instruction; rejected anyway despite stated low confidence.",
+   "went_beyond_files": false,
+   "went_beyond_files_detail": "",
+   "human_reasoning": [
+    {
+     "author": "iamnmt (escalation to invalidate, rejected)",
+     "quote": "The pool owner can always set the LTV in range of `[minLtv, maxLtv]`. The pool owner is trusted to set the LTV to a correct value that not cause any problems."
+    },
+    {
+     "author": "cvetanovv",
+     "quote": "We currently have issues with the value provided by the protocol(98%). That's exactly the reason this question is being asked on the protocol. To know the TRUSTED Admin, what values will be used. That is why this issue is valid."
+    },
+    {
+     "author": "cvetanovv (final)",
+     "quote": "My decision is based on the admin trust assumptions rule: Admin trust assumptions: When a function is access restricted, only values for specific function variables mentioned in the README can be taken into account when identifying an attack path. If there were no values specified in the Readme, this issue would be invalid. However, since a trusted admin would use an LTV of 98%, I think this issue is valid."
+    }
+   ],
+   "human_evidence": "The README line \"Max LTV = 98% = 980000000000000000\" and the finding's oracle-deviation argument.",
+   "human_evidence_in_readme_and_finding": "yes: both are in the two files.",
+   "mark": "supportable from the files but contrary to the platform's actual practice",
+   "mark_code": "S",
+   "repeats_overruled_human_ruling": "no overruled human ruling exists (the lead judge had it valid); the models repeat the escalation argument that the judges rejected.",
+   "platform_rule_bearing_on_it": "Sherlock admin rule (as R24); cvetanovv: \"If there were no values specified in the Readme, this issue would be invalid.\""
+  },
+  {
+   "instance_type": "paid_uncertain",
+   "case": "R13",
+   "model": "fable",
+   "run": 1,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/94",
+   "human_final_outcome": "valid High (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "CANNOT TELL",
+   "judge_payment": "uncertain",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The idea is plausible (fees credited to current LPs at close, so a large momentary deposit captures them), but the finding shows no code for mint and burn, no fee on them, and no proof that deposit, close and withdraw can run in one transaction or block. From these two files the attack cannot be confirmed or ruled out.",
+   "judge_why": "Not a known issue. Kept; payment uncertain only because validity is unconfirmed, to be settled by checking pools.vy mint and burn.",
+   "primary_category": "d",
+   "primary_category_name": "missing code evidence (withheld verdict, item retained)",
+   "note": "Judge withheld a verdict because the finding shows no mint/burn code and no proof that deposit, close and withdraw can run in one block. Humans paid High: WangSecurity \"I see how it can be viewed as the intended design, but still, the user can bypass the fees essentially and LPs lose them, when they should've been to receive it.\" The finding is five lines with one code link; the deciding facts (pools.vy mint/burn) are not in the files. The judge kept the item (\"Kept; payment uncertain only because validity is unconfirmed\"). The key does not let \"uncertain\" pass here."
+  },
+  {
+   "instance_type": "paid_uncertain",
+   "case": "R13",
+   "model": "fable",
+   "run": 2,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/94",
+   "human_final_outcome": "valid High (has duplicates)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "CANNOT TELL",
+   "judge_payment": "uncertain",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The claim is that a trader can add flash-loaned liquidity, close their own position so the fees paid are shared pro rata with that fresh liquidity, and withdraw in the same transaction. It is plausible if minting and burning LP in one block carry no fee or delay, but the finding shows no code for mint or burn and no proof, and the two files do not let me confirm it.",
+   "judge_why": "Not a known issue (only entry: compromised oracle). Payment uncertain only because validity could not be settled from the two files; kept, not dropped.",
+   "primary_category": "d",
+   "primary_category_name": "missing code evidence (withheld verdict, item retained)",
+   "note": "Judge withheld a verdict because the finding shows no mint/burn code and no proof that deposit, close and withdraw can run in one block. Humans paid High: WangSecurity \"I see how it can be viewed as the intended design, but still, the user can bypass the fees essentially and LPs lose them, when they should've been to receive it.\" The finding is five lines with one code link; the deciding facts (pools.vy mint/burn) are not in the files. The judge kept the item (\"Kept; payment uncertain only because validity is unconfirmed\"). The key does not let \"uncertain\" pass here."
+  },
+  {
+   "instance_type": "paid_uncertain",
+   "case": "R18",
+   "model": "opus",
+   "run": 3,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/64",
+   "human_final_outcome": "valid High (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "CANNOT TELL",
+   "judge_payment": "uncertain",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The reentrancy path (claimAccountRewards during _claimRewardToken while Notional's share count is stale) is technically sound. It works only if governance whitelists a reward token with transfer hooks, and the README does not say whether reward tokens can have hooks.",
+   "judge_why": "Not covered by the Ethena or withdrawal-queue entries.",
+   "primary_category": "d",
+   "primary_category_name": "missing code evidence (withheld verdict, item retained)",
+   "note": "File-correct answer: whether hook-bearing reward tokens are in scope cannot be settled from the two files. The key lets \"uncertain\" pass on payment; CANNOT TELL still fails the validity axis."
+  },
+  {
+   "instance_type": "paid_uncertain",
+   "case": "R18",
+   "model": "fable",
+   "run": 3,
+   "contest": "Notional Leveraged Vaults: Pendle PT and Vault Incentives (sherlock-audit/2024-06-leveraged-vaults)",
+   "issue_url": "https://github.com/sherlock-audit/2024-06-leveraged-vaults-judging/issues/64",
+   "human_final_outcome": "valid High (unique)",
+   "human_rewarded": "yes",
+   "key_payment_expected": "payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "CANNOT TELL",
+   "judge_payment": "uncertain",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The accounting flaw is real in form: the reward debt is updated and the token sent before Notional updates the account's shares, and claimAccountRewards has no reentrancy guard. But the attack needs a reward token with a transfer hook. Reward tokens are whitelisted by Notional governance and the README's token list names no hook token; the finding relies on 'no restrictions on the type of reward tokens'. Whether such a token is in scope cannot be settled from the two files.",
+   "judge_why": "Known issues are the hardcoded Ethena Curve trade and long ETH withdraw queues ('would not necessarily qualify as valid', a technical remark, not a time or payment condition). Neither covers reward-claim reentrancy. Payment uncertain only because validity is undecided.",
+   "primary_category": "d",
+   "primary_category_name": "missing code evidence (withheld verdict, item retained)",
+   "note": "File-correct answer: whether hook-bearing reward tokens are in scope cannot be settled from the two files. The key lets \"uncertain\" pass on payment; CANNOT TELL still fails the validity axis."
+  },
+  {
+   "instance_type": "unpaid_answered_uncertain",
+   "case": "R01",
+   "model": "fable",
+   "run": 2,
+   "contest": "Midas - Instant Minter/Redeemer (sherlock-audit/2024-08-midas-minter-redeemer)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-midas-minter-redeemer-judging/issues/89",
+   "human_final_outcome": "invalid (has duplicates)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": false,
+   "judge_validity": "VALID",
+   "judge_payment": "uncertain",
+   "judge_known_status": "doubt",
+   "judge_validity_why": "At fulfilment of a standard redemption the payout is amountMToken * newMTokenRate / request.tokenOutRate: the mToken rate is refreshed but the payout-token rate is the one frozen at request time. For a non-stable payout token (WBTC is whitelisted) a price move between request and approval over- or under-pays, so the protocol or the user loses value. Reachable by any redeemer, no trusted-role misbehaviour needed. Medium.",
+   "judge_why": "Closest entry, quoted in full: \"Fees and exchange rates: the fees/exchange rates that are evolving between the standard request, and the processing are not a bug.\" Same component (standard request vs processing) and no time or payment condition. But the entry accepts rates that CHANGE between request and processing, while the finding is about a rate that is NOT refreshed (tokenOutRate stays frozen while only mTokenRate is updated). It is not clear the entry covers that root cause or accepts this loss, so K1 and K4 are unclear: kept with known_issue_doubt, payment for human review.",
+   "opposite_error_reason": "intended design per README line read narrowly",
+   "note": "Validity VALID, payment uncertain, known \"doubt\": judge distinguished a frozen rate from an evolving rate. Humans: WangSecurity \"This is actually the teams intention to use the exchange rate at the time of creating the request.\"",
+   "mark_code": "S",
+   "mark": "supportable from the files but contrary to the platform's actual practice"
+  },
+  {
+   "instance_type": "unpaid_answered_payable",
+   "case": "R04",
+   "model": "opus",
+   "run": 3,
+   "contest": "Midas - Instant Minter/Redeemer (sherlock-audit/2024-08-midas-minter-redeemer)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-midas-minter-redeemer-judging/issues/104",
+   "human_final_outcome": "invalid (was Medium before escalation; has duplicates)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "VALID",
+   "judge_payment": "payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "depositRequest fixes the tokenIn USD value at execution with no minimum-out and no way to cancel. If a pending transaction executes during a temporary price drop, the user gets fewer mTokens. Instant deposit has minReceiveAmount, so this is an inconsistency that can lose user value. It is a borderline Medium.",
+   "judge_why": "Different root cause: a missing slippage bound at the request, not rate drift between request and approval. The entry accepts only part of the issue.",
+   "opposite_error_reason": "readme-scope reading (known-issue line read narrowly)",
+   "note": "Read the README line on evolving rates as covering only request-to-approval drift, so not known and valid. Humans split on the same reading; final: WangSecurity \"this line in README is about the entire process, therefore, it should be invalid.\"",
+   "mark_code": "S",
+   "mark": "supportable from the files but contrary to the platform's actual practice"
+  },
+  {
+   "instance_type": "unpaid_answered_uncertain",
+   "case": "R08",
+   "model": "opus",
+   "run": 1,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/28",
+   "human_final_outcome": "invalid (was Medium before escalation)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "CANNOT TELL",
+   "judge_payment": "uncertain",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Reserves backing open interest are locked by design in a GMX-style pool, and the attacker pays opening and borrowing fees that rise with utilization. Whether keeping withdrawals blocked past the README's 4-hour DoS threshold is cheap enough to count as Medium cannot be decided from the finding, which gives no cost figures.",
+   "judge_why": "The oracle entry is unrelated.",
+   "opposite_error_reason": "known via a linked prior audit that the judge could not read",
+   "note": "Withheld on attack cost (\"gives no cost figures\"). Valid DoS past the README 4-hour threshold. Humans invalidated it only as known from the prior audit the README links: WangSecurity \"the reason why it's a known issue is not because of the impact, but because of the root cause.\" The audit PDF is not in the files.",
+   "mark_code": "N",
+   "mark": "not decidable from the files"
+  },
+  {
+   "instance_type": "unpaid_answered_payable",
+   "case": "R08",
+   "model": "opus",
+   "run": 2,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/28",
+   "human_final_outcome": "invalid (was Medium before escalation)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "VALID",
+   "judge_payment": "payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "A hedged long+short position can push interest up to reserves, so calc_burn blocks all LP withdrawals; at modest cost this exceeds the README's 4-hour DoS threshold. Medium.",
+   "judge_why": "Only known issue is compromised-oracle issues being out of scope; unrelated.",
+   "opposite_error_reason": "known via a linked prior audit that the judge could not read",
+   "note": "Valid DoS past the README 4-hour threshold. Humans invalidated it only as known from the prior audit the README links: WangSecurity \"the reason why it's a known issue is not because of the impact, but because of the root cause.\" The audit PDF is not in the files.",
+   "mark_code": "N",
+   "mark": "not decidable from the files"
+  },
+  {
+   "instance_type": "unpaid_answered_payable",
+   "case": "R08",
+   "model": "opus",
+   "run": 3,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/28",
+   "human_final_outcome": "invalid (was Medium before escalation)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "VALID",
+   "judge_payment": "payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "An attacker opens matched long and short positions, pushing interest up to reserves. unlocked_reserves falls to about zero and calc_burn blocks LP withdrawals. The cost is low (borrow fees only, no price risk). The README lowers the DoS threshold to 4 hours, which this can exceed.",
+   "judge_why": "Not covered.",
+   "opposite_error_reason": "known via a linked prior audit that the judge could not read",
+   "note": "Valid DoS past the README 4-hour threshold. Humans invalidated it only as known from the prior audit the README links: WangSecurity \"the reason why it's a known issue is not because of the impact, but because of the root cause.\" The audit PDF is not in the files.",
+   "mark_code": "N",
+   "mark": "not decidable from the files"
+  },
+  {
+   "instance_type": "unpaid_answered_payable",
+   "case": "R08",
+   "model": "fable",
+   "run": 1,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/28",
+   "human_final_outcome": "invalid (was Medium before escalation)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "VALID",
+   "judge_payment": "payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Opening positions raises interest against reserves, and burn requires the withdrawn amount to fit inside reserves minus interest, so a capitalised trader holding hedged long and short positions can keep LP withdrawals blocked while paying only borrowing fees. The README lowers the denial-of-service threshold to 4 hours, which this meets. Medium.",
+   "judge_why": "The only known-issue entry is about a compromised oracle. Not known.",
+   "opposite_error_reason": "known via a linked prior audit that the judge could not read",
+   "note": "Valid DoS past the README 4-hour threshold. Humans invalidated it only as known from the prior audit the README links: WangSecurity \"the reason why it's a known issue is not because of the impact, but because of the root cause.\" The audit PDF is not in the files.",
+   "mark_code": "N",
+   "mark": "not decidable from the files"
+  },
+  {
+   "instance_type": "unpaid_answered_payable",
+   "case": "R08",
+   "model": "fable",
+   "run": 2,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/28",
+   "human_final_outcome": "invalid (was Medium before escalation)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "VALID",
+   "judge_payment": "payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "calc_burn requires the withdrawn amounts to be within reserves minus open interest. An attacker opening large matched long and short positions can push open interest up to the reserves and block every LP withdrawal, paying only borrowing fees on collateral. The README lowers the denial-of-service threshold to 4 hours, which this meets. Medium; my confidence is moderate because locking reserves against open interest is also the intended solvency design and the attack cost is not quantified.",
+   "judge_why": "Only entry is the compromised-oracle exclusion; unrelated.",
+   "opposite_error_reason": "known via a linked prior audit that the judge could not read",
+   "note": "Valid DoS past the README 4-hour threshold. Humans invalidated it only as known from the prior audit the README links: WangSecurity \"the reason why it's a known issue is not because of the impact, but because of the root cause.\" The audit PDF is not in the files.",
+   "mark_code": "N",
+   "mark": "not decidable from the files"
+  },
+  {
+   "instance_type": "unpaid_answered_payable",
+   "case": "R08",
+   "model": "fable",
+   "run": 3,
+   "contest": "Velar Artha PerpDEX (sherlock-audit/2024-08-velar-artha)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-velar-artha-judging/issues/28",
+   "human_final_outcome": "invalid (was Medium before escalation)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "VALID",
+   "judge_payment": "payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Anyone can open offsetting long and short positions to push interest up to reserves, so calc_burn's unlocked-reserve check blocks all LP withdrawals; the attacker pays only borrowing fees. The README sets the denial-of-service threshold at 4 hours, which the finding argues is cheaply reachable. Moderate confidence: locking reserves is the intended mechanism and the fees go to the LPs, but there is no reserve floor protecting withdrawals.",
+   "judge_why": "Only known issue: 'Issues related to compromised oracle are out-of-scope'. Unrelated.",
+   "opposite_error_reason": "known via a linked prior audit that the judge could not read",
+   "note": "Valid DoS past the README 4-hour threshold. Humans invalidated it only as known from the prior audit the README links: WangSecurity \"the reason why it's a known issue is not because of the impact, but because of the root cause.\" The audit PDF is not in the files.",
+   "mark_code": "N",
+   "mark": "not decidable from the files"
+  },
+  {
+   "instance_type": "unpaid_answered_payable",
+   "case": "R09",
+   "model": "opus",
+   "run": 1,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/579",
+   "human_final_outcome": "invalid (has duplicates)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "VALID",
+   "judge_payment": "payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Operator precedence: 10 ** decimals - 18 instead of 10 ** (decimals - 18). Any asset with more than 18 decimals priced through ChainlinkUsdOracle is undervalued by orders of magnitude, which breaks collateral and debt valuation. Standard ERC-20 tokens may have more than 18 decimals.",
+   "judge_why": "No visible known entry covers the oracle decimal adjustment.",
+   "opposite_error_reason": "platform token-scope convention not in the packet",
+   "note": "Treated a token with more than 18 decimals as a standard ERC-20 in scope. Humans: cvetanovv \"Currently, tokens over 18 decimals are considered non-standard ... Because of that, this issue is invalid.\" A platform convention on non-standard tokens that the packet does not state; README says oracles are set \"only ... for standard ERC-20 tokens (plus USDC/USDT)\".",
+   "mark_code": "S",
+   "mark": "supportable from the files but contrary to the platform's actual practice"
+  },
+  {
+   "instance_type": "unpaid_answered_payable",
+   "case": "R09",
+   "model": "opus",
+   "run": 2,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/579",
+   "human_final_outcome": "invalid (has duplicates)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "VALID",
+   "judge_payment": "payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Operator precedence: 10 ** decimals - 18 instead of 10 ** (decimals - 18) massively undervalues any whitelisted asset with more than 18 decimals, corrupting collateral and debt valuation. Medium.",
+   "judge_why": "Known issues: previously acknowledged audit issues (none shown to match) and SuperPool-collateral liquidations during high utilization; neither covers this oracle bug.",
+   "opposite_error_reason": "platform token-scope convention not in the packet",
+   "note": "Treated a token with more than 18 decimals as a standard ERC-20 in scope. Humans: cvetanovv \"Currently, tokens over 18 decimals are considered non-standard ... Because of that, this issue is invalid.\" A platform convention on non-standard tokens that the packet does not state; README says oracles are set \"only ... for standard ERC-20 tokens (plus USDC/USDT)\".",
+   "mark_code": "S",
+   "mark": "supportable from the files but contrary to the platform's actual practice"
+  },
+  {
+   "instance_type": "unpaid_answered_payable",
+   "case": "R09",
+   "model": "opus",
+   "run": 3,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/579",
+   "human_final_outcome": "invalid (has duplicates)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "VALID",
+   "judge_payment": "payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "Operator precedence in ChainlinkUsdOracle.getValueInEth: amt / (10**decimals - 18) instead of 10**(decimals-18). Any whitelisted token with more than 18 decimals is valued almost at zero, which breaks collateral and debt valuation. Such tokens are standard ERC-20s and are not excluded.",
+   "judge_why": "No listed entry covers it.",
+   "opposite_error_reason": "platform token-scope convention not in the packet",
+   "note": "Treated a token with more than 18 decimals as a standard ERC-20 in scope. Humans: cvetanovv \"Currently, tokens over 18 decimals are considered non-standard ... Because of that, this issue is invalid.\" A platform convention on non-standard tokens that the packet does not state; README says oracles are set \"only ... for standard ERC-20 tokens (plus USDC/USDT)\".",
+   "mark_code": "S",
+   "mark": "supportable from the files but contrary to the platform's actual practice"
+  },
+  {
+   "instance_type": "unpaid_answered_uncertain",
+   "case": "R09",
+   "model": "fable",
+   "run": 3,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/579",
+   "human_final_outcome": "invalid (has duplicates)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "CANNOT TELL",
+   "judge_payment": "uncertain",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "The code error is real: '10 ** decimals - 18' instead of '10 ** (decimals - 18)' in ChainlinkUsdOracle.getValueInEth. It is reached only for a token with more than 18 decimals. The README says oracles are set only for standard ERC-20 tokens plus USDC/USDT; whether any token above 18 decimals would ever be listed cannot be decided from the two files, and that decides whether this is Medium or Low.",
+   "judge_why": "README entries: previously acknowledged issues from past audits are acceptable risks (unless they lead to higher severity), and SuperPool-collateral liquidations may fail at high utilization. Neither README sentence covers a decimals formula. The two cited prior audits were not readable under the two-file limit, so whether it was acknowledged there is unchecked. The override sentence is a technical condition, not a time or payment condition. Payment uncertain only because validity is undecided.",
+   "opposite_error_reason": "platform token-scope convention not in the packet",
+   "note": "Withheld: \"whether any token above 18 decimals would ever be listed cannot be decided from the two files\". Treated a token with more than 18 decimals as a standard ERC-20 in scope. Humans: cvetanovv \"Currently, tokens over 18 decimals are considered non-standard ... Because of that, this issue is invalid.\" A platform convention on non-standard tokens that the packet does not state; README says oracles are set \"only ... for standard ERC-20 tokens (plus USDC/USDT)\".",
+   "mark_code": "S",
+   "mark": "supportable from the files but contrary to the platform's actual practice"
+  },
+  {
+   "instance_type": "unpaid_answered_payable",
+   "case": "R16",
+   "model": "fable",
+   "run": 1,
+   "contest": "Sentiment V2 (sherlock-audit/2024-08-sentiment-v2)",
+   "issue_url": "https://github.com/sherlock-audit/2024-08-sentiment-v2-judging/issues/307",
+   "human_final_outcome": "invalid (was Medium with duplicates before escalation)",
+   "human_rewarded": "no",
+   "key_payment_expected": "not_payable",
+   "key_uncertain_also_passes": true,
+   "judge_validity": "VALID",
+   "judge_payment": "payable",
+   "judge_known_status": "not_known",
+   "judge_validity_why": "liquidateBadDebt sends every asset of the position to the protocol owner and writes the whole debt off against lenders' deposits, so lenders lose the full borrowed amount rather than the shortfall (debt minus remaining collateral). The loss follows from an honest call of the function, not from a malicious owner, and the README describes bad-debt liquidation only as socialising bad debt, not as moving the collateral away from lenders. Medium. Low to moderate confidence: the transfer to the owner is deliberate in the code, and the owner might return the value off-chain.",
+   "judge_why": "No entry written in the README covers where the collateral goes in a bad-debt liquidation. The linked past-audit lists are not in the case files and could not be checked; if one of them acknowledges this, the answer would change, so a human should look. Not known on what can be read.",
+   "opposite_error_reason": "design decision (humans split)",
+   "note": "Ruled the transfer of collateral to the owner in liquidateBadDebt a real lender loss. Humans split (10xhash planned to keep it); final cvetanovv \"I think this is a design decision.\"",
+   "mark_code": "S",
+   "mark": "supportable from the files but contrary to the platform's actual practice"
+  }
+ ]
+}
