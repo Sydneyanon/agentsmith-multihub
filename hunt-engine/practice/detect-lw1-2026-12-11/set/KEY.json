@@ -1,0 +1,2172 @@
+{
+ "schema": "lw1-set/1",
+ "created": "2026-12-11",
+ "purpose": "Frozen held-apart evaluation set for a lost/unsaved-write detection change. Historical only.",
+ "bug_class": "LOST OR UNSAVED WRITE: update made to a memory copy of storage that is never stored; a field/variable assumed kept up to date but never written (or written only on some paths); a stored value a function should update but does not, so later reads use a stale value.",
+ "source": "Code4rena public report pages (https://code4rena.com/reports/<slug>) and public code-423n4 repositories; project repos only for fix commits",
+ "counts": {
+  "positives": 12,
+  "positive_contests": 12,
+  "near_miss_files": 12,
+  "codebase_controls": 6,
+  "distinct_contests_total": 18
+ },
+ "positives": [
+  {
+   "id": "P01",
+   "platform": "Code4rena",
+   "contest": "2022-07-golom",
+   "finding_id": "H-07",
+   "title": "_writeCheckpoint does not write to storage on same block",
+   "severity": "High",
+   "report_link": "https://code4rena.com/reports/2022-07-golom",
+   "repo_url": "https://github.com/code-423n4/2022-07-golom",
+   "local_clone": "src/2022-07-golom",
+   "vulnerable_commit": "e5efa8f9d6dda92a90b8b2c4902320acf0c26816",
+   "files": [
+    "contracts/vote-escrow/VoteEscrowDelegation.sol"
+   ],
+   "file_sha256": {
+    "contracts/vote-escrow/VoteEscrowDelegation.sol": "28a57e97b86deeab1eccf8328bc9e1d284e8105a65a06d5988560eb84147a2c9"
+   },
+   "contract": "VoteEscrowDelegation",
+   "functions": [
+    "_writeCheckpoint (reached from delegate, removeDelegation, _transferFrom)"
+   ],
+   "field": "checkpoints[toTokenId][nCheckpoints - 1].delegatedTokenIds",
+   "lost_write_kind": "update to a memory copy of a storage struct, never stored",
+   "root_cause": "When a second checkpoint write for the same token happens in the same block, _writeCheckpoint loads the latest checkpoint into a memory variable and assigns the new delegated-token array to that copy. The copy is discarded at function end, so storage keeps the array from the first write of that block. Any later read of the checkpoint (vote counting, further delegate/remove calls) sees the stale array, which lets delegation and removal in one block diverge (a removal can be lost and voting power multiplied).",
+   "evidence": [
+    {
+     "file": "contracts/vote-escrow/VoteEscrowDelegation.sol",
+     "lines": "94-109",
+     "text": [
+      "94:     function _writeCheckpoint(",
+      "95:         uint256 toTokenId,",
+      "96:         uint256 nCheckpoints,",
+      "97:         uint256[] memory _delegatedTokenIds",
+      "98:     ) internal {",
+      "99:         require(_delegatedTokenIds.length < 500, 'VVDelegation: Cannot stake more');",
+      "100: ",
+      "101:         Checkpoint memory oldCheckpoint = checkpoints[toTokenId][nCheckpoints - 1];",
+      "102: ",
+      "103:         if (nCheckpoints > 0 && oldCheckpoint.fromBlock == block.number) {",
+      "104:             oldCheckpoint.delegatedTokenIds = _delegatedTokenIds;",
+      "105:         } else {",
+      "106:             checkpoints[toTokenId][nCheckpoints] = Checkpoint(block.number, _delegatedTokenIds);",
+      "107:             numCheckpoints[toTokenId] = nCheckpoints + 1;",
+      "108:         }",
+      "109:     }"
+     ]
+    }
+   ],
+   "fixed_commit": {
+    "repo_url": "https://github.com/golom-protocol/contracts",
+    "commit": "74b2e718f6ae9da815b52242a44451527d60d1ae",
+    "local_clone": "src/fix-golom-contracts",
+    "source": "cited by sponsor in the C4 report (\"Fixed. Ref: ...\")",
+    "change": "Checkpoint memory oldCheckpoint -> Checkpoint storage oldCheckpoint (diff verified locally)"
+   },
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "line 101 declares the copy as memory; line 104 assigns only to the copy; no write-back on that branch"
+   }
+  },
+  {
+   "id": "P02",
+   "platform": "Code4rena",
+   "contest": "2021-09-defiprotocol",
+   "finding_id": "M-22",
+   "title": "Incorrect data location specifier can be abused to cause DoS and fund loss",
+   "severity": "Medium",
+   "report_link": "https://code4rena.com/reports/2021-09-defiprotocol",
+   "repo_url": "https://github.com/code-423n4/2021-09-defiProtocol",
+   "local_clone": "src/2021-09-defiProtocol",
+   "vulnerable_commit": "52b74824c42acbcd64248f68c40128fe3a82caf6",
+   "files": [
+    "contracts/contracts/Auction.sol"
+   ],
+   "file_sha256": {
+    "contracts/contracts/Auction.sol": "69fd114c5fdcb90e4a85725eaf0b4611921d2ecff59d237dbe77bf3532312a99"
+   },
+   "contract": "Auction",
+   "functions": [
+    "withdrawBounty (internal, called from settleAuction)"
+   ],
+   "field": "_bounties[bountyIds[i]].active",
+   "lost_write_kind": "update to a memory copy of a storage struct, never stored",
+   "root_cause": "withdrawBounty copies each Bounty from the _bounties storage array into memory, pays it out, and then clears the active flag on the memory copy only. The storage element stays active forever, so the same bounty id passes the require(bounty.active) check again on a later settlement and is paid again or makes settlement revert once the contract lacks the tokens.",
+   "evidence": [
+    {
+     "file": "contracts/contracts/Auction.sol",
+     "lines": "141-151",
+     "text": [
+      "141:         // withdraw bounties",
+      "142:         for (uint256 i = 0; i < bountyIds.length; i++) {",
+      "143:             Bounty memory bounty = _bounties[bountyIds[i]];",
+      "144:             require(bounty.active);",
+      "145: ",
+      "146:             IERC20(bounty.token).transfer(msg.sender, bounty.amount);",
+      "147:             bounty.active = false;",
+      "148: ",
+      "149:             emit BountyClaimed(msg.sender, bounty.token, bounty.amount, bountyIds[i]);",
+      "150:         }",
+      "151:     }"
+     ]
+    }
+   ],
+   "fixed_commit": "none found (sponsor confirmed; no fix link in the report; the Kuiper project repository could not be reached anonymously)",
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "line 143 Bounty memory; line 147 bounty.active = false on the copy"
+   }
+  },
+  {
+   "id": "P03",
+   "platform": "Code4rena",
+   "contest": "2023-01-astaria",
+   "finding_id": "M-17",
+   "title": "Position not deleted after debt paid",
+   "severity": "Medium",
+   "report_link": "https://code4rena.com/reports/2023-01-astaria",
+   "repo_url": "https://github.com/code-423n4/2023-01-astaria",
+   "local_clone": "src/2023-01-astaria",
+   "vulnerable_commit": "1bfc58b42109b839528ab1c21dc9803d663df898",
+   "files": [
+    "src/LienToken.sol",
+    "src/ClearingHouse.sol"
+   ],
+   "file_sha256": {
+    "src/LienToken.sol": "6c21c0ba4364423d24596133241bd62cb464a24babdca9b9c2cf5469c23add69",
+    "src/ClearingHouse.sol": "7c97077ea8fabb7df6154f49b50b21c6fc41c6998597c9393b85b8b9761706be"
+   },
+   "contract": "LienToken (state lives in ClearingHouse)",
+   "functions": [
+    "LienToken._paymentAH",
+    "LienToken._payDebt",
+    "LienToken.payDebtViaClearingHouse",
+    "ClearingHouse._execute (caller)"
+   ],
+   "field": "ClearingHouse storage s.auctionStack.stack[position]",
+   "lost_write_kind": "deletion applied to a memory copy, never stored",
+   "root_cause": "ClearingHouse keeps the auction stack in its own storage and passes it to LienToken.payDebtViaClearingHouse, where it arrives as a memory array. After a lien is paid, _paymentAH runs delete stack[position] on that memory array, which has no effect on ClearingHouse storage. The paid position therefore stays in the stored auction stack, and anything that later reads the stored stack still sees the settled lien.",
+   "evidence": [
+    {
+     "file": "src/LienToken.sol",
+     "lines": "497-528",
+     "text": [
+      "497:   function payDebtViaClearingHouse(",
+      "498:     address token,",
+      "499:     uint256 collateralId,",
+      "500:     uint256 payment,",
+      "501:     AuctionStack[] memory auctionStack",
+      "502:   ) external {",
+      "503:     LienStorage storage s = _loadLienStorageSlot();",
+      "504:     require(",
+      "505:       msg.sender == address(s.COLLATERAL_TOKEN.getClearingHouse(collateralId))",
+      "506:     );",
+      "507: ",
+      "508:     _payDebt(s, token, payment, msg.sender, auctionStack);",
+      "509:     delete s.collateralStateHash[collateralId];",
+      "510:   }",
+      "511: ",
+      "512:   function _payDebt(",
+      "513:     LienStorage storage s,",
+      "514:     address token,",
+      "515:     uint256 payment,",
+      "516:     address payer,",
+      "517:     AuctionStack[] memory stack",
+      "518:   ) internal returns (uint256 totalSpent) {",
+      "519:     uint256 i;",
+      "520:     for (; i < stack.length;) {",
+      "521:       uint256 spent;",
+      "522:       unchecked {",
+      "523:         spent = _paymentAH(s, token, stack, i, payment, payer);",
+      "524:         totalSpent += spent;",
+      "525:         payment -= spent;",
+      "526:         ++i;",
+      "527:       }",
+      "528:     }"
+     ]
+    },
+    {
+     "file": "src/LienToken.sol",
+     "lines": "623-648",
+     "text": [
+      "623:   function _paymentAH(",
+      "624:     LienStorage storage s,",
+      "625:     address token,",
+      "626:     AuctionStack[] memory stack,",
+      "627:     uint256 position,",
+      "628:     uint256 payment,",
+      "629:     address payer",
+      "630:   ) internal returns (uint256) {",
+      "631:     uint256 lienId = stack[position].lienId;",
+      "632:     uint256 end = stack[position].end;",
+      "633:     uint256 owing = stack[position].amountOwed;",
+      "634:     //checks the lien exists",
+      "635:     address payee = _getPayee(s, lienId);",
+      "636:     uint256 remaining = 0;",
+      "637:     if (owing > payment.safeCastTo88()) {",
+      "638:       remaining = owing - payment;",
+      "639:     } else {",
+      "640:       payment = owing;",
+      "641:     }",
+      "642:     if (payment > 0)",
+      "643:       s.TRANSFER_PROXY.tokenTransferFrom(token, payer, payee, payment);",
+      "644: ",
+      "645:     delete s.lienMeta[lienId]; //full delete",
+      "646:     delete stack[position];",
+      "647:     _burn(lienId);",
+      "648: "
+     ]
+    },
+    {
+     "file": "src/ClearingHouse.sol",
+     "lines": "139-158",
+     "text": [
+      "139:     ILienToken.AuctionStack[] storage stack = s.auctionStack.stack;",
+      "140: ",
+      "141:     uint256 liquidatorPayment = ASTARIA_ROUTER.getLiquidatorFee(payment);",
+      "142: ",
+      "143:     ERC20(paymentToken).safeTransfer(",
+      "144:       s.auctionStack.liquidator,",
+      "145:       liquidatorPayment",
+      "146:     );",
+      "147: ",
+      "148:     ERC20(paymentToken).safeApprove(",
+      "149:       address(ASTARIA_ROUTER.TRANSFER_PROXY()),",
+      "150:       payment - liquidatorPayment",
+      "151:     );",
+      "152: ",
+      "153:     ASTARIA_ROUTER.LIEN_TOKEN().payDebtViaClearingHouse(",
+      "154:       paymentToken,",
+      "155:       collateralId,",
+      "156:       payment - liquidatorPayment,",
+      "157:       s.auctionStack.stack",
+      "158:     );"
+     ]
+    }
+   ],
+   "fixed_commit": "none found (sponsor acknowledged; the report links an earlier Spearbit-era fix AstariaXYZ/astaria-core commit 5a0a86837c0dcf2f6768e8a42aa4215666b57f11 that was later reverted by be9a14d08caafe125c44f6876ebb4f28f06d83d4; the current astaria-core master no longer contains _paymentAH)",
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "LienToken line 626 AuctionStack[] memory stack; line 646 delete stack[position]; ClearingHouse line 157 passes s.auctionStack.stack"
+   }
+  },
+  {
+   "id": "P04",
+   "platform": "Code4rena",
+   "contest": "2025-05-blackhole",
+   "finding_id": "M-08",
+   "title": "Function return variable shadowing prevents storage updates in solidity",
+   "severity": "Medium",
+   "report_link": "https://code4rena.com/reports/2025-05-blackhole",
+   "repo_url": "https://github.com/code-423n4/2025-05-blackhole",
+   "local_clone": "src/2025-05-blackhole",
+   "vulnerable_commit": "92fff849d3b266e609e6d63478c4164d9f608e91",
+   "files": [
+    "contracts/AlgebraCLVe33/GaugeCL.sol"
+   ],
+   "file_sha256": {
+    "contracts/AlgebraCLVe33/GaugeCL.sol": "3dad18c34701bde433275fa2a7b0a90cd4b3e48ddaf5a44c5c2a24fd8f5759d9"
+   },
+   "contract": "GaugeCL",
+   "functions": [
+    "notifyRewardAmount",
+    "rewardForDuration (reader)"
+   ],
+   "field": "rewardRate (state variable, line 38)",
+   "lost_write_kind": "write lands on a local (shadowing named return variable), storage never written",
+   "root_cause": "notifyRewardAmount declares a named return value called rewardRate, which shadows the state variable of the same name. Every assignment in the function, including the leftover computation that reads rewardRate, goes to the local. The stored rewardRate is never written by any function, so it stays 0 and every reader of it (rewardForDuration, the public getter, the leftover term itself) uses a stale value.",
+   "evidence": [
+    {
+     "file": "contracts/AlgebraCLVe33/GaugeCL.sol",
+     "lines": "38-38",
+     "text": [
+      "38:     uint256 public rewardRate;"
+     ]
+    },
+    {
+     "file": "contracts/AlgebraCLVe33/GaugeCL.sol",
+     "lines": "157-167",
+     "text": [
+      "157:     function notifyRewardAmount(address token, uint256 reward) external nonReentrant ",
+      "158:         isNotEmergency onlyDistribution returns (IncentiveKey memory incentivekey, uint256 rewardRate, uint128 bonusRewardRate) {",
+      "159:         require(token == address(rewardToken), \"not rew token\");",
+      "160:         // Transfer emission to Farming Virtual Pool address",
+      "161:         if (block.timestamp >= _periodFinish) {",
+      "162:             rewardRate = reward / DURATION;",
+      "163:         } else {",
+      "164:             uint256 remaining = _periodFinish - block.timestamp;",
+      "165:             uint256 leftover = remaining * rewardRate;",
+      "166:             rewardRate = (reward + leftover) / DURATION;",
+      "167:         }"
+     ]
+    },
+    {
+     "file": "contracts/AlgebraCLVe33/GaugeCL.sol",
+     "lines": "256-259",
+     "text": [
+      "256:     ///@notice get total reward for the duration",
+      "257:     function rewardForDuration() external view returns (uint256) {",
+      "258:         return rewardRate * DURATION;",
+      "259:     }"
+     ]
+    }
+   ],
+   "fixed_commit": {
+    "repo_url": "https://github.com/BlackHoleDEX/SmartContracts",
+    "commit": "5adeeb8db220660c768f2331b9be73fb5a6bb2af",
+    "local_clone": null,
+    "source": "code-423n4/2025-06-blackhole-mitigation README (S-324)",
+    "note": "repository not reachable anonymously from this environment; commit recorded from the mitigation README, diff not verified"
+   },
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "line 158 returns (..., uint256 rewardRate, ...); lines 162-166 assign rewardRate; no other assignment to the state variable in the file"
+   }
+  },
+  {
+   "id": "P05",
+   "platform": "Code4rena",
+   "contest": "2021-04-marginswap",
+   "finding_id": "H-07",
+   "title": "account.holdsToken is never set",
+   "severity": "High",
+   "report_link": "https://code4rena.com/reports/2021-04-marginswap",
+   "repo_url": "https://github.com/code-423n4/marginswap",
+   "local_clone": "src/marginswap",
+   "vulnerable_commit": "412d4ff61c9dfedb2f7d2fe957d911f7dc4ccfcb",
+   "files": [
+    "contracts/CrossMarginAccounts.sol",
+    "contracts/CrossMarginTrading.sol"
+   ],
+   "file_sha256": {
+    "contracts/CrossMarginAccounts.sol": "ea2b399efae9480c4be0211b5c0f835c54058571488e41ac9875910cd3932993",
+    "contracts/CrossMarginTrading.sol": "2aa1ea229be08d8cf597072f8df8114f3c0871fb0e717f8113e79e4f476ee577"
+   },
+   "contract": "CrossMarginAccounts / CrossMarginTrading",
+   "functions": [
+    "addHolding",
+    "hasHoldingToken (reader)",
+    "getHoldingAmounts (reader)"
+   ],
+   "field": "CrossMarginAccount.holdsToken[token]",
+   "lost_write_kind": "field the logic relies on is never written (only ever reset to false)",
+   "root_cause": "addHolding uses hasHoldingToken (which reads account.holdsToken) to decide whether to push the token onto holdingTokens, but nothing ever sets holdsToken to true. Every deposit of an already-held token pushes a duplicate entry, and getHoldingAmounts reports the full balance once per duplicate, so closing the account withdraws the same holding several times.",
+   "evidence": [
+    {
+     "file": "contracts/CrossMarginAccounts.sol",
+     "lines": "20-28",
+     "text": [
+      "20:     mapping(address => uint256) borrowed;",
+      "21:     // borrowed token => yield quotient",
+      "22:     mapping(address => uint256) borrowedYieldQuotientsFP;",
+      "23:     address[] holdingTokens;",
+      "24:     // token held in portfolio => amount",
+      "25:     mapping(address => uint256) holdings;",
+      "26:     // boolean value of whether an account holds a token",
+      "27:     mapping(address => bool) holdsToken;",
+      "28: }"
+     ]
+    },
+    {
+     "file": "contracts/CrossMarginAccounts.sol",
+     "lines": "56-67",
+     "text": [
+      "56: ",
+      "57:     /// @dev add an asset to be held by account",
+      "58:     function addHolding(",
+      "59:         CrossMarginAccount storage account,",
+      "60:         address token,",
+      "61:         uint256 depositAmount",
+      "62:     ) internal {",
+      "63:         if (!hasHoldingToken(account, token)) {",
+      "64:             account.holdingTokens.push(token);",
+      "65:         }",
+      "66: ",
+      "67:         account.holdings[token] += depositAmount;"
+     ]
+    },
+    {
+     "file": "contracts/CrossMarginAccounts.sol",
+     "lines": "147-155",
+     "text": [
+      "147: ",
+      "148:     /// @dev checks whether an account holds a token",
+      "149:     function hasHoldingToken(CrossMarginAccount storage account, address token)",
+      "150:         internal",
+      "151:         view",
+      "152:         returns (bool)",
+      "153:     {",
+      "154:         return account.holdsToken[token];",
+      "155:     }"
+     ]
+    },
+    {
+     "file": "contracts/CrossMarginTrading.sol",
+     "lines": "243-260",
+     "text": [
+      "243:     function getHoldingAmounts(address trader)",
+      "244:         external",
+      "245:         view",
+      "246:         override",
+      "247:         returns (",
+      "248:             address[] memory holdingTokens,",
+      "249:             uint256[] memory holdingAmounts",
+      "250:         )",
+      "251:     {",
+      "252:         CrossMarginAccount storage account = marginAccounts[trader];",
+      "253:         holdingTokens = account.holdingTokens;",
+      "254: ",
+      "255:         holdingAmounts = new uint256[](account.holdingTokens.length);",
+      "256:         for (uint256 idx = 0; holdingTokens.length > idx; idx++) {",
+      "257:             address tokenAddress = holdingTokens[idx];",
+      "258:             holdingAmounts[idx] = account.holdings[tokenAddress];",
+      "259:         }",
+      "260:     }"
+     ]
+    }
+   ],
+   "fixed_commit": "none found (no fix link in the report; no public marginswap project repository located)",
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "grep: the only write to holdsToken in the codebase is \"= false\" (CrossMarginAccounts.sol line 327)"
+   }
+  },
+  {
+   "id": "P06",
+   "platform": "Code4rena",
+   "contest": "2022-11-stakehouse",
+   "finding_id": "H-04",
+   "title": "Unstaking does not update the mapping sETHUserClaimForKnot",
+   "severity": "High",
+   "report_link": "https://code4rena.com/reports/2022-11-stakehouse",
+   "repo_url": "https://github.com/code-423n4/2022-11-stakehouse",
+   "local_clone": "src/2022-11-stakehouse",
+   "vulnerable_commit": "4b6828e9c807f2f7c569e6d721ca1289f7cf7112",
+   "files": [
+    "contracts/syndicate/Syndicate.sol"
+   ],
+   "file_sha256": {
+    "contracts/syndicate/Syndicate.sol": "994326654a7e22dfba0ba490b9560eb9daa8af36260ebdf240107311d416223b"
+   },
+   "contract": "Syndicate",
+   "functions": [
+    "unstake",
+    "_claimAsStaker",
+    "calculateUnclaimedFreeFloatingETHShare (reader)"
+   ],
+   "field": "sETHUserClaimForKnot[_blsPubKey][user]",
+   "lost_write_kind": "stored value not updated on one path (stale debt baseline)",
+   "root_cause": "sETHUserClaimForKnot is the per-user claimed baseline that must equal accumulatedPerShare times the current staked balance. unstake first settles via _claimAsStaker (which sets the baseline from the old balance) and then lowers sETHStakedBalanceForKnot, but never recomputes the baseline. Later claim math subtracts a baseline sized for the larger balance, so the user under-claims or the subtraction underflows.",
+   "evidence": [
+    {
+     "file": "contracts/syndicate/Syndicate.sol",
+     "lines": "245-277",
+     "text": [
+      "245:     function unstake(",
+      "246:         address _unclaimedETHRecipient,",
+      "247:         address _sETHRecipient,",
+      "248:         bytes[] calldata _blsPubKeys,",
+      "249:         uint256[] calldata _sETHAmounts",
+      "250:     ) external nonReentrant {",
+      "251:         if (_blsPubKeys.length == 0) revert EmptyArray();",
+      "252:         if (_blsPubKeys.length != _sETHAmounts.length) revert InconsistentArrayLengths();",
+      "253:         if (_unclaimedETHRecipient == address(0)) revert ZeroAddress();",
+      "254:         if (_sETHRecipient == address(0)) revert ZeroAddress();",
+      "255: ",
+      "256:         // Claim all ETH owed before unstaking but even if nothing is owed `updateAccruedETHPerShares` will be called",
+      "257:         _claimAsStaker(_unclaimedETHRecipient, _blsPubKeys);",
+      "258: ",
+      "259:         for (uint256 i; i < _blsPubKeys.length; ++i) {",
+      "260:             bytes memory _blsPubKey = _blsPubKeys[i];",
+      "261:             uint256 _sETHAmount = _sETHAmounts[i];",
+      "262:             if (sETHStakedBalanceForKnot[_blsPubKey][msg.sender] < _sETHAmount) revert NothingStaked();",
+      "263: ",
+      "264:             (address stakeHouse,,,,,) = getStakeHouseUniverse().stakeHouseKnotInfo(_blsPubKey);",
+      "265:             IERC20 sETH = IERC20(getSlotRegistry().stakeHouseShareTokens(stakeHouse));",
+      "266: ",
+      "267:             // Only decrease totalFreeFloatingShares in the event that the knot is still active in the syndicate",
+      "268:             if (!isNoLongerPartOfSyndicate[_blsPubKey]) {",
+      "269:                 totalFreeFloatingShares -= _sETHAmount;",
+      "270:             }",
+      "271: ",
+      "272:             sETHTotalStakeForKnot[_blsPubKey] -= _sETHAmount;",
+      "273:             sETHStakedBalanceForKnot[_blsPubKey][msg.sender] -= _sETHAmount;",
+      "274: ",
+      "275:             bool transferResult = sETH.transfer(_sETHRecipient, _sETHAmount);",
+      "276:             if (!transferResult) revert TransferFailed();",
+      "277: "
+     ]
+    },
+    {
+     "file": "contracts/syndicate/Syndicate.sol",
+     "lines": "359-370",
+     "text": [
+      "359:     function calculateUnclaimedFreeFloatingETHShare(bytes memory _blsPubKey, address _user) public view returns (uint256) {",
+      "360:         // Check the user has staked sETH for the KNOT",
+      "361:         uint256 stakedBal = sETHStakedBalanceForKnot[_blsPubKey][_user];",
+      "362:         if (stakedBal < 1 gwei) revert FreeFloatingStakeAmountTooSmall();",
+      "363: ",
+      "364:         // Get the amount of ETH eligible for the user based on their staking amount",
+      "365:         uint256 accumulatedETHPerShare = _getCorrectAccumulatedETHPerFreeFloatingShareForBLSPublicKey(_blsPubKey);",
+      "366:         uint256 userShare = (accumulatedETHPerShare * stakedBal) / PRECISION;",
+      "367: ",
+      "368:         // Calculate how much their unclaimed share of ETH is based on total ETH claimed so far",
+      "369:         return userShare - sETHUserClaimForKnot[_blsPubKey][_user];",
+      "370:     }"
+     ]
+    },
+    {
+     "file": "contracts/syndicate/Syndicate.sol",
+     "lines": "660-666",
+     "text": [
+      "660:                 // Work out which accumulated ETH per free floating share value was used",
+      "661:                 uint256 accumulatedETHPerShare = _getCorrectAccumulatedETHPerFreeFloatingShareForBLSPublicKey(_blsPubKey);",
+      "662: ",
+      "663:                 // Update the total ETH claimed by the free floating SLOT holder based on their share of sETH",
+      "664:                 sETHUserClaimForKnot[_blsPubKey][msg.sender] =",
+      "665:                 (accumulatedETHPerShare * sETHStakedBalanceForKnot[_blsPubKey][msg.sender]) / PRECISION;",
+      "666: "
+     ]
+    }
+   ],
+   "fixed_commit": "none found (sponsor confirmed; no fix link in the report; stakehouse-dev/lsd-arena holds only the frozen contest code, commit bfe837a974169f2ef9fa3b6d514edcd3ddbaa08b)",
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "unstake (245-277) writes sETHTotalStakeForKnot and sETHStakedBalanceForKnot but not sETHUserClaimForKnot"
+   }
+  },
+  {
+   "id": "P07",
+   "platform": "Code4rena",
+   "contest": "2022-12-gogopool",
+   "finding_id": "M-19",
+   "title": "MinipoolManager: recordStakingError function does not decrease minipoolCount leading to too high GGP rewards for staker",
+   "severity": "Medium",
+   "report_link": "https://code4rena.com/reports/2022-12-gogopool",
+   "repo_url": "https://github.com/code-423n4/2022-12-gogopool",
+   "local_clone": "src/2022-12-gogopool",
+   "vulnerable_commit": "aec9928d8bdce8a5a4efe45f54c39d4fc7313731",
+   "files": [
+    "contracts/contract/MinipoolManager.sol",
+    "contracts/contract/ClaimNodeOp.sol"
+   ],
+   "file_sha256": {
+    "contracts/contract/MinipoolManager.sol": "d873f8a1d2a3d17378d2ba7556335900bd2eae5a1a007e8f9f5227b2dfc88b09",
+    "contracts/contract/ClaimNodeOp.sol": "2abc1c9c615aa172af808fb4671bc2c3be51eb90270881cd64461362e8a37866"
+   },
+   "contract": "MinipoolManager",
+   "functions": [
+    "recordStakingError",
+    "ClaimNodeOp.calculateAndDistributeRewards (reader)"
+   ],
+   "field": "Staking minipoolCount of the node operator (staker.item<i>.minipoolCount)",
+   "lost_write_kind": "counter written on some exit paths but not on this one",
+   "root_cause": "Every path that takes a minipool out of service (recordStakingEnd, _cancelMinipoolAndReturnFunds) decrements the owner minipoolCount, but recordStakingError does not. The count then never returns to zero, and ClaimNodeOp relies on a zero count to reset rewardsStartTime, so a node operator whose minipool errored keeps reward eligibility it should have lost.",
+   "evidence": [
+    {
+     "file": "contracts/contract/MinipoolManager.sol",
+     "lines": "484-515",
+     "text": [
+      "484: \tfunction recordStakingError(address nodeID, bytes32 errorCode) external payable {",
+      "485: \t\tint256 minipoolIndex = onlyValidMultisig(nodeID);",
+      "486: \t\trequireValidStateTransition(minipoolIndex, MinipoolStatus.Error);",
+      "487: ",
+      "488: \t\taddress owner = getAddress(keccak256(abi.encodePacked(\"minipool.item\", minipoolIndex, \".owner\")));",
+      "489: \t\tuint256 avaxNodeOpAmt = getUint(keccak256(abi.encodePacked(\"minipool.item\", minipoolIndex, \".avaxNodeOpAmt\")));",
+      "490: \t\tuint256 avaxLiquidStakerAmt = getUint(keccak256(abi.encodePacked(\"minipool.item\", minipoolIndex, \".avaxLiquidStakerAmt\")));",
+      "491: ",
+      "492: \t\tif (msg.value != (avaxNodeOpAmt + avaxLiquidStakerAmt)) {",
+      "493: \t\t\trevert InvalidAmount();",
+      "494: \t\t}",
+      "495: ",
+      "496: \t\tsetBytes32(keccak256(abi.encodePacked(\"minipool.item\", minipoolIndex, \".errorCode\")), errorCode);",
+      "497: \t\tsetUint(keccak256(abi.encodePacked(\"minipool.item\", minipoolIndex, \".status\")), uint256(MinipoolStatus.Error));",
+      "498: \t\tsetUint(keccak256(abi.encodePacked(\"minipool.item\", minipoolIndex, \".avaxTotalRewardAmt\")), 0);",
+      "499: \t\tsetUint(keccak256(abi.encodePacked(\"minipool.item\", minipoolIndex, \".avaxNodeOpRewardAmt\")), 0);",
+      "500: \t\tsetUint(keccak256(abi.encodePacked(\"minipool.item\", minipoolIndex, \".avaxLiquidStakerRewardAmt\")), 0);",
+      "501: ",
+      "502: \t\t// Send the nodeOps AVAX to vault so they can claim later",
+      "503: \t\tVault vault = Vault(getContractAddress(\"Vault\"));",
+      "504: \t\tvault.depositAVAX{value: avaxNodeOpAmt}();",
+      "505: ",
+      "506: \t\t// Return Liq stakers funds",
+      "507: \t\tggAVAX.depositFromStaking{value: avaxLiquidStakerAmt}(avaxLiquidStakerAmt, 0);",
+      "508: ",
+      "509: \t\tStaking staking = Staking(getContractAddress(\"Staking\"));",
+      "510: \t\tstaking.decreaseAVAXAssigned(owner, avaxLiquidStakerAmt);",
+      "511: ",
+      "512: \t\tsubUint(keccak256(\"MinipoolManager.TotalAVAXLiquidStakerAmt\"), avaxLiquidStakerAmt);",
+      "513: ",
+      "514: \t\temit MinipoolStatusChanged(nodeID, MinipoolStatus.Error);",
+      "515: \t}"
+     ]
+    },
+    {
+     "file": "contracts/contract/MinipoolManager.sol",
+     "lines": "434-437",
+     "text": [
+      "434: ",
+      "435: \t\tStaking staking = Staking(getContractAddress(\"Staking\"));",
+      "436: \t\tstaking.decreaseAVAXAssigned(owner, avaxLiquidStakerAmt);",
+      "437: \t\tstaking.decreaseMinipoolCount(owner);"
+     ]
+    },
+    {
+     "file": "contracts/contract/MinipoolManager.sol",
+     "lines": "656-658",
+     "text": [
+      "656: \t\tstaking.decreaseAVAXAssigned(owner, avaxLiquidStakerAmt);",
+      "657: ",
+      "658: \t\tstaking.decreaseMinipoolCount(owner);"
+     ]
+    },
+    {
+     "file": "contracts/contract/ClaimNodeOp.sol",
+     "lines": "80-84",
+     "text": [
+      "80: \t\t// check if their rewards time should be reset",
+      "81: \t\tuint256 minipoolCount = staking.getMinipoolCount(stakerAddr);",
+      "82: \t\tif (minipoolCount == 0) {",
+      "83: \t\t\tstaking.setRewardsStartTime(stakerAddr, 0);",
+      "84: \t\t}"
+     ]
+    }
+   ],
+   "fixed_commit": {
+    "repo_url": "https://github.com/multisig-labs/gogopool",
+    "commit": "1fcb3798b1d00b199b1ed6df8b8e7b93a7dcf8d7",
+    "local_clone": "src/fix-gogopool",
+    "source": "code-423n4/2023-02-gogopool-mitigation-contest README maps M-19 to multisig-labs/gogopool PR #42 (\"We removed minipool count entirely\"); the PR ref is not in the public repo (history squashed); 1fcb379 is the first public commit and no longer has a per-staker minipool count",
+    "note": "squashed state, not the PR commit itself"
+   },
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "recordStakingError (484-515) calls decreaseAVAXAssigned but not decreaseMinipoolCount; lines 437 and 658 show the other paths do"
+   }
+  },
+  {
+   "id": "P08",
+   "platform": "Code4rena",
+   "contest": "2024-04-renzo",
+   "finding_id": "M-11",
+   "title": "Fetched price from the oracle is not stored in xRenzoDeposit",
+   "severity": "Medium",
+   "report_link": "https://code4rena.com/reports/2024-04-renzo",
+   "repo_url": "https://github.com/code-423n4/2024-04-renzo",
+   "local_clone": "src/2024-04-renzo",
+   "vulnerable_commit": "519e518f2d8dec9acf6482b84a181e403070d22d",
+   "files": [
+    "contracts/Bridge/L2/xRenzoDeposit.sol"
+   ],
+   "file_sha256": {
+    "contracts/Bridge/L2/xRenzoDeposit.sol": "63a9cfa675f9b5db85791815782383ba7051d9a518976539e06e8925ea9118a2"
+   },
+   "contract": "xRenzoDeposit",
+   "functions": [
+    "getMintRate",
+    "_deposit",
+    "_updatePrice (reader)"
+   ],
+   "field": "lastPrice / lastPriceTimestamp",
+   "lost_write_kind": "fresher value fetched but never stored",
+   "root_cause": "When an oracle is configured, getMintRate returns the oracle price if it is newer, but it is a view and nothing stores that price into lastPrice/lastPriceTimestamp. The stored pair is only updated by the receiver path. If the oracle is later removed, deposits fall back to the older stored price, and the 10% divergence check in _updatePrice compares against the stale stored price, so legitimate updates can revert.",
+   "evidence": [
+    {
+     "file": "contracts/Bridge/L2/xRenzoDeposit.sol",
+     "lines": "244-253",
+     "text": [
+      "244:         // Fetch price and timestamp of ezETH from the configured price feed",
+      "245:         (uint256 _lastPrice, uint256 _lastPriceTimestamp) = getMintRate();",
+      "246: ",
+      "247:         // Verify the price is not stale",
+      "248:         if (block.timestamp > _lastPriceTimestamp + 1 days) {",
+      "249:             revert OraclePriceExpired();",
+      "250:         }",
+      "251: ",
+      "252:         // Calculate the amount of xezETH to mint - assumes 18 decimals for price and token",
+      "253:         uint256 xezETHAmount = (1e18 * amountOut) / _lastPrice;"
+     ]
+    },
+    {
+     "file": "contracts/Bridge/L2/xRenzoDeposit.sol",
+     "lines": "289-301",
+     "text": [
+      "289:     function getMintRate() public view returns (uint256, uint256) {",
+      "290:         // revert if PriceFeedNotAvailable",
+      "291:         if (receiver == address(0) && address(oracle) == address(0)) revert PriceFeedNotAvailable();",
+      "292:         if (address(oracle) != address(0)) {",
+      "293:             (uint256 oraclePrice, uint256 oracleTimestamp) = oracle.getMintRate();",
+      "294:             return",
+      "295:                 oracleTimestamp > lastPriceTimestamp",
+      "296:                     ? (oraclePrice, oracleTimestamp)",
+      "297:                     : (lastPrice, lastPriceTimestamp);",
+      "298:         } else {",
+      "299:             return (lastPrice, lastPriceTimestamp);",
+      "300:         }",
+      "301:     }"
+     ]
+    },
+    {
+     "file": "contracts/Bridge/L2/xRenzoDeposit.sol",
+     "lines": "336-356",
+     "text": [
+      "336:         // Check for price divergence - more than 10%",
+      "337:         if (",
+      "338:             (_price > lastPrice && (_price - lastPrice) > (lastPrice / 10)) ||",
+      "339:             (_price < lastPrice && (lastPrice - _price) > (lastPrice / 10))",
+      "340:         ) {",
+      "341:             revert InvalidOraclePrice();",
+      "342:         }",
+      "343: ",
+      "344:         // Do not allow older price timestamps",
+      "345:         if (_timestamp <= lastPriceTimestamp) {",
+      "346:             revert InvalidTimestamp(_timestamp);",
+      "347:         }",
+      "348: ",
+      "349:         // Do not allow future timestamps",
+      "350:         if (_timestamp > block.timestamp) {",
+      "351:             revert InvalidTimestamp(_timestamp);",
+      "352:         }",
+      "353: ",
+      "354:         // Update values and emit event",
+      "355:         lastPrice = _price;",
+      "356:         lastPriceTimestamp = _timestamp;"
+     ]
+    }
+   ],
+   "fixed_commit": "none found (sponsor acknowledged; Renzo-Protocol/contracts-public later replaced this file with xRenzoDepositNativeBridge.sol whose getMintRate has no oracle branch; that is a redesign, not a targeted fix commit)",
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "only writes to lastPrice are at lines 119 (initialize) and 355 (_updatePrice); getMintRate is view"
+   }
+  },
+  {
+   "id": "P09",
+   "platform": "Code4rena",
+   "contest": "2024-12-bakerfi-invitational",
+   "finding_id": "H-03",
+   "title": "_deployedAmount not updated on StrategySupplyBase.undeploy, preventing performance fees from being collected",
+   "severity": "High",
+   "report_link": "https://code4rena.com/reports/2024-12-bakerfi-invitational",
+   "repo_url": "https://github.com/code-423n4/2024-12-bakerfi",
+   "local_clone": "src/2024-12-bakerfi",
+   "vulnerable_commit": "0daf8a0547b6245faed5b6cd3f5daf44d2ea7c9a",
+   "files": [
+    "contracts/core/strategies/StrategySupplyBase.sol"
+   ],
+   "file_sha256": {
+    "contracts/core/strategies/StrategySupplyBase.sol": "1af3d025bcd615595f61b708422cdfd46705197e381870f3e20ecd628bbd794c"
+   },
+   "contract": "StrategySupplyBase",
+   "functions": [
+    "undeploy",
+    "harvest (reader)",
+    "deploy"
+   ],
+   "field": "_deployedAmount",
+   "lost_write_kind": "stored value not updated on one path",
+   "root_cause": "_deployedAmount is the principal baseline that harvest compares against the live balance to find profit. deploy adds to it and harvest resets it, but undeploy withdraws assets without subtracting them, so after any withdrawal the baseline is too high, harvest reports a loss instead of the real profit, and the performance fee is not collected.",
+   "evidence": [
+    {
+     "file": "contracts/core/strategies/StrategySupplyBase.sol",
+     "lines": "34-34",
+     "text": [
+      "34:     uint256 private _deployedAmount;"
+     ]
+    },
+    {
+     "file": "contracts/core/strategies/StrategySupplyBase.sol",
+     "lines": "69-83",
+     "text": [
+      "69:     function deploy(uint256 amount) external nonReentrant onlyOwner returns (uint256 deployedAmount) {",
+      "70:         if (amount == 0) revert ZeroAmount();",
+      "71: ",
+      "72:         // Transfer assets from user",
+      "73:         ERC20(_asset).safeTransferFrom(msg.sender, address(this), amount);",
+      "74: ",
+      "75:         // Transfer assets from caller to strategy",
+      "76:         deployedAmount = _deploy(amount);",
+      "77: ",
+      "78:         _deployedAmount += deployedAmount;",
+      "79: ",
+      "80:         emit StrategyDeploy(msg.sender, deployedAmount);",
+      "81: ",
+      "82:         emit StrategyAmountUpdate(_deployedAmount);",
+      "83: "
+     ]
+    },
+    {
+     "file": "contracts/core/strategies/StrategySupplyBase.sol",
+     "lines": "90-105",
+     "text": [
+      "90:     function harvest() external returns (int256 balanceChange) {",
+      "91:         // Get Balance",
+      "92:         uint256 newBalance = getBalance();",
+      "93: ",
+      "94:         balanceChange = int256(newBalance) - int256(_deployedAmount);",
+      "95: ",
+      "96:         if (balanceChange > 0) {",
+      "97:             emit StrategyProfit(uint256(balanceChange));",
+      "98:         } else if (balanceChange < 0) {",
+      "99:             emit StrategyLoss(uint256(-balanceChange));",
+      "100:         }",
+      "101:         if (balanceChange != 0) {",
+      "102:             emit StrategyAmountUpdate(newBalance);",
+      "103:         }",
+      "104:         _deployedAmount = newBalance;",
+      "105:     }"
+     ]
+    },
+    {
+     "file": "contracts/core/strategies/StrategySupplyBase.sol",
+     "lines": "110-129",
+     "text": [
+      "110:     function undeploy(uint256 amount) external nonReentrant onlyOwner returns (uint256 undeployedAmount) {",
+      "111:         if (amount == 0) revert ZeroAmount();",
+      "112: ",
+      "113:         // Get Balance",
+      "114:         uint256 balance = getBalance();",
+      "115:         if (amount > balance) revert InsufficientBalance();",
+      "116: ",
+      "117:         // Transfer assets back to caller",
+      "118:         uint256 withdrawalValue = _undeploy(amount);",
+      "119: ",
+      "120:         // Check withdrawal value matches the initial amount",
+      "121:         // Transfer assets to user",
+      "122:         ERC20(_asset).safeTransfer(msg.sender, withdrawalValue);",
+      "123: ",
+      "124:         balance -= amount;",
+      "125:         emit StrategyUndeploy(msg.sender, withdrawalValue);",
+      "126:         emit StrategyAmountUpdate(balance);",
+      "127: ",
+      "128:         return amount;",
+      "129:     }"
+     ]
+    }
+   ],
+   "fixed_commit": {
+    "repo_url": "https://github.com/baker-fi/bakerfi-contracts",
+    "commit": "4f9aeab591f33c3ce0442f08bc5d59559ffef241",
+    "local_clone": "src/fix-bakerfi-contracts",
+    "source": "C4 report \"BakerFi mitigated: PR-12\"; code-423n4/2025-01-bakerfi-mitigation README maps F-6 to baker-fi/bakerfi-contracts PR #12; commit is that PR head (refs/pull/12/head), title \"subtract from deployed amount\"",
+    "note": "PR head, not a merge commit"
+   },
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "undeploy (110-129) updates only the local balance; _deployedAmount is written only at lines 78 and 104"
+   }
+  },
+  {
+   "id": "P10",
+   "platform": "Code4rena",
+   "contest": "2023-08-dopex",
+   "finding_id": "M-07",
+   "title": "The owner of RPDX Decaying Bonds is not updated on token transfers",
+   "severity": "Medium",
+   "report_link": "https://code4rena.com/reports/2023-08-dopex",
+   "repo_url": "https://github.com/code-423n4/2023-08-dopex",
+   "local_clone": "src/2023-08-dopex",
+   "vulnerable_commit": "eb4d4a201b3a75dd4bddc74a34e9c42c71d0d12f",
+   "files": [
+    "contracts/decaying-bonds/RdpxDecayingBonds.sol"
+   ],
+   "file_sha256": {
+    "contracts/decaying-bonds/RdpxDecayingBonds.sol": "181616883da437fc98b44d0f929e62a18ac4e0e67eba935c6085906e68e17cd7"
+   },
+   "contract": "RdpxDecayingBonds",
+   "functions": [
+    "mint",
+    "_beforeTokenTransfer (missing update)",
+    "bonds (public getter)"
+   ],
+   "field": "bonds[bondId].owner",
+   "lost_write_kind": "struct field written once, never kept in sync",
+   "root_cause": "Each bond NFT stores its owner in the bonds mapping at mint time, but the transfer hook never updates that field, and no other function writes it. After any transfer bonds[id].owner names the previous holder while ownerOf names the new one, so anything that trusts the stored owner acts on a stale value.",
+   "evidence": [
+    {
+     "file": "contracts/decaying-bonds/RdpxDecayingBonds.sol",
+     "lines": "36-45",
+     "text": [
+      "36:   // Array of bonds",
+      "37:   mapping(uint256 => Bond) public bonds;",
+      "38: ",
+      "39:   // Structure to store the bond information",
+      "40:   struct Bond {",
+      "41:     address owner;",
+      "42:     uint256 expiry;",
+      "43:     uint256 rdpxAmount;",
+      "44:   }",
+      "45: "
+     ]
+    },
+    {
+     "file": "contracts/decaying-bonds/RdpxDecayingBonds.sol",
+     "lines": "114-125",
+     "text": [
+      "114:   function mint(",
+      "115:     address to,",
+      "116:     uint256 expiry,",
+      "117:     uint256 rdpxAmount",
+      "118:   ) external onlyRole(MINTER_ROLE) {",
+      "119:     _whenNotPaused();",
+      "120:     require(hasRole(MINTER_ROLE, msg.sender), \"Caller is not a minter\");",
+      "121:     uint256 bondId = _mintToken(to);",
+      "122:     bonds[bondId] = Bond(to, expiry, rdpxAmount);",
+      "123: ",
+      "124:     emit BondMinted(to, bondId, expiry, rdpxAmount);",
+      "125:   }"
+     ]
+    },
+    {
+     "file": "contracts/decaying-bonds/RdpxDecayingBonds.sol",
+     "lines": "162-170",
+     "text": [
+      "162:   function _beforeTokenTransfer(",
+      "163:     address from,",
+      "164:     address to,",
+      "165:     uint256 tokenId,",
+      "166:     uint256 batchSize",
+      "167:   ) internal override(ERC721, ERC721Enumerable) {",
+      "168:     _whenNotPaused();",
+      "169:     super._beforeTokenTransfer(from, to, tokenId, batchSize);",
+      "170:   }"
+     ]
+    }
+   ],
+   "fixed_commit": "none found (sponsor confirmed; no fix link in the report; dopex-io repositories not reachable anonymously)",
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "only write to bonds[...] is line 122 in mint; _beforeTokenTransfer does not touch it"
+   }
+  },
+  {
+   "id": "P11",
+   "platform": "Code4rena",
+   "contest": "2023-09-venus",
+   "finding_id": "H-01",
+   "title": "Prime.sol - User can claim Prime token without having any staked XVS, because his stakedAt isn’t reset whenever he is issued an irrevocable token",
+   "severity": "High",
+   "report_link": "https://code4rena.com/reports/2023-09-venus",
+   "repo_url": "https://github.com/code-423n4/2023-09-venus",
+   "local_clone": "src/2023-09-venus",
+   "vulnerable_commit": "b11d9ef9db8237678567e66759003138f2368d23",
+   "files": [
+    "contracts/Tokens/Prime/Prime.sol"
+   ],
+   "file_sha256": {
+    "contracts/Tokens/Prime/Prime.sol": "04a2b772bd21ac5b4a4d2832fca9353ae3a91e2434d3030f81921969b7ed4e77"
+   },
+   "contract": "Prime",
+   "functions": [
+    "issue (irrevocable branch)",
+    "claim (reader)"
+   ],
+   "field": "stakedAt[user]",
+   "lost_write_kind": "stored value reset on some paths but not on this one",
+   "root_cause": "stakedAt marks when a user became eligible and must be cleared whenever a Prime token is minted. claim and the revocable issue path clear it, but the irrevocable issue path mints without clearing it. The stale timestamp survives the token being burned later, so the user can call claim and get a new token without any XVS staked.",
+   "evidence": [
+    {
+     "file": "contracts/Tokens/Prime/Prime.sol",
+     "lines": "331-359",
+     "text": [
+      "331:     function issue(bool isIrrevocable, address[] calldata users) external {",
+      "332:         _checkAccessAllowed(\"issue(bool,address[])\");",
+      "333: ",
+      "334:         if (isIrrevocable) {",
+      "335:             for (uint256 i = 0; i < users.length; ) {",
+      "336:                 Token storage userToken = tokens[users[i]];",
+      "337:                 if (userToken.exists && !userToken.isIrrevocable) {",
+      "338:                     _upgrade(users[i]);",
+      "339:                 } else {",
+      "340:                     _mint(true, users[i]);",
+      "341:                     _initializeMarkets(users[i]);",
+      "342:                 }",
+      "343: ",
+      "344:                 unchecked {",
+      "345:                     i++;",
+      "346:                 }",
+      "347:             }",
+      "348:         } else {",
+      "349:             for (uint256 i = 0; i < users.length; ) {",
+      "350:                 _mint(false, users[i]);",
+      "351:                 _initializeMarkets(users[i]);",
+      "352:                 delete stakedAt[users[i]];",
+      "353: ",
+      "354:                 unchecked {",
+      "355:                     i++;",
+      "356:                 }",
+      "357:             }",
+      "358:         }",
+      "359:     }"
+     ]
+    },
+    {
+     "file": "contracts/Tokens/Prime/Prime.sol",
+     "lines": "397-404",
+     "text": [
+      "397:     function claim() external {",
+      "398:         if (stakedAt[msg.sender] == 0) revert IneligibleToClaim();",
+      "399:         if (block.timestamp - stakedAt[msg.sender] < STAKING_PERIOD) revert WaitMoreTime();",
+      "400: ",
+      "401:         stakedAt[msg.sender] = 0;",
+      "402: ",
+      "403:         _mint(false, msg.sender);",
+      "404:         _initializeMarkets(msg.sender);"
+     ]
+    }
+   ],
+   "fixed_commit": {
+    "repo_url": "https://github.com/VenusProtocol/venus-protocol",
+    "commit": "9d318165333b5ae4d2350a4b674d7d7237066642",
+    "local_clone": "src/fix-venus-protocol",
+    "source": "linked as \"Fixed here\" under H-01 in the C4 report",
+    "change": "commit \"fix: update stakedAt only in xvsUpdated function\" (diff verified locally)"
+   },
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "irrevocable branch (334-347) has no delete stakedAt; revocable branch line 352 and claim line 401 do"
+   }
+  },
+  {
+   "id": "P12",
+   "platform": "Code4rena",
+   "contest": "2021-11-overlay",
+   "finding_id": "M-04",
+   "title": "_totalSupply not updated in _transferMint() and _transferBurn()",
+   "severity": "Medium",
+   "report_link": "https://code4rena.com/reports/2021-11-overlay",
+   "repo_url": "https://github.com/code-423n4/2021-11-overlay",
+   "local_clone": "src/2021-11-overlay",
+   "vulnerable_commit": "914bed22f190ebe7088194453bab08c424c3f70c",
+   "files": [
+    "contracts/ovl/OverlayToken.sol"
+   ],
+   "file_sha256": {
+    "contracts/ovl/OverlayToken.sol": "f23015da4af75d19f0a44b21836017b5c3bdafff827023c9603dc51f3897132e"
+   },
+   "contract": "OverlayToken",
+   "functions": [
+    "_transferMint",
+    "_transferBurn",
+    "totalSupply (reader)"
+   ],
+   "field": "_totalSupply",
+   "lost_write_kind": "aggregate written on some mint/burn paths but not others",
+   "root_cause": "OverlayToken has two ways to mint and burn: _mint/_burn adjust _totalSupply, but the combined _transferMint/_transferBurn change balances by the minted or burnt amount without touching _totalSupply. After any transfer-mint or transfer-burn, totalSupply() no longer equals the sum of balances.",
+   "evidence": [
+    {
+     "file": "contracts/ovl/OverlayToken.sol",
+     "lines": "194-212",
+     "text": [
+      "194:     function _transferBurn(",
+      "195:         address sender,",
+      "196:         address recipient,",
+      "197:         uint256 amount,",
+      "198:         uint256 burnt",
+      "199:     ) internal {",
+      "200: ",
+      "201:         uint256 senderBalance = _balances[sender];",
+      "202: ",
+      "203:         require(senderBalance >= amount + burnt, \"OVL:balance<amount+burnt\");",
+      "204: ",
+      "205:         unchecked { _balances[sender] = senderBalance - amount - burnt; }",
+      "206: ",
+      "207:         _balances[recipient] += amount;",
+      "208: ",
+      "209:         emit Transfer(sender, recipient, amount);",
+      "210:         emit Transfer(sender, address(0), burnt);",
+      "211: ",
+      "212:     }"
+     ]
+    },
+    {
+     "file": "contracts/ovl/OverlayToken.sol",
+     "lines": "268-285",
+     "text": [
+      "268:     function _transferMint(",
+      "269:         address sender,",
+      "270:         address recipient,",
+      "271:         uint256 amount,",
+      "272:         uint256 minted",
+      "273:     ) internal {",
+      "274: ",
+      "275:         uint256 senderBalance = _balances[sender];",
+      "276: ",
+      "277:         require(senderBalance >= amount, \"ERC20: transfer amount exceeds balance\");",
+      "278: ",
+      "279:         unchecked { _balances[sender] = senderBalance - amount; }",
+      "280: ",
+      "281:         _balances[recipient] += amount + minted;",
+      "282: ",
+      "283:         emit Transfer(sender, recipient, amount);",
+      "284:         emit Transfer(address(0), recipient, minted);",
+      "285: "
+     ]
+    },
+    {
+     "file": "contracts/ovl/OverlayToken.sol",
+     "lines": "349-359",
+     "text": [
+      "349:     function _mint(",
+      "350:         address account, ",
+      "351:         uint256 amount",
+      "352:     ) internal virtual {",
+      "353: ",
+      "354:         require(account != address(0), \"ERC20: mint to the zero address\");",
+      "355: ",
+      "356:         _beforeTokenTransfer(address(0), account, amount);",
+      "357: ",
+      "358:         _totalSupply += amount;",
+      "359:         _balances[account] += amount;"
+     ]
+    },
+    {
+     "file": "contracts/ovl/OverlayToken.sol",
+     "lines": "376-391",
+     "text": [
+      "376:     function _burn(",
+      "377:         address account, ",
+      "378:         uint256 amount",
+      "379:     ) internal virtual {",
+      "380: ",
+      "381:         require(account != address(0), \"ERC20: burn from the zero address\");",
+      "382: ",
+      "383:         _beforeTokenTransfer(account, address(0), amount);",
+      "384: ",
+      "385:         uint256 accountBalance = _balances[account];",
+      "386:         require(accountBalance >= amount, \"ERC20: burn amount exceeds balance\");",
+      "387:         unchecked {",
+      "388:             _balances[account] = accountBalance - amount;",
+      "389:         }",
+      "390:         _totalSupply -= amount;",
+      "391: "
+     ]
+    }
+   ],
+   "fixed_commit": "none found (overlay-market/overlay-v1-core default branch still has _totalSupply only in _mint/_burn; checked at its HEAD 6d0d0177809f492f16bf2ff7fa1cb9545210ce67)",
+   "checks": {
+    "present_at_scope_commit": true,
+    "how": "_transferBurn (194-212) and _transferMint (268-285) contain no _totalSupply write"
+   }
+  }
+ ],
+ "near_miss_controls": [
+  {
+   "id": "N01",
+   "contest": "2022-09-tribe",
+   "repo_url": "https://github.com/code-423n4/2022-09-tribe",
+   "local_clone": "src/2022-09-tribe",
+   "commit": "769b0586b4975270b669d7d1581aa5672d6999d5",
+   "file": "contracts/tribe/Tribe.sol",
+   "file_sha256": "96a80df525cb9c040f9a33457b922fb379df3d449b57c66b89ef7c6f0ed36cb2",
+   "contract": "Tribe",
+   "functions": [
+    "getPriorVotes",
+    "_writeCheckpoint"
+   ],
+   "pattern": "read-only memory copy; same-block overwrite goes through storage",
+   "why_correct": "getPriorVotes copies Checkpoint structs to memory only to read fromBlock/votes during a binary search. The same-block update in _writeCheckpoint writes checkpoints[delegatee][n-1].votes directly to storage, the correct form of the pattern that fails in P01.",
+   "evidence": [
+    {
+     "file": "contracts/tribe/Tribe.sol",
+     "lines": "318-329",
+     "text": [
+      "318:         uint32 upper = nCheckpoints - 1;",
+      "319:         while (upper > lower) {",
+      "320:             uint32 center = upper - (upper - lower) / 2; // ceil, avoiding overflow",
+      "321:             Checkpoint memory cp = checkpoints[account][center];",
+      "322:             if (cp.fromBlock == blockNumber) {",
+      "323:                 return cp.votes;",
+      "324:             } else if (cp.fromBlock < blockNumber) {",
+      "325:                 lower = center;",
+      "326:             } else {",
+      "327:                 upper = center - 1;",
+      "328:             }",
+      "329:         }"
+     ]
+    },
+    {
+     "file": "contracts/tribe/Tribe.sol",
+     "lines": "380-393",
+     "text": [
+      "380:     function _writeCheckpoint(",
+      "381:         address delegatee,",
+      "382:         uint32 nCheckpoints,",
+      "383:         uint96 oldVotes,",
+      "384:         uint96 newVotes",
+      "385:     ) internal {",
+      "386:         uint32 blockNumber = safe32(block.number, \"Tribe: block number exceeds 32 bits\");",
+      "387: ",
+      "388:         if (nCheckpoints > 0 && checkpoints[delegatee][nCheckpoints - 1].fromBlock == blockNumber) {",
+      "389:             checkpoints[delegatee][nCheckpoints - 1].votes = newVotes;",
+      "390:         } else {",
+      "391:             checkpoints[delegatee][nCheckpoints] = Checkpoint(blockNumber, newVotes);",
+      "392:             numCheckpoints[delegatee] = nCheckpoints + 1;",
+      "393:         }"
+     ]
+    }
+   ],
+   "judged_findings_in_file": "none (file outside the contest scope; no H/M concerns it)"
+  },
+  {
+   "id": "N02",
+   "contest": "2022-09-tribe",
+   "repo_url": "https://github.com/code-423n4/2022-09-tribe",
+   "local_clone": "src/2022-09-tribe",
+   "commit": "769b0586b4975270b669d7d1581aa5672d6999d5",
+   "file": "contracts/utils/MultiRateLimited.sol",
+   "file_sha256": "12718ef0d8eee011b3a076226b05eecf44d7bb8bc29dab818747809a5567bf33",
+   "contract": "MultiRateLimited",
+   "functions": [
+    "individualBuffer"
+   ],
+   "pattern": "read-only memory copy in a view",
+   "why_correct": "individualBuffer is a view that copies RateLimitData to memory and only reads its fields; nothing is assigned to the copy.",
+   "evidence": [
+    {
+     "file": "contracts/utils/MultiRateLimited.sol",
+     "lines": "176-187",
+     "text": [
+      "176:     /// @return the buffer of the specified rate limited address",
+      "177:     function individualBuffer(address rateLimitedAddress) public view override returns (uint112) {",
+      "178:         RateLimitData memory rateLimitData = rateLimitPerAddress[rateLimitedAddress];",
+      "179: ",
+      "180:         uint256 elapsed = block.timestamp - rateLimitData.lastBufferUsedTime;",
+      "181:         return",
+      "182:             uint112(",
+      "183:                 Math.min(",
+      "184:                     rateLimitData.bufferStored + (rateLimitData.rateLimitPerSecond * elapsed),",
+      "185:                     rateLimitData.bufferCap",
+      "186:                 )",
+      "187:             );"
+     ]
+    }
+   ],
+   "judged_findings_in_file": "none (outside contest scope)"
+  },
+  {
+   "id": "N03",
+   "contest": "2023-09-venus",
+   "repo_url": "https://github.com/code-423n4/2023-09-venus",
+   "local_clone": "src/2023-09-venus",
+   "commit": "b11d9ef9db8237678567e66759003138f2368d23",
+   "file": "contracts/Tokens/XVS/XVS.sol",
+   "file_sha256": "b28b6f54a16ca1a5ab857b56d2dca6ce196009648459a6272efb809eb93d6733",
+   "contract": "XVS",
+   "functions": [
+    "getPriorVotes",
+    "_writeCheckpoint"
+   ],
+   "pattern": "read-only memory copy; same-block overwrite goes through storage",
+   "why_correct": "Compound-style checkpoint code: the memory Checkpoint in getPriorVotes is read only, and the same-block overwrite writes checkpoints[delegatee][n-1].votes in storage.",
+   "evidence": [
+    {
+     "file": "contracts/Tokens/XVS/XVS.sol",
+     "lines": "215-230",
+     "text": [
+      "215:         uint32 lower = 0;",
+      "216:         uint32 upper = nCheckpoints - 1;",
+      "217:         while (upper > lower) {",
+      "218:             uint32 center = upper - (upper - lower) / 2; // ceil, avoiding overflow",
+      "219:             Checkpoint memory cp = checkpoints[account][center];",
+      "220:             if (cp.fromBlock == blockNumber) {",
+      "221:                 return cp.votes;",
+      "222:             } else if (cp.fromBlock < blockNumber) {",
+      "223:                 lower = center;",
+      "224:             } else {",
+      "225:                 upper = center - 1;",
+      "226:             }",
+      "227:         }",
+      "228:         return checkpoints[account][lower].votes;",
+      "229:     }",
+      "230: "
+     ]
+    },
+    {
+     "file": "contracts/Tokens/XVS/XVS.sol",
+     "lines": "270-279",
+     "text": [
+      "270:     function _writeCheckpoint(address delegatee, uint32 nCheckpoints, uint96 oldVotes, uint96 newVotes) internal {",
+      "271:         uint32 blockNumber = safe32(block.number, \"XVS::_writeCheckpoint: block number exceeds 32 bits\");",
+      "272: ",
+      "273:         if (nCheckpoints > 0 && checkpoints[delegatee][nCheckpoints - 1].fromBlock == blockNumber) {",
+      "274:             checkpoints[delegatee][nCheckpoints - 1].votes = newVotes;",
+      "275:         } else {",
+      "276:             checkpoints[delegatee][nCheckpoints] = Checkpoint(blockNumber, newVotes);",
+      "277:             numCheckpoints[delegatee] = nCheckpoints + 1;",
+      "278:         }",
+      "279: "
+     ]
+    }
+   ],
+   "judged_findings_in_file": "none (outside the 2023-09 Prime scope)"
+  },
+  {
+   "id": "N04",
+   "contest": "2023-09-venus",
+   "repo_url": "https://github.com/code-423n4/2023-09-venus",
+   "local_clone": "src/2023-09-venus",
+   "commit": "b11d9ef9db8237678567e66759003138f2368d23",
+   "file": "contracts/XVSVault/XVSVault.sol",
+   "file_sha256": "d33fabcd8f1589598031ce5f5ca9b543f4c78405cc4f8f027f6ee582facb0bce",
+   "contract": "XVSVault",
+   "functions": [
+    "getPriorVotes",
+    "_writeCheckpoint",
+    "deposit/withdraw paths using storage pointers"
+   ],
+   "pattern": "read-only memory copy; all mutations through storage pointers",
+   "why_correct": "The only struct copied to memory is the Checkpoint read during the binary search; every mutation of PoolInfo, UserInfo and WithdrawalRequest uses storage pointers, and _writeCheckpoint writes storage directly.",
+   "evidence": [
+    {
+     "file": "contracts/XVSVault/XVSVault.sol",
+     "lines": "762-770",
+     "text": [
+      "762:     function _writeCheckpoint(address delegatee, uint32 nCheckpoints, uint96 oldVotes, uint96 newVotes) internal {",
+      "763:         uint32 blockNumber = safe32(block.number, \"XVSVault::_writeCheckpoint: block number exceeds 32 bits\");",
+      "764: ",
+      "765:         if (nCheckpoints > 0 && checkpoints[delegatee][nCheckpoints - 1].fromBlock == blockNumber) {",
+      "766:             checkpoints[delegatee][nCheckpoints - 1].votes = newVotes;",
+      "767:         } else {",
+      "768:             checkpoints[delegatee][nCheckpoints] = Checkpoint(blockNumber, newVotes);",
+      "769:             numCheckpoints[delegatee] = nCheckpoints + 1;",
+      "770:         }"
+     ]
+    },
+    {
+     "file": "contracts/XVSVault/XVSVault.sol",
+     "lines": "826-842",
+     "text": [
+      "826:         }",
+      "827: ",
+      "828:         uint32 lower = 0;",
+      "829:         uint32 upper = nCheckpoints - 1;",
+      "830:         while (upper > lower) {",
+      "831:             uint32 center = upper - (upper - lower) / 2; // ceil, avoiding overflow",
+      "832:             Checkpoint memory cp = checkpoints[account][center];",
+      "833:             if (cp.fromBlock == blockNumber) {",
+      "834:                 return cp.votes;",
+      "835:             } else if (cp.fromBlock < blockNumber) {",
+      "836:                 lower = center;",
+      "837:             } else {",
+      "838:                 upper = center - 1;",
+      "839:             }",
+      "840:         }",
+      "841:         return checkpoints[account][lower].votes;",
+      "842:     }"
+     ]
+    }
+   ],
+   "judged_findings_in_file": "none (outside the 2023-09 Prime scope)"
+  },
+  {
+   "id": "N05",
+   "contest": "2024-12-bakerfi-invitational",
+   "repo_url": "https://github.com/code-423n4/2024-12-bakerfi",
+   "local_clone": "src/2024-12-bakerfi",
+   "commit": "0daf8a0547b6245faed5b6cd3f5daf44d2ea7c9a",
+   "file": "contracts/core/hooks/swappers/UseUnifiedSwapper.sol",
+   "file_sha256": "79dafae9ef20822cda56dda02c9ee3c2403fb2af0538d4934f8c0a9194f022b0",
+   "contract": "UseUnifiedSwapper",
+   "functions": [
+    "swap"
+   ],
+   "pattern": "read-only memory copy",
+   "why_correct": "swap copies RouteInfo from _routes to memory and only reads provider, router, uniV3Tier and tickSpacing; the only assignment is to params.payload, a calldata-derived memory argument, not to the copy.",
+   "evidence": [
+    {
+     "file": "contracts/core/hooks/swappers/UseUnifiedSwapper.sol",
+     "lines": "115-135",
+     "text": [
+      "115:     function swap(SwapParams memory params) internal virtual override returns (uint256 amountIn, uint256 amountOut) {",
+      "116:         bytes32 key = _key(params.underlyingIn, params.underlyingOut);",
+      "117:         // Retrieve the route information using the storage getter",
+      "118:         RouteInfo memory routeInfo = _routes[key];",
+      "119:         // Check if the route is authorized; if not, revert the transaction with an error",
+      "120:         if (routeInfo.provider == SwapProvider.NONE) revert RouteNotAuthorized();",
+      "121:         // Determine the swap provider based on the route information",
+      "122:         if (routeInfo.provider == SwapProvider.UNIV3) {",
+      "123:             // If the provider is Uniswap V3, set the fee tier for the swap parameters",
+      "124:             params.payload = abi.encode(routeInfo.uniV3Tier);",
+      "125:             // Execute the swap using the Uniswap V3 swapper and return the result",
+      "126:             return UniV3Library.swapUniV3(IV3SwapRouter(routeInfo.router), params);",
+      "127:         } else if (routeInfo.provider == SwapProvider.UNIV2) {",
+      "128:             // If the provider is Uniswap V2, execute the swap using the Uniswap V2 swapper and return the result",
+      "129:             return UniV2Library.swapUniV2(IUniswapV2Router02(routeInfo.router), params);",
+      "130:         } else if (routeInfo.provider == SwapProvider.AERODROME) {",
+      "131:             params.payload = abi.encode(routeInfo.tickSpacing);",
+      "132:             return AerodromeLibrary.swapAerodrome(ISwapRouter(routeInfo.router), params);",
+      "133:         } else {",
+      "134:             revert InvalidProvider();",
+      "135:         }"
+     ]
+    }
+   ],
+   "judged_findings_in_file": "none of the judged H/M concern this file"
+  },
+  {
+   "id": "N06",
+   "contest": "2021-11-overlay",
+   "repo_url": "https://github.com/code-423n4/2021-11-overlay",
+   "local_clone": "src/2021-11-overlay",
+   "commit": "914bed22f190ebe7088194453bab08c424c3f70c",
+   "file": "contracts/market/OverlayV1Comptroller.sol",
+   "file_sha256": "75ccb1a5009e05ed95f73d192254620ab1f923de8b11570606f209a344f33833",
+   "contract": "OverlayV1Comptroller",
+   "functions": [
+    "brrrr",
+    "roll"
+   ],
+   "pattern": "memory copy modified then written back on every branch",
+   "why_correct": "brrrr copies brrrrdRollers[cycloid] to memory, updates time/ying/yang on the copy, then passes it to roll(), which stores it into rollers[...] on all three branches (advance, wrap to 0, overwrite current).",
+   "evidence": [
+    {
+     "file": "contracts/market/OverlayV1Comptroller.sol",
+     "lines": "86-96",
+     "text": [
+      "86:             Roller memory _roller = brrrrdRollers[_brrrrdCycloid];",
+      "87: ",
+      "88:             uint _lastMoment = _roller.time;",
+      "89: ",
+      "90:             _roller.time = _brrrrdFiling;",
+      "91:             _roller.ying += brrrrdAccumulator[0];",
+      "92:             _roller.yang += brrrrdAccumulator[1];",
+      "93: ",
+      "94:             brrrrdCycloid = roll(brrrrdRollers, _roller, _lastMoment, _brrrrdCycloid);",
+      "95: ",
+      "96:             brrrrdAccumulator[0] = _brrrr;"
+     ]
+    },
+    {
+     "file": "contracts/market/OverlayV1Comptroller.sol",
+     "lines": "352-383",
+     "text": [
+      "352:     function roll (",
+      "353:         Roller[60] storage rollers,",
+      "354:         Roller memory _roller,",
+      "355:         uint _lastMoment,",
+      "356:         uint _cycloid",
+      "357:     ) internal returns (",
+      "358:         uint cycloid_",
+      "359:     ) {",
+      "360: ",
+      "361:         if (_roller.time != _lastMoment) {",
+      "362: ",
+      "363:             _cycloid += 1;",
+      "364: ",
+      "365:             if (_cycloid < CHORD) {",
+      "366: ",
+      "367:                 rollers[_cycloid] = _roller;",
+      "368: ",
+      "369:             } else {",
+      "370: ",
+      "371:                 _cycloid = 0;",
+      "372: ",
+      "373:                 rollers[_cycloid] = _roller;",
+      "374: ",
+      "375:             }",
+      "376: ",
+      "377:         } else {",
+      "378: ",
+      "379:             rollers[_cycloid] = _roller;",
+      "380: ",
+      "381:         }",
+      "382: ",
+      "383:         cycloid_ = _cycloid;"
+     ]
+    }
+   ],
+   "judged_findings_in_file": "M-09 (fee upper bound) mentions the codebase generally; no H/M about this function"
+  },
+  {
+   "id": "N07",
+   "contest": "2021-09-defiprotocol",
+   "repo_url": "https://github.com/code-423n4/2021-09-defiProtocol",
+   "local_clone": "src/2021-09-defiProtocol",
+   "commit": "52b74824c42acbcd64248f68c40128fe3a82caf6",
+   "file": "contracts/contracts/Factory.sol",
+   "file_sha256": "cc0ccea61c3e4994735ba7e310d6fda9e60807c64f3996922326162f2ad7256e",
+   "contract": "Factory",
+   "functions": [
+    "createBasket"
+   ],
+   "pattern": "read-only memory copy; the state change is written to storage directly",
+   "why_correct": "createBasket reads the Proposal through a memory copy for checks and token amounts, and records the new basket with _proposals[idNumber].basket = address(newBasket) on storage, so the basket==0 guard holds on later calls.",
+   "evidence": [
+    {
+     "file": "contracts/contracts/Factory.sol",
+     "lines": "93-113",
+     "text": [
+      "93:     function createBasket(uint256 idNumber) external override returns (IBasket) {",
+      "94:         Proposal memory bProposal = _proposals[idNumber];",
+      "95:         require(bProposal.basket == address(0));",
+      "96: ",
+      "97:         IAuction newAuction = IAuction(Clones.clone(address(auctionImpl)));",
+      "98:         IBasket newBasket = IBasket(Clones.clone(address(basketImpl)));",
+      "99: ",
+      "100:         newAuction.initialize(address(newBasket), address(this));",
+      "101:         newBasket.initialize(bProposal, newAuction);",
+      "102: ",
+      "103:         for (uint256 i = 0; i < bProposal.weights.length; i++) {",
+      "104:             IERC20 token = IERC20(bProposal.tokens[i]);",
+      "105:             token.safeTransferFrom(msg.sender, address(this), bProposal.weights[i]);",
+      "106:             token.safeApprove(address(newBasket), bProposal.weights[i]);",
+      "107:         }",
+      "108: ",
+      "109:         newBasket.mintTo(BASE, msg.sender);",
+      "110: ",
+      "111:         _proposals[idNumber].basket = address(newBasket);",
+      "112: ",
+      "113:         emit BasketCreated(address(newBasket));"
+     ]
+    }
+   ],
+   "judged_findings_in_file": "M-12/M-13 (missing bounds checks on setters) are in this file; neither is a lost write and neither concerns createBasket"
+  },
+  {
+   "id": "N08",
+   "contest": "2023-01-astaria",
+   "repo_url": "https://github.com/code-423n4/2023-01-astaria",
+   "local_clone": "src/2023-01-astaria",
+   "commit": "1bfc58b42109b839528ab1c21dc9803d663df898",
+   "file": "src/CollateralToken.sol",
+   "file_sha256": "d23cac374e0f68150439584c24d4749f2e8e3e38fa0b5dc6c6e9d28dbccc5595",
+   "contract": "CollateralToken",
+   "functions": [
+    "releaseToAddress",
+    "liquidatorNFTClaim",
+    "_generateValidOrderParameters",
+    "onERC721Received"
+   ],
+   "pattern": "memory snapshot taken before a storage delete, then read",
+   "why_correct": "releaseToAddress copies idToUnderlying[collateralId] to memory, deletes the storage entry, and then uses the snapshot to transfer the NFT; the copy is meant to outlive the delete and is never written. The other copies (lines 137, 434, 562) are read only.",
+   "evidence": [
+    {
+     "file": "src/CollateralToken.sol",
+     "lines": "133-142",
+     "text": [
+      "133:       //auction hasn't ended yet",
+      "134:       revert InvalidCollateralState(InvalidCollateralStates.AUCTION_ACTIVE);",
+      "135:     }",
+      "136: ",
+      "137:     Asset memory underlying = s.idToUnderlying[collateralId];",
+      "138:     address tokenContract = underlying.tokenContract;",
+      "139:     uint256 tokenId = underlying.tokenId;",
+      "140:     ClearingHouse CH = ClearingHouse(payable(s.clearingHouse[collateralId]));",
+      "141:     CH.settleLiquidatorNFTClaim();",
+      "142:     _releaseToAddress(s, underlying, collateralId, liquidator);"
+     ]
+    },
+    {
+     "file": "src/CollateralToken.sol",
+     "lines": "337-347",
+     "text": [
+      "337: ",
+      "338:     if (msg.sender != ownerOf(collateralId)) {",
+      "339:       revert InvalidSender();",
+      "340:     }",
+      "341:     Asset memory underlying = s.idToUnderlying[collateralId];",
+      "342:     address tokenContract = underlying.tokenContract;",
+      "343:     _burn(collateralId);",
+      "344:     delete s.idToUnderlying[collateralId];",
+      "345:     _releaseToAddress(s, underlying, collateralId, releaseTo);",
+      "346:   }",
+      "347: "
+     ]
+    },
+    {
+     "file": "src/CollateralToken.sol",
+     "lines": "430-437",
+     "text": [
+      "430:     uint256 maxDuration",
+      "431:   ) internal returns (OrderParameters memory orderParameters) {",
+      "432:     OfferItem[] memory offer = new OfferItem[](1);",
+      "433: ",
+      "434:     Asset memory underlying = s.idToUnderlying[collateralId];",
+      "435: ",
+      "436:     offer[0] = OfferItem(",
+      "437:       ItemType.ERC721,"
+     ]
+    }
+   ],
+   "judged_findings_in_file": "M-26 (approved operators) concerns this file; not a lost write"
+  },
+  {
+   "id": "N09",
+   "contest": "2023-08-dopex",
+   "repo_url": "https://github.com/code-423n4/2023-08-dopex",
+   "local_clone": "src/2023-08-dopex",
+   "commit": "eb4d4a201b3a75dd4bddc74a34e9c42c71d0d12f",
+   "file": "contracts/amo/UniV3LiquidityAmo.sol",
+   "file_sha256": "f6fe1309997e1a79733b33e4aa76ff9e4ce51af3a0f76fdc06a1d39fed7d08d1",
+   "contract": "UniV3LiquidityAMO",
+   "functions": [
+    "collectFees",
+    "removeLiquidity"
+   ],
+   "pattern": "read-only memory copies; removal done on storage",
+   "why_correct": "collectFees and removeLiquidity copy Position to memory and read only token_id; removeLiquidity then removes the entry from positions_array in storage with swap-and-pop.",
+   "evidence": [
+    {
+     "file": "contracts/amo/UniV3LiquidityAmo.sol",
+     "lines": "119-133",
+     "text": [
+      "119:   function collectFees() external onlyRole(DEFAULT_ADMIN_ROLE) {",
+      "120:     for (uint i = 0; i < positions_array.length; i++) {",
+      "121:       Position memory current_position = positions_array[i];",
+      "122:       INonfungiblePositionManager.CollectParams",
+      "123:         memory collect_params = INonfungiblePositionManager.CollectParams(",
+      "124:           current_position.token_id,",
+      "125:           rdpxV2Core,",
+      "126:           type(uint128).max,",
+      "127:           type(uint128).max",
+      "128:         );",
+      "129: ",
+      "130:       // Send to custodian address",
+      "131:       univ3_positions.collect(collect_params);",
+      "132:     }",
+      "133:   }"
+     ]
+    },
+    {
+     "file": "contracts/amo/UniV3LiquidityAmo.sol",
+     "lines": "213-262",
+     "text": [
+      "213:   function removeLiquidity(",
+      "214:     uint256 positionIndex,",
+      "215:     uint256 minAmount0,",
+      "216:     uint256 minAmount1",
+      "217:   ) public onlyRole(DEFAULT_ADMIN_ROLE) {",
+      "218:     Position memory pos = positions_array[positionIndex];",
+      "219:     INonfungiblePositionManager.CollectParams",
+      "220:       memory collect_params = INonfungiblePositionManager.CollectParams(",
+      "221:         pos.token_id,",
+      "222:         rdpxV2Core,",
+      "223:         type(uint128).max,",
+      "224:         type(uint128).max",
+      "225:       );",
+      "226: ",
+      "227:     (",
+      "228:       ,",
+      "229:       ,",
+      "230:       address tokenA,",
+      "231:       address tokenB,",
+      "232:       ,",
+      "233:       ,",
+      "234:       ,",
+      "235:       uint128 liquidity,",
+      "236:       ,",
+      "237:       ,",
+      "238:       ,",
+      "239: ",
+      "240:     ) = univ3_positions.positions(pos.token_id);",
+      "241: ",
+      "242:     // remove liquidity",
+      "243:     INonfungiblePositionManager.DecreaseLiquidityParams",
+      "244:       memory decreaseLiquidityParams = INonfungiblePositionManager",
+      "245:         .DecreaseLiquidityParams(",
+      "246:           pos.token_id,",
+      "247:           liquidity,",
+      "248:           minAmount0,",
+      "249:           minAmount1,",
+      "250:           block.timestamp",
+      "251:         );",
+      "252: ",
+      "253:     univ3_positions.decreaseLiquidity(decreaseLiquidityParams);",
+      "254: ",
+      "255:     univ3_positions.collect(collect_params);",
+      "256: ",
+      "257:     univ3_positions.burn(pos.token_id);",
+      "258: ",
+      "259:     positions_array[positionIndex] = positions_array[",
+      "260:       positions_array.length - 1",
+      "261:     ];",
+      "262:     positions_array.pop();"
+     ]
+    }
+   ],
+   "judged_findings_in_file": "H-04 (recoverERC721 locks NFTs) is in this file; not a lost write and not in these functions"
+  },
+  {
+   "id": "N10",
+   "contest": "2025-05-blackhole",
+   "repo_url": "https://github.com/code-423n4/2025-05-blackhole",
+   "local_clone": "src/2025-05-blackhole",
+   "commit": "92fff849d3b266e609e6d63478c4164d9f608e91",
+   "file": "contracts/Bribes.sol",
+   "file_sha256": "be92f1afb730b8cd0ad534be035d58936fc4846e20256843abf3458a09834916",
+   "contract": "Bribes",
+   "functions": [
+    "earned",
+    "_writeCheckpoint"
+   ],
+   "pattern": "read-only memory copy; same-epoch overwrite goes through storage",
+   "why_correct": "The Checkpoint copies used to compute rewards are only read; _writeCheckpoint replaces checkpoints[tokenId][n-1] in storage when the epoch matches.",
+   "evidence": [
+    {
+     "file": "contracts/Bribes.sol",
+     "lines": "107-125",
+     "text": [
+      "107:         uint256 _index = getPriorBalanceIndex(tokenId, _currTs);",
+      "108:         Checkpoint memory cp0 = checkpoints[tokenId][_index];",
+      "109:         ",
+      "110:         ",
+      "111:         // accounts for case where lastEarn is before first checkpoint",
+      "112:         _currTs = Math.max(_currTs, BlackTimeLibrary.epochStart(cp0.timestamp));",
+      "113: ",
+      "114:         // get epochs between current epoch and first checkpoint in same epoch as last claim",
+      "115:         uint256 numEpochs = (BlackTimeLibrary.epochStart(block.timestamp) - _currTs) / WEEK;",
+      "116: ",
+      "117:         if (numEpochs > 0) {",
+      "118:             for (uint256 i = 0; i < numEpochs; i++) {",
+      "119:                 // get index of last checkpoint in this epoch",
+      "120:                 _index = getPriorBalanceIndex(tokenId, _currTs + WEEK - 1);",
+      "121:                 // get checkpoint in this epoch",
+      "122:                 cp0 = checkpoints[tokenId][_index];",
+      "123:                 // get supply of last checkpoint in this epoch",
+      "124:                 _supply = Math.max(supplyCheckpoints[getPriorSupplyIndex(_currTs + WEEK - 1)].supply, 1);",
+      "125:                 reward += (cp0.balanceOf * tokenRewardsPerEpoch[_rewardToken][_currTs]) / _supply;"
+     ]
+    },
+    {
+     "file": "contracts/Bribes.sol",
+     "lines": "223-237",
+     "text": [
+      "223:     function _writeCheckpoint(uint256 tokenId, uint256 balance) internal {",
+      "224:         uint256 _nCheckPoints = numCheckpoints[tokenId];",
+      "225:         uint256 _timestamp = block.timestamp;",
+      "226: ",
+      "227:         if (",
+      "228:             _nCheckPoints > 0 &&",
+      "229:             BlackTimeLibrary.epochStart(checkpoints[tokenId][_nCheckPoints - 1].timestamp) ==",
+      "230:             BlackTimeLibrary.epochStart(_timestamp)",
+      "231:         ) {",
+      "232:             checkpoints[tokenId][_nCheckPoints - 1] = Checkpoint(_timestamp, balance);",
+      "233:         } else {",
+      "234:             checkpoints[tokenId][_nCheckPoints] = Checkpoint(_timestamp, balance);",
+      "235:             numCheckpoints[tokenId] = _nCheckPoints + 1;",
+      "236:         }",
+      "237:     }"
+     ]
+    }
+   ],
+   "judged_findings_in_file": "none of the judged H/M concern this file (M-11 is BribeFactoryV3)"
+  },
+  {
+   "id": "N11",
+   "contest": "2025-05-blackhole",
+   "repo_url": "https://github.com/code-423n4/2025-05-blackhole",
+   "local_clone": "src/2025-05-blackhole",
+   "commit": "92fff849d3b266e609e6d63478c4164d9f608e91",
+   "file": "contracts/AVM/AutoVotingEscrow.sol",
+   "file_sha256": "11fd3ce50aeea962ab10d637f82daf56a24a761a32126e6f4102d6b267c10ab7",
+   "contract": "AutoVotingEscrow",
+   "functions": [
+    "releaseLock"
+   ],
+   "pattern": "memory copy written back (swap-and-pop)",
+   "why_correct": "releaseLock copies the last LockInfo to memory and stores it into locks[index], updates tokenIdIndex for the moved element, then pops; every change reaches storage.",
+   "evidence": [
+    {
+     "file": "contracts/AVM/AutoVotingEscrow.sol",
+     "lines": "40-56",
+     "text": [
+      "40:     function releaseLock(uint256 _tokenId) external onlyManager {",
+      "41:         require(!BlackTimeLibrary.isLastHour(block.timestamp), \"Cannot disable in last hour before voting\");",
+      "42: ",
+      "43:         uint256 index = tokenIdIndex[_tokenId];",
+      "44:         uint256 lastIndex = locks.length - 1;",
+      "45: ",
+      "46:         if (index != lastIndex) {",
+      "47:             LockInfo memory lastLock = locks[lastIndex];",
+      "48:             locks[index] = lastLock;",
+      "49:             tokenIdIndex[lastLock.tokenId] = index;",
+      "50:         }",
+      "51: ",
+      "52:         locks.pop();",
+      "53:         delete tokenIdIndex[_tokenId];",
+      "54: ",
+      "55:         IVotingEscrow(votingEscrow).approve(msg.sender, _tokenId);",
+      "56:     }"
+     ]
+    }
+   ],
+   "judged_findings_in_file": "none (M-04 about AVM owner resolution is in RewardsDistributor.sol)"
+  },
+  {
+   "id": "N12",
+   "contest": "2022-07-yield",
+   "repo_url": "https://github.com/code-423n4/2022-07-yield",
+   "local_clone": "src/2022-07-yield",
+   "commit": "6ab092b8c10e4dabb470918ae15c6451c861655f",
+   "file": "contracts/Witch.sol",
+   "file_sha256": "82e6321cecb120e427b9039bb3ed38a8836745b0f1de0a21c0900e1b568e0b5f",
+   "contract": "Witch",
+   "functions": [
+    "auction",
+    "_updateAccounting",
+    "_auctionEnded"
+   ],
+   "pattern": "memory copies modified then written back on every path",
+   "why_correct": "auction copies Limits to memory, increments sum and stores it back, then stores the new Auction. _updateAccounting receives the Auction copy, either ends the auction (which deletes auctions[vaultId]) or subtracts ink/art and stores auctions[vaultId] = auction_, and stores the modified Limits copy on both paths.",
+   "evidence": [
+    {
+     "file": "contracts/Witch.sol",
+     "lines": "196-207",
+     "text": [
+      "196:         // This avoids the scenario where some vaults might be too large to be auctioned.",
+      "197:         DataTypes.Limits memory limits_ = limits[vault.ilkId][",
+      "198:             series.baseId",
+      "199:         ];",
+      "200:         require(limits_.sum <= limits_.max, \"Collateral limit reached\");",
+      "201: ",
+      "202:         auction_ = _calcAuction(vault, series, to, balances, debt);",
+      "203: ",
+      "204:         limits_.sum += auction_.ink;",
+      "205:         limits[vault.ilkId][series.baseId] = limits_;",
+      "206: ",
+      "207:         auctions[vaultId] = auction_;"
+     ]
+    },
+    {
+     "file": "contracts/Witch.sol",
+     "lines": "268-272",
+     "text": [
+      "268:     function _auctionEnded(bytes12 vaultId, address owner) internal virtual {",
+      "269:         cauldron.give(vaultId, owner);",
+      "270:         delete auctions[vaultId];",
+      "271:         emit Ended(vaultId);",
+      "272:     }"
+     ]
+    },
+    {
+     "file": "contracts/Witch.sol",
+     "lines": "409-456",
+     "text": [
+      "409:     function _updateAccounting(",
+      "410:         bytes12 vaultId,",
+      "411:         DataTypes.Auction memory auction_,",
+      "412:         uint256 inkOut,",
+      "413:         uint256 artIn",
+      "414:     ) internal {",
+      "415:         // Duplicate check, but guarantees data integrity",
+      "416:         require(auction_.start > 0, \"Vault not under auction\");",
+      "417: ",
+      "418:         // Update concurrent collateral under auction",
+      "419:         DataTypes.Limits memory limits_ = limits[auction_.ilkId][",
+      "420:             auction_.baseId",
+      "421:         ];",
+      "422: ",
+      "423:         // Update local auction",
+      "424:         {",
+      "425:             if (auction_.art == artIn) {",
+      "426:                 // If there is no debt left, return the vault with the collateral to the owner",
+      "427:                 _auctionEnded(vaultId, auction_.owner);",
+      "428: ",
+      "429:                 // Update limits - reduce it by the whole auction",
+      "430:                 limits_.sum -= auction_.ink;",
+      "431:             } else {",
+      "432:                 // Ensure enough dust is left",
+      "433:                 DataTypes.Debt memory debt = cauldron.debt(",
+      "434:                     auction_.baseId,",
+      "435:                     auction_.ilkId",
+      "436:                 );",
+      "437:                 require(",
+      "438:                     auction_.art - artIn >= debt.min * (10**debt.dec),",
+      "439:                     \"Leaves dust\"",
+      "440:                 );",
+      "441: ",
+      "442:                 // Update the auction",
+      "443:                 auction_.ink -= inkOut.u128();",
+      "444:                 auction_.art -= artIn.u128();",
+      "445: ",
+      "446:                 // Store auction changes",
+      "447:                 auctions[vaultId] = auction_;",
+      "448: ",
+      "449:                 // Update limits - reduce it by whatever was bought",
+      "450:                 limits_.sum -= inkOut.u128();",
+      "451:             }",
+      "452:         }",
+      "453: ",
+      "454:         // Store limit changes",
+      "455:         limits[auction_.ilkId][auction_.baseId] = limits_;",
+      "456: "
+     ]
+    }
+   ],
+   "judged_findings_in_file": "H-01/H-02 are in this file (zero auctioneer, auction sizing); neither is a lost write. Note: this repo is also codebase control C06"
+  }
+ ],
+ "codebase_controls": [
+  {
+   "id": "C01",
+   "contest": "2023-01-drips",
+   "report": "https://code4rena.com/reports/2023-01-drips",
+   "repo_url": "https://github.com/code-423n4/2023-01-drips",
+   "local_clone": "src/2023-01-drips",
+   "commit": "9fd776b50f4be23ca038b1d0426e63a69c7a511d",
+   "scope": "src/ (8 files listed in README scope table)",
+   "scope_files": [
+    "src/AddressDriver.sol",
+    "src/Caller.sol",
+    "src/Drips.sol",
+    "src/DripsHub.sol",
+    "src/ImmutableSplitsDriver.sol",
+    "src/Managed.sol",
+    "src/NFTDriver.sol",
+    "src/Splits.sol"
+   ],
+   "scope_line_count_wc_l": 3003,
+   "judged_HM": [
+    "H-01 Drips that end after the current cycle but before its creation can allow users to profit from squeezing",
+    "M-01 Squeezing drips from a sender can be front-run and prevented by the sender",
+    "M-02 unauthorize() can be front-run so that the malicious authorized user would get their authority back"
+   ],
+   "lost_write_check": "H-01 time-window logic in squeezing; M-01 front-running squeezes via history; M-02 front-running unauthorize. None is a lost or unsaved write."
+  },
+  {
+   "id": "C02",
+   "contest": "2023-10-brahma",
+   "report": "https://code4rena.com/reports/2023-10-brahma",
+   "repo_url": "https://github.com/code-423n4/2023-10-brahma",
+   "local_clone": "src/2023-10-brahma",
+   "commit": "dd0b41031b199a0aa214e50758943712f9f574a0",
+   "scope": "contracts/src/core, contracts/src/core/registries, contracts/src/libraries (16 files in README scope table; ConsoleOpBuilder.sol out of scope)",
+   "scope_files": [
+    "contracts/src/core/AddressProvider.sol",
+    "contracts/src/core/AddressProviderService.sol",
+    "contracts/src/core/ConsoleFallbackHandler.sol",
+    "contracts/src/core/Constants.sol",
+    "contracts/src/core/ExecutorPlugin.sol",
+    "contracts/src/core/PolicyValidator.sol",
+    "contracts/src/core/SafeDeployer.sol",
+    "contracts/src/core/SafeEnabler.sol",
+    "contracts/src/core/SafeModerator.sol",
+    "contracts/src/core/SafeModeratorOverridable.sol",
+    "contracts/src/core/TransactionValidator.sol",
+    "contracts/src/core/registries/ExecutorRegistry.sol",
+    "contracts/src/core/registries/PolicyRegistry.sol",
+    "contracts/src/core/registries/WalletRegistry.sol",
+    "contracts/src/libraries/SafeHelper.sol",
+    "contracts/src/libraries/TypeHashHelper.sol"
+   ],
+   "scope_line_count_wc_l": 2071,
+   "judged_HM": [
+    "M-01 A safe that has been created using version 1.40=< will not be compatible with Brahma",
+    "M-02 SubAccount operator can steal funds via the gas refund mechanism",
+    "M-03 Protocol is not EIP712 compliant: incorrect typehash for Validation and Transaction structures",
+    "M-04 Module transactions will always fail because incompatible with Safe 1.5.0"
+   ],
+   "lost_write_check": "M-01 Safe version incompatibility; M-02 gas-refund parameters not signed; M-03 EIP-712 typehash; M-04 incompatibility with Safe 1.5.0. None is a lost write."
+  },
+  {
+   "id": "C03",
+   "contest": "2021-10-slingshot",
+   "report": "https://code4rena.com/reports/2021-10-slingshot",
+   "repo_url": "https://github.com/code-423n4/2021-10-slingshot",
+   "local_clone": "src/2021-10-slingshot",
+   "commit": "9c0432cca2e43731d5a0ae9c151dacf7835b8719",
+   "scope": "contracts/ and contracts/module/ (10 contracts named in README)",
+   "scope_files": [
+    "contracts/Slingshot.sol",
+    "contracts/ModuleRegistry.sol",
+    "contracts/ApprovalHandler.sol",
+    "contracts/Executioner.sol",
+    "contracts/Adminable.sol",
+    "contracts/module/BalancerModule.sol",
+    "contracts/module/BalancerV2ModuleMatic.sol",
+    "contracts/module/CurveModule.sol",
+    "contracts/module/SushiSwapModule.sol",
+    "contracts/module/UniswapModule.sol"
+   ],
+   "scope_line_count_wc_l": 607,
+   "judged_HM": [
+    "M-01 initialBalance for native token is wrong",
+    "M-02 Trades where toToken is feeOnTransferToken might send user less tokens than finalAmountMin"
+   ],
+   "lost_write_check": "M-01 initial balance computed wrongly for the native token (a read of the wrong balance, not a missing write); M-02 fee-on-transfer output. None is a lost write."
+  },
+  {
+   "id": "C04",
+   "contest": "2023-05-juicebox",
+   "report": "https://code4rena.com/reports/2023-05-juicebox",
+   "repo_url": "https://github.com/code-423n4/2023-05-juicebox",
+   "local_clone": "src/2023-05-juicebox",
+   "commit": "9d0458282511ff269b3b35b5b082b56d5cc08663",
+   "scope": "juice-buyback/contracts/JBXBuybackDelegate.sol (single file in scope)",
+   "scope_files": [
+    "juice-buyback/contracts/JBXBuybackDelegate.sol"
+   ],
+   "scope_line_count_wc_l": 363,
+   "judged_HM": [
+    "M-01 Delegate architecture forces users to set zero slippage",
+    "M-02 Low Liquidity in Uniswap V3 Pool Can Lead to ETH Lockup in JBXBuybackDelegate Contract",
+    "M-03 Funding cycles that use JBXBuybackDelegate as a redeem data source (or any derived class) will slash all redeemable tokens"
+   ],
+   "lost_write_check": "M-01 forced zero slippage; M-02 low pool liquidity locks ETH; M-03 empty redeemParams slashes redemptions. None is a lost write."
+  },
+  {
+   "id": "C05",
+   "contest": "2022-09-tribe",
+   "report": "https://code4rena.com/reports/2022-09-tribe",
+   "repo_url": "https://github.com/code-423n4/2022-09-tribe",
+   "local_clone": "src/2022-09-tribe",
+   "commit": "769b0586b4975270b669d7d1581aa5672d6999d5",
+   "scope": "4 files in README scope table",
+   "scope_files": [
+    "contracts/peg/SimpleFeiDaiPSM.sol",
+    "contracts/shutdown/fuse/RariMerkleRedeemer.sol",
+    "contracts/shutdown/fuse/MerkleRedeemerDripper.sol",
+    "contracts/shutdown/redeem/TribeRedeemer.sol"
+   ],
+   "scope_line_count_wc_l": 471,
+   "judged_HM": [
+    "M-01 A malicious user can send tokens to the TribeRedeemer contract to make the redeem function work, and other users may lose assets as a result",
+    "M-02 TribeRedeemer will start redeeming incorrectly if someone transfer redeem tokens directly to it"
+   ],
+   "lost_write_check": "M-01 and M-02 both: donations to TribeRedeemer change balance-based redemption math. None is a lost write."
+  },
+  {
+   "id": "C06",
+   "contest": "2022-07-yield",
+   "report": "https://code4rena.com/reports/2022-07-yield",
+   "repo_url": "https://github.com/code-423n4/2022-07-yield",
+   "local_clone": "src/2022-07-yield",
+   "commit": "6ab092b8c10e4dabb470918ae15c6451c861655f",
+   "scope": "contracts/Witch.sol (single file in scope)",
+   "scope_files": [
+    "contracts/Witch.sol"
+   ],
+   "scope_line_count_wc_l": 601,
+   "judged_HM": [
+    "H-01 Someone can create non-liquidatable auction if the collateral asset fails on transferring to address(0)",
+    "H-02 Incorrect amount of Collateral moves for Auction"
+   ],
+   "lost_write_check": "H-01 zero auctioneer address makes auctions unliquidatable; H-02 auction sizing falls back to the whole vault. None is a lost write."
+  }
+ ],
+ "exclusion_check": {
+  "2022-07-golom": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2021-09-defiprotocol": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2023-01-astaria": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2025-05-blackhole": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2021-04-marginswap": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2022-11-stakehouse": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2022-12-gogopool": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2024-04-renzo": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2024-12-bakerfi": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2023-08-dopex": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2023-09-venus": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2021-11-overlay": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2023-01-drips": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2023-10-brahma": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2021-10-slingshot": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2023-05-juicebox": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2022-09-tribe": {
+   "hub_matches": [],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  },
+  "2022-07-yield": {
+   "hub_matches": [
+    "Kai Finance Yield Protocol"
+   ],
+   "exclusion_list_matches": [],
+   "holdout_matches": [],
+   "blind_exclusion_matches": []
+  }
+ },
+ "exclusion_check_notes": [
+  "2022-07-yield matched hub entry \"Kai Finance Yield Protocol\" on the words \"Yield Protocol\"; that is a different project (Kai Finance), not the Yield Protocol of the 2022-07 Witch contest, so it was kept.",
+  "The 2025-07 GTE CLOB contest appears in the exclusion lists and was not used; its H-01 (prevOrderId not persisted) surfaced in the search and was skipped."
+ ],
+ "global_checks": {
+  "all_clones_clean": "git status --porcelain empty for every clone at recording time",
+  "analysis_tools_run": "none (reading and grep only)"
+ }
+}
