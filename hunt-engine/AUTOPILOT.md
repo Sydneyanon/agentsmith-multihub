@@ -196,9 +196,16 @@ are kept as information and never adopt or fail the candidate.
 
 Before a past contest is confirmed the picker reads ONE thing from its judged results: how many High and Medium
 findings were judged (`apcommon.judged_hm_counts`: counts only; the text is dropped in that function). A contest with
-none is skipped (TSK, 10 Dec 2026, "Yes", after Sequence and Covenant both had 0 H/M). Nobody reads anything else
-from the results before the seal. The picker also skips contests whose code repository cannot be cloned and prefers
-ones outside the library (`hunt-library/scripts/contest_match.py`).
+none is skipped (TSK, 10 Dec 2026, "Yes", after Sequence and Covenant both had 0 H/M), and so is one whose counts
+could not be read. **One night in five reads no counts at all** (`pick_target.unfiltered_night`, decided from the date
+before anything is read; TSK, 10 Dec 2026, "Yes do both"), so a contest with nothing to find can come up and false
+alarms stay measurable. Nothing about the counts or the filter goes into the selection file: the hunt must not learn
+whether tonight's contest is known to have a bug. Nobody reads anything else from the results before the seal. The
+picker also skips contests whose code repository cannot be cloned and prefers ones outside the library
+(`hunt-library/scripts/contest_match.py`). Code4rena contests in judging ("Needs Judging", "Sponsor Review",
+"Pre-sort") are probed like finished ones: ended after the model cutoff with no public results, they are unseen
+candidates. If the selection's `c4_feed` says `LIVE FEED FAILED`, the Code4rena list came from an old saved copy:
+say so in the summary.
 
 PRACTICE (MODE.json `practice`): metadata only. Candidates are Code4rena and Sherlock contests; never private, never a
 mitigation review, never an unsupported language (Solidity, and Rust on CosmWasm / Soroban / Solana), never a name on
@@ -291,9 +298,10 @@ the prompts named in RULES-CURRENT.json, nothing older.
   past (practice) night the arms are graded and shown, but only an unseen graded run can decide (step 2).
 - **Information arm for queued candidates** (TSK, 9 Dec 2026, "Yes set them up"; starts on the night of 10 Dec):
   candidates waiting in `rule-proposals/QUEUE.json` cannot be tested until the single slot frees, and an unseen graded
-  run is rare. So on a PRACTICE night (past contest), after the registered candidate's arm, run EVERY queued candidate
-  whose files are on this branch as an extra arm, in `information_order` (TSK, 9 Dec 2026: "Don't worry about token
-  usage for now"; first written as one per night with a token cap). If the night would still be running at 18:00 UTC
+  run is rare. So on a PRACTICE night (past contest), after the registered candidate's arm, run the queued candidates
+  in `information_tonight` from `miss_breakdown.py steer` as extra arms: **at most two a night**, the ones with the
+  fewest finished arms first, ties in `information_order` (TSK, 10 Dec 2026, "Yes do both": running every queued
+  candidate never finished, so they rotate). Only candidates whose files are on this branch. If the night would still be running at 18:00 UTC
   the next day, stop after the arm in progress, and start the next practice night from the first one not reached.
   Add {id, run} to `information_done` for each arm that finished. Same blind and seal rules as the candidate arm; the run
   record carries them in `candidate_info`, a list of {candidate_id, lists, tokens}. It is information only: it never adopts, fails
@@ -381,6 +389,13 @@ rubric score, the gates and STOP vs report against the judged result) and **noth
 "never (practice)". Commit the packages with the grade.
 
 ## 6. Grade now if the results are public
+**Blindness check before the seal.** Run `python3 hunt-engine/tools/blind_check.py <run> --names <contest>,<slug>,<repo
+name>` before `seal_predictions.py` (audit 10 Dec 2026: until now the hunt stayed away from the answers only because
+it was told to). Exit 1 = something the run wrote points at the judged results, or a library row from this contest
+reached the reviewers: remove it if it came from a file the hunt did not need, otherwise explain each line in the run
+record's `blind_check` field; the summary says so. `practice_prep.sh` already stops if a library row from the contest
+reached `similar-patterns.json`.
+
 **Information arms first.** The information arms (step 4, `information_order`) must be run and sealed BEFORE the
 judged results are opened: an arm run after the answers are open is spoiled and does not count (10 Dec 2026, Sequence
 run: the arms were skipped for this reason). If time is short, run fewer arms, never after grading.

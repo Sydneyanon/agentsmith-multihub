@@ -35,6 +35,7 @@ REQUIRED = {
     "tokens": (int, type(None)), "minutes": (int, float, type(None)), "sources": list,
 }
 TARGET_KEYS = ("platform", "contest", "repo")
+DATE_RX = __import__("re").compile(r"^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$")
 DATE_KEYS = ("hunt_start", "sealed", "results_public", "graded", "grade_due", "unscoreable_after")
 
 
@@ -85,6 +86,8 @@ def problems(r):
         if k not in r["target"]: out.append(f"target.{k} missing")
     for k in DATE_KEYS:
         if k not in r["dates"]: out.append(f"dates.{k} missing (null if not applicable)")
+        elif r["dates"][k] is not None and not DATE_RX.match(str(r["dates"][k])):     # audit 10 Dec 2026: any text passed
+            out.append(f"dates.{k} is not a date: {r['dates'][k]!r} (YYYY-MM-DD or an ISO time)")
     if r["grade_state"] == "graded" and not r["dates"].get("graded"): out.append("graded without dates.graded")
     if r["grade_state"] == "sealed-grade-due" and not r["dates"].get("grade_due"): out.append("sealed-grade-due without dates.grade_due")
     if "scheme" not in r["lists"]: out.append("lists.scheme missing")

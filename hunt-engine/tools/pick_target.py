@@ -37,6 +37,19 @@ LEAGUE = {"eth": "solidity", "blast": "solidity", "hyperliquid": "solidity", "co
           "stellar": "soroban"}                       # starknet, polkadot, sui, other: not supported
 LANG_RANK = {"solidity": 0, "cosmwasm": 1, "soroban": 1, "solana": 1}
 RISK_RANK = {"low": 0, "medium": 1, "high": 2}
+# Code4rena statuses after a contest closes and before its report (feed seen 10 Dec 2026: "Needs Judging", "Sponsor
+# Review", "Pre-sort"). Such a contest has ended: it is probed like a finished one, and if it ended after the model
+# cutoff with no public results it is an unseen candidate (audit 10 Dec 2026: they were rejected as "not open").
+C4_JUDGING = re.compile(r"judg|review|sort|award|\bqa\b", re.I)
+UNFILTERED_SHARE = 5                                  # 1 night in 5 skips the zero-H/M filter (TSK, 10 Dec 2026)
+
+
+def unfiltered_night(today):
+    """TSK, 10 Dec 2026 ("Yes do both"): one past night in five is picked WITHOUT reading the judged counts, so a contest
+    with no High or Medium can still come up and false alarms stay measurable. Decided from the date alone, before any
+    count is read; nothing about it is written to the selection (the hunt must not learn whether tonight was filtered)."""
+    import hashlib
+    return int(hashlib.sha256(f"unfiltered|{today}".encode()).hexdigest(), 16) % UNFILTERED_SHARE == 0
 
 
 # ---------- sources (replaced by a fixture in tests) ----------
@@ -49,8 +62,10 @@ class Live:
             d = json.loads(body)
             out += [{k: a.get(k) for k in ("slug", "title", "status", "startTime", "endTime", "formattedAmount", "repo", "codeAccess", "auditType", "league")} for a in d["data"]["audits"]]
             page = d["pagination"].get("nextPage")
-        if not out:
+        self.feed_note = "live"
+        if not out:            # recorded in the selection (audit 10 Dec 2026: this fallback used to be silent)
             out = C.load_json(C.LIB / "auto/c4-feed.json", [])
+            self.feed_note = "LIVE FEED FAILED: used the saved copy hunt-library/auto/c4-feed.json (statuses may be stale)"
         return out
 
     def sherlock_list(self):
@@ -94,7 +109,7 @@ class Live:
 
 class Fixture(Live):
     def __init__(self, d): self.d = d
-    def c4_feed(self): return self.d.get("c4_feed", [])
+    def c4_feed(self): self.feed_note = "fixture"; return self.d.get("c4_feed", [])
     def sherlock_list(self): return self.d.get("sherlock_list", [])
     def c4_public(self, r): return self.d.get("c4_public", {}).get(r)
     def sherlock_public(self, cid): return self.d.get("sherlock_public", {}).get(str(cid), (None, {}))
@@ -273,8 +288,9 @@ def in_library(names, library):
     return any(CM.core(n) in library for n in names if n and CM.core(n))
 
 
-def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12, hack_notes=None, library=None):
+def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12, hack_notes=None, library=None, unfiltered=None):
     blocked = blocked_names()
+    if unfiltered is None: unfiltered = unfiltered_night(today)
     if library is None: library = library_contests()
     else:
         sys.path.insert(0, str(C.LIB / "scripts")); import contest_match as CM
@@ -289,7 +305,7 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
         b = blocked_by(r["contest"], r.get("repo") or r.get("slug") or "", blocked)
         if b: why.append(b)
         if type_key(r) in banned_types: why.append(f"type banned: {banned_types[type_key(r)]}")
-        finished = r["status"] in ("Completed", "FINISHED")
+        finished = r["status"] in ("Completed", "FINISHED") or (r["platform"] == "Code4rena" and bool(C4_JUDGING.search(r["status"] or "")))
         open_now = not finished and r["start"] and r["start"] <= today and r["end"] and r["end"] >= C.add_days(today, -SHADOW_WINDOW_DAYS)
         if not finished and not open_now: why.append(f"status {r['status']} and not open (start {r['start']}, end {r['end']})")
         r["kind"] = "past" if finished else "shadow"
@@ -322,6 +338,8 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
             c["lines"] = facts.get("update_nsloc") or facts.get("nsloc") or None
             if c["repo"] and NOT_SUPPORTED_REPO.search(c["repo"].lower()):
                 rejected.append({**c, "rejected": [f"language not supported (repo name {c['repo'].split('/')[-1]})"]}); continue
+            if c["repo"] and not c.get("in_library"):      # the title alone can miss ("Fluid DEX v2" vs 2026-01-fluid-finance-protocol)
+                c["in_library"] = in_library([c["repo"].rstrip("/").split("/")[-1]], library)
             langs = [str(l).lower() for l in (facts.get("languages") or [])]
             if langs and not any(l in ("solidity", "rust", "vyper") for l in langs):
                 rejected.append({**c, "rejected": [f"language {langs} not supported"]}); continue
@@ -329,12 +347,14 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
             rejected.append({**c, "rejected": ["code repository not publicly clonable"]}); continue
         if c["results_public"]:
             # TSK, 10 Dec 2026: read ONLY the judged High/Medium counts; a contest with none teaches nothing
-            # (Sequence and Covenant both paid $0). Counts only; never titles or text.
-            hm = src.hm_counts(c["platform"], c["id"] if c["platform"] == "Sherlock" else (c.get("results_url") or "").rsplit("/", 1)[-1] or c["contest"])
-            # only a yes/no leaves the picker: the counts themselves never reach the selection file or the hunt
-            c["has_judged_hm"] = None if hm is None else (hm["high"] + hm["medium"] > 0)
-            if hm is not None and hm["high"] + hm["medium"] == 0:
-                rejected.append({**c, "rejected": ["no judged High or Medium (counts only were read)"]}); continue
+            # (Sequence and Covenant both paid $0). Counts only; never titles or text. Not read at all on an
+            # unfiltered night (1 in 5). Nothing about the counts reaches the selection file or the hunt.
+            if not unfiltered:
+                hm = src.hm_counts(c["platform"], c["id"] if c["platform"] == "Sherlock" else (c.get("results_url") or "").rsplit("/", 1)[-1] or c["contest"])
+                if hm is None:      # audit 10 Dec 2026: "could not tell" used to pass the filter
+                    rejected.append({**c, "rejected": ["could not read the judged High/Medium counts"]}); continue
+                if hm["high"] + hm["medium"] == 0:
+                    rejected.append({**c, "rejected": ["no judged High or Medium (counts only were read)"]}); continue
             confirmed.append(c)
         elif c["results_public"] is False and after_cutoff(c) and today <= C.add_days(c["end"], DUE_DAYS[c["platform"]]):
             # ended after the cutoff, judging not public yet, still inside the platform's usual judging time: unseen
@@ -378,11 +398,12 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
         if hits:    # on the hub's bounty list: off limits in practice. Skipped and recorded, and the next candidate is tried
             skipped.append({"contest": c["contest"], "platform": c["platform"], "matched": c["bounty_check"]}); continue   # (TSK, 9 Dec 2026: no manual step)
         pick = c; break
-    return {"night": night, "pick": pick, "skipped_bounty_match": skipped, "stop": None if pick else "no eligible target", "shadow": shadow, "past": confirmed, "rejected": rejected, "probed": probed}
+    return {"night": night, "pick": pick, "skipped_bounty_match": skipped, "stop": None if pick else "no eligible target", "shadow": shadow, "past": confirmed, "rejected": rejected, "probed": probed,
+            "c4_feed": getattr(src, "feed_note", None)}
 
 
 def brief(c):
-    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "in_library", "results_public", "has_judged_hm", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
+    keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "in_library", "results_public", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
     return {k: c.get(k) for k in keys if c.get(k) is not None}
 
 
@@ -431,8 +452,9 @@ def main(argv):
         "rejected_sample": [{"contest": r.get("contest"), "platform": r["platform"], "why": r["rejected"]} for r in res["rejected"]
                             if r.get("end", "") >= "2025-06-01" or r.get("kind") == "shadow"][:60],
         "probed_for_results": res["probed"],
+        "c4_feed": res.get("c4_feed"),
     }
-    print(json.dumps({k: record[k] for k in ("date", "night", "why_this_night", "pick", "stop", "skipped_bounty_match", "sub_scope_required", "sub_scope_note", "reason", "checks", "candidates", "bounty_list")}, indent=1))
+    print(json.dumps({k: record[k] for k in ("date", "night", "why_this_night", "pick", "stop", "skipped_bounty_match", "sub_scope_required", "sub_scope_note", "reason", "checks", "candidates", "bounty_list", "c4_feed")}, indent=1))
     if "--dry" not in argv:
         out = argv[argv.index("--out") + 1] if "--out" in argv else C.AP / "selections" / f"{today}.json"
         C.write_json(out, record); print(f"written {out}")

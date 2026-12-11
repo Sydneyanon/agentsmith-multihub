@@ -20,7 +20,7 @@ Nothing here adopts or changes a rule: adoption stays with rule_candidate.py.
 Origin rule (12 Dec 2026; AUTOPILOT.md hard rule 12; tools/provenance.py): `add` refuses, in both modes, a live run's
 record, rows that say origin live or name a live run or a private folder, and rows whose text carries a term of a live
 run or repeats a private live lesson. The weakness ledger is built from public contests only."""
-import json, sys
+import collections, json, sys
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 import apcommon as C
 import provenance as PV
@@ -90,6 +90,9 @@ def targets_of(cid, proposal):
     return (proposal or {}).get("targets_stage") or TARGETS.get(cid) or []
 
 
+ARMS_PER_NIGHT = 2
+
+
 def steer(ledger, rules, queue):
     top = ledger.get("top_loss"); cands = []
     reg = (rules or {}).get("candidate")
@@ -105,6 +108,10 @@ def steer(ledger, rules, queue):
     waiting = set(s["register_order"])
     first = [c for c in dict.fromkeys((queue or {}).get("information_first") or []) if c in waiting]
     s["information_order"] = first + [c for c in s["register_order"] if c not in first]
+    # rotation (TSK, 10 Dec 2026, "Yes do both"): at most ARMS_PER_NIGHT information arms a night, the candidates with
+    # the fewest finished arms first, ties in information_order, so every queued candidate gets measured in turn
+    done = collections.Counter(d.get("id") for d in (queue or {}).get("information_done") or [])
+    s["information_tonight"] = sorted(s["information_order"], key=lambda c: (done[c], s["information_order"].index(c)))[:ARMS_PER_NIGHT]
     s["next"] = (None if not top else f"propose: no candidate aims at '{PLAIN[top]}'. Tonight's one rule proposal must target it (PROPOSAL.json targets_stage: [\"{top}\"])." if not aimed
                  else f"test first: {', '.join(c for c, _ in aimed)} (they aim at '{PLAIN[top]}')")
     return s
