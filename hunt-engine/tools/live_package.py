@@ -128,12 +128,41 @@ def select(run, lists_path=None, live=False):
     return cert + pr[:PRACTICE_PROBABLE_MAX], pr[PRACTICE_PROBABLE_MAX:]
 
 
+TEST_ID = re.compile(r"\b(?:test|prove|invariant|statefulFuzz)\w*")
+
+
 def test_names(claim):
-    return [n for n in (claim.get("proof_test"), claim.get("test")) if n and isinstance(n, str) and not n.endswith((".sol", ".rs"))]
+    """every test function the claim names, from proof_test / test / test_name; reviewers write lists ("a ; b"),
+    regexes ("a|b") and notes ("(control: c)"), so the names are pulled out of the text (11 Dec 2026, GTE: test_name
+    was not read and no replay line was found)"""
+    out = []
+    for n in (claim.get("proof_test"), claim.get("test"), claim.get("test_name")):
+        if not (n and isinstance(n, str)): continue
+        found = [m.group(0) for m in TEST_ID.finditer(n)]
+        out += found or ([n] if not n.endswith((".sol", ".rs")) else [])
+    return list(dict.fromkeys(x for x in out if len(x) > 4))
 
 
 def test_files(claim):
-    return [f for f in (claim.get("proof_file"), claim.get("test_file")) if f]
+    out = []
+    for f in (claim.get("proof_file"), claim.get("test_file")):
+        if f and isinstance(f, str): out += [x.strip() for x in re.split(r"\s*[;,]\s*", f) if x.strip()]
+    return list(dict.fromkeys(out))
+
+
+def replay_now(run, cid, names, timeout=900):
+    """no saved replay log names the test: run it once (forge, -vv) in the run's workspace and keep the output as
+    hunt/replay-package-<cid>.log, so PROOF.md carries real output. Returns the log path or None."""
+    import subprocess
+    run = Path(run)
+    root = next((d for d in (run / "workspace", run.parent.parent / "targets" / run.name, run.parent / "targets" / run.name) if (d / "foundry.toml").exists()), None)
+    if root is None or not names: return None
+    cmd = ["forge", "test", "--match-test", "|".join(re.escape(n) for n in names), "-vv"]
+    try: r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired): return None
+    log = run / "hunt" / f"replay-package-{cid}.log"; log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(f"$ {' '.join(cmd)}  (in {root})\n" + r.stdout + r.stderr)
+    return log
 
 
 NEXT_TEST = re.compile(r"^(test \S+ \.\.\.|\[(PASS|FAIL)[^\]]*\]|---- \S+ stdout ----|Ran \d+ test|test result:)")
@@ -212,9 +241,12 @@ def prepare(run, cid, slug=None, lists_path=None, platform=None, mode_code=None,
     C.write_json(out / "claim.json", claim)
     names = test_names(claim) or [cid]
     logs = []
-    for p in sorted((run / "hunt").glob("replay*.log")):
-        hits = replay_block(p.read_text(errors="replace").splitlines(), names)
-        if hits: logs.append((p.name, hits))
+    def scan():
+        for p in sorted((run / "hunt").rglob("replay*.log")):
+            hits = replay_block(p.read_text(errors="replace").splitlines(), names)
+            if hits: logs.append((p.name, hits))
+    scan()
+    if not logs and replay_now(run, cid, names): scan()
     cmd = claim.get("proof_cmd") or claim.get("proof_command") or claim.get("test") or "see claim.json"
     (out / "PROOF.md").write_text(f"# Proof for {cid}\n\nReplay: `{cmd}`\n\n" + "".join(
         f"From `{n}` (verbatim):\n\n" + "\n".join(f"    {l}" for l in hits[:60]) + "\n\n" for n, hits in logs) +

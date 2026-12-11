@@ -7,7 +7,7 @@ The message is a status line, NEVER a finding: stage, counts and file or step na
 named as vulnerable, no severity of a specific claim (reports hold unsubmitted bugs; this line is shown on a dashboard).
 It never stops a hunt: if the hub is unreachable, refuses, or the feed is not installed yet, it says so and exits 0.
 Needs HUB_URL (or COUNCIL_API_URL) and COUNCIL_TOKEN; the token is never printed."""
-import sys, os, re, json, urllib.request, urllib.error
+import sys, os, re, json, time, urllib.request, urllib.error
 
 STAGES = ("pick", "prepare", "hunt", "chain", "prove", "harm", "gate", "seal", "grade", "learn", "done", "stopped")
 COUNTS = ("claims", "proven", "certain", "probable", "leads", "tokens")
@@ -48,12 +48,19 @@ def main(argv):
         print("progress not sent: HUB_URL/COUNCIL_API_URL or COUNCIL_TOKEN is not set"); return 0
     req = urllib.request.Request(url.rstrip("/") + "/v1/council/participant/hunt-progress", data=json.dumps(body).encode(), method="POST",
                                  headers={"authorization": "Bearer " + tok, "content-type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=15) as r: r.read(); print(f"progress sent: {body['stage']} · {body['message']}")
-    except urllib.error.HTTPError as e:
-        print("progress not sent: the hub has no live hunt feed yet (404)" if e.code == 404 else f"progress not sent: HTTP {e.code} {e.read()[:160].decode(errors='replace')}")
-    except OSError as e:
-        print(f"progress not sent: hub unreachable ({type(e).__name__})")
+    # the hub's database sleeps when idle and takes up to ~25 s to wake (fly.hub.toml): wait long enough, and try once
+    # more after a timeout or a 5xx (11 Dec 2026, GTE: several progress lines timed out at 15 s)
+    for attempt in (1, 2):
+        try:
+            with urllib.request.urlopen(req, timeout=45) as r: r.read(); print(f"progress sent: {body['stage']} · {body['message']}")
+            return 0
+        except urllib.error.HTTPError as e:
+            if e.code >= 500 and attempt == 1: time.sleep(10); continue
+            print("progress not sent: the hub has no live hunt feed yet (404)" if e.code == 404 else f"progress not sent: HTTP {e.code} {e.read()[:160].decode(errors='replace')}")
+            return 0
+        except OSError as e:
+            if attempt == 1: time.sleep(10); continue
+            print(f"progress not sent: hub unreachable ({type(e).__name__})")
     return 0
 
 if __name__ == "__main__":

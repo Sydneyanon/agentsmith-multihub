@@ -380,7 +380,9 @@ breach ruling leaves it a lead, written in the ledger). Then the three lists CER
 `python3 hunt-engine/tools/search_plan.py seal-check <run>/coverage/search-plan.json` (exit 1 = an in-scope area is
 unowned or not done: the run may be sealed only if the daily summary STARTS with the NOT COVERED line it prints, and
 step 10 runs `summary-check`), and the seal with `tools/seal_predictions.py`: commit and push at once, with everything AUTOPILOT v3
-step 6 asked for (every reviewer's claims, seen lists, drops, leads, deps, tests, replay logs, gate verdicts,
+step 6 asked for (every reviewer's claims, seen lists, drops, leads, deps, tests, replay logs saved as
+`<run>/hunt/replay*.log` (forge -vv output; GTE had none, so `live_package.py` could not find the proof; it now replays
+once itself when none names the test), gate verdicts,
 strengthening files, the three lists, run.json, scope, README copy, prompts as sent; no build output or vendored code).
 A run whose claims and tests are not in the sealed commit does not count in any trend or study.
 

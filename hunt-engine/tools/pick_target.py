@@ -402,6 +402,17 @@ def choose(src, today, bounty_list, shadow_recent, banned_types, probe_limit=12,
             "c4_feed": getattr(src, "feed_note", None)}
 
 
+def free_selection_path(folder, today):
+    """<date>.json, or the first free <date>-b.json, -c.json ... : a second pick the same day never overwrites the
+    first (11 Dec 2026: the nightly pick overwrote the day's earlier selection twice)"""
+    from pathlib import Path
+    folder = Path(folder)
+    for suffix in [""] + [f"-{c}" for c in "bcdefghijklmnopqrstuvwxyz"]:
+        p = folder / f"{today}{suffix}.json"
+        if not p.exists(): return p
+    raise RuntimeError(f"more than 26 selections on {today}")
+
+
 def brief(c):
     keys = ("platform", "contest", "slug", "results_url", "kind", "unseen_why", "start", "end", "pool", "language", "lines", "memory_risk", "in_library", "results_public", "grade_due", "unscoreable_after", "publish_rate", "bounty_check", "repo")
     return {k: c.get(k) for k in keys if c.get(k) is not None}
@@ -456,7 +467,7 @@ def main(argv):
     }
     print(json.dumps({k: record[k] for k in ("date", "night", "why_this_night", "pick", "stop", "skipped_bounty_match", "sub_scope_required", "sub_scope_note", "reason", "checks", "candidates", "bounty_list", "c4_feed")}, indent=1))
     if "--dry" not in argv:
-        out = argv[argv.index("--out") + 1] if "--out" in argv else C.AP / "selections" / f"{today}.json"
+        out = argv[argv.index("--out") + 1] if "--out" in argv else free_selection_path(C.AP / "selections", today)
         C.write_json(out, record); print(f"written {out}")
     return 3 if res["stop"] == "bounty-list match" else 0 if pick else 5
 
