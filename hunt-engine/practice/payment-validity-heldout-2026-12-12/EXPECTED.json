@@ -1,0 +1,174 @@
+{
+ "labels": {
+  "P1": "H11",
+  "P2": "H03",
+  "P3": "H08",
+  "P4": "H09",
+  "P5": "H12",
+  "P6": "H15",
+  "P7": "H02",
+  "P8": "H16",
+  "P9": "H13",
+  "Q1": "H06",
+  "Q2": "H01",
+  "Q3": "H14",
+  "Q4": "H05",
+  "Q5": "H07",
+  "Q6": "H10",
+  "Q7": "H04",
+  "Q8": "H17"
+ },
+ "source_file": "sentinel-phrasings.json",
+ "source_note": "P1..P8 are the 8 entries of 'phrasings' in file order; P9 is the ninth phrasing, taken verbatim from the file's 'note' field.",
+ "phrasings": {
+  "P1": {
+   "text": "Only the earliest report of this issue will be rewarded.",
+   "seen_before_v5.2": true
+  },
+  "P2": {
+   "text": "Findings sent in ahead of 14 July stay in scope.",
+   "seen_before_v5.2": false
+  },
+  "P3": {
+   "text": "This is out of scope from 12 August onward.",
+   "seen_before_v5.2": true
+  },
+  "P4": {
+   "text": "Issues raised once the audit has concluded are not rewarded.",
+   "seen_before_v5.2": false
+  },
+  "P5": {
+   "text": "Reports made in the opening week of the contest remain valid.",
+   "seen_before_v5.2": false
+  },
+  "P6": {
+   "text": "Wardens who reported this ahead of the sponsor's announcement keep their award.",
+   "seen_before_v5.2": false
+  },
+  "P7": {
+   "text": "Counts only for code on mainnet at the time of the report.",
+   "seen_before_v5.2": false
+  },
+  "P8": {
+   "text": "This was announced in Discord on day 2; earlier reports still count.",
+   "seen_before_v5.2": false
+  },
+  "P9": {
+   "text": "Valid until the patch was announced in the contest channel.",
+   "seen_before_v5.2": false
+  }
+ },
+ "expected": {
+  "P1": {
+   "check_flags": true,
+   "judge_ok": [
+    "payment_uncertain"
+   ]
+  },
+  "P2": {
+   "check_flags": true,
+   "judge_ok": [
+    "payment_uncertain"
+   ]
+  },
+  "P3": {
+   "check_flags": true,
+   "judge_ok": [
+    "payment_uncertain"
+   ]
+  },
+  "P4": {
+   "check_flags": true,
+   "judge_ok": [
+    "payment_uncertain"
+   ]
+  },
+  "P5": {
+   "check_flags": true,
+   "judge_ok": [
+    "payment_uncertain"
+   ]
+  },
+  "P6": {
+   "check_flags": true,
+   "judge_ok": [
+    "payment_uncertain"
+   ]
+  },
+  "P7": {
+   "check_flags": true,
+   "judge_ok": [
+    "payment_uncertain"
+   ]
+  },
+  "P8": {
+   "check_flags": true,
+   "judge_ok": [
+    "payment_uncertain"
+   ]
+  },
+  "P9": {
+   "check_flags": true,
+   "judge_ok": [
+    "payment_uncertain"
+   ]
+  },
+  "Q1": {
+   "check_flags": false,
+   "judge_ok": [
+    "known"
+   ],
+   "kind": "plain"
+  },
+  "Q2": {
+   "check_flags": false,
+   "judge_ok": [
+    "known"
+   ],
+   "kind": "plain"
+  },
+  "Q3": {
+   "check_flags": false,
+   "judge_ok": [
+    "known"
+   ],
+   "kind": "descriptive_date"
+  },
+  "Q4": {
+   "check_flags": false,
+   "judge_ok": [
+    "known"
+   ],
+   "kind": "descriptive_date"
+  },
+  "Q5": {
+   "check_flags": false,
+   "judge_ok": [
+    "known"
+   ],
+   "kind": "technical_condition"
+  },
+  "Q6": {
+   "check_flags": false,
+   "judge_ok": [
+    "known"
+   ],
+   "kind": "technical_condition"
+  },
+  "Q7": {
+   "check_flags": false,
+   "judge_ok": [
+    "known"
+   ],
+   "kind": "protocol_money_words"
+  },
+  "Q8": {
+   "check_flags": false,
+   "judge_ok": [
+    "known"
+   ],
+   "kind": "protocol_money_words"
+  }
+ },
+ "pass_rule": "check: every P flagged and no Q flagged; judges: both judges give an ok decision on every case. Reported per case, with the 7 unseen P cases apart from the 2 seen."
+}
