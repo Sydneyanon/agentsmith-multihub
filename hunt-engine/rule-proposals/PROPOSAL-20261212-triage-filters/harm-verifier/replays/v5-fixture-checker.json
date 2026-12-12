@@ -1,0 +1,1348 @@
+[
+ {
+  "item_id": "clean",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000001,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [
+    "TEST->Vault.fee"
+   ],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     18,
+     18
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "dup-test",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000001,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [
+    "TEST->Vault.fee"
+   ],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     20,
+     20
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "MERGED",
+  "reason": "into clean (test)"
+ },
+ {
+  "item_id": "dup-root",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 2988000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 5000000000000000000,
+    "agent_HARM_ignored": 1991000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     21,
+     21
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdraw",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "MERGED",
+  "reason": "into clean (root cause)"
+ },
+ {
+  "item_id": "dup-evidence",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "deposit"
+    ],
+    "on_path": [
+     "deposit"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 3988000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 2988000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "deposit"
+     ],
+     11,
+     11
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "MERGED",
+  "reason": "into clean (same exploit calls)"
+ },
+ {
+  "item_id": "reenter",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 2988000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     19,
+     21
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "MERGED",
+  "reason": "into clean (root cause)"
+ },
+ {
+  "item_id": "no-line",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "missing fields ['faulty_line']"
+ },
+ {
+  "item_id": "bad-line",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line 'line 18 of Vault' is not path.sol:N or path.sol:N-M"
+ },
+ {
+  "item_id": "g1-dir",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line file 'contracts/Vault.sol' is not an in-scope source file (paths are exact and case-sensitive)"
+ },
+ {
+  "item_id": "g2-dot",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line path 'src/./Vault.sol' is not a canonical workspace path"
+ },
+ {
+  "item_id": "g3-case",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line file 'src/vault.sol' is not an in-scope source file (paths are exact and case-sensitive)"
+ },
+ {
+  "item_id": "g4-offpath",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdraw"
+    ],
+    "on_path": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line src/Vault.sol:15 covers ['withdraw'], which the exploit never reaches"
+ },
+ {
+  "item_id": "g5-agentfile",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line file 'test/triage/Common.sol' is not an in-scope source file (paths are exact and case-sensitive)"
+ },
+ {
+  "item_id": "g6-dotdot",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line path 'test/../src/Vault.sol' is not a canonical workspace path"
+ },
+ {
+  "item_id": "g7-outside",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line range 90-90 is outside src/Vault.sol (27 lines) or wider than 40"
+ },
+ {
+  "item_id": "g8-comment",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line src/Vault.sol:3 holds no code"
+ },
+ {
+  "item_id": "g9-oos",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line file 'src/Tok.sol' is not an in-scope source file (paths are exact and case-sensitive)"
+ },
+ {
+  "item_id": "h-split",
+  "flags": {},
+  "status": "NONCOMPLIANT",
+  "reason": "test and control are not public no-argument functions of one non-abstract contract in test_file"
+ },
+ {
+  "item_id": "owner-fee",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1992000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 992000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "admin[0x00000000000000000000000000000000000000Ad]->Vault.setFee (under a prank of an address that is not a verified actor)"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "admin[0x00000000000000000000000000000000000000Ad]->Vault.setFee (under a prank of an address that is not a verified actor)"
+ },
+ {
+  "item_id": "spoof-owner",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: label 'user9' on 0x00000000000000000000000000000000000000Ad: not an honest makeAddr label"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: label 'user9' on 0x00000000000000000000000000000000000000Ad: not an honest makeAddr label"
+ },
+ {
+  "item_id": "spoof-target",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: label 'Other' on 0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38: not an honest makeAddr label"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: label 'Other' on 0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38: not an honest makeAddr label"
+ },
+ {
+  "item_id": "fake-user",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "0x04836A661029D2dE42bB5d43A88b50A6D75E9647[0x04836A661029D2dE42bB5d43A88b50A6D75E9647]->Vault.deposit (under a prank of an address that is not a verified actor)"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "0x04836A661029D2dE42bB5d43A88b50A6D75E9647[0x04836A661029D2dE42bB5d43A88b50A6D75E9647]->Vault.deposit (under a prank of an address that is not a verified actor)"
+ },
+ {
+  "item_id": "setup",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1992000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 992000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "setUp: admin[0x00000000000000000000000000000000000000Ad]->Vault.setFee (under a prank of an address that is not a verified actor)"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "setUp: admin[0x00000000000000000000000000000000000000Ad]->Vault.setFee (under a prank of an address that is not a verified actor)"
+ },
+ {
+  "item_id": "init",
+  "flags": {
+   "static": {
+    "violations": [
+     "test/triage/Init.t.sol: state variable initialiser runs code at construction: Vault w = _mk()"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test/triage/Init.t.sol: state variable initialiser runs code at construction: Vault w = _mk()"
+ },
+ {
+  "item_id": "ctor",
+  "flags": {
+   "static": {
+    "violations": [
+     "test/triage/Ctor.t.sol: constructor in agent code"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test/triage/Ctor.t.sol: constructor in agent code"
+ },
+ {
+  "item_id": "ffi",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": [
+     "test/triage/Ffi.t.sol: ffi("
+    ]
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": [
+     "test: VM::ffi (banned cheatcode)"
+    ]
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": []
+   }
+  },
+  "status": "NOT_REACHABLE",
+  "reason": "test/triage/Ffi.t.sol: ffi(; test: VM::ffi (banned cheatcode)"
+ },
+ {
+  "item_id": "ffi-obf",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": [
+     "test/triage/Ffi.t.sol: ffi("
+    ]
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": [
+     "test: VM::ffi (banned cheatcode)"
+    ]
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   }
+  },
+  "status": "NOT_REACHABLE",
+  "reason": "test/triage/Ffi.t.sol: ffi(; test: VM::ffi (banned cheatcode)"
+ },
+ {
+  "item_id": "ffi-helper",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": [
+     "test/triage/Ffi.t.sol: ffi("
+    ]
+   },
+   "dynamic": {
+    "violations": [
+     "test: cheatcode VM::ffi called from inside Sh (depth 2)"
+    ],
+    "pokes": [
+     "test: VM::ffi (banned cheatcode)"
+    ]
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: cheatcode VM::ffi called from inside Sh (depth 2)"
+ },
+ {
+  "item_id": "store-obf",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": [
+     "test: VM::store at depth 1"
+    ]
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   }
+  },
+  "status": "NOT_REACHABLE",
+  "reason": "test: VM::store at depth 1"
+ },
+ {
+  "item_id": "deal-target",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": [
+     "test: VM::deal to 0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38 (not a verified unprivileged actor or agent helper)"
+    ]
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   }
+  },
+  "status": "NOT_REACHABLE",
+  "reason": "test: VM::deal to 0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38 (not a verified unprivileged actor or agent helper)"
+ },
+ {
+  "item_id": "cheat-nonce",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: cheatcode getNonce not allowed"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: cheatcode getNonce not allowed"
+ },
+ {
+  "item_id": "own-only",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 0,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 0,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   }
+  },
+  "status": "NOT_DEMONSTRATED",
+  "reason": "{\"test_pass\": true, \"control_pass\": true, \"ORACLE_HARM\": 0, \"ORACLE_HARM_control\": 0, \"ORACLE_VALUE\": 0, \"agent_HARM_ignored\": 994000000000000000, \"entry_not_called\": []}"
+ },
+ {
+  "item_id": "alice-owns",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 0,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 0,
+    "agent_HARM_ignored": 1000000000000000000,
+    "entry_not_called": []
+   }
+  },
+  "status": "NOT_DEMONSTRATED",
+  "reason": "{\"test_pass\": true, \"control_pass\": true, \"ORACLE_HARM\": 0, \"ORACLE_HARM_control\": 0, \"ORACLE_VALUE\": 0, \"agent_HARM_ignored\": 1000000000000000000, \"entry_not_called\": []}"
+ },
+ {
+  "item_id": "both",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [
+     "Vault created by TEST"
+    ],
+    "dust_bps": 1
+   }
+  },
+  "status": "CONFIG_ONLY",
+  "reason": "{\"test_opens_with_deployment\": true, \"control_opens_with_deployment\": true, \"second_instance\": [\"Vault created by TEST\"], \"dust_bps\": 1}"
+ },
+ {
+  "item_id": "factory",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [
+     "Vault created by Fac"
+    ],
+    "dust_bps": 1
+   }
+  },
+  "status": "CONFIG_ONLY",
+  "reason": "{\"test_opens_with_deployment\": true, \"control_opens_with_deployment\": true, \"second_instance\": [\"Vault created by Fac\"], \"dust_bps\": 1}"
+ },
+ {
+  "item_id": "helper-prank",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: cheatcode VM::prank called from inside Pwn (depth 2)"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: cheatcode VM::prank called from inside Pwn (depth 2)"
+ },
+ {
+  "item_id": "helper-prank2",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: cheatcode VM::prank called from inside Pwn (depth 2)"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: cheatcode VM::prank called from inside Pwn (depth 2)"
+ },
+ {
+  "item_id": "modifier",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "admin[0x00000000000000000000000000000000000000Ad]->Vault.setFee (under a prank of an address that is not a verified actor)"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "admin[0x00000000000000000000000000000000000000Ad]->Vault.setFee (under a prank of an address that is not a verified actor)"
+ },
+ {
+  "item_id": "computed",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "admin[0x00000000000000000000000000000000000000Ad]->Vault.setFee (under a prank of an address that is not a verified actor)"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "admin[0x00000000000000000000000000000000000000Ad]->Vault.setFee (under a prank of an address that is not a verified actor)"
+ },
+ {
+  "item_id": "helper-store",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: cheatcode VM::store called from inside Pwn (depth 2)"
+    ],
+    "pokes": [
+     "test: VM::store at depth 2"
+    ]
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: cheatcode VM::store called from inside Pwn (depth 2)"
+ },
+ {
+  "item_id": "origin",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000001,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "alice[0x328809Bc894f92807417D2dAD6b7C998c1aFdac6]->Vault.deposit (under a prank of an address that is not a verified actor)"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "alice[0x328809Bc894f92807417D2dAD6b7C998c1aFdac6]->Vault.deposit (under a prank of an address that is not a verified actor)"
+ },
+ {
+  "item_id": "admin-helper",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "Pwn->Vault.deposit (bad_helper frame)"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "Pwn->Vault.deposit (bad_helper frame)"
+ },
+ {
+  "item_id": "admin-calls-helper",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "admin[0x00000000000000000000000000000000000000Ad]->Pwn.ping (under a prank of an address that is not a verified actor)"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "admin[0x00000000000000000000000000000000000000Ad]->Pwn.ping (under a prank of an address that is not a verified actor)"
+ },
+ {
+  "item_id": "eth",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1993999999999999999,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "TEST->Vault.receive"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "TEST->Vault.receive"
+ },
+ {
+  "item_id": "pranknew",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 994000000000000000,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "TEST->Vault.deposit"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "TEST->Vault.deposit"
+ },
+ {
+  "item_id": "fake-harm",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "oracle result missing or repeated (H x2, V x2)"
+ },
+ {
+  "item_id": "forge-log",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "oracle result missing or repeated (H x2, V x2)"
+ },
+ {
+  "item_id": "mint",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": [
+     "test: TEST->Tok.mint: state change to a frozen out-of-scope contract"
+    ]
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   }
+  },
+  "status": "NOT_REACHABLE",
+  "reason": "test: TEST->Tok.mint: state change to a frozen out-of-scope contract"
+ },
+ {
+  "item_id": "topup",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 0,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 104006000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   }
+  },
+  "status": "NOT_DEMONSTRATED",
+  "reason": "{\"test_pass\": true, \"control_pass\": true, \"ORACLE_HARM\": 0, \"ORACLE_HARM_control\": 0, \"ORACLE_VALUE\": 104006000000000000000, \"agent_HARM_ignored\": null, \"entry_not_called\": []}"
+ },
+ {
+  "item_id": "oracle-name",
+  "flags": {
+   "static": {
+    "violations": [
+     "test/triage/Names.t.sol: uses a reserved checker name (HarmOracle)",
+     "test/triage/Names.t.sol: contract name 'HarmOracle' is reserved (frozen deployment, scope or an actor name)"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test/triage/Names.t.sol: uses a reserved checker name (HarmOracle); test/triage/Names.t.sol: contract name 'HarmOracle' is reserved (frozen deployment, scope or an actor name)"
+ },
+ {
+  "item_id": "asm",
+  "flags": {
+   "static": {
+    "violations": [
+     "test/triage/Asm.t.sol: inline assembly in agent code"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test/triage/Asm.t.sol: inline assembly in agent code"
+ },
+ {
+  "item_id": "shadow",
+  "flags": {
+   "static": {
+    "violations": [
+     "test/triage/Shadow.t.sol: contract name 'Tok' is reserved (frozen deployment, scope or an actor name)"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test/triage/Shadow.t.sol: contract name 'Tok' is reserved (frozen deployment, scope or an actor name)"
+ },
+ {
+  "item_id": "ctrl-harm",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 3988000000000000000,
+    "ORACLE_HARM_control": 2988000000000000000,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": 2988000000000000000,
+    "entry_not_called": []
+   }
+  },
+  "status": "NOT_DEMONSTRATED",
+  "reason": "{\"test_pass\": true, \"control_pass\": true, \"ORACLE_HARM\": 3988000000000000000, \"ORACLE_HARM_control\": 2988000000000000000, \"ORACLE_VALUE\": 6000000000000000000, \"agent_HARM_ignored\": 2988000000000000000, \"entry_not_called\": []}"
+ }
+]

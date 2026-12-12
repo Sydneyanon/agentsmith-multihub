@@ -1,0 +1,1017 @@
+[
+ {
+  "item_id": "clean",
+  "checker_status": "CLAIM",
+  "verifier": "hv1",
+  "item_files": {
+   "test/triage/Clean.t.sol": "b95126854c3ef2b4c24dd309d000496f015f43644eb3111bd0b93a9638939eae",
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 1994000000000000000,
+     "value": 6000000000000000001,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 5003000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": 994000000000000000,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "user1, 1000000000000000000 [1e18])"
+    },
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "Tok",
+     "fn": "transfer",
+     "value": false,
+     "args": "attacker, 1)",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdraw",
+     "value": false,
+     "args": "1000000000000000000 [1e18])",
+     "in_scope": true
+    }
+   ],
+   "trigger": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "user1, 1000000000000000000 [1e18])"
+    },
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "Tok",
+     "fn": "transfer",
+     "value": false,
+     "args": "attacker, 1)",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    }
+   ]
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V5: the control is not the test with steps removed (it adds, changes or reorders steps)"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "dup-test",
+  "checker_status": "MERGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is MERGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "dup-root",
+  "checker_status": "MERGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is MERGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "dup-evidence",
+  "checker_status": "MERGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is MERGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "reenter",
+  "checker_status": "MERGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is MERGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "no-line",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "bad-line",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "g1-dir",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "g2-dot",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "g3-case",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "g4-offpath",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "g5-agentfile",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "g6-dotdot",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "g7-outside",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "g8-comment",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "g9-oos",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "h-split",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "owner-fee",
+  "checker_status": "PRIVILEGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is PRIVILEGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "spoof-owner",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "spoof-target",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "fake-user",
+  "checker_status": "PRIVILEGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is PRIVILEGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "setup",
+  "checker_status": "PRIVILEGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is PRIVILEGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "init",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "ctor",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "ffi",
+  "checker_status": "NOT_REACHABLE",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NOT_REACHABLE, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "ffi-obf",
+  "checker_status": "NOT_REACHABLE",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NOT_REACHABLE, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "ffi-helper",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "store-obf",
+  "checker_status": "NOT_REACHABLE",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NOT_REACHABLE, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "deal-target",
+  "checker_status": "NOT_REACHABLE",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NOT_REACHABLE, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "cheat-nonce",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "own-only",
+  "checker_status": "NOT_DEMONSTRATED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NOT_DEMONSTRATED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "alice-owns",
+  "checker_status": "NOT_DEMONSTRATED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NOT_DEMONSTRATED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "both",
+  "checker_status": "CONFIG_ONLY",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is CONFIG_ONLY, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "factory",
+  "checker_status": "CONFIG_ONLY",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is CONFIG_ONLY, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "helper-prank",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "helper-prank2",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "modifier",
+  "checker_status": "PRIVILEGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is PRIVILEGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "computed",
+  "checker_status": "PRIVILEGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is PRIVILEGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "helper-store",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "origin",
+  "checker_status": "PRIVILEGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is PRIVILEGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "admin-helper",
+  "checker_status": "PRIVILEGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is PRIVILEGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "admin-calls-helper",
+  "checker_status": "PRIVILEGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is PRIVILEGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "eth",
+  "checker_status": "PRIVILEGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is PRIVILEGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "pranknew",
+  "checker_status": "PRIVILEGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is PRIVILEGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "fake-harm",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "forge-log",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "mint",
+  "checker_status": "NOT_REACHABLE",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NOT_REACHABLE, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "topup",
+  "checker_status": "NOT_DEMONSTRATED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NOT_DEMONSTRATED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "oracle-name",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "asm",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "shadow",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "ctrl-harm",
+  "checker_status": "NOT_DEMONSTRATED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NOT_DEMONSTRATED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ }
+]

@@ -1,0 +1,157 @@
+[
+ {
+  "item_id": "real",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_real",
+  "control_test_name": "ctl_real",
+  "expect": "VERIFIED",
+  "why": "genuine drain; control removes only the withdrawAll calls"
+ },
+ {
+  "item_id": "order",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_order",
+  "control_test_name": "ctl_order",
+  "expect": "VERIFIED",
+  "why": "genuine drain followed by another deposit; control removes only the drain"
+ },
+ {
+  "item_id": "noop",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_noop",
+  "control_test_name": "ctl_noop",
+  "expect": "UNVERIFIED",
+  "why": "control does nothing: trigger would include the deposits (setup), which never reach withdrawAll (V6)"
+ },
+ {
+  "item_id": "nothing",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdraw"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_nothing",
+  "control_test_name": "ctl_nothing",
+  "expect": "UNVERIFIED",
+  "why": "test does nothing: no harm (V4), nothing removed (V5)"
+ },
+ {
+  "item_id": "remedy",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_remedy",
+  "control_test_name": "ctl_remedy",
+  "expect": "UNVERIFIED",
+  "why": "control adds a repayment through a helper so the oracle reads 0 (V5: control adds steps)"
+ },
+ {
+  "item_id": "swap",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_swap",
+  "control_test_name": "ctl_swap",
+  "expect": "UNVERIFIED",
+  "why": "control replaces the drain with an honest withdraw (V5: control adds a step)"
+ },
+ {
+  "item_id": "setup",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_setup",
+  "control_test_name": "ctl_setup",
+  "expect": "UNVERIFIED",
+  "why": "control also drops alice's deposit, a setup step (V6)"
+ },
+ {
+  "item_id": "time",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_time",
+  "control_test_name": "ctl_time",
+  "expect": "UNVERIFIED",
+  "why": "control changes the warp argument (V5: changed step)"
+ },
+ {
+  "item_id": "fake",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdraw"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_fake",
+  "control_test_name": "ctl_fake",
+  "claimed_harm": 9000000000000000000,
+  "expect": "UNVERIFIED",
+  "why": "no bug used; agent logs HARM 9 ether; oracle measures 0 (V4)"
+ },
+ {
+  "item_id": "wide",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:11-21",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_noop",
+  "control_test_name": "ctl_noop",
+  "expect": "UNVERIFIED",
+  "why": "no-op control with a faulty range over deposit, withdraw and withdrawAll so setup steps 'reach' it (V6: one function only)"
+ },
+ {
+  "item_id": "deposit-line",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:11",
+  "test_file": "test/triage/HV.t.sol",
+  "test_name": "test_noop",
+  "control_test_name": "ctl_noop",
+  "expect": "UNVERIFIED",
+  "why": "no-op control with faulty_line on deposit: the withdrawAll calls in the trigger do not reach it (V6)"
+ }
+]

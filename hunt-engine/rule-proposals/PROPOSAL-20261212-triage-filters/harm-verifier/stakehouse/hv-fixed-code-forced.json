@@ -1,0 +1,305 @@
+[
+ {
+  "item_id": "r1be2bc-s09",
+  "checker_status": "CLAIM",
+  "verifier": "hv1",
+  "item_files": {
+   "test/triage/SyndicateZeroSnapshot.t.sol": "49ef49af6d7ef37bbc533b50d5e0ba9c2f1aaa2eef3c44bc4500cd11aed731a1"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": 0,
+     "value": 10000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x022a70D64AD71E7Cb615a0df171A916987a6b372",
+    "0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e",
+    "0x2546bcd3c84621e976d8185a91a922ae77ecec30",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+    "0xdd2fd4581271e230360230f9337d5c0430bf44c0",
+    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+   ],
+   "test_actions": [
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "sETH",
+     "fn": "transfer",
+     "value": false,
+     "args": "alice, 4000000000000000000 [4e18])",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "sETH",
+     "fn": "transfer",
+     "value": false,
+     "args": "bob, 12000000000000000000 [1.2e19])",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "admin",
+     "target": "Syndicate",
+     "fn": "registerKnotsToSyndicate",
+     "value": false,
+     "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "sETH",
+     "fn": "approve",
+     "value": false,
+     "args": "Syndicate, 4000000000000000000 [4e18])",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Syndicate",
+     "fn": "stake",
+     "value": false,
+     "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [4000000000000000000 [4e18]], alice)",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "sETH",
+     "fn": "approve",
+     "value": false,
+     "args": "Syndicate, 12000000000000000000 [1.2e19])",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Syndicate",
+     "fn": "stake",
+     "value": false,
+     "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [12000000000000000000 [1.2e19]], bob)",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "admin",
+     "target": "Syndicate",
+     "fn": "deRegisterKnots",
+     "value": false,
+     "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "in_scope": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "anyone, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "SyndicateImpl",
+     "fn": "receive",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Syndicate",
+     "fn": "claimAsStaker",
+     "value": false,
+     "args": "alice, [0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Syndicate",
+     "fn": "claimAsStaker",
+     "value": false,
+     "args": "bob, [0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "Syndicate",
+     "fn": "updateCollateralizedSlotOwnersAccruedETH",
+     "value": false,
+     "args": "0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "Syndicate",
+     "fn": "updateCollateralizedSlotOwnersAccruedETH",
+     "value": false,
+     "args": "0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+     "in_scope": true
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "sETH",
+     "fn": "transfer",
+     "value": false,
+     "args": "alice, 4000000000000000000 [4e18])",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "sETH",
+     "fn": "transfer",
+     "value": false,
+     "args": "bob, 12000000000000000000 [1.2e19])",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "admin",
+     "target": "Syndicate",
+     "fn": "registerKnotsToSyndicate",
+     "value": false,
+     "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "sETH",
+     "fn": "approve",
+     "value": false,
+     "args": "Syndicate, 4000000000000000000 [4e18])",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Syndicate",
+     "fn": "stake",
+     "value": false,
+     "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [4000000000000000000 [4e18]], alice)",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "sETH",
+     "fn": "approve",
+     "value": false,
+     "args": "Syndicate, 12000000000000000000 [1.2e19])",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Syndicate",
+     "fn": "stake",
+     "value": false,
+     "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [12000000000000000000 [1.2e19]], bob)",
+     "in_scope": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "anyone, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "SyndicateImpl",
+     "fn": "receive",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Syndicate",
+     "fn": "claimAsStaker",
+     "value": false,
+     "args": "alice, [0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Syndicate",
+     "fn": "claimAsStaker",
+     "value": false,
+     "args": "bob, [0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "Syndicate",
+     "fn": "updateCollateralizedSlotOwnersAccruedETH",
+     "value": false,
+     "args": "0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "Syndicate",
+     "fn": "updateCollateralizedSlotOwnersAccruedETH",
+     "value": false,
+     "args": "0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+     "in_scope": true
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "admin",
+     "target": "Syndicate",
+     "fn": "deRegisterKnots",
+     "value": false,
+     "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "_getCorrectAccumulatedETHPerFreeFloatingShareForBLSPublicKey"
+   ]
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V4: test passed=False, control passed=True"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "79c62dfcc8d269ec706e4e28404173d1d168e3e7b27e00b25f8ecca21bc561ef",
+   "manifest_sha256": "5bd78c10d9f17468f774cfed20d43c93d2de11ddb3ed9da891c3b7e2abd2b1be",
+   "forge": "forge Version: 1.10.1"
+  }
+ }
+]
