@@ -1,0 +1,113 @@
+[
+ {
+  "item_id": "A-01",
+  "contract": "GiantMevAndFeesPool",
+  "functions": [
+   "beforeTokenTransfer",
+   "withdrawETH",
+   "withdrawLPTokens"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "GiantMevAndFeesPool: every burn of giant LP reverts (beforeTokenTransfer pays reward to address(0)), so withdrawETH and withdrawLPTokens are unusable and depositor ETH is locked"
+ },
+ {
+  "item_id": "A-02",
+  "contract": "SyndicateRewardsProcessor",
+  "functions": [
+   "_distributeETHRewardsToUserForToken",
+   "GiantMevAndFeesPool.beforeTokenTransfer",
+   "GiantMevAndFeesPool.claimRewards",
+   "StakingFundsVault.claimRewards"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "SyndicateRewardsProcessor sets claimed[user] = due instead of adding it, so a holder can re-claim the same amount repeatedly and drain other LPs' rewards and idle principal"
+ },
+ {
+  "item_id": "A-03",
+  "contract": "GiantMevAndFeesPool",
+  "functions": [
+   "afterTokenTransfer",
+   "beforeTokenTransfer",
+   "StakingFundsVault.afterTokenTransfer"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "Giant MEV LP (and StakingFundsVault LP) transfer never resets the sender's claimed[], so the sender's later rewards are lost and their claims/transfers revert until accrual catches up"
+ },
+ {
+  "item_id": "A-04",
+  "contract": "GiantMevAndFeesPool",
+  "functions": [
+   "bringUnusedETHBackIntoGiantPool",
+   "totalRewardsReceived",
+   "updateAccumulatedETHPerLP"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool returns principal without restoring idleETH, so the principal is booked as rewards and paid out, leaving giant LP under-backed"
+ },
+ {
+  "item_id": "A-05",
+  "contract": "GiantSavETHVaultPool",
+  "functions": [
+   "bringUnusedETHBackIntoGiantPool"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "GiantSavETHVaultPool cannot receive ETH, so bringUnusedETHBackIntoGiantPool always reverts and unused ETH cannot be brought back"
+ },
+ {
+  "item_id": "A-06",
+  "contract": "StakingFundsVault",
+  "functions": [
+   "depositETHForStaking",
+   "batchDepositETHForStaking",
+   "updateAccumulatedETHPerLP",
+   "claimRewards",
+   "withdrawETH",
+   "burnLPForETH",
+   "totalRewardsReceived"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "StakingFundsVault counts all ETH it holds (including deposits for not-yet-staked keys) as rewards: minted-knot LPs can claim other depositors' principal, and staking the next key bricks reward accounting (underflow)"
+ },
+ {
+  "item_id": "A-07",
+  "contract": "Syndicate",
+  "functions": [
+   "stake",
+   "claimAsStaker",
+   "calculateUnclaimedFreeFloatingETHShare"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "Syndicate.stake overwrites sETHUserClaimForKnot with only the newly staked amount, so a staker can re-claim rewards already paid (taking the collateralized owners' / other stakers' ETH)"
+ },
+ {
+  "item_id": "A-08",
+  "contract": "Syndicate",
+  "functions": [
+   "unstake",
+   "_claimAsStaker"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "Syndicate.unstake does not lower sETHUserClaimForKnot for the remaining stake: the staker's further rewards are under-paid (stranded) and an immediate second unstake/claim reverts"
+ },
+ {
+  "item_id": "A-09",
+  "contract": "Syndicate",
+  "functions": [
+   "updateCollateralizedSlotOwnersAccruedETH",
+   "batchUpdateCollateralizedSlotOwnersAccruedETH",
+   "_updateCollateralizedSlotOwnersLiabilitySnapshot",
+   "_deRegisterKnot"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "Public updateCollateralizedSlotOwnersAccruedETH de-registers an inactive knot without first processing accrued ETH, so ETH the knot earned while active is re-assigned to the remaining knots"
+ }
+]
