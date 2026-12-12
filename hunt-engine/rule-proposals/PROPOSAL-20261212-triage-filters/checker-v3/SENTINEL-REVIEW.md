@@ -21,5 +21,5 @@ Also noted: overshoot past the cap is not bounded by the margin in one turn; `--
 **Process gap Sentinel found (mine):** the checker ran with a copy of `case.json` whose only change was `workspace`
 pointing to the new folder p06r2; the pre-registration said "case unchanged" without stating that path edit.
 
-The attempt-2 test uses none of the bypasses (no ffi, label, setUp, constructor, deal or stdstore), so the PASS stands.
+The attempt-2 test uses none of the bypasses (no ffi, label, setUp, constructor or stdstore; its one `vm.deal` only gives the unprivileged sender `anyone` the reward ETH it sends), so the PASS stands.
 Sentinel's suggested stronger control (de-register after a first reward, expect HARM 0) is not yet run.
