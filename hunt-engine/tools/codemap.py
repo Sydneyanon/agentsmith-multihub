@@ -45,6 +45,7 @@ from slither.slithir.operations import HighLevelCall, LowLevelCall, Transfer, Se
 from slither.slithir.variables import ReferenceVariable  # noqa: E402
 from slither.core.variables.local_variable import LocalVariable  # noqa: E402
 from slither.core.solidity_types import UserDefinedType  # noqa: E402
+from slither.core.declarations import Function as SlitherFunction  # noqa: E402
 
 
 def rel(path, root):
@@ -117,6 +118,63 @@ def storage_keys(f, internal, ext):
             for v in getattr(ir, "read", []) or []:
                 if isinstance(v, Constant) and str(v.type) == "string" and 1 < len(str(v.value)) <= 80:
                     out.add(str(v.value))
+    return sorted(out)
+
+
+def storage_param_writes(f, keep):
+    """State variables a function changes by passing them to a callee's `storage` parameter that the callee
+    modifies (e.g. removeElement(uint256[] storage a, ...) called with a state array)."""
+    out, fields = set(), set()
+    decl = {n.variable_declaration: n for n in f.nodes if n.variable_declaration is not None}
+    member_of = {}  # REF lvalue -> "Struct.field" for Member IRs, to name the field passed
+    for n in f.nodes:
+        for ir in n.irs:
+            if isinstance(ir, Member) and ir.lvalue is not None:
+                t = getattr(getattr(ir.variable_left, "type", None), "type", None)
+                member_of[ir.lvalue] = f"{getattr(t, 'name', '?')}.{ir.variable_right}"
+    for n in f.nodes:
+        for ir in n.irs:
+            if not isinstance(ir, InternalCall) or not hasattr(ir.function, "parameters"):
+                continue
+            g = ir.function
+            touched = {v for m in g.nodes for v in m.local_variables_written}
+            for prm, arg in zip(g.parameters, ir.arguments):
+                if getattr(prm, "location", None) != "storage" or prm not in touched:
+                    continue
+                if arg in member_of:
+                    fields.add(member_of[arg])
+                base, seen = arg, 0
+                while seen < 20:
+                    seen += 1
+                    if isinstance(base, ReferenceVariable):
+                        base = base.points_to
+                    elif isinstance(base, LocalVariable) and getattr(base, "location", None) == "storage" and base in decl:
+                        out |= keep(decl[base].state_variables_read)  # local storage pointer: follow to its state
+                        break
+                    else:
+                        break
+                if hasattr(base, "contract") and not isinstance(base, LocalVariable):
+                    out |= keep([base])
+    return out, fields
+
+
+def memcopy_edits(f, keep):
+    """Local `memory` structs/arrays loaded from storage and then modified: the edit is lost unless written back.
+    Returned as 'local<-StateVar' for the map to flag; a reviewer must check whether it is written back."""
+    out, cands = set(), {}
+    if getattr(f, "view", False) or getattr(f, "pure", False):
+        return []  # a view/pure function cannot lose a state write
+    for n in f.nodes:
+        v = n.variable_declaration
+        if v is not None and getattr(v, "location", None) == "memory" and n.state_variables_read:
+            src = keep(n.state_variables_read)
+            if src and ("[]" in str(v.type) or isinstance(v.type, UserDefinedType)):
+                cands[v] = (n, src)
+    for v, (decl, src) in cands.items():
+        for n in f.nodes:
+            if n is not decl and v in n.local_variables_written and any(
+                    isinstance(ir.lvalue, ReferenceVariable) for ir in n.irs if getattr(ir, "lvalue", None) is not None):
+                out |= {f"{v.name}<-{x}" for x in src}
     return sorted(out)
 
 
@@ -238,6 +296,8 @@ def main():
             for x in f.internal_calls:
                 # Slither >= 0.11 yields InternalCall IR operations (callee in .function); older versions the callee
                 x = getattr(x, "function", None) or x
+                if not isinstance(x, SlitherFunction):
+                    continue  # Solidity/Yul builtins (mload, keccak256, ...) are not calls into code
                 nm = getattr(x, "name", None)
                 if not nm or str(nm).startswith(("require", "assert", "revert", "keccak", "abi.", "slitherConstructor")):
                     continue
@@ -245,7 +305,7 @@ def main():
                 internal.add(f"{cd.name}.{nm}" if cd is not None else
                              (f"{fs_name(x)}.{nm}" if fs_name(x) else str(nm)))
             internal = sorted(internal)
-            ext, low, ev, eth = set(), set(), set(), False
+            ext, low, ev, eth, selfc = set(), set(), set(), False, set()
             for n in f.nodes:
                 for ir in n.irs:
                     if isinstance(ir, LowLevelCall):
@@ -253,6 +313,8 @@ def main():
                         if ir.call_value is not None:
                             eth = True
                     elif isinstance(ir, HighLevelCall):
+                        if str(getattr(ir, "destination", "")) == "this":
+                            selfc.add(f"{c.name}.{getattr(ir.function, 'name', None) or ir.function_name}")
                         ext.add(ext_target(ir))
                         if getattr(ir, "call_value", None) is not None:
                             eth = True
@@ -261,7 +323,11 @@ def main():
                     elif isinstance(ir, EventCall):
                         ev.add(ir.name)
             keys = storage_keys(f, internal, ext)
+            pw, pwf = storage_param_writes(f, keep)
+            direct_w |= pw; all_w |= pw
+            mc = memcopy_edits(f, keep)
             fr, fw = field_access(f)
+            fw = set(fw) | pwf
             lo, hi = lines(f)
             fobj[key] = f
             funcs[key] = {"fields_read_direct": sorted(fr), "fields_written_direct": sorted(fw),"contract": c.name, "name": f.name, "sig": sig(f) if hasattr(f, "parameters") else f.name,
@@ -273,36 +339,62 @@ def main():
                           "reads": sorted(all_r), "reads_direct": sorted(direct_r),
                           "writes": sorted(all_w), "writes_direct": sorted(direct_w),
                           "internal_calls": internal, "external_calls": sorted(ext), "low_level_calls": sorted(low),
-                          "events": sorted(ev), "sends_eth": eth, "storage_keys": keys}
-            for v in all_w:
-                if v in svars:
-                    svars[v]["writers"].append(key + ("" if v in direct_w else "*"))
-            for v in all_r:
-                if v in svars:
-                    svars[v]["readers"].append(key + ("" if v in direct_r else "*"))
+                          "events": sorted(ev), "sends_eth": eth, "storage_keys": keys,
+                          "self_calls": sorted(selfc), "memcopy_edits": mc, "param_writes": sorted(pw | pwf)}
             for t in internal:
                 callers.setdefault(t, set()).add(key)
             for t in ext:
                 callers.setdefault(t, set()).add(key)
 
-    # struct fields: follow internal calls (fixpoint) so a caller shows the fields its callees touch (marked *)
+    # Propagation (fixpoint) along every in-scope call edge: internal calls, external self-calls (this.f()) and
+    # virtual dispatch (a call to Base.f may run an in-scope override D.f where D inherits Base). A caller then
+    # shows the state, struct fields, external calls and ETH sends its callees reach (marked *).
     byname = {}
     for k, f in funcs.items():
-        byname.setdefault(f"{f['contract']}.{f['name']}", k)
+        byname.setdefault(f"{f['contract']}.{f['name']}", []).append(k)
+    inh = {c.name: {x.name for x in getattr(c, "inheritance", [])} for c in contracts}
+    overrides = {}  # "Base.f" -> keys of in-scope overrides in contracts that inherit Base
     for k, f in funcs.items():
+        for base in inh.get(f["contract"], ()):
+            overrides.setdefault(f"{base}.{f['name']}", []).append(k)
+    for k, f in funcs.items():
+        edges = set()
+        for t in list(f["internal_calls"]) + list(f["self_calls"]):
+            edges |= set(byname.get(t, []))
+            for o in overrides.get(t, []):
+                if o not in byname.get(t, []):
+                    edges.add(o)
+                    callers.setdefault(o, set()).add(k + " (virtual)")
+        for t in f["self_calls"]:
+            for o in byname.get(t, []):
+                callers.setdefault(o, set()).add(k + " (this.)")
+        f["_edges"] = edges - {k}
+        f["writes"], f["reads"] = set(f["writes"]), set(f["reads"])
         f["fields_read"], f["fields_written"] = set(f["fields_read_direct"]), set(f["fields_written_direct"])
+        f["ext_reach"], f["eth_reach"] = set(f["external_calls"]), f["sends_eth"]
     changed = True
     while changed:
         changed = False
         for k, f in funcs.items():
-            for t in f["internal_calls"]:
-                g = funcs.get(byname.get(t, ""))
-                if not g:
-                    continue
-                for a_, b_ in (("fields_read", "fields_read"), ("fields_written", "fields_written")):
-                    new = g[b_] - f[a_]
+            for e in f["_edges"]:
+                g = funcs[e]
+                for a_ in ("writes", "reads", "fields_read", "fields_written", "ext_reach"):
+                    new = g[a_] - f[a_]
                     if new:
                         f[a_] |= new; changed = True
+                if g["eth_reach"] and not f["eth_reach"]:
+                    f["eth_reach"] = True; changed = True
+    for k, f in funcs.items():
+        del f["_edges"]
+        f["external_calls_indirect"] = sorted(f.pop("ext_reach") - set(f["external_calls"]))
+        f["sends_eth_indirect"] = f.pop("eth_reach") and not f["sends_eth"]
+        f["writes"], f["reads"] = sorted(f["writes"]), sorted(f["reads"])
+        for v in f["writes"]:
+            if v in svars:
+                svars[v]["writers"].append(k + ("" if v in f["writes_direct"] else "*"))
+        for v in f["reads"]:
+            if v in svars:
+                svars[v]["readers"].append(k + ("" if v in f["reads_direct"] else "*"))
     fields = {}
     for k, f in funcs.items():
         for x in f["fields_written"]:
@@ -346,10 +438,11 @@ def main():
             flags = " ".join(x for x in [f["visibility"], "payable" if f["payable"] else "", "view" if f["view"] else "",
                                          ("mods:" + ",".join(f["modifiers"])) if f["modifiers"] else ""] if x)
             parts = [f"- {f['kind'][0]} {f['sig']} [{flags}] L{f['lines'][0]}-{f['lines'][1]}"]
+            short = lambda v: v.split(".", 1)[1] if v.startswith(c.name + ".") else v
             if f["writes"]:
-                parts.append("W:" + ",".join(w.split(".", 1)[1] if w.startswith(c.name + ".") else w for w in f["writes"]))
+                parts.append("W:" + ",".join(short(w) + ("" if w in f["writes_direct"] else "*") for w in f["writes"]))
             if f["reads"] and not f["view"]:
-                parts.append("R:" + ",".join(r.split(".", 1)[1] if r.startswith(c.name + ".") else r for r in f["reads"]))
+                parts.append("R:" + ",".join(short(r) + ("" if r in f["reads_direct"] else "*") for r in f["reads"]))
             if f["fields_written"]:
                 parts.append("Wf:" + ",".join(x + ("" if x in f["fields_written_direct"] else "*") for x in f["fields_written"]))
             if f["fields_read"] and not f["view"]:
@@ -362,8 +455,18 @@ def main():
                 parts.append("keys:" + ",".join(repr(k) for k in f["storage_keys"]))
             if f["low_level_calls"]:
                 parts.append("lowlevel:" + ",".join(f["low_level_calls"]))
+            if f.get("external_calls_indirect"):
+                parts.append("ext*:" + ",".join(f["external_calls_indirect"]))
+            if f.get("self_calls"):
+                parts.append("this.:" + ",".join(f["self_calls"]))
             if f["sends_eth"]:
                 parts.append("sends-ETH")
+            elif f.get("sends_eth_indirect"):
+                parts.append("sends-ETH*")
+            if f.get("param_writes"):
+                parts.append("W-via-storage-param:" + ",".join(f["param_writes"]))
+            if f.get("memcopy_edits"):
+                parts.append("MEMCOPY-EDIT(not stored unless written back):" + ",".join(f["memcopy_edits"]))
             if f["events"]:
                 parts.append("emits:" + ",".join(f["events"]))
             md.append(" | ".join(parts))

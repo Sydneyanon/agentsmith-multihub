@@ -1,0 +1,24 @@
+PROPOSED v2 (not frozen, not used in any run yet). Replaces MAP-PREAMBLE.txt after the calibration run and the
+partial independent review (12 Dec 2026). Added after the frozen wrapper, identical for every arm.
+
+A code map of the in-scope contracts is in {ROOT}/codemap/. It was generated mechanically by Slither from the
+same code; it summarises the code and never replaces it.
+- Start with {ROOT}/codemap/OVERVIEW.md: every contract, its state-changing entry points and their line ranges.
+- Before reading a contract's code, read its page {ROOT}/codemap/contracts/<Name>.md: every function with its line
+  range, the state it writes (W) and reads (R), struct fields (Wf/Rf), internal calls, external calls (ext), calls
+  to itself (this.), ETH sends, events, and string keys of key-value storage. A trailing * means "through a call":
+  the effect happens in a function it calls, including an override that may run instead (virtual dispatch).
+- When you suspect a problem with a variable, field, storage key or function, Grep {ROOT}/codemap/XREF.md for it to
+  find every other writer, reader and caller, including in other contracts, and read those bodies too. Do not read
+  XREF.md whole.
+- Read code by exact line range (Read with offset/limit, or sed -n 'A,Bp' FILE), one function or a few at a time.
+- What the map does NOT tell you:
+  - W/R is per state variable, not per branch, path or storage slot. "W:x" means some path may write some part of x.
+    It never proves the write happens on the path you care about, and it never proves the right slot is written.
+  - A missing writer or reader is a lead to check in the code, never a finding by itself.
+  - "MEMCOPY-EDIT" marks a memory copy of storage that the function modifies; it is lost unless written back. Check
+    whether it is written back on every path before claiming anything.
+  - "W-via-storage-param" marks state changed by passing it to a callee's storage parameter.
+  - The map can be wrong or incomplete: inline assembly, delegatecall, proxies, low-level calls, function pointers,
+    unusual storage layouts, and files Slither could not parse. Absence from the map is not evidence of absence.
+- Every claim must rest on code you read and, where the task asks, a test you ran; never on the map alone.
