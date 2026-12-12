@@ -1,0 +1,12 @@
+[
+ {
+  "item_id": "R1",
+  "test_passes": true,
+  "control_passes": true,
+  "real": true,
+  "severity": "Medium",
+  "root_cause_correct": true,
+  "reproducible": true,
+  "reason": "Test and control both pass with no cheatcode doing the work: an unprivileged account does a plain ERC20 transfer of 1 wei to the vault, and unregisterVault then reverts with CannotUnregisterVaultAssetBalance because it requires totalAssets() (= raw balanceOf) and the vault's asset balance to be exactly zero. WERC7575Vault has no sweep/rescue, withdrawals require burning shares so unbacked dust can never leave, registerVault rejects an already-registered asset, and WERC7575ShareToken is not upgradeable, so the block is permanent and the asset's vault can never be retired or replaced. No user funds are at risk and the owner can still pause/deactivate the vault, so this is a permanent, near-free DoS of a protocol lifecycle function (Medium), not High."
+ }
+]

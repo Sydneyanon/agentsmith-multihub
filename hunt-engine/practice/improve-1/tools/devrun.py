@@ -15,9 +15,9 @@ P.MAPF, P.LEDGER, P.INCOMPLETE = P.OPS / 'MAP.json', P.OPS / 'ledger.jsonl', P.O
 P.HARD_USD = 25.0
 P.CAPS = {'sweep': (250_000, 2.5, 8_000_000, 3600, 'opus', True),
           'rescue2': (250_000, 2.5, 8_000_000, 3600, 'opus', True),
-          'matcher': (80_000, 1.0, 3_000_000, 1800, 'opus', False),
-          'sentinel': (120_000, 4.0, 5_000_000, 3600, 'fable', True)}
-P.MAX_RUNS = {'sweep': 5, 'rescue2': 3, 'matcher': 2, 'sentinel': 1}
+          'matcher': (120_000, 2.0, 4_000_000, 1800, 'opus', False),   # was 1.0: CLI budget 0.25 after the overshoot reserve, too small
+          'sentinel': (250_000, 6.0, 8_000_000, 3600, 'fable', True)}
+P.MAX_RUNS = {'sweep': 5, 'rescue2': 3, 'matcher': 2, 'sentinel': 2}
 PROMPTS = HERE.parent / 'prompts'
 
 PARTS = {  # hybra, by area
