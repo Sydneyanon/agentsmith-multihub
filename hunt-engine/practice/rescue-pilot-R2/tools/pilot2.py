@@ -46,7 +46,6 @@ CAPS = {  # kind: (cap_new, nominal usd, cap_processed, seconds, model, reads_co
 MAX_RUNS = {'harness': 3, 'base': 6, 'rescue': 3, 'matcher': 3, 'sentinel': 3}
 OVERSHOOT = {'opus': 0.75, 'fable': 1.0}   # the CLI cap is checked after the crossing request: leave one request's room
 CAP_STOPS = {'new_tokens_cap', 'est_usd_cap', 'processed_cap', 'peak_backstop', 'timeout', 'cli_error_max_budget_usd'}
-INCOMPLETE = None  # set below (OPS / 'INCOMPLETE'): once written, no further run starts
 COMPACT_WINDOW, PEAK_BACKSTOP = 160_000, 220_000
 LENS = {'A': 'A value flows', 'C': 'C state over time'}
 LINKED = {'lib', 'node_modules'}
