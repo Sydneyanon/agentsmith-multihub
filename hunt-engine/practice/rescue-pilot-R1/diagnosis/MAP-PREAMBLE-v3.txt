@@ -1,0 +1,41 @@
+A code map of the in-scope contracts is in {ROOT}/codemap/. It was generated mechanically by Slither from the
+same code; it summarises the code and never replaces it.
+- Start with {ROOT}/codemap/OVERVIEW.md: every contract, its state-changing entry points, the entry points it
+  inherits from in-scope parents, and its out-of-scope parents, with line ranges.
+- Before reading a contract's code, read its page {ROOT}/codemap/contracts/<Name>.md: every function with its line
+  range and these labels:
+  W / R = state written / read; Wf / Rf = struct fields written / read in storage; calls: = internal calls;
+  ext: = external calls; ext*: = external calls made by a function it calls; this.: = calls to its own contract;
+  lowlevel: = low-level calls (.call, .delegatecall, .staticcall) by source expression; sends-ETH / sends-ETH* =
+  sends ETH itself / through a call; mods: = modifiers; keys: = string fragments of key-value storage keys;
+  emits: = events. A trailing * means "through a call": the effect happens in a function it calls, including an
+  override that may run instead (virtual dispatch) and this. calls.
+- When you suspect a problem with a variable, field, storage key or function, Grep {ROOT}/codemap/XREF.md for it to
+  find every other writer, reader and caller, including in other contracts, and read those bodies too. Do not read
+  XREF.md whole.
+- Read code by exact line range (Read with offset/limit, or sed -n 'A,Bp' FILE), one function or a few at a time.
+- What the map does NOT tell you:
+  - W/R is per state variable, not per branch, path or storage slot. "W:x" means some path may write some part of x.
+    It never proves the write happens on the path you care about, and it never proves the right slot is written.
+  - A flag, a W, a missing W, or a missing caller is never a finding and never evidence against one. Functions with
+    no caller in XREF may still be reachable (inherited entry points, external callers, interfaces).
+  - "MEMCOPY-EDIT" is a heuristic: the function changes a memory value that may have been copied from storage. It
+    is often a false alarm (a return value being built, a value returned by another contract). Read the function:
+    it matters only if the code later relies on storage having changed and no path writes the value back.
+  - "W-via-storage-param" marks state a function changes by passing a storage reference to a callee;
+    "W-own-storage-param" marks the callee, whose writes land in whatever state its caller passed. Neither is a
+    finding; they tell you where a write is hidden.
+  - "this.:" is an external call to the same contract: msg.sender becomes the contract itself and access checks in
+    the callee see that.
+  - "ext:" names the callee by its declared type. The code that runs is whatever address is stored or passed at
+    run time. Links from an interface to an in-scope implementation are by function name only.
+  - "keys:" lists the string fragments used to build key-value storage keys. It does not say whether the key is
+    read or written, or which record (index, address) it belongs to.
+  - Wf/Rf and the struct-field section of XREF are heuristic and may be incomplete.
+  - State in out-of-scope parent contracts (ownership, pause flags, token balances) is not listed. Constants are
+    not listed; immutables are listed as written by the constructor.
+  - The map does not show the order of external calls and state writes inside a function, nor whether a return
+    value is used. Read the code for reentrancy windows and unchecked returns.
+  - The map can be wrong or incomplete: inline assembly, delegatecall, proxies, function pointers, unusual storage
+    layouts, and files Slither could not parse. Absence from the map is not evidence of absence.
+- Every claim must rest on code you read and, where the task asks, a test you ran; never on the map alone.

@@ -1,0 +1,31 @@
+{
+ "runner": "v2",
+ "budget_usd": 2.8,
+ "cap_processed": 4000000,
+ "cap_new": 120000,
+ "peak_backstop": 220000,
+ "price": [
+  8.0,
+  10.0,
+  0.2,
+  40.0
+ ],
+ "new_tokens": 102752,
+ "est_usd": 2.0066,
+ "compact_window": 160000,
+ "compact_pct": null,
+ "stop": null,
+ "peak_context": 87390,
+ "output_tokens": 27069,
+ "tokens_v1_basis": 114459,
+ "processed_tokens": 938175,
+ "requests": 16,
+ "tool_calls": 17,
+ "compactions": 0,
+ "exit": 0,
+ "seconds": 290,
+ "cost_usd": 2.4605166000000005,
+ "result_subtype": "success",
+ "result": "All six checks are written to `out/review.md` and `out/verdict.json` (`\"complete\": true`). The verdict is ACCEPT WITH CHANGES: the first review's gaps are closed, but the map and runner each have problems that must be fixed before an experiment uses them.\n\n**1. Fixes.** Five of the six reported gaps are fixed and match the P01 source. The sixth (virtual overrides) is fixed in the call graph, but `OVERVIEW.md` still does not list inherited entry points under the deployed contract `VoteEscrow`.\n\n**2. Spending limits.** The caps are wired as described, with these overspend paths:\n- **Dollar backstop fires late.** With the estimate 22% low, it stops at about 1.28\u00d7 the budget if the CLI's own cap does not fire. Compaction and helper requests are probably not metered, and the cache-read price is 0.2 with both input 8 and input 4, so one is likely wrong.\n- **One-request overshoot.** Every cap is checked only after the request that crosses it has been sent.\n- **Optional caps.** `--cap-new` and `--price` default to off, silently removing the new-token cap and the dollar backstop.\n- **Test gaps.** There is no timeout test, `run_tests.sh` runs a copy of the runner at a different path, and the CLI's dollar cap has only been exercised against the fake CLI.\n\n**3. False alarms.** Three of the four `MEMCOPY-EDIT` flags are noise: two P07 `RialtoSimulator` functions and P11 `getPendingInterests`. The preamble states the flag as fact, so it would generate false findings. The three P01 flags are correct and useful. Exact replacement wording is in `review.md`.\n\n**4. Accuracy.** Of the 15 sampled functions, 11 are OK, 2 are partial and 2 are wrong.\n- **`createMinipool` (P07):** the map drops the call to `requireValidStateTransition` and lists the enum name `'Prelaunch'` as a storage key. This one can hide a guard path.\n- **`Prime.constructor` (P11):** immutable writes are missing; low risk.\n- **Partials:** writes to library-base state (ERC20 balances, pause flag) are not shown.\n\n**5. Relationships.**\n- **Struct fields:** the field index only covers access through local storage pointers. P11 XREF prints `Token.exists W: -` although `Prime.sol` writes it at L707 and L750.\n- **Known bugs:** the map leads to the root cause for P01 and P07. For P11 it steers away: `issue` is listed as a plain writer of `stakedAt`, though only the revocable branch writes it.\n- **Key-value storage:** no read/write direction, and keys are fragments.\n- **External calls:** no ordering against writes, and interface links are by name only.\n\n**6. Required changes.** Eight are listed in `verdict.json`; the blocking ones are the struct-field index, the dropped internal call, narrowing `MEMCOPY-EDIT`, the preamble wording, and the runner's estimate correction and mandatory caps.\n\nNot checked for lack of budget: `codemap.py` in full, renzo proxy/delegatecall handling, and how real reviewers behave under the v2 preamble.\n\n**Verdict: ACCEPT WITH CHANGES**",
+ "model": "fable"
+}

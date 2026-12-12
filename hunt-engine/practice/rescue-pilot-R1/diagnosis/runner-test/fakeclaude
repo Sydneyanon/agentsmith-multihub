@@ -9,6 +9,8 @@ def msg(i, ctx, out, tool=False):
     print(json.dumps({"type": "assistant", "message": {"id": f"m{i}", "content": content, "usage": {"input_tokens": 10, "cache_read_input_tokens": ctx - 10, "cache_creation_input_tokens": (15000 if mode == "newtok" else 0), "output_tokens": out}}}), flush=True)
     time.sleep(0.05)
 ctx = 20000
+if mode == "timeout":
+    time.sleep(30)
 for i in range(40):
     ctx += 15000
     if mode == "compact" and ctx > 120000:

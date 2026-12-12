@@ -14,7 +14,7 @@ v2 changes what is capped, not the isolation (same sandbox, guard, environment a
   (compact_boundary), seconds, the CLI's reported cost, and which stop (if any) ended the run.
 
 Usage: capped_agent_v2.py --root DIR --prompt-file F --model M --guard GUARD.py --out DIR
-          --budget-usd X --cap-processed N [--peak-backstop N] [--compact-window N] [--compact-pct P]
+          --budget-usd X --cap-processed N --cap-new N --price in,cw,cr,out [--est-factor F] [--peak-backstop N] [--compact-window N] [--compact-pct P]
           [--max-seconds S] [--no-bash]
 """
 import argparse, json, os, signal, subprocess, sys, threading, time
@@ -107,8 +107,9 @@ def run(a):
                     stop = "processed_cap"
                 elif a.cap_new and meter.new_tokens() >= a.cap_new:
                     stop = "new_tokens_cap"
-                elif a.price and meter.est_usd(a.price) >= a.budget_usd:
-                    stop = "est_usd_cap"     # backstop if the CLI's own dollar cap does not fire
+                elif a.price and meter.est_usd(a.price) * a.est_factor >= a.budget_usd:
+                    stop = "est_usd_cap"     # backstop if the CLI's own dollar cap does not fire; the estimate
+                    #                          ran 22% under the CLI's cost on a real run, hence est_factor
                 elif meter.peak() >= a.peak_backstop:
                     stop = "peak_backstop"
                 if stop:
@@ -125,7 +126,7 @@ def run(a):
     sub = result.get("subtype")
     if not stop and sub and sub != "success":
         stop = "cli_" + sub          # e.g. cli_error_max_budget_usd: the CLI's own dollar cap ended it cleanly
-    s = {"runner": "v2", "budget_usd": a.budget_usd, "cap_processed": a.cap_processed, "cap_new": a.cap_new,
+    s = {"runner": "v2", "budget_usd": a.budget_usd, "est_factor": a.est_factor, "cap_processed": a.cap_processed, "cap_new": a.cap_new,
          "peak_backstop": a.peak_backstop, "price": a.price, "new_tokens": meter.new_tokens(),
          "est_usd": meter.est_usd(a.price) if a.price else None,
          "compact_window": a.compact_window, "compact_pct": a.compact_pct,
@@ -149,8 +150,9 @@ def main(argv=None):
     ap.add_argument("--guard-log", default=None)
     ap.add_argument("--budget-usd", type=float, required=True)
     ap.add_argument("--cap-processed", type=int, required=True)
-    ap.add_argument("--cap-new", type=int, default=None, help="cap on new tokens (uncached input + cache writes + output)")
-    ap.add_argument("--price", default=None, help="in,cache_write,cache_read,out in $/MTok for the usage-based estimate")
+    ap.add_argument("--cap-new", type=int, required=True, help="cap on new tokens (uncached input + cache writes + output)")
+    ap.add_argument("--price", required=True, help="in,cache_write,cache_read,out in $/MTok for the usage-based estimate")
+    ap.add_argument("--est-factor", type=float, default=1.3, help="multiplier on the usage estimate before comparing it with --budget-usd")
     ap.add_argument("--peak-backstop", type=int, default=400_000)
     ap.add_argument("--compact-window", type=int, default=None)
     ap.add_argument("--compact-pct", type=int, default=None)

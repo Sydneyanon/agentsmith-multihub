@@ -1,0 +1,13 @@
+lw1/P01/ - f _writeCheckpoint(uint256 toTokenId, uint256 nCheckpoints, uint256[] _delegatedTokenIds) [internal] L94-109 | W:checkpoints,numCheckpoints | R:checkpoints | Wf:Checkpoint.delegatedTokenIds,Checkpoint.fromBloc
+lw1/P01/ - f removeElement(uint256[] _array, uint256 _element) [internal] L198-206 | W-own-storage-param(caller's state):_array
+lw1/P01/ - f removeDelegation(uint256 tokenId) [external] L210-216 | W:checkpoints,numCheckpoints* | R:checkpoints,numCheckpoints,VoteEscrowCore.idToOwner* | Wf:Checkpoint.delegatedTokenIds,Checkpoint.fromBlock* | Rf:Che
+lw1/P02/ - f withdrawBounty(uint256[] bountyIds) [internal] L140-151 | R:_bounties | ext:IERC20.transfer | MEMCOPY-EDIT(not stored unless written back):bounty<-Auction._bounties | emits:BountyClaimed
+lw1/P02/ - f createBasket(uint256 idNumber) returns (IBasket) [external] L93-116 | W:_proposals | R:_proposals,auctionImpl,basketImpl | Wf:Proposal.basket | Rf:Proposal.basket | ext:Clones.clone,IAuction.initialize,IBask
+lw1/P12/ - f _add(EnumerableSet.Set set, bytes32 value) returns (bool) [private] L55-65 | Wf:Set._indexes,Set._values | Rf:Set._indexes,Set._values | calls:EnumerableSet._contains | W-own-storage-param(caller's state):se
+lw1/P12/ - f _remove(EnumerableSet.Set set, bytes32 value) returns (bool) [private] L73-105 | Wf:Set._indexes,Set._values | Rf:Set._indexes,Set._values | W-own-storage-param(caller's state):set
+lw1/P12/ - f add(EnumerableSet.Bytes32Set set, bytes32 value) returns (bool) [internal] L159-161 | Wf:Bytes32Set._inner,Set._indexes*,Set._values* | Rf:Bytes32Set._inner,Set._indexes*,Set._values* | calls:EnumerableSet._
+lw1/P12/ - f remove(EnumerableSet.Bytes32Set set, bytes32 value) returns (bool) [internal] L169-171 | Wf:Bytes32Set._inner,Set._indexes*,Set._values* | Rf:Bytes32Set._inner,Set._indexes*,Set._values* | calls:EnumerableSe
+lw1/P12/ - f add(EnumerableSet.AddressSet set, address value) returns (bool) [internal] L225-227 | Wf:AddressSet._inner,Set._indexes*,Set._values* | Rf:AddressSet._inner,Set._indexes*,Set._values* | calls:EnumerableSet._
+lw1/P12/ - f remove(EnumerableSet.AddressSet set, address value) returns (bool) [internal] L235-237 | Wf:AddressSet._inner,Set._indexes*,Set._values* | Rf:AddressSet._inner,Set._indexes*,Set._values* | calls:EnumerableSe
+lw1/P12/ - f add(EnumerableSet.UintSet set, uint256 value) returns (bool) [internal] L298-300 | Wf:Set._indexes*,Set._values*,UintSet._inner | Rf:Set._indexes*,Set._values*,UintSet._inner | calls:EnumerableSet._add | W-v
+lw1/P12/ - f remove(EnumerableSet.UintSet set, uint256 value) returns (bool) [internal] L308-310 | Wf:Set._indexes*,Set._values*,UintSet._inner | Rf:Set._indexes*,Set._values*,UintSet._inner | calls:EnumerableSet._remove

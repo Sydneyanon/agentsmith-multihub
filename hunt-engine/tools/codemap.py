@@ -115,6 +115,8 @@ def storage_keys(f, internal, ext):
         for ir in n.irs:
             if isinstance(ir, SolidityCall) and str(ir.function.name).startswith(("require", "revert", "assert")):
                 continue
+            if isinstance(ir, Member):
+                continue  # Enum.Member / s.field names are not key strings
             for v in getattr(ir, "read", []) or []:
                 if isinstance(v, Constant) and str(v.type) == "string" and 1 < len(str(v.value)) <= 80:
                     out.add(str(v.value))
@@ -158,48 +160,94 @@ def storage_param_writes(f, keep):
     return out, fields
 
 
+def _root(v, depth=0):
+    """Base variable a SlithIR reference points into (state variable, local, parameter)."""
+    while isinstance(v, ReferenceVariable) and depth < 30:
+        v, depth = v.points_to, depth + 1
+    return v
+
+
+def _is_storage(v):
+    r = _root(v)
+    if r is None:
+        return False
+    if isinstance(r, LocalVariable):
+        return getattr(r, "location", None) == "storage"
+    return hasattr(r, "contract") and not getattr(r, "is_constant", False)  # state variable
+
+
+def _clean(name):
+    return re.sub(r"_scope_\d+$", "", str(name))
+
+
 def memcopy_edits(f, keep):
-    """Local `memory` structs/arrays loaded from storage and then modified: the edit is lost unless written back.
-    Returned as 'local<-StateVar' for the map to flag; a reviewer must check whether it is written back."""
-    out, cands = set(), {}
+    """Local `T memory v = <storage struct/array read>` whose field or element is assigned afterwards: the edit is
+    lost unless written back. Heuristic (a reviewer must read the function). Not raised for view/pure functions,
+    for values returned by calls, for `new` arrays, for whole-variable reassignment or for return variables."""
+    from slither.slithir.operations import Assignment, NewArray, NewStructure
     if getattr(f, "view", False) or getattr(f, "pure", False):
-        return []  # a view/pure function cannot lose a state write
+        return []
+    rets = set(getattr(f, "returns", []) or [])
+    out, cands = set(), {}
     for n in f.nodes:
         v = n.variable_declaration
-        if v is not None and getattr(v, "location", None) == "memory" and n.state_variables_read:
+        if v is None or getattr(v, "location", None) != "memory" or v in rets:
+            continue
+        if not ("[]" in str(v.type) or isinstance(v.type, UserDefinedType)):
+            continue
+        irs = list(n.irs)
+        if any(isinstance(ir, (HighLevelCall, LowLevelCall, InternalCall, NewArray, NewStructure)) for ir in irs):
+            continue
+        direct = [ir for ir in irs if isinstance(ir, Assignment) and ir.lvalue is v and _is_storage(ir.rvalue)]
+        if direct and n.state_variables_read:
             src = keep(n.state_variables_read)
-            if src and ("[]" in str(v.type) or isinstance(v.type, UserDefinedType)):
+            if src:
                 cands[v] = (n, src)
     for v, (decl, src) in cands.items():
         for n in f.nodes:
-            if n is not decl and v in n.local_variables_written and any(
-                    isinstance(ir.lvalue, ReferenceVariable) for ir in n.irs if getattr(ir, "lvalue", None) is not None):
-                out |= {f"{v.name}<-{x}" for x in src}
+            if n is decl:
+                continue
+            for ir in n.irs:
+                lv = getattr(ir, "lvalue", None)
+                if isinstance(lv, ReferenceVariable) and not isinstance(ir, (Member, Index)) and _root(lv) is v:
+                    out |= {f"{_clean(v.name)}<-{x}" for x in src}
     return sorted(out)
 
 
 def field_access(f):
-    """(reads, writes) of struct fields reached through storage pointers held in local variables, e.g. the ERC-7201
-    namespaced-storage pattern `VaultStorage storage $ = _getVaultStorage(); $.total += x;`, which Slither's
-    state-variable sets do not show. Fields are named Struct.field."""
-    origin, rd, wr = {}, set(), set()
+    """(reads, writes) of struct fields in STORAGE, named Struct.field: through local storage pointers (ERC-7201
+    `$.total += x`), directly on state (`m[k].f = x`, `s.f`), and whole-struct assignment (`m[k] = S(...)`, written
+    as every field of S). Memory structs are not counted."""
+    from slither.core.declarations import Structure
+    rd, wr = set(), set()
+    key_of = {}
+    def struct_of(var):
+        t = getattr(var, "type", None)
+        st = getattr(t, "type", None) if isinstance(t, UserDefinedType) else None
+        return st if isinstance(st, Structure) else None
     for n in f.nodes:
         for ir in n.irs:
             if isinstance(ir, Member):
-                base = ir.variable_left
-                key = None
-                if isinstance(base, LocalVariable) and base.location == "storage" and isinstance(base.type, UserDefinedType):
-                    key = f"{base.type.type.name}.{ir.variable_right}"
-                elif isinstance(base, ReferenceVariable) and base in origin:
-                    key = origin[base]
+                st = struct_of(ir.variable_left)
+                if st is not None and _is_storage(ir.variable_left):
+                    key = f"{st.name}.{ir.variable_right}"
+                elif ir.variable_left in key_of:
+                    key = key_of[ir.variable_left]
+                else:
+                    key = None
                 if key:
-                    origin[ir.lvalue] = key
+                    key_of[ir.lvalue] = key
                     rd.add(key)
-            elif isinstance(ir, Index) and isinstance(ir.variable_left, ReferenceVariable) and ir.variable_left in origin:
-                origin[ir.lvalue] = origin[ir.variable_left]
+            elif isinstance(ir, Index) and ir.variable_left in key_of:
+                key_of[ir.lvalue] = key_of[ir.variable_left]
             lv = getattr(ir, "lvalue", None)
-            if isinstance(lv, ReferenceVariable) and lv in origin and not isinstance(ir, (Member, Index)):
-                wr.add(origin[lv])
+            if isinstance(lv, ReferenceVariable) and not isinstance(ir, (Member, Index)):
+                if lv in key_of:
+                    wr.add(key_of[lv])
+                else:
+                    st = struct_of(lv)
+                    if st is not None and _is_storage(lv):
+                        wr |= {f"{st.name}.{x.name}" for x in st.elems_ordered}
     return rd, wr
 
 
@@ -275,7 +323,7 @@ def main():
         for v in c.state_variables_declared:
             svars[f"{c.name}.{v.name}"] = {"contract": c.name, "name": v.name, "type": str(v.type),
                                           "file": fname(v, root), "line": lines(v)[0],
-                                          "constant": bool(v.is_constant or v.is_immutable), "writers": [], "readers": []}
+                                          "constant": bool(v.is_constant), "immutable": bool(v.is_immutable), "writers": [], "readers": []}
     for c in contracts:
         for f in list(c.functions_declared) + list(c.modifiers_declared):
             if (not getattr(f, "is_implemented", True) and not f.nodes) or f.name.startswith("slitherConstructor"):
@@ -285,7 +333,7 @@ def main():
             direct_w = {f"{v.contract.name}.{v.name}" if getattr(v, 'contract', None) else v.name for v in f.state_variables_written}
             keep = lambda vs: {f"{v.contract.name}.{v.name}" for v in vs
                                if getattr(v, "contract", None) is not None and v.contract.name in scope_names
-                               and not (v.is_constant or v.is_immutable)}
+                               and not v.is_constant}
             direct_r, direct_w = keep(f.state_variables_read), keep(f.state_variables_written)
             try:
                 all_r = keep(f.all_state_variables_read())
@@ -299,7 +347,7 @@ def main():
                 if not isinstance(x, SlitherFunction):
                     continue  # Solidity/Yul builtins (mload, keccak256, ...) are not calls into code
                 nm = getattr(x, "name", None)
-                if not nm or str(nm).startswith(("require", "assert", "revert", "keccak", "abi.", "slitherConstructor")):
+                if not nm or str(nm).startswith("slitherConstructor"):  # builtins already excluded above
                     continue
                 cd = getattr(x, "contract_declarer", None)
                 internal.add(f"{cd.name}.{nm}" if cd is not None else
@@ -309,7 +357,9 @@ def main():
             for n in f.nodes:
                 for ir in n.irs:
                     if isinstance(ir, LowLevelCall):
-                        low.add(f"{getattr(ir.destination, 'name', '?')}.{ir.function_name}")
+                        mt = re.search(r"([\w.\[\]()]+?)\.(call|delegatecall|staticcall)\b", str(n.expression or ""))
+                        dn = mt.group(1) if mt else str(getattr(ir.destination, "name", "?"))
+                        low.add(f"{dn}.{ir.function_name}")
                         if ir.call_value is not None:
                             eth = True
                     elif isinstance(ir, HighLevelCall):
@@ -326,6 +376,8 @@ def main():
             pw, pwf = storage_param_writes(f, keep)
             direct_w |= pw; all_w |= pw
             mc = memcopy_edits(f, keep)
+            own_touched = {v for m in f.nodes for v in m.local_variables_written}
+            spw = sorted(p.name for p in getattr(f, "parameters", []) if getattr(p, "location", None) == "storage" and p in own_touched)
             fr, fw = field_access(f)
             fw = set(fw) | pwf
             lo, hi = lines(f)
@@ -340,7 +392,7 @@ def main():
                           "writes": sorted(all_w), "writes_direct": sorted(direct_w),
                           "internal_calls": internal, "external_calls": sorted(ext), "low_level_calls": sorted(low),
                           "events": sorted(ev), "sends_eth": eth, "storage_keys": keys,
-                          "self_calls": sorted(selfc), "memcopy_edits": mc, "param_writes": sorted(pw | pwf)}
+                          "self_calls": sorted(selfc), "memcopy_edits": mc, "storage_params_written": spw, "param_writes": sorted(pw | pwf)}
             for t in internal:
                 callers.setdefault(t, set()).add(key)
             for t in ext:
@@ -411,7 +463,7 @@ def main():
     out = {"project": root, "contracts": [], "functions": funcs, "state_variables": svars,
            "callers": {k: sorted(v) for k, v in callers.items()}}
     md = ["# Code map (generated; exact line ranges into the unmodified source)",
-          "Read a function with: sed -n 'A,Bp' FILE  (A,B from its L A-B). * = reached through an internal call.", ""]
+          "Read a function with: sed -n 'A,Bp' FILE  (A,B from its L A-B). * = reached through a call (internal, virtual override or this.).", ""]
     ov = ["# Code map overview (generated). Every in-scope contract and its state-changing entry points ($ = payable).",
           "Per-contract detail (every function, modifier, state variable, reads/writes, calls, events): contracts/<Name>.md.",
           "Who writes / reads a variable or field, and who calls a function: grep XREF.md.",
@@ -421,17 +473,33 @@ def main():
         inh = ", ".join(x.name for x in c.inheritance)
         out["contracts"].append({"name": c.name, "file": fname(c, root), "lines": [lo, hi], "inherits": inh})
         md.append(f"## {c.name}  ({fname(c, root)} L{lo}-{hi}){'  is ' + inh if inh else ''}")
+        start = len(md) - 1
+        _bo = [x.name for x in getattr(c, "inheritance", []) if x.name not in scope_names and not getattr(x, "is_interface", False)]
+        if _bo:
+            md.append("out-of-scope bases (state not listed): " + ", ".join(_bo))
         ov.append(f"## {c.name} ({fname(c, root)} L{lo}-{hi}) detail: contracts/{c.name}.md")
         entries = [f for f in funcs.values() if f["contract"] == c.name and f["kind"] == "function"
                    and f["visibility"] in ("public", "external") and not f["view"]]
+        bases_out = [x.name for x in getattr(c, "inheritance", []) if x.name not in scope_names and not getattr(x, "is_interface", False)]
+        own = {f["name"] for f in funcs.values() if f["contract"] == c.name}
+        inherited = [f for b in getattr(c, "inheritance", []) for f in funcs.values() if f["contract"] == b.name
+                     and f["kind"] == "function" and f["visibility"] in ("public", "external") and not f["view"]
+                     and f["name"] not in own and f["name"] != "constructor"]
         if entries:
             ov.append("entry: " + ", ".join(f"{f['name']} L{f['lines'][0]}-{f['lines'][1]}" + ("$" if f["payable"] else "") for f in entries))
+        if inherited:
+            seen_n, inh_l = set(), []
+            for f in inherited:  # most-derived first (Slither linearisation order)
+                if f["name"] not in seen_n:
+                    seen_n.add(f["name"]); inh_l.append(f"{f['contract']}.{f['name']} L{f['lines'][0]}-{f['lines'][1]}")
+            ov.append("inherited entry: " + ", ".join(inh_l))
+        if bases_out:
+            ov.append("out-of-scope bases (their state and functions are NOT in this map): " + ", ".join(bases_out))
         nview = sum(1 for f in funcs.values() if f["contract"] == c.name and f["view"])
         ov.append(f"state vars: {sum(1 for v in svars.values() if v['contract']==c.name and not v['constant'])}; view functions: {nview}")
-        start = len(md) - 1
         sv = [v for k, v in svars.items() if v["contract"] == c.name]
         if sv:
-            md.append("state: " + "; ".join(f"{v['name']}:{v['type']}{' (const)' if v['constant'] else ''} L{v['line']}" for v in sv))
+            md.append("state: " + "; ".join(f"{v['name']}:{v['type']}{' (const)' if v['constant'] else (' (immutable)' if v.get('immutable') else '')} L{v['line']}" for v in sv))
         for k, f in funcs.items():
             if f["contract"] != c.name:
                 continue
@@ -465,6 +533,8 @@ def main():
                 parts.append("sends-ETH*")
             if f.get("param_writes"):
                 parts.append("W-via-storage-param:" + ",".join(f["param_writes"]))
+            if f.get("storage_params_written"):
+                parts.append("W-own-storage-param(caller's state):" + ",".join(f["storage_params_written"]))
             if f.get("memcopy_edits"):
                 parts.append("MEMCOPY-EDIT(not stored unless written back):" + ",".join(f["memcopy_edits"]))
             if f["events"]:
@@ -473,12 +543,12 @@ def main():
         md.append("")
         os.makedirs(os.path.join(a.out, "contracts"), exist_ok=True)
         open(os.path.join(a.out, "contracts", c.name + ".md"), "w").write("\n".join(md[start:]) + "\n")
-    xr = ["# Cross references (generated)", "", "## State variables: writers / readers (* = through an internal call)"]
+    xr = ["# Cross references (generated)", "", "## State variables: writers / readers (* = through a call: internal, virtual override or this.)"]
     for k, v in svars.items():
         if v["constant"]:
             continue
         xr.append(f"- {k} ({v['file']}:{v['line']})  W: {', '.join(v['writers']) or '-'}  R: {', '.join(v['readers']) or '-'}")
-    xr += ["", "## Storage-struct fields (namespaced / pointer storage): writers / readers"]
+    xr += ["", "## Storage struct fields: writers / readers (pointer, direct and whole-struct writes; heuristic, may be incomplete)"]
     for k, v in sorted(fields.items()):
         xr.append(f"- {k}  W: {', '.join(v['writers']) or '-'}  R: {', '.join(v['readers']) or '-'}")
     out["struct_fields"] = fields
