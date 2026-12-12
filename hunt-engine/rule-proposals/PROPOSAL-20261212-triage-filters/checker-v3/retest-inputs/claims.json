@@ -1,0 +1,122 @@
+[
+ {
+  "item_id": "A-01",
+  "contract": "GiantMevAndFeesPool",
+  "functions": [
+   "beforeTokenTransfer",
+   "withdrawETH",
+   "withdrawLPTokens"
+  ],
+  "field": null,
+  "root_cause": "GiantMevAndFeesPool.beforeTokenTransfer (lines 160-166) unconditionally calls _distributeETHRewardsToUserForToken for _to, including _to == address(0) on burn; SyndicateRewardsProcessor line 57 requires recipient != 0 before checking balance.",
+  "title": "GiantMevAndFeesPool: every burn of giant LP reverts (beforeTokenTransfer pays reward to address(0)), so withdrawETH and withdrawLPTokens are unusable and depositor ETH is locked",
+  "faulty_line": "GiantMevAndFeesPool.sol:160"
+ },
+ {
+  "item_id": "A-02",
+  "contract": "SyndicateRewardsProcessor",
+  "functions": [
+   "_distributeETHRewardsToUserForToken",
+   "GiantMevAndFeesPool.beforeTokenTransfer",
+   "GiantMevAndFeesPool.claimRewards",
+   "StakingFundsVault.claimRewards"
+  ],
+  "field": null,
+  "root_cause": "SyndicateRewardsProcessor.sol:63 `claimed[_user][_token] = due;` overwrites the cumulative claimed amount with the last payment; after the second round claimed < accumulated*balance so the same `due` is payable on every subsequent call.",
+  "title": "SyndicateRewardsProcessor sets claimed[user] = due instead of adding it, so a holder can re-claim the same amount repeatedly and drain other LPs' rewards and idle principal",
+  "faulty_line": "SyndicateRewardsProcessor.sol:63"
+ },
+ {
+  "item_id": "A-03",
+  "contract": "GiantMevAndFeesPool",
+  "functions": [
+   "afterTokenTransfer",
+   "beforeTokenTransfer",
+   "StakingFundsVault.afterTokenTransfer"
+  ],
+  "field": null,
+  "root_cause": "afterTokenTransfer only calls _setClaimedToMax(_to) (GiantMevAndFeesPool.sol:170-173; StakingFundsVault.sol:343-351 sets only claimed[_to]); claimed[_from] stays sized for the old larger balance, so accumulated*newBalance - claimed underflows (revert) and then swallows the sender's share of new rewards, which stay stranded in the contract.",
+  "title": "Giant MEV LP (and StakingFundsVault LP) transfer never resets the sender's claimed[], so the sender's later rewards are lost and their claims/transfers revert until accrual catches up",
+  "faulty_line": "GiantMevAndFeesPool.sol:170"
+ },
+ {
+  "item_id": "A-04",
+  "contract": "GiantMevAndFeesPool",
+  "functions": [
+   "bringUnusedETHBackIntoGiantPool",
+   "totalRewardsReceived",
+   "updateAccumulatedETHPerLP"
+  ],
+  "field": null,
+  "root_cause": "bringUnusedETHBackIntoGiantPool (lines 126-138) receives ETH from StakingFundsVault.burnLPForETH but never does idleETH += amount; totalRewardsReceived = balance + totalClaimed - idleETH (line 177) therefore counts the returned principal as rewards.",
+  "title": "GiantMevAndFeesPool.bringUnusedETHBackIntoGiantPool returns principal without restoring idleETH, so the principal is booked as rewards and paid out, leaving giant LP under-backed",
+  "faulty_line": "GiantMevAndFeesPool.sol:126"
+ },
+ {
+  "item_id": "A-05",
+  "contract": "GiantSavETHVaultPool",
+  "functions": [
+   "bringUnusedETHBackIntoGiantPool"
+  ],
+  "field": null,
+  "root_cause": "GiantSavETHVaultPool / GiantPoolBase define no receive() or payable fallback; SavETHVault.sol:189-190 requires the ETH transfer to succeed.",
+  "title": "GiantSavETHVaultPool cannot receive ETH, so bringUnusedETHBackIntoGiantPool always reverts and unused ETH cannot be brought back",
+  "faulty_line": "SavETHVault.sol:189"
+ },
+ {
+  "item_id": "A-06",
+  "contract": "StakingFundsVault",
+  "functions": [
+   "depositETHForStaking",
+   "batchDepositETHForStaking",
+   "updateAccumulatedETHPerLP",
+   "claimRewards",
+   "withdrawETH",
+   "burnLPForETH",
+   "totalRewardsReceived"
+  ],
+  "field": null,
+  "root_cause": "SyndicateRewardsProcessor.totalRewardsReceived = address(this).balance + totalClaimed (not overridden in StakingFundsVault), and depositETHForStaking calls updateAccumulatedETHPerLP after msg.value is in the balance (lines 120-123). Principal is thus distributed per share; when the manager later pulls 4 ETH (withdrawETH) or a depositor burns LP, balance + totalClaimed < totalETHSeen and `received - totalETHSeen` underflows in every reward path.",
+  "title": "StakingFundsVault counts all ETH it holds (including deposits for not-yet-staked keys) as rewards: minted-knot LPs can claim other depositors' principal, and staking the next key bricks reward accounting (underflow)",
+  "faulty_line": "StakingFundsVault.sol:120"
+ },
+ {
+  "item_id": "A-07",
+  "contract": "Syndicate",
+  "functions": [
+   "stake",
+   "claimAsStaker",
+   "calculateUnclaimedFreeFloatingETHShare"
+  ],
+  "field": null,
+  "root_cause": "Syndicate.sol:228 `sETHUserClaimForKnot[_blsPubKey][_onBehalfOf] = (_sETHAmount * accumulatedETHPerFreeFloatingShare) / PRECISION;` uses the new amount instead of the full new balance, resetting the claim debt.",
+  "title": "Syndicate.stake overwrites sETHUserClaimForKnot with only the newly staked amount, so a staker can re-claim rewards already paid (taking the collateralized owners' / other stakers' ETH)",
+  "faulty_line": "Syndicate.sol:228"
+ },
+ {
+  "item_id": "A-08",
+  "contract": "Syndicate",
+  "functions": [
+   "unstake",
+   "_claimAsStaker"
+  ],
+  "field": null,
+  "root_cause": "unstake (lines 259-279) reduces sETHStakedBalanceForKnot but leaves sETHUserClaimForKnot at acc * oldBalance set by _claimAsStaker, so later acc * newBalance - claim underflows or is short by acc_at_unstake * unstakedAmount.",
+  "title": "Syndicate.unstake does not lower sETHUserClaimForKnot for the remaining stake: the staker's further rewards are under-paid (stranded) and an immediate second unstake/claim reverts",
+  "faulty_line": "Syndicate.sol:259"
+ },
+ {
+  "item_id": "A-09",
+  "contract": "Syndicate",
+  "functions": [
+   "updateCollateralizedSlotOwnersAccruedETH",
+   "batchUpdateCollateralizedSlotOwnersAccruedETH",
+   "_updateCollateralizedSlotOwnersLiabilitySnapshot",
+   "_deRegisterKnot"
+  ],
+  "field": null,
+  "root_cause": "updateCollateralizedSlotOwnersAccruedETH (line 337-339) and the batch variant call _updateCollateralizedSlotOwnersLiabilitySnapshot without updateAccruedETHPerShares(); the snapshot sees 0 unprocessed for the knot, then _deRegisterKnot decrements numberOfRegisteredKnots and totalFreeFloatingShares, so the next accrual divides the pre-exit ETH among fewer knots/shares. claimAsCollateralizedSLOTOwner and deRegisterKnots do update first (control test shows a fair 1 ETH).",
+  "title": "Public updateCollateralizedSlotOwnersAccruedETH de-registers an inactive knot without first processing accrued ETH, so ETH the knot earned while active is re-assigned to the remaining knots",
+  "faulty_line": "Syndicate.sol:337"
+ }
+]

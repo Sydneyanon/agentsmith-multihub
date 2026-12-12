@@ -69,7 +69,79 @@ class TriageFilters(unittest.TestCase):
         self.assertEqual({i["item_id"]: got[i["item_id"]]["status"] for i in items}, {i["item_id"]: i["expect"] for i in items})
 
 
+    # Pilot-2 defects (pilot2/RESULT.md), one test per fix, plus the checks that must still bite.
+    def run_items(self, items, claims=(), **over):
+        case = json.loads((self.fx / "case.json").read_text()); case["workspace"] = str(self.fx / "ws"); case.update(over)
+        (self.fx / "c3.json").write_text(json.dumps(case)); (self.fx / "i3.json").write_text(json.dumps(items))
+        (self.fx / "k3.json").write_text(json.dumps(list(claims)))
+        out = self.fx / "v3.json"
+        TF.main(["--case", str(self.fx / "c3.json"), "--items", str(self.fx / "i3.json"), "--claims", str(self.fx / "k3.json"), "--out", str(out)])
+        return {v["item_id"]: v for v in json.loads(out.read_text())}
+
+    def v3(self, k, **chg):
+        it = dict(json.loads((self.fx / "items_v3.json").read_text())[k]); it.update(chg); return it
+
+    def test_fix2_views_and_plain_eth_by_test_contract_are_not_privileged(self):
+        got = self.run_items([self.v3("fund")])["v3-fund"]
+        self.assertEqual(got["status"], "CLAIM", got.get("reason"))
+        self.assertEqual(sorted(got["flags"]["F3_exempt"]), ["TEST->Vault.fee", "TEST->Vault.receive"])
+
+    def test_fix2_test_contract_state_change_is_still_privileged(self):
+        got = self.run_items([self.v3("selfdeposit")])["v3-selfdeposit"]
+        self.assertEqual((got["status"], got["reason"]), ("PRIVILEGED", "TEST->Vault.deposit"))
+
+    def test_fix2_owner_only_call_is_still_privileged(self):
+        self.assertEqual(self.run_case()["priv"]["status"], "PRIVILEGED")
+
+    def test_fix3_defaults_through_a_helper_count(self):
+        got = self.run_items([self.v3("fund")])["v3-fund"]
+        self.assertTrue(got["flags"]["F5"]["calls_deployDefaults"])
+
+    def test_fix3_defaults_test_without_the_deployment_is_still_config_only(self):
+        self.assertEqual(self.run_case()["nodefaults"]["status"], "CONFIG_ONLY")
+        got = self.run_items([self.v3("fund", defaults_test_name="test_fund_drain")])["v3-fund"]
+        self.assertEqual(got["status"], "CONFIG_ONLY")
+
+    def test_fix4_duplicate_by_root_cause_location_merges_even_with_other_functions(self):
+        claim = {"id": "C-01", "contract": "Vault", "functions": ["deposit"], "root_cause": "withdrawAll never zeroes bal (Vault.sol:20)"}
+        got = self.run_items([self.v3("fund")], [claim])["v3-fund"]
+        self.assertEqual((got["status"], got["reason"]), ("MERGED", "into C-01 (line)"))
+
+    def test_fix4_distinct_bug_in_same_functions_is_not_merged(self):
+        claim = {"id": "C-02", "contract": "Vault", "functions": ["withdrawAll", "withdraw"], "faulty_line": "src/Vault.sol:11"}
+        self.assertEqual(self.run_items([self.v3("fund")], [claim])["v3-fund"]["status"], "CLAIM")
+
+    def test_fix4_claim_without_location_is_reported(self):
+        claim = {"id": "C-03", "contract": "Vault", "functions": ["withdrawAll"], "title": "no location given"}
+        self.assertIsNone(TF.claim_key(claim))
+        self.assertEqual(TF.claim_key({"root_cause": "see Syndicate.sol:337-339"}), ("Syndicate.sol", 337))
+        self.assertEqual(TF.claim_key({"contract": "contracts/syndicate/Syndicate.sol", "root_cause": "x (line 337-339) y"}), ("Syndicate.sol", 337))
+        self.assertEqual(TF.claim_key({"contract": "GiantMevAndFeesPool", "root_cause": "beforeTokenTransfer (lines 160-166)"}), ("GiantMevAndFeesPool.sol", 160))
+        self.assertIsNone(TF.claim_key({"root_cause": "lines 10-12"}))
+        self.assertEqual(self.run_items([self.v3("fund")], [claim])["v3-fund"]["status"], "CLAIM")
+
+
+class TaskRender(unittest.TestCase):
+    def test_fix1_task_lists_routine_operations_and_scope(self):
+        t = TF.render_task("root {ROOT}; scope {SCOPE}; routine {ROUTINE}",
+                           {"in_scope_contracts": ["Syndicate", "LiquidStakingManager"], "routine": ["Syndicate.deRegisterKnots"]}, "/r")
+        self.assertEqual(t, "root /r; scope Syndicate, LiquidStakingManager; routine Syndicate.deRegisterKnots")
+        self.assertIn("none (every privileged call disqualifies", TF.render_task("{ROUTINE}", {}, "/r"))
+
+    def test_fix1_frozen_task_template_uses_the_placeholders(self):
+        t = (HERE.parent / "rule-proposals" / "PROPOSAL-20261212-triage-filters" / "TASK-v3.txt").read_text()
+        for ph in ("{ROOT}", "{SCOPE}", "{ROUTINE}"):
+            self.assertIn(ph, t)
+        self.assertNotIn("scope.txt", t)
+
+
 class TraceParser(unittest.TestCase):
+    def test_static_and_plain_eth_marks(self):
+        trace = ("    ├─ [10] Vault::fee() [staticcall]\n    ├─ [10] Vault::receive{value: 1}()\n"
+                 "    ├─ [10] Vault::fallback{value: 1}()\n    ├─ [10] Vault::fallback(0x1234)\n    └─ [10] Vault::deposit{value: 1}()\n")
+        c = [(x["fn"], bool(TF.exempt(x))) for x in TF.top_calls(trace)]
+        self.assertEqual(c, [("fee", True), ("receive", True), ("fallback", True), ("fallback", False), ("deposit", False)])
+
     def test_proxy_call_resolves_to_implementation_function(self):
         trace = ("    ├─ [0] VM::prank(attacker: [0x2])\n    ├─ [99] Well::fallback(1, 2)\n"
                  "    │   ├─ [90] WellImpl::addLiquidity(1, 2) [delegatecall]\n    │   │   └─ ← [Return] 1\n"

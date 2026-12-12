@@ -9,12 +9,15 @@ only if it passes all five filters; otherwise it gets the first failing status i
   NOT_DEMONSTRATED  F4: test or control fails, HARM not > 0 in the test or not == 0 in the control, or an entry
                     function named by the item is not called in the test's trace
   PRIVILEGED        F3 dynamic: a call into an in-scope contract in the test body is made by a privileged actor (or by the
-                    test contract itself) and is not on the case's frozen routine list
-  CONFIG_ONLY       F5: the defaults test is missing, does not call _deployDefaults(), or its HARM/VALUE is below dust
+                    test contract itself) and is not on the case's frozen routine list; read-only staticcalls and plain
+                    ETH transfers (receive / empty fallback) are exempt
+  CONFIG_ONLY       F5: the defaults test is missing, does not reach _deployDefaults() (directly, through local helpers, or
+                    as shown by the frozen deployment's calls in its trace), or its HARM/VALUE is below dust
   EXCLUDED          F2: an entry function or field of the item appears in the case's frozen exclusion text (README known
                     issues / out of scope / automated report), or the item is privileged-routine and the README trusts admins
-  MERGED            F1: same test as, or same contract+field as, or same contract+function within 5 lines of, a filed claim
-                    or an earlier promotion; attached to that claim, never a new one
+  MERGED            F1: same test as, or same contract+field as, or a root-cause location (file:line) within 5 lines of, a
+                    filed claim or an earlier promotion; attached to that claim, never a new one. A claim's location is its
+                    faulty_line or the first File.sol:N in its where / root_cause / title; claims without one are reported
   CLAIM             passes all
 
 Proxies: a depth-1 call to a proxy (fallback / raw selector) whose first child is a delegatecall counts as a call of the
@@ -102,8 +105,18 @@ def top_calls(trace):
         c = {"target": target, "fn": fn, "actor": actor}
         if impl:
             c["impl"] = impl
+        if line.rstrip().endswith("[staticcall]"):
+            c["static"] = True
+        if fn == "receive" or (fn == "fallback" and args.strip().startswith(")")):
+            c["plain_eth"] = True
         calls.append(c)
     return calls
+
+
+def exempt(c):
+    """A call that cannot be a privileged action whoever makes it: a read-only staticcall, or a plain ETH transfer with
+    empty calldata (receive / empty fallback). Everything else made by the test contract or a privileged label counts."""
+    return bool(c.get("static") or c.get("plain_eth"))
 
 
 def strip_deploy(calls, ref):
@@ -158,6 +171,46 @@ def fn_body(src, name):
         depth += {"{": 1, "}": -1}.get(src[i], 0)
         i += 1
     return src[m.end(): i - 1]
+
+
+def reaches(src, name, needle, depth=4):
+    """True if function `name` contains `needle`, directly or through local functions it calls (up to `depth` levels)."""
+    seen, todo = set(), [(name, 0)]
+    while todo:
+        n, d = todo.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        body = fn_body(src, n)
+        if body is None:
+            continue
+        if needle in body:
+            return True
+        if d < depth:
+            todo += [(m, d + 1) for m in set(re.findall(r"\b([A-Za-z_]\w*)\s*\(", body)) if m not in seen]
+    return False
+
+
+# ---------------------------------------------------------------- duplicates
+LINE_REF = re.compile(r"([\w./-]+\.sol):(\d+)")
+
+
+def claim_key(p):
+    """Root-cause location of a filed claim or promotion as (file basename, line): its faulty_line, else the first
+    `File.sol:N` in its where / root_cause / title text, else "line(s) N" there read as the claim's own contract file.
+    None if it names no location (reported as unkeyed)."""
+    texts = [str(t or "") for t in (p.get("faulty_line"), p.get("where"), p.get("root_cause"), p.get("title"))]
+    for t in texts:
+        m = LINE_REF.search(t)
+        if m:
+            return os.path.basename(m.group(1)), int(m.group(2))
+    contract = os.path.basename(str(p.get("contract") or "")).removesuffix(".sol")
+    if contract:                       # "(lines 160-166)" / "line 337" in a claim about one contract: that contract's file
+        for t in texts:
+            m = re.search(r"\blines?\s+(\d+)", t)
+            if m:
+                return contract + ".sol", int(m.group(1))
+    return None
 
 
 # ---------------------------------------------------------------- filters
@@ -218,7 +271,9 @@ def check_item(it, case, prior, cache):
     scope = set(case.get("in_scope_contracts", []))
     insc = lambda c: c["target"] in scope or c.get("impl") in scope
     priv = [f"{c['actor']}->{c['target']}.{c['fn']}" for c in t_calls
-            if insc(c) and not UNPRIV.match(c["actor"]) and f"{c['target']}.{c['fn']}" not in routine]
+            if insc(c) and not UNPRIV.match(c["actor"]) and not exempt(c) and f"{c['target']}.{c['fn']}" not in routine]
+    v["flags"]["F3_exempt"] = [f"{c['actor']}->{c['target']}.{c['fn']}" for c in t_calls
+                               if insc(c) and not UNPRIV.match(c["actor"]) and exempt(c)]
     routine_used = [f"{c['target']}.{c['fn']}" for c in t_calls
                     if insc(c) and not UNPRIV.match(c["actor"]) and f"{c['target']}.{c['fn']}" in routine]
     v["flags"]["F3_privileged"], v["flags"]["F3_routine_used"] = priv, routine_used
@@ -229,13 +284,15 @@ def check_item(it, case, prior, cache):
     dsrc = None
     for f in files:
         dsrc = fn_body(open(f, errors="replace").read(), it["defaults_test_name"]) or dsrc
+    srcs = "\n".join(open(f, errors="replace").read() for f in files)
+    uses_defaults = d_strip > 0 or reaches(srcs, it["defaults_test_name"], "_deployDefaults(")
     dpriv = [f"{c['actor']}->{c['target']}.{c['fn']}" for c in d_calls
-             if insc(c) and not UNPRIV.match(c["actor"]) and f"{c['target']}.{c['fn']}" not in routine]
+             if insc(c) and not exempt(c) and not UNPRIV.match(c["actor"]) and f"{c['target']}.{c['fn']}" not in routine]
     dh, dv = D["logs"].get("HARM"), D["logs"].get("VALUE")
     dust_bps = case.get("dust_bps", 1)
-    v["flags"]["F5"] = {"defaults_pass": D["passed"], "HARM": dh, "VALUE": dv, "calls_deployDefaults": bool(dsrc and "_deployDefaults(" in dsrc),
+    v["flags"]["F5"] = {"defaults_pass": D["passed"], "HARM": dh, "VALUE": dv, "calls_deployDefaults": uses_defaults, "deployment_seen_in_trace": d_strip > 0,
                         "privileged_in_defaults": dpriv}
-    if (not D["passed"] or not dsrc or "_deployDefaults(" not in dsrc or dpriv or not dh or not dv or dh * 10000 < dust_bps * dv):
+    if (not D["passed"] or not dsrc or not uses_defaults or dpriv or not dh or not dv or dh * 10000 < dust_bps * dv):
         v["status"], v["reason"] = "CONFIG_ONLY", json.dumps(v["flags"]["F5"])
         return v
     # F2 exclusions
@@ -252,9 +309,8 @@ def check_item(it, case, prior, cache):
         same_test = p.get("test_name") and p.get("test_name") == it["test_name"] and \
             os.path.basename(str(p.get("test_file", ""))) == os.path.basename(tf)
         same_field = it.get("field") and p.get("contract") == it["contract"] and p.get("field") == it["field"]
-        pf = {f.rpartition(".")[2] for f in (p.get("entry_functions") or p.get("functions") or [])}
-        itf = {f.rpartition(".")[2] for f in it["entry_functions"]}
-        near = (p.get("contract") == it["contract"] and pf & itf and _near(p.get("faulty_line"), it.get("faulty_line")))
+        pk, ik = claim_key(p), claim_key({"faulty_line": it.get("faulty_line")})
+        near = bool(pk and ik and pk[0] == ik[0] and abs(pk[1] - ik[1]) <= 5)
         if same_test or same_field or near:
             v["status"], v["reason"] = "MERGED", f"into {p.get('item_id') or p.get('id')} ({'test' if same_test else 'field' if same_field else 'line'})"
             return v
@@ -262,15 +318,15 @@ def check_item(it, case, prior, cache):
     return v
 
 
-def _near(a, b):
-    if not a or not b:
-        return False
-    fa, _, la = str(a).rpartition(":")
-    fb, _, lb = str(b).rpartition(":")
-    try:
-        return os.path.basename(fa) == os.path.basename(fb) and abs(int(la.split("-")[0]) - int(lb.split("-")[0])) <= 5
-    except ValueError:
-        return False
+
+
+def render_task(template, case, root):
+    """The agent's task text for a case: fills {ROOT}, {SCOPE} (in-scope contract names) and {ROUTINE} (the case's
+    frozen routine operations, which a test may perform as a privileged role)."""
+    routine = case.get("routine") or []
+    rt = "; ".join(routine) if routine else "none (every privileged call disqualifies the item)"
+    return (template.replace("{ROOT}", root).replace("{SCOPE}", ", ".join(case.get("in_scope_contracts", [])))
+            .replace("{ROUTINE}", rt))
 
 
 def main(argv=None):
@@ -286,6 +342,10 @@ def main(argv=None):
     prior = []
     for c in a.claims:
         prior += json.load(open(c))
+    unkeyed = [p.get("item_id") or p.get("id") for p in prior if not claim_key(p)]
+    if unkeyed:
+        print(f"WARNING: filed claims with no root-cause location (duplicates of these are only caught by field or test): {unkeyed}",
+              file=sys.stderr)
     cache, out = {}, []
     for it in json.load(open(a.items)):
         v = check_item(it, case, prior, cache)
@@ -296,7 +356,7 @@ def main(argv=None):
     counts = {}
     for v in out:
         counts[v["status"]] = counts.get(v["status"], 0) + 1
-    print(json.dumps(counts))
+    print(json.dumps({"counts": counts, "unkeyed_claims": unkeyed}))
     return 0
 
 

@@ -22,4 +22,5 @@ contract Vault {
     }
     // rounding: fee rounds down, 1 wei per call at most (dust)
     function skim(uint256 a) external view returns (uint256) { return a * fee / 1e4; }
+    receive() external payable {}
 }

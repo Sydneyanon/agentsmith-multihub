@@ -12,7 +12,7 @@ contract ProxyDeploy is TBase {
         Vault impl = new Vault(30);
         vm.label(address(impl), "VaultImpl");
         impl.setFee(30);
-        p = Vault(address(new VaultProxy(address(impl))));
+        p = Vault(payable(address(new VaultProxy(address(impl)))));
         vm.label(address(p), "Vault");
     }
     function _seed(Vault x) internal { vm.prank(alice); x.deposit{value: 5 ether}(); vm.prank(attacker); x.deposit{value: 1 ether}(); }
