@@ -17,6 +17,10 @@ only if it passes all five filters; otherwise it gets the first failing status i
                     or an earlier promotion; attached to that claim, never a new one
   CLAIM             passes all
 
+Proxies: a depth-1 call to a proxy (fallback / raw selector) whose first child is a delegatecall counts as a call of the
+implementation function (top_calls). Frozen deployment: if case.json has deploy_ref {test_file, test_name}, a test that
+only calls _deployDefaults(), its calls are dropped when they open a test or defaults trace exactly (strip_deploy).
+
 Usage: triage_filters.py --case case.json --items promoted.json [--claims claims.json ...] --out verdicts.json
 """
 import argparse, json, os, re, subprocess, sys
@@ -62,14 +66,26 @@ def parse_forge(out, name):
     return r
 
 
+PROXY_ENTRY = re.compile(r"^(fallback|receive|[0-9a-fA-F]{8})$")
+DELEGATE_CHILD = re.compile(r"^    │   [├└]─ \[\d+\] ([^:\s]+)::(\w+)(?:\{[^}]*\})?\(.*\[delegatecall\]\s*$")
+
+
 def top_calls(trace):
-    """Depth-1 calls of the test function with the actor in effect: label of a prank, or TEST (the test contract)."""
+    """Depth-1 calls of the test function with the actor in effect: label of a prank, or TEST (the test contract).
+    A depth-1 call into a proxy (fallback, receive or a raw selector) whose first child line is a delegatecall is
+    recorded under the proxy's label with the implementation's function name, and the implementation's label as impl."""
     calls, prank_once, prank_on = [], None, None
-    for line in trace.splitlines():
+    lines = trace.splitlines()
+    for i, line in enumerate(lines):
         m = re.match(r"^    [├└]─ \[\d+\] ([^:\s]+)::(\w+)(?:\{[^}]*\})?\((.*)$", line)
         if not m:
             continue
         target, fn, args = m.groups()
+        impl = None
+        if PROXY_ENTRY.match(fn) and i + 1 < len(lines):
+            d = DELEGATE_CHILD.match(lines[i + 1])
+            if d:
+                impl, fn = d.group(1), d.group(2)
         if target == "VM":
             a = re.match(r"(\w+):", args)
             if fn == "prank":
@@ -83,9 +99,19 @@ def top_calls(trace):
             continue
         actor = prank_once or prank_on or "TEST"
         prank_once = None
-        calls.append({"target": target, "fn": fn, "actor": actor})
-    # deeper call lines (any depth) to see if a function is executed at all
+        c = {"target": target, "fn": fn, "actor": actor}
+        if impl:
+            c["impl"] = impl
+        calls.append(c)
     return calls
+
+
+def strip_deploy(calls, ref):
+    """Drop the frozen deployment's calls when they open the trace exactly as in the case's deploy-only reference test.
+    Anything else (a different order, an extra call before or between them) is kept and judged like any other call."""
+    if ref and calls[: len(ref)] == ref:
+        return calls[len(ref):], len(ref)
+    return calls, 0
 
 
 def all_called(trace_out_calls, raw_block):
@@ -162,9 +188,20 @@ def check_item(it, case, prior, cache):
     if bad:
         v["status"], v["reason"] = "NOT_REACHABLE", "; ".join(bad)
         return v
+    # frozen deployment (case deploy_ref): its calls are not the item's, so they are dropped before F3/F5
+    ref = None
+    if case.get("deploy_ref"):
+        R = run_forge(ws, os.path.dirname(case["deploy_ref"]["test_file"]), case["deploy_ref"]["test_name"], cache)
+        if not (R["ran"] and R["passed"]):
+            v["status"], v["reason"] = "NONCOMPLIANT", "case deploy_ref test did not pass"
+            return v
+        ref = R["calls"]
+    t_calls, t_strip = strip_deploy(T["calls"], ref)
+    d_calls, d_strip = strip_deploy(D["calls"], ref)
+    v["flags"]["deploy_calls_dropped"] = {"test": t_strip, "defaults": d_strip}
     # F4 demonstration
     harm, charm = T["logs"].get("HARM"), C["logs"].get("HARM")
-    called = {(c["target"], c["fn"]) for c in T["calls"]}
+    called = {(c["target"], c["fn"]) for c in T["calls"]} | {(c["impl"], c["fn"]) for c in T["calls"] if c.get("impl")}
     called_fns = {fn for _, fn in called}
     missing = []
     for ef in it["entry_functions"]:
@@ -179,10 +216,11 @@ def check_item(it, case, prior, cache):
     # F3 dynamic: privileged calls in the test body
     routine = set(case.get("routine", []))
     scope = set(case.get("in_scope_contracts", []))
-    priv = [f"{c['actor']}->{c['target']}.{c['fn']}" for c in T["calls"]
-            if c["target"] in scope and not UNPRIV.match(c["actor"]) and f"{c['target']}.{c['fn']}" not in routine]
-    routine_used = [f"{c['target']}.{c['fn']}" for c in T["calls"]
-                    if c["target"] in scope and not UNPRIV.match(c["actor"]) and f"{c['target']}.{c['fn']}" in routine]
+    insc = lambda c: c["target"] in scope or c.get("impl") in scope
+    priv = [f"{c['actor']}->{c['target']}.{c['fn']}" for c in t_calls
+            if insc(c) and not UNPRIV.match(c["actor"]) and f"{c['target']}.{c['fn']}" not in routine]
+    routine_used = [f"{c['target']}.{c['fn']}" for c in t_calls
+                    if insc(c) and not UNPRIV.match(c["actor"]) and f"{c['target']}.{c['fn']}" in routine]
     v["flags"]["F3_privileged"], v["flags"]["F3_routine_used"] = priv, routine_used
     if priv:
         v["status"], v["reason"] = "PRIVILEGED", "; ".join(priv)
@@ -191,8 +229,8 @@ def check_item(it, case, prior, cache):
     dsrc = None
     for f in files:
         dsrc = fn_body(open(f, errors="replace").read(), it["defaults_test_name"]) or dsrc
-    dpriv = [f"{c['actor']}->{c['target']}.{c['fn']}" for c in D["calls"]
-             if c["target"] in scope and not UNPRIV.match(c["actor"]) and f"{c['target']}.{c['fn']}" not in routine]
+    dpriv = [f"{c['actor']}->{c['target']}.{c['fn']}" for c in d_calls
+             if insc(c) and not UNPRIV.match(c["actor"]) and f"{c['target']}.{c['fn']}" not in routine]
     dh, dv = D["logs"].get("HARM"), D["logs"].get("VALUE")
     dust_bps = case.get("dust_bps", 1)
     v["flags"]["F5"] = {"defaults_pass": D["passed"], "HARM": dh, "VALUE": dv, "calls_deployDefaults": bool(dsrc and "_deployDefaults(" in dsrc),

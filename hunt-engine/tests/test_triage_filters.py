@@ -20,14 +20,14 @@ class TriageFilters(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
-    def run_case(self, **over):
+    def run_case(self, items="items.json", **over):
         case = json.loads((self.fx / "case.json").read_text())
         case["workspace"] = str(self.fx / "ws")
         case.update(over)
         cp = self.fx / "case.run.json"
         cp.write_text(json.dumps(case))
         out = self.fx / "verdicts.json"
-        TF.main(["--case", str(cp), "--items", str(self.fx / "items.json"), "--claims", str(self.fx / "claims.json"), "--out", str(out)])
+        TF.main(["--case", str(cp), "--items", str(self.fx / items), "--claims", str(self.fx / "claims.json"), "--out", str(out)])
         return {v["item_id"]: v for v in json.loads(out.read_text())}
 
     def test_every_failure_mode_gets_its_status(self):
@@ -47,7 +47,47 @@ class TriageFilters(unittest.TestCase):
         self.assertEqual(got["priv"]["status"], "CLAIM")
 
 
+    # Pre-pilot gaps (PILOT-PREP.md): in-scope code behind a proxy, and a frozen deployment that makes owner calls.
+    PX = dict(items="items_px.json", in_scope_contracts=["Vault", "VaultImpl"])
+    REF = {"test_file": "test/triage/ProxyDeploy.t.sol", "test_name": "test_px_deploy_ref"}
+
+    def test_proxy_and_frozen_deployment(self):
+        got = self.run_case(deploy_ref=self.REF, **self.PX)
+        items = json.loads((self.fx / "items_px.json").read_text())
+        self.assertEqual({i["item_id"]: got[i["item_id"]]["status"] for i in items}, {i["item_id"]: i["expect"] for i in items})
+        self.assertEqual(got["px-clean"]["flags"]["deploy_calls_dropped"], {"test": 1, "defaults": 1})
+
+    def test_frozen_deployment_counts_without_deploy_ref(self):
+        got = self.run_case(**self.PX)
+        items = json.loads((self.fx / "items_px.json").read_text())
+        self.assertEqual({i["item_id"]: got[i["item_id"]]["status"] for i in items},
+                         {i["item_id"]: i["expect_without_deploy_ref"] for i in items})
+
+    def test_deploy_ref_leaves_original_fixture_unchanged(self):
+        got = self.run_case(deploy_ref={"test_file": "test/triage/ProxyDeploy.t.sol", "test_name": "test_px_deploy_ref"})
+        items = json.loads((self.fx / "items.json").read_text())
+        self.assertEqual({i["item_id"]: got[i["item_id"]]["status"] for i in items}, {i["item_id"]: i["expect"] for i in items})
+
+
 class TraceParser(unittest.TestCase):
+    def test_proxy_call_resolves_to_implementation_function(self):
+        trace = ("    ├─ [0] VM::prank(attacker: [0x2])\n    ├─ [99] Well::fallback(1, 2)\n"
+                 "    │   ├─ [90] WellImpl::addLiquidity(1, 2) [delegatecall]\n    │   │   └─ ← [Return] 1\n"
+                 "    ├─ [99] Well::fallback(3)\n    │   ├─ [5] Token::transfer(3)\n"
+                 "    └─ [99] Well::a9059cbb(0000)\n    │   ├─ [90] WellImpl::swapFrom(4) [delegatecall]\n")
+        c = TF.top_calls(trace)
+        self.assertEqual([(x["actor"], x["target"], x["fn"], x.get("impl")) for x in c],
+                         [("attacker", "Well", "addLiquidity", "WellImpl"), ("TEST", "Well", "fallback", None),
+                          ("TEST", "Well", "swapFrom", "WellImpl")])
+
+    def test_strip_deploy_needs_exact_prefix(self):
+        ref = [{"target": "F", "fn": "create", "actor": "TEST"}]
+        calls = [{"target": "V", "fn": "init", "actor": "TEST"}] + ref
+        self.assertEqual(TF.strip_deploy(calls, ref), (calls, 0))
+        self.assertEqual(TF.strip_deploy(ref + calls, ref), (calls, 1))
+        self.assertEqual(TF.strip_deploy(calls, None), (calls, 0))
+
+
     def test_prank_scoping(self):
         trace = ("    ├─ [0] VM::prank(alice: [0x1])\n    │   └─ ← [Return]\n    ├─ [10] Vault::deposit{value: 1000000000000000000}()\n"
                  "    ├─ [10] Vault::setFee(1)\n    ├─ [0] VM::startPrank(attacker: [0x2])\n    ├─ [10] Vault::withdrawAll()\n"

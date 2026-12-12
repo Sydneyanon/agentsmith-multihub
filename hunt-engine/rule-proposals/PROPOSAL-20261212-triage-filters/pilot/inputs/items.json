@@ -1,0 +1,86 @@
+[
+ {
+  "item_id": "A-L01",
+  "list": "seen-low",
+  "title": "Stable2.calcReserve rounds the new reserve DOWN after scaling (reserve / 10**(18-dec)); Well uses it for swapFrom/swapTo/removeLiquidityOneToken, so rounding favours the user by up to 1 base unit of the output token (ConstantProduct2 rounds up)",
+  "where": "src/functions/Stable2.sol:135,139",
+  "why": "Documented in the NatSpec ('precision of +/- 1, may round in favor of the well or the user'); at most 1 unit per call (1e-6 USDC), below gas cost except for 0-2 decimal tokens. Not tested."
+ },
+ {
+  "item_id": "A-L02",
+  "list": "seen-low",
+  "title": "calcLpTokenSupply does not revert when its 255-iteration loop does not converge (returns last iterate), unlike calcReserve",
+  "where": "src/functions/Stable2.sol:88-103",
+  "why": "Fuzz (5000 runs, imbalance <=1e6) never hit non-convergence; consistency only."
+ },
+ {
+  "item_id": "A-L03",
+  "list": "seen-low",
+  "title": "calcLpTokenSupply / calcReserve overflow (panic) at extreme imbalance, e.g. scaled reserves 1e30 vs 1e12 or a 6-dec pool with 6e11 tokens vs 1 unit",
+  "where": "src/functions/Stable2.sol:91-95",
+  "why": "Needs x0^3/x1 > ~2e77; unrealistic reserves. Seen by fuzzing, not a claim."
+ },
+ {
+  "item_id": "A-L04",
+  "list": "seen-low",
+  "title": "PRICE_THRESHOLD is absolute (100 at 1e6 precision), so calcReserveAtRatio* accept a result up to ~5-9% off target at prices near the LUT floor (0.001-0.002)",
+  "where": "src/functions/Stable2.sol:44,229-236,294-301",
+  "why": "Design choice; observed in scan (target 2000 -> rate 1901). Only at extreme prices."
+ },
+ {
+  "item_id": "A-L05",
+  "list": "seen-low",
+  "title": "Bored WellUpgradeable clone (initialized with initNoWellToken, version 1) can have init() (reinitializer(2)) called by anyone, who becomes owner of the clone's own storage",
+  "where": "src/WellUpgradeable.sol:33,54",
+  "why": "Clone storage is unused by the proxy; ownership is not checked anywhere anyway (see A-01). Nothing to gain on its own."
+ },
+ {
+  "item_id": "A-L06",
+  "list": "seen-low",
+  "title": "A WellUpgradeable bored by the Aquifer with init() gets the Aquifer as owner (msg.sender of init)",
+  "where": "src/WellUpgradeable.sol:38",
+  "why": "Owner is never used for authorization in this code; cosmetic."
+ },
+ {
+  "item_id": "A-L07",
+  "list": "seen-low",
+  "title": "decodeWellData cannot express a real 0-decimal token at index 0 (0 is rewritten to 18); >18 decimals revert",
+  "where": "src/functions/Stable2.sol:314-320",
+  "why": "Documented limit (max 18 decimals); 0-decimal tokens are rare."
+ },
+ {
+  "item_id": "A-L08",
+  "list": "seen-low",
+  "title": "Stable2 LUT brackets are contiguous and every bracket contains its price range (checked by parsing all 83 liquidity and 121 swap leaves), so highPrice-targetPrice never underflows; prices <0.001083 or >=10.37 (liq) / 10.71 (swap) revert 'LUT: Invalid price'",
+  "where": "src/functions/StableLUT/Stable2LUT1.sol",
+  "why": "Sound; recorded for the chain step. The first bracket is very wide (0.001083-0.21/0.28), which is the cause of A-02."
+ },
+ {
+  "item_id": "A-L09",
+  "list": "seen-low",
+  "title": "getBandC and calcReserveAtRatio* divide before multiply (slither leads)",
+  "where": "src/functions/Stable2.sol:201-217,380",
+  "why": "Intermediate values are >=1e18 scaled; fuzz round trip calcLpTokenSupply->calcReserve within 1e-8 relative."
+ },
+ {
+  "item_id": "A-D01",
+  "list": "dropped",
+  "title": "Free output via repeated tiny swaps on low-decimal tokens exploiting calcReserve floor rounding",
+  "where": "src/functions/Stable2.sol:135",
+  "reason": "At most 1 base unit per swap; not tested against gas cost; documented +/-1 precision."
+ },
+ {
+  "item_id": "A-D02",
+  "list": "dropped",
+  "title": "MultiFlowPump capped reserves collapse to 1 wei when Stable2.calcReserveAtRatioSwap returns 0",
+  "where": "src/pumps/MultiFlowPump.sol:486-494 (out of scope)",
+  "reason": "Consequence of A-02 in an out-of-scope contract; not proven end to end with a pump test."
+ },
+ {
+  "item_id": "A-D03",
+  "list": "dropped",
+  "title": "Storage-layout clash when upgrading a proxy from WellUpgradeable to another implementation",
+  "where": "src/WellUpgradeable.sol",
+  "reason": "All upgrade targets must inherit the same Well base; no layout change found in scope."
+ }
+]

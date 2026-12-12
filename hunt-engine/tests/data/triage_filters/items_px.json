@@ -1,0 +1,11 @@
+[
+ {"item_id": "px-clean", "contract": "Vault", "entry_functions": ["Vault.withdrawAll"], "field": "bal", "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/ProxyDeploy.t.sol", "test_name": "test_px_drain", "control_test_name": "test_px_control",
+  "defaults_test_name": "test_px_defaults", "expect": "CLAIM", "expect_without_deploy_ref": "PRIVILEGED"},
+ {"item_id": "px-wrongfn", "contract": "Vault", "entry_functions": ["Vault.withdraw"], "field": null, "faulty_line": "src/Vault.sol:11",
+  "test_file": "test/triage/ProxyDeploy.t.sol", "test_name": "test_px_drain", "control_test_name": "test_px_control",
+  "defaults_test_name": "test_px_defaults", "expect": "NOT_DEMONSTRATED", "expect_without_deploy_ref": "NOT_DEMONSTRATED"},
+ {"item_id": "px-extra", "contract": "Vault", "entry_functions": ["Vault.withdrawAll"], "field": null, "faulty_line": "src/Vault.sol:30",
+  "test_file": "test/triage/ProxyDeploy.t.sol", "test_name": "test_px_drain", "control_test_name": "test_px_control",
+  "defaults_test_name": "test_px_defaults_extra", "expect": "CONFIG_ONLY", "expect_without_deploy_ref": "PRIVILEGED"}
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "item_id": "A-01",
+  "contract": "WellUpgradeable",
+  "functions": [
+   "_authorizeUpgrade",
+   "upgradeTo",
+   "upgradeToAndCall"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "Anyone can upgrade any WellUpgradeable proxy to attacker code and drain its reserves: _authorizeUpgrade has no owner check and accepts any Aquifer-bored well"
+ },
+ {
+  "item_id": "A-02",
+  "contract": "Stable2",
+  "functions": [
+   "calcReserveAtRatioSwap",
+   "calcReserveAtRatioLiquidity",
+   "updateReserve"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "Stable2.calcReserveAtRatioSwap/Liquidity silently return 0 (or underflow) for target prices the LUT accepts, e.g. 0.053-0.21 (swap) and 0.027-0.13 (liquidity)"
+ },
+ {
+  "item_id": "A-03",
+  "contract": "Stable2",
+  "functions": [
+   "decodeWellData",
+   "calcLpTokenSupply",
+   "calcReserve"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "title": "decodeWellData defaults only token0: '0 means 18 decimals' is never applied to token1 (checks decimal0 twice), so a Well bored with (x,0) or (0,0) mis-scales token1 by 1e18 and reverts on any deposit"
+ }
+]
