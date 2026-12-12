@@ -43,7 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import triage_filters as TF  # noqa: E402  (sandbox, deploy reference, static rules, sources; not its decisions)
 
-VERSION = "hv2"
+VERSION = "hv2.1"
 LIB_SRC = os.path.join(HERE, "hvlib", "HVLib.sol")
 LIB_SHA256 = "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2"
 LIB_REL = "test/hvlib/HVLib.sol"
@@ -51,7 +51,7 @@ LIB_CONTRACTS = ("HVActor", "HVReenter")
 WORLD_CHEATS = {"warp", "roll", "skip", "deal", "fee", "txGasPrice", "chainId"}
 CHEATS_OK = {"prank", "startPrank", "stopPrank", "deal", "warp", "roll", "skip", "label", "addr", "toString",
              "getBlockTimestamp", "getBlockNumber"}
-ASSERT_STMT = re.compile(r"^(assert\w*|vm\.assume)\s*\(")
+ASSERT_STMT = re.compile(r"^(assert\w*|require|vm\.assume)\s*\(")   # hv2.1: top-level require is a check too
 MARK = re.compile(r"//\s*@trigger\s*$")
 MARK_ADDR = "0x00000000000000000000000000000000000ffE11"
 ADDR_LBL = re.compile(r"(?:([\w.\-]+): \[)?(0x[0-9a-fA-F]{40})\]?")
@@ -725,6 +725,11 @@ def verify(it, chk, case, frozen, ctx, runs=2):
                 reasons.append(f"V5: outside the trigger the test and the control do not take exactly the same steps "
                                f"(first difference at step {k}: test {rest[k] if k < len(rest) else '-'} / control "
                                f"{key(C[k]) if k < len(C) else '-'})")
+            # hv2.1: a cheat that sets a protocol contract's ETH balance manufactures harm (review 2, r_dealhelper)
+            for run_lab, acts in (("test", T), ("control", C)):
+                bad = [a["args"] for a in acts if a["k"] == "vm" and a["fn"] == "deal" and a["args"].startswith("frozen:")]
+                if bad:
+                    reasons.append(f"V8: vm.deal on a protocol contract in the {run_lab} ({bad[0]})")
             trig_acts = [a for a in T if a["seg"] is not None]
             evid["trigger"] = [strip_seg(a) for a in trig_acts]
             ff = TF_faulty(ctx["sources"], fkey)

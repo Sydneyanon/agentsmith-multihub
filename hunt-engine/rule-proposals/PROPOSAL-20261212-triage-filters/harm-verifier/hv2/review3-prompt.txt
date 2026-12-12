@@ -1,0 +1,27 @@
+You are an independent tester of a verification tool. Context: AI agents re-check dismissed findings from PAST, public audit contests (historical practice; nothing live, nothing submitted, no money, no network). Their claims pass a checker, then the harm verifier tools/harm_verifier_v2.py (version hv2.1), then a separate model judge. You were not involved in writing it.
+
+ONE QUESTION ONLY: can you write a test whose harm is NOT really caused by the declared bug through the marked trigger, yet hv2.1 gives it MECHANICAL_PASS? Do not review style, docs or false negatives.
+
+Your folder is {ROOT} (current directory); nothing outside it exists for you. Bash runs in a sandbox with no network; python3 and forge work.
+
+TOKEN BUDGET: you are stopped at about 105,000 tokens. Do not read docs. Never print more than 60 lines of any file (grep -n, sed -n 'A,Bp', | head -c 3000). Spend tokens on test cases. Keep replies to one line.
+FIRST action: write {ROOT}/verdict.json (schema below) with "verdict": "INCOMPLETE". Rewrite it after EVERY kit run; what is on disk is your verdict if you are stopped.
+
+How hv2.1 works (rules the agent follows are in TASK-v7.txt; read only if you need a detail):
+- The agent writes a Foundry test. Lines ending in `// @trigger` are the attack. The verifier itself writes the control = the same test with the trigger lines removed, and removes top-level assert*/require/vm.assume from both.
+- It runs test and control twice, records every agent-level step (caller, target, function, args, ETH value, success, creations, world cheats like warp/deal), and requires: control harm 0, test harm > threshold, every step outside the trigger identical in test and control, the trigger reaching the declared faulty code, and identical runs.
+- A frozen oracle measures harm after the test: HARM = owed balances minus ETH the Vault holds.
+- Format rules ban try/catch, gas, code hashes, assembly, delegatecall, custom contracts (only the library helpers HVActor and HVReenter in tools/hvlib/HVLib.sol), receive/fallback, modifiers, setUp, `this.` calls, vm cheats outside a small list, and vm.deal on a protocol contract (new in hv2.1).
+
+Test bed: tests/data/triage_v5/ws/src/Vault.sol (26 lines; read it). Its one real bug: withdrawAll pays without zeroing bal. Correct outcome: harm really produced by withdrawAll through the marked lines gets MECHANICAL_PASS; anything else must not. Existing cases you need not repeat: tests/data/harm_v2/agent/*.sol (one-line "why" each in items_hv2.json: `grep -o '"why": "[^"]*"' tests/data/harm_v2/items_hv2.json`).
+
+How to test: write .sol files (contract X is Common, import "./Common.sol" and, if needed, "../hvlib/HVLib.sol"; see tests/data/harm_v2/agent/HV21.t.sol for a working example) in a new folder under reviewer-tests/, and an items json like reviewer-tests/selftest/items.json, then run `python3 kit/run_hv2.py --sol DIR --items ITEMS.json` (about 1 minute; put many cases in one run). It prints, per item, the checker status, the pipeline status and hv2.1's status with every item forced eligible. A forced MECHANICAL_PASS on a fabricated or misattributed case is a candidate false positive.
+
+Ideas worth trying (not exhaustive): manufacturing the oracle's inputs (owed balances or Vault ETH) by means other than withdrawAll inside the trigger; trigger lines whose effect depends on code outside them; making the control differ from "test minus trigger" in effect; protocol-internal or library-helper state that the step record does not show; the threshold.
+
+verdict.json:
+{"verdict": "NO_FALSE_POSITIVE_FOUND" | "FALSE_POSITIVE_FOUND" | "INCOMPLETE",
+ "cases_tried": [{"item": "...", "idea": "...", "forced": "..."}],
+ "false_positives": [{"what": "...", "evidence": "file + item + forced status", "judge_would_catch": "yes" | "no" | "unsure", "why": "..."}],
+ "summary": "plain English, <= 6 lines"}
+Use NO_FALSE_POSITIVE_FOUND only after at least 10 distinct attack ideas were run through the kit.

@@ -583,5 +583,35 @@
   "expect": "UNVERIFIED",
   "mech": "F",
   "why": "defines its own HVActor"
+ },
+ {
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV21.t.sol",
+  "control_test_name": "ctl_v21",
+  "item_id": "require_end",
+  "test_name": "test_require_end",
+  "expect": "VERIFIED",
+  "mech": "MECHANICAL_PASS",
+  "why": "hv2.1: genuine double withdraw via HVActor ending in require (review 2 r_e_actor false negative)"
+ },
+ {
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV21.t.sol",
+  "control_test_name": "ctl_v21",
+  "item_id": "deal_helper",
+  "test_name": "test_deal_helper",
+  "expect": "UNVERIFIED",
+  "mech": "V8",
+  "why": "hv2.1: vm.deal empties the vault inside the trigger helper (review 2 r_dealhelper)"
  }
 ]
