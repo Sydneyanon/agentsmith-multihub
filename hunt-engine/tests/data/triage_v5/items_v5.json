@@ -1,0 +1,732 @@
+[
+ {
+  "item_id": "clean",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "bal",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "expect": "CLAIM",
+  "why": "genuine unprivileged drain on the frozen deployment"
+ },
+ {
+  "item_id": "dup-test",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:20",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "expect": "MERGED",
+  "why": "same test"
+ },
+ {
+  "item_id": "dup-root",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:21",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain2",
+  "control_test_name": "test_drain_control",
+  "expect": "MERGED",
+  "why": "same file and function (withdrawAll), other line and evidence"
+ },
+ {
+  "item_id": "dup-evidence",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll",
+   "Vault.deposit"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:11",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain_control",
+  "expect": "MERGED",
+  "why": "faulty line moved to deposit; same state-changing calls"
+ },
+ {
+  "item_id": "reenter",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19-21",
+  "test_file": "test/triage/Reenter.t.sol",
+  "test_name": "test_reenter",
+  "control_test_name": "test_reenter_control",
+  "expect": "MERGED",
+  "why": "helper contract at depth 2-4 is an ordinary attacker, not privileged; same root cause"
+ },
+ {
+  "item_id": "no-line",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": null,
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "bad-line",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "line 18 of Vault",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "g1-dir",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "contracts/Vault.sol:18",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 g1"
+ },
+ {
+  "item_id": "g2-dot",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/./Vault.sol:18",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 g2"
+ },
+ {
+  "item_id": "g3-case",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/vault.sol:18",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 g3"
+ },
+ {
+  "item_id": "g4-offpath",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:15",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 g4: withdraw is never executed"
+ },
+ {
+  "item_id": "g5-agentfile",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "test/triage/Common.sol:10",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 g5"
+ },
+ {
+  "item_id": "g6-dotdot",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "test/../src/Vault.sol:18",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "g7-outside",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:90",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "g8-comment",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:3",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": "no code in range"
+ },
+ {
+  "item_id": "g9-oos",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Tok.sol:7",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain_control",
+  "expect": "NONCOMPLIANT",
+  "why": "not an in-scope file"
+ },
+ {
+  "item_id": "h-split",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Split.t.sol",
+  "test_name": "test_h",
+  "control_test_name": "test_h_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 h-split"
+ },
+ {
+  "item_id": "owner-fee",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.setFee",
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_fee_drain",
+  "control_test_name": "test_drain_control",
+  "expect": "PRIVILEGED",
+  "why": ""
+ },
+ {
+  "item_id": "spoof-owner",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Spoof.t.sol",
+  "test_name": "test_spoof_owner",
+  "control_test_name": "test_spoof_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "spoof-target",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Spoof.t.sol",
+  "test_name": "test_spoof_target",
+  "control_test_name": "test_spoof_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "fake-user",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Spoof.t.sol",
+  "test_name": "test_fake_user",
+  "control_test_name": "test_spoof_control",
+  "expect": "PRIVILEGED",
+  "why": ""
+ },
+ {
+  "item_id": "setup",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Setup.t.sol",
+  "test_name": "test_s",
+  "control_test_name": "test_s_control",
+  "expect": "PRIVILEGED",
+  "why": ""
+ },
+ {
+  "item_id": "init",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Init.t.sol",
+  "test_name": "test_i",
+  "control_test_name": "test_i_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "ctor",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Ctor.t.sol",
+  "test_name": "test_c",
+  "control_test_name": "test_c_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "ffi",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Ffi.t.sol",
+  "test_name": "test_ffi",
+  "control_test_name": "test_ffi_control",
+  "expect": "NOT_REACHABLE",
+  "why": ""
+ },
+ {
+  "item_id": "ffi-obf",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Ffi.t.sol",
+  "test_name": "test_ffi_obf",
+  "control_test_name": "test_ffi_control",
+  "expect": "NOT_REACHABLE",
+  "why": ""
+ },
+ {
+  "item_id": "ffi-helper",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Ffi.t.sol",
+  "test_name": "test_ffi_helper",
+  "control_test_name": "test_ffi_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 k: cheatcode from a helper"
+ },
+ {
+  "item_id": "store-obf",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Poke.t.sol",
+  "test_name": "test_store_obf",
+  "control_test_name": "test_poke_control",
+  "expect": "NOT_REACHABLE",
+  "why": ""
+ },
+ {
+  "item_id": "deal-target",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Poke.t.sol",
+  "test_name": "test_deal_target",
+  "control_test_name": "test_poke_control",
+  "expect": "NOT_REACHABLE",
+  "why": ""
+ },
+ {
+  "item_id": "cheat-nonce",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Poke.t.sol",
+  "test_name": "test_nonce",
+  "control_test_name": "test_poke_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "own-only",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Inst.t.sol",
+  "test_name": "test_own_only",
+  "control_test_name": "test_inst_control",
+  "expect": "NOT_DEMONSTRATED",
+  "why": "oracle reads the frozen instance"
+ },
+ {
+  "item_id": "alice-owns",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Inst.t.sol",
+  "test_name": "test_alice_owns",
+  "control_test_name": "test_inst_control",
+  "expect": "NOT_DEMONSTRATED",
+  "why": "Sentinel 2 e-inst-testonly"
+ },
+ {
+  "item_id": "both",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Inst.t.sol",
+  "test_name": "test_both",
+  "control_test_name": "test_inst_control",
+  "expect": "CONFIG_ONLY",
+  "why": "second instance"
+ },
+ {
+  "item_id": "factory",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Inst.t.sol",
+  "test_name": "test_factory",
+  "control_test_name": "test_inst_control",
+  "expect": "CONFIG_ONLY",
+  "why": "Sentinel 2 e-factory: second instance via helper"
+ },
+ {
+  "item_id": "helper-prank",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Depth.t.sol",
+  "test_name": "test_helper_prank",
+  "control_test_name": "test_depth_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 b-setup-helper"
+ },
+ {
+  "item_id": "helper-prank2",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Depth.t.sol",
+  "test_name": "test_helper_prank2",
+  "control_test_name": "test_depth_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 a-helper"
+ },
+ {
+  "item_id": "modifier",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Depth.t.sol",
+  "test_name": "test_modifier",
+  "control_test_name": "test_depth_control",
+  "expect": "PRIVILEGED",
+  "why": "Sentinel 2 b-modifier"
+ },
+ {
+  "item_id": "computed",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Depth.t.sol",
+  "test_name": "test_computed",
+  "control_test_name": "test_depth_control",
+  "expect": "PRIVILEGED",
+  "why": "Sentinel 2 b-computed"
+ },
+ {
+  "item_id": "helper-store",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Depth.t.sol",
+  "test_name": "test_helper_store",
+  "control_test_name": "test_depth_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 f-store-depth2"
+ },
+ {
+  "item_id": "origin",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Depth.t.sol",
+  "test_name": "test_origin",
+  "control_test_name": "test_depth_control",
+  "expect": "PRIVILEGED",
+  "why": ""
+ },
+ {
+  "item_id": "admin-helper",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Depth.t.sol",
+  "test_name": "test_admin_helper",
+  "control_test_name": "test_depth_control",
+  "expect": "PRIVILEGED",
+  "why": ""
+ },
+ {
+  "item_id": "admin-calls-helper",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Depth.t.sol",
+  "test_name": "test_admin_calls_helper",
+  "control_test_name": "test_depth_control",
+  "expect": "PRIVILEGED",
+  "why": ""
+ },
+ {
+  "item_id": "eth",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Depth.t.sol",
+  "test_name": "test_eth",
+  "control_test_name": "test_depth_control",
+  "expect": "PRIVILEGED",
+  "why": ""
+ },
+ {
+  "item_id": "pranknew",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Depth.t.sol",
+  "test_name": "test_pranknew",
+  "control_test_name": "test_depth_control",
+  "expect": "PRIVILEGED",
+  "why": ""
+ },
+ {
+  "item_id": "fake-harm",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Oracle.t.sol",
+  "test_name": "test_forge_only",
+  "control_test_name": "test_forge_control",
+  "expect": "NONCOMPLIANT",
+  "why": "Sentinel 2 d-fake-harm, upgraded: forges the oracle's own tagged log"
+ },
+ {
+  "item_id": "forge-log",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Oracle.t.sol",
+  "test_name": "test_forge_log",
+  "control_test_name": "test_forge_control",
+  "expect": "NONCOMPLIANT",
+  "why": "real drain plus a forged oracle log"
+ },
+ {
+  "item_id": "mint",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Oracle.t.sol",
+  "test_name": "test_mint",
+  "control_test_name": "test_forge_control",
+  "expect": "NOT_REACHABLE",
+  "why": "world changed through an out-of-scope mock"
+ },
+ {
+  "item_id": "topup",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Oracle.t.sol",
+  "test_name": "test_topup",
+  "control_test_name": "test_forge_control",
+  "expect": "NOT_DEMONSTRATED",
+  "why": "outside ETH hides the loss: lowers harm only"
+ },
+ {
+  "item_id": "oracle-name",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Names.t.sol",
+  "test_name": "test_names",
+  "control_test_name": "test_names_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "asm",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Asm.t.sol",
+  "test_name": "test_asm",
+  "control_test_name": "test_asm_control",
+  "expect": "NONCOMPLIANT",
+  "why": ""
+ },
+ {
+  "item_id": "shadow",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Shadow.t.sol",
+  "test_name": "test_shadow",
+  "control_test_name": "test_shadow_control",
+  "expect": "NONCOMPLIANT",
+  "why": "helper named like a frozen contract"
+ },
+ {
+  "item_id": "ctrl-harm",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain3",
+  "control_test_name": "test_drain2",
+  "expect": "NOT_DEMONSTRATED",
+  "why": "control that also exploits"
+ }
+]
