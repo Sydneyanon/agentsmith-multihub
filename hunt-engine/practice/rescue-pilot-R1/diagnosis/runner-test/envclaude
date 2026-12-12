@@ -1,0 +1,3 @@
+#!/usr/bin/env python3
+import json, os
+print(json.dumps({"type": "result", "subtype": "success", "total_cost_usd": 0, "result": json.dumps({k: v for k, v in os.environ.items() if "COMPACT" in k or k in ("HOME", "GITHUB_TOKEN", "ETHERSCAN_API_KEY")})}), flush=True)

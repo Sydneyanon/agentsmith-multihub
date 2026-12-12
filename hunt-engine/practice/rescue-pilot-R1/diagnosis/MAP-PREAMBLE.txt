@@ -1,0 +1,15 @@
+PROPOSED (not frozen, not used in any run yet). Added after the frozen wrapper, identical for every arm.
+
+A code map of the in-scope contracts is in {ROOT}/codemap/. It was generated mechanically by Slither from the
+same code; it summarises the code and never replaces it.
+- Start with {ROOT}/codemap/OVERVIEW.md: every contract, its state-changing entry points and their line ranges.
+- For a contract you investigate, read {ROOT}/codemap/contracts/<Name>.md: every function with its line range,
+  the state it writes (W) and reads (R) including through internal calls (*), struct fields (Wf/Rf), internal
+  calls, external calls, ETH sends, events, and string keys of key-value storage.
+- {ROOT}/codemap/XREF.md is large: search it with Grep for a variable, field, storage key or function name to
+  find every other writer, reader and caller, including in other contracts. Do not read it whole.
+- Read code by exact line range (Read with offset/limit, or sed -n 'A,Bp' FILE). Read a whole file only when it is
+  under about 25 KB or you need most of it. Before concluding that a function is safe or unsafe, read its body and
+  the bodies of the other writers and callers the map lists for the state it touches.
+- The map can be wrong or incomplete (inline assembly, delegatecall, unusual storage layouts, files Slither could
+  not parse). When something does not fit, read the code. Absence from the map is not evidence of absence.
