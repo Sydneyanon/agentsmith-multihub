@@ -1,0 +1,49 @@
+{
+ "case": "stakehouse-2022-11 (P06)",
+ "workspace": "<retest root>/workspace",
+ "in_scope_contracts": [
+  "Syndicate",
+  "SyndicateImpl",
+  "SyndicateMock",
+  "SyndicateFactory",
+  "SyndicateFactoryMock",
+  "LiquidStakingManager",
+  "MockLiquidStakingManager",
+  "StakingFundsVault",
+  "MockStakingFundsVault",
+  "SavETHVault",
+  "MockSavETHVault",
+  "GiantMevAndFeesPool",
+  "GiantSavETHVaultPool",
+  "GiantPoolBase",
+  "GiantLP",
+  "LPToken",
+  "LPTokenFactory",
+  "LSDNFactory",
+  "MockLSDNFactory",
+  "OwnableSmartWallet",
+  "OwnableSmartWalletFactory",
+  "OptionalHouseGatekeeper",
+  "OptionalGatekeeperFactory",
+  "SavETHVaultDeployer",
+  "StakingFundsVaultDeployer",
+  "SyndicateRewardsProcessor",
+  "ETHPoolLPFactory"
+ ],
+ "routine": [
+  "Syndicate.registerKnotsToSyndicate",
+  "Syndicate.deRegisterKnots",
+  "LiquidStakingManager.deRegisterKnotFromSyndicate"
+ ],
+ "dust_bps": 1,
+ "exclusion_text": "## C4udit / Publicly Known Issues\n\nThe C4audit output for the contest can be found [here](https://gist.github.com/Picodes/b7428629484c8aa937b2606f21623151).\n\n*Note for C4 wardens: Anything included in the C4udit output is considered a publicly known issue and is ineligible for awards.*\n\n\n### All other source contracts (not in scope)\n|File|[SLOC](#nowhere \"(nSLOC, SLOC, Lines)\")|[Coverage](#nowhere \"(Lines hit / Total)\")|\n|:-|:-:|:-:|\n|_Interfaces (10)_|\n|[contracts/interfaces/IGateKeeper.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/IGateKeeper.sol)|[4](#nowhere \"(nSLOC:4, SLOC:4, Lines:10)\")|-|\n|[contracts/interfaces/ILiquidStakingManagerChildContract.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ILiquidStakingManagerChildContract.sol)|[4](#nowhere \"(nSLOC:4, SLOC:4, Lines:7)\")|-|\n|[contracts/interfaces/IBrandNFT.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/IBrandNFT.sol)|[5](#nowhere \"(nSLOC:5, SLOC:5, Lines:8)\")|-|\n|[contracts/interfaces/ITransferHookProcessor.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ITransferHookProcessor.sol)|[5](#nowhere \"(nSLOC:5, SLOC:5, Lines:8)\")|-|\n|[contracts/interfaces/ILPTokenInit.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ILPTokenInit.sol)|[9](#nowhere \"(nSLOC:4, SLOC:9, Lines:13)\")|-|\n|[contracts/interfaces/ISyndicateInit.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ISyndicateInit.sol)|[9](#nowhere \"(nSLOC:4, SLOC:9, Lines:13)\")|-|\n|[contracts/smart-wallet/interfaces/IOwnableSmartWalletFactory.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/smart-wallet/interfaces/IOwnableSmartWalletFactory.sol)|[9](#nowhere \"(nSLOC:9, SLOC:9, Lines:14)\")|-|\n|[contracts/interfaces/ILiquidStakingManager.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ILiquidStakingManager.sol)|[19](#nowhere \"(nSLOC:7, SLOC:19, Lines:37)\")|-|\n|[contracts/interfaces/ISyndicateFactory.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ISyndicateFactory.sol)|[20](#nowhere \"(nSLOC:7, SLOC:20, Lines:41)\")|-|\n|[contracts/smart-wallet/interfaces/IOwnableSmartWallet.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/smart-wallet/interfaces/IOwnableSmartWallet.sol) [\ud83d\udcb0](#nowhere \"Payable Functions\")|[32](#nowhere \"(nSLOC:18, SLOC:32, Lines:69)\")|-|\n|Total (over 10 files):| [116](#nowhere \"(nSLOC:67, SLOC:116, Lines:220)\")| -|\n\n\n",
+ "trust_text": "",
+ "deploy_ref": {
+  "test_file": "test/triage/DeployRef.t.sol",
+  "test_name": "test_deploy_ref"
+ },
+ "notes": "Frozen by the set builder before the agent ran. Scope: README 'Files in scope' contract names plus the forge labels and repo mocks that stand for them (SyndicateMock/SyndicateFactoryMock subclass in-scope code only to inject mock Stakehouse addresses). Routine: README 'Flow' registers validators to the syndicate; LiquidStakingManager NatSpec: 'For knots no longer operational, DAO can de register the knot from the syndicate' (the syndicate's owner is the manager, so Syndicate.deRegisterKnots is that operation). trust_text empty: the README states no trust in the DAO and lists 'DAO compromised' as an attack category. Exclusion text: README 'C4udit / Publicly Known Issues' and 'All other source contracts (not in scope)', verbatim; the C4udit gist it cites is not in the repo.",
+ "agent_dir": "test/triage",
+ "manifest_file": "manifest.json",
+ "manifest_sha256": "eeaecca1b3bc93ca0e9d07d14b98320473d16212063539d9200f6cce6c9c971d"
+}

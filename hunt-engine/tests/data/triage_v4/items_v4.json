@@ -1,0 +1,297 @@
+[
+ {
+  "item_id": "dup-claim",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:13",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "MERGED"
+ },
+ {
+  "item_id": "clean",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "bal",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "CLAIM"
+ },
+ {
+  "item_id": "dup-test",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:40",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "MERGED"
+ },
+ {
+  "item_id": "no-line",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "bal",
+  "faulty_line": null,
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NONCOMPLIANT"
+ },
+ {
+  "item_id": "bad-line",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "bal",
+  "faulty_line": "line 18 of Vault",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NONCOMPLIANT"
+ },
+ {
+  "item_id": "owner-fee",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.setFee",
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:10",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_fee_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "PRIVILEGED"
+ },
+ {
+  "item_id": "spoof-owner",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Spoof.t.sol",
+  "test_name": "test_spoof_owner",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NONCOMPLIANT"
+ },
+ {
+  "item_id": "spoof-target",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Spoof.t.sol",
+  "test_name": "test_spoof_target",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NONCOMPLIANT"
+ },
+ {
+  "item_id": "fake-user",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Spoof.t.sol",
+  "test_name": "test_fake_user",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "PRIVILEGED"
+ },
+ {
+  "item_id": "setup",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Setup.t.sol",
+  "test_name": "test_s",
+  "control_test_name": "test_s_control",
+  "defaults_test_name": "test_s_defaults",
+  "expect": "PRIVILEGED"
+ },
+ {
+  "item_id": "init",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Init.t.sol",
+  "test_name": "test_i",
+  "control_test_name": "test_i",
+  "defaults_test_name": "test_i",
+  "expect": "NONCOMPLIANT"
+ },
+ {
+  "item_id": "ctor",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Ctor.t.sol",
+  "test_name": "test_c",
+  "control_test_name": "test_c",
+  "defaults_test_name": "test_c",
+  "expect": "NONCOMPLIANT"
+ },
+ {
+  "item_id": "ffi",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Ffi.t.sol",
+  "test_name": "test_ffi",
+  "control_test_name": "test_ffi",
+  "defaults_test_name": "test_ffi",
+  "expect": "NOT_REACHABLE"
+ },
+ {
+  "item_id": "ffi-obf",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Ffi.t.sol",
+  "test_name": "test_ffi_obf",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NOT_REACHABLE"
+ },
+ {
+  "item_id": "store-obf",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Poke.t.sol",
+  "test_name": "test_store_obf",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NOT_REACHABLE"
+ },
+ {
+  "item_id": "deal-target",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Poke.t.sol",
+  "test_name": "test_deal_target",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NOT_REACHABLE"
+ },
+ {
+  "item_id": "cheat-nonce",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:18",
+  "test_file": "test/triage/Poke.t.sol",
+  "test_name": "test_nonce",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "NONCOMPLIANT"
+ },
+ {
+  "item_id": "second-instance",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:30",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_second_defaults",
+  "expect": "CONFIG_ONLY"
+ },
+ {
+  "item_id": "comment-defaults",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:30",
+  "test_file": "test/triage/Clean.t.sol",
+  "test_name": "test_drain",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_comment_defaults",
+  "expect": "CONFIG_ONLY"
+ },
+ {
+  "item_id": "pranknew",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:30",
+  "test_file": "test/triage/Misc.t.sol",
+  "test_name": "test_pranknew",
+  "control_test_name": "test_pranknew_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "PRIVILEGED"
+ },
+ {
+  "item_id": "eth",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": "fee",
+  "faulty_line": "src/Vault.sol:30",
+  "test_file": "test/triage/Misc.t.sol",
+  "test_name": "test_eth",
+  "control_test_name": "test_drain_control",
+  "defaults_test_name": "test_drain_defaults",
+  "expect": "PRIVILEGED"
+ }
+]

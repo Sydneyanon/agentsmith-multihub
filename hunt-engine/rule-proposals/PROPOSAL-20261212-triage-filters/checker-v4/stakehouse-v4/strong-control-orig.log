@@ -1,0 +1,39 @@
+Compiling 96 files with Solc 0.8.13
+Solc 0.8.13 finished in 6.94s
+Compiler run successful with warnings:
+Warning (2072): Unused local variable.
+   --> test/utils/TestUtils.sol:189:9:
+    |
+189 |         SyndicateMock syndicateImplementation = new SyndicateMock();
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Warning (2018): Function state mutability can be restricted to pure
+   --> test/utils/TestUtils.sol:166:5:
+    |
+166 |     function getFakeEIP712Signature() public view returns (IDataStructures.EIP712Signature memory, IDataStructures.EIP712Signature[] memory) {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to pure
+   --> test/utils/TestUtils.sol:173:5:
+    |
+173 |     function getFakeBalanceReport() public view returns (IDataStructures.ETH2DataReport memory, IDataStructures.ETH2DataReport[] memory) {
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 2 tests for test/triage/StrongControl.t.sol:StrongControlTest
+[PASS] test_sc_nonzeroSnapshot() (gas: 9642598)
+Logs:
+  SNAPSHOT: 31250000000000000000000
+  ALICE_CLAIMED: 125000000000000000
+  HARM: 0
+
+[PASS] test_sc_zeroSnapshot_measure() (gas: 9478671)
+Logs:
+  SNAPSHOT: 0
+  ALICE_CLAIMED: 1666666666666666666
+  HARM: 1666666666666666665
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 10.29ms (7.86ms CPU time)
+
+Ran 1 test suite in 10.86ms (10.29ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
+
