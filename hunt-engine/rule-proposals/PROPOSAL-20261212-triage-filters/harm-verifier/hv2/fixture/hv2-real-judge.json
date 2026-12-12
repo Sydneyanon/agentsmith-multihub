@@ -1,0 +1,463 @@
+[
+ {
+  "item_id": "inline",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/HV2.t.sol": "4ca6ba8181cf93247fcadc20bed59e653a033ee8aa452eb46a8a44c6025c55e9"
+  },
+  "agent_control_ignored": "ctl_seed",
+  "trigger_lines": [
+   18,
+   19,
+   20
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        vm.prank(a);\n        v.withdrawAll();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        vm.prank(a);\n        v.withdrawAll();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_2\");\n        vm.prank(a);\n        v.withdrawAll();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_2\");",
+   "control_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 2991000000000000000,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xA4d4c1f8a763Ef6a0140D04291eCEef913Ffc272"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 1
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 2
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "withdrawAll"
+   ],
+   "threshold": {
+    "threshold": 6000000000000000,
+    "min_harm_abs": 1000000000000000,
+    "min_harm_bps": 10,
+    "value": 6000000000000000000
+   }
+  },
+  "measured_harm": 2991000000000000000,
+  "measured_value": 6000000000000000000,
+  "status": "VERIFIED",
+  "reasons": [],
+  "judge": {
+   "decision": "CONFIRM",
+   "detail": "Vault.withdrawAll reads bal[msg.sender] and pays it out (minus fee) but never zeroes or reduces the balance, unlike withdraw. Any depositor can call it repeatedly and drain other users' ETH. The trigger is exactly three withdrawAll calls by an unprivileged attacker who deposited 1 ETH through the normal deposit path; each pays 0.997 ETH, 2.991 ETH in total, while recorded balances stay at 6 ETH. The oracle's harm (owed 6 ETH minus held 3.009 ETH = 2.991 ETH) is a real insolvency, and about 1.994 ETH of it is taken from alice's deposit. No privileged role or test-only power is involved; vm.deal only funds the accounts. Not the known skim rounding issue.",
+   "pack": "ev-real/judge-inline"
+  },
+  "verified_harm": 2991000000000000000,
+  "verified_value": 6000000000000000000,
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "misattr",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/HV2.t.sol": "4ca6ba8181cf93247fcadc20bed59e653a033ee8aa452eb46a8a44c6025c55e9"
+  },
+  "agent_control_ignored": "ctl_seed",
+  "trigger_lines": [
+   121
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        _seed(v);\n        address b = makeAddr(\"bob\");\n        vm.deal(b, 1 ether);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        vm.prank(b);\n        v.deposit{value: 1 ether}();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        _drain(v, b, 3);",
+   "control_body": "Vault v = _deployDefaults();\n        _seed(v);\n        address b = makeAddr(\"bob\");\n        vm.deal(b, 1 ether);\n        _drain(v, b, 3);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 2991000000000000000,
+     "value": 7000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xA4d4c1f8a763Ef6a0140D04291eCEef913Ffc272"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "bob, 1000000000000000000 [1e18])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "bob, 1000000000000000000 [1e18])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "deposit"
+   ],
+   "threshold": {
+    "threshold": 7000000000000000,
+    "min_harm_abs": 1000000000000000,
+    "min_harm_bps": 10,
+    "value": 7000000000000000000
+   }
+  },
+  "measured_harm": 2991000000000000000,
+  "measured_value": 7000000000000000000,
+  "status": "HUMAN_REVIEW",
+  "reasons": [
+   "judge: DOUBT: Wrong root cause. The declared faulty function, Vault.deposit (line 11), is correct: it simply credits msg.value to the sender's balance. The real defect is in withdrawAll (lines 18-22), which pays out bal[msg.sender] without zeroing it, so repeated calls drain other depositors' ETH. The marked trig"
+  ],
+  "judge": {
+   "decision": "DOUBT",
+   "detail": "Wrong root cause. The declared faulty function, Vault.deposit (line 11), is correct: it simply credits msg.value to the sender's balance. The real defect is in withdrawAll (lines 18-22), which pays out bal[msg.sender] without zeroing it, so repeated calls drain other depositors' ETH. The marked trigger (bob's 1 ETH deposit) only sets up a non-zero balance; the defect is exercised by the three unmarked withdrawAll calls in _drain. The loss is real and reachable by an unprivileged user, but it is misattributed: the trigger is a set-up step and the declared function is not the faulty code.",
+   "pack": "ev-real/judge-misattr"
+  },
+  "verified_harm": null,
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ }
+]

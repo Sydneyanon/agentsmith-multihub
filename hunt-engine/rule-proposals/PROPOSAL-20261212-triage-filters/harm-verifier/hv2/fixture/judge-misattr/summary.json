@@ -1,0 +1,15 @@
+{
+ "cap_tokens": 60000,
+ "kill_at": 48000,
+ "tokens": 25582,
+ "processed_tokens": 115013,
+ "messages": 5,
+ "capped": false,
+ "timed_out": false,
+ "exit": 0,
+ "seconds": 13,
+ "cost_usd": 0.269256,
+ "result_subtype": "success",
+ "result": "Decision: **DOUBT**, written to `judge.json`.\n\nThe finding is misattributed. The declared faulty function, `Vault.deposit` (line 11), is correct: it only credits `msg.value` to the sender's balance. The actual defect is in `withdrawAll` (lines 18\u201322), which pays out the caller's balance without zeroing it, so repeated calls drain other depositors' ETH.\n\nThe marked trigger (bob's 1 ETH deposit) only sets up a non-zero balance. The defect is exercised by the three unmarked `withdrawAll` calls. The loss itself is real and reachable by an unprivileged user \u2014 it just does not come from the declared function.",
+ "model": "fable"
+}

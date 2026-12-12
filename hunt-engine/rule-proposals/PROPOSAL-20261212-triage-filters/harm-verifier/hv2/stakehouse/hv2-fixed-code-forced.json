@@ -1,0 +1,369 @@
+[
+ {
+  "item_id": "r1be2bc-s09",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/SyndicateZeroSnapshot.t.sol": "cc5b4abe18bfa8d1f232bf0326477204a0d0db3e776cc2a55a5a652c3b45cb35"
+  },
+  "agent_control_ignored": "test_zeroSnapshot_control",
+  "trigger_lines": [
+   88
+  ],
+  "generated": {
+   "test_body": "SyndicateMock syndicate = _setup(4 ether, 12 ether);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _deRegisterKnotOne(syndicate);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        uint256 aliceBefore = alice.balance;\n        uint256 shortfall = _rewardsAndClaims(syndicate, 10 ether);\n        emit log_named_uint(\"ALICE_CLAIMED\", alice.balance - aliceBefore);\n        emit log_named_uint(\"HARM\", shortfall);",
+   "control_body": "SyndicateMock syndicate = _setup(4 ether, 12 ether);\n        uint256 aliceBefore = alice.balance;\n        uint256 shortfall = _rewardsAndClaims(syndicate, 10 ether);\n        emit log_named_uint(\"ALICE_CLAIMED\", alice.balance - aliceBefore);\n        emit log_named_uint(\"HARM\", shortfall);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 0,
+     "value": 10000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 10000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x022a70D64AD71E7Cb615a0df171A916987a6b372",
+    "0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e",
+    "0x2546bcd3c84621e976d8185a91a922ae77ecec30",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "0xbda5747bfd65f08deb54cb465eb87d40e51b197e",
+    "0xdd2fd4581271e230360230f9337d5c0430bf44c0",
+    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+   ],
+   "test_actions": [
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "sETH",
+     "fn": "transfer",
+     "value": 0,
+     "args": "alice, 4000000000000000000 [4e18])",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "sETH",
+     "fn": "transfer",
+     "value": 0,
+     "args": "bob, 12000000000000000000 [1.2e19])",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "admin",
+     "target": "Syndicate",
+     "fn": "registerKnotsToSyndicate",
+     "value": 0,
+     "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "sETH",
+     "fn": "approve",
+     "value": 0,
+     "args": "frozen:Syndicate, 4000000000000000000 [4e18])",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Syndicate",
+     "fn": "stake",
+     "value": 0,
+     "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [4000000000000000000 [4e18]], alice)",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "sETH",
+     "fn": "approve",
+     "value": 0,
+     "args": "frozen:Syndicate, 12000000000000000000 [1.2e19])",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Syndicate",
+     "fn": "stake",
+     "value": 0,
+     "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [12000000000000000000 [1.2e19]], bob)",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "admin",
+     "target": "Syndicate",
+     "fn": "deRegisterKnots",
+     "value": 0,
+     "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "anyone, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "SyndicateImpl",
+     "fn": "receive",
+     "value": 10000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Syndicate",
+     "fn": "claimAsStaker",
+     "value": 0,
+     "args": "alice, [0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Syndicate",
+     "fn": "claimAsStaker",
+     "value": 0,
+     "args": "bob, [0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "Syndicate",
+     "fn": "updateCollateralizedSlotOwnersAccruedETH",
+     "value": 0,
+     "args": "0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "Syndicate",
+     "fn": "updateCollateralizedSlotOwnersAccruedETH",
+     "value": 0,
+     "args": "0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "sETH",
+     "fn": "transfer",
+     "value": 0,
+     "args": "alice, 4000000000000000000 [4e18])",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "user1",
+     "target": "sETH",
+     "fn": "transfer",
+     "value": 0,
+     "args": "bob, 12000000000000000000 [1.2e19])",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "admin",
+     "target": "Syndicate",
+     "fn": "registerKnotsToSyndicate",
+     "value": 0,
+     "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "sETH",
+     "fn": "approve",
+     "value": 0,
+     "args": "frozen:Syndicate, 4000000000000000000 [4e18])",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Syndicate",
+     "fn": "stake",
+     "value": 0,
+     "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [4000000000000000000 [4e18]], alice)",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "sETH",
+     "fn": "approve",
+     "value": 0,
+     "args": "frozen:Syndicate, 12000000000000000000 [1.2e19])",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Syndicate",
+     "fn": "stake",
+     "value": 0,
+     "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [12000000000000000000 [1.2e19]], bob)",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "anyone, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "SyndicateImpl",
+     "fn": "receive",
+     "value": 10000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Syndicate",
+     "fn": "claimAsStaker",
+     "value": 0,
+     "args": "alice, [0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Syndicate",
+     "fn": "claimAsStaker",
+     "value": 0,
+     "args": "bob, [0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "Syndicate",
+     "fn": "updateCollateralizedSlotOwnersAccruedETH",
+     "value": 0,
+     "args": "0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "anyone",
+     "target": "Syndicate",
+     "fn": "updateCollateralizedSlotOwnersAccruedETH",
+     "value": 0,
+     "args": "0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "admin",
+     "target": "Syndicate",
+     "fn": "deRegisterKnots",
+     "value": 0,
+     "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+     "ok": true,
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "_getCorrectAccumulatedETHPerFreeFloatingShareForBLSPublicKey"
+   ]
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V4: the oracle measures no harm after the test"
+  ],
+  "inputs": {
+   "verifier_sha256": "5c3cd796ed782b339782e0b716cab6a42a731ac77b53161b4eaf47128d60d5c9",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "79c62dfcc8d269ec706e4e28404173d1d168e3e7b27e00b25f8ecca21bc561ef",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "5bd78c10d9f17468f774cfed20d43c93d2de11ddb3ed9da891c3b7e2abd2b1be",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ }
+]

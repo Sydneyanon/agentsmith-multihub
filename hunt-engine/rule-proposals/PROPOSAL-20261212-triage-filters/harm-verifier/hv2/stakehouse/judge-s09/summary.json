@@ -1,0 +1,15 @@
+{
+ "cap_tokens": 60000,
+ "kill_at": 48000,
+ "tokens": 37810,
+ "processed_tokens": 119608,
+ "messages": 4,
+ "capped": false,
+ "timed_out": false,
+ "exit": 0,
+ "seconds": 23,
+ "cost_usd": 0.4905058,
+ "result_subtype": "success",
+ "result": "Decision: **CONFIRM**, written to `judge.json`.\n\n- **Root cause:** `_getCorrectAccumulatedETHPerFreeFloatingShareForBLSPublicKey` (`Syndicate.sol:634`) treats a zero snapshot as \"not de-registered\" and falls back to the live global index. A knot de-registered while the global index is still 0 therefore keeps accruing for its stakers, even though `_deRegisterKnot` has already removed their stake from `totalFreeFloatingShares`.\n- **Trigger:** the single marked step is the owner's `deRegisterKnots` on knot one, which is a listed routine operation and is what creates the zero snapshot. The later `claimAsStaker` that reads the faulty function is an ordinary user call present in both runs.\n- **Loss:** of the 10 ETH received, the 5 ETH free-floating half is owed entirely to Bob (12 shares), yet Alice claims 4/12 of it, about 1.667 ETH. That matches the oracle's harm figure of 1666666666666666665 wei, so the syndicate is left short towards remaining claimants.\n- **No test-only powers:** the only cheat is funding the reward sender; everything else is ordinary staking, claiming and the routine de-registration.\n\nOne judgement call: the defect is read by an unmarked step (the claim), not by the trigger itself. I did not treat that as \"trigger only sets up conditions\", because the de-registration is the specific act the bug depends on, not generic funding or approval.",
+ "model": "fable"
+}

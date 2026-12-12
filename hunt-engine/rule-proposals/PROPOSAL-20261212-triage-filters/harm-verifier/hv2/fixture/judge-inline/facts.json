@@ -1,0 +1,194 @@
+{
+ "item_id": "inline",
+ "faulty_line": "src/Vault.sol:19",
+ "faulty_function": [
+  "withdrawAll"
+ ],
+ "faulty_function_lines": [
+  [
+   18,
+   22
+  ]
+ ],
+ "entry_functions": [
+  "Vault.withdrawAll"
+ ],
+ "test_file": "test/triage/HV2.t.sol",
+ "test_name": "test_inline",
+ "trigger_lines": [
+  18,
+  19,
+  20
+ ],
+ "generated_test_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        vm.prank(a);\n        v.withdrawAll();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        vm.prank(a);\n        v.withdrawAll();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_2\");\n        vm.prank(a);\n        v.withdrawAll();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_2\");",
+ "generated_control_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);",
+ "trigger_actions": [
+  {
+   "k": "call",
+   "by": "attacker",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true
+  },
+  {
+   "k": "call",
+   "by": "attacker",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true
+  },
+  {
+   "k": "call",
+   "by": "attacker",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true
+  }
+ ],
+ "test_actions": [
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "alice, 10000000000000000000 [1e19])",
+   "seg": null
+  },
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "attacker, 10000000000000000000 [1e19])",
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "alice",
+   "target": "Vault",
+   "fn": "deposit",
+   "value": 5000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "attacker",
+   "target": "Vault",
+   "fn": "deposit",
+   "value": 1000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "attacker",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": 0
+  },
+  {
+   "k": "call",
+   "by": "attacker",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": 1
+  },
+  {
+   "k": "call",
+   "by": "attacker",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": 2
+  }
+ ],
+ "control_actions": [
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "alice, 10000000000000000000 [1e19])",
+   "seg": null
+  },
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "attacker, 10000000000000000000 [1e19])",
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "alice",
+   "target": "Vault",
+   "fn": "deposit",
+   "value": 5000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "attacker",
+   "target": "Vault",
+   "fn": "deposit",
+   "value": 1000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  }
+ ],
+ "oracle_figures": {
+  "test": {
+   "harm": 2991000000000000000,
+   "value": 6000000000000000000,
+   "passed": true
+  },
+  "control": {
+   "harm": 0,
+   "value": 6000000000000000000,
+   "passed": true
+  },
+  "baseline": {
+   "harm": 0,
+   "value": 0,
+   "passed": true
+  }
+ },
+ "threshold": {
+  "threshold": 6000000000000000,
+  "min_harm_abs": 1000000000000000,
+  "min_harm_bps": 10,
+  "value": 6000000000000000000
+ },
+ "in_scope_files_not_copied": [],
+ "case": {
+  "in_scope_contracts": [
+   "Vault"
+  ],
+  "routine": [],
+  "trust_text": "",
+  "known_issues": "## Known issues\n- Fee rounding: `skim` rounds down by up to 1 wei.\n"
+ }
+}

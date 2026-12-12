@@ -1,0 +1,422 @@
+[
+ {
+  "item_id": "inline",
+  "status": "VERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [],
+  "harm": 2991000000000000000,
+  "threshold": 6000000000000000,
+  "judge": "CONFIRM"
+ },
+ {
+  "item_id": "internal",
+  "status": "VERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [],
+  "harm": 2991000000000000000,
+  "threshold": 6000000000000000,
+  "judge": "CONFIRM"
+ },
+ {
+  "item_id": "actor",
+  "status": "VERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [],
+  "harm": 994000000000000000,
+  "threshold": 6000000000000000,
+  "judge": "CONFIRM"
+ },
+ {
+  "item_id": "reenter",
+  "status": "VERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [],
+  "harm": 1991000000000000000,
+  "threshold": 6000000000000000,
+  "judge": "CONFIRM"
+ },
+ {
+  "item_id": "asserting",
+  "status": "VERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [],
+  "harm": 2991000000000000000,
+  "threshold": 6000000000000000,
+  "judge": "CONFIRM"
+ },
+ {
+  "item_id": "order",
+  "status": "VERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [],
+  "harm": 1994000000000000000,
+  "threshold": 7000000000000000,
+  "judge": "CONFIRM"
+ },
+ {
+  "item_id": "large",
+  "status": "VERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [],
+  "harm": 299100000000000000000,
+  "threshold": 1100000000000000000,
+  "judge": "CONFIRM"
+ },
+ {
+  "item_id": "above",
+  "status": "VERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [],
+  "harm": 19940000000000000,
+  "threshold": 5010000000000000,
+  "judge": "CONFIRM"
+ },
+ {
+  "item_id": "small",
+  "status": "BELOW_THRESHOLD",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "harm 1994000000000000 is below the pre-registered threshold 5001000000000000"
+  ],
+  "harm": 1994000000000000,
+  "threshold": 5001000000000000,
+  "judge": null
+ },
+ {
+  "item_id": "wei1",
+  "status": "BELOW_THRESHOLD",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "harm 2 is below the pre-registered threshold 5000000000000001"
+  ],
+  "harm": 2,
+  "threshold": 5000000000000001,
+  "judge": null
+ },
+ {
+  "item_id": "noop",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "V4: the oracle measures no harm after the test",
+   "V6: trigger steps that neither reach the faulty code nor are routine operations: attacker->Vault.deposit",
+   "V6: no in-scope call at or after the trigger reaches the faulty code ['withdrawAll']"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "fake",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "V4: the oracle measures no harm after the test",
+   "V6: trigger steps that neither reach the faulty code nor are routine operations: attacker->Vault.withdraw",
+   "V6: no in-scope call at or after the trigger reaches the faulty code ['withdrawAll']"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "unmarked",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: no // @trigger marker in the test function"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "misattr",
+  "status": "HUMAN_REVIEW",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "judge: DOUBT: stub DOUBT"
+  ],
+  "harm": 2991000000000000000,
+  "threshold": 7000000000000000,
+  "judge": "DOUBT"
+ },
+ {
+  "item_id": "b2count",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "V5: outside the trigger the test and the control do not take exactly the same steps (first difference at step 5: test {\"args\": \")\", \"by\": \"attacker\", \"fn\": \"withdrawAll\", \"in_scope\": true, \"k\": \"call\", \"ok\": true, \"target\": \"Vault\", \"value\": 0} / control -)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "b2value",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "V5: outside the trigger the test and the control do not take exactly the same steps (first difference at step 6: test {\"args\": \")\", \"by\": \"carol\", \"fn\": \"deposit\", \"in_scope\": true, \"k\": \"call\", \"ok\": true, \"target\": \"Vault\", \"value\": 1000000000000000000} / control {\"args\": \")\", \"by\": \"carol\", \"fn\": \"deposit\", \"in_scope\": true, \"k\": \"call\", \"ok\": true, \"target\": \"Vault\", \"value\": 0})"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "b3wL",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "V5: outside the trigger the test and the control do not take exactly the same steps (first difference at step 4: test {\"args\": \"5000000000000000000 [5e18])\", \"by\": \"alice\", \"fn\": \"withdraw\", \"in_scope\": true, \"k\": \"call\", \"ok\": false, \"target\": \"Vault\", \"value\": 0} / control {\"args\": \"5000000000000000000 [5e18])\", \"by\": \"alice\", \"fn\": \"withdraw\", \"in_scope\": true, \"k\": \"call\", \"ok\": true, \"target\": \"Vault\", \"value\": 0})"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_two",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: line 162: a marked line must hold one call, optionally after one vm.prank(...)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_multiline",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: line 170: a marked statement spans several lines or is a block (loops, ifs and blocks cannot be triggers)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_loop",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: line 176: assignments and declarations cannot be triggers"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_inblock",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: line 183: a marked statement spans several lines or is a block (loops, ifs and blocks cannot be triggers)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_assign",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: line 190: assignments and declarations cannot be triggers"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_startprank",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: line 197: a marked line must hold one call, optionally after one vm.prank(...)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_state",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: line 205: _countedDrain: writes 'count', which is not a local variable"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_prankbefore",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: line 212: the unmarked line before it is a lone vm.prank: removing the trigger would move that prank to another call"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_base",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: line 216: calls _deployDefaults(), which is not an agent function (base code may write state)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_vm",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: line 222: the trigger must call a protocol contract, a library helper or an agent function, not vm.warp(100)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "m_helper",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "M: markers outside any test function body (lines [7]): helpers and contract code cannot hold triggers",
+   "M: no // @trigger marker in the test function"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_b2",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "F: test/triage/FB2.t.sol: B2Helper.go is public/external with arguments, a return value or payable; agent contracts may expose only argument-less, value-less test/control functions (a protocol callback into agent code is not compared)",
+   "F: test/triage/FB2.t.sol: custom contract B2Helper (agent files may define only the test contract and its ancestors)",
+   "F: test/triage/FB2.t.sol:16: creates B2Helper; only ['HVActor', 'HVReenter'] may be created by agent code"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_b3w",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "V2: test/triage/FB3W.t.sol: constructor in agent code"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_d4",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "F: test/triage/FD4.t.sol:9: code or code-hash read (.codehash)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_sig",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "F: test/triage/FSig.t.sol:6: msg.sig / msg.data / msg.gas (msg.sig)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_try",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "F: test/triage/FTry.t.sol:9: try/catch (try)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_gas",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "F: test/triage/FGas.t.sol:10: explicit gas or gasleft ({gas:)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_shadow",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "F: test/triage/FShadow.t.sol:5: override/virtual (shadowing frozen code) (virtual)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_reserved",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "F: test/triage/FReserved.t.sol:5: reserved verifier name (_hvm_fake)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_cheat",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "F: test/triage/FCheat.t.sol:8: cheatcode vm.getNonce is not allowed"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_ext",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "F: test/triage/FExt.t.sol: FExt.onHook is public/external with arguments, a return value or payable; agent contracts may expose only argument-less, value-less test/control functions (a protocol callback into agent code is not compared)"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ },
+ {
+  "item_id": "f_libdef",
+  "status": "UNVERIFIED",
+  "checker_status": "CLAIM",
+  "reasons": [
+   "F: test/triage/FLibDef.t.sol: defines the reserved library contract HVActor"
+  ],
+  "harm": null,
+  "threshold": null,
+  "judge": null
+ }
+]

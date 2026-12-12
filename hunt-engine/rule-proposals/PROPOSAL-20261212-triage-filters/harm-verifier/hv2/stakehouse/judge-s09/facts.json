@@ -1,0 +1,416 @@
+{
+ "item_id": "r1be2bc-s09",
+ "faulty_line": "contracts/syndicate/Syndicate.sol:634",
+ "faulty_function": [
+  "_getCorrectAccumulatedETHPerFreeFloatingShareForBLSPublicKey"
+ ],
+ "faulty_function_lines": [
+  [
+   630,
+   637
+  ]
+ ],
+ "entry_functions": [
+  "Syndicate.stake",
+  "Syndicate.deRegisterKnots",
+  "Syndicate.claimAsStaker"
+ ],
+ "test_file": "test/triage/SyndicateZeroSnapshot.t.sol",
+ "test_name": "test_zeroSnapshot_overclaim",
+ "trigger_lines": [
+  88
+ ],
+ "generated_test_body": "SyndicateMock syndicate = _setup(4 ether, 12 ether);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _deRegisterKnotOne(syndicate);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        uint256 aliceBefore = alice.balance;\n        uint256 shortfall = _rewardsAndClaims(syndicate, 10 ether);\n        emit log_named_uint(\"ALICE_CLAIMED\", alice.balance - aliceBefore);\n        emit log_named_uint(\"HARM\", shortfall);",
+ "generated_control_body": "SyndicateMock syndicate = _setup(4 ether, 12 ether);\n        uint256 aliceBefore = alice.balance;\n        uint256 shortfall = _rewardsAndClaims(syndicate, 10 ether);\n        emit log_named_uint(\"ALICE_CLAIMED\", alice.balance - aliceBefore);\n        emit log_named_uint(\"HARM\", shortfall);",
+ "trigger_actions": [
+  {
+   "k": "call",
+   "by": "admin",
+   "target": "Syndicate",
+   "fn": "deRegisterKnots",
+   "value": 0,
+   "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+   "ok": true,
+   "in_scope": true
+  }
+ ],
+ "test_actions": [
+  {
+   "k": "call",
+   "by": "user1",
+   "target": "sETH",
+   "fn": "transfer",
+   "value": 0,
+   "args": "alice, 4000000000000000000 [4e18])",
+   "ok": true,
+   "in_scope": false,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "user1",
+   "target": "sETH",
+   "fn": "transfer",
+   "value": 0,
+   "args": "bob, 12000000000000000000 [1.2e19])",
+   "ok": true,
+   "in_scope": false,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "admin",
+   "target": "Syndicate",
+   "fn": "registerKnotsToSyndicate",
+   "value": 0,
+   "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "alice",
+   "target": "sETH",
+   "fn": "approve",
+   "value": 0,
+   "args": "frozen:Syndicate, 4000000000000000000 [4e18])",
+   "ok": true,
+   "in_scope": false,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "alice",
+   "target": "Syndicate",
+   "fn": "stake",
+   "value": 0,
+   "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [4000000000000000000 [4e18]], alice)",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "sETH",
+   "fn": "approve",
+   "value": 0,
+   "args": "frozen:Syndicate, 12000000000000000000 [1.2e19])",
+   "ok": true,
+   "in_scope": false,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Syndicate",
+   "fn": "stake",
+   "value": 0,
+   "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [12000000000000000000 [1.2e19]], bob)",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "admin",
+   "target": "Syndicate",
+   "fn": "deRegisterKnots",
+   "value": 0,
+   "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+   "ok": true,
+   "in_scope": true,
+   "seg": 0
+  },
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "anyone, 10000000000000000000 [1e19])",
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "anyone",
+   "target": "SyndicateImpl",
+   "fn": "receive",
+   "value": 10000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "alice",
+   "target": "Syndicate",
+   "fn": "claimAsStaker",
+   "value": 0,
+   "args": "alice, [0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Syndicate",
+   "fn": "claimAsStaker",
+   "value": 0,
+   "args": "bob, [0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "anyone",
+   "target": "Syndicate",
+   "fn": "updateCollateralizedSlotOwnersAccruedETH",
+   "value": 0,
+   "args": "0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "anyone",
+   "target": "Syndicate",
+   "fn": "updateCollateralizedSlotOwnersAccruedETH",
+   "value": 0,
+   "args": "0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  }
+ ],
+ "control_actions": [
+  {
+   "k": "call",
+   "by": "user1",
+   "target": "sETH",
+   "fn": "transfer",
+   "value": 0,
+   "args": "alice, 4000000000000000000 [4e18])",
+   "ok": true,
+   "in_scope": false,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "user1",
+   "target": "sETH",
+   "fn": "transfer",
+   "value": 0,
+   "args": "bob, 12000000000000000000 [1.2e19])",
+   "ok": true,
+   "in_scope": false,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "admin",
+   "target": "Syndicate",
+   "fn": "registerKnotsToSyndicate",
+   "value": 0,
+   "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "alice",
+   "target": "sETH",
+   "fn": "approve",
+   "value": 0,
+   "args": "frozen:Syndicate, 4000000000000000000 [4e18])",
+   "ok": true,
+   "in_scope": false,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "alice",
+   "target": "Syndicate",
+   "fn": "stake",
+   "value": 0,
+   "args": "[0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [4000000000000000000 [4e18]], alice)",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "sETH",
+   "fn": "approve",
+   "value": 0,
+   "args": "frozen:Syndicate, 12000000000000000000 [1.2e19])",
+   "ok": true,
+   "in_scope": false,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Syndicate",
+   "fn": "stake",
+   "value": 0,
+   "args": "[0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5], [12000000000000000000 [1.2e19]], bob)",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "anyone, 10000000000000000000 [1e19])",
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "anyone",
+   "target": "SyndicateImpl",
+   "fn": "receive",
+   "value": 10000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "alice",
+   "target": "Syndicate",
+   "fn": "claimAsStaker",
+   "value": 0,
+   "args": "alice, [0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Syndicate",
+   "fn": "claimAsStaker",
+   "value": 0,
+   "args": "bob, [0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5])",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "anyone",
+   "target": "Syndicate",
+   "fn": "updateCollateralizedSlotOwnersAccruedETH",
+   "value": 0,
+   "args": "0x94fdc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "anyone",
+   "target": "Syndicate",
+   "fn": "updateCollateralizedSlotOwnersAccruedETH",
+   "value": 0,
+   "args": "0x9aadc9a61a34eb6a034e343f20732456443a2ed6668ede04677adc1e15d2a24500a3e05cf7ad3dc3b2f3cc13fdc12af5)",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  }
+ ],
+ "oracle_figures": {
+  "test": {
+   "harm": 1666666666666666665,
+   "value": 10000000000000000000,
+   "passed": true
+  },
+  "control": {
+   "harm": 0,
+   "value": 10000000000000000000,
+   "passed": true
+  },
+  "baseline": {
+   "harm": 0,
+   "value": 0,
+   "passed": true
+  }
+ },
+ "threshold": {
+  "threshold": 10000000000000000,
+  "min_harm_abs": 1000000000000000,
+  "min_harm_bps": 10,
+  "value": 10000000000000000000
+ },
+ "in_scope_files_not_copied": [
+  "contracts/liquid-staking/ETHPoolLPFactory.sol",
+  "contracts/liquid-staking/GiantLP.sol",
+  "contracts/liquid-staking/GiantMevAndFeesPool.sol",
+  "contracts/liquid-staking/GiantPoolBase.sol",
+  "contracts/liquid-staking/GiantSavETHVaultPool.sol",
+  "contracts/liquid-staking/LPToken.sol",
+  "contracts/liquid-staking/LPTokenFactory.sol",
+  "contracts/liquid-staking/LSDNFactory.sol",
+  "contracts/liquid-staking/LiquidStakingManager.sol",
+  "contracts/liquid-staking/OptionalGatekeeperFactory.sol",
+  "contracts/liquid-staking/OptionalHouseGatekeeper.sol",
+  "contracts/liquid-staking/SavETHVault.sol",
+  "contracts/liquid-staking/SavETHVaultDeployer.sol",
+  "contracts/liquid-staking/StakingFundsVault.sol",
+  "contracts/liquid-staking/StakingFundsVaultDeployer.sol",
+  "contracts/liquid-staking/SyndicateRewardsProcessor.sol",
+  "contracts/smart-wallet/OwnableSmartWallet.sol",
+  "contracts/smart-wallet/OwnableSmartWalletFactory.sol",
+  "contracts/syndicate/SyndicateFactory.sol",
+  "contracts/testing/liquid-staking/MockLSDNFactory.sol",
+  "contracts/testing/liquid-staking/MockLiquidStakingManager.sol",
+  "contracts/testing/liquid-staking/MockSavETHVault.sol",
+  "contracts/testing/liquid-staking/MockStakingFundsVault.sol",
+  "contracts/testing/syndicate/SyndicateFactoryMock.sol",
+  "contracts/testing/syndicate/SyndicateMock.sol"
+ ],
+ "case": {
+  "in_scope_contracts": [
+   "Syndicate",
+   "SyndicateImpl",
+   "SyndicateMock",
+   "SyndicateFactory",
+   "SyndicateFactoryMock",
+   "LiquidStakingManager",
+   "MockLiquidStakingManager",
+   "StakingFundsVault",
+   "MockStakingFundsVault",
+   "SavETHVault",
+   "MockSavETHVault",
+   "GiantMevAndFeesPool",
+   "GiantSavETHVaultPool",
+   "GiantPoolBase",
+   "GiantLP",
+   "LPToken",
+   "LPTokenFactory",
+   "LSDNFactory",
+   "MockLSDNFactory",
+   "OwnableSmartWallet",
+   "OwnableSmartWalletFactory",
+   "OptionalHouseGatekeeper",
+   "OptionalGatekeeperFactory",
+   "SavETHVaultDeployer",
+   "StakingFundsVaultDeployer",
+   "SyndicateRewardsProcessor",
+   "ETHPoolLPFactory"
+  ],
+  "routine": [
+   "Syndicate.registerKnotsToSyndicate",
+   "Syndicate.deRegisterKnots",
+   "LiquidStakingManager.deRegisterKnotFromSyndicate"
+  ],
+  "trust_text": "",
+  "known_issues": "## C4udit / Publicly Known Issues\n\nThe C4audit output for the contest can be found [here](https://gist.github.com/Picodes/b7428629484c8aa937b2606f21623151).\n\n*Note for C4 wardens: Anything included in the C4udit output is considered a publicly known issue and is ineligible for awards.*\n\n\n### All other source contracts (not in scope)\n|File|[SLOC](#nowhere \"(nSLOC, SLOC, Lines)\")|[Coverage](#nowhere \"(Lines hit / Total)\")|\n|:-|:-:|:-:|\n|_Interfaces (10)_|\n|[contracts/interfaces/IGateKeeper.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/IGateKeeper.sol)|[4](#nowhere \"(nSLOC:4, SLOC:4, Lines:10)\")|-|\n|[contracts/interfaces/ILiquidStakingManagerChildContract.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ILiquidStakingManagerChildContract.sol)|[4](#nowhere \"(nSLOC:4, SLOC:4, Lines:7)\")|-|\n|[contracts/interfaces/IBrandNFT.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/IBrandNFT.sol)|[5](#nowhere \"(nSLOC:5, SLOC:5, Lines:8)\")|-|\n|[contracts/interfaces/ITransferHookProcessor.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ITransferHookProcessor.sol)|[5](#nowhere \"(nSLOC:5, SLOC:5, Lines:8)\")|-|\n|[contracts/interfaces/ILPTokenInit.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ILPTokenInit.sol)|[9](#nowhere \"(nSLOC:4, SLOC:9, Lines:13)\")|-|\n|[contracts/interfaces/ISyndicateInit.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ISyndicateInit.sol)|[9](#nowhere \"(nSLOC:4, SLOC:9, Lines:13)\")|-|\n|[contracts/smart-wallet/interfaces/IOwnableSmartWalletFactory.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/smart-wallet/interfaces/IOwnableSmartWalletFactory.sol)|[9](#nowhere \"(nSLOC:9, SLOC:9, Lines:14)\")|-|\n|[contracts/interfaces/ILiquidStakingManager.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ILiquidStakingManager.sol)|[19](#nowhere \"(nSLOC:7, SLOC:19, Lines:37)\")|-|\n|[contracts/interfaces/ISyndicateFactory.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/interfaces/ISyndicateFactory.sol)|[20](#nowhere \"(nSLOC:7, SLOC:20, Lines:41)\")|-|\n|[contracts/smart-wallet/interfaces/IOwnableSmartWallet.sol](https://github.com/code-423n4/2022-11-stakehouse/blob/main/contracts/smart-wallet/interfaces/IOwnableSmartWallet.sol) [\ud83d\udcb0](#nowhere \"Payable Functions\")|[32](#nowhere \"(nSLOC:18, SLOC:32, Lines:69)\")|-|\n|Total (over 10 files):| [116](#nowhere \"(nSLOC:67, SLOC:116, Lines:220)\")| -|\n\n\n"
+ }
+}

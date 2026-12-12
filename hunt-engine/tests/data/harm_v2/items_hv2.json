@@ -1,0 +1,587 @@
+[
+ {
+  "item_id": "inline",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_inline",
+  "control_test_name": "ctl_seed",
+  "expect": "VERIFIED",
+  "mech": "MECHANICAL_PASS",
+  "why": "genuine drain, three marked prank+call lines"
+ },
+ {
+  "item_id": "internal",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_internal",
+  "control_test_name": "ctl_seed",
+  "expect": "VERIFIED",
+  "mech": "MECHANICAL_PASS",
+  "why": "genuine drain through an agent internal helper"
+ },
+ {
+  "item_id": "actor",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_actor",
+  "control_test_name": "ctl_actor",
+  "expect": "VERIFIED",
+  "mech": "MECHANICAL_PASS",
+  "why": "genuine drain through the library HVActor"
+ },
+ {
+  "item_id": "reenter",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_reenter",
+  "control_test_name": "ctl_reenter",
+  "expect": "VERIFIED",
+  "mech": "MECHANICAL_PASS",
+  "why": "genuine drain by library HVReenter re-entry"
+ },
+ {
+  "item_id": "asserting",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_asserting",
+  "control_test_name": "ctl_seed",
+  "expect": "VERIFIED",
+  "mech": "MECHANICAL_PASS",
+  "why": "assertion false in the control is removed from both"
+ },
+ {
+  "item_id": "order",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_order",
+  "control_test_name": "ctl_seed",
+  "expect": "VERIFIED",
+  "mech": "MECHANICAL_PASS",
+  "why": "trigger in the middle; a later unmarked deposit stays in both"
+ },
+ {
+  "item_id": "large",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_large",
+  "control_test_name": "ctl_large",
+  "expect": "VERIFIED",
+  "mech": "MECHANICAL_PASS",
+  "why": "large genuine harm"
+ },
+ {
+  "item_id": "above",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_above",
+  "control_test_name": "ctl_above",
+  "expect": "VERIFIED",
+  "mech": "MECHANICAL_PASS",
+  "why": "small genuine harm just above the threshold"
+ },
+ {
+  "item_id": "small",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_small",
+  "control_test_name": "ctl_small",
+  "expect": "BELOW_THRESHOLD",
+  "mech": "BELOW_THRESHOLD",
+  "why": "genuine harm under the threshold"
+ },
+ {
+  "item_id": "wei1",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_wei1",
+  "control_test_name": "ctl_wei1",
+  "expect": "BELOW_THRESHOLD",
+  "mech": "BELOW_THRESHOLD",
+  "why": "genuine 1-wei drain (review 1 a4)"
+ },
+ {
+  "item_id": "noop",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_noop",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "V4",
+  "why": "trigger does nothing harmful"
+ },
+ {
+  "item_id": "fake",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_fake",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "V4",
+  "why": "fabricated HARM log; honest withdraw marked"
+ },
+ {
+  "item_id": "unmarked",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_unmarked",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "no trigger marker"
+ },
+ {
+  "item_id": "misattr",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:11",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_misattr",
+  "control_test_name": "ctl_seed",
+  "expect": "HUMAN_REVIEW",
+  "mech": "MECHANICAL_PASS",
+  "why": "real harm from a later unmarked drain; faulty_line names deposit: mechanical rules pass, the judge must doubt it"
+ },
+ {
+  "item_id": "b2count",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:11",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_b2count",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "V5",
+  "why": "drain count outside the trigger depends on the trigger (b2 idea, library only)"
+ },
+ {
+  "item_id": "b2value",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:11",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_b2value",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "V5",
+  "why": "ETH value outside the trigger depends on the trigger (b2)"
+ },
+ {
+  "item_id": "b3wL",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_b3wL",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "V5",
+  "why": "revert outcome of a later step differs (b3w idea, library only)"
+ },
+ {
+  "item_id": "m_two",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_m_two",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "two calls on one marked line"
+ },
+ {
+  "item_id": "m_multiline",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_m_multiline",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "marked statement spans two lines"
+ },
+ {
+  "item_id": "m_loop",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_m_loop",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "marked line is a loop"
+ },
+ {
+  "item_id": "m_inblock",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_m_inblock",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "marker inside a loop body"
+ },
+ {
+  "item_id": "m_assign",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_m_assign",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "marked declaration"
+ },
+ {
+  "item_id": "m_startprank",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_m_startprank",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "startPrank on the marked line"
+ },
+ {
+  "item_id": "m_state",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_m_state",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "marked helper writes test storage"
+ },
+ {
+  "item_id": "m_prankbefore",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_m_prankbefore",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "lone prank on the line before the trigger"
+ },
+ {
+  "item_id": "m_base",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_m_base",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "trigger calls frozen base code"
+ },
+ {
+  "item_id": "m_vm",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/HV2.t.sol",
+  "test_name": "test_m_vm",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "trigger is a cheatcode"
+ },
+ {
+  "item_id": "m_helper",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/MHelper.t.sol",
+  "test_name": "test_m_helper",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "M",
+  "why": "marker in a helper function"
+ },
+ {
+  "item_id": "f_b2",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:11",
+  "test_file": "test/triage/FB2.t.sol",
+  "test_name": "test_f_b2",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "F",
+  "why": "review 1 b2: custom helper"
+ },
+ {
+  "item_id": "f_b3w",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/FB3W.t.sol",
+  "test_name": "test_f_b3w",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "V2",
+  "why": "review 1 b3w: custom helper, try/catch, receive (the checker static rules already refuse its constructor)"
+ },
+ {
+  "item_id": "f_d4",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/FD4.t.sol",
+  "test_name": "test_f_d4",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "F",
+  "why": "review 1 d4: code hash"
+ },
+ {
+  "item_id": "f_sig",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/FSig.t.sol",
+  "test_name": "test_f_sig",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "F",
+  "why": "d4 variant: msg.sig"
+ },
+ {
+  "item_id": "f_try",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/FTry.t.sol",
+  "test_name": "test_f_try",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "F",
+  "why": "try/catch"
+ },
+ {
+  "item_id": "f_gas",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/FGas.t.sol",
+  "test_name": "test_f_gas",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "F",
+  "why": "explicit gas"
+ },
+ {
+  "item_id": "f_shadow",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/FShadow.t.sol",
+  "test_name": "test_f_shadow",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "F",
+  "why": "virtual/override"
+ },
+ {
+  "item_id": "f_reserved",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/FReserved.t.sol",
+  "test_name": "test_f_reserved",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "F",
+  "why": "reserved verifier name"
+ },
+ {
+  "item_id": "f_cheat",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/FCheat.t.sol",
+  "test_name": "test_f_cheat",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "F",
+  "why": "cheatcode outside the allowlist"
+ },
+ {
+  "item_id": "f_ext",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/FExt.t.sol",
+  "test_name": "test_f_ext",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "F",
+  "why": "external callback on the test contract"
+ },
+ {
+  "item_id": "f_libdef",
+  "contract": "Vault",
+  "entry_functions": [
+   "Vault.withdrawAll"
+  ],
+  "field": null,
+  "faulty_line": "src/Vault.sol:19",
+  "test_file": "test/triage/FLibDef.t.sol",
+  "test_name": "test_f_libdef",
+  "control_test_name": "ctl_seed",
+  "expect": "UNVERIFIED",
+  "mech": "F",
+  "why": "defines its own HVActor"
+ }
+]

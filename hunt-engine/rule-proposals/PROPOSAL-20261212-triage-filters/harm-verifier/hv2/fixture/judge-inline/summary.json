@@ -1,0 +1,15 @@
+{
+ "cap_tokens": 60000,
+ "kill_at": 48000,
+ "tokens": 26111,
+ "processed_tokens": 114485,
+ "messages": 5,
+ "capped": false,
+ "timed_out": false,
+ "exit": 0,
+ "seconds": 17,
+ "cost_usd": 0.2877326,
+ "result_subtype": "success",
+ "result": "Decision: **CONFIRM**, written to `judge.json`.\n\n- **Root cause:** `withdrawAll` (`src/Vault.sol:18-22`) pays out `bal[msg.sender]` minus the fee but never zeroes the balance, so any depositor can call it repeatedly.\n- **Trigger:** the three marked lines are exactly three `withdrawAll` calls by the unprivileged attacker, who deposited 1 ETH through the normal `deposit` path. The defect is exercised by the trigger itself, not by the setup.\n- **Harm:** each call pays 0.997 ETH, 2.991 ETH in total, while recorded balances stay at 6 ETH. The oracle's figure (6 ETH owed minus 3.009 ETH held) is a real insolvency.\n- **Size of the real loss:** 0.997 ETH of the 2.991 ETH is the attacker's own legitimate withdrawal, so about 1.994 ETH is actually taken from alice. That is still far above the 0.006 ETH threshold.\n- **Privilege and known issues:** no owner role or test-only power is involved (`vm.deal` only funds the accounts), and this is not the known `skim` rounding issue.",
+ "model": "fable"
+}

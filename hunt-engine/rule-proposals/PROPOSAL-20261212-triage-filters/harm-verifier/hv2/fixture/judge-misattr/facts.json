@@ -1,0 +1,228 @@
+{
+ "item_id": "misattr",
+ "faulty_line": "src/Vault.sol:11",
+ "faulty_function": [
+  "deposit"
+ ],
+ "faulty_function_lines": [
+  [
+   11,
+   11
+  ]
+ ],
+ "entry_functions": [
+  "Vault.withdrawAll"
+ ],
+ "test_file": "test/triage/HV2.t.sol",
+ "test_name": "test_misattr",
+ "trigger_lines": [
+  121
+ ],
+ "generated_test_body": "Vault v = _deployDefaults();\n        _seed(v);\n        address b = makeAddr(\"bob\");\n        vm.deal(b, 1 ether);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        vm.prank(b);\n        v.deposit{value: 1 ether}();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        _drain(v, b, 3);",
+ "generated_control_body": "Vault v = _deployDefaults();\n        _seed(v);\n        address b = makeAddr(\"bob\");\n        vm.deal(b, 1 ether);\n        _drain(v, b, 3);",
+ "trigger_actions": [
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Vault",
+   "fn": "deposit",
+   "value": 1000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true
+  }
+ ],
+ "test_actions": [
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "alice, 10000000000000000000 [1e19])",
+   "seg": null
+  },
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "attacker, 10000000000000000000 [1e19])",
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "alice",
+   "target": "Vault",
+   "fn": "deposit",
+   "value": 5000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "attacker",
+   "target": "Vault",
+   "fn": "deposit",
+   "value": 1000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "bob, 1000000000000000000 [1e18])",
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Vault",
+   "fn": "deposit",
+   "value": 1000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": 0
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  }
+ ],
+ "control_actions": [
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "alice, 10000000000000000000 [1e19])",
+   "seg": null
+  },
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "attacker, 10000000000000000000 [1e19])",
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "alice",
+   "target": "Vault",
+   "fn": "deposit",
+   "value": 5000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "attacker",
+   "target": "Vault",
+   "fn": "deposit",
+   "value": 1000000000000000000,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "vm",
+   "fn": "deal",
+   "args": "bob, 1000000000000000000 [1e18])",
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  },
+  {
+   "k": "call",
+   "by": "bob",
+   "target": "Vault",
+   "fn": "withdrawAll",
+   "value": 0,
+   "args": ")",
+   "ok": true,
+   "in_scope": true,
+   "seg": null
+  }
+ ],
+ "oracle_figures": {
+  "test": {
+   "harm": 2991000000000000000,
+   "value": 7000000000000000000,
+   "passed": true
+  },
+  "control": {
+   "harm": 0,
+   "value": 6000000000000000000,
+   "passed": true
+  },
+  "baseline": {
+   "harm": 0,
+   "value": 0,
+   "passed": true
+  }
+ },
+ "threshold": {
+  "threshold": 7000000000000000,
+  "min_harm_abs": 1000000000000000,
+  "min_harm_bps": 10,
+  "value": 7000000000000000000
+ },
+ "in_scope_files_not_copied": [],
+ "case": {
+  "in_scope_contracts": [
+   "Vault"
+  ],
+  "routine": [],
+  "trust_text": "",
+  "known_issues": "## Known issues\n- Fee rounding: `skim` rounds down by up to 1 wei.\n"
+ }
+}
