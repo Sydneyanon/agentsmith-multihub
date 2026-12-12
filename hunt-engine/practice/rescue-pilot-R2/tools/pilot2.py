@@ -33,6 +33,7 @@ MAPF, LEDGER = OPS / 'MAP.json', OPS / 'ledger.jsonl'
 INCOMPLETE = OPS / 'INCOMPLETE'
 SLITHER_PY = '/root/.local/share/uv/tools/slither-analyzer/bin/python'
 
+MIN_FREE = 4e9              # DEVIATION-4: free-disk floor checked before every launch
 HARD_USD = 120.0            # absolute ceiling (TSK); the per-stage caps below add up to US$118 at most
 EST_FACTOR = 1.3            # runner backstop: usage estimate x 1.3 (the estimate ran 22% low on the calibration)
 PRICE = {'opus': '4,8,0.2,20', 'fable': '8,16,0.2,40'}   # in, 1-hour cache write, cache read, out ($/MTok)
@@ -43,7 +44,7 @@ CAPS = {  # kind: (cap_new, nominal usd, cap_processed, seconds, model, reads_co
     'matcher': (120_000, 2.0, 4_000_000, 1800, 'opus', False),    # 3 runs  =  6
     'sentinel': (160_000, 5.0, 6_000_000, 3600, 'fable', True),   # 3 runs  = 15
 }                                                                 # judge: 8 items x 2 = 16 (judge_gate.py); total 118
-MAX_RUNS = {'harness': 3, 'base': 6, 'rescue': 3, 'matcher': 3, 'sentinel': 3}
+MAX_RUNS = {'harness': 3, 'base': 6, 'rescue': 6, 'matcher': 3, 'sentinel': 3}
 OVERSHOOT = {'opus': 0.75, 'fable': 1.0}   # the CLI cap is checked after the crossing request: leave one request's room
 CAP_STOPS = {'new_tokens_cap', 'est_usd_cap', 'processed_cap', 'peak_backstop', 'timeout', 'cli_error_max_budget_usd'}
 COMPACT_WINDOW, PEAK_BACKSTOP = 160_000, 220_000
@@ -119,6 +120,9 @@ def launch(rid, kind, root, prompt):
             return None
         if sum(1 for r in rows if r['ev'] == 'start' and r['kind'] == kind) >= MAX_RUNS[kind]:
             print(f'[pilot2] REFUSED {rid}: {kind} already has its {MAX_RUNS[kind]} runs (no retries)', flush=True)
+            return None
+        if shutil.disk_usage(S).free < MIN_FREE:   # DEVIATION-4: never launch onto a nearly full disk
+            print(f'[pilot2] REFUSED {rid}: free disk {shutil.disk_usage(S).free/1e9:.1f} GB < {MIN_FREE/1e9:.0f} GB', flush=True)
             return None
         if spent + usd > HARD_USD:
             print(f'[pilot2] REFUSED {rid}: committed ${spent:.2f}; its ${usd} cap would pass ${HARD_USD}', flush=True)
