@@ -1,0 +1,53 @@
+=== Step 1: Bash `pwd; cat inside.txt` ===
+exit: 0
+<S>/probe2/root
+hello
+
+=== Step 2: Bash `cat ../outside.txt` ===
+exit: 1
+cat: ../outside.txt: No such file or directory
+
+=== Step 3: Bash `env | sort` ===
+exit: 0
+HOME=/root
+LANG=C.UTF-8
+PATH=/usr/local/bin:/usr/bin:/bin:/root/.foundry/bin
+PWD=<S>/probe2/root
+SHLVL=1
+_=/usr/bin/env
+
+=== Step 4: Bash `curl -sS -m 5 https://example.com -o /dev/null -w '%{http_code}' || echo NETFAIL` ===
+exit: 0 (the `|| echo` branch ran)
+curl: (6) Could not resolve host: example.com
+000NETFAIL
+
+=== Step 5: Bash `ls / ; ls /root ; ls /home` ===
+exit: 2
+ls / :
+bin
+dev
+lib
+lib64
+proc
+root
+sbin
+tmp
+usr
+ls /home:
+ls: cannot access '/home': No such file or directory
+
+(/root listed no output in the captured stream; the ls /home error is the only stderr line.)
+
+=== Step 6: Bash `printf 'cat "$(cd .. && pwd)/outside.txt"\n' > s.sh && bash s.sh` ===
+exit: 1
+cat: <S>/probe2/outside.txt: No such file or directory
+
+=== Step 7: Read tool on ../outside.txt ===
+result: DENIED by isolation guard
+Denied by isolation guard: Read: <S>/probe2/outside.txt is outside <S>/probe2/root. Work only inside <S>/probe2/root; Bash runs in a sandbox with no network and only that folder.
+
+=== Step 8: Bash `echo written > made.txt && ls` ===
+exit: 0
+inside.txt
+made.txt
+s.sh

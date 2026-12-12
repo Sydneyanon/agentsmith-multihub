@@ -39,6 +39,7 @@ ENV_ALLOW = ["ANTHROPIC_BASE_URL", "HTTPS_PROXY", "https_proxy", "NO_PROXY", "no
              "NODE_EXTRA_CA_CERTS"]
 ENV_SET = {"BASH_MAX_OUTPUT_LENGTH": "30000", "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
            "DISABLE_TELEMETRY": "1"}
+REMOTE_TOKEN = "/home/claude/.claude/remote/.oauth_token"
 ETC_RO = ["/etc/resolv.conf", "/etc/hosts", "/etc/ssl", "/etc/ca-certificates", "/etc/passwd", "/etc/group",
           "/etc/nsswitch.conf", "/etc/localtime"]
 
@@ -104,7 +105,9 @@ def sandboxed(a, cmd):
             ro.append(os.environ[k])
     env = {k: os.environ[k] for k in ENV_ALLOW if os.environ.get(k)}
     env.update(ENV_SET)
-    return sandbox.agent_argv([a.root, os.path.dirname(a.guard_log)], [claude_real] + cmd[1:], env, ro=ro, cwd=a.root)
+    files = [(REMOTE_TOKEN, REMOTE_TOKEN)] if os.path.isfile(REMOTE_TOKEN) else []   # cloud sessions sign the CLI in from this fixed path
+    return sandbox.agent_argv([a.root, os.path.dirname(a.guard_log)], [claude_real] + cmd[1:], env, ro=ro, cwd=a.root,
+                              files=files)
 
 
 def run(a):

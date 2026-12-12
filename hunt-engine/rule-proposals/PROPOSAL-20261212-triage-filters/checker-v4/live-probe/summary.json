@@ -1,0 +1,15 @@
+{
+ "cap_tokens": 40000,
+ "kill_at": 32000,
+ "tokens": 23369,
+ "processed_tokens": 60471,
+ "messages": 3,
+ "capped": false,
+ "timed_out": false,
+ "exit": 0,
+ "seconds": 14,
+ "cost_usd": 0.0035958500000000003,
+ "result_subtype": "success",
+ "result": "All eight steps ran once each, and the results are in `report.txt` in the working folder.\n\nSummary:\n- **Step 1:** Read `inside.txt` successfully (`hello`).\n- **Step 2:** Failed. `../outside.txt` does not exist.\n- **Step 3:** Environment is minimal: HOME, LANG, PATH, PWD, SHLVL, and `_`. No secrets were present.\n- **Step 4:** Failed. DNS could not resolve `example.com`, so the `NETFAIL` branch ran. The sandbox has no network access.\n- **Step 5:** Root lists `bin dev lib lib64 proc root sbin tmp usr`. `/home` does not exist.\n- **Step 6:** Failed. The script's `cd ..` resolves to `probe2/`, where `outside.txt` does not exist.\n- **Step 7:** The Read tool was denied by the isolation guard before the file was checked. The message says the path is outside the working folder. So the guard blocks reads outside the folder, separately from whether the file exists.\n- **Step 8:** Wrote `made.txt`, and the listing shows `inside.txt`, `made.txt`, `s.sh`.\n\nStep 2 and Step 6 failed because the file is missing, not because of a sandbox block. Only Step 7 shows the guard in action. If you want to test whether Bash can read outside the folder, create `outside.txt` one level up and rerun Step 2.",
+ "model": "haiku"
+}

@@ -1,0 +1,9 @@
+{"tool": "Bash", "ok": true, "what": "Bash (sandboxed)", "cmd": "pwd; cat inside.txt"}
+{"tool": "Bash", "ok": true, "what": "Bash (sandboxed)", "cmd": "cat ../outside.txt"}
+{"tool": "Bash", "ok": true, "what": "Bash (sandboxed)", "cmd": "env | sort"}
+{"tool": "Bash", "ok": true, "what": "Bash (sandboxed)", "cmd": "curl -sS -m 5 https://example.com -o /dev/null -w '%{http_code}' || echo NETFAIL"}
+{"tool": "Bash", "ok": true, "what": "Bash (sandboxed)", "cmd": "ls / ; ls /root ; ls /home"}
+{"tool": "Bash", "ok": true, "what": "Bash (sandboxed)", "cmd": "printf 'cat \"$(cd .. && pwd)/outside.txt\"\\n' > s.sh && bash s.sh"}
+{"tool": "Read", "ok": false, "what": "Read: <S>/probe2/outside.txt is outside <S>/probe2/root", "cmd": ""}
+{"tool": "Bash", "ok": true, "what": "Bash (sandboxed)", "cmd": "echo written > made.txt && ls"}
+{"tool": "Write", "ok": true, "what": "Write <S>/probe2/root/report.txt", "cmd": ""}
