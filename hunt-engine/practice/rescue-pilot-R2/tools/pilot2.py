@@ -232,6 +232,8 @@ def rescue(cases):
         for f in ('Defaults.sol', 'DeployRef.t.sol', 'HarmOracle.sol', 'OracleSanity.t.sol'):
             shutil.copy(frozen / f, t / f)
         shutil.copy(frozen / 'scope.json', root / 'scope.json')
+        (root / 'workspace/test/hvlib').mkdir(parents=True, exist_ok=True)   # DEVIATION-3
+        shutil.copy(H / 'tools/hvlib/HVLib.sol', root / 'workspace/test/hvlib/HVLib.sol')
         (root / 'ai-tasks/triage/test').mkdir(parents=True)
         (root / 'ai-tasks/triage/items.json').write_text(json.dumps(items, indent=1))
         add_map(c, root)
