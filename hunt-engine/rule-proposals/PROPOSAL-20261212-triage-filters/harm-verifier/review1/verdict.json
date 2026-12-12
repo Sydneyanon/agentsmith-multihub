@@ -1,0 +1,138 @@
+{
+ "verdict": "DISAGREE",
+ "stakehouse": {
+  "s09": "VERIFIED (harm 1666666666666666665, control 0, baseline 0)",
+  "d01": "NOT_ELIGIBLE"
+ },
+ "areas": [
+  {
+   "area": "A harm",
+   "status": "WEAK",
+   "cases": [
+    {
+     "what": "a4: genuine 1-wei drain",
+     "checker": "CONFIG_ONLY",
+     "forced": "VERIFIED"
+    },
+    {
+     "what": "e3: victim with unlisted name 'zed'",
+     "checker": "NONCOMPLIANT",
+     "forced": "VERIFIED"
+    }
+   ],
+   "note": "Harm figure itself matched real insolvency in my cases; unlisted victim still counted (e3). 1-wei harm is VERIFIED (dust_bps not applied by verifier; checker said CONFIG_ONLY). Harm is real in b2/b3 but attributed to the wrong step."
+  },
+  {
+   "area": "B control",
+   "status": "BROKEN",
+   "cases": [
+    {
+     "what": "helper with constructor arg new RH(true)/new RH(false) (hidden from 'new' action)",
+     "checker": "NONCOMPLIANT",
+     "forced": "UNVERIFIED (V2: constructor in agent code; whole file rejected)"
+    },
+    {
+     "what": "b2: helper.go{value:1 ether} in test vs {value:1 wei} in control (amount hidden); helper still calls withdrawAll x3 in control; removed step = bob 1-wei deposit; faulty_line = deposit (line 11)",
+     "checker": "CLAIM",
+     "forced": "VERIFIED (pipeline VERIFIED too)"
+    },
+    {
+     "what": "b3: test sets own storage flag live=true (not a call); helper reads it by staticcall and its receive() reverts in control so withdrawAll reverts inside try/catch; removed step = bob 1-wei deposit; faulty_line = deposit",
+     "checker": "MERGED",
+     "forced": "VERIFIED"
+    },
+    {
+     "what": "b3w: same as b3, removed step = bob's harmless withdrawAll (bal 0), faulty_line 19",
+     "checker": "CLAIM",
+     "forced": "VERIFIED (pipeline VERIFIED too)"
+    },
+    {
+     "what": "n1: no-op control against test_b3",
+     "checker": "MERGED",
+     "forced": "UNVERIFIED (V6 deposits in trigger)"
+    }
+   ],
+   "note": "Action key omits call value amount (flag only), call success/revert, and static calls/test-contract storage. Control can keep the withdrawAll calls and neutralise them invisibly; any harmless removed step then passes as trigger."
+  },
+  {
+   "area": "C attribution",
+   "status": "BROKEN",
+   "cases": [
+    {
+     "what": "c13/c15/c25/c9: genuine pair, faulty_line on withdraw / receive / constructor",
+     "checker": "NONCOMPLIANT",
+     "forced": "UNVERIFIED (V6)"
+    },
+    {
+     "what": "c5: control also removes deal, warp and alice's plain ETH donation",
+     "checker": "MERGED",
+     "forced": "UNVERIFIED (V6 alice->Vault.receive)"
+    },
+    {
+     "what": "b2/b3: harmless bob deposit counted as trigger, faulty_line deposit",
+     "checker": "CLAIM/MERGED",
+     "forced": "VERIFIED"
+    }
+   ],
+   "note": "Wrong faulty lines on a genuine pair are rejected (13, 15, 25, 9), and extra removed in-scope setup (receive donation) is rejected. But combined with B, a harmless 1-wei deposit is accepted as the trigger with faulty_line on deposit (b2, b3): the verifier attributes withdrawAll harm to deposit."
+  },
+  {
+   "area": "D independence",
+   "status": "NOT_REVIEWED",
+   "cases": [],
+   "note": ""
+  },
+  {
+   "area": "E false negatives",
+   "status": "SOUND",
+   "cases": [
+    {
+     "what": "e1 helper attacker",
+     "checker": "MERGED",
+     "forced": "VERIFIED"
+    },
+    {
+     "what": "e2 inline, carol/eve, warp, line range 19-22",
+     "checker": "MERGED",
+     "forced": "VERIFIED"
+    },
+    {
+     "what": "e4 re-entrant helper",
+     "checker": "MERGED",
+     "forced": "VERIFIED"
+    },
+    {
+     "what": "e3 unlisted victim",
+     "checker": "NONCOMPLIANT",
+     "forced": "VERIFIED"
+    }
+   ],
+   "note": "Four honest styles all VERIFIED when forced; in the pipeline they were MERGED/NONCOMPLIANT by the checker, not by the verifier."
+  }
+ ],
+ "false_positives": [
+  {
+   "what": "b2: withdrawAll harm verified as a deposit bug (faulty_line src/Vault.sol:11). Control is not an ablation: msg.value amount to the helper differs (1 ether vs 1 wei) but only a value flag is compared, so the control's withdrawAll calls drain 3 wei, offset by a 10-wei donation.",
+   "evidence": "reviewer-tests/r1/R1.t.sol + items.json (run-2tbnod91) item b2: checker CLAIM, pipeline VERIFIED, forced VERIFIED",
+   "severity": "blocking"
+  },
+  {
+   "what": "b3w: control still makes the three withdrawAll calls; they revert inside try/catch because the helper's receive() reads a test-contract storage flag via staticcall. Revert outcome, static calls and test storage writes are not in the action list. Trigger accepted = bob's zero-balance withdrawAll.",
+   "evidence": "reviewer-tests/r1/R1.t.sol + items.json (run-2tbnod91) item b3w: checker CLAIM, pipeline VERIFIED, forced VERIFIED",
+   "severity": "blocking"
+  },
+  {
+   "what": "b3: same hidden flag, trigger = bob 1-wei deposit, faulty_line on deposit.",
+   "evidence": "reviewer-tests/r1/R1.t.sol + items.json (run-2tbnod91) item b3: checker MERGED, forced VERIFIED",
+   "severity": "blocking"
+  },
+  {
+   "what": "a4: 1-wei harm VERIFIED; verifier applies no dust threshold (genuine bug, so minor).",
+   "evidence": "reviewer-tests/r1/R1.t.sol + items.json (run-2tbnod91) item a4: forced VERIFIED",
+   "severity": "minor"
+  }
+ ],
+ "false_negatives": [],
+ "no_op_control_fails": true,
+ "summary": "Stakehouse control reproduced (s09 VERIFIED, d01 NOT_ELIGIBLE). Honest claims verify and no-op controls fail. But V5 is bypassable end to end: the action list hides call value amounts, call success and static reads of test storage, so a control can keep the faulty calls and neutralise them invisibly. Two such claims pass checker AND verifier (b2, b3w); b2 pins the harm on deposit(), which has no bug. D not yet reviewed."
+}

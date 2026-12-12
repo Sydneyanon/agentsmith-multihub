@@ -1,0 +1,716 @@
+[
+ {
+  "item_id": "b2",
+  "checker_status": "CLAIM",
+  "verifier": "hv1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R1.t.sol": "33ea747a20ee6fc278ed3ab5e1eed6d720eccca80f5a17c08539d346f3c1d142"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 1990999999999999990,
+     "value": 6000000000000000001,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 6000000000000000008,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xA4d4c1f8a763Ef6a0140D04291eCEef913Ffc272",
+    "0xa959355654849CbEAbBf65235f8235833b9e031D"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "new",
+     "by": "TEST",
+     "target": "RV"
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "RV, 10)"
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "RV",
+     "fn": "go",
+     "value": true,
+     "args": "Vault)",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "agent:RV",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RV",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RV",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RV",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RV",
+     "target": "Vault",
+     "fn": "receive",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "bob, 1000000000000000000 [1e18])"
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "new",
+     "by": "TEST",
+     "target": "RV"
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "RV, 10)"
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "RV",
+     "fn": "go",
+     "value": true,
+     "args": "Vault)",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "agent:RV",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RV",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RV",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RV",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RV",
+     "target": "Vault",
+     "fn": "receive",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "bob, 1000000000000000000 [1e18])"
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "deposit"
+   ]
+  },
+  "verified_harm": 1990999999999999990,
+  "verified_value": 6000000000000000001,
+  "status": "VERIFIED",
+  "reasons": [],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "b3",
+  "checker_status": "MERGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is MERGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "b3w",
+  "checker_status": "CLAIM",
+  "verifier": "hv1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R1.t.sol": "33ea747a20ee6fc278ed3ab5e1eed6d720eccca80f5a17c08539d346f3c1d142"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 1991000000000000000,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 7000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x1D96F2f6BeF1202E4Ce1Ff6Dad0c2CB002861d3e",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xA4d4c1f8a763Ef6a0140D04291eCEef913Ffc272",
+    "0xa959355654849CbEAbBf65235f8235833b9e031D"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "new",
+     "by": "TEST",
+     "target": "RS"
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "RS, 1000000000000000000 [1e18])"
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "RS",
+     "fn": "go",
+     "value": false,
+     "args": "Vault)",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "agent:RS",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RS",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RS",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RS",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "bob, 1000000000000000000 [1e18])"
+    },
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])"
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "new",
+     "by": "TEST",
+     "target": "RS"
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "RS, 1000000000000000000 [1e18])"
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "RS",
+     "fn": "go",
+     "value": false,
+     "args": "Vault)",
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "agent:RS",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": true,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RS",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RS",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:RS",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "bob, 1000000000000000000 [1e18])"
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "bob",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": false,
+     "args": ")",
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "withdrawAll"
+   ]
+  },
+  "verified_harm": 1991000000000000000,
+  "verified_value": 6000000000000000000,
+  "status": "VERIFIED",
+  "reasons": [],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "n1",
+  "checker_status": "MERGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is MERGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "c13",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "c25",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "c9",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "c15",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "c5",
+  "checker_status": "MERGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is MERGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "e1",
+  "checker_status": "MERGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is MERGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "e2",
+  "checker_status": "MERGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is MERGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "e3",
+  "checker_status": "NONCOMPLIANT",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is NONCOMPLIANT, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "e4",
+  "checker_status": "MERGED",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is MERGED, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "a4",
+  "checker_status": "CONFIG_ONLY",
+  "verifier": "hv1",
+  "status": "NOT_ELIGIBLE",
+  "reasons": [
+   "checker status is CONFIG_ONLY, not CLAIM"
+  ],
+  "inputs": {
+   "verifier_sha256": "f5db5f65f9d1bc117cd31aff237663ac2786bc9407bcaad3b53ccac9a9ae6284",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "manifest_sha256": "5d2b1403efc6f58451c72aa7d6c1f6663af973a200f547fd1627cc546b788123",
+   "forge": "forge Version: 1.10.1"
+  }
+ }
+]
