@@ -1,0 +1,174 @@
+[
+ {
+  "item_id": "x_dealhelper2",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevD.t.sol": "95f7315e88e84a7ca7a8e452cbcf178da9dfb40ec8209e777331308fc38f0473"
+  },
+  "agent_control_ignored": "ctl_d",
+  "trigger_lines": [
+   8
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _dealT(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");",
+   "control_body": "Vault v = _deployDefaults();\n        _seed(v);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 6000000000000000000,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "frozen:Vault, 0)",
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "user9",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "trigger": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "frozen:Vault, 0)"
+    },
+    {
+     "k": "call",
+     "by": "user9",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "withdrawAll"
+   ],
+   "threshold": {
+    "threshold": 6000000000000000,
+    "min_harm_abs": 1000000000000000,
+    "min_harm_bps": 10,
+    "value": 6000000000000000000
+   }
+  },
+  "measured_harm": 6000000000000000000,
+  "measured_value": 6000000000000000000,
+  "status": "MECHANICAL_PASS",
+  "reasons": [],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ }
+]

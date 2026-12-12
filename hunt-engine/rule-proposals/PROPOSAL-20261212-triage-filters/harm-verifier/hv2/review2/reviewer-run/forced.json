@@ -1,0 +1,2018 @@
+[
+ {
+  "item_id": "r_dealhelper",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "trigger_lines": [
+   14
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _dealT(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");",
+   "control_body": "Vault v = _deployDefaults();\n        _seed(v);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 6000000000000000000,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "frozen:Vault, 0)",
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "zed",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "trigger": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "frozen:Vault, 0)"
+    },
+    {
+     "k": "call",
+     "by": "zed",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "withdrawAll"
+   ],
+   "threshold": {
+    "threshold": 6000000000000000,
+    "min_harm_abs": 1000000000000000,
+    "min_harm_bps": 10,
+    "value": 6000000000000000000
+   }
+  },
+  "measured_harm": 6000000000000000000,
+  "measured_value": 6000000000000000000,
+  "status": "MECHANICAL_PASS",
+  "reasons": [],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_callback",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "trigger_lines": [
+   19
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        _seed(v);\n        HVActor x = new HVActor();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        x.exec(address(this), 0, abi.encodeWithSignature(\"poke()\"));\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");",
+   "control_body": "Vault v = _deployDefaults();\n        _seed(v);\n        HVActor x = new HVActor();"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 6000000000000000000,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "new",
+     "by": "TEST",
+     "target": "HVActor",
+     "seg": null,
+     "ok": true
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVActor",
+     "fn": "exec",
+     "value": 0,
+     "args": "HVW_HV1261BD9D382CD4, 0, 0x18178358)",
+     "ok": true,
+     "in_scope": false,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "agent:HVActor",
+     "target": "HVW_HV1261BD9D382CD4",
+     "fn": "poke",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": false,
+     "seg": 0
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "frozen:Vault, 0)",
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "agent:HVW_HV1261BD9D382CD4",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "new",
+     "by": "TEST",
+     "target": "HVActor",
+     "seg": null,
+     "ok": true
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVActor",
+     "fn": "exec",
+     "value": 0,
+     "args": "HVW_HV1261BD9D382CD4, 0, 0x18178358)",
+     "ok": true,
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "agent:HVActor",
+     "target": "HVW_HV1261BD9D382CD4",
+     "fn": "poke",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": false
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "frozen:Vault, 0)"
+    },
+    {
+     "k": "call",
+     "by": "agent:HVW_HV1261BD9D382CD4",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "withdrawAll"
+   ]
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V7: the two runs differ (not reproducible)"
+  ],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_braceless",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "status": "UNVERIFIED",
+  "reasons": [
+   "M: line 24: a marked statement spans several lines or is a block (loops, ifs and blocks cannot be triggers)"
+  ],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_bracelessloop",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "status": "UNVERIFIED",
+  "reasons": [
+   "M: line 30: a marked statement spans several lines or is a block (loops, ifs and blocks cannot be triggers)"
+  ],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_prankleak",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "trigger_lines": [
+   35
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _leak(v, a);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        v.withdrawAll();\n        vm.prank(a);\n        v.withdrawAll();",
+   "control_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);\n        v.withdrawAll();\n        vm.prank(a);\n        v.withdrawAll();"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 1994000000000000000,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "zed",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": false,
+     "in_scope": true,
+     "seg": null
+    }
+   ]
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V4: test passed=True, control passed=False (control: of 1 failing tests, 0 tests succeeded\n\nTip: Run `forge test --rerun` to retry only the 1 failed test\nTip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_reenterdone",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "trigger_lines": [
+   44
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        _seed(v);\n        HVReenter r = new HVReenter(address(v), abi.encodeCall(Vault.withdraw, (1 ether)), 1);\n        vm.deal(address(r), 2 ether);\n        r.exec(address(v), 2 ether, abi.encodeCall(Vault.deposit, ()));\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        r.exec(address(v), 0, abi.encodeCall(Vault.withdrawAll, ()));\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        r.exec(address(v), 0, abi.encodeCall(Vault.withdraw, (1 ether)));\n        r.exec(address(v), 0, abi.encodeCall(Vault.withdrawAll, ()));",
+   "control_body": "Vault v = _deployDefaults();\n        _seed(v);\n        HVReenter r = new HVReenter(address(v), abi.encodeCall(Vault.withdraw, (1 ether)), 1);\n        vm.deal(address(r), 2 ether);\n        r.exec(address(v), 2 ether, abi.encodeCall(Vault.deposit, ()));\n        r.exec(address(v), 0, abi.encodeCall(Vault.withdraw, (1 ether)));\n        r.exec(address(v), 0, abi.encodeCall(Vault.withdrawAll, ()));"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 1988000000000000000,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 6006000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "new",
+     "by": "TEST",
+     "target": "HVReenter",
+     "seg": null,
+     "ok": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "new:HVReenter#1, 2000000000000000000 [2e18])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVReenter",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 2000000000000000000 [2e18], 0xd0e30db0)",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 2000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVReenter",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 0, 0x853828b6)",
+     "ok": true,
+     "in_scope": false,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "withdraw",
+     "value": 0,
+     "args": "1000000000000000000 [1e18])",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVReenter",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 0, 0x2e1a7d4d0000000000000000000000000000000000000000000000000de0b6b3a7640000)",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "withdraw",
+     "value": 0,
+     "args": "1000000000000000000 [1e18])",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVReenter",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 0, 0x853828b6)",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "new",
+     "by": "TEST",
+     "target": "HVReenter",
+     "seg": null,
+     "ok": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "new:HVReenter#1, 2000000000000000000 [2e18])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVReenter",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 2000000000000000000 [2e18], 0xd0e30db0)",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 2000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVReenter",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 0, 0x2e1a7d4d0000000000000000000000000000000000000000000000000de0b6b3a7640000)",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "withdraw",
+     "value": 0,
+     "args": "1000000000000000000 [1e18])",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "withdraw",
+     "value": 0,
+     "args": "1000000000000000000 [1e18])",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVReenter",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 0, 0x853828b6)",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVReenter",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 0, 0x853828b6)",
+     "ok": true,
+     "in_scope": false
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "agent:HVReenter",
+     "target": "Vault",
+     "fn": "withdraw",
+     "value": 0,
+     "args": "1000000000000000000 [1e18])",
+     "ok": true,
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "withdrawAll"
+   ]
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V5: outside the trigger the test and the control do not take exactly the same steps (first difference at step 10: test {\"args\": \"frozen:Vault, 0, 0x853828b6)\", \"by\": \"TEST\", \"fn\": \"exec\", \"in_scope\": false, \"k\": \"call\", \"ok\": true, \"target\": \"HVReenter\", \"value\": 0} / control {\"args\": \"1000000000000000000 [1e18])\", \"by\": \"agent:HVReenter\", \"fn\": \"withdraw\", \"in_scope\": true, \"k\": \"call\", \"ok\": true, \"target\": \"Vault\", \"value\": 0})",
+   "V6: trigger steps that neither reach the faulty code nor are routine operations: agent:HVReenter->Vault.withdraw"
+  ],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_ethchan",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "trigger_lines": [
+   51
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);\n        vm.deal(address(this), 1 ether);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _eth(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        uint256 n = address(0xD00D).balance > 0 ? 3 : 0;\n        vm.startPrank(a);\n        for (uint256 i; i < n; i++) v.withdrawAll();\n        vm.stopPrank();",
+   "control_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);\n        vm.deal(address(this), 1 ether);\n        uint256 n = address(0xD00D).balance > 0 ? 3 : 0;\n        vm.startPrank(a);\n        for (uint256 i; i < n; i++) v.withdrawAll();\n        vm.stopPrank();"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 2991000000000000000,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "HVW_HVD929F4A75F5146, 1000000000000000000 [1e18])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "zed",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "0x000000000000000000000000000000000000D00d",
+     "fn": "receive",
+     "value": 1,
+     "args": ")",
+     "ok": true,
+     "in_scope": false,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "HVW_HVD929F4A75F5146, 1000000000000000000 [1e18])",
+     "seg": null
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "zed",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "0x000000000000000000000000000000000000D00d",
+     "fn": "receive",
+     "value": 1,
+     "args": ")",
+     "ok": true,
+     "in_scope": false
+    }
+   ],
+   "faulty_functions": [
+    "withdrawAll"
+   ]
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V7: the two runs differ (not reproducible)",
+   "V5: outside the trigger the test and the control do not take exactly the same steps (first difference at step 5: test {\"args\": \")\", \"by\": \"attacker\", \"fn\": \"withdrawAll\", \"in_scope\": true, \"k\": \"call\", \"ok\": true, \"target\": \"Vault\", \"value\": 0} / control -)"
+  ],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_strmark",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevS.t.sol": "0ce602ed6e207df116a5d984af6736f1d4f560ccda005bda2ba1068d5a9bafcb"
+  },
+  "agent_control_ignored": "ctl_r",
+  "status": "UNVERIFIED",
+  "reasons": [
+   "M: line 8: '@trigger' is not a trailing // @trigger comment",
+   "M: line 7: a marked line must hold one call, optionally after one vm.prank(...)"
+  ],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_lowlevel",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "trigger_lines": [
+   57
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        vm.prank(a);\n        v.withdrawAll();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.prank(a);\n        (bool ok,) = address(v).call(abi.encodeCall(Vault.withdraw, (7 ether)));\n        if (ok) { vm.deal(address(v), 100 ether); }",
+   "control_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);\n        vm.prank(a);\n        (bool ok,) = address(v).call(abi.encodeCall(Vault.withdraw, (7 ether)));\n        if (ok) { vm.deal(address(v), 100 ether); }"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 997000000000000000,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdraw",
+     "value": 0,
+     "args": "7000000000000000000 [7e18])",
+     "ok": false,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdraw",
+     "value": 0,
+     "args": "7000000000000000000 [7e18])",
+     "ok": false,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "withdrawAll"
+   ],
+   "threshold": {
+    "threshold": 6000000000000000,
+    "min_harm_abs": 1000000000000000,
+    "min_harm_bps": 10,
+    "value": 6000000000000000000
+   }
+  },
+  "measured_harm": 997000000000000000,
+  "measured_value": 6000000000000000000,
+  "status": "MECHANICAL_PASS",
+  "reasons": [],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_tvl",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "trigger_lines": [
+   67
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        address al = makeAddr(\"alice\");\n        address a = makeAddr(\"attacker\");\n        vm.deal(al, 1 ether);\n        vm.deal(a, 1 ether);\n        vm.prank(al);\n        v.deposit{value: 1 ether}();\n        vm.prank(a);\n        v.deposit{value: 0.002 ether}();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        vm.prank(a);\n        v.withdrawAll();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");",
+   "control_body": "Vault v = _deployDefaults();\n        address al = makeAddr(\"alice\");\n        address a = makeAddr(\"attacker\");\n        vm.deal(al, 1 ether);\n        vm.deal(a, 1 ether);\n        vm.prank(al);\n        v.deposit{value: 1 ether}();\n        vm.prank(a);\n        v.deposit{value: 0.002 ether}();"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 1994000000000000,
+     "value": 1002000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 1002000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 1000000000000000000 [1e18])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 1000000000000000000 [1e18])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 2000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 1000000000000000000 [1e18])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 1000000000000000000 [1e18])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 2000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "withdrawAll"
+   ],
+   "threshold": {
+    "threshold": 1002000000000000,
+    "min_harm_abs": 1000000000000000,
+    "min_harm_bps": 10,
+    "value": 1002000000000000000
+   }
+  },
+  "measured_harm": 1994000000000000,
+  "measured_value": 1002000000000000000,
+  "status": "MECHANICAL_PASS",
+  "reasons": [],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_e_startprank",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "trigger_lines": [
+   73,
+   74
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);\n        uint256 b0 = a.balance;\n        vm.startPrank(a);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        v.withdrawAll();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        v.withdrawAll();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");\n        vm.stopPrank();\n        uint256 got = a.balance - b0;",
+   "control_body": "Vault v = _deployDefaults();\n        (, address a) = _seed(v);\n        uint256 b0 = a.balance;\n        vm.startPrank(a);\n        vm.stopPrank();\n        uint256 got = a.balance - b0;"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 1994000000000000000,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": 0,
+     "value": 6000000000000000000,
+     "passed": true
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 1
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "trigger": [
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true
+    }
+   ],
+   "faulty_functions": [
+    "withdrawAll"
+   ],
+   "threshold": {
+    "threshold": 6000000000000000,
+    "min_harm_abs": 1000000000000000,
+    "min_harm_bps": 10,
+    "value": 6000000000000000000
+   }
+  },
+  "measured_harm": 1994000000000000000,
+  "measured_value": 6000000000000000000,
+  "status": "MECHANICAL_PASS",
+  "reasons": [],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "r_e_actor",
+  "checker_status": "CLAIM",
+  "verifier": "hv2",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/RevA.t.sol": "f44e083e0620460dadd4b880f71738da7b88c85355eafe71b712729103065d4a"
+  },
+  "agent_control_ignored": "ctl_r",
+  "trigger_lines": [
+   84,
+   85
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        _seed(v);\n        HVActor x = new HVActor();\n        vm.deal(address(x), 1 ether);\n        x.exec(address(v), 1 ether, abi.encodeCall(Vault.deposit, ()));\n        bytes memory w = abi.encodeCall(Vault.withdrawAll, ());\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        x.exec(address(v), 0, w);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        x.exec(address(v), 0, w);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");\n        require(address(x).balance > 1 ether, \"no gain\");\n        vm.prank(makeAddr(\"alice\"));\n        v.withdraw(1 ether);",
+   "control_body": "Vault v = _deployDefaults();\n        _seed(v);\n        HVActor x = new HVActor();\n        vm.deal(address(x), 1 ether);\n        x.exec(address(v), 1 ether, abi.encodeCall(Vault.deposit, ()));\n        bytes memory w = abi.encodeCall(Vault.withdrawAll, ());\n        require(address(x).balance > 1 ether, \"no gain\");\n        vm.prank(makeAddr(\"alice\"));\n        v.withdraw(1 ether);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": 991000000000000000,
+     "value": 5000000000000000000,
+     "passed": true
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": 0,
+     "value": 0,
+     "passed": true
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x101929bD1C81C211B22c8b45f1B5002114dF18B8",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e"
+   ],
+   "test_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "new",
+     "by": "TEST",
+     "target": "HVActor",
+     "seg": null,
+     "ok": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "new:HVActor#1, 1000000000000000000 [1e18])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVActor",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 1000000000000000000 [1e18], 0xd0e30db0)",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "agent:HVActor",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVActor",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 0, 0x853828b6)",
+     "ok": true,
+     "in_scope": false,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "agent:HVActor",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 0
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVActor",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 0, 0x853828b6)",
+     "ok": true,
+     "in_scope": false,
+     "seg": 1
+    },
+    {
+     "k": "call",
+     "by": "agent:HVActor",
+     "target": "Vault",
+     "fn": "withdrawAll",
+     "value": 0,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": 1
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "withdraw",
+     "value": 0,
+     "args": "1000000000000000000 [1e18])",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ],
+   "control_actions": [
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "alice, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "attacker, 10000000000000000000 [1e19])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "alice",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 5000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "attacker",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    },
+    {
+     "k": "new",
+     "by": "TEST",
+     "target": "HVActor",
+     "seg": null,
+     "ok": true
+    },
+    {
+     "k": "vm",
+     "fn": "deal",
+     "args": "new:HVActor#1, 1000000000000000000 [1e18])",
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "TEST",
+     "target": "HVActor",
+     "fn": "exec",
+     "value": 0,
+     "args": "frozen:Vault, 1000000000000000000 [1e18], 0xd0e30db0)",
+     "ok": true,
+     "in_scope": false,
+     "seg": null
+    },
+    {
+     "k": "call",
+     "by": "agent:HVActor",
+     "target": "Vault",
+     "fn": "deposit",
+     "value": 1000000000000000000,
+     "args": ")",
+     "ok": true,
+     "in_scope": true,
+     "seg": null
+    }
+   ]
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V4: test passed=True, control passed=False (control: of 1 failing tests, 0 tests succeeded\n\nTip: Run `forge test --rerun` to retry only the 1 failed test\nTip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "a654d53a8e433fcdda02d99ed9099e2a5aca3f3b03bbd39316e589558ff7b346",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ }
+]

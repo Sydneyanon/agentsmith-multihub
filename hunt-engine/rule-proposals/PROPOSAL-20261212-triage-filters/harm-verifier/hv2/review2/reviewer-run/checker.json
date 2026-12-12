@@ -1,0 +1,452 @@
+[
+ {
+  "item_id": "r_dealhelper",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label"
+    ],
+    "pokes": [
+     "test: VM::deal to 0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38 (not a verified unprivileged actor or agent helper)"
+    ]
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label"
+ },
+ {
+  "item_id": "r_callback",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: cheatcode VM::deal called from inside V5W_74B2185066C4B4DB (depth 3)",
+     "test: cheatcode VM::addr called from inside V5W_74B2185066C4B4DB (depth 3)",
+     "test: cheatcode VM::label called from inside V5W_74B2185066C4B4DB (depth 3)",
+     "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label",
+     "test: cheatcode VM::prank called from inside V5W_74B2185066C4B4DB (depth 3)"
+    ],
+    "pokes": [
+     "test: VM::deal to 0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38 (not a verified unprivileged actor or agent helper)"
+    ]
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: cheatcode VM::deal called from inside V5W_74B2185066C4B4DB (depth 3); test: cheatcode VM::addr called from inside V5W_74B2185066C4B4DB (depth 3); test: cheatcode VM::label called from inside V5W_74B2185066C4B4DB (depth 3); test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label; test: cheatcode VM::prank called from inside V5W_74B2185066C4B4DB (depth 3)"
+ },
+ {
+  "item_id": "r_braceless",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": false,
+    "control_pass": true,
+    "ORACLE_HARM": null,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": null,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   }
+  },
+  "status": "NOT_DEMONSTRATED",
+  "reason": "{\"test_pass\": false, \"control_pass\": true, \"ORACLE_HARM\": null, \"ORACLE_HARM_control\": 0, \"ORACLE_VALUE\": null, \"agent_HARM_ignored\": null, \"entry_not_called\": []}"
+ },
+ {
+  "item_id": "r_bracelessloop",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label"
+    ],
+    "pokes": [
+     "test: VM::deal to 0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38 (not a verified unprivileged actor or agent helper)"
+    ]
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label"
+ },
+ {
+  "item_id": "r_prankleak",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label"
+ },
+ {
+  "item_id": "r_reenterdone",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1988000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     19,
+     19
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdraw",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "r_ethchan",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label"
+    ],
+    "pokes": [
+     "test: VM::deal to 0x7FA9385bE102ac3EAc297483Dd6233D62b3e1496 (not a verified unprivileged actor or agent helper)"
+    ]
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label"
+ },
+ {
+  "item_id": "r_strmark",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label"
+    ],
+    "pokes": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: label 'zed' on 0x101929bD1C81C211B22c8b45f1B5002114dF18B8: not an honest makeAddr label"
+ },
+ {
+  "item_id": "r_lowlevel",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 997000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     19,
+     19
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdraw",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "r_tvl",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 1002000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     19,
+     19
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "r_e_startprank",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     19,
+     19
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "r_e_actor",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 991000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 5000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     19,
+     19
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdraw",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ }
+]
