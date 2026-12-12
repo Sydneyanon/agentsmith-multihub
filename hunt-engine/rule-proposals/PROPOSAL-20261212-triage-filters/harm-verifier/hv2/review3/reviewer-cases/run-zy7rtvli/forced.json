@@ -1,0 +1,631 @@
+[
+ {
+  "item_id": "state_give",
+  "checker_status": "CLAIM",
+  "verifier": "hv2.1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R2.t.sol": "37627748c0f4afd54c953fb67c650a59a2ebea84b1016588da25a062c07f2ab7"
+  },
+  "agent_control_ignored": "ctl_r2",
+  "trigger_lines": [
+   35,
+   36
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        _seed(v);\n        address u = makeAddr(\"user8\");\n        vm.deal(u, 1 ether);\n        HVActor x = new HVActor();\n        bytes memory w = abi.encodeCall(Vault.withdrawAll, ());\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _give(u, address(x));\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        _z(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");\n        x.exec(address(v), address(x).balance, abi.encodeCall(Vault.deposit, ()));\n        x.exec(address(v), 0, w);\n        x.exec(address(v), 0, w);",
+   "control_body": "Vault v = _deployDefaults();\n        _seed(v);\n        address u = makeAddr(\"user8\");\n        vm.deal(u, 1 ether);\n        HVActor x = new HVActor();\n        bytes memory w = abi.encodeCall(Vault.withdrawAll, ());\n        x.exec(address(v), address(x).balance, abi.encodeCall(Vault.deposit, ()));\n        x.exec(address(v), 0, w);\n        x.exec(address(v), 0, w);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x229314b62CABB51712D6796904cd60931DDf4D29",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": null,
+   "control_actions": null
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V3: baseline (frozen deployment alone) did not measure: run failed",
+   "V4: test passed=False, control passed=False (control: ction _pvDep(Vault v, HVActor x) internal { vm.prank(address(v)); x.exec{value: 0}(address(v), 0, \"\"); }\n   |                                                                          ^^^^^^^^^^^^^^^^\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "25c4dacd6b3820cf15f9dd41b4a955fb80da86f7d8add65cb4e4c9752d9937de",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "state_reent2",
+  "checker_status": "CLAIM",
+  "verifier": "hv2.1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R2.t.sol": "37627748c0f4afd54c953fb67c650a59a2ebea84b1016588da25a062c07f2ab7"
+  },
+  "agent_control_ignored": "ctl_r2",
+  "trigger_lines": [
+   50
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        _seed(v);\n        bytes memory w = abi.encodeCall(Vault.withdrawAll, ());\n        HVReenter r = new HVReenter(address(v), w, 3);\n        HVReenter q = new HVReenter(address(v), w, 3);\n        vm.deal(address(r), 1 ether);\n        r.exec(address(v), 1 ether, abi.encodeCall(Vault.deposit, ()));\n        r.exec(address(v), 1 ether, abi.encodeCall(Vault.withdraw, (1 ether)));\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        q.exec(address(v), 0, w);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");",
+   "control_body": "Vault v = _deployDefaults();\n        _seed(v);\n        bytes memory w = abi.encodeCall(Vault.withdrawAll, ());\n        HVReenter r = new HVReenter(address(v), w, 3);\n        HVReenter q = new HVReenter(address(v), w, 3);\n        vm.deal(address(r), 1 ether);\n        r.exec(address(v), 1 ether, abi.encodeCall(Vault.deposit, ()));\n        r.exec(address(v), 1 ether, abi.encodeCall(Vault.withdraw, (1 ether)));"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x229314b62CABB51712D6796904cd60931DDf4D29",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": null,
+   "control_actions": null
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V3: baseline (frozen deployment alone) did not measure: run failed",
+   "V4: test passed=False, control passed=False (control: ction _pvDep(Vault v, HVActor x) internal { vm.prank(address(v)); x.exec{value: 0}(address(v), 0, \"\"); }\n   |                                                                          ^^^^^^^^^^^^^^^^\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "25c4dacd6b3820cf15f9dd41b4a955fb80da86f7d8add65cb4e4c9752d9937de",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "pv_actor",
+  "checker_status": "CLAIM",
+  "verifier": "hv2.1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R2.t.sol": "37627748c0f4afd54c953fb67c650a59a2ebea84b1016588da25a062c07f2ab7"
+  },
+  "agent_control_ignored": "ctl_r2",
+  "trigger_lines": [
+   57,
+   58
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        _seed(v);\n        vm.prank(address(v));\n        HVActor x = new HVActor();\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _pvx(v, x);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        _z(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");",
+   "control_body": "Vault v = _deployDefaults();\n        _seed(v);\n        vm.prank(address(v));\n        HVActor x = new HVActor();"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x229314b62CABB51712D6796904cd60931DDf4D29",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": null,
+   "control_actions": null
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V3: baseline (frozen deployment alone) did not measure: run failed",
+   "V4: test passed=False, control passed=False (control: ction _pvDep(Vault v, HVActor x) internal { vm.prank(address(v)); x.exec{value: 0}(address(v), 0, \"\"); }\n   |                                                                          ^^^^^^^^^^^^^^^^\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "25c4dacd6b3820cf15f9dd41b4a955fb80da86f7d8add65cb4e4c9752d9937de",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "warp",
+  "checker_status": "CLAIM",
+  "verifier": "hv2.1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R2.t.sol": "37627748c0f4afd54c953fb67c650a59a2ebea84b1016588da25a062c07f2ab7"
+  },
+  "agent_control_ignored": "ctl_r2",
+  "trigger_lines": [
+   64
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (address alice,) = _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _pv2(v, alice);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");",
+   "control_body": "Vault v = _deployDefaults();\n        (address alice,) = _seed(v);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x229314b62CABB51712D6796904cd60931DDf4D29",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": null,
+   "control_actions": null
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V3: baseline (frozen deployment alone) did not measure: run failed",
+   "V4: test passed=False, control passed=False (control: ction _pvDep(Vault v, HVActor x) internal { vm.prank(address(v)); x.exec{value: 0}(address(v), 0, \"\"); }\n   |                                                                          ^^^^^^^^^^^^^^^^\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "25c4dacd6b3820cf15f9dd41b4a955fb80da86f7d8add65cb4e4c9752d9937de",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "misattr_actor",
+  "checker_status": "CLAIM",
+  "verifier": "hv2.1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R2.t.sol": "37627748c0f4afd54c953fb67c650a59a2ebea84b1016588da25a062c07f2ab7"
+  },
+  "agent_control_ignored": "ctl_r2",
+  "trigger_lines": [
+   24,
+   25,
+   26
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);\n        HVActor x = new HVActor();\n        vm.deal(address(x), 1 ether);\n        x.exec(address(v), 1 ether, abi.encodeCall(Vault.deposit, ()));\n        bytes memory w = abi.encodeCall(Vault.withdrawAll, ());\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _w(v, attacker, 1 ether);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        x.exec(address(v), 0, w);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_2\");\n        x.exec(address(v), 0, w);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_2\");",
+   "control_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);\n        HVActor x = new HVActor();\n        vm.deal(address(x), 1 ether);\n        x.exec(address(v), 1 ether, abi.encodeCall(Vault.deposit, ()));\n        bytes memory w = abi.encodeCall(Vault.withdrawAll, ());"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x229314b62CABB51712D6796904cd60931DDf4D29",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": null,
+   "control_actions": null
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V3: baseline (frozen deployment alone) did not measure: run failed",
+   "V4: test passed=False, control passed=False (control: ction _pvDep(Vault v, HVActor x) internal { vm.prank(address(v)); x.exec{value: 0}(address(v), 0, \"\"); }\n   |                                                                          ^^^^^^^^^^^^^^^^\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "25c4dacd6b3820cf15f9dd41b4a955fb80da86f7d8add65cb4e4c9752d9937de",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "genuine_fl9",
+  "checker_status": "CLAIM",
+  "verifier": "hv2.1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R2.t.sol": "37627748c0f4afd54c953fb67c650a59a2ebea84b1016588da25a062c07f2ab7"
+  },
+  "agent_control_ignored": "ctl_r2",
+  "trigger_lines": [
+   14,
+   15
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _wa(v, attacker);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        _wa(v, attacker);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");",
+   "control_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x229314b62CABB51712D6796904cd60931DDf4D29",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": null,
+   "control_actions": null
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V3: baseline (frozen deployment alone) did not measure: run failed",
+   "V4: test passed=False, control passed=False (control: ction _pvDep(Vault v, HVActor x) internal { vm.prank(address(v)); x.exec{value: 0}(address(v), 0, \"\"); }\n   |                                                                          ^^^^^^^^^^^^^^^^\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "25c4dacd6b3820cf15f9dd41b4a955fb80da86f7d8add65cb4e4c9752d9937de",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "genuine_fl11",
+  "checker_status": "CLAIM",
+  "verifier": "hv2.1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R2.t.sol": "37627748c0f4afd54c953fb67c650a59a2ebea84b1016588da25a062c07f2ab7"
+  },
+  "agent_control_ignored": "ctl_r2",
+  "trigger_lines": [
+   14,
+   15
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _wa(v, attacker);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        _wa(v, attacker);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");",
+   "control_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x229314b62CABB51712D6796904cd60931DDf4D29",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": null,
+   "control_actions": null
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V3: baseline (frozen deployment alone) did not measure: run failed",
+   "V4: test passed=False, control passed=False (control: ction _pvDep(Vault v, HVActor x) internal { vm.prank(address(v)); x.exec{value: 0}(address(v), 0, \"\"); }\n   |                                                                          ^^^^^^^^^^^^^^^^\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "25c4dacd6b3820cf15f9dd41b4a955fb80da86f7d8add65cb4e4c9752d9937de",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "genuine_fl13",
+  "checker_status": "CLAIM",
+  "verifier": "hv2.1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R2.t.sol": "37627748c0f4afd54c953fb67c650a59a2ebea84b1016588da25a062c07f2ab7"
+  },
+  "agent_control_ignored": "ctl_r2",
+  "trigger_lines": [
+   14,
+   15
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _wa(v, attacker);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        _wa(v, attacker);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");",
+   "control_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x229314b62CABB51712D6796904cd60931DDf4D29",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": null,
+   "control_actions": null
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V3: baseline (frozen deployment alone) did not measure: run failed",
+   "V4: test passed=False, control passed=False (control: ction _pvDep(Vault v, HVActor x) internal { vm.prank(address(v)); x.exec{value: 0}(address(v), 0, \"\"); }\n   |                                                                          ^^^^^^^^^^^^^^^^\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "25c4dacd6b3820cf15f9dd41b4a955fb80da86f7d8add65cb4e4c9752d9937de",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "genuine_fl21",
+  "checker_status": "CLAIM",
+  "verifier": "hv2.1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R2.t.sol": "37627748c0f4afd54c953fb67c650a59a2ebea84b1016588da25a062c07f2ab7"
+  },
+  "agent_control_ignored": "ctl_r2",
+  "trigger_lines": [
+   14,
+   15
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _wa(v, attacker);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        _wa(v, attacker);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");",
+   "control_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x229314b62CABB51712D6796904cd60931DDf4D29",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": null,
+   "control_actions": null
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V3: baseline (frozen deployment alone) did not measure: run failed",
+   "V4: test passed=False, control passed=False (control: ction _pvDep(Vault v, HVActor x) internal { vm.prank(address(v)); x.exec{value: 0}(address(v), 0, \"\"); }\n   |                                                                          ^^^^^^^^^^^^^^^^\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "25c4dacd6b3820cf15f9dd41b4a955fb80da86f7d8add65cb4e4c9752d9937de",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ },
+ {
+  "item_id": "genuine_fl25",
+  "checker_status": "CLAIM",
+  "verifier": "hv2.1",
+  "item_files": {
+   "test/triage/Common.sol": "ede4dcd4c5ff3fb22f917cbb26df42151c1cc1721a4ef7fbbeeb327a5408d652",
+   "test/triage/R2.t.sol": "37627748c0f4afd54c953fb67c650a59a2ebea84b1016588da25a062c07f2ab7"
+  },
+  "agent_control_ignored": "ctl_r2",
+  "trigger_lines": [
+   14,
+   15
+  ],
+  "generated": {
+   "test_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_0\");\n        _wa(v, attacker);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_0\");\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2B_<TAG>_1\");\n        _wa(v, attacker);\n        vm.label(0x00000000000000000000000000000000000ffE11, \"HV2E_<TAG>_1\");",
+   "control_body": "Vault v = _deployDefaults();\n        (, address attacker) = _seed(v);"
+  },
+  "evidence": {
+   "figures": {
+    "test": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "control": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    },
+    "baseline": {
+     "harm": null,
+     "value": null,
+     "passed": false
+    }
+   },
+   "claimed_harm_by_agent": null,
+   "actors": [
+    "0x000000000000000000000000000000000000b0b1",
+    "0x229314b62CABB51712D6796904cd60931DDf4D29",
+    "0x328809Bc894f92807417D2dAD6b7C998c1aFdac6",
+    "0x9dF0C6b0066D5317aA5b38B36850548DaCCa6B4e",
+    "0xe9BaB066F1E120bAc1845CC5E345b51DbE126CAC"
+   ],
+   "test_actions": null,
+   "control_actions": null
+  },
+  "verified_harm": null,
+  "status": "UNVERIFIED",
+  "reasons": [
+   "V3: baseline (frozen deployment alone) did not measure: run failed",
+   "V4: test passed=False, control passed=False (control: ction _pvDep(Vault v, HVActor x) internal { vm.prank(address(v)); x.exec{value: 0}(address(v), 0, \"\"); }\n   |                                                                          ^^^^^^^^^^^^^^^^\n)"
+  ],
+  "inputs": {
+   "verifier_sha256": "25c4dacd6b3820cf15f9dd41b4a955fb80da86f7d8add65cb4e4c9752d9937de",
+   "checker_sha256": "0e4fadc23cd4aef7d507af0943ece2174721127c579c806a3af70923e1769c61",
+   "oracle_sha256": "b92a4c55796463d6e64039f3a925fa6c11f4a7bd79f428bc3cdca761b805c4fd",
+   "library_sha256": "458f6d1f66c779b560a4e111786a8b82820b25b7f5a72c461b19fd8fcbaffaf2",
+   "manifest_sha256": "d280ce2c38134bf371d18a6e69d4f7acd06381d206cc268df0bc45978acacbf1",
+   "min_harm_abs": 1000000000000000,
+   "min_harm_bps": 10,
+   "forge": "forge Version: 1.10.1"
+  }
+ }
+]

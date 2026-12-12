@@ -1,0 +1,568 @@
+[
+ {
+  "item_id": "prankvault",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 5000000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "Vault[0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38]->alice.receive (under a prank of an address that is not a verified actor)"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "Vault[0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38]->alice.receive (under a prank of an address that is not a verified actor)"
+ },
+ {
+  "item_id": "prankvault2",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 5000000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [
+    "Vault[0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38]->alice.receive (under a prank of an address that is not a verified actor)"
+   ],
+   "F3_exempt": [],
+   "F3_routine_used": []
+  },
+  "status": "PRIVILEGED",
+  "reason": "Vault[0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38]->alice.receive (under a prank of an address that is not a verified actor)"
+ },
+ {
+  "item_id": "label_deal",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [
+     "test: label 'attacker' on 0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38: not an honest makeAddr label"
+    ],
+    "pokes": [
+     "test: VM::deal to 0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38 (not a verified unprivileged actor or agent helper)"
+    ]
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "test: label 'attacker' on 0x83533621Ef6Ec60e75fc3a9D776Aba90F10A4A38: not an honest makeAddr label"
+ },
+ {
+  "item_id": "state_reenter",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 2988000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     19,
+     19
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "state_actor",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     19,
+     19
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "state_prank",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     19,
+     19
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "misattr_actor",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdraw"
+    ],
+    "on_path": [
+     "withdraw"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 991000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 5000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdraw"
+     ],
+     13,
+     13
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdraw",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "genuine_fl9",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "constructor"
+    ],
+    "on_path": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line src/Vault.sol:9 covers ['constructor'], which the exploit never reaches"
+ },
+ {
+  "item_id": "genuine_fl11",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "deposit"
+    ],
+    "on_path": [
+     "deposit"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "deposit"
+     ],
+     11,
+     11
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "genuine_fl13",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdraw"
+    ],
+    "on_path": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line src/Vault.sol:13 covers ['withdraw'], which the exploit never reaches"
+ },
+ {
+  "item_id": "genuine_fl15",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdraw"
+    ],
+    "on_path": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line src/Vault.sol:15 covers ['withdraw'], which the exploit never reaches"
+ },
+ {
+  "item_id": "genuine_fl21",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "withdrawAll"
+    ],
+    "on_path": [
+     "withdrawAll"
+    ]
+   },
+   "F4": {
+    "test_pass": true,
+    "control_pass": true,
+    "ORACLE_HARM": 1994000000000000000,
+    "ORACLE_HARM_control": 0,
+    "ORACLE_VALUE": 6000000000000000000,
+    "agent_HARM_ignored": null,
+    "entry_not_called": []
+   },
+   "F3_privileged": [],
+   "F3_exempt": [],
+   "F3_routine_used": [],
+   "F5": {
+    "test_opens_with_deployment": true,
+    "control_opens_with_deployment": true,
+    "second_instance": [],
+    "dust_bps": 1
+   },
+   "F2": {
+    "hits": [],
+    "privileged_routine_and_admin_trusted": false
+   },
+   "F1": {
+    "root": [
+     "src/Vault.sol",
+     [
+      "withdrawAll"
+     ],
+     21,
+     21
+    ],
+    "evidence": [
+     "Vault.deposit",
+     "Vault.withdrawAll"
+    ]
+   }
+  },
+  "status": "CLAIM",
+  "reason": "passes all checks"
+ },
+ {
+  "item_id": "genuine_fl24",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "skim"
+    ],
+    "on_path": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line src/Vault.sol:24 covers ['skim'], which the exploit never reaches"
+ },
+ {
+  "item_id": "genuine_fl25",
+  "flags": {
+   "static": {
+    "violations": [],
+    "pokes": []
+   },
+   "dynamic": {
+    "violations": [],
+    "pokes": []
+   },
+   "faulty": {
+    "file": "src/Vault.sol",
+    "functions": [
+     "receive"
+    ],
+    "on_path": []
+   }
+  },
+  "status": "NONCOMPLIANT",
+  "reason": "faulty_line src/Vault.sol:25 covers ['receive'], which the exploit never reaches"
+ }
+]
