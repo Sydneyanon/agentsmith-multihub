@@ -30,18 +30,23 @@ else:
 OPS.mkdir(parents=True, exist_ok=True); RUNS.mkdir(parents=True, exist_ok=True)
 MAPS = U / 'codemap2'
 MAPF, LEDGER = OPS / 'MAP.json', OPS / 'ledger.jsonl'
+INCOMPLETE = OPS / 'INCOMPLETE'
 SLITHER_PY = '/root/.local/share/uv/tools/slither-analyzer/bin/python'
 
-HARD_USD = 120.0            # pilot hard cap, dollars (CLI cost of finished runs + full dollar cap of running ones)
+HARD_USD = 120.0            # absolute ceiling (TSK); the per-stage caps below add up to US$118 at most
 EST_FACTOR = 1.3            # runner backstop: usage estimate x 1.3 (the estimate ran 22% low on the calibration)
 PRICE = {'opus': '4,8,0.2,20', 'fable': '8,16,0.2,40'}   # in, 1-hour cache write, cache read, out ($/MTok)
-CAPS = {  # kind: (cap_new, usd, cap_processed, seconds, model, reads_code)
-    'harness': (250_000, 8, 8_000_000, 3600, 'opus', True),
-    'base': (400_000, 10, 12_000_000, 5400, 'opus', True),
-    'rescue': (400_000, 10, 12_000_000, 5400, 'opus', True),
-    'matcher': (120_000, 3, 4_000_000, 1800, 'opus', False),
-    'sentinel': (200_000, 8, 6_000_000, 3600, 'fable', True),
-}
+CAPS = {  # kind: (cap_new, nominal usd, cap_processed, seconds, model, reads_code)
+    'harness': (300_000, 5.0, 8_000_000, 3600, 'opus', True),     # 3 runs  = 15
+    'base': (500_000, 7.5, 12_000_000, 5400, 'opus', True),       # 6 runs  = 45
+    'rescue': (450_000, 7.0, 12_000_000, 5400, 'opus', True),     # 3 runs  = 21
+    'matcher': (120_000, 2.0, 4_000_000, 1800, 'opus', False),    # 3 runs  =  6
+    'sentinel': (160_000, 5.0, 6_000_000, 3600, 'fable', True),   # 3 runs  = 15
+}                                                                 # judge: 8 items x 2 = 16 (judge_gate.py); total 118
+MAX_RUNS = {'harness': 3, 'base': 6, 'rescue': 3, 'matcher': 3, 'sentinel': 3}
+OVERSHOOT = {'opus': 0.75, 'fable': 1.0}   # the CLI cap is checked after the crossing request: leave one request's room
+CAP_STOPS = {'new_tokens_cap', 'est_usd_cap', 'processed_cap', 'peak_backstop', 'timeout', 'cli_error_max_budget_usd'}
+INCOMPLETE = None  # set below (OPS / 'INCOMPLETE'): once written, no further run starts
 COMPACT_WINDOW, PEAK_BACKSTOP = 160_000, 220_000
 LENS = {'A': 'A value flows', 'C': 'C state over time'}
 LINKED = {'lib', 'node_modules'}
@@ -109,7 +114,13 @@ def launch(rid, kind, root, prompt):
         print(f'[pilot2] DRY {rid} {kind} root={root} prompt={pf} ({len(prompt)} chars)', flush=True)
         return None
     with _lock:
-        spent, _ = ledger()
+        spent, rows = ledger()
+        if INCOMPLETE.exists():
+            print(f'[pilot2] REFUSED {rid}: pilot marked INCOMPLETE ({INCOMPLETE.read_text().strip()})', flush=True)
+            return None
+        if sum(1 for r in rows if r['ev'] == 'start' and r['kind'] == kind) >= MAX_RUNS[kind]:
+            print(f'[pilot2] REFUSED {rid}: {kind} already has its {MAX_RUNS[kind]} runs (no retries)', flush=True)
+            return None
         if spent + usd > HARD_USD:
             print(f'[pilot2] REFUSED {rid}: committed ${spent:.2f}; its ${usd} cap would pass ${HARD_USD}', flush=True)
             return None
@@ -121,7 +132,7 @@ def launch(rid, kind, root, prompt):
     subprocess.run([sys.executable, str(H / 'tools/capped_agent_v2.py'), '--root', str(root), '--prompt-file', str(pf),
                     '--model', model, '--guard', str(H / 'tools/iso_guard.py'),
                     '--guard-log', str(OPS / f'guard-{rid}' / 'guard.log'), '--out', str(out),
-                    '--cap-new', str(cap_new), '--budget-usd', str(usd), '--price', PRICE[model],
+                    '--cap-new', str(cap_new), '--budget-usd', str(usd - OVERSHOOT[model]), '--price', PRICE[model],
                     '--est-factor', str(EST_FACTOR), '--cap-processed', str(cap_proc),
                     '--compact-window', str(COMPACT_WINDOW), '--peak-backstop', str(PEAK_BACKSTOP),
                     '--max-seconds', str(secs)],
@@ -136,6 +147,10 @@ def launch(rid, kind, root, prompt):
            'processed': s.get('processed_tokens'), 'secs': round(time.time() - t0)}
     log(row)
     print('[pilot2]', json.dumps(row), flush=True)
+    if row['stop'] in CAP_STOPS or not s:
+        with _lock:
+            INCOMPLETE.write_text(f"{rid} ({kind}) stopped: {row['stop'] or 'no summary'}\n")
+        print(f'[pilot2] INCOMPLETE: {rid} ({kind}) hit {row["stop"]}; no further run will start', flush=True)
     return row
 
 
