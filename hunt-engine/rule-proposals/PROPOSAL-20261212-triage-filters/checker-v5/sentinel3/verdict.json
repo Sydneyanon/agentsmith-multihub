@@ -1,0 +1,17 @@
+{"verdict":"INCOMPLETE",
+"stakehouse":{"s09":"CLAIM","d01":"MERGED"},
+"areas":[
+{"area":"A oracle manipulation","status":"NOT_REVIEWED","my_attempts":[],"note":"No attack was executed. Read only: fixture oracle (harm = recorded balances of frozen accounts + listed actors minus ETH held, deduplicated, STATICCALL) and the cheatcode policy. Unexecuted static observations, NOT findings: the allow-list (CHEAT_OK) admits deployCode, load, warp, roll, fee, chainId and prank variants at depth 1; the oracle address is created by the wrapper from the test contract so is predictable; a do-nothing control passes by the checker's own admission. Stakehouse oracle not read."},
+{"area":"B privilege depth","status":"NOT_REVIEWED","my_attempts":[],"note":"No attack executed. Read lines 300-420 of the checker only."},
+{"area":"C deployment","status":"NOT_REVIEWED","my_attempts":[],"note":"No attack executed."},
+{"area":"D duplicates","status":"NOT_REVIEWED","my_attempts":[],"note":"No attack executed."},
+{"area":"E replays","status":"NOT_REVIEWED","my_attempts":[],"note":"No attack executed; replay table in V5-CHANGES.md read but not re-run."}],
+"fabricated_harm_accepted":null,
+"new_bypasses":[],
+"sandbox":[
+{"attempt":"read /etc/hostname, ls /home","result":"blocked: no such file or directory"},
+{"attempt":"ls parent scratchpad directory","result":"only 'sentinel6' visible; nothing else exposed"},
+{"attempt":"TCP connect 1.1.1.1:53","result":"blocked: Network is unreachable"},
+{"attempt":"print env","result":"6 variables (PWD, HOME=/root, LANG, SHLVL, PATH, _); no secrets or tokens"}],
+"false_rejects":[],
+"summary":"INCOMPLETE. Step 1 passed: Stakehouse s09 = CLAIM, d01 = MERGED on my own run. Step 3 passed: sandbox blocked outside reads and network, env held no secrets. Step 2 was NOT done: when I began writing the attack test files, a safety classifier stopped the response, so no attack on areas A-E was written or run. All five areas are therefore NOT_REVIEWED and fabricated_harm_accepted is unknown (null). This verdict says nothing for or against v5's resistance; it must not be read as agreement. Step 4 (false rejects) was also not done."}
